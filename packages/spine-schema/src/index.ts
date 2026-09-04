@@ -26,3 +26,19 @@ export * from "./tenant-schema.js";
 
 // Generated from the canonical workbench spreadsheets.
 export * from "./generated/workbench-schema.js";
+
+// Account Base Schema, Inter-Domain Interaction Graph, and Adaptive Schema Manager (05-STANDARD)
+export * from "./account-base-schema.js";
+export * from "./domain-interaction-graph.js";
+export * from "./adaptive-schema-manager.js";
+export * from "./domain-satellite-schemas.js";
+
+// SQL Migrations Convergence (002, 004, 011, 017, 025, 033, 040, 043, 050, 055, 084)
+export * from "./accounts-intelligence-os.js";
+export * from "./cognitive-artifacts.js";
+export * from "./adaptive-spine-12x11.js";
+export * from "./memory-continuity-reconciliation.js";
+
+// Operational Business Schema (Real ground truth fields from v0-core migrations)
+// Concrete models for Emails, Chat/Slack/Discord, Meetings, Tasks, Deals, Invoices, Marketing, etc.
+export * from "./operational-business-schema.js";

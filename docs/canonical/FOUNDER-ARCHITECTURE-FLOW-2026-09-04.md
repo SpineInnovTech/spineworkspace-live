@@ -1,3 +1,8 @@
+---
+title: "Founder Architecture Flow"
+description: "Complete visual and operational flow from external SaaS ingestion to Workbench UI and AI Twin."
+---
+
 > From: https://chatgpt.com/g/g-p-69ff5004949881918e9c45b51e437475/c/6a99d5c4-36ec-83ee-887d-6ba8dce195a6
 
 # you asked

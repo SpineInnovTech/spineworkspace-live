@@ -1,3 +1,8 @@
+---
+title: "Connector Schema & Capability Continuity 6.1"
+description: "Dynamic schema discovery, versioned mapping plane, and capability projection over external connectors."
+---
+
 # Connector → Schema → Capability → Continuity
 ## Universal Connector Mapping Specification
 

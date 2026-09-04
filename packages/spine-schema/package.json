@@ -21,6 +21,7 @@
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --clean --tsconfig tsconfig.build.json",
     "pack:check": "pnpm run build && npm pack --dry-run --cache ../../.npm-cache",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "publishConfig": {
@@ -39,6 +40,7 @@
   "sideEffects": false,
   "devDependencies": {
     "tsup": "^8.0.0",
-    "typescript": "^5.4.0"
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
   }
 }

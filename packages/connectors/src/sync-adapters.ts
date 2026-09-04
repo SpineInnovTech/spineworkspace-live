@@ -34,17 +34,24 @@ export interface SyncResult {
 
 function mapHubSpotContact(r: any): NormalizedEntity {
   const p = r.properties || r;
+  const fullName = [p.firstname, p.lastname].filter(Boolean).join(" ") || p.email || "Unknown";
   return {
     entity_type: "contact",
-    name: [p.firstname, p.lastname].filter(Boolean).join(" ") || p.email || "Unknown",
+    name: fullName,
     source: "hubspot",
     source_id: String(r.id || p.hs_object_id || ""),
     data: {
+      ...p,
+      first_name: p.firstname,
+      last_name: p.lastname,
+      name: fullName,
       email: p.email,
       phone: p.phone,
+      title: p.jobtitle,
       company: p.company,
       lifecycle_stage: p.lifecyclestage,
-      ...p,
+      status: p.hs_lead_status || p.lifecyclestage,
+      sentiment: p.sentiment,
     },
   };
 }
@@ -57,12 +64,16 @@ function mapHubSpotCompany(r: any): NormalizedEntity {
     source: "hubspot",
     source_id: String(r.id || p.hs_object_id || ""),
     data: {
+      ...p,
+      company_name: p.name || p.domain || "Unknown",
       domain: p.domain,
       industry: p.industry,
       city: p.city,
       country: p.country,
+      employee_count: Number(p.numberofemployees) || undefined,
       num_employees: p.numberofemployees,
-      ...p,
+      arr: Number(p.annualrevenue) || Number(p.total_revenue) || undefined,
+      status: p.lifecyclestage,
     },
   };
 }
@@ -75,11 +86,18 @@ function mapHubSpotDeal(r: any): NormalizedEntity {
     source: "hubspot",
     source_id: String(r.id || p.hs_object_id || ""),
     data: {
+      ...p,
+      deal_name: p.dealname || "Untitled Deal",
+      amount: Number(p.amount) || 0,
       amount_usd: Number(p.amount) || 0,
+      currency: p.dealcurrencycode || "USD",
       stage: p.dealstage,
+      probability: Number(p.hs_deal_stage_probability) || undefined,
+      expected_close_date: p.closedate,
       close_date: p.closedate,
       pipeline: p.pipeline,
-      ...p,
+      assigned_to: p.hubspot_owner_id,
+      hubspot_deal_id: String(r.id || p.hs_object_id || ""),
     },
   };
 }
@@ -133,10 +151,14 @@ export async function syncSalesforce(connector: any, opts: SyncOptions): Promise
         source: "salesforce",
         source_id: r.Id,
         data: {
+          company_name: r.Name || "Unknown",
+          domain: r.Website,
+          website: r.Website,
+          industry: r.Industry,
           industry_vertical: r.Industry,
           country: r.BillingCountry,
+          employee_count: r.NumberOfEmployees,
           num_employees: r.NumberOfEmployees,
-          website: r.Website,
           source_org_id: salesforceOrgId,
         },
       }))
@@ -153,6 +175,9 @@ export async function syncSalesforce(connector: any, opts: SyncOptions): Promise
         source: "salesforce",
         source_id: r.Id,
         data: {
+          first_name: r.FirstName,
+          last_name: r.LastName,
+          name: [r.FirstName, r.LastName].filter(Boolean).join(" ") || r.Email || "Unknown",
           email: r.Email,
           phone: r.Phone,
           department: r.Department,
@@ -173,9 +198,14 @@ export async function syncSalesforce(connector: any, opts: SyncOptions): Promise
           source: "salesforce",
           source_id: r.Id,
           data: {
+            deal_name: r.Name || "Untitled",
+            amount: r.Amount,
             estimated_value_usd: r.Amount,
+            currency: "USD",
+            stage: r.StageName,
             pipeline_stage: r.StageName,
             expected_close_date: r.CloseDate,
+            close_date: r.CloseDate,
             source_org_id: salesforceOrgId,
           },
         });
@@ -188,6 +218,7 @@ export async function syncSalesforce(connector: any, opts: SyncOptions): Promise
           source_id: `${r.Id}:renewal`,
           data: {
             contract_value: r.Amount,
+            amount: r.Amount,
             status: r.StageName,
             renewal_date: r.CloseDate,
             source_org_id: salesforceOrgId,
@@ -241,10 +272,21 @@ export async function syncStripe(connector: any, opts: SyncOptions): Promise<Syn
         source: "stripe",
         source_id: i.id,
         data: {
+          invoice_number: i.number || i.id,
+          amount: (i.amount_due || 0) / 100,
           amount_cents: i.amount_due,
           currency: i.currency,
           status: i.status,
-          due_date: i.due_date,
+          due_date: i.due_date ? new Date(i.due_date * 1000).toISOString() : undefined,
+          due_at: i.due_date ? new Date(i.due_date * 1000).toISOString() : undefined,
+          paid_at: i.status_transitions?.paid_at ? new Date(i.status_transitions.paid_at * 1000).toISOString() : undefined,
+          line_items: (i.lines?.data || []).map((l: any) => ({
+            description: l.description,
+            amount: (l.amount || 0) / 100,
+            amount_cents: l.amount,
+            quantity: l.quantity,
+          })),
+          stripe_id: i.id,
         },
       }))
     );
@@ -428,9 +470,17 @@ export async function syncJira(connector: any, opts: SyncOptions): Promise<SyncR
       source_id: i.id || i.key,
       data: {
         key: i.key,
+        title: i.fields?.summary || "Untitled",
+        subject: i.fields?.summary || "Untitled",
+        description:
+          typeof i.fields?.description === "string"
+            ? i.fields.description
+            : i.fields?.description?.text || "",
         status: i.fields?.status?.name,
         priority: i.fields?.priority?.name,
-        assignee: i.fields?.assignee?.displayName,
+        assignee: i.fields?.assignee?.displayName || i.fields?.assignee?.emailAddress,
+        due_date: i.fields?.duedate,
+        project_name: i.fields?.project?.name,
         project: i.fields?.project?.name,
       },
     }))
@@ -471,22 +521,103 @@ export async function syncNotion(connector: any, opts: SyncOptions): Promise<Syn
 
 export async function syncSlack(connector: any, opts: SyncOptions): Promise<SyncResult> {
   const limit = opts.phase === "creamy" ? 10 : opts.limit || 100;
+  const entities: NormalizedEntity[] = [];
   const channels = (await connector.getChannels?.()) || { channels: [] };
   const list = channels.channels || channels || [];
-  return {
-    entities: (Array.isArray(list) ? list.slice(0, limit) : []).map((c: any) => ({
-      entity_type: "audience",
+  const activeChannels = Array.isArray(list) ? list.slice(0, limit) : [];
+
+  // Channels
+  entities.push(
+    ...activeChannels.map((c: any) => ({
+      entity_type: "chat_channel",
       name: c.name || c.id,
       source: "slack",
       source_id: c.id,
       data: {
+        platform: "slack",
+        platform_id: c.id,
+        name: c.name,
         is_private: c.is_private,
-        num_members: c.num_members,
+        member_count: c.num_members,
         topic: c.topic?.value,
         purpose: c.purpose?.value,
       },
-    })),
-  };
+    }))
+  );
+
+  // Messages from active channels
+  if (!opts.entityType || opts.entityType === "chat_message" || opts.entityType === "message") {
+    const channelLimit = opts.phase === "creamy" ? 3 : Math.min(activeChannels.length, 10);
+    for (const channel of activeChannels.slice(0, channelLimit)) {
+      if (typeof connector.getMessages === "function") {
+        try {
+          const msgRes = await connector.getMessages(channel.id, { limit: opts.phase === "creamy" ? 10 : 30 });
+          const messages = msgRes.messages || [];
+          for (const m of messages) {
+            entities.push({
+              entity_type: "chat_message",
+              name: (m.text || `Message ${m.ts}`).slice(0, 80),
+              source: "slack",
+              source_id: `${channel.id}:${m.ts}`,
+              data: {
+                platform: "slack",
+                platform_id: m.ts,
+                channel_id: channel.id,
+                channel_name: channel.name,
+                user_id: m.user,
+                user_name: m.username || m.user,
+                content: m.text || "",
+                thread_id: m.thread_ts,
+                is_bot: Boolean(m.bot_id),
+                reactions: (m.reactions || []).map((r: any) => ({
+                  emoji: r.name,
+                  count: r.count,
+                  users: r.users || [],
+                })),
+                attachments: m.files || m.attachments || [],
+                sent_at: m.ts ? new Date(Number(m.ts.split(".")[0]) * 1000).toISOString() : undefined,
+              },
+            });
+          }
+        } catch {
+          // Channel message read non-fatal
+        }
+      }
+    }
+  }
+
+  // Users
+  if (!opts.entityType || opts.entityType === "chat_user" || opts.entityType === "user") {
+    if (typeof connector.getUsers === "function") {
+      try {
+        const usersRes = await connector.getUsers({ limit: opts.phase === "creamy" ? 10 : 50 });
+        const users = usersRes.members || usersRes.users || [];
+        entities.push(
+          ...users.map((u: any) => ({
+            entity_type: "chat_user",
+            name: u.profile?.real_name || u.name || u.id,
+            source: "slack",
+            source_id: u.id,
+            data: {
+              platform: "slack",
+              platform_id: u.id,
+              username: u.name,
+              display_name: u.profile?.display_name || u.profile?.real_name,
+              email: u.profile?.email,
+              avatar_url: u.profile?.image_512 || u.profile?.image_192,
+              is_bot: Boolean(u.is_bot),
+              is_admin: Boolean(u.is_admin),
+              timezone: u.tz,
+            },
+          }))
+        );
+      } catch {
+        // user fetch non-fatal
+      }
+    }
+  }
+
+  return { entities };
 }
 
 // ── Gmail ─────────────────────────────────────────────────────────────────────
@@ -512,18 +643,79 @@ export async function syncGmail(connector: any, opts: SyncOptions): Promise<Sync
     [];
 
   return {
-    entities: hydratedMessages.map((m: any) => ({
-      entity_type: "interaction_event",
-      name: m.snippet || m.subject || `Message ${m.id}`,
-      source: "gmail",
-      source_id: m.id,
-      data: {
-        thread_id: m.threadId,
-        snippet: m.snippet,
-        label_ids: m.labelIds,
-        history_id: m.historyId,
-      },
-    })),
+    entities: hydratedMessages.map((m: any) => {
+      const getHeader = (name: string): string => {
+        if (typeof connector?.extractHeader === "function") {
+          return connector.extractHeader(m, name) || "";
+        }
+        const headers = m.payload?.headers || [];
+        const found = headers.find((h: any) => h.name?.toLowerCase() === name.toLowerCase());
+        return found?.value || "";
+      };
+
+      const fromHeader = getHeader("From") || m.from || "";
+      const toHeader = getHeader("To") || m.to || "";
+      const ccHeader = getHeader("Cc") || m.cc || "";
+      const subjectHeader = getHeader("Subject") || m.subject || m.snippet || `Message ${m.id}`;
+      const dateHeader = getHeader("Date") || m.internalDate;
+
+      const bodyText =
+        typeof connector?.extractBody === "function"
+          ? connector.extractBody(m)
+          : m.body || m.snippet || "";
+
+      let senderEmail = fromHeader;
+      let senderName = fromHeader;
+      const match = fromHeader.match(/^(.*?)\s*<(.+?)>$/);
+      if (match) {
+        senderName = match[1].replace(/["\x27]/g, "").trim();
+        senderEmail = match[2].trim();
+      }
+
+      const recipientEmails = toHeader
+        ? toHeader.split(",").map((s: string) => s.trim().replace(/^.*<(.+?)>$/, "$1"))
+        : [];
+      const ccEmails = ccHeader
+        ? ccHeader.split(",").map((s: string) => s.trim().replace(/^.*<(.+?)>$/, "$1"))
+        : [];
+
+      const attachments = (m.payload?.parts || [])
+        .filter((part: any) => part.filename && part.filename.length > 0)
+        .map((part: any) => ({
+          filename: part.filename,
+          mime_type: part.mimeType,
+          size_bytes: part.body?.size,
+          attachment_id: part.body?.attachmentId,
+        }));
+
+      return {
+        entity_type: "email",
+        name: subjectHeader,
+        source: "gmail",
+        source_id: m.id,
+        data: {
+          subject: subjectHeader,
+          sender_name: senderName,
+          sender_email: senderEmail,
+          recipient_emails: recipientEmails,
+          cc_emails: ccEmails,
+          preview: m.snippet || bodyText.slice(0, 200),
+          body: bodyText,
+          folder: (m.labelIds || []).includes("SENT")
+            ? "sent"
+            : (m.labelIds || []).includes("INBOX")
+              ? "inbox"
+              : "other",
+          is_read: !(m.labelIds || []).includes("UNREAD"),
+          is_starred: (m.labelIds || []).includes("STARRED"),
+          has_attachments: attachments.length > 0,
+          attachments,
+          thread_id: m.threadId,
+          history_id: m.historyId,
+          received_at: dateHeader,
+        },
+      };
+    }),
     next_cursor: syncResult.next_cursor,
   };
 }
@@ -576,17 +768,33 @@ export async function syncOutlook(connector: any, opts: SyncOptions): Promise<Sy
   const limit = opts.phase === "creamy" ? 10 : opts.limit || 50;
   const messages = (await connector.getMessages?.({ top: limit })) || { value: [] };
   return {
-    entities: (messages.value || []).map((m: any) => ({
-      entity_type: "interaction_event",
-      name: m.subject || `Message ${m.id}`,
-      source: "outlook",
-      source_id: m.id,
-      data: {
-        from: m.from?.emailAddress?.address,
-        received: m.receivedDateTime,
-        is_read: m.isRead,
-      },
-    })),
+    entities: (messages.value || []).map((m: any) => {
+      const recipientEmails = (m.toRecipients || [])
+        .map((r: any) => r.emailAddress?.address || "")
+        .filter(Boolean);
+      const ccEmails = (m.ccRecipients || [])
+        .map((r: any) => r.emailAddress?.address || "")
+        .filter(Boolean);
+      return {
+        entity_type: "email",
+        name: m.subject || `Message ${m.id}`,
+        source: "outlook",
+        source_id: m.id,
+        data: {
+          subject: m.subject || "Untitled",
+          sender_name: m.from?.emailAddress?.name || m.from?.emailAddress?.address || "Unknown",
+          sender_email: m.from?.emailAddress?.address || "",
+          recipient_emails: recipientEmails,
+          cc_emails: ccEmails,
+          preview: m.bodyPreview || (m.body?.content ? m.body.content.slice(0, 200) : ""),
+          body: m.body?.content || m.bodyPreview || "",
+          body_html: m.body?.contentType === "html" ? m.body.content : undefined,
+          is_read: m.isRead,
+          has_attachments: m.hasAttachments || false,
+          received_at: m.receivedDateTime,
+        },
+      };
+    }),
   };
 }
 
@@ -602,9 +810,13 @@ export async function syncLinear(connector: any, opts: SyncOptions): Promise<Syn
       source: "linear",
       source_id: i.id,
       data: {
+        title: i.title,
+        description: i.description,
+        status: i.state?.name,
         state: i.state?.name,
         priority: i.priority,
         assignee: i.assignee?.name,
+        due_date: i.dueDate,
         team: i.team?.name,
       },
     })),
@@ -632,6 +844,8 @@ export async function syncZendesk(connector: any, opts: SyncOptions): Promise<Sy
         source: "zendesk",
         source_id: String(t.id),
         data: {
+          subject: t.subject,
+          description: t.description,
           status: t.status,
           priority: t.priority,
           requester_id: t.requester_id,
@@ -3058,13 +3272,17 @@ export async function syncZoom(connector: any, opts: SyncOptions): Promise<SyncR
         source: "zoom",
         source_id: String(m.id),
         data: {
+          title: m.topic || `Meeting ${m.id}`,
           type: m.type,
           start_time: m.start_time,
           duration: m.duration,
+          duration_minutes: m.duration,
           timezone: m.timezone,
           status: m.status,
           join_url: m.join_url,
+          meeting_url: m.join_url,
           host_id: m.host_id,
+          organizer: m.host_id,
           created_at: m.created_at,
         },
       }))

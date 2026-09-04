@@ -1,0 +1,381 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "apps/web",
+      "framework": "nextjs"
+    },
+    "platform": {
+      "root": "apps/platform",
+      "framework": "nextjs"
+    },
+    "marketing": {
+      "root": "apps/marketing",
+      "framework": "nextjs"
+    },
+    "one-access": {
+      "root": "apps/one-access",
+      "framework": "nextjs"
+    },
+    "admin": {
+      "root": "services/admin",
+      "entrypoint": "src/index.ts"
+    },
+    "agent-registry": {
+      "root": "services/agent-registry",
+      "entrypoint": "src/index.ts"
+    },
+    "billing": {
+      "root": "services/billing",
+      "entrypoint": "src/index.ts"
+    },
+    "connector": {
+      "root": "services/connector",
+      "entrypoint": "src/index.ts"
+    },
+    "connector-sync": {
+      "root": "services/connector-sync",
+      "entrypoint": "src/index.ts"
+    },
+    "context-fetch": {
+      "root": "services/context-fetch",
+      "entrypoint": "src/index.ts"
+    },
+    "continuity": {
+      "root": "services/continuity",
+      "entrypoint": "src/index.ts"
+    },
+    "folder-watcher": {
+      "root": "services/folder-watcher",
+      "entrypoint": "src/index.ts"
+    },
+    "gateway": {
+      "root": "services/gateway",
+      "entrypoint": "src/index.ts"
+    },
+    "hermes": {
+      "root": "services/hermes",
+      "entrypoint": "src/index.ts"
+    },
+    "integration-management-mcp": {
+      "root": "services/integration-management-mcp",
+      "entrypoint": "src/index.ts"
+    },
+    "intelligence": {
+      "root": "services/intelligence",
+      "entrypoint": "src/index.ts"
+    },
+    "iw-agent-runtime": {
+      "root": "services/iw-agent-runtime",
+      "entrypoint": "src/index.ts"
+    },
+    "knowledge": {
+      "root": "services/knowledge",
+      "entrypoint": "src/index.ts"
+    },
+    "loader": {
+      "root": "services/loader",
+      "entrypoint": "src/index.ts"
+    },
+    "marketplace-installation": {
+      "root": "services/marketplace-installation",
+      "entrypoint": "src/index.ts"
+    },
+    "mcp-connector": {
+      "root": "services/mcp-connector",
+      "entrypoint": "src/index.ts"
+    },
+    "mcp-pool": {
+      "root": "services/mcp-pool",
+      "entrypoint": "src/index.ts"
+    },
+    "pipeline": {
+      "root": "services/pipeline",
+      "entrypoint": "src/index.ts"
+    },
+    "provider-management-mcp": {
+      "root": "services/provider-management-mcp",
+      "entrypoint": "src/index.ts"
+    },
+    "schema-ai": {
+      "root": "services/schema-ai",
+      "entrypoint": "src/index.ts"
+    },
+    "signals": {
+      "root": "services/signals",
+      "entrypoint": "src/index.ts"
+    },
+    "spine": {
+      "root": "services/spine",
+      "entrypoint": "src/index.ts"
+    },
+    "store": {
+      "root": "services/store",
+      "entrypoint": "src/index.ts"
+    },
+    "task-management": {
+      "root": "services/task-management",
+      "entrypoint": "src/index.ts"
+    },
+    "telemetry": {
+      "root": "services/telemetry",
+      "entrypoint": "src/index.ts"
+    },
+    "tenants": {
+      "root": "services/tenants",
+      "entrypoint": "src/index.ts"
+    },
+    "twin-orchestrator": {
+      "root": "services/twin-orchestrator",
+      "entrypoint": "src/index.ts"
+    },
+    "vercel-mcp": {
+      "root": "services/vercel-mcp",
+      "entrypoint": "src/index.ts"
+    },
+    "webhook-ingress": {
+      "root": "services/webhook-ingress",
+      "entrypoint": "src/index.ts"
+    },
+    "workflow": {
+      "root": "services/workflow",
+      "entrypoint": "src/index.ts"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/v1(/.*)?",
+      "destination": {
+        "service": "gateway"
+      }
+    },
+    {
+      "source": "/api/gateway(/.*)?",
+      "destination": {
+        "service": "gateway"
+      }
+    },
+    {
+      "source": "/api/admin(/.*)?",
+      "destination": {
+        "service": "admin"
+      }
+    },
+    {
+      "source": "/api/agent-registry(/.*)?",
+      "destination": {
+        "service": "agent-registry"
+      }
+    },
+    {
+      "source": "/api/billing(/.*)?",
+      "destination": {
+        "service": "billing"
+      }
+    },
+    {
+      "source": "/api/connector(/.*)?",
+      "destination": {
+        "service": "connector"
+      }
+    },
+    {
+      "source": "/api/connector-sync(/.*)?",
+      "destination": {
+        "service": "connector-sync"
+      }
+    },
+    {
+      "source": "/api/context-fetch(/.*)?",
+      "destination": {
+        "service": "context-fetch"
+      }
+    },
+    {
+      "source": "/api/continuity(/.*)?",
+      "destination": {
+        "service": "continuity"
+      }
+    },
+    {
+      "source": "/api/folder-watcher(/.*)?",
+      "destination": {
+        "service": "folder-watcher"
+      }
+    },
+    {
+      "source": "/api/hermes(/.*)?",
+      "destination": {
+        "service": "hermes"
+      }
+    },
+    {
+      "source": "/api/integration-management-mcp(/.*)?",
+      "destination": {
+        "service": "integration-management-mcp"
+      }
+    },
+    {
+      "source": "/api/intelligence(/.*)?",
+      "destination": {
+        "service": "intelligence"
+      }
+    },
+    {
+      "source": "/api/iw-agent-runtime(/.*)?",
+      "destination": {
+        "service": "iw-agent-runtime"
+      }
+    },
+    {
+      "source": "/api/knowledge(/.*)?",
+      "destination": {
+        "service": "knowledge"
+      }
+    },
+    {
+      "source": "/api/loader(/.*)?",
+      "destination": {
+        "service": "loader"
+      }
+    },
+    {
+      "source": "/api/marketplace-installation(/.*)?",
+      "destination": {
+        "service": "marketplace-installation"
+      }
+    },
+    {
+      "source": "/api/mcp-connector(/.*)?",
+      "destination": {
+        "service": "mcp-connector"
+      }
+    },
+    {
+      "source": "/api/mcp-pool(/.*)?",
+      "destination": {
+        "service": "mcp-pool"
+      }
+    },
+    {
+      "source": "/api/pipeline(/.*)?",
+      "destination": {
+        "service": "pipeline"
+      }
+    },
+    {
+      "source": "/api/provider-management-mcp(/.*)?",
+      "destination": {
+        "service": "provider-management-mcp"
+      }
+    },
+    {
+      "source": "/api/schema-ai(/.*)?",
+      "destination": {
+        "service": "schema-ai"
+      }
+    },
+    {
+      "source": "/api/signals(/.*)?",
+      "destination": {
+        "service": "signals"
+      }
+    },
+    {
+      "source": "/api/spine(/.*)?",
+      "destination": {
+        "service": "spine"
+      }
+    },
+    {
+      "source": "/api/store(/.*)?",
+      "destination": {
+        "service": "store"
+      }
+    },
+    {
+      "source": "/api/task-management(/.*)?",
+      "destination": {
+        "service": "task-management"
+      }
+    },
+    {
+      "source": "/api/telemetry(/.*)?",
+      "destination": {
+        "service": "telemetry"
+      }
+    },
+    {
+      "source": "/api/tenants(/.*)?",
+      "destination": {
+        "service": "tenants"
+      }
+    },
+    {
+      "source": "/api/twin-orchestrator(/.*)?",
+      "destination": {
+        "service": "twin-orchestrator"
+      }
+    },
+    {
+      "source": "/api/vercel-mcp(/.*)?",
+      "destination": {
+        "service": "vercel-mcp"
+      }
+    },
+    {
+      "source": "/api/webhook-ingress(/.*)?",
+      "destination": {
+        "service": "webhook-ingress"
+      }
+    },
+    {
+      "source": "/api/workflow(/.*)?",
+      "destination": {
+        "service": "workflow"
+      }
+    },
+    {
+      "source": "/webhooks(/.*)?",
+      "destination": {
+        "service": "webhook-ingress"
+      }
+    },
+    {
+      "source": "/platform(/.*)?",
+      "destination": {
+        "service": "platform"
+      }
+    },
+    {
+      "source": "/marketing(/.*)?",
+      "destination": {
+        "service": "marketing"
+      }
+    },
+    {
+      "source": "/auth(/.*)?",
+      "destination": {
+        "service": "one-access"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/one-access",
+      "destination": "/auth",
+      "permanent": false
+    },
+    {
+      "source": "/one-access/:path*",
+      "destination": "/auth/:path*",
+      "permanent": false
+    }
+  ]
+}

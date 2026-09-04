@@ -13,7 +13,7 @@
 
 import type { FlowType } from "@integratewise/types";
 
-// ─── Types ─────────────────────────────────────────────────────────────────
+// ─── Types ───────────────────────────────────────────────────────────
 
 export interface LoaderConfig {
   tenant_id: string;
@@ -53,24 +53,48 @@ export interface RawSourceData {
   poll_cursor?: string;
 }
 
-// ─── Flow Classification ───────────────────────────────────────────────────
+// ─── Flow Classification ─────────────────────────────────────────────
 
 export function classifyFlow(source: string, entityType: string): FlowType {
-  // Flow A: Structured data (CRM, Support, Billing)
-  const flowASources = ["hubspot", "salesforce", "zendesk", "stripe", "quickbooks", "jira", "gong"];
-  if (flowASources.includes(source.toLowerCase())) {
+  const s = source.toLowerCase();
+  // Flow A: Structured operational data (CRM, Support, Billing, Issue tracking)
+  const flowASources = [
+    "hubspot",
+    "salesforce",
+    "zendesk",
+    "stripe",
+    "quickbooks",
+    "jira",
+    "gong",
+    "linear",
+    "pipedrive",
+    "freshsales",
+    "razorpay",
+    "chargebee",
+  ];
+  if (flowASources.includes(s)) {
     return "A";
   }
 
-  // Flow B: Unstructured context (Email, Docs, Chat)
-  const flowBSources = ["gmail", "outlook", "google_drive", "notion", "slack", "confluence"];
-  if (flowBSources.includes(source.toLowerCase())) {
+  // Flow B: Unstructured context (Email, Docs, Chat, Meetings)
+  const flowBSources = [
+    "gmail",
+    "outlook",
+    "google_drive",
+    "notion",
+    "slack",
+    "confluence",
+    "discord",
+    "microsoft-teams",
+    "zoom",
+  ];
+  if (flowBSources.includes(s)) {
     return "B";
   }
 
   // Flow C: AI Knowledge (AI chat, MCP)
   const flowCSources = ["chatgpt", "claude", "grok", "gemini", "mcp"];
-  if (flowCSources.includes(source.toLowerCase())) {
+  if (flowCSources.includes(s)) {
     return "C";
   }
 
@@ -78,7 +102,7 @@ export function classifyFlow(source: string, entityType: string): FlowType {
   return "A";
 }
 
-// ─── Loader Pipeline ───────────────────────────────────────────────────────
+// ─── Loader Pipeline ─────────────────────────────────────────────────
 
 export async function load(
   data: RawSourceData,
@@ -127,7 +151,7 @@ export async function load(
   }
 }
 
-// ─── Flow A: Structured Data ───────────────────────────────────────────────
+// ─── Flow A: Structured Data ─────────────────────────────────────────
 
 async function loadFlowA(
   data: RawSourceData,
@@ -163,14 +187,14 @@ async function loadFlowA(
   };
 }
 
-// ─── Flow B: Unstructured Context ──────────────────────────────────────────
+// ─── Flow B: Unstructured Context ─────────────────────────────────────
 
 async function loadFlowB(
   data: RawSourceData,
   ctx: LoaderContext,
   config: LoaderConfig
 ): Promise<LoaderResult> {
-  // Flow B: File Upload → Loader → Extraction → Chunking → Knowledge
+  // Flow B: File Upload / Message sync → Loader → Extraction → Chunking → Knowledge
   const payload = {
     source: data.source,
     source_id: data.source_id,
@@ -191,7 +215,7 @@ async function loadFlowB(
   };
 }
 
-// ─── Flow C: AI Knowledge ──────────────────────────────────────────────────
+// ─── Flow C: AI Knowledge ───────────────────────────────────────────
 
 async function loadFlowC(
   data: RawSourceData,
@@ -220,7 +244,7 @@ async function loadFlowC(
   };
 }
 
-// ─── Factory ───────────────────────────────────────────────────────────────
+// ─── Factory ─────────────────────────────────────────────────────────
 
 export function createLoader(config: LoaderConfig) {
   return {

@@ -1,3 +1,8 @@
+---
+title: "Business Context Spine 6.1"
+description: "Universal tenant spine schema, multi-engine persistence, and operational truth model."
+---
+
 # 02 — Business Context Spine
 ## Complete Logical Schema, SSOT and Connector Mapping Contract
 

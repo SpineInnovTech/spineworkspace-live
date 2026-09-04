@@ -1,34 +1,15 @@
 ---
-title: "One Auth: Unified Identity Across Every Connected System"
-sidebarTitle: "One Auth"
-description: "One Auth is IntegrateWise's identity layer that lets a single sign-in reach every connected tool, capability, and agent under one governed identity."
+title: OneAuth Identity & Connection Architecture
+description: Centralized credential management, token refresh, and tenant authorization.
 ---
 
-One Auth is the identity layer that makes connected work possible. A single authenticated user reaches every connected source system, capability, and agent under one governed identity, without re-authenticating or handing tokens across tools.
+# OneAuth: Identity & Connection Management
 
-## What One Auth Provides
+## Overview
 
-- **Single sign-in** to the workspace, propagated to every connected system.
-- **Delegated identity** so agents and Twin act as you, within the boundaries you set.
-- **Per-connection scopes** so each source system only sees what it needs.
-- **Audit-ready identity chain** on every action written back to a source system.
+OneAuth provides unified authentication for all connected services in IntegrateWise. Users authenticate once with each upstream provider (Salesforce, Zendesk, Slack, Jira, GitHub), and OneAuth manages:
 
-## How It Fits
-
-<CardGroup cols={2}>
-  <Card title="Connectors" icon="plug" href="/platform/connectors">
-    Source-system connections built on One Auth identity.
-  </Card>
-
-  <Card title="Capabilities" icon="wand-magic-sparkles" href="/platform/capabilities">
-    Governed actions that carry your identity to source systems.
-  </Card>
-
-  <Card title="Governance" icon="shield-check" href="/security-and-governance/governance">
-    Policies, permissions, and audit trails for every identity.
-  </Card>
-
-  <Card title="Permissions" icon="key" href="/security-and-governance/permissions">
-    Role and scope model behind every access decision.
-  </Card>
-</CardGroup>
+- **Token Lifecycle**: Automatic refresh of OAuth 2.0 access and refresh tokens.
+- **Tenant Isolation**: Secure, per-tenant encrypted credential storage using Cloudflare Secrets and AES-256-GCM.
+- **Scope Negotiation**: Fine-grained capability scoping ensuring external services can only read or write within authorized bounds.
+- **Audit Trails**: Every credential access and delegation event is logged to immutable receipts.

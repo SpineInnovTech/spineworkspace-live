@@ -21,7 +21,7 @@ source_provenance:
   - host-aware-continuity-runtime-spec-v1.md (host-first routing, frozen decisions)
   - 01_SPINEWORKSPACE_FULL_ONTOLOGY_AND_FLOWS.md (26-section canonical ontology)
   - 08_COMMUNICATIONS_OVER_THE_BRIDGE.md (Bridge message envelope, channel taxonomy)
-  - "# Role Workbench, Projection and Dynamic Memory Package" (role workbench grammar)
+  - "Role Workbench, Projection and Dynamic Memory Package (role workbench grammar)"
   - IntegrateWise Universal Tenant Spine Schema v1.md (9 domains, 6 storage layers)
   - 12_INTEGRATEWISE_GTM_CANONICAL.md (wedge, ICP)
   - 04_FRONTEND_BACKEND_MEMORY_SCHEMA_MAP.md (projection ownership, standard envelope)

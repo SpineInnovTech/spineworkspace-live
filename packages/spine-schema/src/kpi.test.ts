@@ -212,4 +212,52 @@ describe("First-Class KPI Contract & Enterprise KPI Catalog", () => {
     expect(kpi.variance).toBe(4.5);
     expect(kpi.alert_policy.auto_generate_signal).toBe(true);
   });
+
+  it("validates enterprise-grade coverage across all expanded business KPIs (70+ metrics)", () => {
+    const keys = Object.keys(ENTERPRISE_KPI_CATALOG);
+    expect(keys.length).toBeGreaterThanOrEqual(70);
+
+    // Executive financial & efficiency benchmarks
+    expect(ENTERPRISE_KPI_CATALOG.ebitda_margin.aggregation).toBe("ratio");
+    expect(ENTERPRISE_KPI_CATALOG.magic_number.unit).toBe("ratio");
+    expect(ENTERPRISE_KPI_CATALOG.rule_of_40.default_target).toBe(40.0);
+
+    // Sales velocity & slippage
+    expect(ENTERPRISE_KPI_CATALOG.pipeline_velocity.unit).toBe("USD/day");
+    expect(ENTERPRISE_KPI_CATALOG.average_deal_size.domain).toBe("Sales");
+    expect(ENTERPRISE_KPI_CATALOG.deal_slippage_rate.direction).toBe("lower_is_better");
+    expect(ENTERPRISE_KPI_CATALOG.expansion_pipeline.domain).toBe("Sales");
+
+    // RevOps forecast & conversion
+    expect(ENTERPRISE_KPI_CATALOG.forecast_accuracy.domain).toBe("RevOps");
+    expect(ENTERPRISE_KPI_CATALOG.lead_to_opportunity_conversion_rate.domain).toBe("RevOps");
+
+    // CS retention & milestones
+    expect(ENTERPRISE_KPI_CATALOG.gross_churn_rate.direction).toBe("lower_is_better");
+    expect(ENTERPRISE_KPI_CATALOG.net_churn_rate.domain).toBe("CustomerSuccess");
+    expect(ENTERPRISE_KPI_CATALOG.logo_retention_rate.default_target).toBe(95.0);
+    expect(ENTERPRISE_KPI_CATALOG.csat_score.unit).toBe("%");
+    expect(ENTERPRISE_KPI_CATALOG.time_to_first_onboarding_milestone.unit).toBe("days");
+
+    // Support effort & deflection
+    expect(ENTERPRISE_KPI_CATALOG.customer_effort_score.domain).toBe("Support");
+    expect(ENTERPRISE_KPI_CATALOG.first_contact_resolution_rate.direction).toBe("higher_is_better");
+    expect(ENTERPRISE_KPI_CATALOG.ticket_reopen_rate.direction).toBe("lower_is_better");
+
+    // Marketing unit economics
+    expect(ENTERPRISE_KPI_CATALOG.cac_payback_months.unit).toBe("months");
+    expect(ENTERPRISE_KPI_CATALOG.sql_to_opportunity_rate.domain).toBe("Marketing");
+
+    // Finance health
+    expect(ENTERPRISE_KPI_CATALOG.quick_ratio.domain).toBe("Finance");
+    expect(ENTERPRISE_KPI_CATALOG.deferred_revenue.unit).toBe("USD");
+
+    // Product engagement
+    expect(ENTERPRISE_KPI_CATALOG.dau_to_mau_stickiness.unit).toBe("%");
+    expect(ENTERPRISE_KPI_CATALOG.license_seat_utilization.domain).toBe("Product");
+
+    // AI & Platform closed-loop execution
+    expect(ENTERPRISE_KPI_CATALOG.ai_proposal_acceptance_rate.domain).toBe("Platform");
+    expect(ENTERPRISE_KPI_CATALOG.reconciliation_match_rate.default_target).toBe(99.0);
+  });
 });
