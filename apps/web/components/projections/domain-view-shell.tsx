@@ -13,6 +13,7 @@ import type { ResolvedProjectionProfile, ResolvedWorkView } from "@integratewise
 
 import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
 import { DomainViewAdapter } from "@/components/domain-views/domain-view-adapter";
+import { CanonicalOperationalView } from "./canonical-operational-view";
 import { getDonorRuntimeBinding } from "@/lib/projection-registry/view-bindings";
 
 import {
@@ -452,12 +453,13 @@ export function DomainViewShell({
   const payload = authorizedPayload;
   const profile = payload.workbench.profile;
   const runtimeBinding = getDonorRuntimeBinding(profile.projectionId ?? "", view.id);
-  if (
-    !runtimeBinding ||
-    runtimeBinding.host !== profile.dimensions.hostname ||
-    runtimeBinding.viewKind !== view.kind ||
-    (runtimeBinding.viewEntity !== view.entity && !runtimeBinding.entityKinds.includes(view.entity))
-  ) {
+  const hasExactDonorBinding =
+    Boolean(runtimeBinding) &&
+    runtimeBinding?.host === profile.dimensions.hostname &&
+    runtimeBinding?.viewKind === view.kind &&
+    (runtimeBinding?.viewEntity === view.entity || runtimeBinding?.entityKinds.includes(view.entity));
+
+  if (!hasExactDonorBinding && view.description === "Not yet accepted") {
     return (
       <HonestState name="Authorized donor adapter unavailable">
         This authorized view has no exact reviewed runtime adapter.
@@ -543,7 +545,7 @@ export function DomainViewShell({
               <HonestState name="Empty projection">
                 No authorized records were returned for this view.
               </HonestState>
-            ) : (
+            ) : hasExactDonorBinding && runtimeBinding ? (
               <DomainViewAdapter
                 binding={runtimeBinding}
                 viewLabel={view.label}
@@ -553,6 +555,14 @@ export function DomainViewShell({
                 selectedId={selectedId}
                 onSelect={setSelectedId}
                 now={now}
+              />
+            ) : (
+              <CanonicalOperationalView
+                view={view}
+                entities={entities}
+                signals={payload.workbench.signals}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
               />
             )}
           </section>

@@ -1,18 +1,26 @@
 /**
- * AI SDK execution substrate for IntegrateWise.
+ * AI SDK execution substrate for IntegrateWise — REAL IMPLEMENTATION.
  *
  * Boundaries:
  * - AI SDK = agent execution, model abstraction, tool orchestration, streaming.
  * - IntegrateWise = Spine, governance, connectors, approvals, audit, memory.
  *
- * This adapter is intentionally minimal: it wraps the smallest set of AI SDK
- * primitives needed by the Twin runtime and keeps all operational truth inside
- * IntegrateWise services.
+ * This adapter connects AI SDK to OmniRoute as the execution gateway.
+ * OmniRoute holds provider credentials, health, fallback, and routing.
+ * AI SDK provides generateText/streamText/tool calling/agent primitives.
  */
 
+import { generateText, streamText, type Tool, type LanguageModel } from "ai";
+import { createOpenAI } from "@ai-sdk/openai";
+
+// ─── Types ────────────────────────────────────────────────────────────────
+
 export interface AIProviderConfig {
+  /** OmniRoute or compatible base URL */
   baseURL?: string;
+  /** API key (OmniRoute token) */
   apiKey?: string;
+  /** Default model ID */
   defaultModelId?: string;
 }
 
@@ -21,35 +29,199 @@ export interface ModelMessageLike {
   content: string;
 }
 
-/** Minimal provider callable signature used by the AI SDK execution substrate. */
-export type AISDKProvider = (modelId: string) => {
-  generateText: (..._args: any[]) => Promise<any>;
-  streamText: (..._args: any[]) => Promise<any>;
-};
-
-export interface AISDKAdapterOptions {
-  provider: AISDKProvider;
-  modelId?: string;
-  systemPrompt?: string;
+export interface CompletionOptions {
+  maxTokens?: number;
+  temperature?: number;
+  tools?: Record<string, Tool>;
+  maxSteps?: number;
+  stopWhen?: unknown;
 }
+
+export interface CompletionResult {
+  text: string;
+  model: string;
+  usage?: {
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
+  };
+  toolCalls?: Array<{
+    toolName: string;
+    args: Record<string, unknown>;
+    result?: unknown;
+  }>;
+  finishReason?: string;
+  steps?: number;
+}
+
+export interface StreamOptions extends CompletionOptions {
+  onFinish?: (text: string) => void;
+}
+
+// ─── Provider Factory ─────────────────────────────────────────────────────
+
+/**
+ * Create an AI SDK provider backed by OmniRoute.
+ * OmniRoute exposes an OpenAI-compatible endpoint, so we use @ai-sdk/openai.
+ */
+export function createOmniRouteAIProvider(config: AIProviderConfig = {}) {
+  const baseURL =
+    config.baseURL ||
+    process.env.OMNIROUTE_BASE_URL ||
+    "http://127.0.0.1:20128/v1";
+
+  const apiKey =
+    config.apiKey || process.env.OMNIROUTE_API_KEY || "omniroute";
+
+  return createOpenAI({
+    baseURL,
+    apiKey,
+    headers: {
+      "User-Agent": "integratewise-agent-runtime/1.0",
+    },
+  });
+}
+
+/** Default OmniRoute provider */
+const defaultProvider = createOmniRouteAIProvider();
+
+/**
+ * Get a model reference from OmniRoute.
+ * Usage: const model = getModel('glm-5.3-flash')
+ */
+export function getModel(modelId: string, config?: AIProviderConfig): LanguageModel {
+  if (config) {
+    return createOmniRouteAIProvider(config)(modelId);
+  }
+  return defaultProvider(modelId);
+}
+
+// ─── Adapter Class ────────────────────────────────────────────────────────
 
 export class AISDKAdapter {
-  private readonly modelId: string;
+  private provider: ReturnType<typeof createOmniRouteAIProvider>;
+  private defaultModelId: string;
 
-  constructor(private readonly options: AISDKAdapterOptions) {
-    this.modelId = options.modelId || "openai/gpt-4o";
+  constructor(config: AIProviderConfig = {}) {
+    this.provider = createOmniRouteAIProvider(config);
+    this.defaultModelId = config.defaultModelId || "auto/best-free";
   }
 
-  async complete(_messages: ModelMessageLike[], _systemPrompt?: string): Promise<string> {
-    throw new Error(
-      "AI SDK runtime adapter is not wired in this build. Install `ai` and `@ai-sdk/openai`, then remove the diagnostic guard."
-    );
-  }
-}
+  /**
+   * Generate text (non-streaming).
+   */
+  async complete(
+    messages: ModelMessageLike[],
+    options: CompletionOptions = {}
+  ): Promise<CompletionResult> {
+    const modelId = this.defaultModelId;
+    const systemMsg = messages.find((m) => m.role === "system");
+    const otherMsgs = messages.filter((m) => m.role !== "system");
 
-export function createOpenAICompatibleProvider(_config: AIProviderConfig = {}): AISDKProvider {
-  return (modelId: string) => ({
-    generateText: async () => ({ text: `[stub] no provider wired for ${modelId}` }),
-    streamText: async () => ({ textStream: async function* () {} }),
-  });
+    const result = await generateText({
+      model: this.provider(modelId),
+      system: systemMsg?.content,
+      messages: otherMsgs.map((m) => ({
+        role: m.role as "user" | "assistant",
+        content: m.content,
+      })),
+      maxTokens: options.maxTokens || 2000,
+      temperature: options.temperature,
+      tools: options.tools,
+      maxSteps: options.maxSteps || 10,
+    });
+
+    return {
+      text: result.text,
+      model: modelId,
+      usage: result.usage
+        ? {
+            promptTokens: result.usage.promptTokens,
+            completionTokens: result.usage.completionTokens,
+            totalTokens: result.usage.totalTokens,
+          }
+        : undefined,
+      toolCalls: result.steps?.flatMap((step) =>
+        (step.toolCalls || []).map((tc) => ({
+          toolName: tc.toolName,
+          args: tc.args as Record<string, unknown>,
+          result: (step.toolResults || []).find(
+            (tr) => tr.toolCallId === tc.toolCallId
+          )?.result,
+        }))
+      ),
+      finishReason: result.finishReason,
+      steps: result.steps?.length,
+    };
+  }
+
+  /**
+   * Stream text.
+   */
+  async *stream(
+    messages: ModelMessageLike[],
+    options: StreamOptions = {}
+  ): AsyncGenerator<string, void, unknown> {
+    const modelId = this.defaultModelId;
+    const systemMsg = messages.find((m) => m.role === "system");
+    const otherMsgs = messages.filter((m) => m.role !== "system");
+
+    const result = streamText({
+      model: this.provider(modelId),
+      system: systemMsg?.content,
+      messages: otherMsgs.map((m) => ({
+        role: m.role as "user" | "assistant",
+        content: m.content,
+      })),
+      maxTokens: options.maxTokens || 2000,
+      tools: options.tools,
+      maxSteps: options.maxSteps || 10,
+      onFinish: options.onFinish
+        ? ({ text }) => options.onFinish!(text)
+        : undefined,
+    });
+
+    for await (const chunk of result.textStream) {
+      yield chunk;
+    }
+  }
+
+  /**
+   * Generate with a specific model (for capability-routed requests).
+   */
+  async completeWithModel(
+    modelId: string,
+    messages: ModelMessageLike[],
+    options: CompletionOptions = {}
+  ): Promise<CompletionResult> {
+    const systemMsg = messages.find((m) => m.role === "system");
+    const otherMsgs = messages.filter((m) => m.role !== "system");
+
+    const result = await generateText({
+      model: this.provider(modelId),
+      system: systemMsg?.content,
+      messages: otherMsgs.map((m) => ({
+        role: m.role as "user" | "assistant",
+        content: m.content,
+      })),
+      maxTokens: options.maxTokens || 2000,
+      temperature: options.temperature,
+      tools: options.tools,
+      maxSteps: options.maxSteps || 10,
+    });
+
+    return {
+      text: result.text,
+      model: modelId,
+      usage: result.usage
+        ? {
+            promptTokens: result.usage.promptTokens,
+            completionTokens: result.usage.completionTokens,
+            totalTokens: result.usage.totalTokens,
+          }
+        : undefined,
+      finishReason: result.finishReason,
+      steps: result.steps?.length,
+    };
+  }
 }

@@ -6,7 +6,8 @@ import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ChevronDown, Sparkles } from "lucide-react";
 import { IntegrateWiseLogo } from "@/components/integratewise-logo";
-import { CURRENT_VIEWER, visibleProjectionGroups } from "@/lib/projections";
+import { resolveViewerFromDepartment, visibleProjectionGroups } from "@/lib/projections";
+import { useDepartment } from "@/components/providers/department-provider";
 
 interface SidebarProps {
   onSearchClick: () => void;
@@ -24,7 +25,9 @@ const PROJECTION_LABEL: Record<string, string> = {
 
 export function Sidebar({ onAIClick }: SidebarProps) {
   const pathname = usePathname();
-  const groups = useMemo(() => visibleProjectionGroups(CURRENT_VIEWER), []);
+  const { slug, department } = useDepartment();
+  const viewer = useMemo(() => resolveViewerFromDepartment(slug), [slug]);
+  const groups = useMemo(() => visibleProjectionGroups(viewer), [viewer]);
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   const isActive = (href: string) => {
@@ -155,7 +158,7 @@ export function Sidebar({ onAIClick }: SidebarProps) {
               Customer Zero Team
             </p>
             <p className="truncate text-xs text-sidebar-foreground/60 capitalize">
-              {CURRENT_VIEWER.role} · {CURRENT_VIEWER.department}
+              {viewer.role} · {department?.name || viewer.department}
             </p>
           </div>
         </Link>
