@@ -50,6 +50,18 @@ export interface SpineEntity {
   /** Provenance tracking (derived from evidence_refs) */
   provenance: EntityProvenance;
 
+  /** Tenant ID */
+  tenant_id?: string;
+
+  /** Created timestamp */
+  created_at?: string;
+
+  /** Source tool / connector */
+  source_tool?: string;
+
+  /** Source ID in originating tool */
+  source_id?: string;
+
   // ── First-Class Operational Business Fields (Never trapped in metadata) ──
 
   // Communication (Email)
@@ -480,6 +492,10 @@ export function mapSpineEntityToView(entity: CanonicalEntityEnvelope): SpineEnti
   return {
     id: entity.canonical_id,
     entity_type: entity.entity_type,
+    tenant_id: entity.tenant_id,
+    source_tool: (payload.source_tool as string) || (payload.source as string) || "canonical-spine",
+    source_id: (payload.source_id as string) || entity.canonical_id,
+    created_at: entity.metadata?.created_at || entity.valid_from || new Date().toISOString(),
     name:
       (payload.name as string) ||
       (payload.title as string) ||

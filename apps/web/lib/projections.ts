@@ -131,6 +131,89 @@ export const CURRENT_VIEWER: ProjectionViewer = {
   capabilities: ["work:read", "work:approve", "knowledge:read", "platform:read", "admin:read"],
 };
 
+export function resolveViewerFromDepartment(slug?: string | null): ProjectionViewer {
+  if (!slug) return CURRENT_VIEWER;
+  const s = slug.toLowerCase();
+  if (s === "founder" || s === "executive" || s === "ceo") {
+    return {
+      role: "founder",
+      department: "founder",
+      industry: "saas",
+      capabilities: ["work:read", "work:approve", "knowledge:read", "platform:read", "admin:read", "founder.*"],
+    };
+  }
+  if (s === "sales" || s === "salesops") {
+    return {
+      role: "sales-rep",
+      department: "sales",
+      industry: "saas",
+      capabilities: ["work:read", "work:approve", "knowledge:read", "sales.*"],
+    };
+  }
+  if (s === "customer-success" || s === "cs" || s === "account-success") {
+    return {
+      role: "csm",
+      department: "customer-success",
+      industry: "saas",
+      capabilities: ["work:read", "work:approve", "knowledge:read", "cs.*"],
+    };
+  }
+  if (s === "marketing" || s === "campaigns" || s === "demand-gen") {
+    return {
+      role: "marketing-manager",
+      department: "marketing",
+      industry: "saas",
+      capabilities: ["work:read", "work:approve", "knowledge:read", "marketing.*"],
+    };
+  }
+  if (s === "finance" || s === "billing" || s === "revops") {
+    return {
+      role: "finance-manager",
+      department: "finance",
+      industry: "saas",
+      capabilities: ["work:read", "work:approve", "knowledge:read", "finance.*"],
+    };
+  }
+  if (s === "operations" || s === "bizops" || s === "ops") {
+    return {
+      role: "operations-manager",
+      department: "operations",
+      industry: "saas",
+      capabilities: ["work:read", "work:approve", "knowledge:read", "operations.*"],
+    };
+  }
+  if (s === "product") {
+    return {
+      role: "product-manager",
+      department: "product",
+      industry: "saas",
+      capabilities: ["work:read", "work:approve", "knowledge:read", "product.*"],
+    };
+  }
+  if (s === "engineering" || s === "tech" || s === "dev") {
+    return {
+      role: "engineer",
+      department: "engineering",
+      industry: "saas",
+      capabilities: ["work:read", "work:approve", "knowledge:read", "engineering.*"],
+    };
+  }
+  if (s === "support" || s === "service") {
+    return {
+      role: "support-agent",
+      department: "support",
+      industry: "saas",
+      capabilities: ["work:read", "work:approve", "knowledge:read", "support.*"],
+    };
+  }
+  return {
+    role: "operator",
+    department: s,
+    industry: "saas",
+    capabilities: ["work:read", "work:approve", "knowledge:read", `${s}.*`],
+  };
+}
+
 // ── Static groups (same structure for every viewer; visibility is capability/role filtered) ──
 
 const HOME_GROUP: ProjectionGroup = {

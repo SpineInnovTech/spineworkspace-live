@@ -179,7 +179,13 @@ export class EntityAssembler {
           version: meta.version || 1,
           valid_from: row.created_at,
           valid_until: null,
-          payload: meta,
+          payload: {
+            ...meta,
+            name: row.name ?? meta.name,
+            status: row.status ?? meta.status,
+            source_tool: row.source_tool ?? meta.source_tool,
+            source_id: row.source_id ?? meta.source_id,
+          },
           evidence_refs: meta.evidence_refs || [],
           permissions: meta.permissions || { readers: [], writers: [], deleters: [], capabilities: [] },
           metadata: {

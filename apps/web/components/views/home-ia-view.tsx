@@ -25,6 +25,18 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useDepartment } from "@/components/providers/department-provider";
+import {
+  FounderDashboard,
+  SalesDashboard,
+  CSDashboard,
+  MarketingDashboard,
+  FinanceDashboard,
+  OperationsDashboard,
+  ProductDashboard,
+  EngineeringDashboard,
+  AdminDashboard,
+} from "@/components/workbench/dashboards";
 
 interface DailyBriefItem {
   id: string;
@@ -55,7 +67,10 @@ interface HomeIAViewProps {
 }
 
 export function HomeIAView({ userId }: HomeIAViewProps) {
-  const [activeTab, setActiveTab] = useState<"brief" | "canvas" | "agents" | "governance">("brief");
+  const { department, profile } = useDepartment();
+  const currentSlug = department?.slug || profile?.projectionId || "founder";
+
+  const [activeTab, setActiveTab] = useState<"brief" | "canvas" | "governance">("brief");
   const [promptInput, setPromptInput] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [messages, setMessages] = useState<
@@ -64,7 +79,7 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
     {
       role: "assistant",
       content:
-        "Good morning! I've completed the overnight Signal Sweep across all 18 projection domains. 3 urgent approvals and 1 renewal risk require your review.",
+        "Good morning! I've completed the overnight Signal Sweep across all operational domains. Live KPIs, governance proposals, and priority tasks are synchronized with Spine.",
       timestamp: "Just now",
     },
   ]);
@@ -120,12 +135,12 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
     },
     {
       id: "prop-2",
-      title: "Sync verified deal stage milestones to HubSpot and Stripe",
-      role: "RevOps Agent",
+      title: "Generate Q3 Financial Runway Forecast from QuickBooks Sync",
+      role: "Finance Agent",
       confidence: 0.98,
       governanceLevel: "automatic",
-      actionType: "sync_connectors",
-      status: "pending",
+      actionType: "generate_report",
+      status: "approved",
     },
     {
       id: "prop-3",
@@ -135,33 +150,6 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
       governanceLevel: "hitl_required",
       actionType: "create_backlog_item",
       status: "pending",
-    },
-  ]);
-
-  const [kpis] = useState([
-    {
-      label: "Active Pipeline ARR",
-      value: "$4.2M",
-      trend: "up",
-      color: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-    },
-    {
-      label: "Pending Approvals",
-      value: "3",
-      trend: "up",
-      color: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-    },
-    {
-      label: "Active Agents & Tools",
-      value: "39 Active",
-      trend: "neutral",
-      color: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-    },
-    {
-      label: "Spine Context Health",
-      value: "99.8%",
-      trend: "up",
-      color: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
     },
   ]);
 
@@ -189,13 +177,49 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
     setActionProposals((prev) => prev.map((p) => (p.id === id ? { ...p, status: "approved" } : p)));
   };
 
+  const renderRoleDashboard = () => {
+    switch (currentSlug) {
+      case "sales":
+        return <SalesDashboard />;
+      case "cs":
+      case "customer-success":
+      case "account-success":
+        return <CSDashboard />;
+      case "marketing":
+        return <MarketingDashboard />;
+      case "finance":
+        return <FinanceDashboard />;
+      case "operations":
+      case "bizops":
+      case "businessops":
+        return <OperationsDashboard />;
+      case "engineering":
+      case "technology":
+      case "productengineering":
+        return <EngineeringDashboard />;
+      case "product":
+        return <ProductDashboard />;
+      case "admin":
+      case "administration":
+      case "it-admin":
+        return <AdminDashboard />;
+      case "founder":
+      case "strategy":
+      case "executive":
+      default:
+        return <FounderDashboard />;
+    }
+  };
+
   return (
     <div className="flex flex-col h-[calc(100vh-4rem)] bg-background overflow-hidden">
       {/* OWUI Top Command & Context Assembly Header */}
       <header className="border-b bg-card px-6 py-4 flex flex-wrap items-center justify-between gap-4 shrink-0">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">Agentic Workspace</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+              {department?.name ?? "Executive"} Command Hub
+            </h1>
             <Badge
               variant="outline"
               className="bg-primary/10 text-primary border-primary/20 flex items-center gap-1.5 py-0.5"
@@ -205,7 +229,7 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
             </Badge>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Universal OODA Command Center • 18 Department Projections Synchronized
+            Role Brief & Operations • Unified Spine Sync
           </p>
         </div>
 
@@ -220,8 +244,8 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <Activity className="h-3.5 w-3.5" />
-            Daily Brief
+            <Sparkles className="h-3.5 w-3.5" />
+            Command Center
           </button>
           <button
             onClick={() => setActiveTab("canvas")}
@@ -232,8 +256,8 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <LayoutGrid className="h-3.5 w-3.5" />
-            Interactive Canvas
+            <Layers className="h-3.5 w-3.5" />
+            Planning Canvas
           </button>
           <button
             onClick={() => setActiveTab("governance")}
@@ -254,140 +278,57 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
       <div className="flex-1 flex overflow-hidden">
         {/* Left / Center Work Area */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {/* KPI Radar Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {kpis.map((kpi) => (
-              <Card key={kpi.label} className="bg-card border shadow-none">
-                <CardContent className="pt-4 pb-3">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-muted-foreground font-medium">{kpi.label}</span>
-                      <span
-                        className={cn("text-xs font-semibold px-2 py-0.5 rounded-full", kpi.color)}
-                      >
-                        {kpi.value}
-                      </span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
           {activeTab === "brief" && (
             <div className="space-y-6">
-              {/* Daily Brief & Priority Stream */}
-              <Card className="shadow-none">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center justify-between">
-                    <span className="flex items-center gap-2">
-                      <Zap className="h-4 w-4 text-amber-500" />
-                      Twin Priority Execution Queue
-                    </span>
-                    <Badge variant="secondary" className="text-xs">
-                      {briefItems.length} Actions
-                    </Badge>
-                  </CardTitle>
-                  <CardDescription className="text-xs">
-                    Assembled from overnight Signal Sweeps and cross-department telemetry
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {briefItems.map((item) => (
-                    <div
-                      key={item.id}
-                      className={cn(
-                        "p-3.5 rounded-lg border transition hover:border-primary/40",
-                        item.status === "urgent"
-                          ? "bg-red-500/5 border-red-500/20"
-                          : "bg-muted/30 border-muted"
-                      )}
-                    >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1 space-y-1">
-                          <div className="flex items-center gap-2">
-                            <h3 className="font-medium text-sm text-foreground">{item.title}</h3>
-                            {item.status && (
-                              <Badge
-                                variant="outline"
-                                className={cn(
-                                  "text-[10px] px-1.5 py-0 uppercase font-semibold",
-                                  item.status === "urgent"
-                                    ? "bg-red-500/10 text-red-600 border-red-200"
-                                    : "bg-amber-500/10 text-amber-600 border-amber-200"
-                                )}
-                              >
-                                {item.status}
-                              </Badge>
-                            )}
-                          </div>
-                          {item.description && (
-                            <p className="text-xs text-muted-foreground">{item.description}</p>
-                          )}
-                          {item.linkedEntity && (
-                            <div className="text-[11px] text-muted-foreground pt-1 flex items-center gap-2">
-                              <span className="font-medium text-foreground/80">
-                                {item.linkedEntity.type}:
-                              </span>
-                              <span>{item.linkedEntity.name}</span>
-                              {item.impactScore && (
-                                <span className="ml-auto text-primary font-semibold">
-                                  Impact: {item.impactScore}/100
-                                </span>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
+              {/* Domain Specific Command Center */}
+              {renderRoleDashboard()}
 
               {/* Governed Action Proposals */}
               <Card className="shadow-none border-primary/20 bg-primary/[0.01]">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                    Human-in-the-Loop Action Proposals
+                    <ShieldCheck className="h-4 w-4 text-primary" />
+                    Agentic Proposals (Governed by HITL)
                   </CardTitle>
                   <CardDescription className="text-xs">
-                    Autonomous agents have drafted these actions. No state is mutated without
-                    explicit approval.
+                    Autonomous proposals formulated by specialized role agents awaiting approval
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {actionProposals.map((prop) => (
                     <div
                       key={prop.id}
-                      className="p-3.5 rounded-lg border bg-card flex items-center justify-between gap-4"
+                      className="p-3 rounded-lg border bg-card flex items-center justify-between gap-4 text-xs"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-foreground">
-                            {prop.title}
-                          </span>
-                          <Badge variant="secondary" className="text-[10px]">
+                          <span className="font-semibold text-foreground">{prop.title}</span>
+                          <Badge variant="outline" className="text-[10px]">
                             {prop.role}
                           </Badge>
                         </div>
-                        <p className="text-[11px] text-muted-foreground">
-                          Confidence: {(prop.confidence * 100).toFixed(0)}% • Level:{" "}
-                          {prop.governanceLevel}
-                        </p>
+                        <div className="text-[11px] text-muted-foreground flex items-center gap-3">
+                          <span>Confidence: {(prop.confidence * 100).toFixed(0)}%</span>
+                          <span>•</span>
+                          <span className="capitalize">
+                            {prop.governanceLevel.replace("_", " ")}
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2">
+
+                      <div className="flex items-center gap-2 shrink-0">
                         {prop.status === "approved" ? (
-                          <Badge className="bg-emerald-600 text-white text-xs">
-                            Approved & Queued
+                          <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/20 text-[10px]">
+                            Approved
                           </Badge>
                         ) : (
                           <Button
                             size="sm"
+                            className="text-xs h-7 gap-1"
                             onClick={() => handleApproveProposal(prop.id)}
-                            className="h-8 text-xs font-medium"
                           >
-                            Approve & Execute
+                            <CheckCircle2 className="h-3 w-3" />
+                            Approve Action
                           </Button>
                         )}
                       </div>

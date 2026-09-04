@@ -23,7 +23,8 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { Badge } from "@/components/ui/badge";
-import { visibleProjectionGroups, CURRENT_VIEWER } from "@/lib/projections";
+import { visibleProjectionGroups, resolveViewerFromDepartment } from "@/lib/projections";
+import { useDepartment } from "@/components/providers/department-provider";
 
 interface CommandPaletteProps {
   open?: boolean;
@@ -38,7 +39,9 @@ export function GlobalCommandPalette({
 }: CommandPaletteProps) {
   const [internalOpen, setInternalOpen] = useState(false);
   const router = useRouter();
-  const groups = useMemo(() => visibleProjectionGroups(CURRENT_VIEWER), []);
+  const { slug } = useDepartment();
+  const viewer = useMemo(() => resolveViewerFromDepartment(slug), [slug]);
+  const groups = useMemo(() => visibleProjectionGroups(viewer), [viewer]);
 
   const isOpen = controlledOpen ?? internalOpen;
   const setOpen = onOpenChange ?? setInternalOpen;
