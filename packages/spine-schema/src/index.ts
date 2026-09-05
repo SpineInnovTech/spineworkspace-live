@@ -54,3 +54,25 @@ export * from "./business-domain-coverage.js";
 
 // Account Intelligence — 14-table schema with 233 typed fields and utility functions
 export * from "./account-intelligence.js";
+
+// Universal Account Anchor Architecture — Account as gravitational center
+export * from "./account-anchor.js";
+
+// Real database schema — mirrors Neon Postgres + D1 tables
+export * from "./spine-database-schema.js";
+
+// Internal Domain Schemas — 17-table schema across Personal, HR, Legal, and Founder Ops
+export * from "./domain-schemas/internal-domain.js";
+
+// Product, Service & Support — 10-table schema covering product engineering,
+// professional services delivery, and customer support operations
+export * from "./domain-schemas/product-service-domain.js";
+
+// Operations Domain — 11-table schema covering Finance/RevOps, Business Ops, and Internal Ops
+export * from "./domain-schemas/operations-domain.js";
+
+// Revenue Domain — Sales (5), Marketing (4), Content (2) — 11 tables, 181 typed fields
+export * from "./domain-schemas/revenue-domain.js";
+
+// Account Success & Technical Account Success — 12-table schema with ~220 typed fields
+export * from "./domain-schemas/account-success-domain.js";
