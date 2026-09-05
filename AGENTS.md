@@ -7,7 +7,13 @@
 
 ## What this project is
 
-IntegrateWise is a **self-organizing operational workspace** built over a mandatory enterprise continuity substrate. The product is **SpineWorkspace** — a human–AI work coordination environment centered on Business Context.
+Three things, precisely:
+
+> **SpineWorkspace:** the self-organizing shared workspace where humans and AI work from the same governed business context, each with its own continuity memory.
+>
+> **IntegrateWise:** the infrastructure platform that connects the ecosystem, preserves context and continuity, and coordinates governed execution through verification and reconciliation.
+>
+> **Spine Fabric:** the living, adaptive data fabric at the base of the stack — the single source of truth for business context and connection state — through which every tool, host, human, and agent connects once and continues forever.
 
 **Core thesis:** Account is the gravitational center. Everything that happens is counted against an Account. Then classified by Domain. Then categorized by Connector Category. Connector state is owned once, centrally, by the spine. Once connected, no other host/agent may reconnect the same connector; it must read through the spine.
 
