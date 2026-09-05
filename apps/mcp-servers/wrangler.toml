@@ -1,4 +1,4 @@
-name = "integratewise-mcp-servers"
+name = "spine-mcp-gateway"
 main = "src/index.ts"
 compatibility_date = "2024-08-06"
 
@@ -6,40 +6,66 @@ compatibility_date = "2024-08-06"
 account_id = "YOUR_CLOUDFLARE_ACCOUNT_ID"
 workers_dev = true
 
-# Environment configurations
+# Custom domain: mcp.spineworkspace.com
 [env.production]
-name = "integratewise-mcp-servers-prod"
+name = "spine-mcp-gateway-prod"
 routes = [
-  { pattern = "mcp-*.integratewise.workers.dev/*", zone_id = "YOUR_ZONE_ID" }
+  { pattern = "mcp.spineworkspace.com/*", zone_id = "YOUR_ZONE_ID" }
 ]
 vars = { ENVIRONMENT = "production" }
 
 [env.staging]
-name = "integratewise-mcp-servers-staging"
+name = "spine-mcp-gateway-staging"
 routes = [
-  { pattern = "mcp-staging-*.integratewise.workers.dev/*", zone_id = "YOUR_ZONE_ID" }
+  { pattern = "mcp-staging.spineworkspace.com/*", zone_id = "YOUR_ZONE_ID" }
 ]
 vars = { ENVIRONMENT = "staging" }
 
 [env.development]
-name = "integratewise-mcp-servers-dev"
+name = "spine-mcp-gateway-dev"
 vars = { ENVIRONMENT = "development" }
 
 # Secrets (set via `wrangler secret put`)
-# - ANTHROPIC_API_KEY
-# - OPENAI_API_KEY
-# - GITHUB_TOKEN
-# - SLACK_BOT_TOKEN
-# - SLACK_SIGNING_SECRET
-# - DATABASE_URL
-# - BRAVE_SEARCH_API_KEY
-# - SENTRY_AUTH_TOKEN
-# - GRAFANA_API_TOKEN
+# AUTH_SECRET           — JWT signing secret
+# OAUTH_CLIENT_ID       — OAuth client ID
+# OAUTH_CLIENT_SECRET   — OAuth client secret
+# DATABASE_URL          — Neon Postgres connection string
+
+# Service bindings (connect to other Workers)
+[[services]]
+binding = "SPINE"
+service = "integratewise-spine"
+
+[[services]]
+binding = "CONNECTOR"
+service = "integratewise-connector"
+
+[[services]]
+binding = "HERMES"
+service = "integratewise-hermes"
+
+[[services]]
+binding = "GOVERN"
+service = "integratewise-govern"
+
+[[services]]
+binding = "GATEWAY"
+service = "integratewise-gateway"
+
+# D1 Database (edge cache)
+[[d1_databases]]
+binding = "EDGE_DB"
+database_name = "spine-edge-cache"
+database_id = "YOUR_D1_DATABASE_ID"
 
 # Queues for async processing
 [[queues.producers]]
 binding = "MCP_QUEUE"
 queue = "mcp-processing"
+
+[[queues.producers]]
+binding = "PIPELINE_QUEUE"
+queue = "spine-pipeline"
 
 [[queues.consumers]]
 queue = "mcp-processing"
@@ -56,9 +82,8 @@ preview_id = "YOUR_KV_PREVIEW_ID"
 
 # R2 Storage for file uploads
 [[r2_buckets]]
-binding = "MCP_STORAGE"
-bucket_name = "integratewise-mcp-files"
-jurisdiction = "eu"
+binding = "FILES"
+bucket_name = "spine-mcp-files"
 
 # Analytics
 [analytics]
@@ -70,4 +95,8 @@ command = "npm run build"
 cwd = "./apps/mcp-servers"
 
 # Limits
-limits = { cpu_seconds = 50 }
+limits = { cpu_seconds = 30 }
+
+# Cron triggers for health checks
+[triggers]
+crons = ["*/5 * * * *"]
