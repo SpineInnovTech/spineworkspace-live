@@ -1,488 +1,274 @@
-# AGENTS.md
+# IntegrateWise / SpineWorkspace — Agent Operating Guide
 
-> **Pointer doc.** This file orients agents and contributors. It is not a substitute for frozen technical contracts.
->
-> Product framing: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) (Founder Canon — current authority)  
-> Maintained roadmap: [`ROADMAP.md`](ROADMAP.md)  
-> Frozen technical contract: [`apps/web/public/docs/architecture/ARCHITECTURE_LOCK.md`](apps/web/public/docs/architecture/ARCHITECTURE_LOCK.md)
-
-**Current framing:** 2026-08-31  
-**Company:** IntegrateWise  
-**Product:** SpineWorkspace
+**Last updated:** 2026-09-05
+**Purpose:** Give every coding agent immediate context about the project, architecture, and current state.
 
 ---
 
-## 1. Identity and product boundary
+## What this project is
 
-These names are non-negotiable:
+IntegrateWise is a **self-organizing operational workspace** built over a mandatory enterprise continuity substrate. The product is **SpineWorkspace** — a human–AI work coordination environment centered on Business Context.
 
-| Term | Meaning |
-|---|---|
-| **IntegrateWise** | Company and platform builder. |
-| **`integratewise.ai`** | Company/platform domain. |
-| **SpineWorkspace** | Customer product and work environment. |
-| **`spineworkspace.com`** | Product domain. |
-
-Never call IntegrateWise the product. Never call SpineWorkspace the company.
-
-The product thesis is:
-
-> **SpineWorkspace is the shared operational work environment where humans and AI work together toward business objectives using contextual business memory, governed work allocation and connected execution across the software a business already uses.**
+**Core thesis:** Account is the gravitational center. Everything that happens is counted against an Account. Then classified by Domain. Then categorized by Connector Category. Connector state is owned once, centrally, by the spine. Once connected, no other host/agent may reconnect the same connector; it must read through the spine.
 
 ---
 
-## 2. Read order for agents
+## Repository structure
 
-Before changing architecture, product behavior, schemas, projections or execution paths:
-
-1. [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md) — Founder Canon (current authority for product identity, framing and work model).
-2. [`docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) — open alignment gaps and their resolution status.
-3. [`ROADMAP.md`](ROADMAP.md) — current delivery priority and exit criteria.
-4. [`ARCHITECTURE_LOCK.md`](apps/web/public/docs/architecture/ARCHITECTURE_LOCK.md) — frozen technical contract.
-5. Lineage only — legacy references below remain for historical evidence; treat any conflict with the Founder Canon as superseded:
-   [`PRODUCT_FRAMING_LOCK.md`](apps/web/public/docs/architecture/PRODUCT_FRAMING_LOCK.md), [`CANONICAL_ARCHITECTURE.md`](apps/web/public/docs/architecture/CANONICAL_ARCHITECTURE.md), [`CANONICAL_SPINE_CONVERGED.md`](apps/web/public/docs/architecture/CANONICAL_SPINE_CONVERGED.md), [`ADAPTIVE_WORKBENCH_CONSTITUTION.md`](apps/web/public/docs/architecture/ADAPTIVE_WORKBENCH_CONSTITUTION.md), [`CAPABILITY_FABRIC.md`](apps/web/public/docs/architecture/CAPABILITY_FABRIC.md).
-
-If a proposed change requires altering a frozen contract, stop treating it as an ordinary implementation change. Identify the contract, version the change and update the roadmap.
-
----
-
-## 3. Business Context is the top-level model
-
-Do not start implementation reasoning from UI screens, agents or individual tools.
-
-Start from:
-
-```text
-Business Goals / Needs
-        ↓
-Business Work
-        ↓
-Fragmented Source Systems
-        ↓
-Business Context Ingestion & Synthesis
-        ↓
-Spine Fabric
-        ↓
-Projection
-        ↓
-Human + Twin Work
-        ↓
-Governed Execution
-        ↓
-Source State
-        ↓
-Re-ingestion / Reconciliation
-        ↓
-Organizational Memory
-        ↓
-Next Work
+```
+integratewise-live/
+├── apps/                    # Frontend applications
+│   ├── web/                 # Main Next.js app (workbench, projections, views)
+│   ├── platform/            # Platform console
+│   ├── auth/                # Auth service
+│   ├── workspace/           # Workspace app
+│   ├── marketing/           # Marketing site
+│   └── ...
+├── services/                # Cloudflare Workers (backend)
+│   ├── spine/               # CANONICAL SPINE — entity store, workbench discovery
+│   ├── connector/           # Connector service — OAuth, sync routing
+│   ├── pipeline/            # Normalizer, canonical writer, memory promoter
+│   ├── gateway/             # API gateway, auth, routing
+│   ├── hermes/              # Execution runtime
+│   ├── govern/              # Governance runtime
+│   ├── twin-orchestrator/   # Twin reasoning, proposals, coordination
+│   ├── intelligence/        # AI agents, triage, synthesis
+│   ├── projection/          # Projection engine
+│   ├── loader/              # Data loader from connectors
+│   ├── normalizer/          # Data normalization
+│   ├── signals/             # Signal engine
+│   ├── knowledge/           # Knowledge base
+│   ├── continuity/          # Continuity assembler
+│   ├── task-management/     # Task scheduling, cron
+│   └── ...
+├── packages/                # Shared packages
+│   ├── spine-schema/        # CANONICAL SCHEMA — types, KPIs, field definitions
+│   ├── spine-entities/      # Entity type definitions
+│   ├── projection-engine/   # Projection composition
+│   ├── context-contracts/   # Context assembly contracts
+│   ├── contracts/           # Shared contracts
+│   ├── types/               # Shared TypeScript types
+│   ├── connectors/          # Connector implementations
+│   ├── workbenches/         # Workbench configurations
+│   └── ...
+├── sql-migrations/          # ALL database migrations (Neon Postgres + D1)
+├── migrations/              # Additional migrations
+├── docs/                    # Documentation
+├── scripts/                 # Build, deploy, verification scripts
+└── tests/                   # E2E, functional, edge tests
 ```
 
-The business context is the continuity substrate on which the human and AI work model operates.
-
 ---
 
-## 4. Spine Fabric authority
+## Two databases, two purposes
 
-The **Spine Fabric** is the contextual business-memory and operational-continuity substrate.
+### Neon Postgres (canonical Spine)
+The real database. Account-centric. All department tables reference `spine.account(account_id)`.
 
-It preserves business context, entities, relationships, Work, state, decisions, events, evidence, provenance, lineage, outcomes and organizational memory.
+Key migration: `sql-migrations/055_adaptive_spine_12x11_full.sql`
 
-### Canonical Spine vs operational sandbox
-
-```text
-SPINE FABRIC
-     │
-     ├── Canonical Spine
-     │     └── governed organizational truth
-     │
-     └── Operational Sandbox
-           └── bounded working context for human/AI execution
+```
+spine.account (ROOT ANCHOR)
+  ├── spine.contact, spine.goal, spine.metric, spine.signal
+  ├── sales.deal, sales.opportunity
+  ├── marketing.campaign, marketing.interaction_event
+  ├── revops.quota, revops.forecast, revops.kpi
+  ├── cs.account_health, cs.renewal, cs.outcome, cs.risk_register
+  ├── support.ticket, support.csat
+  ├── eng.sprint, eng.incident, eng.deploy
+  ├── product.feature, product.usage_metric
+  ├── finance.invoice, finance.payment, finance.rev_rec_schedule
+  ├── legal.contract, legal.clause, legal.obligation
+  ├── hr.employee, hr.comp_band, hr.engagement, hr.attrition_risk
+  └── industry_saas.*, industry_ps.*, industry_hc.*, industry_edu.*, industry_mfg.*
 ```
 
-**AI does not receive unrestricted canonical-Spine authority.** AI/runtime participants operate on governed operational/sandbox context derived from Spine.
+### D1/SQLite (edge cache + operational)
+Edge cache for fast reads. Generic entity store with JSONB payload.
 
-Do not create an AI-owned truth store that competes with Spine.
+Key migration: `sql-migrations/080_canonical_spine_entities.sql`
 
----
-
-## 5. Business Context ingestion and Triage
-
-Canonical flow:
-
-```text
-Source Tools
-→ Connector / Ingestion
-→ Preprocessor
-→ Normalization / Identity Resolution
-→ Triage
-→ Context Assembly
-→ Spine Fabric
+```
+spine_entities, spine_relationships, spine_timeline
+spine_entity_resolution, spine_tenant_config, spine_root_concepts
+connections, connectors, sync-jobs, webhooks, schemas, capabilities
 ```
 
-Mandatory doctrine:
+---
 
-> **Triage classifies. Governance decides. Pipeline promotes. Spine owns organizational memory. Twin consumes governed context.**
+## Canonical schema package (`packages/spine-schema/`)
 
-Triage must not directly promote arbitrary data into canonical organizational memory.
+This is the TypeScript schema layer. Key files:
 
-AI-generated output is not canonical truth merely because a model produced it.
+### Core architecture
+| File | What it is |
+|------|-----------|
+| `spine-database-schema.ts` | Maps 1:1 to actual Neon + D1 tables (60+ interfaces) |
+| `account-anchor.ts` | Universal Account Anchor, BridgeKeys, ActivityCounters, Connector governance |
+| `universal-envelope.ts` | Universal Spine Record Envelope (26 fields) |
+| `entities.ts` | Root concepts (Organization, Person, Team, etc.) |
+
+### Domain schemas
+| File | Domains covered |
+|------|----------------|
+| `account-intelligence.ts` | Account Intelligence (14 tables, 233 fields) |
+| `domain-schemas/account-success-domain.ts` | Account Success + Technical Account Success |
+| `domain-schemas/revenue-domain.ts` | Sales + Marketing + Content |
+| `domain-schemas/operations-domain.ts` | Finance/RevOps + Business Ops + Ops |
+| `domain-schemas/product-service-domain.ts` | Product Engineering + Service + Support |
+| `domain-schemas/internal-domain.ts` | Personal + HR + Legal + Founder Ops |
+
+### KPI and signal layer
+| File | What it is |
+|------|-----------|
+| `kpi.ts` | 71 KPIs with 12 business context fields each |
+| `kpi-families.ts` | 13 KPI families with signal→work chains |
+| `signal.ts` | Signal contract (26 fields) + createSignalFromKPI |
+| `work.ts` | Work contract (32 fields) |
+
+### Business context
+| File | What it is |
+|------|-----------|
+| `business-context.ts` | 10 Universal Field Groups + 13 Domain Context interfaces |
+| `business-domain-coverage.ts` | 13 domain coverage registrations |
+| `canonical-object-inventory.ts` | Full field definitions for 32 canonical objects |
 
 ---
 
-## 6. Projection model
+## The governing principles
 
-There is one organizational reality, not one database per user or domain.
-
-```text
-ONE ORGANIZATIONAL REALITY
-        ↓
-    SPINE SCHEMA
-        ↓
- PROJECTION ENGINE
-        ↓
-Role + Domain + Responsibility
-+ Authority + Policy + Relevance
-        ↓
-USER WORK CONTEXT
-```
-
-Projections may differ by role, domain, responsibility, authority and relevance without duplicating canonical truth.
-
-Cross-team and cross-domain work must preserve shared underlying context.
+1. **Account is the root anchor.** Every meaningful event must resolve to an `account_id`.
+2. **Bridge keys connect everything.** `linked_initiative_id`, `linked_feature_id`, `linked_ticket_id`, etc.
+3. **Count everything that happens across an account.** Activity counters track the pulse.
+4. **Connectors connect once in Spine.** No duplicate connections through different hosts/agents.
+5. **Connector data flows from Spine.** Once connected, read from Spine — not source systems.
+6. **Progressive data maturation.** Stage1 (visibility) → Stage2 (diagnosis) → Stage3 (optimization).
+7. **Traceability first, context second.** Bridge keys on Day 1. Rich fields grow with adoption.
 
 ---
 
-## 7. Human Workbench
+## Key services and what they do
 
-The **Human Workbench** is the human operational surface of SpineWorkspace.
+### `services/spine/` — The Canonical Spine
+- `schema.sql.ts` — D1 schema (connections, connectors, sync-jobs, webhooks)
+- `canonical-store.ts` — Entity CRUD, relationships, timeline, entity resolution
+- `entity-store.ts` — Generic entity store backed by D1
+- `neon-workbench.ts` — Neon Postgres routes for discovery, activities, entities, knowledge, memories
 
-Canonical experience areas:
+### `services/connector/` — Connector Service
+- Routes to loader, MCP, store via service bindings
+- OAuth via Nango
+- Capability dispatch through governed path
 
-- **Today / Personal Work**
-- **Communications**
-- **Organization Memory / Knowledge**
-- **Work**, including domain, entity, operational and KPI views
+### `services/pipeline/` — Normalization Pipeline
+- `normalizer/normalize.ts` — Validation, dedup, trust scoring, version management
+- `canonical/canonical-writer.ts` — Canonical promotion
+- `memory-promoter.ts` — Memory promotion through triage→governance→publish
 
-The Workbench is adaptive through projection. Do not create separate products or separate truth stores for each domain.
+### `services/gateway/` — API Gateway
+- Auth, routing, tenant resolution
+- Public API surface
 
-The user should be able to work across connected systems from the contextual work environment without pretending that the source systems cease to exist.
+### `services/hermes/` — Execution Runtime
+- Orchestrates approved execution
+- Retries, tool coordination, outcome collection
 
----
+### `services/govern/` — Governance Runtime
+- Authority, risk, approval evaluation
+- Policy enforcement
 
-## 8. Twin Workbench and Twin
-
-Every user has one **Twin** for their work.
-
-The Twin is the user's AI work partner and coordination intelligence. It consumes governed operational context and can:
-
-- understand Work;
-- assemble context;
-- reason and propose;
-- plan and coordinate;
-- delegate bounded work;
-- invoke governed capabilities;
-- monitor execution;
-- verify results;
-- report outcomes.
-
-The Twin is not the canonical truth authority.
-
-### Coworker
-
-**Coworker** is the contextual companion between active Human Workbench interaction and the Twin.
-
-It gathers context from the user's active interaction, retrieves information and supports communication/continuity.
-
-Coworker is not a second orchestration authority.
+### `services/twin-orchestrator/` — Twin Runtime
+- Reasoning, proposals, proactive monitoring
+- OODA loop (Observe, Orient, Decide, Act)
 
 ---
 
-## 9. Work and allocation
+## SQL migrations
 
-**Work** is the primary coordination unit. **Task** is a component of Work.
+All migrations live in `sql-migrations/`. Key ones:
 
-Work can be allocated among:
-
-- Human;
-- Twin;
-- domain/specialist agent;
-- external agent;
-- connected system/workflow;
-- Human + AI.
-
-Allocation considers capability, authority, responsibility, risk, complexity, context, urgency, cost, availability and policy.
-
-Do not reduce the architecture to "what tasks can AI automate?" The product question is:
-
-> **How should humans and AI share the work required to achieve the business objective?**
+| Migration | What it does |
+|-----------|-------------|
+| `055_adaptive_spine_12x11_full.sql` | Complete Neon schema: 12 departments × 11 industries |
+| `080_canonical_spine_entities.sql` | D1 entity store, relationships, timeline, resolution |
+| `033_spine_accounts_intelligence.sql` | Account intelligence tables |
+| `051_tenant_spine_config.sql` | Tenant configuration |
+| `085_spine_mapping_plane.sql` | Versioned field mapping |
+| `086_spine_operational_business_expected_fields.sql` | Expected fields per entity type |
+| `087_neon_operational_business_views.sql` | Neon views for operational data |
 
 ---
 
-## 10. Bridge and communication
+## What was built in the last session (2026-09-05)
 
-The **Bridge** is the governed communication and execution boundary around Spine.
+### Commits:
+- `cbe82d8c` — Canonical object inventory, 13-domain coverage, role workbooks, KPI enrichment
+- `7d8cc4fb` — Account-centric architecture, domain schemas, real DB schema mapping
 
-```text
-Human Workbench
-      ↕
-     Spine
-      ↕
-     Twin
-      ↕
- Agents / Workflows
-      ↕
-MCP / ACP / ADK / Orchestrator
-      ↕
-Connected Tools / Services
-```
-
-- **MCP:** AI ↔ tool/resource interaction.
-- **ACP:** governed agent ↔ agent/Twin contextual handoff.
-- **ADK:** agent development/runtime mechanism.
-- **Orchestrator:** durable coordination, retries, dependencies, approvals and bounded agent execution.
-
-These mechanisms enable the work model. They are not alternative product identities.
-
-Context crossing the Bridge must remain bounded by Work, authority, constraints and evidence requirements.
+### What was added:
+1. **`spine-database-schema.ts`** — 60+ interfaces mapping 1:1 to actual database tables
+2. **`account-anchor.ts`** — Universal Account Anchor, BridgeKeys, ActivityCounters, Connector governance, CrossDomainTrace, DomainMaturation
+3. **`domain-schemas/`** (5 files) — All 15 domains with 77 interfaces and 1,373 fields
+4. **`canonical-object-inventory.ts`** — 32 canonical objects with full field definitions
+5. **`kpi-families.ts`** — 13 KPI families with signal→work chains
+6. **`business-domain-coverage.ts`** — 13 domain coverage registrations
+7. **`kpi.ts` enrichment** — 71 KPIs with 12 new business context fields each
+8. **`account-intelligence.ts`** — 14 tables, 233 fields matching the Accounts Intelligence reference
 
 ---
 
-## 11. Execution and source continuity
+## What the next agent should know
 
-Canonical loop:
+### The schema is now comprehensive but not yet wired
+The TypeScript types exist but they're not yet connected to:
+- The actual Neon Postgres queries in `neon-workbench.ts`
+- The projection engine
+- The workbench UI
+- The normalizer's entity type resolution
 
-```text
-Need
-→ Goal
-→ Work Graph
-→ Context
-→ Projection
-→ Human / Twin
-→ Allocation
-→ Governance
-→ Execution
-→ Source State
-→ Re-ingestion
-→ Verification
-→ Reconciliation
-→ Memory / Knowledge
-→ Next Work
-```
+### The connective tissue is defined but not enforced
+`BridgeKeys` (20 foreign keys) and `AccountActivityCounters` (45 counters) are defined in `account-anchor.ts` but not yet:
+- Populated by the normalizer
+- Queried by the projection engine
+- Displayed in the workbench
 
-Execution success is not equivalent to business completion.
+### The connector governance model is defined but not implemented
+`ConnectorConnection` with `connected_by_host` and `is_primary_for_category` is defined but the actual duplicate-connection-blocking logic needs to be implemented in the connector service.
 
-A consequential operation is complete only when the resulting business/external state is verified and reconciled according to the applicable contract.
+### The KPI enrichment is complete but not surfaced
+71 KPIs have `business_question`, `decision_impact`, `data_sources`, `good_looks_like`, `bad_looks_like` etc. but these aren't yet:
+- Used by the Twin for context assembly
+- Shown in the workbench
+- Used for signal generation
 
-Always preserve:
-
-- Work identity;
-- authority scope;
-- constraints;
-- evidence requirements;
-- execution receipt;
-- outcome state;
-- reconciliation state;
-- lineage back to source and context.
+### Priority next steps
+1. Wire `spine-database-schema.ts` types to actual Neon queries
+2. Implement connector duplicate-connection-blocking in `services/connector/`
+3. Populate `AccountActivityCounters` from real event data
+4. Surface KPI business context in the workbench
+5. Implement `CrossDomainTrace` following bridge keys
 
 ---
 
-## 12. Governance
+## Agent rules
 
-Governance determines what may be done, by whom, under which authority, policy, risk, evidence and accountability requirements.
-
-Governance is not synonymous with approval. Approval is one mechanism within Governance.
-
-No consequential capability invocation may bypass Governance.
-
-AI confidence never grants authority.
-
----
-
-## 13. Capability vs implementation
-
-A **Capability** describes what can be done.
-
-Its implementation may use:
-
-- API;
-- workflow;
-- MCP;
-- agent;
-- service;
-- ADK runtime;
-- other governed execution mechanism.
-
-Keep this separation:
-
-```text
-WHAT CAN BE DONE?
-      ↓
-CAPABILITY
-      ↓
-HOW IS IT DONE?
-      ↓
-IMPLEMENTATION
-```
-
-Do not make a provider-specific API the canonical business abstraction.
+1. **Read before you write.** The codebase is large. Understand what exists before adding.
+2. **Account is the center.** Every new table must carry `account_id`.
+3. **Bridge keys are mandatory.** New tables must link to other domains via foreign keys.
+4. **Connectors connect once.** Check spine before connecting. Fetch from spine after connecting.
+5. **No duplicate connections.** One active connection per account + connector.
+6. **Progressive maturation.** Start with bridge keys + core metrics. Rich fields grow with adoption.
+7. **Follow the existing patterns.** Look at `canonical-store.ts`, `neon-workbench.ts`, `normalize.ts` for patterns.
+8. **Test everything.** Run `vitest` before committing.
+9. **Don't break the spine.** The spine is the source of truth. Everything else is a projection.
 
 ---
 
-## 14. Memory and knowledge
+## Key files to read first
 
-Keep these terms distinct:
-
-- **Context** — what is relevant now.
-- **Memory** — what has been retained from previous work.
-- **Continuity** — what keeps work coherent across time and systems.
-- **Knowledge** — governed organizational understanding derived from validated context, decisions, evidence and outcomes.
-
-The lifecycle is:
-
-```text
-Source Data
-→ Context
-→ Work
-→ Decision
-→ Action
-→ Outcome
-→ Re-ingestion
-→ Verification
-→ Reconciliation
-→ Governance
-→ Memory / Knowledge Promotion
-```
-
-Observation or learning must never silently become authority.
-
----
-
-## 15. End-state runtime model
-
-```text
-Tools
-  ↓
-Preprocessor / Ingestion
-  ↓
-Spine Fabric
-  ↓
-Projections
-  ↓
-Human Workbench + Twin Workbench
-  ↓
-Shared Work / Allocation
-  ↓
-Bridge
-  ↓
-Governance + Capability + Orchestration
-  ↓
-Execution
-  ↓
-Source Tools
-  ↓
-Re-ingestion / Reconciliation
-  ↓
-Spine / Organizational Memory
-  ↓
-Next Work
-```
-
-This is the primary system model. Individual frameworks, agents, services and UI components are subordinate to it.
-
----
-
-## 16. Repository and implementation rules
-
-- TypeScript/Node remains the default product-path implementation unless a frozen contract says otherwise.
-- Do not introduce a new top-level architectural concept when an existing contract can express the requirement.
-- Do not duplicate canonical truth into user, agent or domain-specific stores without an explicit contract.
-- Do not allow client/public surfaces to own provider credentials or canonical workflow truth.
-- Use connector-aware routing and actual capability registries; do not hard-code assumed providers.
-- Preserve idempotency, provenance, evidence and auditability across ingestion and execution.
-- Keep public product language aligned with SpineWorkspace and company/platform language aligned with IntegrateWise.
-- Update [`ROADMAP.md`](ROADMAP.md) when work changes a phase, dependency, exit criterion or production-readiness blocker.
-
----
-
-## 17. Stale concepts
-
-Do not propagate terminology that conflicts with the current framing, including:
-
-- using **IntegrateWise** as the product name;
-- treating **SpineWorkspace** as the company;
-- treating AI memory as canonical organizational truth;
-- treating Coworker as a second authority;
-- treating MCP/ADK/agent frameworks as the product abstraction;
-- giving agents unrestricted canonical-Spine access;
-- creating separate truth stores for each user/domain/agent;
-- treating successful API execution as equivalent to reconciled business completion.
-
-Historical architecture labels may remain in legacy evidence. Do not introduce them into new product-facing terminology unless required by a frozen technical contract.
-
----
-
-## 18. Before claiming completion
-
-Run the applicable verification and report evidence.
-
-At minimum, check:
-
-```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-```
-
-For architecture/documentation work also verify:
-
-1. company/product naming is correct;
-2. Business Context is represented as the top-level model;
-3. Canonical Spine vs operational sandbox is explicit;
-4. Human Workbench and Twin Workbench are distinct;
-5. Bridge communication is represented;
-6. source → execution → re-ingestion → reconciliation is represented;
-7. memory/knowledge promotion is governed;
-8. roadmap status reflects the actual state.
-
-Do not claim a phase is complete merely because files were created. Use the roadmap exit criteria and runtime/test evidence.
-
-<!-- PERPLEXITY-MCP-START -->
-# Perplexity MCP Server
-
-## Available Tools
-
-- **perplexity_search** — Fast web search with source citations. Use for quick factual lookups. Works with or without authentication.
-- **perplexity_reason** — Step-by-step reasoning with web context. Requires Pro account.
-- **perplexity_research** — Deep multi-section research reports (30-120s). Requires Pro account.
-- **perplexity_ask** — Flexible queries with explicit model/mode/follow-up control.
-- **perplexity_compute** — ASI/Computer mode for complex multi-step tasks. Requires Max account.
-- **perplexity_models** — List available models, account tier, and rate limits.
-- **perplexity_retrieve** — Poll results from pending research/compute tasks.
-- **perplexity_export** — Export a saved history entry as PDF, markdown, or DOCX. Uses Perplexity's native export when available.
-- **perplexity_sync_cloud** — Sync Perplexity cloud history into the local history store.
-- **perplexity_hydrate_cloud_entry** — Hydrate a single cloud-backed history entry by id.
-- **perplexity_list_researches** — List saved research history with status.
-- **perplexity_get_research** — Fetch full content of a saved research.
-- **perplexity_login** — Open browser for Perplexity authentication.
-- **perplexity_doctor** — Run diagnostic checks against your Perplexity MCP install. Returns a Markdown report; pass probe:true for a live search probe.
-
-## Usage Guidelines
-
-1. **Start with perplexity_search** for quick questions. Only escalate to research or reason when depth is needed.
-2. **Check rate limits** with perplexity_models before batch operations.
-3. **Always cite sources** from search results in your responses.
-4. **For multi-turn conversations**, pass the follow_up_context JSON from perplexity_ask responses back in subsequent calls.
-5. **Long-running research**: perplexity_compute may time out. Use perplexity_retrieve with the returned research_id to poll for results.
-6. **Language parameter**: Defaults to en-US. Set explicitly for non-English queries.
-
-## Model Selection
-
-| Tool | Default Model | Best For |
-|------|--------------|----------|
-| perplexity_search | pplx_pro | General web search |
-| perplexity_reason | claude46sonnetthinking | Step-by-step analysis |
-| perplexity_research | pplx_alpha | Deep research reports |
-| perplexity_compute | pplx_asi | Complex multi-step tasks |
-<!-- PERPLEXITY-MCP-END -->
+1. `packages/spine-schema/src/spine-database-schema.ts` — The real schema
+2. `packages/spine-schema/src/account-anchor.ts` — The connective tissue
+3. `sql-migrations/055_adaptive_spine_12x11_full.sql` — The real database
+4. `services/spine/src/neon-workbench.ts` — How the spine serves data
+5. `services/pipeline/src/normalizer/normalize.ts` — How data enters the spine
+6. `packages/spine-schema/src/kpi.ts` — The KPI catalog with business context
