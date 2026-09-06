@@ -1,0 +1,24 @@
+{
+  "name": "dev",
+  "description": "Local development environment",
+  "context": "http://localhost:20128",
+  "spine_mcp": "https://integratewise-pipeline.connect-a1b.workers.dev",
+  "capabilities": {
+    "read": true,
+    "write": true,
+    "admin": true,
+    "debug": true
+  },
+  "tools": ["all"],
+  "env": {
+    "SPINE_URL": "${SPINE_URL}",
+    "SPINE_SYNC_SECRET": "${SPINE_SYNC_SECRET}",
+    "CF_ACCESS_CLIENT_ID": "${CF_ACCESS_CLIENT_ID}",
+    "CF_ACCESS_CLIENT_SECRET": "${CF_ACCESS_CLIENT_SECRET}",
+    "OMNIROUTE_API_KEY": "${OMNIROUTE_API_KEY}"
+  },
+  "model_routing": {
+    "strategy": "auto/best-free",
+    "providers": ["workers_ai", "omniroute", "zai"]
+  }
+}
