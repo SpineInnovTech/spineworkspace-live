@@ -113,11 +113,15 @@ export class DynamicCatalog {
         signal: AbortSignal.timeout(15000),
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const data = (await resp.json()) as Record<string, unknown>[];
+      // INV-06: models.dev returns an object keyed by provider, not an array
+      const raw = (await resp.json()) as Record<string, Record<string, unknown>[]>;
       const models = new Map<string, CatalogModel>();
-      for (const raw of data) {
-        const model = parseModel(raw);
-        models.set(model.id, model);
+      for (const [provider, providerModels] of Object.entries(raw)) {
+        if (!Array.isArray(providerModels)) continue;
+        for (const modelRaw of providerModels) {
+          const model = parseModel(modelRaw);
+          models.set(model.id, model);
+        }
       }
       this.snapshot = { fetchedAt: Date.now(), modelCount: models.size, models };
       this.writeCache();

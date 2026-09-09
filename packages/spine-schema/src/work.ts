@@ -153,6 +153,108 @@ export interface Decision {
 /**
  * Canon 6.1 §10 Commitment Contract
  */
+export type ContinuityRunStage =
+  | "intent"
+  | "context_assembly"
+  | "capability_selection"
+  | "governance"
+  | "execution"
+  | "outcome"
+  | "verification"
+  | "reconciliation"
+  | "canonical_refresh";
+
+export type ContinuityRunStatus =
+  | "in_progress"
+  | "completed"
+  | "failed"
+  | "cancelled";
+
+/**
+ * Canon 6.1 §19 ContinuityRun — end-to-end execution trace.
+ *
+ * Joins intent → context → capability selection → governance → execution
+ * → outcome → verification → reconciliation → canonical-state refresh.
+ * Every stage appends a timestamped entry so the full chain is observable.
+ */
+export interface ContinuityRun {
+  /** Unique run ID */
+  run_id: string;
+  /** Tenant boundary */
+  tenant_id: string;
+  /** The Work this run belongs to */
+  work_id: string;
+  /** Current stage in the chain */
+  current_stage: ContinuityRunStage;
+  /** Overall run status */
+  status: ContinuityRunStatus;
+  /** Trace ID for distributed tracing */
+  trace_id: string;
+  /** Correlation ID linking related events */
+  correlation_id: string;
+  /** Causation ID for event chaining */
+  causation_id?: string;
+
+  /** Intent that started this run */
+  intent_source: string;
+  intent_description: string;
+
+  /** Context snapshot used */
+  context_snapshot_id?: string;
+  context_assembled_at?: string;
+
+  /** Capability selected for execution */
+  capability_id?: string;
+  capability_version?: string;
+
+  /** Governance decision */
+  approval_id?: string;
+  governance_decision?: "allow" | "deny" | "require_approval" | "delegate_bounded";
+  governance_decided_at?: string;
+
+  /** Execution */
+  execution_id?: string;
+  execution_started_at?: string;
+  execution_completed_at?: string;
+  execution_route?: string; // e.g. "hermes", "direct", "agent"
+
+  /** Outcome */
+  outcome_event_id?: string;
+  outcome_observed_at?: string;
+  outcome_summary?: string;
+
+  /** Verification */
+  verification_id?: string;
+  verification_state?: VerificationState;
+  verified_at?: string;
+  expected_vs_actual?: Record<string, unknown>;
+
+  /** Reconciliation */
+  reconciliation_id?: string;
+  reconciliation_state?: ReconciliationState;
+  reconciled_at?: string;
+
+  /** Canonical state refresh */
+  canonical_refresh_at?: string;
+  projection_invalidated_at?: string;
+
+  /** Timeline of stage transitions */
+  stage_history: Array<{
+    stage: ContinuityRunStage;
+    entered_at: string;
+    exited_at?: string;
+    actor: string;
+    outcome?: string;
+    metadata?: Record<string, unknown>;
+  }>;
+
+  /** Temporal */
+  started_at: string;
+  completed_at?: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Commitment {
   commitment_id: string;
   statement: string;

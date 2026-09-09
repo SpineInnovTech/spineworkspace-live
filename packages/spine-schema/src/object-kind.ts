@@ -67,8 +67,15 @@ function getCanonicalRootKind(sourceType: string): CanonicalObjectKind | undefin
  */
 export function classify(candidateTypeName: string): CanonicalObjectKind {
   const normalizedName = normalizeCandidateTypeName(candidateTypeName);
-  const kind =
-    getCanonicalRootKind(normalizedName) ?? NON_ROOT_OBJECT_KIND_BY_CANDIDATE_NAME[normalizedName];
+
+  // Explicit non-root classifications (relationship_role, event, signal, etc.)
+  // take precedence over root concept matching. This ensures that terms like
+  // "Customer", "Employee", "Prospect" classify as relationship_role even
+  // when a root concept with that sourceType exists.
+  const nonRoot = NON_ROOT_OBJECT_KIND_BY_CANDIDATE_NAME[normalizedName];
+  if (nonRoot) return nonRoot;
+
+  const kind = getCanonicalRootKind(normalizedName);
 
   if (!kind) {
     throw new Error(`No canonical object kind is registered for "${candidateTypeName}"`);
