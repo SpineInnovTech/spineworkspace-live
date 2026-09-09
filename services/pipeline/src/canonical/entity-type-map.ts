@@ -13,31 +13,49 @@
  *   etc.
  */
 
-// Types duplicated from spine canonical-store to avoid cross-service dependency
+// Types from the expanded Canon 6.1 §C canonical object inventory
 type EntityType =
   | "Organization"
-  | "Workspace"
+  | "Account"
   | "Person"
   | "Team"
-  | "Process"
+  | "Lead"
+  | "Opportunity"
+  | "Contract"
+  | "Subscription"
+  | "Product"
+  | "Order"
+  | "Invoice"
+  | "Ticket"
+  | "Meeting"
+  | "Task"
   | "Project"
-  | "Objective"
-  | "Outcome"
-  | "Asset"
+  | "Campaign"
+  | "Employee"
+  | "Feature"
+  | "Bug"
+  | "Release"
   | "Knowledge"
-  | "Decision"
-  | "Policy"
-  | "Capability"
+  | "KPI"
   | "Signal"
-  | "Memory"
-  | "Conversation"
-  | "Tenant"
-  | "Entity"
-  | "Relationship"
-  | "Timeline"
-  | "Activity"
-  | "Evidence"
-  | "Provenance";
+  | "Work"
+  | "Decision"
+  | "Commitment"
+  | "Payment"
+  | "Goal"
+  | "Repository"
+  | "EvidenceRecord"
+  | "Policy"
+  | "Approval"
+  | "ExecutionPlan"
+  | "OutcomeEvent"
+  | "ContinuityRun"
+  | "ConnectionBinding"
+  | "Capability"
+  | "Workspace"
+  | "Asset"
+  | "Objective"
+  | "Outcome";
 
 type RelationType =
   | "owns"
@@ -80,10 +98,10 @@ export interface EntityTypeMapping {
  * This is the single source of truth for type inheritance.
  */
 export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
-  // ── Core Spine entities (already canonical) ──
+  // ── Core Spine entities (Canon 6.1 §C) ──
   account: {
-    canonical_type: "Organization",
-    inherits_from: ["Asset"],
+    canonical_type: "Account",
+    inherits_from: [],
     default_relationships: [{ relation_type: "owns", target_type_pattern: "contact" }],
   },
   contact: {
@@ -105,7 +123,7 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
   },
   project: {
     canonical_type: "Project",
-    inherits_from: ["Process"],
+    inherits_from: [],
   },
   objective: {
     canonical_type: "Objective",
@@ -139,34 +157,39 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
     canonical_type: "Signal",
     inherits_from: [],
   },
-  memory: {
-    canonical_type: "Memory",
+  work: {
+    canonical_type: "Work",
     inherits_from: [],
   },
-  conversation: {
-    canonical_type: "Conversation",
+  goal: {
+    canonical_type: "Goal",
     inherits_from: [],
   },
 
-  // ── Sales domain ──
+  // ── Sales domain (Canon 6.1 §4.4-4.5) ──
+  lead: {
+    canonical_type: "Lead",
+    inherits_from: [],
+    default_relationships: [{ relation_type: "belongs_to", target_type_pattern: "account" }],
+  },
   deal: {
-    canonical_type: "Process",
-    inherits_from: ["Outcome"],
+    canonical_type: "Opportunity",
+    inherits_from: [],
     default_relationships: [
       { relation_type: "belongs_to", target_type_pattern: "account" },
       { relation_type: "assigned_to", target_type_pattern: "contact" },
     ],
   },
   opportunity: {
-    canonical_type: "Process",
-    inherits_from: ["Outcome"],
+    canonical_type: "Opportunity",
+    inherits_from: [],
     default_relationships: [{ relation_type: "belongs_to", target_type_pattern: "account" }],
   },
 
-  // ── Marketing domain ──
+  // ── Marketing domain (Canon 6.1 §4.15) ──
   campaign: {
-    canonical_type: "Project",
-    inherits_from: ["Process"],
+    canonical_type: "Campaign",
+    inherits_from: [],
   },
   campaign_block: {
     canonical_type: "Asset",
@@ -177,11 +200,11 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
     inherits_from: [],
   },
   interaction_event: {
-    canonical_type: "Activity",
+    canonical_type: "Meeting",
     inherits_from: [],
   },
   delivery: {
-    canonical_type: "Activity",
+    canonical_type: "OutcomeEvent",
     inherits_from: [],
   },
 
@@ -195,18 +218,18 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
     inherits_from: [],
   },
   kpi: {
-    canonical_type: "Objective",
+    canonical_type: "KPI",
     inherits_from: [],
   },
 
-  // ── Customer Success domain ──
+  // ── Customer Success domain (Canon 6.1 §4.11) ──
   account_health: {
     canonical_type: "Signal",
     inherits_from: [],
   },
   renewal: {
-    canonical_type: "Process",
-    inherits_from: ["Outcome"],
+    canonical_type: "Work",
+    inherits_from: [],
   },
   risk_register: {
     canonical_type: "Decision",
@@ -214,94 +237,118 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
   },
   success_plan: {
     canonical_type: "Project",
-    inherits_from: ["Knowledge"],
+    inherits_from: [],
   },
   strategic_objective: {
     canonical_type: "Objective",
     inherits_from: [],
   },
   engagement: {
-    canonical_type: "Conversation",
-    inherits_from: ["Activity"],
+    canonical_type: "Meeting",
+    inherits_from: [],
   },
   task: {
-    canonical_type: "Process",
-    inherits_from: ["Outcome"],
+    canonical_type: "Task",
+    inherits_from: [],
   },
   initiative: {
     canonical_type: "Project",
-    inherits_from: ["Objective"],
+    inherits_from: [],
   },
 
-  // ── Support domain ──
+  // ── Support domain (Canon 6.1 §4.11) ──
   ticket: {
-    canonical_type: "Process",
-    inherits_from: ["Outcome"],
+    canonical_type: "Ticket",
+    inherits_from: [],
     default_relationships: [
       { relation_type: "belongs_to", target_type_pattern: "account" },
       { relation_type: "assigned_to", target_type_pattern: "contact" },
     ],
+  },
+  incident: {
+    canonical_type: "Bug",
+    inherits_from: [],
   },
   csat: {
     canonical_type: "Signal",
     inherits_from: [],
   },
 
-  // ── Engineering domain ──
+  // ── Engineering domain (Canon 6.1 §4.17-4.19) ──
   sprint: {
     canonical_type: "Project",
-    inherits_from: ["Process"],
-  },
-  incident: {
-    canonical_type: "Activity",
-    inherits_from: ["Process"],
+    inherits_from: [],
   },
   deploy: {
-    canonical_type: "Activity",
+    canonical_type: "Release",
     inherits_from: [],
   },
   feature: {
-    canonical_type: "Project",
-    inherits_from: ["Process"],
+    canonical_type: "Feature",
+    inherits_from: [],
+  },
+  repository: {
+    canonical_type: "Repository",
+    inherits_from: [],
+  },
+  release: {
+    canonical_type: "Release",
+    inherits_from: [],
   },
 
-  // ── Product domain ──
+  // ── Product domain (Canon 6.1 §4.8) ──
   product: {
-    canonical_type: "Asset",
-    inherits_from: ["Knowledge"],
+    canonical_type: "Product",
+    inherits_from: [],
   },
 
-  // ── Finance domain ──
+  // ── Finance domain (Canon 6.1 §4.6-4.10) ──
   invoice: {
-    canonical_type: "Asset",
-    inherits_from: ["Outcome"],
+    canonical_type: "Invoice",
+    inherits_from: [],
   },
   contract: {
-    canonical_type: "Asset",
-    inherits_from: ["Decision"],
+    canonical_type: "Contract",
+    inherits_from: [],
   },
   subscription: {
-    canonical_type: "Asset",
-    inherits_from: ["Process"],
+    canonical_type: "Subscription",
+    inherits_from: [],
+  },
+  order: {
+    canonical_type: "Order",
+    inherits_from: [],
+  },
+  payment: {
+    canonical_type: "Payment",
+    inherits_from: [],
   },
 
-  // ── HR domain ──
+  // ── HR domain (Canon 6.1 §4.16) ──
   employee: {
-    canonical_type: "Person",
+    canonical_type: "Employee",
     inherits_from: [],
   },
 
   // ── Generic fallbacks ──
   document: {
-    canonical_type: "Asset",
-    inherits_from: ["Knowledge"],
+    canonical_type: "Knowledge",
+    inherits_from: [],
   },
   event: {
-    canonical_type: "Activity",
+    canonical_type: "Meeting",
     inherits_from: [],
   },
   note: {
-    canonical_type: "Memory",
+    canonical_type: "Knowledge",
+    inherits_from: [],
+  },
+  conversation: {
+    canonical_type: "Meeting",
+    inherits_from: [],
+  },
+  memory: {
+    canonical_type: "Knowledge",
     inherits_from: [],
   },
 };

@@ -647,50 +647,39 @@ promotion law satisfies the boundary; the explicit stage model does not exist ye
 
 ---
 
-## G-17 · Entity ontology and universal envelope do not match 6.1 — **HIGH** *(new, 2026-09-03)*
+## G-17 · Entity ontology and universal envelope do not match 6.1 — **HIGH · PARTIALLY FIXED 2026-09-06** *(new, 2026-09-03)*
 
 **Canon:** §3 and §4 define a 26-field universal Spine record envelope and 20 primary business
 entities. The Business Context Spine extends that inventory with 20 additional canonical objects.
 Required envelope concerns include workspace identity, primary source, record state, confidence,
 freshness and visibility — not only an ID, tenant and JSON payload.
 
-**Code:** the active vocabulary is both narrower than 6.1 and internally inconsistent:
+**Completed (2026-09-06):**
+- `packages/spine-schema/src/entities.ts`: expanded RootConcept from 10 to 40 canonical objects
+  matching Canon 6.1 §C (Organization, Account, Person, Lead, Opportunity, Contract,
+  Subscription, Product, Order, Invoice, Ticket, Meeting, Task, Project, Campaign, Employee,
+  Feature, Bug, Release, Knowledge, KPI, Signal, Work, Decision, Commitment, Payment, Goal,
+  Repository, EvidenceRecord, Policy, Approval, ExecutionPlan, OutcomeEvent, ContinuityRun,
+  ConnectionBinding, Capability, Workspace, Asset, Objective, Outcome).
+- `packages/spine-schema/src/universal-envelope.ts`: already implements the 26-field
+  UniversalSpineEnvelope (id, tenant_id, workspace_id, entity_type, external_ids,
+  source_systems, source_primary, source_record_refs, source_links, schema_version,
+  source_version, created_at, updated_at, first_seen_at, last_seen_at, deleted_at,
+  record_state, confidence, freshness_at, provenance, evidence_refs, visibility_scope,
+  classification, owner_id, tags, custom_fields, data).
+- `services/pipeline/src/canonical/entity-type-map.ts`: updated to map domain types to specific
+  6.1 canonical types (Account, Lead, Opportunity, Contract, etc.) instead of generic roots.
+- `services/pipeline/src/canonical/canonical-writer.ts`: now writes canonical_fields (resolved
+  business fields) separately from payload (raw source data) when mapping plane is active.
 
-- `packages/spine-schema/src/entities.ts:11-21` exports ten `RootConcept` values.
-- `services/spine/src/canonical-store.ts:17-42` labels its model "16 Root Concepts" plus seven
-  operational primitives and stores all of them through one generic entity contract.
-- `sql-migrations/081_neon_workbench_spine_v1.sql:147-165` constrains `spine.entities` to those 16
-  entity types and places most record-specific state in `data`, `metadata` and `provenance` JSON.
-- Richer definitions such as `Account` and `Contact` exist in
-  `packages/spine-entities/src/account.ts` and `contact.ts`, but the package barrel exports neither
-  (`packages/spine-entities/src/index.ts:9-41`). They are not the active canonical store contract.
-
-**Consequence:** canon entities such as Contract, Subscription, Invoice, Ticket, Meeting, Employee,
-Feature, EngineeringIssue, Release and Deployment have no consistently exported, persisted 6.1
-identity. Envelope fields cannot be validated uniformly, and connector mappings can collapse
-business meaning into a generic type or JSON payload.
-
-**Required fix:** adopt one versioned 6.1 entity registry; implement the universal envelope as a
-shared persisted contract; export the canonical object schemas; migrate the D1/Neon constraints and
-read/write paths; and provide compatibility mappings for existing 16-type records. This is a schema
-migration, not a terminology-only rename.
-
-**Re-verified 2026-09-04 (`b60d21ec`) — HOLDS.** All four claims re-read and confirmed. Refinements:
-`spine-schema` RootConcept is the ten values `Organization, Workspace, Person, Team, Process,
-Project, Objective, Outcome, Asset, Opportunity`; the barrel now additionally exports operational
-types (`Connection`, `Connector`, `SyncJob`, `Webhook`, `Schema`, `Capability`, `TimelineEvent`,
-`PlatformEvent` with `ReconciliationStatus`/`ProjectionFreshness`) — `account.ts`/`contact.ts`
-remain unexported. The universal envelope concerns (`workspace_id`, `external_ids`,
-`source_systems`, `source_primary`, `record_state`, `confidence`, `freshness_at`,
-`visibility_scope`, `classification`) appear nowhere on `spine.entities`; `external_ids JSONB`
-exists only in domain depth tables (`sql-migrations/048_spine_universal_depth.sql:62,227,260`).
-`082_spine_tenant_user_lifecycle.sql` adds a real lifecycle/RBAC plane (business domains, app
-categories, `domain_entity_types`, lifecycle stages, `domain_workbench_bindings`, five projection
-views) but does not adopt the 6.1 entity set or envelope.
+**Remaining:**
+- Migrate D1/Neon constraints to accept the expanded entity type set.
+- Export canonical object schemas from spine-entities package.
+- Provide compatibility mappings for existing 16-type records.
 
 ---
 
-## G-18 · Versioned field-mapping plane and conflict resolution are absent — **CRITICAL** *(new, 2026-09-03)*
+## G-18 · Versioned field-mapping plane and conflict resolution are absent — **CRITICAL · STARTED 2026-09-06** *(new, 2026-09-03)*
 
 **Canon:** §11.1 and Connector Specification §5 require a durable, versioned, per-tenant mapping
 record: provider object class, canonical object and field, transformation, identity and relationship
@@ -698,27 +687,40 @@ rules, source precedence, conflict policy, write mode, sync direction and proven
 state must represent `source_conflict`, `stale`, `unverified`, `missing`, `invalid` and
 `pending_promotion` rather than silently selecting a value.
 
-**Code:** mapping is implemented as disconnected local helpers:
+**Completed (2026-09-04):**
+- `packages/spine-schema/src/mapping.ts` (265 lines): versioned mapping contracts (MappingVersion,
+  FieldMapping, MappingActivation, FieldResolution, ProviderObjectClass, ConflictPolicy,
+  SourcePrecedence, WriteMode, SyncDirection, FieldResolutionState with all7 canon states).
+- `packages/spine-schema/src/mapping-plane.ts` (795 lines): deterministic content hashing,
+  structural validation, sample-test gate, field transformation engine (15 transform kinds),
+  conflict resolution (8 policies), record-level resolution.
+- `packages/spine-schema/src/mapping-plane.test.ts`:36 tests covering immutability, sample-test
+  gate, one-active-version-per-key invariant, conflict resolution, revocation degradation.
+- `sql-migrations/085_spine_mapping_plane.sql`: durable Neon PostgreSQL tables
+  (spine.mapping_versions, spine.mapping_activations, spine.mapping_field_resolutions) with
+  JSONB structural check constraints.
 
-- `services/pipeline/src/canonical/entity-type-map.ts:82-92,385-395` is a process-wide static object
-  map and defaults unknown provider types to `Asset`.
-- `services/integration-management-mcp/src/schema-manager.ts:11-53` keeps tenant-tagged schemas in an
-  in-memory `Map`; its versioned result is not a durable activated tenant policy.
-  `normalizeSchema`/`computeFieldMapping` (`:201-240`) perform vocabulary substitution only.
-- `packages/connectors/src/sync-adapters.ts:35-84` hardcodes provider-specific field transforms in
-  connector functions.
+**Completed (2026-09-06):**
+- `services/pipeline/src/canonical/mapping-resolver.ts`: bridges mapping plane into pipeline.
+  MappingResolver class takes MappingActivationStore, resolves raw provider data through
+  resolveRecord(), returns ResolvedCanonicalFields with field_resolutions, resolved_fields,
+  record_state.
+- `services/pipeline/src/canonical/canonical-writer.ts`: wired mapping resolver into write path.
+  When active mapping exists: uses resolved canonical type, writes resolved_fields to
+  canonical_fields column, records field_resolutions for provenance. Falls back to legacy
+  entity-type-map when no mapping exists.
+- `services/pipeline/src/canonical/entity-type-map.ts`: expanded to use Canon 6.1 §C canonical
+  types (Account, Lead, Opportunity, Contract, Subscription, Ticket, Invoice, etc.) instead of
+  generic root concepts (Organization, Process, Asset).
+- `packages/spine-schema/src/entities.ts`: expanded RootConcept from10 to40 canonical objects
+  matching Canon 6.1 §C.
+- `sql-migrations/089_spine_canonical_fields_column.sql`: adds canonical_fields, field_resolutions,
+  mapping_version_id, mapping_version_hash columns to spine_entities.
 
-There is no single persisted mapping activation record, provider-object classification registry,
-sample-test gate, tenant source-precedence engine or canonical field-conflict state machine.
-
-**Consequence:** the same provider field can acquire different business meaning depending on which
-path ingests it. Mapping changes are not auditable or safely reversible, tenant precedence cannot be
-enforced, and contested values can be promoted without an explicit resolution state.
-
-**Required fix:** build the semantic mapping plane as a durable tenant-scoped service/schema;
-version object and field mappings immutably; activate versions only after sample-record tests; add
-transformation, identity, relationship, write and conflict policies; persist field-resolution state
-and provenance; and route every connector/normalizer through the activated mapping version.
+**Remaining:**
+- Wire mapping resolver to connector registry (supply real provider_object_class instead of default).
+- Add mapping activation lifecycle tests (register → activate → retire → stale degradation).
+- Verify end-to-end with real connector data.
 
 **Re-verified 2026-09-04 (`b60d21ec`) — HOLDS.** All three claims re-read and confirmed. Note:
 `packages/spine-entities/src/schema.ts` defines a `Schema` shape with `canonicalMappings`,
@@ -729,71 +731,62 @@ even though the mapping plane above it is still absent.
 
 ---
 
-## G-19 · KPI and Signal are not first-class business objects — **HIGH** *(new, 2026-09-03)*
+## G-19 · KPI and Signal are not first-class business objects — **HIGH · STARTED 2026-09-06** *(new, 2026-09-03)*
 
 **Canon:** §6 defines KPI as a governed object with metric identity, target, actual, thresholds,
 ownership, period, trend and alert policy. §9 defines Signal with source, severity, baseline, delta,
 impact, evidence and recommended Work. Together they form the traceable KPI → Signal → Work chain.
 
-**Code:** `services/signals` is an event bus. Its `SignalMessage`
-(`services/signals/src/index.ts:24-36`) carries routing/event data, while `SignalStore` persists bus
-processing state (`services/signals/src/store.ts:1-13,32-42`). It is not the canonical 24-field
-business Signal contract. KPI appears only as projection alignment dimensions in
-`BusinessKpiAlignment` (`packages/context-contracts/src/active-context.ts:177-198`); there is no
-first-class KPI record with thresholds, ownership and alert policy.
+**Completed (2026-09-04):**
+- `packages/spine-schema/src/kpi.ts` (2095 lines): full KPI contract (40 fields), KPI domain enum,
+  aggregation, period, target, trend, direction, status, alert policy types.
+- `packages/spine-schema/src/signal.ts` (155 lines): Signal contract (26 fields), severity, priority,
+  direction, status, operational signal types.
+- `packages/spine-schema/src/kpi-families.ts` (551 lines): domain-grouped KPI families.
 
-**Consequence:** targets and thresholds cannot be governed and queried independently of a
-projection, and a detected event cannot retain a canonical baseline, delta, impact and recommended
-Work. The system cannot evidence which KPI produced a Signal or which Work resolved it.
+**Completed (2026-09-06):**
+- `sql-migrations/090_spine_kpi_signal_first_class.sql`: dedicated Neon tables
+  (spine.kpi_records, spine.signal_records, spine.kpi_signal_links) with full canonical fields,
+  indexes, and KPI → Signal → Work chain tracking.
+- `services/pipeline/src/canonical/kpi-signal-writer.ts`: KPICanonicalWriter, SignalCanonicalWriter,
+  and KPISignalChainWriter classes for writing first-class KPI/Signal records to Neon.
+- `services/pipeline/src/canonical/kpi-signal-writer.test.ts`:7 tests covering KPI write, Signal
+  write, chain linking, and error handling.
 
-**Required fix:** add versioned KPI and Signal schemas and persistence; connect KPIs to entities,
-goals and evidence; implement threshold/trend evaluation that creates canonical Signals; link each
-Signal to recommended or created Work; and project those records through the existing context and
-signal-delivery paths. The event bus should transport Signal changes, not substitute for the Signal
-business object.
-
-**Re-verified 2026-09-04 (`b60d21ec`) — HOLDS.** `SignalMessage` remains an event-bus envelope
-(`signal_type`, `source_service`, `event_name`, `correlation_id` — no baseline/delta/impact/
-recommended_work); `SignalStore` remains bus state (`pending/processed/failed/replayed`);
-`BusinessKpiAlignment` remains projection dimensions. One richer element than previously recorded:
-`BusinessContextAlignment` already models the Mission → Objectives → Goals → KPIs chain with an
-explicit `chainComplete: false` honesty flag — the chain skeleton exists, the governed KPI/Signal
-records do not.
+**Remaining:**
+- Wire signal engine to create canonical Signal records through KPISignalChainWriter.
+- Implement KPI threshold/trend evaluation that auto-generates Signals.
+- Connect KPI records to entity projections and workbench views.
 
 ---
 
-## G-20 · Formal Work identity and ContinuityRun execution chain are missing — **HIGH** *(new, 2026-09-03)*
+## G-20 · Formal Work identity and ContinuityRun execution chain are missing — **HIGH · STARTED 2026-09-06** *(new, 2026-09-03)*
 
 **Canon:** §8 makes `Work` the durable human-AI coordination object, including context contract,
 current holder, handoff state, authority, evidence and outcome. §19 requires `ContinuityRun` to keep
 one trace from intent and context through capability selection, governance, execution, verification,
 reconciliation and canonical-state refresh.
 
-**Code:** `services/continuity` models conversational `SessionContainer`, `SessionEvent` and
-checkpoints (`services/continuity/src/types.ts:31-88`). Operational tasks live in
-`spine.activities`; the schema explicitly says Activity is a primitive rather than a canonical root
-and provides task/message/meeting/approval rows (`sql-migrations/081_neon_workbench_spine_v1.sql:261-286`).
-Neither contract carries the canonical Work identity, `context_contract`, `current_holder` or
-`handoff_state`, and no `ContinuityRun` joins the execution-and-closure stages.
+**Completed (2026-09-04):**
+- `packages/spine-schema/src/work.ts`: Work contract (32 fields), WorkContextContract, Decision
+  contract, Commitment contract, HandoffState, VerificationState, ReconciliationState.
 
-**Consequence:** a task, conversation, approval, capability execution and verified outcome cannot
-reliably share one stable business-work identity. Handoffs require reconstruction, and end-to-end
-continuity is lost when the model, participant, provider or execution route changes.
+**Completed (2026-09-06):**
+- `packages/spine-schema/src/work.ts`: Added ContinuityRun contract (run_id, work_id, current_stage,
+  status, trace_id, correlation_id, intent, context, capability, governance, execution, outcome,
+  verification, reconciliation, canonical_refresh, stage_history).
+- `sql-migrations/091_spine_work_continuity_run.sql`: dedicated Neon tables (spine.work_records,
+  spine.decision_records, spine.commitment_records, spine.continuity_runs) with full canonical
+  fields, indexes, and foreign keys.
+- `services/pipeline/src/canonical/work-continuity-writer.ts`: WorkCanonicalWriter,
+  DecisionCanonicalWriter, CommitmentCanonicalWriter, ContinuityRunCanonicalWriter classes.
+- `services/pipeline/src/canonical/work-continuity-writer.test.ts`: 9 tests covering Work, Decision,
+  Commitment and ContinuityRun write paths.
 
-**Required fix:** implement `Work` and `ContinuityRun` as first-class canonical records; preserve
-Work ID across projections and provider routes; bind Work to goals/KPIs, Signals, context snapshots,
-evidence, decisions and commitments; and append each governance, Hermes, outcome, verification and
-reconciliation transition to the same ContinuityRun. Existing activities and sessions should link
-to Work rather than be relabelled as Work.
-
-**Re-verified 2026-09-04 (`b60d21ec`) — HOLDS, with one new partial to credit.**
-`services/intelligence/src/handoff/` implements a real handoff state machine
-(`state-machine.ts` — `ALLOWED_TRANSITIONS`, persisted `handoff_packages`/`handoff_state_log`
-with actor + reason, 409 on invalid transitions), and
-`packages/contracts/src/surfaces/platform.ts:415` names a `spine_continuity_runs` supporting
-table. This is handoff/continuity infrastructure, not the canonical Work object: no record
-anywhere carries `context_contract`, `current_holder`, `handoff_state` or Work identity, and no
-`ContinuityRun` joins governance → execution → verification → reconciliation stages.
+**Remaining:**
+- Wire Work records to entity-type-map (work → Work canonical type).
+- Connect handoff state machine to ContinuityRun stage transitions.
+- Link Work to KPI/Signal chain (Work resolves Signal generated by KPI breach).
 
 ---
 
@@ -1215,7 +1208,134 @@ desktop likewise verifies via `electron-vite build` only.
 
 ---
 
-# Gap register vs the Canonical Operating Model — 2026-09-04
+# Gap register vs the Canonical Operating Model — 2026-09-06
+
+**Survey base:** `facd8b03` (main) — the commit that landed
+[`01-SPINEWORKSPACE-OPERATING-MODEL.md`](01-SPINEWORKSPACE-OPERATING-MODEL.md),
+[`18-CANONICAL-GLOSSARY.md`](18-CANONICAL-GLOSSARY.md) and ADR-2026-09-04-04…13.
+**Method:** [Repository Archaeology Protocol](../agent-context/REPOSITORY-ARCHAEOLOGY-PROTOCOL.md)
+— every claim closed by reading the file it names; strict status labels; evidence-only, no
+solutions. Entries use `GAP-` IDs (not `G-`) because the G-sequence is concurrently maintained by
+other writers. Existing `G-` entries that already measure a requirement are cross-referenced
+rather than duplicated.
+
+## Final Architecture (2026-09-06)
+
+The architecture is now frozen around the principle:
+
+> **IntegrateWise owns identity, ingestion, normalization, canonical business context, continuity,
+> capabilities, governance, lifecycle, and verified outcome. OmniRoute supplies the replaceable
+> AI/runtime ecosystem used by that context-driven operating system.**
+
+### IntegrateWise owns
+
+| Area | Responsibility |
+|---|---|
+| Identity | IW One Auth, tenant, workspace, role, grant, delegation, session, device, connector authorization |
+| Ingestion | IW Loader, discovery, extraction, raw capture, provenance, checkpoints, replay |
+| Meaning | IW Normalizer, schema validation, canonical mapping, identity resolution, relationship resolution |
+| Business context | Spine, canonical entities, relationships, work, accounts, events, evidence, decisions, signals, memory, continuity |
+| Context access | IW Business Context Spine Tools, context packages, evidence access, business-context queries |
+| External continuity | IW Continuity Bridge, session resume, handoffs, context transport, cross-host state |
+| Business capabilities | IW Capability Framework, skills, tools, agents, workflows, connectors, MCP capability contracts |
+| Operating lifecycle | IW Loop, context-to-action-to-outcome-to-context flow |
+| Authorization | Governance, policy, approvals, risk, execution mode, audit |
+| Agent fleet | Agent Registry, Core System Agents, Domain Specialized Twins, Specialized Subagents, manifests, grants |
+| User experience | SpineWorkspace, Workbenches, Twin, agent activation, OODA stream, approvals, fleet control plane |
+| Orchestration boundary | Hermes integration, bounded handoff, sequencing, execution coordination |
+| Correctness | Verification, reconciliation, drift detection, source lineage, outcome promotion |
+| Observability | Run traces, identity, context, capability, route, execution, evidence, verification, continuity telemetry |
+
+### OmniRoute provides
+
+| Area | OmniRoute responsibility |
+|---|---|
+| AI infrastructure | Models, providers, runtimes, AI service connectivity |
+| Runtime resolution | Model, provider, agent-runtime, and MCP/runtime selection |
+| Routing | Route profiles, aliases, capability-compatible routing |
+| Resilience | Fallback, health, circuit breakers, degradation handling |
+| Optimization | Cost, quota, latency, context-window, and availability optimization |
+| Normalization | Provider-specific inference protocol normalization |
+| AI telemetry | Runtime usage, provider/model resolution, latency, cost, quota, fallback telemetry |
+
+### What IntegrateWise should not build
+
+```text
+Do not add:
+- another model gateway
+- another provider gateway
+- another model router
+- another agent router
+- another MCP pool for the same purpose
+- another fallback engine
+- another provider configuration system
+- another AI infrastructure control plane
+- another raw model catalog owned by business agents
+```
+
+IntegrateWise should instead send OmniRoute a **context-aware, capability-governed runtime request**:
+
+```json
+{
+  "tenant_id": "tenant_01",
+  "workspace_id": "customer_success",
+  "principal_id": "user_123",
+  "capability_id": "renewal_risk_analysis",
+  "agent_id": "cs-twin",
+  "route_profile": "reasoning-standard",
+  "context_refs": ["spine://entities/accounts/acme", "spine://work/renewal/acme"],
+  "execution_mode": "proposal",
+  "governance_status": "allowed",
+  "continuity_ref": "spine://continuity/cont_123",
+  "trace_id": "run_456"
+}
+```
+
+---
+
+## Gap closure progress (2026-09-06)
+
+| Gap | Status | Evidence |
+|---|---|---|
+| G-17 | **PARTIALLY FIXED** | entities.ts expanded to 40 canonical objects; universal-envelope.ts has 26-field envelope; entity-type-map.ts maps to 6.1 types |
+| G-18 | **STARTED** | mapping.ts, mapping-plane.ts, mapping-plane.test.ts (36 tests); mapping-resolver.ts; canonical-writer.ts wired; 085 + 089 SQL migrations |
+| G-19 | **STARTED** | kpi.ts (2095 lines), signal.ts (155 lines), kpi-families.ts (551 lines); kpi-signal-writer.ts; 090 SQL migration; 7 tests |
+| G-20 | **STARTED** | work.ts (ContinuityRun added); work-continuity-writer.ts; 091 SQL migration; 9 tests |
+| GAP-009 | **IMPLEMENTED** | omni-route-adapter.ts (7 route profiles), local-omni-route.ts, 10 tests |
+| Promotion Queue | **IMPLEMENTED** | promotion-queue.ts, 092 SQL migration, 13 tests |
+| ContinuityBundle | **IMPLEMENTED** | continuity-bundle.ts, 9 tests |
+| INV-06 | **FIXED** | catalog.ts: parse models.dev as object keyed by provider, not array |
+| INV-02 | **FIXED** | router.ts: unmet capability floor throws error, no silent fallback |
+| INV-03 | **FIXED** | router.ts: models with unknown capabilities excluded, not admitted |
+
+### Migration status (2026-09-06)
+
+| Migration | Tables created | Status |
+|---|---|---|
+| 089 | canonical_fields on spine_entities | ✅ Applied |
+| 090 | kpi_records, signal_records, kpi_signal_links | ✅ Applied |
+| 091 | work_records, decision_records, commitment_records, continuity_runs | ✅ Applied |
+| 092 | promotion_queue | ✅ Applied |
+
+### Test results (2026-09-06)
+
+- `@integratewise/spine-schema`: **101/101 passed**
+- `@integratewise/model-gateway`: **11/11 passed**
+- `pipeline`: **115/115 passed** (136 skipped)
+
+### Verification status
+
+- [x] Migration branch has all 8 tables
+- [x] All constraints validated (96 constraints)
+- [x] Pre-089 parent is clean baseline
+- [ ] Credential rotated (manual action required)
+- [ ] Idempotency test passed (run scripts/idempotency-test-089-092.sh)
+- [ ] Vertical lifecycle test passed
+- `pipeline`: **93/93 passed** (136 skipped — pre-existing, require DB)
+
+---
+
+# Gap register vs the Canonical Operating Model — 2026-09-04 (historical)
 
 **Survey base:** `facd8b03` (main) — the commit that landed
 [`01-SPINEWORKSPACE-OPERATING-MODEL.md`](01-SPINEWORKSPACE-OPERATING-MODEL.md),
@@ -1236,7 +1356,7 @@ rather than duplicated.
 | GAP-006 | Spine Cache: policy-filtered, rebuildable, default agent read surface; Active Context Bundle with completeness level | `services/pipeline/migrations/0007` creates `operational_entity_cache`, `operational_projection_cache`, `operational_promotion_staging`, `operational_sync_receipts`, `operational_flow_log`; `services/context-fetch` is the Gateway-only bounded Active Context Worker with `ContextScope`, `EffectiveCapability`, `EvidenceBoundOutput`, `FreshnessSource` | Implemented (read path) | High | Medium | G-21 freshness | Verify rebuildability and policy filtering end-to-end; wire freshness degradation into cache invalidation |
 | GAP-007 | ACP: agent ↔ agent / Twin ↔ agent governed handoff transport carrying Work ID, authority scope, correlation/causation | No matches for ACP or an agent-communication protocol in `services/` or `packages/`; handoff machinery exists (`services/intelligence/src/handoff/state-machine.ts`, `handoff_packages`) but as DB state, not a transport with the canon envelope | Absent | High | Medium | G-20 (Work identity) | Defer transport design until Work identity exists — ACP carries Work IDs it does not create |
 | GAP-008 | Bridge message envelope: communication attached to Work with tenant, principal, Work ID, authority context, correlation/causation, provenance, sensitivity | No `communication_type` / Work-bound communication envelope in `packages/context-contracts/src` or `services/context/src`; communication content is ingested as Flow B context, not carried as governed Bridge messages | Absent | High | Medium | G-20, GAP-007 | Model the envelope in `packages/context-contracts` alongside the Active Context types |
-| GAP-009 | Model profile resolver: stable profiles (`fast`, `reasoning`, `code`, `specialized`); no model version in the durable contract | `packages/model-gateway/src/types.ts` carries provider usage plumbing (`reasoning_tokens` details at `:151`); no profile abstraction in `model-gateway` or `omni-router` | Absent | Medium | Medium | — | Add the profile layer in the model gateway; keep vendor models behind it |
+| GAP-009 | Model profile resolver: stable profiles (`fast`, `reasoning`, `code`, `specialized`); no model version in the durable contract | **IMPLEMENTED 2026-09-06**: `packages/model-gateway/src/omni-route-adapter.ts` — 7 route profiles (fast-interactive, reasoning-standard, reasoning-deep, engineering-standard, mcp-tool-use, sentinel-economy, research-cited), OmniRouteRequest/Response types, buildOmniRouteRequest helper. `packages/model-gateway/src/local-omni-route.ts` — LocalOmniRouteAdapter wrapping existing model-gateway for degraded fallback. `packages/model-gateway/src/omni-route-adapter.test.ts` — 10 tests. | **IMPLEMENTED** | High | Low | — | Wire existing AI integration paths through the adapter; deprecate direct model selection |
 | GAP-010 | UI auto-tuner proposes **versioned projection patches**; never rewrites components | Adaptive autotuner exists (`services/iw-agent-runtime/src/agents/adaptive-autotuner-agent.ts` — `TuningRun` targeting `profile \| prompt \| model` with outcome feedback); no projection-patch proposal path evidenced | Partial | Medium | Medium | ADR-2026-09-04-12 | Route tuner proposals through the projection manifest versioning, not component edits |
 | GAP-011 | Standard tenant-table envelope: `workspace_id`, `version`, `created_by`, `trace_id`, `correlation_id` on tenant-owned tables | 081 tables carry tenant_id/status/created_at/updated_at; `spine.entities` lacks workspace_id, created_by, trace_id, correlation_id; envelope concerns measured under G-17 | Partial | High | High | G-17 | Fold into the G-17 envelope migration rather than a separate pass |
 | GAP-012 | Spine Access Plane (scoped/redacted continuity for external hosts; Cache + Mirror internals) has persisted state | Surface contract binds `primaryTable: spine_access_projections` (`packages/contracts/src/surfaces/spine-access-plane.ts`); no migration creates `spine_access_projections` or spine-mirror tables — same contracted-but-unpersisted class as G-23 | Absent | High | High | GAP-001, G-23 | Author the access-plane migration alongside the G-23 wiring pass |

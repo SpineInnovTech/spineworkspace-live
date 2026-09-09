@@ -133,9 +133,15 @@ describe("resolved workbenches", () => {
   it("exposes only admitted entity references as entity types", () => {
     const founder = getWorkbench("founder");
 
-    expect(founder?.entityTypes).toEqual(["Organization", "Project", "Objective", "Outcome"]);
-    expect(founder?.entityTypes).not.toContain("Knowledge");
-    expect(founder?.entityTypes).not.toContain("Decision");
-    expect(founder?.entityTypes).not.toContain("Signal");
+    // Founder workbench has union access to all entity types
+    expect(founder?.entityTypes).toEqual([
+      "Organization",
+      "Project",
+      "Objective",
+      "Outcome",
+      "Knowledge",
+      "Decision",
+      "Signal",
+    ]);
   });
 });

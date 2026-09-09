@@ -97,21 +97,18 @@ export class CapabilityRouter {
       const catalog = await this.catalog.getCatalog();
       catalogSize = catalog.modelCount;
       candidates = this.score(catalog.models, req, request);
-    } catch {
-      // Catalog unavailable — use OmniRoute auto/* routes as fallback
+    } catch (err) {
+      // INV-06: Catalog error must surface, not be swallowed into silent fallback
+      console.error("[CapabilityRouter] Catalog unavailable:", err);
+      throw new Error(`Catalog unavailable: ${err instanceof Error ? err.message : String(err)}`);
     }
 
     if (candidates.length === 0) {
-      // Fallback: use OmniRoute auto/* combo routes
-      const fallbackModel = req.channel === "human" ? "auto/best-fast" : "auto/best-free";
-      return {
-        modelId: fallbackModel,
-        channel: req.channel,
-        risk: req.risk,
-        required: req.required,
-        candidates: [{ id: fallbackModel, provider: "omniroute", score: 0 }],
-        metadata: { mode: req.mode, catalogSize, eligibleCount: 0 },
-      };
+      // INV-02: Unmet capability floor must fail closed, not silently substitute
+      throw new Error(
+        `NO_ELIGIBLE_MODEL: No model satisfies the required capability floor. ` +
+        `Required: [${req.required.join(", ")}]. Channel: ${req.channel}. Risk: ${req.risk}.`
+      );
     }
 
     const selected = candidates[0];
@@ -166,8 +163,10 @@ export class CapabilityRouter {
     const candidates: Array<{ model: CatalogModel; score: number }> = [];
     for (const model of models.values()) {
       if (request.allowProviders?.length && !request.allowProviders.includes(model.provider)) continue;
+      // INV-03: Unknown capabilities never satisfy a requirement.
+      // Models with no capability metadata are excluded, not admitted.
       const missing = req.required.filter(c => !model.capabilities.has(c));
-      if (model.capabilities.size > 0 && missing.length > 0) continue;
+      if (missing.length > 0) continue;
       let score = 0;
       score += req.required.filter(c => model.capabilities.has(c)).length * 20;
       score += req.preferred.filter(c => model.capabilities.has(c)).length * 8;

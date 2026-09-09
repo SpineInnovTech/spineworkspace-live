@@ -32,6 +32,7 @@ import {
   extractCanonicalFields,
   generateCanonicalId,
 } from "./entity-type-map";
+import type { MappingResolver, MappingResolutionResult } from "./mapping-resolver";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -73,6 +74,12 @@ export interface CanonicalWriteResult {
   d1_written: boolean;
   outbox_id?: string;
   error?: string;
+  /** G-18: Whether the mapping plane resolved this record */
+  mapping_resolved?: boolean;
+  /** G-18: Mapping version used for resolution */
+  mapping_version_id?: string;
+  /** G-18: Record-level resolution state */
+  record_state?: string;
 }
 
 // ─── D1 Database Interface (minimal) ────────────────────────────────────────
@@ -146,21 +153,24 @@ export function validateBoundaryGuard(
 export class CanonicalSpineWriter {
   private neonSql: NeonSqlFunction;
   private d1?: D1Database;
+  private mappingResolver?: MappingResolver;
 
   /**
    * @param neonSql Neon SQL function (REQUIRED — canonical SSOT)
    * @param d1 Optional D1 database for edge cache writes (best-effort)
+   * @param mappingResolver Optional mapping resolver for canonical field resolution (G-18)
    *
    * R8: neonSql is required. If you're passing only D1, you're violating
    * the boundary rule. Canonical entities live in Neon, not D1.
    */
-  constructor(neonSql: NeonSqlFunction, d1?: D1Database) {
+  constructor(neonSql: NeonSqlFunction, d1?: D1Database, mappingResolver?: MappingResolver) {
     const boundary = validateBoundaryGuard(neonSql, d1);
     if (!boundary.valid) {
       throw new Error(boundary.error!);
     }
     this.neonSql = neonSql;
     this.d1 = d1;
+    this.mappingResolver = mappingResolver;
   }
 
   /**
@@ -212,9 +222,41 @@ export class CanonicalSpineWriter {
     try {
       const data = typeof record.data === "string" ? JSON.parse(record.data) : record.data;
 
-      // 1. Map to canonical type
-      const canonical_type = getCanonicalType(record.type);
+      // 1. Resolve through mapping plane (G-18) or fall back to legacy
+      let canonical_type: string;
+      let canonicalFields: Record<string, unknown>;
+      let fieldResolutions: unknown[] = [];
+      let mappingVersionId: string | undefined;
+      let mappingVersionHash: string | undefined;
+
+      // Always get the type mapping for default_relationships (used later)
       const mapping = getTypeMapping(record.type);
+
+      const mappingResult = this.mappingResolver?.resolve({
+        tenant_id: record.tenant_id,
+        provider: record.source_tool ?? "unknown",
+        provider_object_name: record.type,
+        provider_object_class: "BUSINESS_ENTITY", // Default; connector registry supplies real class
+        raw_data: data,
+      });
+
+      if (mappingResult?.has_mapping) {
+        // Mapping plane resolved the record — use canonical fields
+        canonical_type = mappingResult.canonical_type;
+        canonicalFields = mappingResult.resolved_fields;
+        fieldResolutions = mappingResult.field_resolutions;
+        mappingVersionId = mappingResult.activation.mapping_version.id;
+        mappingVersionHash = mappingResult.activation.mapping_version.hash;
+      } else {
+        // Legacy path: hardcoded entity-type-map (pre-G-18)
+        canonical_type = getCanonicalType(record.type);
+        const legacyFields = extractCanonicalFields(record.type, data);
+        canonicalFields = {
+          ...legacyFields,
+          // Include raw business data for backward compat
+          ...(data as Record<string, unknown>),
+        };
+      }
 
       // 2. Generate stable canonical_id
       const canonical_id = generateCanonicalId(
@@ -222,9 +264,6 @@ export class CanonicalSpineWriter {
         record.source_id ?? record.id,
         record.tenant_id
       );
-
-      // 3. Extract canonical fields
-      const fields = extractCanonicalFields(record.type, data);
 
       const id = crypto.randomUUID();
       const now = Math.floor(Date.now() / 1000);
@@ -265,19 +304,31 @@ export class CanonicalSpineWriter {
       }
 
       // Write entity to Neon
+      // Extract common fields from canonical_fields for typed columns
+      const cf = canonicalFields;
+      const nameVal = (cf.name as string) ?? (data as Record<string, unknown>).name ?? null;
+      const statusVal = (cf.status as string) ?? (data as Record<string, unknown>).status ?? "active";
+      const domainVal = (cf.domain as string) ?? (data as Record<string, unknown>).domain ?? null;
+      const industryVal = (cf.industry as string) ?? (data as Record<string, unknown>).industry ?? null;
+      const roleVal = (cf.role as string) ?? (data as Record<string, unknown>).role ?? null;
+      const deptVal = (cf.department as string) ?? (data as Record<string, unknown>).department ?? null;
+
       await this.neonSql`
         INSERT INTO spine_entities (
           id, canonical_id, entity_type, tenant_id, version,
           name, status, schema_version,
           domain, industry, role, department,
-          payload, source_connector, source_record_id, evidence_refs,
+          payload, canonical_fields, field_resolutions,
+          mapping_version_id, mapping_version_hash,
+          source_connector, source_record_id, evidence_refs,
           valid_from, valid_until, created_at, updated_at
         ) VALUES (
           ${id}, ${canonical_id}, ${canonical_type}, ${record.tenant_id}, ${version},
-          ${fields.name ?? data.name ?? null}, ${fields.status ?? data.status ?? "active"}, ${"1"},
-          ${fields.domain ?? data.domain ?? null}, ${fields.industry ?? data.industry ?? null},
-          ${fields.role ?? data.role ?? null}, ${fields.department ?? data.department ?? null},
-          ${JSON.stringify(data)}, ${record.source_tool ?? null}, ${record.source_id ?? null},
+          ${nameVal}, ${statusVal}, ${"6.1"},
+          ${domainVal}, ${industryVal}, ${roleVal}, ${deptVal},
+          ${JSON.stringify(data)}, ${JSON.stringify(canonicalFields)}, ${JSON.stringify(fieldResolutions)},
+          ${mappingVersionId ?? null}, ${mappingVersionHash ?? null},
+          ${record.source_tool ?? null}, ${record.source_id ?? null},
           ${JSON.stringify(this.buildEvidenceRefs(record))}, ${now}, ${null}, ${now}, ${now}
         )
         ON CONFLICT (id) DO UPDATE SET
@@ -285,6 +336,10 @@ export class CanonicalSpineWriter {
           name = EXCLUDED.name,
           status = EXCLUDED.status,
           payload = EXCLUDED.payload,
+          canonical_fields = EXCLUDED.canonical_fields,
+          field_resolutions = EXCLUDED.field_resolutions,
+          mapping_version_id = EXCLUDED.mapping_version_id,
+          mapping_version_hash = EXCLUDED.mapping_version_hash,
           updated_at = EXCLUDED.updated_at
       `;
 
@@ -457,6 +512,9 @@ export class CanonicalSpineWriter {
         neon_written,
         d1_written,
         outbox_id,
+        mapping_resolved: mappingResult?.has_mapping ?? false,
+        mapping_version_id: mappingVersionId,
+        record_state: mappingResult?.has_mapping ? mappingResult.record_state : undefined,
       };
     } catch (err: any) {
       return {
