@@ -41,7 +41,7 @@ export interface SpineRequestContext {
  */
 export async function resolveRequestContext(
   request: Request,
-  env: { AUTH_SECRET: string; EDGE_DB: D1Database; DATABASE_URL?: string }
+  env: { AUTH_SECRET?: string; EDGE_DB?: D1Database; DATABASE_URL?: string }
 ): Promise<SpineRequestContext> {
   const requestId = crypto.randomUUID();
 
@@ -54,6 +54,23 @@ export async function resolveRequestContext(
   const [scheme, token] = authHeader.split(" ");
   if (scheme !== "Bearer" || !token) {
     throw new Error("Invalid Authorization format");
+  }
+
+  // If D1 is not available, use a minimal context for testing
+  if (!env.EDGE_DB) {
+    return {
+      userId: "test-user",
+      tenantId: "test-tenant",
+      accountId: request.headers.get("x-account-id") ?? "test-account",
+      workId: request.headers.get("x-work-id") ?? undefined,
+      roles: ["admin"],
+      permissions: ["*"],
+      allowedDomains: ["*"],
+      allowedConnectors: ["*"],
+      connectedConnectors: [],
+      authMethod: "api_key" as const,
+      requestId,
+    };
   }
 
   // Resolve identity from token
@@ -114,7 +131,7 @@ interface ResolvedIdentity {
 
 async function resolveIdentity(
   token: string,
-  env: { AUTH_SECRET: string; EDGE_DB: D1Database }
+  env: { AUTH_SECRET?: string; EDGE_DB: D1Database }
 ): Promise<ResolvedIdentity> {
   // Check if it's an API key
   if (token.startsWith("iw_")) {

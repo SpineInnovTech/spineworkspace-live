@@ -1,0 +1,91 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+.npm-cache/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Build artifacts
+dist/
+.build/
+.next/
+*.tsbuildinfo
+.turbo/
+*.zip
+next-env.d.ts
+
+# Environment & secrets
+.env
+.env.*
+.env.local
+!.env.example
+# apps/web/.env.production is committed on purpose: VITE_* values ship in the
+# public client bundle (not secrets) and committing them keeps CF Pages,
+# GitHub Actions, and local builds deterministic.
+!apps/web/.env.production
+.secrets
+.secrets-new
+.dev.vars
+
+# IDE
+.vscode/
+.idea/
+.cursor/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+playwright-report
+test-results
+.playwright-mcp/
+.nyc_output
+
+# Logs
+*.log
+npm-debug.log*
+
+# Cloudflare
+.wrangler/
+
+# Lock files
+package-lock.json
+yarn.lock
+bun.lock
+pnpm-lock.yaml
+
+# Coverage
+coverage/
+
+# Firebase
+.firebase/
+.firebaserc/
+
+# Migration export
+scripts/neon-schema-export.sql
+
+# Legacy/backup
+.aider*
+*-backup-*
+*.backup*
+.reference/
+docs/archive/
+
+# Cursor MCP config
+.cursor/mcp.json
+
+# direnv
+.direnv/
+.envrc.local
+
+# Agent/Local Tool Caches
+.mimosa/
+.v2c/
+.video_agent/
+.claude/
+.kiro/
+.opencode/
+.zcode/

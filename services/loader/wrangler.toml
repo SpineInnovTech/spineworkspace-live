@@ -97,3 +97,8 @@ account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 [dev]
 inspector_port = 9251
 port = 8791
+
+# Service binding to connector for provider dispatch
+[[services]]
+binding = "CONNECTOR"
+service = "connector"

@@ -1,0 +1,17 @@
+INTEGRATEWISE_CLIENT_ID
+INTEGRATEWISE_MCP_URL
+INTEGRATEWISE_TENANT_ID
+OMNIROUTE_API_KEY
+Perplexity
+args
+command
+default
+description
+env
+id
+integratewise
+integratewise-docs
+mintlify-index
+omniroute
+type
+url

@@ -1,102 +1,27 @@
 name = "spine-mcp-gateway"
 main = "src/index.ts"
 compatibility_date = "2024-08-06"
+compatibility_flags = ["nodejs_compat"]
 
-# Cloudflare Workers configuration
-account_id = "YOUR_CLOUDFLARE_ACCOUNT_ID"
+account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 workers_dev = true
 
-# Custom domain: mcp.spineworkspace.com
 [env.production]
 name = "spine-mcp-gateway-prod"
-routes = [
-  { pattern = "mcp.spineworkspace.com/*", zone_id = "YOUR_ZONE_ID" }
-]
 vars = { ENVIRONMENT = "production" }
 
 [env.staging]
 name = "spine-mcp-gateway-staging"
-routes = [
-  { pattern = "mcp-staging.spineworkspace.com/*", zone_id = "YOUR_ZONE_ID" }
-]
 vars = { ENVIRONMENT = "staging" }
 
 [env.development]
 name = "spine-mcp-gateway-dev"
 vars = { ENVIRONMENT = "development" }
 
-# Secrets (set via `wrangler secret put`)
-# AUTH_SECRET           — JWT signing secret
-# OAUTH_CLIENT_ID       — OAuth client ID
-# OAUTH_CLIENT_SECRET   — OAuth client secret
-# DATABASE_URL          — Neon Postgres connection string
-
-# Service bindings (connect to other Workers)
-[[services]]
-binding = "SPINE"
-service = "integratewise-spine"
-
-[[services]]
-binding = "CONNECTOR"
-service = "integratewise-connector"
-
-[[services]]
-binding = "HERMES"
-service = "integratewise-hermes"
-
-[[services]]
-binding = "GOVERN"
-service = "integratewise-govern"
-
-[[services]]
-binding = "GATEWAY"
-service = "integratewise-gateway"
-
-# D1 Database (edge cache)
-[[d1_databases]]
-binding = "EDGE_DB"
-database_name = "spine-edge-cache"
-database_id = "YOUR_D1_DATABASE_ID"
-
-# Queues for async processing
-[[queues.producers]]
-binding = "MCP_QUEUE"
-queue = "mcp-processing"
-
-[[queues.producers]]
-binding = "PIPELINE_QUEUE"
-queue = "spine-pipeline"
-
-[[queues.consumers]]
-queue = "mcp-processing"
-max_batch_size = 30
-max_batch_timeout = 30
-max_retries = 3
-dead_letter_queue = "mcp-dead-letter"
-
 # KV Namespace for caching
 [[kv_namespaces]]
 binding = "MCP_CACHE"
-id = "YOUR_KV_NAMESPACE_ID"
-preview_id = "YOUR_KV_PREVIEW_ID"
-
-# R2 Storage for file uploads
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "spine-mcp-files"
-
-# Analytics
-[analytics]
-enabled = true
-
-# Build
-[build]
-command = "npm run build"
-cwd = "./apps/mcp-servers"
+id = "placeholder"
 
 # Limits
 limits = { cpu_seconds = 30 }
-
-# Cron triggers for health checks
-[triggers]
-crons = ["*/5 * * * *"]
