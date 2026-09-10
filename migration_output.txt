@@ -1,0 +1,639 @@
+=== Applying: sql-migrations/001_supabase_schema.sql ===
+psql:sql-migrations/001_supabase_schema.sql:577: ERROR:  relation "decisions" does not exist
+psql:sql-migrations/001_supabase_schema.sql:581: ERROR:  relation "action_proposals" does not exist
+psql:sql-migrations/001_supabase_schema.sql:583: ERROR:  relation "action_proposals" does not exist
+psql:sql-migrations/001_supabase_schema.sql:587: ERROR:  relation "audit_log" does not exist
+psql:sql-migrations/001_supabase_schema.sql:589: ERROR:  relation "audit_log" does not exist
+
+=== Applying: sql-migrations/002_accounts_intelligence_os.sql ===
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+CREATE TRIGGER
+
+=== Applying: sql-migrations/003_signal_model.sql ===
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+
+=== Applying: sql-migrations/004_canonical_artifacts.sql ===
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+
+=== Applying: sql-migrations/005_ai_session_memories.sql ===
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+
+=== Applying: sql-migrations/006_connector_robustness.sql ===
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+
+=== Applying: sql-migrations/007_entity360.sql ===
+LINE 34: FROM spine_v2 s
+              ^
+psql:sql-migrations/007_entity360.sql:39: ERROR:  relation "entity360" does not exist
+psql:sql-migrations/007_entity360.sql:40: ERROR:  relation "entity360" does not exist
+psql:sql-migrations/007_entity360.sql:43: ERROR:  relation "entity360" does not exist
+
+=== Applying: sql-migrations/007_idempotency.sql ===
+ALTER TABLE
+CREATE INDEX
+CREATE TABLE
+
+=== Applying: sql-migrations/008_ai_robustness.sql ===
+CREATE TABLE
+CREATE INDEX
+
+=== Applying: sql-migrations/008_d1_edge_cache.sql ===
+CREATE INDEX
+psql:sql-migrations/008_d1_edge_cache.sql:11: ERROR:  function unixepoch() does not exist
+LINE 1: DELETE FROM entity360_cache WHERE expires_at < unixepoch();
+                                                       ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+
+=== Applying: sql-migrations/009_spine_ssot.sql ===
+ALTER TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+
+=== Applying: sql-migrations/010-buckets.sql ===
+CREATE INDEX
+INSERT 0 8
+psql:sql-migrations/010-buckets.sql:306: ERROR:  relation "department_config" does not exist
+LINE 1: INSERT INTO department_config (department_key, display_name,...
+                    ^
+
+=== Applying: sql-migrations/010_knowledge_storage.sql ===
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+
+=== Applying: sql-migrations/011_signal_engine_rules.sql ===
+CREATE TABLE
+CREATE TABLE
+INSERT 0 3
+INSERT 0 1
+CREATE VIEW
+
+=== Applying: sql-migrations/012_operational_hardening.sql ===
+psql:sql-migrations/012_operational_hardening.sql:94: ERROR:  column "metadata" does not exist
+LINE 2: SET metadata = COALESCE(metadata, '{}'::jsonb) || '{
+                                ^
+CREATE TABLE
+CREATE INDEX
+
+=== Applying: sql-migrations/013_ux_polish_logic.sql ===
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+UPDATE 0
+
+=== Applying: sql-migrations/014_product_onboarding.sql ===
+INSERT 0 2
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+
+=== Applying: sql-migrations/015_os_review_heartbeat.sql ===
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+
+=== Applying: sql-migrations/016_os_self_monitoring.sql ===
+CREATE VIEW
+ALTER TABLE
+ALTER TABLE
+UPDATE 0
+UPDATE 0
+
+=== Applying: sql-migrations/017_action_runs.sql ===
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+
+=== Applying: sql-migrations/018_governance.sql ===
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+
+=== Applying: sql-migrations/019_semantic_chunks.sql ===
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+
+=== Applying: sql-migrations/020_normalization.sql ===
+psql:sql-migrations/020_normalization.sql:19: NOTICE:  relation "normalization_errors" already exists, skipping
+CREATE TABLE
+CREATE INDEX
+psql:sql-migrations/020_normalization.sql:23: ERROR:  column "entity_type" does not exist
+CREATE TABLE
+
+=== Applying: sql-migrations/020_provision_tenant_schema.sql ===
+CREATE FUNCTION
+CREATE FUNCTION
+
+=== Applying: sql-migrations/021_best_practice_guardrails.sql ===
+              ^
+CREATE VIEW
+COMMENT
+psql:sql-migrations/021_best_practice_guardrails.sql:216: ERROR:  relation "v_correlation_trace" does not exist
+COMMENT
+
+=== Applying: sql-migrations/022_day2_semantic_knowledge.sql ===
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+DO
+
+=== Applying: sql-migrations/023_onboarding_integrations.sql ===
+psql:sql-migrations/023_onboarding_integrations.sql:152: ERROR:  relation "user_workspaces" does not exist
+psql:sql-migrations/023_onboarding_integrations.sql:156: ERROR:  relation "file_uploads" does not exist
+CREATE FUNCTION
+psql:sql-migrations/023_onboarding_integrations.sql:169: ERROR:  relation "integrations" does not exist
+psql:sql-migrations/023_onboarding_integrations.sql:173: ERROR:  relation "user_workspaces" does not exist
+
+=== Applying: sql-migrations/024_enterprise_resilience.sql ===
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+
+=== Applying: sql-migrations/025_brainstorm_sessions.sql ===
+psql:sql-migrations/025_brainstorm_sessions.sql:75: ERROR:  relation "brainstorm_insights" does not exist
+psql:sql-migrations/025_brainstorm_sessions.sql:79: ERROR:  relation "brainstorm_insights" does not exist
+psql:sql-migrations/025_brainstorm_sessions.sql:83: ERROR:  relation "brainstorm_insights" does not exist
+psql:sql-migrations/025_brainstorm_sessions.sql:88: ERROR:  relation "brainstorm_insights" does not exist
+psql:sql-migrations/025_brainstorm_sessions.sql:92: ERROR:  relation "brainstorm_insights" does not exist
+
+=== Applying: sql-migrations/025_layer2_cognitive_complete.sql ===
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+
+=== Applying: sql-migrations/026_enhanced_audit_logging.sql ===
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+
+=== Applying: sql-migrations/026_universal_spine_schema.sql ===
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+
+=== Applying: sql-migrations/027_data_migration_to_spine.sql ===
+LINE 28: FROM goals ON CONFLICT (id) DO NOTHING;
+              ^
+psql:sql-migrations/027_data_migration_to_spine.sql:151: ERROR:  relation "meetings" does not exist
+LINE 30: FROM meetings ON CONFLICT (id) DO NOTHING;
+              ^
+
+=== Applying: sql-migrations/027_message_persistence_enhancements.sql ===
+COMMENT
+COMMENT
+psql:sql-migrations/027_message_persistence_enhancements.sql:232: ERROR:  syntax error at or near "</"
+LINE 1: </content>
+        ^
+
+=== Applying: sql-migrations/028_webhook_events_metadata.sql ===
+CREATE FUNCTION
+psql:sql-migrations/028_webhook_events_metadata.sql:45: ERROR:  role "authenticated" does not exist
+COMMENT
+
+=== Applying: sql-migrations/029_view_registry_world_scope.sql ===
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+
+=== Applying: sql-migrations/030_uuid_compliance.sql ===
+psql:sql-migrations/030_uuid_compliance.sql:220: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/030_uuid_compliance.sql:221: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/030_uuid_compliance.sql:233: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/030_uuid_compliance.sql:235: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+
+=== Applying: sql-migrations/031_rbac_system.sql ===
+psql:sql-migrations/031_rbac_system.sql:318: ERROR:  relation "user_roles" does not exist
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+
+=== Applying: sql-migrations/032_spine_department_streams.sql ===
+psql: error: connection to server at "ep-polished-meadow-awdoz02w.c-12.us-east-1.aws.neon.tech" (44.206.211.72), port 5432 failed: SSL error: unexpected eof while reading
+
+=== Applying: sql-migrations/033_spine_accounts_intelligence.sql ===
+CREATE INDEX
+CREATE INDEX
+psql:sql-migrations/033_spine_accounts_intelligence.sql:407: ERROR:  relation "spine_opportunities" does not exist
+LINE 27: FROM spine_opportunities
+              ^
+
+=== Applying: sql-migrations/034_spine_progressive_universal.sql ===
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE VIEW
+
+=== Applying: sql-migrations/035_spine_adaptive_registry.sql ===
+psql:sql-migrations/035_spine_adaptive_registry.sql:72: ERROR:  column "field_key" does not exist
+LINE 5:     field_key,
+            ^
+CREATE FUNCTION
+CREATE FUNCTION
+
+=== Applying: sql-migrations/036_spine_seed_streams.sql ===
+LINE 1: INSERT INTO spine_streams (id, tenant_id, stream_key, displa...
+                    ^
+psql:sql-migrations/036_spine_seed_streams.sql:28: ERROR:  relation "spine_streams" does not exist
+LINE 6: FROM spine_streams
+             ^
+
+=== Applying: sql-migrations/037_spine_seed_expected_fields.sql ===
+ engagement   |           3 |              3 |             12
+ note         |           3 |              3 |              9
+ task         |           3 |              3 |             12
+(13 rows)
+
+
+=== Applying: sql-migrations/040_decision_memory.sql ===
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+
+=== Applying: sql-migrations/041_trust_score_engine.sql ===
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+
+=== Applying: sql-migrations/042_extraction_feedback.sql ===
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+
+=== Applying: sql-migrations/042_simulation_engine.sql ===
+ALTER TABLE
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+
+=== Applying: sql-migrations/043_reality_drift_detection.sql ===
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+CREATE POLICY
+
+=== Applying: sql-migrations/044_connectors_tenant_id.sql ===
+psql:sql-migrations/044_connectors_tenant_id.sql:42: ERROR:  relation "connectors" does not exist
+psql:sql-migrations/044_connectors_tenant_id.sql:48: ERROR:  relation "connectors" does not exist
+psql:sql-migrations/044_connectors_tenant_id.sql:52: NOTICE:  relation "connectors" does not exist, skipping
+DROP POLICY
+psql:sql-migrations/044_connectors_tenant_id.sql:57: ERROR:  relation "connectors" does not exist
+
+=== Applying: sql-migrations/045_spine_sales_revops_intelligence.sql ===
+CREATE INDEX
+CREATE INDEX
+psql:sql-migrations/045_spine_sales_revops_intelligence.sql:338: ERROR:  relation "spine_streams" does not exist
+LINE 1: INSERT INTO spine_streams (id, tenant_id, stream_key, displa...
+                    ^
+
+=== Applying: sql-migrations/046_spine_marketing_support_intelligence.sql ===
+LINE 1: INSERT INTO spine_streams (id, tenant_id, stream_key, displa...
+                    ^
+psql:sql-migrations/046_spine_marketing_support_intelligence.sql:778: ERROR:  relation "spine_opportunities" does not exist
+LINE 27: FROM spine_opportunities
+              ^
+
+=== Applying: sql-migrations/047_spine_remaining_domains_intelligence.sql ===
+CREATE INDEX
+CREATE INDEX
+psql:sql-migrations/047_spine_remaining_domains_intelligence.sql:1623: ERROR:  relation "spine_streams" does not exist
+LINE 1: INSERT INTO spine_streams (id, tenant_id, stream_key, displa...
+                    ^
+
+=== Applying: sql-migrations/048_spine_universal_depth.sql ===
+LINE 5:   ctx                     ctx_type DEFAULT 'SALES',
+                                  ^
+psql:sql-migrations/048_spine_universal_depth.sql:458: ERROR:  type "ctx_type" does not exist
+LINE 5:   ctx                     ctx_type DEFAULT 'SALES',
+                                  ^
+
+=== Applying: sql-migrations/050_adaptive_spine_12_domains.sql ===
+psql:sql-migrations/050_adaptive_spine_12_domains.sql:1096: NOTICE:  relation "spine_schema_registry" already exists, skipping
+CREATE TABLE
+CREATE TABLE
+psql:sql-migrations/050_adaptive_spine_12_domains.sql:1129: NOTICE:  relation "spine_entity_links" already exists, skipping
+CREATE TABLE
+
+=== Applying: sql-migrations/051_tenant_spine_config.sql ===
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+COMMENT
+
+=== Applying: sql-migrations/052_pgvector_file_store_spine.sql ===
+DO
+DO
+COMMENT
+COMMENT
+DO
+
+=== Applying: sql-migrations/053_adaptive_spine_tenant_id_text.sql ===
+DETAIL:  Key columns "tenant_id" of the referencing table and "id" of the referenced table are of incompatible types: text and uuid.
+CREATE FUNCTION
+CREATE FUNCTION
+COMMENT
+COMMENT
+
+=== Applying: sql-migrations/054_tenant_spine_config_industry_columns.sql ===
+ALTER TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+
+=== Applying: sql-migrations/055_adaptive_spine_12x11_full.sql ===
+psql:sql-migrations/055_adaptive_spine_12x11_full.sql:1264: ERROR:  role "service_role" does not exist
+psql:sql-migrations/055_adaptive_spine_12x11_full.sql:1265: ERROR:  role "service_role" does not exist
+psql:sql-migrations/055_adaptive_spine_12x11_full.sql:1266: ERROR:  role "service_role" does not exist
+psql:sql-migrations/055_adaptive_spine_12x11_full.sql:1267: ERROR:  role "service_role" does not exist
+psql:sql-migrations/055_adaptive_spine_12x11_full.sql:1268: ERROR:  role "service_role" does not exist
+
+=== Applying: sql-migrations/056_neon_hardening_actions_govern.sql ===
+psql:sql-migrations/056_neon_hardening_actions_govern.sql:31: ERROR:  relation "actions" does not exist
+psql:sql-migrations/056_neon_hardening_actions_govern.sql:34: ERROR:  relation "actions" does not exist
+psql:sql-migrations/056_neon_hardening_actions_govern.sql:37: ERROR:  relation "actions" does not exist
+psql:sql-migrations/056_neon_hardening_actions_govern.sql:38: ERROR:  relation "actions" does not exist
+psql:sql-migrations/056_neon_hardening_actions_govern.sql:39: ERROR:  relation "actions" does not exist
+
+=== Applying: sql-migrations/057_neon_reference_data_seed.sql ===
+LINE 1: INSERT INTO roles (id, tenant_id, name, description, permiss...
+                    ^
+psql:sql-migrations/057_neon_reference_data_seed.sql:48: ERROR:  relation "user_roles" does not exist
+LINE 1: INSERT INTO user_roles (user_id, role_id, assigned_at)
+                    ^
+
+=== Applying: sql-migrations/058_triage_approval_status.sql ===
+psql:sql-migrations/058_triage_approval_status.sql:5: ERROR:  relation "triage_results" does not exist
+psql:sql-migrations/058_triage_approval_status.sql:6: ERROR:  relation "triage_results" does not exist
+psql:sql-migrations/058_triage_approval_status.sql:7: ERROR:  relation "triage_results" does not exist
+psql:sql-migrations/058_triage_approval_status.sql:9: ERROR:  relation "triage_results" does not exist
+psql:sql-migrations/058_triage_approval_status.sql:10: ERROR:  relation "triage_results" does not exist
+
+=== Applying: sql-migrations/059_support_feedback_system.sql ===
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+
+=== Applying: sql-migrations/060_061_combined_outcome_learning_and_adjustments.sql ===
+psql:sql-migrations/060_061_combined_outcome_learning_and_adjustments.sql:364: ERROR:  column "effectiveness_before" does not exist
+LINE 9:     AVG(effectiveness_before) FILTER (WHERE effectiveness_be...
+                ^
+psql:sql-migrations/060_061_combined_outcome_learning_and_adjustments.sql:384: ERROR:  assertion failed
+CONTEXT:  PL/pgSQL function inline_code_block line 4 at ASSERT
+
+=== Applying: sql-migrations/060_outcome_learning_ai_config.sql ===
+psql:sql-migrations/060_outcome_learning_ai_config.sql:189: ERROR:  relation "ai_config" does not exist
+LINE 1: INSERT INTO ai_config (tenant_id, user_id, default_model, tw...
+                    ^
+psql:sql-migrations/060_outcome_learning_ai_config.sql:203: ERROR:  assertion failed
+CONTEXT:  PL/pgSQL function inline_code_block line 4 at ASSERT
+
+=== Applying: sql-migrations/061_readiness_adjustments.sql ===
+psql:sql-migrations/061_readiness_adjustments.sql:206: ERROR:  column "effectiveness_before" does not exist
+LINE 9:     AVG(effectiveness_before) FILTER (WHERE effectiveness_be...
+                ^
+psql:sql-migrations/061_readiness_adjustments.sql:217: NOTICE:  Migration 061_readiness_adjustments applied successfully
+DO
+
+=== Applying: sql-migrations/070_workspace_direct_reads.sql ===
+psql:sql-migrations/070_workspace_direct_reads.sql:439: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/070_workspace_direct_reads.sql:442: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/070_workspace_direct_reads.sql:505: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/070_workspace_direct_reads.sql:507: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+
+=== Applying: sql-migrations/071_adaptive_product_schema.sql ===
+psql:sql-migrations/071_adaptive_product_schema.sql:687: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/071_adaptive_product_schema.sql:689: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/071_adaptive_product_schema.sql:767: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/071_adaptive_product_schema.sql:769: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+
+=== Applying: sql-migrations/072_product_nav_and_tenant_products.sql ===
+psql:sql-migrations/072_product_nav_and_tenant_products.sql:388: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/072_product_nav_and_tenant_products.sql:390: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/072_product_nav_and_tenant_products.sql:415: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/072_product_nav_and_tenant_products.sql:417: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+
+=== Applying: sql-migrations/073_explicit_architecture_fallback.sql ===
+psql:sql-migrations/073_explicit_architecture_fallback.sql:173: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/073_explicit_architecture_fallback.sql:276: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/073_explicit_architecture_fallback.sql:282: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/073_explicit_architecture_fallback.sql:283: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+
+=== Applying: sql-migrations/074_fix_signup_atomic_tenant.sql ===
+QUERY:  SELECT id, email, raw_user_meta_data
+    FROM auth.users
+    WHERE id NOT IN (SELECT id FROM public.profiles)
+CONTEXT:  PL/pgSQL function inline_code_block line 11 at FOR over SELECT rows
+ROLLBACK
+
+=== Applying: sql-migrations/075_create_entities_table.sql ===
+psql:sql-migrations/075_create_entities_table.sql:92: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/075_create_entities_table.sql:95: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/075_create_entities_table.sql:98: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/075_create_entities_table.sql:100: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+
+=== Applying: sql-migrations/076_fix_onboarding_tables_and_metadata.sql ===
+psql:sql-migrations/076_fix_onboarding_tables_and_metadata.sql:86: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/076_fix_onboarding_tables_and_metadata.sql:88: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/076_fix_onboarding_tables_and_metadata.sql:179: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/076_fix_onboarding_tables_and_metadata.sql:211: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+
+=== Applying: sql-migrations/077_unique_tenant_onboarding_state.sql ===
+psql:sql-migrations/077_unique_tenant_onboarding_state.sql:17: ERROR:  relation "public.tenant_onboarding_state" does not exist
+CONTEXT:  SQL statement "ALTER TABLE public.tenant_onboarding_state
+      ADD CONSTRAINT tenant_onboarding_state_tenant_id_key UNIQUE (tenant_id)"
+PL/pgSQL function inline_code_block line 8 at SQL statement
+
+=== Applying: sql-migrations/078_demo_data_system.sql ===
+psql:sql-migrations/078_demo_data_system.sql:812: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/078_demo_data_system.sql:813: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/078_demo_data_system.sql:814: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/078_demo_data_system.sql:815: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+
+=== Applying: sql-migrations/079_connectors_table_and_schema_unification.sql ===
+psql:sql-migrations/079_connectors_table_and_schema_unification.sql:225: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/079_connectors_table_and_schema_unification.sql:227: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/079_connectors_table_and_schema_unification.sql:230: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+psql:sql-migrations/079_connectors_table_and_schema_unification.sql:234: ERROR:  current transaction is aborted, commands ignored until end of transaction block
+ROLLBACK
+
+=== Applying: sql-migrations/080_canonical_spine_entities.sql ===
+                       ^
+CREATE TABLE
+psql:sql-migrations/080_canonical_spine_entities.sql:321: ERROR:  syntax error at or near "OR"
+LINE 1: INSERT OR IGNORE INTO spine_root_concepts (name, prefix, des...
+               ^
+
+=== Applying: sql-migrations/081_neon_workbench_spine_v1.sql ===
+CREATE FUNCTION
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+
+=== Applying: sql-migrations/081_neon_workbench_spine_v1_seed.sql ===
+psql:sql-migrations/081_neon_workbench_spine_v1_seed.sql:297: ERROR:  new row for relation "activities" violates check constraint "activities_status_check"
+DETAIL:  Failing row contains (10000000-0000-4000-8000-000000000005, iw-customer-zero, meeting, Acme Global Executive Renewal Alignment, Review contract redlines, SLA terms, and confirm timeline with S..., scheduled, critical, 2026-09-08 17:53:29.222606+00, null, usr_nirmal, out_acme_renewal, google_calendar, gcal_event_acme_01, synced, {"end_time": "2026-09-05T14:30:00Z", "attendees": [{"name": "Nir..., 2026-09-08 13:53:29.222606+00, 2026-09-08 13:53:29.222606+00).
+psql:sql-migrations/081_neon_workbench_spine_v1_seed.sql:306: ERROR:  insert or update on table "governance_requests" violates foreign key constraint "governance_requests_tenant_id_fkey"
+DETAIL:  Key (tenant_id)=(iw-customer-zero) is not present in table "tenants".
+INSERT 0 2
+
+=== Applying: sql-migrations/081_operational_definitions.sql ===
+CREATE INDEX
+CREATE INDEX
+psql:sql-migrations/081_operational_definitions.sql:301: ERROR:  syntax error at or near "OR"
+LINE 1: INSERT OR IGNORE INTO spine_operational_definitions (
+               ^
+
+=== Applying: sql-migrations/082_spine_tenant_user_lifecycle.sql ===
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE FUNCTION
+CREATE FUNCTION
+
+=== Applying: sql-migrations/083_spine_lifecycle_seed.sql ===
+PL/pgSQL function platform.activate_app_category(text,text) line 9 at SQL statement
+psql:sql-migrations/083_spine_lifecycle_seed.sql:429: ERROR:  insert or update on table "tenant_users" violates foreign key constraint "tenant_users_tenant_id_fkey"
+DETAIL:  Key (tenant_id)=(iw-customer-zero) is not present in table "tenants".
+INSERT 0 0
+DO
+
+=== Applying: sql-migrations/084_spine_memory_continuity_reconciliation.sql ===
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+
+=== Applying: sql-migrations/085_spine_mapping_plane.sql ===
+CREATE TRIGGER
+CREATE FUNCTION
+psql:sql-migrations/085_spine_mapping_plane.sql:254: NOTICE:  trigger "mapping_versions_reject_skip_sample" for relation "spine.mapping_versions" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+
+=== Applying: sql-migrations/086_spine_operational_business_expected_fields.sql ===
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+
+=== Applying: sql-migrations/087_neon_operational_business_views.sql ===
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+CREATE VIEW
+
+=== Applying: sql-migrations/088_d1_operational_definitions_seed.sql ===
+LINE 2:     id, tenant_id, root_concept, category_key, category_type...
+                           ^
+psql:sql-migrations/088_d1_operational_definitions_seed.sql:197: ERROR:  column "root_concept" of relation "spine_operational_definitions" does not exist
+LINE 2:     id, tenant_id, root_concept, category_key, category_type...
+                           ^
+
+=== Applying: sql-migrations/089_spine_canonical_fields_column.sql ===
+CREATE INDEX
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+
+=== Applying: sql-migrations/090_spine_kpi_signal_first_class.sql ===
+psql:sql-migrations/090_spine_kpi_signal_first_class.sql:240: ERROR:  relation "spine.kpi_signal_links" does not exist
+psql:sql-migrations/090_spine_kpi_signal_first_class.sql:241: ERROR:  relation "spine.kpi_signal_links" does not exist
+COMMENT
+COMMENT
+psql:sql-migrations/090_spine_kpi_signal_first_class.sql:255: ERROR:  relation "spine.kpi_signal_links" does not exist
+
+=== Applying: sql-migrations/091_spine_work_continuity_run.sql ===
+psql:sql-migrations/091_spine_work_continuity_run.sql:248: ERROR:  column "trace_id" does not exist
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+
+=== Applying: sql-migrations/092_spine_promotion_queue.sql ===
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+COMMENT
+
+=== Applying: sql-migrations/20240319_onboarding_schema.sql ===
+psql:sql-migrations/20240319_onboarding_schema.sql:149: ERROR:  relation "tenant_onboarding_state" does not exist
+psql:sql-migrations/20240319_onboarding_schema.sql:154: ERROR:  relation "tenant_schema_configs" does not exist
+psql:sql-migrations/20240319_onboarding_schema.sql:157: ERROR:  relation "tenant_onboarding_state" does not exist
+psql:sql-migrations/20240319_onboarding_schema.sql:158: ERROR:  relation "sync_jobs" does not exist
+psql:sql-migrations/20240319_onboarding_schema.sql:159: ERROR:  relation "tenant_schema_configs" does not exist
+
+=== Applying: sql-migrations/phase-5-8-runbook.sql ===
+                             ^
+ table_name 
+------------
+(0 rows)
+
+
+=== Applying: sql-migrations/xxx_sync_entitlements_and_paywall.sql ===
+CREATE VIEW
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+

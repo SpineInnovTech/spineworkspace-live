@@ -115,6 +115,14 @@ async function routeSpineCapability(
   env: SpineGatewayEnv,
   startTime: number
 ): Promise<CapabilityResult> {
+  if (!env.SPINE) {
+    return {
+      success: false,
+      error: "Spine service not deployed yet. Deploy integratewise-spine Worker first.",
+      metadata: { source: "spine", duration_ms: Date.now() - startTime, cached: false },
+    };
+  }
+
   // Build Spine service request
   const spineUrl = buildSpineUrl(toolName, args, env);
   const headers: Record<string, string> = {
@@ -237,6 +245,14 @@ async function routeConnectorCapability(
   }
 
   // Forward to connector service
+  if (!env.CONNECTOR) {
+    return {
+      success: false,
+      error: "Connector service not deployed yet. Deploy integratewise-connector Worker first.",
+      metadata: { source: "connector", duration_ms: Date.now() - startTime, cached: false },
+    };
+  }
+
   try {
     const connectorUrl = `${env.SPINE_URL ?? "http://spine"}/api/v1/connector/invoke`;
     const response = await env.CONNECTOR.fetch(new Request(connectorUrl, {
@@ -311,6 +327,14 @@ async function routeA2ACapability(
   startTime: number
 ): Promise<CapabilityResult> {
   // Route through Hermes for agent-to-agent communication
+  if (!env.HERMES) {
+    return {
+      success: false,
+      error: "Hermes service not deployed yet. Deploy integratewise-hermes Worker first.",
+      metadata: { source: "hermes", duration_ms: Date.now() - startTime, cached: false },
+    };
+  }
+
   try {
     const hermesUrl = `${env.SPINE_URL ?? "http://spine"}/api/v1/hermes/dispatch`;
     const response = await env.HERMES.fetch(new Request(hermesUrl, {

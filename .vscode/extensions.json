@@ -7,7 +7,9 @@
     "ZixuanChen.vitest-explorer",
     "ms-playwright.playwright",
     "arch-as-code.aac",
-    "nskha.perplexity-vscode"
+    "nskha.perplexity-vscode",
+    "diegosouzapw.omnicopilot",
+    "openai.chatgpt"
   ],
   "unwantedRecommendations": []
 }

@@ -6,10 +6,18 @@
     "**/.hg": true,
     "**/.DS_Store": true,
     "**/Thumbs.db": true,
+    "**/CVS": true,
+    "**/.Trash": true,
+    "**/node_modules": true,
+    "**/bower_components": true,
+    "**/*.code-search": true,
+    "**/integratewise/.kiro/profiles/user-profile.json": false,
+    "**/integratewise/.kiro/profiles/workspace-profile.json": false,
     ".mule": true,
     "**/.wrangler": true,
     "**/dist": true,
-    "**/coverage": true
+    "**/coverage": true,
+    "**/.scf_tmp": true
   },
   "files.associations": {
     "*.css": "tailwindcss"
@@ -21,7 +29,7 @@
     "**/coverage": true,
     "**/pnpm-lock.yaml": true
   },
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.defaultFormatter": "openai.chatgpt",
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit"
@@ -98,5 +106,6 @@
   "kiroAgent.agentAutonomy": "Autopilot",
   "kiroAgent.enableCodebaseIndexing": true,
   "kiroAgent.enableDebugLogs": true,
-  "kiroAgent.enableTabAutocomplete": true
+  "kiroAgent.enableTabAutocomplete": true,
+  "editor.aiStats.enabled": true
 }

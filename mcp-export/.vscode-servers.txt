@@ -1,0 +1,16 @@
+INTEGRATEWISE_CLIENT_ID
+INTEGRATEWISE_MCP_URL
+INTEGRATEWISE_TENANT_ID
+Perplexity
+args
+command
+default
+description
+env
+id
+integratewise
+integratewise-docs
+integratewise-full
+mintlify-index
+type
+url

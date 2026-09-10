@@ -675,15 +675,82 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
   const body = await c.req.json().catch(() => ({}));
   const input = body.input || {};
 
-  // Dispatch via Hermes-like execution
-  // TODO: Replace with actual Hermes execution when fully wired
+  // Dispatch to connector for real provider execution
+  // The connector has provider-specific bindings (Nango, GitHub, etc.)
+  if (!c.env.CONNECTOR) {
+    return c.json(
+      {
+        error: {
+          code: "connector_unavailable",
+          message: "No connector binding configured; provider dispatch unavailable",
+          retryable: true,
+        },
+      },
+      503
+    );
+  }
+  
+  // Build idempotency key for idempotent dispatch
+  const idempotencyKey = body.idempotency_key || crypto.randomUUID();
+  
+  // Call connector's dispatch route
+  const connectorReq = new Request("https://connector/internal/capability/dispatch", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-tenant-id": connectionRow.tenant_id,
+      "x-workspace-id": connectionRow.workspace_id,
+      "x-correlation-id": correlationId,
+      "x-idempotency-key": idempotencyKey,
+    },
+    body: JSON.stringify({
+      tool_capability_id: toolCapabilityId,
+      connection_id: connectionId,
+      idempotency_key: idempotencyKey,
+      input: input,
+      execution_plan_id: body.execution_plan_id || crypto.randomUUID(),
+    }),
+  });
+  
+  const connectorRes = await c.env.CONNECTOR.fetch(connectorReq).catch(() => null);
+  
+  if (!connectorRes) {
+    return c.json(
+      {
+        error: {
+          code: "connector_dispatch_failed",
+          message: "Connector dispatch failed (no response)",
+          retryable: true,
+        },
+      },
+      502
+    );
+  }
+  
+  if (!connectorRes.ok) {
+    const errorBody = await connectorRes.json().catch(() => ({})) as { error?: { code?: string; message?: string } } | {};
+    return c.json(
+      {
+        error: errorBody.error || {
+          code: "connector_rejected",
+          message: `Connector returned ${connectorRes.status}`,
+        },
+      },
+      connectorRes.status >= 500 ? 502 : 409
+    );
+  }
+  
+  const connectorBody = await connectorRes.json().catch(() => ({}));
+  
+  // Return the real provider response (not stub)
   return c.json({
     correlationId,
+    acknowledged: connectorBody.acknowledged ?? true,
     toolCapabilityId,
     operation,
     input,
-    status: "dispatch_queued",
-    message: "Operation dispatched to pipeline for execution",
+    provider_reference: connectorBody.provider_reference ?? connectorBody.id,
+    raw: connectorBody.raw,
   });
 });
 

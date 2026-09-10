@@ -1,0 +1,135 @@
+{
+  "billingStrategy": "minimal",
+  "priority": "cost-first",
+  "models": {
+    "free-tier": [
+      {
+        "name": "auto/best-free",
+        "provider": "omniroute",
+        "cost": "free",
+        "context": 200000,
+        "priority": 1
+      },
+      {
+        "name": "auto/fast",
+        "provider": "omniroute",
+        "cost": "low",
+        "context": 200000,
+        "priority": 2
+      },
+      {
+        "name": "opencode-zen/laguna-s-2.1-free",
+        "provider": "opencode-zen",
+        "cost": "free",
+        "context": 256000,
+        "priority": 3
+      },
+      {
+        "name": "opencode-zen/nemotron-3-ultra-free",
+        "provider": "opencode-zen",
+        "cost": "free",
+        "context": 128000,
+        "priority": 4
+      }
+    ],
+    "low-cost": [
+      {
+        "name": "auto/best-fast",
+        "provider": "omniroute",
+        "cost": "low",
+        "context": 200000,
+        "priority": 5
+      },
+      {
+        "name": "@cf/meta/llama-3.2-3b-instruct",
+        "provider": "cloudflare",
+        "cost": "$0.04/1M tokens",
+        "context": 128000,
+        "priority": 6
+      },
+      {
+        "name": "auto/cheap",
+        "provider": "omniroute",
+        "cost": "low",
+        "context": 200000,
+        "priority": 7
+      }
+    ],
+    "standard": [
+      {
+        "name": "auto/best-coding",
+        "provider": "omniroute",
+        "cost": "medium",
+        "context": 1050000,
+        "priority": 8
+      },
+      {
+        "name": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "provider": "cloudflare",
+        "cost": "$0.39/1M tokens",
+        "context": 128000,
+        "priority": 9
+      },
+      {
+        "name": "mimo-v2.5-pro",
+        "provider": "miMo",
+        "cost": "medium",
+        "context": 100000,
+        "priority": 10
+      }
+    ],
+    "premium": [
+      {
+        "name": "auto/best-reasoning",
+        "provider": "omniroute",
+        "cost": "high",
+        "context": 1050000,
+        "priority": 11
+      },
+      {
+        "name": "auto/pro-fast",
+        "provider": "omniroute",
+        "cost": "high",
+        "context": 200000,
+        "priority": 12
+      }
+    ]
+  },
+  "routingRules": {
+    "default": "auto/best-free",
+    "fallback": "auto/best-coding",
+    "rules": [
+      {
+        "condition": "simple-coding-task",
+        "model": "auto/best-free"
+      },
+      {
+        "condition": "complex-multi-step",
+        "model": "auto/best-fast"
+      },
+      {
+        "condition": "reasoning-heavy",
+        "model": "auto/best-reasoning"
+      },
+      {
+        "condition": "coding-specialized",
+        "model": "auto/best-coding"
+      }
+    ]
+  },
+  "costMonitoring": {
+    "enabled": true,
+    "alerts": {
+      "daily": 100,
+      "weekly": 500,
+      "monthly": 2000
+    },
+    "tracking": {
+      "byModel": true,
+      "byTask": true,
+      "byUser": true
+    }
+  },
+  "cloudflare-account-id": "a1bbbb12a32cdbb68dd170b09fe8b5f3",
+  "omniroute-base-url": "http://localhost:20128/v1"
+}

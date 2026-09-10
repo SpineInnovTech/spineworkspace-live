@@ -25,33 +25,33 @@ import { routeCapability } from "./router";
 import { discoverCapabilities } from "./discovery";
 
 export interface SpineGatewayEnv {
-  // Auth
-  AUTH_SECRET: string;
-  OAUTH_CLIENT_ID: string;
-  OAUTH_CLIENT_SECRET: string;
+  // Auth (optional — not required for health/initialize)
+  AUTH_SECRET?: string;
+  OAUTH_CLIENT_ID?: string;
+  OAUTH_CLIENT_SECRET?: string;
 
   // Spine
-  DATABASE_URL: string;           // Neon Postgres
-  EDGE_DB: D1Database;            // D1 edge cache
-  SPINE_URL: string;              // Spine service URL
+  DATABASE_URL?: string;           // Neon Postgres
+  EDGE_DB?: D1Database;            // D1 edge cache
+  SPINE_URL?: string;              // Spine service URL
 
-  // Storage
-  FILES: R2Bucket;
-  MCP_CACHE: KVNamespace;
+  // Storage (optional)
+  FILES?: R2Bucket;
+  MCP_CACHE?: KVNamespace;
 
-  // Queues
-  MCP_QUEUE: Queue;
-  PIPELINE_QUEUE: Queue;
+  // Queues (optional)
+  MCP_QUEUE?: Queue;
+  PIPELINE_QUEUE?: Queue;
 
-  // Service bindings
-  SPINE: { fetch: (req: Request) => Promise<Response> };
-  CONNECTOR: { fetch: (req: Request) => Promise<Response> };
-  GATEWAY: { fetch: (req: Request) => Promise<Response> };
-  HERMES: { fetch: (req: Request) => Promise<Response> };
-  GOVERN: { fetch: (req: Request) => Promise<Response> };
+  // Service bindings (optional — deploy incrementally)
+  SPINE?: { fetch: (req: Request) => Promise<Response> };
+  CONNECTOR?: { fetch: (req: Request) => Promise<Response> };
+  GATEWAY?: { fetch: (req: Request) => Promise<Response> };
+  HERMES?: { fetch: (req: Request) => Promise<Response> };
+  GOVERN?: { fetch: (req: Request) => Promise<Response> };
 
   // Environment
-  ENVIRONMENT: "production" | "staging" | "development";
+  ENVIRONMENT?: "production" | "staging" | "development";
 }
 
 /**
@@ -148,6 +148,15 @@ async function handleMCPProtocol(
         serverInfo: {
           name: "spine-mcp-gateway",
           version: "2.0.0",
+          bindingsAvailable: {
+            d1: !!env.EDGE_DB,
+            spine: !!env.SPINE,
+            connector: !!env.CONNECTOR,
+            hermes: !!env.HERMES,
+            govern: !!env.GOVERN,
+            kv: !!env.MCP_CACHE,
+            r2: !!env.FILES,
+          },
         },
       });
 
@@ -257,8 +266,14 @@ async function handleResourceRead(
     return mcpError(400, "invalid_request", "Missing resource URI");
   }
 
+  if (!env.SPINE) {
+    return mcpResponse(id, {
+      contents: [{ uri, mimeType: "application/json", text: JSON.stringify({ error: "Spine service not available" }) }],
+    });
+  }
+
   // Route through Spine service
-  const spineUrl = `${env.SPINe_URL ?? env.SPINE_URL}/api/v1/spine/resource?uri=${encodeURIComponent(uri)}`;
+  const spineUrl = `${env.SPINE_URL ?? "http://spine"}/api/v1/spine/resource?uri=${encodeURIComponent(uri)}`;
   const response = await env.SPINE.fetch(new Request(spineUrl, {
     headers: {
       "x-tenant-id": context.tenantId,
@@ -290,8 +305,12 @@ async function handleConnectorRoute(
   const url = new URL(request.url);
   const connectorPath = url.pathname.replace("/mcp/connector/", "");
 
+  if (!env.CONNECTOR) {
+    return mcpError(503, "service_unavailable", "Connector service not deployed yet");
+  }
+
   // Forward to connector service
-  const connectorUrl = `${env.SPINE_URL}/api/v1/connector/${connectorPath}`;
+  const connectorUrl = `${env.SPINE_URL ?? "http://spine"}/api/v1/connector/${connectorPath}`;
   return env.CONNECTOR.fetch(new Request(connectorUrl, {
     method: request.method,
     headers: request.headers,

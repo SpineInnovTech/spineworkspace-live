@@ -39,6 +39,8 @@ export interface Env {
 
   /** D1 edge DB for cursors and dedup */
   EDGE_DB?: D1Database;
+  /** Connector binding for provider dispatch */
+  CONNECTOR?: Fetcher;
 }
 
 /** @deprecated Use PipelineQueueMessage from @integratewise/types instead */
