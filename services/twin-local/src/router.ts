@@ -61,13 +61,29 @@ export interface RouteRequest {
   preferFree?: boolean;
 }
 
+export type RouteProfile =
+  | "fast-interactive"
+  | "reasoning-standard"
+  | "reasoning-deep"
+  | "engineering-standard"
+  | "mcp-tool-use"
+  | "sentinel-economy"
+  | "research-cited";
+
 export interface RouteResult {
+  /** INV-08: Stable route profile, not a concrete model id */
+  routeProfile: RouteProfile;
+  /** INV-04: The actual provider that will serve this request */
+  resolvedProvider: string;
+  /** INV-04: The actual model that will serve this request */
+  resolvedModel: string;
+  /** @deprecated Use routeProfile for external contracts */
   modelId: string;
   channel: "human" | "agent";
   risk: string;
   required: string[];
   candidates: Array<{ id: string; provider: string; score: number }>;
-  metadata: { mode: string; catalogSize: number; eligibleCount: number };
+  metadata: { mode: string; catalogSize: number; eligibleCount: number; routeProfile: RouteProfile };
 }
 
 const PROVIDER_COST: Record<string, "free" | "paid" | "freemium"> = {
@@ -80,6 +96,43 @@ const PROVIDER_COST: Record<string, "free" | "paid" | "freemium"> = {
   qwen: "freemium",
   glmt: "freemium",
 };
+
+/**
+ * INV-08: Map a model's capabilities to a stable route profile.
+ * The profile is the external contract; the model id is internal telemetry.
+ */
+function inferRouteProfile(model: { id: string; capabilities: Set<string> }): RouteProfile {
+  const id = model.id.toLowerCase();
+  const caps = model.capabilities;
+
+  // Deep reasoning models
+  if (caps.has("reasoning") && (id.includes("opus") || id.includes("r1") || id.includes("deep") || id.includes("thinking"))) {
+    return "reasoning-deep";
+  }
+
+  // Code/engineering models
+  if (caps.has("code") || id.includes("code") || id.includes("coder") || id.includes("codestral")) {
+    return "engineering-standard";
+  }
+
+  // MCP tool-use models
+  if (caps.has("tool_calling") && caps.has("structured_output")) {
+    return "mcp-tool-use";
+  }
+
+  // Fast/lightweight models
+  if (caps.has("fast_reasoning") || id.includes("flash") || id.includes("lite") || id.includes("mini") || id.includes("nano")) {
+    return "fast-interactive";
+  }
+
+  // Sentinel/economy (background monitoring)
+  if (id.includes("free") || id.includes("economy")) {
+    return "sentinel-economy";
+  }
+
+  // Standard reasoning (default)
+  return "reasoning-standard";
+}
 
 export class CapabilityRouter {
   private catalog: DynamicCatalog;
@@ -112,7 +165,15 @@ export class CapabilityRouter {
     }
 
     const selected = candidates[0];
+    const routeProfile = inferRouteProfile(selected.model);
+
     return {
+      // INV-08: Emit route profile as the primary contract
+      routeProfile,
+      // INV-04: Disclose actual provider and model to caller
+      resolvedProvider: selected.model.provider,
+      resolvedModel: selected.model.id,
+      // Legacy field for backward compat
       modelId: selected.model.id,
       channel: req.channel,
       risk: req.risk,
@@ -126,6 +187,7 @@ export class CapabilityRouter {
         mode: req.mode,
         catalogSize,
         eligibleCount: candidates.length,
+        routeProfile,
       },
     };
   }
