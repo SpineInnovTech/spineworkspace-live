@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "G-02 (CRITICAL) — Establish the Personal Contextual Spine as a first-class plane. ZERO code presence today (only the `personal` memory namespace exists, which is a store, not a spine). ADR-2026-08-31-03 establishes it as a FIRST-CLASS plane distinct from org Spine truth AND AI continuity: private-by-default, its own privacy boundary, governed+explicit promotion only (personal -> org NEVER implicit — mirror services/pipeline/src/memory-promoter.ts which never auto-promotes AI-sourced writes). Its continuity lives in the `personal` scope (G-01, already CLOSED). CRITICAL SCOPE LIMIT: ADR-2026-08-31-03 explicitly does NOT decide the personal-context SCHEMA/ONTOLOGY (which entity types it holds) — that is a FOUNDER decision. So build the PLANE, its privacy boundary, and the governed-promotion path; establish a MINIMAL/EXTENSIBLE personal-context contract; and FLAG the full ontology as founder-blocked rather than inventing a rich schema. Depends on FEAT-002 (promotion decisions audit into Fortress). FROZEN: private-by-default must be structural; personal context must not leak into shared projections and must not rewrite org truth.",
+  "status": "pending",
+  "steps": [
+    "Add a Personal Contextual Spine contract module (e.g. packages/spine-schema/src/personal-spine.ts, or a small package) with a MINIMAL, EXTENSIBLE shape: a PersonalContextItem interface carrying id, subjectUserId, tenantId, workspaceId?, kind (an OPEN string 'namespace' left extensible — do NOT hardcode a rich entity taxonomy; document that the full ontology is founder-blocked per ADR-2026-08-31-03), content (unknown/open payload), privacy: 'private' as the DEFAULT, createdAt/updatedAt, and optional links to the `personal` memory scope. Doc-comment clearly: this establishes the PLANE and its privacy boundary; the entity ontology is deliberately left minimal/extensible and flagged founder-blocked.",
+    "Model the PRIVACY BOUNDARY structurally: a PersonalContextVisibility type and a pure guard (e.g. assertNotLeakedToSharedProjection / a filter) ensuring private personal items are excluded from any shared/org projection unless explicitly promoted. Provide a pure predicate the Projection Engine could consume so personal context never leaks into shared bundles.",
+    "Model the GOVERNED-PROMOTION path personal -> org, mirroring memory-promoter.ts: a pure function that, given a personal item and a promotion request, produces a promotion CANDIDATE that lands in a staging/pending-approval state and NEVER auto-promotes; org truth is only reached through governed approval. Emit a Fortress decision-trace (FEAT-002) for a promotion decision (rationale summary only). Do not wire a live approval loop; provide the contract + pure logic + tests.",
+    "Export the new module(s) from packages/spine-schema/src/index.ts (single additive export line). Keep every field optional/additive.",
+    "Add an ADDITIVE SQL migration sql-migrations/094_personal_contextual_spine.sql creating a personal_context_item table (id PK, tenant_id, subject_user_id, workspace_id, kind, content JSON, privacy DEFAULT 'private', created_at, updated_at) plus a personal_context_promotion table (candidate id, personal_item_id, requested_by, status DEFAULT 'staging'/'pending_approval', approved_by, decided_at). Additive only; follow existing migration style/numbering.",
+    "Add a date-namespaced ADR docs/canonical/adr/ADR-2026-MM-DD-NN-personal-contextual-spine-plane.md that RECORDS the plane decision (plane established, privacy boundary, governed-promotion path, minimal/extensible contract) and EXPLICITLY FLAGS the personal-context ontology as a founder decision still open (cite ADR-2026-08-31-03 'Not decided here'). Do not invent the ontology.",
+    "Add unit tests: private-by-default is enforced (a private item is excluded by the shared-projection guard); governed promotion produces a staging/pending candidate and NEVER an auto-promoted org write; a Fortress trace is emitted on a promotion decision; the minimal contract round-trips and is extensible (an unknown `kind`/content payload is accepted).",
+    "Update the G-02 entry in docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md (line ~487) from OPEN/CRITICAL to CLOSED-for-the-plane / PARTIAL-with-founder-blocked-ontology, in the established file:line-evidence style — cite the new contract, privacy guard, promotion path, migration and ADR, and explicitly note the ontology remains founder-blocked."
+  ],
+  "acceptance_criteria": [
+    "A first-class Personal Contextual Spine contract exists in packages, distinct from org truth and AI continuity, with private-by-default modeled structurally; all fields additive.",
+    "A structural privacy boundary (pure guard/predicate) prevents private personal items from leaking into shared/org projections.",
+    "A governed personal->org promotion path exists that produces a staging/pending candidate and NEVER auto-promotes (mirrors memory-promoter.ts), emitting a Fortress trace.",
+    "sql-migrations/094_personal_contextual_spine.sql exists, additive-only, correct numbering/style.",
+    "An ADR records the plane decision and explicitly flags the personal-context ONTOLOGY as founder-blocked; no rich ontology was invented.",
+    "New vitest tests pass and demonstrate the privacy boundary and the no-auto-promote rule.",
+    "The G-02 gap-register entry is updated honestly (plane closed, ontology founder-blocked) with file:line evidence.",
+    "spine-schema typecheck introduces ZERO new errors beyond baseline."
+  ],
+  "verification": [
+    "Run the vitest suite for the package holding the personal-spine tests and confirm all pass",
+    "Run `pnpm --filter @integratewise/spine-schema run typecheck` and confirm no NEW errors beyond baseline",
+    "Run `pnpm --filter @integratewise/spine-schema run build` and confirm the new module compiles"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

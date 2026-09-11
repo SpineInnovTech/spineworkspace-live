@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-005",
+  "type": "feat",
+  "description": "G-05 (HIGH) — Make Spine Agents first-class. Today they are 'named, not modelled': services/agent-registry/src is a single index.ts (D1 + Pipeline CRUD with a hardcoded DEFAULT_AGENTS list; agent_type enum + capabilities: string[]; NO per-agent authority record, NO per-agent memory namespace). Canon: Spine Agents are governed organizational AI actors carrying identity, authority, an addressable memory namespace, and capabilities, cooperating through shared Work + evidence state (NOT agent-to-agent re-explanation). Now unblocked because G-01 gave the `ai` scope agent-addressed namespaces (subjectIdForScope('ai') -> agentId). Depends on FEAT-002/FEAT-003 (agents audit into Fortress and use grounded continuity). Coordinate with the Work contract (packages/spine-schema/src/work.ts: ai_participants, assigned_agent_ids) and the authority model (packages/capability/src/contracts.ts ActorContext.actorType 'agent'). FROZEN: agents propose via the governed path (never direct canonical writes); every field additive.",
+  "status": "pending",
+  "steps": [
+    "Add a first-class SpineAgent contract module (e.g. packages/spine-schema/src/spine-agent.ts, exported from index.ts) modelling: identity (agentId, name, agentType, tenantId, workspaceId?), a per-agent AUTHORITY record (allowed capabilities + an authority scope that reuses/aligns with the capability package's ActorContext authority vocabulary — actorType 'agent', roles/permissions, requiresApproval bounds), an addressable MEMORY NAMESPACE reference resolved via the `ai` scope (namespace path `ai:agent:{agentId}` — reuse packages/hermes-spine-memory subjectIdForScope/resolveNamespace, do not reinvent), and capabilities. Keep all fields additive/optional so the existing agent_registry rows remain valid.",
+    "Provide a pure helper that resolves a SpineAgent's memory namespace via hermes-spine-memory (import subjectIdForScope / resolveNamespace with scope 'ai' and agentId) so per-agent continuity is addressable and isolated.",
+    "Model COOPERATION-THROUGH-SHARED-WORK: add helpers/contracts binding a SpineAgent to Work via the existing Work.ai_participants / Work.assigned_agent_ids fields (packages/spine-schema/src/work.ts) and to shared evidence/decision refs — so agents coordinate through Work + evidence state rather than re-explaining to each other. Do NOT add an agent-to-agent messaging channel; the coordination substrate is Work + evidence.",
+    "Extend services/agent-registry so a registered agent can carry the new authority record + memory-namespace reference ADDITIVELY (optional columns / optional JSON fields in the Agent interface and the register/update handlers). Do NOT break the existing D1 + Pipeline write path or the DEFAULT_AGENTS seeding; new fields default to empty/derived. Emit a Fortress decision-trace (FEAT-002) when an agent's authority is granted/changed (rationale summary only).",
+    "Add an ADDITIVE SQL migration sql-migrations/095_spine_agent_authority_namespace.sql adding optional columns to the agent registry table (authority_scope JSON, memory_namespace TEXT, requires_approval INTEGER/BOOLEAN) OR a companion spine_agent_authority table — additive only, existing rows valid, follow existing migration style/numbering.",
+    "Add a date-namespaced ADR docs/canonical/adr/ADR-2026-MM-DD-NN-spine-agents-first-class.md recording Spine Agents as first-class governed actors with identity + authority + addressable `ai`-scope memory namespace + capabilities, cooperating through shared Work + evidence state. Cross-link G-05, ADR-2026-08-31-02 (the `ai` scope), and ADR-2026-09-04-03 (Coworker restored as a distinct concept but NOT a second orchestration authority — Spine Agents likewise are not competing orchestration authorities).",
+    "Add unit tests: a SpineAgent resolves a distinct `ai:agent:{agentId}` namespace (two agents get distinct namespaces; resolving with a userId THROWS per the ai-scope rule); an agent's authority record round-trips and gates capability via the actorType 'agent' vocabulary; binding an agent to Work uses assigned_agent_ids/ai_participants; authority-grant emits a Fortress trace. Test the pure contracts + the agent-registry handler additions with fakes (no live D1).",
+    "Update the G-05 entry in docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md (line ~593) from OPEN/HIGH to CLOSED (or honest PARTIAL) in the established file:line-evidence style, citing the SpineAgent contract, authority record, namespace resolution, Work binding, migration and ADR."
+  ],
+  "acceptance_criteria": [
+    "A first-class SpineAgent contract exists carrying identity + per-agent authority record + addressable `ai`-scope memory namespace + capabilities; all additive.",
+    "Per-agent memory namespaces resolve via hermes-spine-memory `ai` scope (distinct per agent; userId resolution throws).",
+    "Agents are bound to shared Work via ai_participants/assigned_agent_ids and evidence/decision refs; no agent-to-agent messaging channel was added.",
+    "services/agent-registry carries the authority + namespace fields additively without breaking the existing write path or DEFAULT_AGENTS seeding; authority grants emit a Fortress trace.",
+    "sql-migrations/095_spine_agent_authority_namespace.sql exists, additive-only, correct style.",
+    "An ADR records Spine Agents as first-class, non-competing governed actors.",
+    "New vitest tests pass, including the distinct-namespace and no-auto-authority behaviors.",
+    "spine-schema typecheck introduces ZERO new errors beyond baseline."
+  ],
+  "verification": [
+    "Run the vitest suite for the package(s)/service holding the SpineAgent tests and confirm all pass",
+    "Run `pnpm --filter @integratewise/spine-schema run typecheck` and confirm no NEW errors beyond baseline",
+    "Run `npx vitest run --root packages/hermes-spine-memory` and confirm namespace behavior still green (27+)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

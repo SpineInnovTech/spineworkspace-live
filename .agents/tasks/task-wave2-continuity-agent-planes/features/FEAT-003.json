@@ -1,0 +1,33 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "G-10 (HIGH) — Persist AND ground AI continuity. TWO halves. HALF ONE (persist): AI continuity has no persistent home — packages/hermes-spine-memory is a complete CouchDB substrate with ZERO consumers; services/continuity binds D1 (env.DB) exclusively; apps/web/lib/core/twin-memory/store.ts is a dev-only in-memory Map, so Twin working memory does not survive a restart. HALF TWO (ground) — was blocked on G-12, now UNBLOCKED by Wave 1 (objective/goal chain + KPIs reach ActiveContextBundle via businessContext/BusinessContextAlignment). The register calls the grounding contract 'the decision that matters'. Depends on FEAT-002 (continuity events should be auditable into Fortress). FROZEN: AI continuity is a SEPARATE plane from canonical org truth (never silently merged); governed promotion is the only cross-scope path; degraded != empty.",
+  "status": "pending",
+  "steps": [
+    "GROUNDING CONTRACT (half two — do this first, it drives the store choice). In packages/spine-schema/src/memory-continuity-reconciliation.ts (or a new grounding.ts exported from index.ts), add an ADDITIVE grounding contract: a continuity item may carry a businessContextRef binding it to the business context it was formed against — e.g. { objectiveId?, goalId?, kpiRefs?: string[], contextSnapshotId?, formedAgainstAt: string }, mirroring the BusinessContextAlignment shape in packages/context-contracts/src/active-context.ts. Add a groundingState that reuses the honest-degradation vocabulary: { freshness: 'live'|'recent'|'stale'|'historical'|'unknown', chainComplete: boolean, stale: boolean, uncertainty?: string[] }. Add a pure function that, given a continuity item's businessContextRef and the CURRENT business context (objective/goal/KPI identity + a moved-at/version marker), returns whether the item is now STALE (context moved) — invalidation logic, no I/O. Keep all fields optional/additive.",
+    "Wire the grounding fields onto the continuity object model in packages/hermes-spine-memory (add optional businessContextRef + groundingState to CreateObjectInput and ContinuityObject in continuity-objects.ts/types.ts, additive only — do not break the existing 27 namespaces tests).",
+    "STORE CHOICE (half one). Per the register's 'Decisions needed' #2, choose the continuity store AFTER the grounding contract. The existing CouchDB substrate (packages/hermes-spine-memory) already models the three scopes, subject-addressing and continuity-object CRUD — adopt it as the AI-continuity store rather than inventing a new one, UNLESS analysis shows a blocking reason. Make the ContinuityObjectStore usable behind an injected CouchDbClient so it can be unit-tested with a FAKE client (no live CouchDB in sandbox). Do NOT wire a live deployment. Record the store decision in an ADR (next step). If the choice is genuinely contentious (D1 vs CouchDB) note it as a founder decision in the completion report and land the reversible contract + fake-backed store either way.",
+    "Emit a Fortress decision-trace (FEAT-002) when a continuity item is formed or invalidated, via the injected Fortress writer — rationale SUMMARY only, never raw model output.",
+    "Add a date-namespaced ADR docs/canonical/adr/ADR-2026-MM-DD-NN-ai-continuity-grounding-and-store.md recording BOTH decisions: (1) the grounding contract (what a continuity item references in business context and what happens when that context moves — invalidate/mark stale), and (2) the chosen continuity store and why it serves grounding. Cross-link G-10 and ADR-2026-08-31-02.",
+    "CORRECT STALE DOCS: services/continuity/README.md still instructs `wrangler secret put COUCHDB_URL/COUCHDB_USER/COUCHDB_PASSWORD` — correct it to reflect that services/continuity uses env.DB (D1) exclusively (DECISION 22) and src/couchdb.ts no longer exists. apps/web/public/docs/internal/status/SERVICE_ARCHITECTURE_REPORT.md references a deleted src/couchdb.ts — correct that reference. Do not invent new architecture; just remove the false CouchDB-deployment implication.",
+    "Add unit tests: grounding invalidation marks an item stale when the referenced objective/goal/KPI moves and keeps it fresh when unchanged (chainComplete honesty preserved); a continuity item persists + reads back through the ContinuityObjectStore using a FAKE CouchDbClient; Fortress trace is emitted on formation/invalidation. Reuse the existing hermes-spine-memory test style.",
+    "Update the G-10 entry in docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md (line ~665) — both halves — to CLOSED or an honest PARTIAL with a dated file:line note (e.g. 'persistence contract + grounding landed; live-store wiring deferred, no in-sandbox CouchDB'). Do not overclaim live verification."
+  ],
+  "acceptance_criteria": [
+    "An additive grounding contract (businessContextRef + groundingState + a pure staleness/invalidation function) exists and is exported; it reuses the freshness/chainComplete/uncertainty honest-degradation vocabulary.",
+    "The hermes-spine-memory continuity object model carries the optional grounding fields without breaking existing tests (still 27+ passing).",
+    "The chosen continuity store is usable behind an injected client and is unit-tested with a fake (no live DB).",
+    "Continuity formation/invalidation emits a Fortress decision-trace (rationale summary only).",
+    "An ADR records both the grounding contract and the store choice.",
+    "services/continuity/README.md and SERVICE_ARCHITECTURE_REPORT.md no longer imply a CouchDB deployment / reference a deleted src/couchdb.ts.",
+    "The G-10 gap-register entry (both halves) is updated honestly with file:line evidence and does not overclaim live verification."
+  ],
+  "verification": [
+    "Run `npx vitest run --root packages/hermes-spine-memory` and confirm all tests (existing 27 + new) pass",
+    "Run the vitest suite for the package holding the grounding contract/tests and confirm all pass",
+    "Run `pnpm --filter @integratewise/hermes-spine-memory run typecheck` and `pnpm --filter @integratewise/spine-schema run typecheck` and confirm no NEW errors beyond baseline",
+    "grep services/continuity/README.md and confirm COUCHDB_* secret instructions are gone"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
