@@ -57,6 +57,7 @@ import {
   semanticSearch,
 } from "./handlers/spine-tools";
 import { hasToolScope, filterToolsByScope } from "./lib/oauth-scopes";
+import { requireContextEnvelope, ContextEnvelopeError } from "./context-envelope";
 
 // ---------------------------------------------------------------------------
 // MCP Tool Definitions (official schema format)
@@ -554,7 +555,8 @@ export function createMcpServer(actor: McpActor, env: Bindings, log: Log): Serve
     }
 
     // Tenant isolation
-    const requestTenantId = (args as Record<string, unknown>).tenant_id;
+    const toolArgs = (args ?? {}) as Record<string, unknown>;
+    const requestTenantId = toolArgs.tenant_id;
     if (requestTenantId && requestTenantId !== actor.tenant_id) {
       return {
         content: [
@@ -564,8 +566,40 @@ export function createMcpServer(actor: McpActor, env: Bindings, log: Log): Serve
       };
     }
 
+    // ── Fail-closed context envelope gate (ADR-2026-09-06-03, item 3) ────────
+    // Sits alongside the permission/scope/tenant checks above and runs BEFORE
+    // dispatchTool. The envelope is composed from the already authenticated
+    // actor (tenant / principal / permission scope) plus the request context
+    // (purpose + correlation id carried on the call). Any missing/blank
+    // component fails closed via ContextEnvelopeError; there is deliberately no
+    // "warn and continue" branch, so a call lacking the envelope never reaches
+    // dispatchTool.
     try {
-      const result = await dispatchTool(name, args as Record<string, unknown>, env, log);
+      requireContextEnvelope({
+        tenantId: (requestTenantId as string | undefined) ?? actor.tenant_id,
+        principalId: actor.user_id,
+        purpose: toolArgs.purpose as string | undefined,
+        permissionScope: actor.scope,
+        correlationId: toolArgs.correlation_id as string | undefined,
+      });
+    } catch (error) {
+      if (error instanceof ContextEnvelopeError) {
+        log.error("MCP context envelope rejected", { tool: name, code: error.code });
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify({ error: error.message, code: error.code }),
+            },
+          ],
+          isError: true,
+        };
+      }
+      throw error;
+    }
+
+    try {
+      const result = await dispatchTool(name, toolArgs, env, log);
       return {
         content: [{ type: "text", text: JSON.stringify(result) }],
       };
