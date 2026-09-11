@@ -729,6 +729,40 @@ before AI continuity can be held against it.
    or something else. Answer this *after* (1), so the store is chosen to serve grounding rather
    than grounding retrofitted onto a store.
 
+**PARTIAL — grounding contract + store choice + persistence path landed; live-store wiring deferred (2026-09-08 · FEAT-003):**
+
+*Half two (ground) — the decision that matters, now UNBLOCKED by Wave 1 (`businessContext` reaches
+`ActiveContextBundle`):*
+- `packages/spine-schema/src/grounding.ts`: additive grounding contract — `BusinessContextRef`
+  (`objectiveId?`, `goalId?`, `kpiRefs?`, `contextSnapshotId?`, `contextVersion?`, `formedAgainstAt`)
+  binds a continuity item to the business context it was formed against; `GroundingState`
+  (`freshness` `live|recent|stale|historical|unknown`, `chainComplete`, `stale`, `uncertainty?`)
+  REUSES the honest-degradation vocabulary of `BusinessContextAlignment` /
+  `FreshnessSummary`; `assessGrounding(ref, current)` is a PURE staleness/invalidation function
+  (no I/O) that marks an item stale when the objective/goal/KPI-set/snapshot/version moves, and
+  keeps it fresh when unchanged (`isGroundingStale` predicate over it). Exported from `index.ts`.
+- `packages/spine-schema/src/continuity-grounding-fortress.ts`: formation emits a Fortress
+  `decisions` trace and invalidation emits a Fortress `outcomes` trace via the FEAT-002 writer —
+  rationale SUMMARY only, never raw chain-of-thought (ADR-2026-09-08-01). Invalidation never merges
+  the item into canonical org truth (separate-plane invariant preserved).
+
+*Half one (persist) — store chosen AFTER the grounding contract:*
+- `packages/hermes-spine-memory` is adopted as the AI-continuity store: `ContinuityObject` /
+  `CreateObjectInput` (`continuity-objects.ts`, `types.ts`) now carry the optional
+  `businessContextRef` + `groundingState` fields (additive); `ContinuityObjectStore` gains
+  `recordGroundingState(...)` to stamp a re-assessed (stale) state without erasing the binding.
+  The store is exercised behind an INJECTED `CouchDbClient` against an in-memory fake
+  (`continuity-objects.test.ts`) — the existing 27 namespace tests stay green (32 total in-package).
+- `docs/canonical/adr/ADR-2026-09-08-02-ai-continuity-grounding-and-store.md` records BOTH decisions
+  (grounding contract + store choice); the D1-vs-CouchDB choice is noted reversible.
+
+*Stale docs corrected:* `services/continuity/README.md` no longer instructs `wrangler secret put
+COUCHDB_*` (binds `env.DB` D1 per DECISION 22); `SERVICE_ARCHITECTURE_REPORT.md` §7 no longer lists
+the deleted `src/couchdb.ts` or implies a CouchDB deployment.
+
+*Deferred (honest):* no live CouchDB/D1 is wired in-sandbox; live-store provisioning + the write-path
+migration remain deferred, as ADR-2026-08-31-02 flagged. No live verification is claimed.
+
 ---
 
 ## A note on "memory scope" meaning three different things

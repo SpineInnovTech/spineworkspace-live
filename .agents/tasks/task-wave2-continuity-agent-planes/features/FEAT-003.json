@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "G-10 (HIGH) — Persist AND ground AI continuity. TWO halves. HALF ONE (persist): AI continuity has no persistent home — packages/hermes-spine-memory is a complete CouchDB substrate with ZERO consumers; services/continuity binds D1 (env.DB) exclusively; apps/web/lib/core/twin-memory/store.ts is a dev-only in-memory Map, so Twin working memory does not survive a restart. HALF TWO (ground) — was blocked on G-12, now UNBLOCKED by Wave 1 (objective/goal chain + KPIs reach ActiveContextBundle via businessContext/BusinessContextAlignment). The register calls the grounding contract 'the decision that matters'. Depends on FEAT-002 (continuity events should be auditable into Fortress). FROZEN: AI continuity is a SEPARATE plane from canonical org truth (never silently merged); governed promotion is the only cross-scope path; degraded != empty.",
-  "status": "pending",
+  "status": "completed",
   "steps": [
     "GROUNDING CONTRACT (half two — do this first, it drives the store choice). In packages/spine-schema/src/memory-continuity-reconciliation.ts (or a new grounding.ts exported from index.ts), add an ADDITIVE grounding contract: a continuity item may carry a businessContextRef binding it to the business context it was formed against — e.g. { objectiveId?, goalId?, kpiRefs?: string[], contextSnapshotId?, formedAgainstAt: string }, mirroring the BusinessContextAlignment shape in packages/context-contracts/src/active-context.ts. Add a groundingState that reuses the honest-degradation vocabulary: { freshness: 'live'|'recent'|'stale'|'historical'|'unknown', chainComplete: boolean, stale: boolean, uncertainty?: string[] }. Add a pure function that, given a continuity item's businessContextRef and the CURRENT business context (objective/goal/KPI identity + a moved-at/version marker), returns whether the item is now STALE (context moved) — invalidation logic, no I/O. Keep all fields optional/additive.",
     "Wire the grounding fields onto the continuity object model in packages/hermes-spine-memory (add optional businessContextRef + groundingState to CreateObjectInput and ContinuityObject in continuity-objects.ts/types.ts, additive only — do not break the existing 27 namespaces tests).",
@@ -29,5 +29,35 @@
     "grep services/continuity/README.md and confirm COUCHDB_* secret instructions are gone"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": {
+    "status": "completed",
+    "summary": "G-10 both halves: landed the AI-continuity grounding contract FIRST (the decision that matters), then adopted packages/hermes-spine-memory as the continuity store behind an injected client. Formation/invalidation emit a Fortress decision-trace via the FEAT-002 writer (rationale summary only). Corrected the stale CouchDB docs, added ADR-2026-09-08-02, updated the G-10 register entry to an honest PARTIAL, and added passing vitest tests. No live store wired (none in sandbox); no live verification claimed.",
+    "files_added": [
+      "packages/spine-schema/src/grounding.ts — BusinessContextRef, GroundingState (reuses freshness/chainComplete/uncertainty from BusinessContextAlignment), CurrentBusinessContext, GroundingAssessment, GroundingStaleReason, pure assessGrounding()/isGroundingStale() invalidation logic (no I/O).",
+      "packages/spine-schema/src/continuity-grounding-fortress.ts — emitContinuityFormationTrace (Fortress 'decisions') + auditContinuityGrounding (re-assesses grounding; emits Fortress 'outcomes' only when stale) via appendFortressRecord; rationale SUMMARY only; never merges into canonical org truth.",
+      "packages/spine-schema/src/grounding.test.ts — 10 vitest tests (pure staleness + Fortress bridge, in-memory fake FortressStore).",
+      "packages/hermes-spine-memory/src/continuity-objects.test.ts — 5 vitest tests: persist+readback through ContinuityObjectStore with a FAKE CouchDbClient, grounding-field round-trip, backward-compat omission, recordGroundingState stamping stale.",
+      "docs/canonical/adr/ADR-2026-09-08-02-ai-continuity-grounding-and-store.md — records BOTH the grounding contract and the store choice; notes D1-vs-CouchDB reversibility; cross-links G-10, ADR-2026-08-31-02, ADR-2026-09-08-01."
+    ],
+    "files_modified": [
+      "packages/spine-schema/src/index.ts — added `export * from ./grounding.js` and `./continuity-grounding-fortress.js` (new symbols only; no NEW duplicate-re-export; baseline 33 typecheck errors unchanged).",
+      "packages/hermes-spine-memory/src/types.ts — added GroundingFreshness, BusinessContextRef, GroundingState (local mirror of the spine-schema contract to keep zero runtime deps) + optional businessContextRef/groundingState on ContinuityObject.",
+      "packages/hermes-spine-memory/src/continuity-objects.ts — CreateObjectInput + createContinuityObject carry the optional grounding fields; ContinuityObjectStore.update widened to accept them; new recordGroundingState() persists a re-assessed state without erasing the binding.",
+      "packages/hermes-spine-memory/src/index.ts — export BusinessContextRef/GroundingState/GroundingFreshness types.",
+      "services/continuity/README.md — removed `wrangler secret put COUCHDB_URL/USER/PASSWORD`; states env.DB (D1) exclusive per DECISION 22; dated note pointing to ADRs.",
+      "apps/web/public/docs/internal/status/SERVICE_ARCHITECTURE_REPORT.md — §7 no longer lists deleted src/couchdb.ts / implies a CouchDB deployment; now D1 (env.DB).",
+      "docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md — G-10 updated to PARTIAL (both halves) with file:line evidence; live-store wiring honestly DEFERRED; no live verification claimed."
+    ],
+    "verification": {
+      "hermes_tests": "npx vitest run --root packages/hermes-spine-memory => 32 passed / 2 files (27 baseline namespaces + 5 new continuity-objects). GREEN, no regression.",
+      "spine_schema_tests": "pnpm --filter @integratewise/spine-schema run test => 125 passed / 13 files (115 baseline + 10 new grounding). GREEN.",
+      "hermes_typecheck": "pnpm --filter @integratewise/hermes-spine-memory run typecheck => 0 errors (baseline 0, unchanged).",
+      "spine_schema_typecheck": "pnpm --filter @integratewise/spine-schema run typecheck => exactly 33 error TS lines (baseline maintained; zero grounding/continuity-grounding-fortress errors).",
+      "spine_schema_build": "pnpm --filter @integratewise/spine-schema run build => ESM + CJS build SUCCESS (new modules bundle cleanly). DTS build fails ONLY on the 10 pre-existing index.ts TS2308 duplicate-re-export ambiguities — the documented baseline-RED DTS failure, NOT introduced by this feature; no grounding/fortress symbol appears in the DTS errors.",
+      "hermes_build": "pnpm --filter @integratewise/hermes-spine-memory run build => success.",
+      "doc_grep": "grep services/continuity/README.md => no `wrangler secret put COUCHDB_*` instructions remain (only a corrective 'No COUCHDB_* secrets' comment)."
+    },
+    "founder_decision_note": "Store choice (D1 vs CouchDB) for AI continuity is genuinely a founder-level call. Landed the REVERSIBLE contract + fake-backed store either way: adopted the existing hermes-spine-memory (CouchDB) substrate because it already models the three scopes + subject-addressing (ADR-2026-08-31-02), while grounding.ts and the Fortress bridge are store-agnostic (no CouchDB type dependency), so a later move to D1 needs no contract change. Recorded in ADR-2026-09-08-02.",
+    "invariant_notes": "AI continuity kept a SEPARATE plane: invalidation marks stale (freshness=historical + uncertainty marker) but never deletes the binding and never merges the item into canonical org truth; governed promotion remains the only cross-scope path. All new fields optional/additive. Fortress traces carry rationale SUMMARIES only — no raw chain-of-thought field or path."
+  }
 }
