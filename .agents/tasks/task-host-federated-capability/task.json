@@ -1,0 +1,7 @@
+{
+  "task_id": "task-host-federated-capability",
+  "task_description": "Land the Final Host-Federated Capability Architecture as a canonical downstream implementation specification + freezing ADR (Phase 1); survey the code against it and produce a ranked, commit-stamped gap register (Phase 2); and implement the confirmed gaps - formalized section-4 Capability Fabric contract fields (CapabilityTransport, runtime ConnectionBinding lifecycle, CapabilityRouteDescriptor, FederatedRiskClass) and section-8 default-deny enforcement for newly discovered write capabilities - keeping every addition optional/additive and backward-compatible, without redesigning the Capability->Govern->Hermes chain or altering the planHash-bound execution route (Phase 3). Frozen invariants preserved; founder-only decisions (CapabilityRoute union rename; promoting the doc above 00) flagged blocked-on-decision rather than guessed. Reconciles explicitly with the accepted ADR-2026-09-06-03 context-envelope law, ADR-2026-09-04-09 host-first routing, ADR-2026-09-06-01/02 OmniRoute containment, and ADR-2026-09-03-01 local-route scope.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null
+}
