@@ -161,6 +161,20 @@ export const ENTITY_TYPE_MAP: Record<string, EntityTypeMapping> = {
     canonical_type: "Work",
     inherits_from: [],
   },
+  // Additive work-item aliases (G-20 / FEAT-004): domain vocabularies that
+  // denote a unit of coordinated Human-AI work all resolve to canonical Work.
+  work_item: {
+    canonical_type: "Work",
+    inherits_from: [],
+  },
+  action_item: {
+    canonical_type: "Work",
+    inherits_from: [],
+  },
+  intervention: {
+    canonical_type: "Work",
+    inherits_from: [],
+  },
   goal: {
     canonical_type: "Goal",
     inherits_from: [],
