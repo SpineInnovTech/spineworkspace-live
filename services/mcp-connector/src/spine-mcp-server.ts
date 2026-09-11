@@ -23,6 +23,7 @@ import {
   ListToolsRequestSchema,
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
+import { requireContextEnvelope } from "./context-envelope";
 // Vault and crypto functions inlined to avoid cross-service imports
 // (Original in services/pipeline/src/spine/vault.ts and crypto.ts)
 
@@ -527,9 +528,25 @@ export function createSpineMcpServer(actor: SpineMcpActor, env: SpineMcpEnv): Se
 
   server.setRequestHandler(CallToolRequestSchema, async (req: any) => {
     const { name, arguments: args } = req.params;
+    const toolArgs = (args ?? {}) as Record<string, unknown>;
 
     try {
-      const result = await dispatchSpineTool(name, args as Record<string, unknown>, env, actor);
+      // ── Fail-closed context envelope gate (ADR-2026-09-06-03, item 3) ──────
+      // Runs BEFORE any dispatch. The envelope is composed from the already
+      // authenticated actor (tenant/principal/permission scope) plus the
+      // request context (purpose + correlation id carried on the call). A
+      // missing/blank component throws ContextEnvelopeError; there is
+      // deliberately no "warn and continue" branch, so a call lacking the
+      // envelope never reaches vault/DB logic in dispatchSpineTool.
+      requireContextEnvelope({
+        tenantId: (toolArgs.tenant_id as string | undefined) ?? actor.tenant_id,
+        principalId: actor.user_id,
+        purpose: toolArgs.purpose as string | undefined,
+        permissionScope: actor.role,
+        correlationId: toolArgs.correlation_id as string | undefined,
+      });
+
+      const result = await dispatchSpineTool(name, toolArgs, env, actor);
       return {
         content: [{ type: "text", text: JSON.stringify(result) }],
       };
