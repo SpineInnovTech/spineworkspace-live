@@ -225,7 +225,7 @@ Ranked by structural consequence, not by effort.
 
 ---
 
-## G-32 · `CapabilityRoute` names two different things — narrow server-dispatcher union vs the 09 §4 route-descriptor object — **CRITICAL · OPEN (union rename blocked on founder decision) / route-descriptor STARTED 2026-09-11** *(new, 2026-09-11)*
+## G-32 · `CapabilityRoute` names two different things — narrow server-dispatcher union vs the 09 §4 route-descriptor object — **CRITICAL · PARTIAL (descriptor landed 2026-09-11; union rename OPEN / blocked on founder decision)** *(new, 2026-09-11)*
 
 Ranked first because it is a naming collision on the identifier the immutable plan is built around: two incompatible meanings compete for `CapabilityRoute`, and the one stamped into the plan is bound by `planHash`.
 
@@ -237,9 +237,11 @@ Ranked first because it is a naming collision on the identifier the immutable pl
 
 **Required fix (orthogonal, not a rename):** keep the frozen `CapabilityRoute` union as the server dispatcher stamped into the plan; introduce a *separate* route-descriptor type (e.g. `CapabilityRouteDescriptor`) for the 09 §4 object and a `transport` axis (see **G-33**) so the discovery/binding vocabulary sits beside, not on top of, the dispatcher union. **Renaming the union is a founder decision** — recorded in [ADR-2026-09-11-01](adr/ADR-2026-09-11-01-host-federation-boundary.md) — so the union half stays **OPEN / blocked-on-decision**; the additive descriptor type is **STARTED** (Phase 3 of this task introduces `CapabilityRouteDescriptor` + the `transport` axis as optional/additive contracts).
 
+**Fix 2026-09-11 — PARTIAL (descriptor half CLOSED; union rename OPEN).** `packages/capability/src/contracts.ts` now defines `CapabilityRouteDescriptor` — the additive 09 §4 route-descriptor object (`capabilityId`, `connectionBindingId`, `routeId`, `toolOrActionName`, `transport`, `riskClass: FederatedRiskClass`, `requiresApproval`, `allowedRoles`, `allowedTaskTypes`, `estimatedCost?`, `latencyClass?`) — sitting BESIDE, not on top of, the frozen `export type CapabilityRoute = "connector" | "mcp_pool";` union. The union is unchanged: still stamped at `execution-plan.ts:74/120` and bound by `contentHash(body)` at `:128`; a pinned-planHash regression test (`federation-contracts.test.ts`) proves the immutable plan and its hash are byte-identical after the additive change. **Still OPEN / blocked-on-founder-decision:** whether to eventually RENAME the union to free the `CapabilityRoute` identifier for the descriptor object (recorded in [ADR-2026-09-11-01](adr/ADR-2026-09-11-01-host-federation-boundary.md); the orthogonality of the two axes is recorded in [ADR-2026-09-11-02](adr/ADR-2026-09-11-02-federation-transport-orthogonal-to-execution-route.md)).
+
 ---
 
-## G-33 · The 09 §4 `transport` axis does not exist in code — **HIGH · STARTED 2026-09-11** *(new, 2026-09-11)*
+## G-33 · The 09 §4 `transport` axis does not exist in code — **HIGH · CLOSED 2026-09-11** *(new, 2026-09-11)*
 
 **Canon (09 §4/§5):** every `ConnectionBinding` and `CapabilityRoute` carries `transport: "mcp" | "host_api" | "native_oauth" | "local" | "a2a"` — the discovered mechanism by which a host exposes a capability, distinct from the server-side dispatch route (see **G-32**). 09's reconciliation note makes the axis explicit: `local`, `a2a`, `host_api`, `native_oauth` are transports, not server routes, and so do not contradict the frozen `connector | mcp_pool` route set.
 
@@ -249,9 +251,11 @@ Ranked first because it is a naming collision on the identifier the immutable pl
 
 **Required fix:** add an additive optional `transport` axis to the ConnectionBinding lifecycle fields (**G-34**) and to the route descriptor (**G-32**), as a discovery-time descriptor that never mutates the frozen server-side `route`. **STARTED** — Phase 3 introduces the `transport` axis alongside the route descriptor.
 
+**Fix 2026-09-11 — CLOSED.** `packages/capability/src/contracts.ts` defines `export type CapabilityTransport = "mcp" | "host_api" | "native_oauth" | "local" | "a2a";` documented as the federation exposure axis, ORTHOGONAL to the frozen `CapabilityRoute` union. It is carried on the runtime `ConnectionBinding` type, on `CapabilityRouteDescriptor`, and as an optional `transport?` on `ToolCapability`; the ConnectionBinding runtime schema (`packages/spine-schema/src/tenant-schema.ts`) gains a non-required `transport` enum column. It is purely descriptive: never stamped into the ExecutionPlan and never part of planHash (proven by the pinned-hash regression test). The engineering decision that transport is orthogonal to route is recorded in [ADR-2026-09-11-02](adr/ADR-2026-09-11-02-federation-transport-orthogonal-to-execution-route.md).
+
 ---
 
-## G-34 · `ConnectionBinding` lifecycle fields from 09 §4/§5 are absent from the runtime schema and from any TS type — **HIGH · STARTED 2026-09-11** *(new, 2026-09-11)*
+## G-34 · `ConnectionBinding` lifecycle fields from 09 §4/§5 are absent from the runtime schema and from any TS type — **HIGH · CLOSED 2026-09-11** *(new, 2026-09-11)*
 
 **Canon (09 §4/§5):** `ConnectionBinding` carries `transport`, `authorizationStatus: "active" | "expired" | "revoked" | "degraded"`, `grantedScopes`, `discoveredAt`, `expiresAt?`, `capabilityVersion`, `health: "healthy" | "degraded" | "unavailable"`, and `policyRefs`, and moves through the nine-step lifecycle (discover → normalize → bind → review → grant → resolve → execute → reconcile → revoke).
 
@@ -261,9 +265,11 @@ Ranked first because it is a naming collision on the identifier the immutable pl
 
 **Required fix:** extend the `ConnectionBinding` runtime schema (and add a TS type) with the 09 §4 fields as **optional/additive, backward-compatible** columns, keeping the entity-vs-runtime-`Connection`-type distinction explicit. **STARTED** — Phase 3 adds the lifecycle fields to the ConnectionBinding schema.
 
+**Fix 2026-09-11 — CLOSED.** Two additions, both additive and backward-compatible: (1) a runtime `ConnectionBinding` TS type in `packages/capability/src/contracts.ts` with the 09 §4/§5 fields (`id`, `tenantId`, `workspaceId`, `host`, `provider?`, `transport`, `authorizationStatus: "active"|"expired"|"revoked"|"degraded"`, `grantedScopes`, `discoveredAt`, `expiresAt?`, `capabilityVersion`, `health: "healthy"|"degraded"|"unavailable"`, `policyRefs`), documented as DISTINCT from both the canonical cnb_ `ConnectionBinding` ENTITY and the tenant-owned runtime `Connection` type; and (2) the ConnectionBinding runtime schema in `packages/spine-schema/src/tenant-schema.ts` gains the missing lifecycle columns (`transport`, `authorization_status`, `granted_scopes`, `discovered_at`, `expires_at`, `capability_version`, `policy_refs`, `route_id`) all as `required: false` alongside the untouched existing `provider`/`connection_status`/`scopes`/`consent`/`health` — no field removed or made required. spine-schema introduces zero new typecheck errors vs the pre-existing baseline red. Binding-level revocation propagation of `authorizationStatus` remains tracked under **G-38** / **G-21** (OPEN).
+
 ---
 
-## G-35 · Capability / `riskClass` taxonomy diverges from 09 §4 — **HIGH · STARTED 2026-09-11** *(new, 2026-09-11)*
+## G-35 · Capability / `riskClass` taxonomy diverges from 09 §4 — **HIGH · PARTIAL 2026-09-11 (mapping landed; SemanticCapability fields OPEN)** *(new, 2026-09-11)*
 
 **Canon (09 §4):** `Capability = { id; semanticIntent; riskClass: "read" | "draft" | "internal_write" | "external_write"; inputSchema; outputSchema; evidenceRequirements: string[]; policyRefs: string[] }`. The risk taxonomy is expressed in **write-blast-radius** terms (draft vs internal write vs external write).
 
@@ -273,9 +279,11 @@ Ranked first because it is a naming collision on the identifier the immutable pl
 
 **Required fix:** reconcile by **mapping, not duplication** — introduce a federated write-oriented risk vocabulary (e.g. `FederatedRiskClass`) mapped explicitly onto the existing `RiskClass`, and add optional `semanticIntent`, `evidenceRequirements`, and `policyRefs` to the semantic capability additively. Do not fork a second parallel `RiskClass`. **STARTED** — Phase 3 adds the `FederatedRiskClass` mapping.
 
+**Fix 2026-09-11 — PARTIAL.** The taxonomy divergence is reconciled by MAPPING, not duplication: `packages/capability/src/contracts.ts` adds `export type FederatedRiskClass = "read" | "draft" | "internal_write" | "external_write";` and a new module `packages/capability/src/risk-taxonomy.ts` provides explicit, tested conversions. `federatedToRiskClass` is TOTAL and NON-LOSSY (`read→read`, `draft→low`, `internal_write→medium`, `external_write→high`; `critical` is never manufactured); the reverse `riskClassToFederated` is TOTAL but LOSSY (`high` and `critical` both collapse to `external_write`) — the lossy direction is documented at the module and asserted in `risk-taxonomy.test.ts`. The frozen `RiskClass` values and `RISK_CLASSES` ordering used by `governance.ts`/`registry.ts` are UNCHANGED; no second parallel `RiskClass` was forked. **Still OPEN:** adding optional `semanticIntent`, `evidenceRequirements`, and `policyRefs` to `SemanticCapability` was NOT done in this phase (out of scope for the mapping-reconciliation step) and remains OPEN.
+
 ---
 
-## G-36 · 09 §8 rule 3 default-deny for newly discovered WRITE capabilities is not enforced on discovery — **HIGH · STARTED 2026-09-11** *(new, 2026-09-11)*
+## G-36 · 09 §8 rule 3 default-deny for newly discovered WRITE capabilities is not enforced on discovery — **HIGH · CLOSED 2026-09-11** *(new, 2026-09-11)*
 
 **Canon (09 §8 rule 3, §5 step 4):** a newly discovered write-capable tool, an expanded input schema, an elevated scope, or a changed capability definition requires policy review **before exposure**; new/materially-changed WRITE capabilities default to **disabled**. "Newly discovered capabilities must not auto-become executable merely because a host exposes them" (09 §5).
 
@@ -284,6 +292,8 @@ Ranked first because it is a naming collision on the identifier the immutable pl
 **Consequence:** a newly discovered write-capable tool registered with `enabled: true` (or a materially-changed definition) is immediately resolvable and executable without the mandated policy review — the flag is a manual convention, not an enforced gate, so rule 3 holds only if every caller remembers to set it.
 
 **Required fix:** enforce default-deny at the discovery/registration boundary — `registerTool` (or a discovery/normalization step) must force `enabled = false` for newly discovered or materially-changed write-capable capabilities (write per `effectSignature.operation` / risk taxonomy) until an explicit policy-review grant flips it. **STARTED** — Phase 3 implements the §8-rule-3 default-deny on discovery.
+
+**Fix 2026-09-11 — CLOSED.** `packages/capability/src/registry.ts` adds an ADDITIVE discovery gate that does not change `registerTool` semantics for already-reviewed tools: a `classifyForDiscovery(tool)` helper and a `CapabilityRegistry.registerDiscoveredTool(tool)` method force `enabled = false` and return `{ reviewRequired: true, reason }` when the tool is write-capable — write-capable meaning its `effectSignature.operation` is a write op (`create|update|delete|send|transition`, i.e. anything but `read`) OR its `riskClass` is a write class (anything above `read`, via `isWriteRiskClass`). Read-only capabilities pass through with their discovered `enabled` value untouched. The frozen invariant discovery != execution is preserved (this gate runs at registration, not dispatch). Tested in `discovery.test.ts`: a discovered write tool is forced disabled and review-gated, a discovered read tool stays enabled, and the existing `registerTool` path for reviewed tools is unaffected. The residual MCP-tool-surface enforcement remains **G-37** (OPEN).
 
 ---
 

@@ -10,11 +10,74 @@
 import type {
   CapabilityIntent,
   Connection,
+  EffectOperation,
   ResolvedCapability,
   SemanticCapability,
   ToolCapability,
 } from "./contracts";
+import { isWriteRiskClass } from "./risk-taxonomy";
 import { failed, healthy, structuredError, type RuntimeResult } from "./runtime-result";
+
+/** EffectOperations that mutate provider reality — everything except `read`. */
+const WRITE_OPERATIONS: ReadonlySet<EffectOperation> = new Set<EffectOperation>([
+  "create",
+  "update",
+  "delete",
+  "send",
+  "transition",
+]);
+
+/** Whether a tool capability is write-capable by its effect signature. */
+export function isWriteCapableTool(tool: ToolCapability): boolean {
+  return WRITE_OPERATIONS.has(tool.effectSignature.operation);
+}
+
+/**
+ * Result of classifying a freshly discovered (or materially-changed) tool
+ * capability at the federation boundary (09 §5 step 4 / §8 rule 3). A
+ * write-capable capability is forced to `enabled = false` and flagged
+ * `reviewRequired = true` until an explicit policy-review grant flips it; a
+ * read-only capability keeps its discovered `enabled` value.
+ */
+export interface DiscoveryClassification {
+  /** The (possibly default-denied) tool capability to register. */
+  readonly tool: ToolCapability;
+  /** True when the fabric forced this capability off pending policy review. */
+  readonly reviewRequired: boolean;
+  /** Human-readable reason, present only when `reviewRequired` is true. */
+  readonly reason?: string;
+}
+
+/**
+ * Enforce 09 §8 rule 3 default-deny at the DISCOVERY boundary. This does NOT
+ * change the semantics of `registerTool` for already-reviewed tools; it is an
+ * additive gate for newly discovered / materially-changed capabilities.
+ *
+ * A capability is treated as write-capable if its `effectSignature.operation`
+ * is a write op (create/update/delete/send/transition) OR its `riskClass` is a
+ * write class (anything above `read`). Such a capability is returned with
+ * `enabled = false` and `reviewRequired = true`; read-only capabilities pass
+ * through unchanged. Preserves the frozen invariant discovery != execution.
+ */
+export function classifyForDiscovery(tool: ToolCapability): DiscoveryClassification {
+  const writeCapable = isWriteCapableTool(tool) || isWriteRiskClass(tool.riskClass);
+  if (!writeCapable) {
+    return { tool, reviewRequired: false };
+  }
+  if (!tool.enabled) {
+    // Already disabled — nothing to force, but review is still required.
+    return {
+      tool,
+      reviewRequired: true,
+      reason: `Write-capable capability ${tool.id} requires policy review before exposure`,
+    };
+  }
+  return {
+    tool: { ...tool, enabled: false },
+    reviewRequired: true,
+    reason: `Write-capable capability ${tool.id} defaulted to disabled pending policy review (09 §8 rule 3)`,
+  };
+}
 
 export interface ConnectionLookup {
   /** Connections the tenant/workspace actually owns, in preference order. */
@@ -56,6 +119,19 @@ export class CapabilityRegistry {
     const bucket = this.#toolsByCapability.get(tool.capabilityId) ?? [];
     bucket.push(tool);
     this.#toolsByCapability.set(tool.capabilityId, bucket);
+  }
+
+  /**
+   * Register a freshly discovered (or materially-changed) tool capability
+   * through the 09 §8 rule 3 default-deny gate. Write-capable capabilities are
+   * forced to `enabled = false` before registration and the caller is told
+   * review is required. Read-only capabilities register unchanged. This is
+   * additive: `registerTool` (used for already-reviewed tools) is untouched.
+   */
+  registerDiscoveredTool(tool: ToolCapability): DiscoveryClassification {
+    const classification = classifyForDiscovery(tool);
+    this.registerTool(classification.tool);
+    return classification;
   }
 
   getSemantic(capabilityId: string): SemanticCapability | undefined {
