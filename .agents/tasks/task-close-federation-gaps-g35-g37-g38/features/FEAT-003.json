@@ -1,0 +1,28 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "G-37 (implement): the fail-closed context-aware MCP middleware named 'item 3' in ADR-2026-09-06-03. Enforce that a capability invoked at the MCP tool surface REQUIRES the Spine context envelope (tenant + principal + purpose + permission scope + correlation id per ADR-06-03) and FAILS CLOSED (rejects) when it is absent/invalid - NO 'warn and continue' branch, mirroring the fail-closed gate in packages/capability/src/authorization.ts:113-124. Reconcile against the existing governance-client.ts / context-boundary.ts rather than inventing a parallel path. Add tests proving a call lacking the envelope is rejected BEFORE any dispatch. If full closure needs cross-worker wiring genuinely out of reach in-sandbox, land the enforcement + tests at the surface reachable and clearly scope the residual.",
+  "status": "pending",
+  "steps": [
+    "Add a new context-envelope enforcement module in services/mcp-connector/src (e.g. context-envelope.ts). Define the Spine context envelope shape per ADR-2026-09-06-03 (tenant id + principal/actor id + purpose + permission scope + correlation id). Reconcile with existing shapes: context-boundary.ts already models purpose/scope/permissions/policyRefs and fails closed on DB error; governance-client.ts already builds actor headers x-tenant-id/x-workspace-id/x-actor-id/x-actor-type/x-correlation-id. Do NOT invent a competing actor/boundary type - reference/compose the existing ones. Export a single function (e.g. requireContextEnvelope(input): ContextEnvelope) that THROWS a typed error (e.g. ContextEnvelopeError / mirror GovernanceUnavailableError style) when tenant, principal, purpose, permission scope, OR correlation id is missing/blank/invalid. There must be exactly one gate and deliberately no warn-and-continue branch (comment it, mirroring authorization.ts).",
+    "Wire the gate into the MCP tool-surface dispatch so it runs BEFORE any capability dispatch. In services/mcp-connector/src/spine-mcp-server.ts, the CallToolRequestSchema handler in createSpineMcpServer calls dispatchSpineTool. Invoke the envelope check before dispatchSpineTool executes any tool, so a call lacking a valid envelope is rejected before reaching provider/vault logic (returns isError with the rejection, and never dispatches). Do the equivalent for services/mcp-connector/src/mcp-server.ts if it has a comparable CallTool dispatch path. Keep the change additive: existing authenticated callers that DO carry the envelope must continue to work; the envelope fields should be derived from the already-resolved authenticated actor + request context where available, and only rejected when genuinely absent/invalid.",
+    "If the pool-side surface (services/mcp-pool/src/invocation-router.ts, which already routes through registry.resolveWithGovernance) can also cheaply require InvocationContext.tenantId/userId/correlationId to be present before dispatch, add that fail-closed check too; if it is genuinely out of reach or would duplicate governance, scope it in findings rather than half-wiring it.",
+    "Tests. Add a test (e.g. services/mcp-connector/src/context-envelope.test.ts and/or extend index.test.ts / an existing spine-mcp-server test) proving: (a) a tool call with a complete valid envelope proceeds (dispatch is reached); (b) a tool call MISSING tenant is rejected before dispatch; (c) missing principal is rejected; (d) missing purpose is rejected; (e) missing permission scope is rejected; (f) missing correlation id is rejected. Assert rejection happens BEFORE any dispatch side effect (e.g. by using a spy/fake dispatch that must NOT be called, or asserting no vault/DB write occurred). Follow the existing vitest patterns in services/mcp-connector/src/index.test.ts.",
+    "Document. Update the ADR-2026-09-06-03 ordering note area is FROZEN doctrine - do NOT edit the ADR body; instead record the enforcement in the 17- register G-37 entry (next feature handles register updates) and, if a genuinely new engineering decision was made about WHERE the gate lives (e.g. at the mcp-connector tool surface vs a shared middleware), add a new date-namespaced ADR (ADR-2026-MM-DD-NN-slug.md) capturing only that decision. If no genuinely new decision was made, do NOT add an ADR."
+  ],
+  "acceptance_criteria": [
+    "A capability invoked at the MCP tool surface without a valid Spine context envelope (missing any of tenant, principal, purpose, permission scope, correlation id) is REJECTED before any dispatch - fail closed, no warn-and-continue branch.",
+    "A call WITH a complete valid envelope still proceeds (backward compatible for correctly-formed authenticated calls).",
+    "The enforcement composes/reconciles with existing context-boundary.ts and governance-client.ts rather than introducing a parallel actor/boundary abstraction.",
+    "Tests prove each missing field is rejected before dispatch, and that a complete envelope reaches dispatch.",
+    "Any residual (e.g. cross-worker/pool-side wiring not fully closed in-sandbox) is clearly scoped in findings.",
+    "Frozen invariants untouched: no change to CapabilityRoute, RiskClass, planHash; docs/canonical/00-*.md and the ADR-06-03 body untouched."
+  ],
+  "verification": [
+    "Run `pnpm --filter @integratewise/mcp-connector typecheck` and confirm 0 errors (baseline clean).",
+    "Run `pnpm --filter @integratewise/mcp-connector test` and confirm all pass including the new envelope-rejection tests (>= 53 baseline + new).",
+    "If pool-side changed: run `pnpm --filter @integratewise/mcp-pool typecheck` and `test` and confirm clean/green."
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

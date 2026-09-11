@@ -69,6 +69,29 @@ export interface SemanticCapability {
   readonly description: string;
   readonly inputSchema: JSONSchema;
   readonly outputSchema?: JSONSchema;
+
+  /**
+   * The 09 §4 semantic intent phrase: the provider-free statement of what the
+   * capability means to a human or Twin. OPTIONAL/additive for backward
+   * compatibility — a SemanticCapability constructed without it stays valid and
+   * existing literals compile unchanged.
+   */
+  readonly semanticIntent?: string;
+
+  /**
+   * The 09 §4 evidence requirements a governed invocation of this capability
+   * must satisfy (e.g. required receipts/attestations). OPTIONAL/additive for
+   * backward compatibility — a SemanticCapability constructed without it stays
+   * valid and existing literals compile unchanged.
+   */
+  readonly evidenceRequirements?: readonly string[];
+
+  /**
+   * The 09 §4 governing policy references that apply to this capability.
+   * OPTIONAL/additive for backward compatibility — a SemanticCapability
+   * constructed without it stays valid and existing literals compile unchanged.
+   */
+  readonly policyRefs?: readonly string[];
 }
 
 /**
