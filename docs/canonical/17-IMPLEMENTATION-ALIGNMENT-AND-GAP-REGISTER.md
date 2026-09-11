@@ -729,6 +729,40 @@ before AI continuity can be held against it.
    or something else. Answer this *after* (1), so the store is chosen to serve grounding rather
    than grounding retrofitted onto a store.
 
+**PARTIAL — grounding contract + store choice + persistence path landed; live-store wiring deferred (2026-09-08 · FEAT-003):**
+
+*Half two (ground) — the decision that matters, now UNBLOCKED by Wave 1 (`businessContext` reaches
+`ActiveContextBundle`):*
+- `packages/spine-schema/src/grounding.ts`: additive grounding contract — `BusinessContextRef`
+  (`objectiveId?`, `goalId?`, `kpiRefs?`, `contextSnapshotId?`, `contextVersion?`, `formedAgainstAt`)
+  binds a continuity item to the business context it was formed against; `GroundingState`
+  (`freshness` `live|recent|stale|historical|unknown`, `chainComplete`, `stale`, `uncertainty?`)
+  REUSES the honest-degradation vocabulary of `BusinessContextAlignment` /
+  `FreshnessSummary`; `assessGrounding(ref, current)` is a PURE staleness/invalidation function
+  (no I/O) that marks an item stale when the objective/goal/KPI-set/snapshot/version moves, and
+  keeps it fresh when unchanged (`isGroundingStale` predicate over it). Exported from `index.ts`.
+- `packages/spine-schema/src/continuity-grounding-fortress.ts`: formation emits a Fortress
+  `decisions` trace and invalidation emits a Fortress `outcomes` trace via the FEAT-002 writer —
+  rationale SUMMARY only, never raw chain-of-thought (ADR-2026-09-08-01). Invalidation never merges
+  the item into canonical org truth (separate-plane invariant preserved).
+
+*Half one (persist) — store chosen AFTER the grounding contract:*
+- `packages/hermes-spine-memory` is adopted as the AI-continuity store: `ContinuityObject` /
+  `CreateObjectInput` (`continuity-objects.ts`, `types.ts`) now carry the optional
+  `businessContextRef` + `groundingState` fields (additive); `ContinuityObjectStore` gains
+  `recordGroundingState(...)` to stamp a re-assessed (stale) state without erasing the binding.
+  The store is exercised behind an INJECTED `CouchDbClient` against an in-memory fake
+  (`continuity-objects.test.ts`) — the existing 27 namespace tests stay green (32 total in-package).
+- `docs/canonical/adr/ADR-2026-09-08-02-ai-continuity-grounding-and-store.md` records BOTH decisions
+  (grounding contract + store choice); the D1-vs-CouchDB choice is noted reversible.
+
+*Stale docs corrected:* `services/continuity/README.md` no longer instructs `wrangler secret put
+COUCHDB_*` (binds `env.DB` D1 per DECISION 22); `SERVICE_ARCHITECTURE_REPORT.md` §7 no longer lists
+the deleted `src/couchdb.ts` or implies a CouchDB deployment.
+
+*Deferred (honest):* no live CouchDB/D1 is wired in-sandbox; live-store provisioning + the write-path
+migration remain deferred, as ADR-2026-08-31-02 flagged. No live verification is claimed.
+
 ---
 
 ## A note on "memory scope" meaning three different things
@@ -779,6 +813,32 @@ shape: context snapshot refs, evidence refs, rationale summaries, model/version,
 tool calls, results, verification state. Raw chain-of-thought must NOT be retained as an enterprise
 persistence contract. Audit logs exist (canon §17) but no unified Fortress plane or decision-trace
 shape.
+
+**PARTIAL — contract + writer + migration landed; live-store wiring deferred (2026-09-08 · FEAT-002):**
+- `packages/spine-schema/src/fortress.ts`: named Fortress plane contract — `FortressDecisionTrace`
+  (contextSnapshotRefs, evidenceRefs, rationaleSummary [SUMMARY only, doc-commented NOT raw
+  chain-of-thought], optional model {name;version}, proposalRef/approvalRef, toolCalls[{tool;
+  argsSummary;resultRef}], outcomeRefs, verificationState reused from `work.ts`), the
+  `FortressRecordType` union (decisions|approvals|policy_checks|actions|outcomes|verification), the
+  append `FortressRecord` (id, tenant/workspace, subject refs work_id?/run_id?/entityRefs, actor
+  human|twin|agent|service, createdAt, retentionClass, tamper-evidence recordHash + prevHash), and
+  `FORTRESS_RATIONALE_REQUIRED`. All fields optional/additive; exported via `src/index.ts`.
+- `packages/spine-schema/src/fortress-writer.ts` + `fortress-hash.ts`: dependency-injected
+  append writer over a `FortressStore` interface (append/head/list) — no live DB. `recordHash =
+  sha256(canonical(record-without-hashes) + prevHash)` forms a per-subject hash chain;
+  `verifyFortressChain` detects any tampering or broken link; `appendFortressRecord` REFUSES
+  (`FortressRationaleRequiredError`) governance records missing a rationale summary. No code path
+  stores raw chain-of-thought.
+- `sql-migrations/093_fortress_audit_plane.sql`: additive-only `spine.fortress_records` append table
+  (record_hash/prev_hash chain, rationale_summary SUMMARY-only column, retention_class) with
+  (tenant_id, created_at) and (tenant_id, record_type) indexes; follows 086–092 style.
+- `docs/canonical/adr/ADR-2026-09-08-01-fortress-decision-trace-shape.md`: records the decision-trace
+  shape, hash-chain tamper-evidence, retention-governance intent, and the no-raw-CoT invariant.
+- `packages/spine-schema/src/fortress.test.ts`: vitest coverage — decision-trace round-trip, hash
+  chain detects a tampered earlier record and a severed link, writer refuses a governance record
+  without a rationale summary, and no field accepts raw chain-of-thought.
+- DEFERRED: binding the writer to a concrete Neon/D1-backed `FortressStore` and routing
+  G-10/G-02/G-05/G-14 audits into it are follow-on wiring (no live store in this environment).
 
 ---
 

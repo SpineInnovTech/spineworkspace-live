@@ -1,0 +1,32 @@
+{
+  "id": "FEAT-006",
+  "type": "feat",
+  "description": "G-14 (HIGH) — Model Agent Home as a unified runtime. Canon names ONE governed Agent Home per workspace with three regions: shared/ (workspace context, policies, knowledge, capabilities, model registry), twin/ (orchestration + continuity state), runs/ (specialist agents as ISOLATED scoped runs — 'never competing user-facing identities'; users see outcomes/evidence/decisions/approvals, NEVER an 'Agents' menu). Code has fragmented pieces (services/agent-registry, services/iw-agent-runtime incl. TenantBrainDO + twin-agent, apps/web twin-memory store) but no unified Agent Home runtime; Twin intervention levels 0-5 (Observe->Inform->Explain->Propose->Prepare->Execute) are not modeled explicitly. G-14 naturally CONSUMES G-05 (agents), G-10 (continuity) and G-15 (audit), so it is LAST. Depends on FEAT-002/003/004/005. FROZEN: Twin proposes/never writes; agents are isolated scoped runs, not competing identities; every field additive.",
+  "status": "pending",
+  "steps": [
+    "Add an Agent Home contract module (e.g. packages/spine-schema/src/agent-home.ts, exported from index.ts) modelling ONE governed AgentHome per workspace with three named regions: shared (references to workspace context, policies, knowledge, capabilities, model registry — as REFERENCES, not copies), twin (orchestration + continuity-state reference, reusing the G-10 grounded continuity contract), and runs (an array/registry of AgentRun — a specialist agent execution as an ISOLATED SCOPED RUN bound to a SpineAgent from FEAT-005 and to a Work item; each run carries its own scoped context + `ai:agent:{agentId}` memory namespace, and produces outcomes/evidence/decisions/approvals — NEVER a standalone user-facing identity). All fields additive/optional.",
+    "Model TWIN INTERVENTION LEVELS 0-5 explicitly as a TypeScript type + doc: TwinInterventionLevel = 0 Observe | 1 Inform | 2 Explain | 3 Propose | 4 Prepare | 5 Execute, with a doc-comment tying levels 3+ to the governed propose->govern->execute->reconcile path (Twin proposes; execution is governed, never a direct canonical write). Provide a pure guard asserting that an intervention at level 5 (Execute) still routes through governance (no direct write bypass).",
+    "Provide a thin unification/assembly helper (pure, dependency-injected) that composes an AgentHome view from the fragmented pieces: SpineAgents (FEAT-005), grounded continuity (FEAT-003), and Fortress audit refs (FEAT-002) — WITHOUT redesigning TenantBrainDO/twin-agent internals. This is a contract + assembler that names the runtime, not a rewrite of iw-agent-runtime. If wiring into services/iw-agent-runtime is safe and additive, expose the AgentHome shape there behind an injected assembler; otherwise land the contract + assembler in packages and note the runtime wiring as a follow-up.",
+    "Model the 'users see outcomes/evidence/decisions/approvals, never an Agents menu' rule as a contract-level guard/predicate: runs surface OutcomeSurface (outcomes, evidence refs, decisions, approvals) and there is NO API returning a raw agent-identity list intended for end-user menus. Document this invariant.",
+    "Add a date-namespaced ADR docs/canonical/adr/ADR-2026-MM-DD-NN-agent-home-unified-runtime.md recording Agent Home as one governed runtime per workspace (shared/twin/runs), specialist agents as isolated scoped runs (not competing identities), and the explicit 0-5 intervention-level model with level 5 still governed. Cross-link G-14, G-05, G-10, G-15, ADR-2026-08-31-01 (AI Workbench supersedes Twin Workbench) and ADR-2026-09-04-03.",
+    "Add unit tests: an AgentHome composes shared/twin/runs from injected fakes; an AgentRun is isolated (its scoped context + `ai:agent:{agentId}` namespace do not bleed across runs); the intervention-level type covers 0-5 and the level-5 guard forbids a direct-write bypass; the outcome-surface guard exposes outcomes/evidence/decisions/approvals but no user-facing agent-identity menu.",
+    "Update the G-14 entry in docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md (line ~762) from OPEN/HIGH to CLOSED (or honest PARTIAL, e.g. 'contract + assembler + intervention-level model landed; deep iw-agent-runtime wiring deferred') in the established file:line-evidence style, citing the AgentHome contract, intervention-level model, assembler, and ADR."
+  ],
+  "acceptance_criteria": [
+    "An AgentHome contract exists with three named regions (shared/twin/runs), one per workspace, referencing (not copying) workspace context/policies/knowledge/capabilities/model registry; all additive.",
+    "AgentRun models specialist agents as isolated scoped runs bound to a SpineAgent + Work, producing outcomes/evidence/decisions/approvals, never a competing user-facing identity.",
+    "TwinInterventionLevel 0-5 is modeled explicitly with a guard ensuring level-5 Execute still routes through governance (no direct-write bypass).",
+    "A pure, dependency-injected assembler composes AgentHome from SpineAgents + grounded continuity + Fortress refs without rewriting TenantBrainDO/twin-agent.",
+    "A contract-level invariant/guard enforces outcomes/evidence/decisions/approvals surfacing with no user-facing agent-identity menu.",
+    "An ADR records the unified Agent Home runtime and the intervention-level model.",
+    "New vitest tests pass, including run isolation and the level-5 governance guard.",
+    "spine-schema typecheck introduces ZERO new errors beyond baseline."
+  ],
+  "verification": [
+    "Run the vitest suite for the package(s)/service holding the Agent Home tests and confirm all pass",
+    "Run `pnpm --filter @integratewise/spine-schema run typecheck` and confirm no NEW errors beyond baseline",
+    "Run `pnpm --filter @integratewise/spine-schema run build` and confirm the new module compiles"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
