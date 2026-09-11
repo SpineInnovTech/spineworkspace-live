@@ -9,7 +9,9 @@ import type { InteractionControl } from "@integratewise/workbench-config";
 import {
   ContextActionSlot,
   decideContextActions,
+  orderByBusinessPriority,
   type ContextActionDecisionInput,
+  type ContextualTwinInvocation,
 } from "./context-action-slot";
 
 const now = "2026-08-09T08:00:00.000Z";
@@ -463,5 +465,98 @@ describe("ContextActionSlot", () => {
     for (const button of screen.getAllByRole("button")) {
       expect(button.hasAttribute("disabled")).toBe(true);
     }
+  });
+
+  it("surfaces objective, goal and priority rank when the business chain is complete", () => {
+    const owner = { kind: "record" as const, id: "opportunity-1", label: "Acme renewal" };
+    render(
+      <ContextActionSlot
+        owner={owner}
+        decision={decideContextActions(decisionInput())}
+        invocation={{
+          owner,
+          contextBundle: activeContext(),
+          businessAlignment: {
+            objectiveId: "obj-a",
+            objectiveLabel: "Maintain Customer Retention",
+            goalId: "goal-a",
+            goalLabel: "Average health score > 80",
+            priorityRank: 1,
+            kpis: [{ label: "Health score", currentValue: 78, unit: "score" }],
+            chainComplete: true,
+          },
+        }}
+      />
+    );
+
+    const businessLine = screen.getByTitle("Business context (canon §1A)");
+    expect(businessLine.textContent).toContain("Priority 1");
+    expect(businessLine.textContent).toContain("Maintain Customer Retention");
+    expect(businessLine.textContent).toContain("Average health score > 80");
+    expect(businessLine.textContent).toContain("Health score: 78score");
+    // A complete chain must NOT show the partial marker.
+    expect(businessLine.textContent).not.toContain("(partial chain)");
+  });
+
+  it("shows the '(partial chain)' marker and no rank when the chain is incomplete", () => {
+    const owner = { kind: "record" as const, id: "opportunity-1", label: "Acme renewal" };
+    render(
+      <ContextActionSlot
+        owner={owner}
+        decision={decideContextActions(decisionInput())}
+        invocation={{
+          owner,
+          contextBundle: activeContext(),
+          businessAlignment: {
+            kpis: [{ label: "Health score", currentValue: 78, unit: "score" }],
+            chainComplete: false,
+          },
+        }}
+      />
+    );
+
+    const businessLine = screen.getByTitle("Business context (canon §1A)");
+    expect(businessLine.textContent).toContain("Health score: 78score");
+    expect(businessLine.textContent).toContain("(partial chain)");
+    expect(businessLine.textContent).not.toContain("Priority");
+  });
+});
+
+describe("orderByBusinessPriority", () => {
+  afterEach(cleanup);
+
+  function invocation(
+    id: string,
+    businessAlignment?: ContextualTwinInvocation["businessAlignment"]
+  ): ContextualTwinInvocation {
+    return {
+      owner: { kind: "record", id, label: id },
+      contextBundle: null,
+      ...(businessAlignment ? { businessAlignment } : {}),
+    };
+  }
+
+  it("orders by business priority rank (1 = highest), not by incoming order", () => {
+    const high = invocation("high", { kpis: [], chainComplete: true, priorityRank: 3 });
+    const top = invocation("top", { kpis: [], chainComplete: true, priorityRank: 1 });
+    const mid = invocation("mid", { kpis: [], chainComplete: true, priorityRank: 2 });
+
+    const ordered = orderByBusinessPriority([high, top, mid]);
+    expect(ordered.map((i) => i.owner.id)).toEqual(["top", "mid", "high"]);
+  });
+
+  it("sorts incomplete chains (no rank) after ranked work and keeps their stable order", () => {
+    const ranked = invocation("ranked", { kpis: [], chainComplete: true, priorityRank: 2 });
+    const partialA = invocation("partial-a", { kpis: [], chainComplete: false });
+    const noAlignment = invocation("no-alignment");
+    const partialB = invocation("partial-b", { kpis: [], chainComplete: false });
+
+    const ordered = orderByBusinessPriority([partialA, ranked, noAlignment, partialB]);
+    expect(ordered.map((i) => i.owner.id)).toEqual([
+      "ranked",
+      "partial-a",
+      "no-alignment",
+      "partial-b",
+    ]);
   });
 });

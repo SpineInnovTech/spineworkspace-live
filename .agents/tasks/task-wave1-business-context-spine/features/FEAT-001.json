@@ -1,0 +1,52 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Environment setup and baseline confirmation. Confirm the Wave 1 scoped test/typecheck baseline is reproducible before any changes, so later regressions are distinguishable from the pre-existing RED state. No production code changes in this feature.",
+  "status": "completed",
+  "steps": [
+    "Confirm node_modules is present at repo root; if any scoped filter fails on missing deps, run `pnpm install --frozen-lockfile` once (Node 22, pnpm 10.4.1).",
+    "Run and record output of: `pnpm --filter @integratewise/spine-schema test` (expect 101 passed / 10 files).",
+    "Run and record: `pnpm --filter @integratewise/pipeline test` (expect 122 passed, 136 skipped).",
+    "Run and record: `pnpm --filter @integratewise/projection-engine test` (expect 55 passed).",
+    "Run and record: `pnpm --filter @integratewise/context-fetch test` (expect 42 passed, 1 FAILED in src/d1-context-fetch.integration.test.ts — this is a known BASELINE failure, not our regression).",
+    "Run and record baseline typecheck error counts: `pnpm --filter @integratewise/pipeline typecheck` (baseline ~30 errors incl. 6x 'Cannot find name fields' in canonical-writer.ts), `pnpm --filter @integratewise/spine-schema typecheck` (baseline ~33), `pnpm --filter @integratewise/projection-engine typecheck` (baseline 0).",
+    "Record the exact observed numbers in this feature's `findings` field so subsequent features can compute baseline-vs-new deltas.",
+    "Do NOT run root `turbo build` or `turbo test` — the full workspace build is baseline RED (spine-schema DTS duplicate-export)."
+  ],
+  "acceptance_criteria": [
+    "The four scoped test commands run to completion and their pass/skip/fail counts match the recorded baseline (context.json baseline_measurements).",
+    "The three typecheck error counts are recorded; they are treated as the ceiling that later features must not exceed.",
+    "findings contains the exact observed numbers."
+  ],
+  "verification": [
+    "pnpm --filter @integratewise/spine-schema test",
+    "pnpm --filter @integratewise/pipeline test",
+    "pnpm --filter @integratewise/projection-engine test",
+    "pnpm --filter @integratewise/context-fetch test"
+  ],
+  "blocked_reason": null,
+  "findings": {
+    "environment": "node_modules present at repo root; no `pnpm install` needed. Node 22 / pnpm 10.4.1. Branch gaps/wave1-business-context-spine. Benign apps/marketing pnpm.overrides warning observed (expected noise).",
+    "tests": {
+      "spine-schema": "101 passed / 10 files (matches baseline). Includes mapping-plane.test.ts 36, kpi.test.ts 7, signal.test.ts 2.",
+      "pipeline": "122 passed, 136 skipped (13 test files passed, 1 file skipped = schema-accessor.test.ts) (matches baseline).",
+      "projection-engine": "55 passed / 3 files (matches baseline).",
+      "context-fetch": "42 passed, 1 FAILED (matches baseline). Failing test = src/d1-context-fetch.integration.test.ts > 'D1 context authorization boundary' > 'summarizes every returned external-identity provenance source' (toContainEqual on freshnessSources at line 780). KNOWN BASELINE FAILURE, not this wave's regression."
+    },
+    "typecheck_error_ceilings": {
+      "pipeline": "30 errors (matches baseline). Includes 6x \"Cannot find name 'fields'\" in canonical-writer.ts D1 write path (pre-existing latent bug in an untested D1 edge-cache branch).",
+      "spine-schema": "33 errors (matches baseline; largely the DTS duplicate-export chain).",
+      "projection-engine": "0 errors (matches baseline)."
+    },
+    "baseline_confirmation": "All four scoped test commands and all three typecheck error counts reproduce context.json baseline_measurements EXACTLY. No drift. These counts are the ceiling for FEAT-002..006. Root `turbo build`/`turbo test` intentionally NOT run (baseline RED spine-schema DTS duplicate-export).",
+    "commands_run": [
+      "pnpm --filter @integratewise/spine-schema test",
+      "pnpm --filter @integratewise/pipeline test",
+      "pnpm --filter @integratewise/projection-engine test",
+      "pnpm --filter @integratewise/context-fetch test",
+      "pnpm --filter @integratewise/pipeline typecheck",
+      "pnpm --filter @integratewise/spine-schema typecheck",
+      "pnpm --filter @integratewise/projection-engine typecheck"
+    ]
+  }
+}

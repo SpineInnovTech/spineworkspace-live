@@ -256,6 +256,43 @@ describe("Projection Engine", () => {
     // Computed from live deals in entities
     expect(pipelineKpi?.current_value).toBe(400000);
   });
+
+  it("surfaces first-class canonical KPI records into business_kpis (G-19), additive to computed dimensions", async () => {
+    const canonicalKpiRecords = [
+      {
+        kpi_id: "canon-kpi-nrr",
+        tenant_id: "tenant-1",
+        metric_name: "Net Revenue Retention",
+        metric_key: "nrr",
+        value: 118,
+        target_value: 115,
+        unit: "%",
+        trend: "improving",
+        direction: "higher_is_better",
+        entity_type: "Account",
+        last_calculated_at: "2026-02-01T00:00:00.000Z",
+      },
+    ];
+    const engine = new ProjectionEngine(
+      {
+        DB: queryDatabase([]),
+        CANONICAL_SPINE_DB: queryDatabase([]),
+        canonicalKpiRecords,
+      },
+      source
+    );
+    const response = await engine.compose(adaptiveRequest, authority);
+
+    // Template-derived (computed) KPIs are still present.
+    expect(response.workbench.business_kpis.length).toBeGreaterThan(1);
+
+    // The first-class canonical KPI record is surfaced alongside them.
+    const canonical = response.workbench.business_kpis.find((k) => k.id === "canon-kpi-nrr");
+    expect(canonical).toBeDefined();
+    expect(canonical?.name).toBe("Net Revenue Retention");
+    expect(canonical?.current_value).toBe(118);
+    expect(canonical?.trend).toBe("up");
+  });
 });
 
 function entityRow(id: string, entityType: string, metadata: Record<string, unknown>) {
