@@ -1,0 +1,7 @@
+{
+  "task_id": "task-close-federation-gaps-g35-g37-g38",
+  "task_description": "Continue the host-federated capability fixes on branch arch/host-federated-capability (flows into open PR #165). Close the safely-implementable remaining gaps: G-35 (add optional semanticIntent/evidenceRequirements/policyRefs to SemanticCapability), G-38 (binding-level authorizationStatus revocation propagation so revoked bindings stop being resolvable, plus the reachable G-21 connector-lifecycle portions), G-37 (fail-closed context-aware MCP middleware requiring the Spine context envelope at the tool surface). Update the 17- gap register with dated fix notes. Do NOT rename CapabilityRoute (G-32, founder-only). Keep every change additive/backward-compatible. Do NOT push or open PRs.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null
+}

@@ -1,0 +1,24 @@
+{
+  "id": "FEAT-004",
+  "type": "docs",
+  "description": "Update the 17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md gap statuses with dated fix notes for the gaps closed/advanced by FEAT-001..003, in the same evidence-with-file:line style already used for G-32..G-38. Confirm the ConnectionBinding health-axis mapping caveat (already doc-commented in contracts.ts and noted in G-34) is consistent with the G-38 revocation work. Do NOT modify docs/canonical/00-*.md (frozen) and do NOT edit the ADR-2026-09-06-03 body.",
+  "status": "pending",
+  "steps": [
+    "G-35: update its heading/status from PARTIAL to CLOSED and append a `**Fix <date> — CLOSED.**` note stating the remaining half is done: optional semanticIntent, evidenceRequirements: string[], policyRefs: string[] added additively to SemanticCapability in packages/capability/src/contracts.ts (cite the exact new lines), all optional/backward-compatible, no existing field changed, RiskClass untouched; tests cited by file. Keep the existing PARTIAL/mapping note text intact above the new note (append, don't rewrite history).",
+    "G-38: update status from OPEN toward CLOSED (or PARTIAL if G-21 half is only partly closed) and append a dated fix note: binding-level revocation propagation wired - connector revoke handlers (services/connector/src/routes/capability.ts:~243, internal.ts:~131) now set authorization_status='revoked' additively; FabricCapabilityResolver (packages/capability/src/registry.ts) treats a revoked binding/connection as not resolvable with a distinct failure code; cite tests. State honestly the G-21 split: what connector-lifecycle portions were closed here vs what remains under G-21 (and update G-21's note to cross-reference).",
+    "G-37: update status from OPEN toward CLOSED (or PARTIAL if only the mcp-connector surface was closed and pool-side residual remains) and append a dated fix note: the fail-closed context-aware MCP middleware (ADR-2026-09-06-03 item 3) now requires the Spine context envelope (tenant+principal+purpose+permission scope+correlation id) at the MCP tool surface and rejects before dispatch with no warn-and-continue branch; cite the new module file and the wiring point in spine-mcp-server.ts; cite tests. Scope any residual (e.g. pool-side).",
+    "G-21: append a short dated cross-reference note reflecting exactly which lifecycle portions FEAT-002 closed (authorization_status propagation / route-capability recompute) and which remain OPEN (e.g. live credential invalidation, sync-scheduler stop), so G-21 and G-38 stay consistent.",
+    "Verify docs/canonical/00-*.md is byte-for-byte unchanged (git diff shows no 00-*.md changes) and the ADR-2026-09-06-03 body is unchanged. If FEAT-003 added a new ADR for a genuinely new decision, ensure it is listed/linked consistently."
+  ],
+  "acceptance_criteria": [
+    "G-35, G-37, G-38 entries in 17-*.md carry updated statuses and dated fix notes in the established file:line evidence style; G-21 has a consistent cross-reference note.",
+    "No edit to any docs/canonical/00-*.md file and no edit to the ADR-2026-09-06-03 body.",
+    "Gap notes accurately reflect what the code actually does (no overclaiming; residuals scoped)."
+  ],
+  "verification": [
+    "Run `git diff --name-only main -- docs/canonical/00-` and confirm empty output (no frozen-doc changes).",
+    "Read the updated G-35/G-37/G-38/G-21 entries and confirm each cited file:line reference matches the actual implemented code."
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
