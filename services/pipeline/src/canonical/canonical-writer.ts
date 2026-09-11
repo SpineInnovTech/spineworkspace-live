@@ -32,7 +32,8 @@ import {
   extractCanonicalFields,
   generateCanonicalId,
 } from "./entity-type-map";
-import type { MappingResolver, MappingResolutionResult } from "./mapping-resolver";
+import type { MappingResolver } from "./mapping-resolver";
+import { classifyProviderObjectClass } from "@integratewise/connectors/provider-object-class";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -232,11 +233,20 @@ export class CanonicalSpineWriter {
       // Always get the type mapping for default_relationships (used later)
       const mapping = getTypeMapping(record.type);
 
+      // G-18: derive the REAL provider object class from the connector
+      // registry (grounded in catalog domain + supportedEntities) instead of
+      // the previous hardcoded "BUSINESS_ENTITY" default. Falls back to
+      // BUSINESS_ENTITY for unknown connectors/objects (backward compatible).
+      const providerObjectClass = classifyProviderObjectClass(
+        record.source_tool,
+        record.type,
+      );
+
       const mappingResult = this.mappingResolver?.resolve({
         tenant_id: record.tenant_id,
         provider: record.source_tool ?? "unknown",
         provider_object_name: record.type,
-        provider_object_class: "BUSINESS_ENTITY", // Default; connector registry supplies real class
+        provider_object_class: providerObjectClass,
         raw_data: data,
       });
 
@@ -397,13 +407,13 @@ export class CanonicalSpineWriter {
               canonical_type,
               record.tenant_id,
               version,
-              fields.name ?? data.name ?? null,
-              fields.status ?? data.status ?? "active",
+              nameVal,
+              statusVal,
               "1",
-              fields.domain ?? data.domain ?? null,
-              fields.industry ?? data.industry ?? null,
-              fields.role ?? data.role ?? null,
-              fields.department ?? data.department ?? null,
+              domainVal,
+              industryVal,
+              roleVal,
+              deptVal,
               JSON.stringify(data),
               record.source_tool ?? null,
               record.source_id ?? null,

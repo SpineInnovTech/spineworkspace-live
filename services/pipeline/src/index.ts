@@ -21,6 +21,7 @@ import spineWorker, {
   type SpineTarget,
 } from "./spine/index";
 import { CanonicalSpineWriter } from "./canonical/canonical-writer";
+import { loadMappingResolver } from "./canonical/mapping-resolver-loader";
 import { indexOrgMemoryBulk } from "./memory-indexer";
 import { handleMemoryPromoteBatch, type SpineWriteEvent } from "./memory-promoter";
 import {
@@ -1960,21 +1961,36 @@ export default {
           version: e.version || 1,
         }));
 
-        for (const rec of normalizedRecords) {
-          await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
+        // G-18: hydrate the mapping resolver once per request from the durable
+        // mapping plane (spine.mapping_versions + spine.mapping_activations).
+        // Best-effort: when the mapping tables are absent/empty or hydration
+        // fails, `loadMappingResolver` returns undefined and the writer falls
+        // back to the legacy entity-type-map path (pre-G-18 behaviour).
+        let mappingResolver: Awaited<ReturnType<typeof loadMappingResolver>>;
+        if (env.DATABASE_URL) {
+          const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+          mappingResolver = await loadMappingResolver(neonSql, {
+            tenantId: tenantId || undefined,
+          });
 
-          if (env.DATABASE_URL) {
-            const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
-            const result = await new CanonicalSpineWriter(neonSql, env.CANONICAL_SPINE_DB).write(
-              rec as any,
-              {
-                correlation_id: body?.correlation_id,
-                create_relationships: true,
-              }
-            );
+          for (const rec of normalizedRecords) {
+            await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
+
+            const result = await new CanonicalSpineWriter(
+              neonSql,
+              env.CANONICAL_SPINE_DB,
+              mappingResolver
+            ).write(rec as any, {
+              correlation_id: body?.correlation_id,
+              create_relationships: true,
+            });
             if (!result.success) {
               throw new Error(`[Pipeline] Canonical spine write failed: ${result.error}`);
             }
+          }
+        } else {
+          for (const rec of normalizedRecords) {
+            await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
           }
         }
       }

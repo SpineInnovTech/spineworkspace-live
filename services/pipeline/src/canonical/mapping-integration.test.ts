@@ -7,6 +7,7 @@
 
 import { describe, it, expect } from "vitest";
 import { MappingActivationStore, type MappingVersion } from "@integratewise/spine-schema";
+import { classifyProviderObjectClass } from "@integratewise/connectors/provider-object-class";
 import { MappingResolver } from "./mapping-resolver";
 import { CanonicalSpineWriter } from "./canonical-writer";
 
@@ -77,19 +78,25 @@ function baseMappingVersion(overrides?: Partial<MappingVersion>): MappingVersion
   };
 }
 
-function makeNeonSql() {
+/** Neon SQL tagged-template function shape the CanonicalSpineWriter expects. */
+type NeonSqlFn = (
+  strings: TemplateStringsArray,
+  ...values: unknown[]
+) => Promise<Record<string, unknown>[]>;
+
+function makeNeonSql(): NeonSqlFn {
   // Mock Neon SQL tagged template function.
   // Returns empty array for SELECT (no existing rows),
   // empty result for INSERT/UPDATE.
-  const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
+  const handler: NeonSqlFn = (strings: TemplateStringsArray, ..._values: unknown[]) => {
     const query = strings.join("").trim().toUpperCase();
     if (query.startsWith("SELECT")) {
-      return Promise.resolve([] as any[]);
+      return Promise.resolve([] as Record<string, unknown>[]);
     }
     // INSERT, UPDATE, DELETE — return success
-    return Promise.resolve([] as any[]);
+    return Promise.resolve([] as Record<string, unknown>[]);
   };
-  return handler as unknown as typeof import("@neondatabase/serverless").neon;
+  return handler;
 }
 
 // ─── MappingResolver Tests ──────────────────────────────────────────────────
@@ -270,6 +277,79 @@ describe("CanonicalSpineWriter with MappingResolver (G-18 integration)", () => {
 
     expect(result.success).toBe(true);
     expect(result.entity_type).toBe("Person");
+    expect(result.mapping_resolved).toBe(false);
+  });
+});
+
+// ─── Connector-registry provider_object_class → resolver (G-18 wiring) ──────
+
+describe("connector-registry provider_object_class drives MappingResolver.resolve (G-18)", () => {
+  it("classifies a CRM 'account' to BUSINESS_ENTITY and resolves through the active mapping", async () => {
+    // The mapping is activated under the BUSINESS_ENTITY class. The writer must
+    // derive the same class from the connector registry for the resolver to hit.
+    expect(classifyProviderObjectClass("salesforce", "account")).toBe("BUSINESS_ENTITY");
+
+    const store = new MappingActivationStore();
+    store.activate(baseMappingVersion()); // provider_object_class: "BUSINESS_ENTITY"
+    const resolver = new MappingResolver(store);
+    const writer = new CanonicalSpineWriter(makeNeonSql(), undefined, resolver);
+
+    const result = await writer.write({
+      id: "rec-crm-1",
+      tenant_id: "tenant-abc",
+      type: "account",
+      data: { Id: "001xx", Name: "Acme Corp", Industry: "Technology" },
+      source_tool: "salesforce",
+      source_id: "001xx",
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.mapping_resolved).toBe(true);
+    expect(result.entity_type).toBe("Account");
+    expect(result.mapping_version_id).toBe("mv-test-001");
+  });
+
+  it("does NOT resolve when the mapping is keyed under a different class than the object classifies to", async () => {
+    // A ticket classifies to WORK_ITEM, but the only active mapping is keyed
+    // under BUSINESS_ENTITY for a *different* object — so the resolver misses
+    // and the writer falls back to the legacy entity-type-map path.
+    expect(classifyProviderObjectClass("zendesk", "ticket")).toBe("WORK_ITEM");
+
+    const store = new MappingActivationStore();
+    store.activate(baseMappingVersion()); // BUSINESS_ENTITY / "account"
+    const resolver = new MappingResolver(store);
+    const writer = new CanonicalSpineWriter(makeNeonSql(), undefined, resolver);
+
+    const result = await writer.write({
+      id: "rec-ticket-1",
+      tenant_id: "tenant-abc",
+      type: "ticket",
+      data: { Subject: "Cannot log in" },
+      source_tool: "zendesk",
+      source_id: "tkt-1",
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.mapping_resolved).toBe(false); // legacy fallback
+    expect(result.mapping_version_id).toBeUndefined();
+  });
+
+  it("an unknown connector/object classifies to the default and still writes via the legacy path", async () => {
+    expect(classifyProviderObjectClass("no-such-connector", "no-such-object")).toBe("BUSINESS_ENTITY");
+
+    const resolver = new MappingResolver(new MappingActivationStore()); // no active mappings
+    const writer = new CanonicalSpineWriter(makeNeonSql(), undefined, resolver);
+
+    const result = await writer.write({
+      id: "rec-unknown-1",
+      tenant_id: "tenant-abc",
+      type: "widget",
+      data: { name: "Thing" },
+      source_tool: "no-such-connector",
+      source_id: "w-1",
+    });
+
+    expect(result.success).toBe(true);
     expect(result.mapping_resolved).toBe(false);
   });
 });

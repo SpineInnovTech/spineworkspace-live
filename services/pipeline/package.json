@@ -13,6 +13,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@integratewise/connectors": "workspace:*",
     "@integratewise/spine-schema": "workspace:*",
     "@integratewise/types": "workspace:*",
     "@neondatabase/serverless": "^0.10.4",

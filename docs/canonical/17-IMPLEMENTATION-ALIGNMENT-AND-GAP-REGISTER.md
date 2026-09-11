@@ -854,10 +854,55 @@ state must represent `source_conflict`, `stale`, `unverified`, `missing`, `inval
 - `sql-migrations/089_spine_canonical_fields_column.sql`: adds canonical_fields, field_resolutions,
   mapping_version_id, mapping_version_hash columns to spine_entities.
 
+**Fixed (Wave 1, FEAT-002 — G-18 wiring):**
+- Wired the mapping resolver to the connector registry: added
+  `packages/connectors/src/provider-object-class.ts`
+  (`classifyProviderObjectClass(connectorId, objectName)`), grounded in the
+  existing `ConnectorCatalogEntry.domain` / `.supportedEntities`. It maps a
+  provider object to a real `ProviderObjectClass` (object-name match first,
+  then connector-domain fallback, then a backward-compatible `BUSINESS_ENTITY`
+  default). Exported via the `@integratewise/connectors/provider-object-class`
+  subpath and covered by `provider-object-class.test.ts`. The class union is
+  kept in lock-step with the spine-schema contract without adding a
+  spine-schema dependency to connectors (no new package-graph edge).
+- `services/pipeline/src/canonical/canonical-writer.ts` now derives the
+  provider object class from `classifyProviderObjectClass(record.source_tool,
+  record.type)` instead of the hardcoded `"BUSINESS_ENTITY"` default when
+  calling `mappingResolver.resolve()`.
+- `services/pipeline/src/index.ts` (isSpineWrite branch) now instantiates a
+  `MappingResolver` (via the new best-effort
+  `services/pipeline/src/canonical/mapping-resolver-loader.ts`, which hydrates a
+  `MappingActivationStore` from `spine.mapping_versions` +
+  `spine.mapping_activations`) and passes it as the 3rd constructor arg to
+  `new CanonicalSpineWriter(...)`, so the mapping plane is exercised in the
+  production write path. When the mapping tables are absent/empty or hydration
+  fails, the loader returns `undefined` and the writer falls back to the legacy
+  entity-type-map path (pre-G-18 behaviour preserved).
+- Added mapping activation lifecycle tests
+  (`packages/spine-schema/src/mapping-activation-lifecycle.test.ts`): register →
+  sample-gate → activate → retire → stale degradation (post-retirement + on
+  connection revocation) + supersession (activate v2 only after retiring v1).
+- Added connector-registry→resolver flow tests in
+  `services/pipeline/src/canonical/mapping-integration.test.ts` (CRM `account`
+  classifies to `BUSINESS_ENTITY` and resolves through an active mapping; a
+  `ticket` classifying to `WORK_ITEM` misses a `BUSINESS_ENTITY`-keyed mapping
+  and falls back to legacy; unknown connector/object falls back to the default
+  and still writes via legacy).
+- Fixed the latent bug in the canonical-writer D1 edge-cache branch (it
+  referenced undefined `fields.name`/`fields.status`/`fields.domain`/
+  `fields.industry`/`fields.role`/`fields.department` and untyped `data.*`; now
+  uses the already-computed `nameVal`/`statusVal`/`domainVal`/`industryVal`/
+  `roleVal`/`deptVal`). The Neon canonical-SSOT write and the R8 boundary guard
+  are unchanged.
+
 **Remaining:**
-- Wire mapping resolver to connector registry (supply real provider_object_class instead of default).
-- Add mapping activation lifecycle tests (register → activate → retire → stale degradation).
-- Verify end-to-end with real connector data.
+- **Verify end-to-end with real connector data — OPEN / not-verified-in-sandbox.**
+  No live Neon PostgreSQL or Cloudflare D1 binding is available in the build
+  sandbox, so the resolver → writer path was verified only with mocked Neon SQL
+  tagged-template functions and mocked D1 (see
+  `services/pipeline/src/canonical/mapping-integration.test.ts` and
+  `packages/spine-schema/src/mapping-activation-lifecycle.test.ts`). A live run
+  against a real connector sync + Neon/D1 is still required to close this item.
 
 **Re-verified 2026-09-04 (`b60d21ec`) — HOLDS.** All three claims re-read and confirmed. Note:
 `packages/spine-entities/src/schema.ts` defines a `Schema` shape with `canonicalMappings`,
