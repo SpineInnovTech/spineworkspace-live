@@ -381,6 +381,11 @@ export class KPISignalChainWriter {
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
 
+    // Idempotent on the (tenant_id, kpi_id, signal_id) chain key (migration
+    // 093): re-evaluating the same KPI/period auto-generates the SAME
+    // deterministic signal id, so the link must UPSERT rather than insert a
+    // duplicate row. The random `id` is only the surrogate PK; the chain
+    // identity is the (tenant, kpi, signal) triple.
     await this.neonSql`
       INSERT INTO spine.kpi_signal_links (
         id, tenant_id,
@@ -393,7 +398,10 @@ export class KPISignalChainWriter {
         ${signalId}, ${signalType},
         'signal_created', ${now}, ${now}
       )
-      ON CONFLICT (id) DO NOTHING
+      ON CONFLICT (tenant_id, kpi_id, signal_id) DO UPDATE SET
+        kpi_metric_key = EXCLUDED.kpi_metric_key,
+        signal_type = EXCLUDED.signal_type,
+        updated_at = EXCLUDED.updated_at
     `;
   }
 
