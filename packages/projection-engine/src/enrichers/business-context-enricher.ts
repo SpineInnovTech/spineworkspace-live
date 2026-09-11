@@ -916,14 +916,97 @@ export class BusinessContextEnricher {
       }
     }
 
-    const priorities = this.derivePriorities(objectives, goals, kpis);
+    // G-19: source the tenant's governing first-class KPIs from
+    // spine.kpi_records (via the Pipeline read path) and surface them alongside
+    // the template/entity-level KPI dimensions. Best-effort and additive: on
+    // any failure the existing entity-level behaviour is preserved unchanged.
+    const firstClassKpis = await this.fetchFirstClassKPIs(tenant_id, now);
+    const mergedKpis = this.mergeFirstClassKPIs(kpis, firstClassKpis);
+
+    const priorities = this.derivePriorities(objectives, goals, mergedKpis);
 
     return {
       objectives,
       goals,
-      kpis,
+      kpis: mergedKpis,
       priorities,
     };
+  }
+
+  /**
+   * Fetch the tenant's first-class canonical KPI records through the Pipeline
+   * service binding (the projection engine cannot reach Neon directly; the
+   * Pipeline worker is the sole Spine reader/writer). Returns [] on any error
+   * or when the binding is unavailable, so KPI surfacing is purely additive.
+   */
+  private async fetchFirstClassKPIs(
+    tenantId: string,
+    now: string
+  ): Promise<BusinessKPI[]> {
+    const pipeline = this.env?.PIPELINE;
+    if (!pipeline || typeof pipeline.fetch !== "function" || !tenantId) {
+      return [];
+    }
+
+    try {
+      const res = await pipeline.fetch("http://internal/v1/spine/kpis?limit=200", {
+        headers: {
+          "x-tenant-id": tenantId,
+          "cf-worker": "projection-engine",
+        },
+      });
+      if (!res.ok) return [];
+      const body: any = await res.json();
+      const rows: any[] = Array.isArray(body) ? body : body.kpis || body.data || [];
+      return rows.map((row) => this.toBusinessKPI(row, tenantId, now));
+    } catch (err) {
+      console.warn("[BusinessContextEnricher] First-class KPI fetch failed:", err);
+      return [];
+    }
+  }
+
+  /**
+   * Map a canonical spine.kpi_records row to the projection BusinessKPI shape.
+   */
+  private toBusinessKPI(row: any, tenantId: string, now: string): BusinessKPI {
+    const rawTrend = String(row.trend ?? "flat").toLowerCase();
+    const trend: "up" | "down" | "flat" =
+      rawTrend === "up" || rawTrend === "improving"
+        ? "up"
+        : rawTrend === "down" || rawTrend === "degrading"
+          ? "down"
+          : "flat";
+
+    return {
+      id: `firstclass_${row.kpi_id}`,
+      goal_id: "",
+      tenant_id: row.tenant_id ?? tenantId,
+      name: row.metric_name ?? row.metric_key ?? "KPI",
+      current_value: Number(row.value ?? 0),
+      target_value: Number(row.target_value ?? row.value ?? 0),
+      unit: row.unit ?? undefined,
+      trend,
+      entity_id: row.entity_id ?? "portfolio",
+      entity_type: row.entity_type ?? "Account",
+      last_measured_at: row.freshness_at ?? row.updated_at ?? now,
+      created_at: now,
+      updated_at: row.updated_at ?? now,
+    };
+  }
+
+  /**
+   * Merge first-class KPIs into the template/entity-level KPI list without
+   * clobbering existing entries. First-class KPIs are keyed by their canonical
+   * id so repeated calls are idempotent and template KPIs remain intact.
+   */
+  private mergeFirstClassKPIs(
+    templateKpis: BusinessKPI[],
+    firstClassKpis: BusinessKPI[]
+  ): BusinessKPI[] {
+    if (firstClassKpis.length === 0) return templateKpis;
+    const existingIds = new Set(templateKpis.map((k) => k.id));
+    const additions = firstClassKpis.filter((k) => !existingIds.has(k.id));
+    return [...templateKpis, ...additions];
   }
 
   private resolveDomain(department?: string): string {

@@ -101,6 +101,8 @@ export interface KPISignalWriteResult {
   neon_written: boolean;
   d1_written: boolean;
   chain_linked?: boolean;
+  /** ID of the Signal auto-generated from a KPI breach, when one occurred. */
+  auto_signal_id?: string;
   error?: string;
 }
 
@@ -111,14 +113,35 @@ type NeonSqlFunction = (
 
 // ─── KPI Canonical Writer ───────────────────────────────────────────────────
 
+export interface KPICanonicalWriterDeps {
+  /** Signal writer used to persist auto-generated Signals on KPI breach. */
+  signalWriter?: SignalCanonicalWriter;
+  /** Chain writer used to record the KPI → Signal link on breach. */
+  chainWriter?: KPISignalChainWriter;
+}
+
 export class KPICanonicalWriter {
+  private readonly signalWriter?: SignalCanonicalWriter;
+  private readonly chainWriter?: KPISignalChainWriter;
+
   constructor(
     private readonly neonSql: NeonSqlFunction,
-    private readonly d1?: D1Database
-  ) {}
+    private readonly d1?: D1Database,
+    deps?: KPICanonicalWriterDeps
+  ) {
+    this.signalWriter = deps?.signalWriter;
+    this.chainWriter = deps?.chainWriter;
+  }
 
   /**
    * Write a canonical KPI record to Neon spine.kpi_records.
+   *
+   * When a `signalWriter` (and optionally a `chainWriter`) is provided, the KPI
+   * is evaluated against its thresholds/trend after a successful write; on a
+   * breach the resulting Signal is persisted and the KPI → Signal link is
+   * recorded. Signal auto-generation is best-effort and NON-FATAL: a failure
+   * to write the Signal or link never fails the KPI write (mirrors the
+   * best-effort edge-cache pattern in canonical-writer.ts).
    */
   async write(kpi: CanonicalKPIRecord): Promise<KPISignalWriteResult> {
     const now = new Date().toISOString();
@@ -178,12 +201,17 @@ export class KPICanonicalWriter {
           version = spine.kpi_records.version + 1
       `;
 
+      // Best-effort, non-fatal KPI → Signal auto-generation on breach.
+      const auto = await this.maybeGenerateSignal(kpi);
+
       return {
         success: true,
         record_type: "kpi",
         record_id: kpi.kpi_id,
         neon_written: true,
         d1_written: false,
+        chain_linked: auto.chain_linked,
+        auto_signal_id: auto.auto_signal_id,
       };
     } catch (err: any) {
       return {
@@ -194,6 +222,58 @@ export class KPICanonicalWriter {
         d1_written: false,
         error: err.message,
       };
+    }
+  }
+
+  /**
+   * Evaluate the KPI and, on a breach, persist an auto-generated Signal and
+   * record the KPI → Signal link. NON-FATAL: any failure here is swallowed so
+   * it can never fail the parent KPI write.
+   */
+  private async maybeGenerateSignal(
+    kpi: CanonicalKPIRecord
+  ): Promise<{ auto_signal_id?: string; chain_linked?: boolean }> {
+    if (!this.signalWriter) return {};
+
+    try {
+      // Imported lazily at call time (not module-init) to avoid a circular
+      // module-evaluation dependency between this file and kpi-evaluation.ts.
+      const { evaluateKPI } = await import("./kpi-evaluation");
+      const evaluation = evaluateKPI(kpi);
+      if (!evaluation.breached || !evaluation.signal) return {};
+
+      const signalResult = await this.signalWriter.write(evaluation.signal);
+      if (!signalResult.success) {
+        console.warn(
+          `[KPICanonicalWriter] Signal auto-generation write failed for KPI ${kpi.kpi_id}: ${signalResult.error}`
+        );
+        return {};
+      }
+
+      let chainLinked = false;
+      if (this.chainWriter) {
+        try {
+          await this.chainWriter.linkKpiToSignal(
+            kpi.tenant_id,
+            kpi.kpi_id,
+            kpi.metric_key,
+            evaluation.signal.signal_id,
+            evaluation.signal.signal_type
+          );
+          chainLinked = true;
+        } catch (linkErr: any) {
+          console.warn(
+            `[KPICanonicalWriter] KPI → Signal link failed for KPI ${kpi.kpi_id}: ${linkErr?.message}`
+          );
+        }
+      }
+
+      return { auto_signal_id: evaluation.signal.signal_id, chain_linked: chainLinked };
+    } catch (err: any) {
+      console.warn(
+        `[KPICanonicalWriter] Signal auto-generation errored for KPI ${kpi.kpi_id}: ${err?.message}`
+      );
+      return {};
     }
   }
 }

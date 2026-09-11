@@ -22,6 +22,7 @@ import spineWorker, {
 } from "./spine/index";
 import { CanonicalSpineWriter } from "./canonical/canonical-writer";
 import { loadMappingResolver } from "./canonical/mapping-resolver-loader";
+import type { ComputedMetric } from "./canonical/kpi-ingestion";
 import { indexOrgMemoryBulk } from "./memory-indexer";
 import { handleMemoryPromoteBatch, type SpineWriteEvent } from "./memory-promoter";
 import {
@@ -1489,6 +1490,41 @@ async function handleCompatSpineRoutes(request: Request, env: Env): Promise<Resp
   return null;
 }
 
+/**
+ * G-19: Derive first-class KPI metrics from a set of assembled spine entities
+ * during accelerator processing. Kept intentionally minimal and grounded in the
+ * data actually available on the entities — entity volume and per-type counts —
+ * so the accelerator path produces first-class canonical KPI records rather
+ * than only ephemeral intelligence-queue payloads.
+ */
+export function buildAcceleratorKpiMetrics(
+  tenantId: string,
+  entities: any[]
+): ComputedMetric[] {
+  const byType = entities.reduce((acc: Record<string, number>, e: any) => {
+    const t = String(e?.entity_type || e?.object_type || e?.type || "unknown").toLowerCase();
+    acc[t] = (acc[t] || 0) + 1;
+    return acc;
+  }, {});
+
+  const metrics: ComputedMetric[] = [
+    {
+      tenant_id: tenantId,
+      domain: "Operations",
+      metric_name: "Active Spine Entity Volume",
+      metric_key: "spine_entity_volume",
+      value: entities.length,
+      unit: "count",
+      direction: "higher_is_better",
+      period: "realtime",
+      source_system: "pipeline-accelerator",
+      metadata: { by_type: byType },
+    },
+  ];
+
+  return metrics;
+}
+
 export default {
   async fetch(request: Request, env: Env, _ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
@@ -1998,6 +2034,74 @@ export default {
       return json({ success: true, written: entities.length, via: "d1-primary" });
     }
 
+    // G-19: first-class KPI read route. Surfaces canonical spine.kpi_records so
+    // downstream readers (projection-engine business context) can source an
+    // entity's governing KPIs. Neon is the SSOT for KPI records; when
+    // DATABASE_URL is not bound this degrades to an empty list (non-fatal).
+    const isKpiRead =
+      (url.pathname === "/v1/spine/kpis" || url.pathname === "/api/kpis") &&
+      request.method === "GET";
+    if (isKpiRead) {
+      const tenantId = request.headers.get("x-tenant-id") || url.searchParams.get("tenant_id") || "";
+      if (!tenantId) {
+        return json({ kpis: [] });
+      }
+      if (!env.DATABASE_URL) {
+        return json({ kpis: [] });
+      }
+      try {
+        const { neon } = await import("@neondatabase/serverless");
+        const neonSql = neon(env.DATABASE_URL);
+        const entityType = url.searchParams.get("entity_type");
+        const entityId = url.searchParams.get("entity_id");
+        const domain = url.searchParams.get("domain");
+        const limit = Math.min(parseInt(url.searchParams.get("limit") || "200", 10) || 200, 500);
+
+        let rows: Record<string, unknown>[];
+        if (entityType && entityId) {
+          rows = await neonSql`
+            SELECT kpi_id, tenant_id, domain, metric_name, metric_key,
+                   value, unit, target_value, warning_threshold, critical_threshold,
+                   previous_value, trend, direction, status,
+                   entity_type, entity_id, period, freshness_at, updated_at
+            FROM spine.kpi_records
+            WHERE tenant_id = ${tenantId}
+              AND entity_type = ${entityType}
+              AND entity_id = ${entityId}
+            ORDER BY domain, metric_name
+            LIMIT ${limit}
+          `;
+        } else if (domain) {
+          rows = await neonSql`
+            SELECT kpi_id, tenant_id, domain, metric_name, metric_key,
+                   value, unit, target_value, warning_threshold, critical_threshold,
+                   previous_value, trend, direction, status,
+                   entity_type, entity_id, period, freshness_at, updated_at
+            FROM spine.kpi_records
+            WHERE tenant_id = ${tenantId}
+              AND domain = ${domain}
+            ORDER BY domain, metric_name
+            LIMIT ${limit}
+          `;
+        } else {
+          rows = await neonSql`
+            SELECT kpi_id, tenant_id, domain, metric_name, metric_key,
+                   value, unit, target_value, warning_threshold, critical_threshold,
+                   previous_value, trend, direction, status,
+                   entity_type, entity_id, period, freshness_at, updated_at
+            FROM spine.kpi_records
+            WHERE tenant_id = ${tenantId}
+            ORDER BY domain, metric_name
+            LIMIT ${limit}
+          `;
+        }
+        return json({ kpis: rows });
+      } catch (err: any) {
+        console.warn(`[Pipeline:KPIRead] Failed to read KPIs (non-fatal): ${err?.message}`);
+        return json({ kpis: [] });
+      }
+    }
+
     // Spine routes: entity reads, dashboard, signals
     if (
       url.pathname === "/api/entities" ||
@@ -2059,6 +2163,28 @@ export default {
           );
           const spineData = spineRes.ok ? ((await spineRes.json()) as any) : { entities: [] };
           const entities = spineData.entities || spineData.data || [];
+
+          // G-19: promote computed accelerator metrics to first-class canonical
+          // KPI records (spine.kpi_records) through KPICanonicalWriter, wiring
+          // the KPI → Signal auto-generation chain. Best-effort and non-fatal:
+          // a failure here never fails accelerator processing (metrics are
+          // still emitted to the intelligence queue below).
+          if (entities.length > 0 && env.DATABASE_URL && body.tenant_id) {
+            try {
+              const { neon } = await import("@neondatabase/serverless");
+              const { ingestKpiMetrics } = await import("./canonical/kpi-ingestion");
+              const neonSql = neon(env.DATABASE_URL);
+              await ingestKpiMetrics(
+                neonSql,
+                buildAcceleratorKpiMetrics(body.tenant_id, entities),
+                env.CANONICAL_SPINE_DB
+              );
+            } catch (kpiErr: any) {
+              console.warn(
+                `[Pipeline:Accelerator] First-class KPI ingestion failed (non-fatal): ${kpiErr?.message}`
+              );
+            }
+          }
 
           // Compute accelerator metrics and emit as intelligence signals
           if (entities.length > 0 && env.INTELLIGENCE_QUEUE) {
