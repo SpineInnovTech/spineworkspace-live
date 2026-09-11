@@ -39,6 +39,16 @@ export * from "./cognitive-artifacts.js";
 export * from "./adaptive-spine-12x11.js";
 export * from "./memory-continuity-reconciliation.js";
 
+// G-15: Fortress audit plane (append-oriented, tamper-evident, retention-governed)
+export * from "./fortress.js";
+export * from "./fortress-writer.js";
+
+// G-10: AI-continuity grounding contract (bind continuity to business context;
+// invalidate/mark stale when that context moves — half two, "the decision that matters")
+export * from "./grounding.js";
+// G-10 × G-15: continuity formation/invalidation emits a Fortress decision-trace
+export * from "./continuity-grounding-fortress.js";
+
 // Operational Business Schema (Real ground truth fields from v0-core migrations)
 // Concrete models for Emails, Chat/Slack/Discord, Meetings, Tasks, Deals, Invoices, Marketing, etc.
 export * from "./operational-business-schema.js";

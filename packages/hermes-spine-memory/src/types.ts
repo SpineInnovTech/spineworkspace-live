@@ -118,6 +118,50 @@ export interface ObjectReference {
   label?: string;
 }
 
+// ─── Grounding (G-10 half two) ──────────────────────────────────────────────
+
+/**
+ * AI-continuity grounding on the continuity object model.
+ *
+ * These shapes MIRROR the canonical grounding contract in
+ * `@integratewise/spine-schema` (`grounding.ts`: `BusinessContextRef`,
+ * `GroundingState`). They are re-declared locally so hermes-spine-memory keeps
+ * its zero-runtime-dependency footprint, and so the CRUD layer can carry the
+ * fields without importing the whole schema barrel. The authoritative
+ * staleness/invalidation logic lives in spine-schema; this package only
+ * persists what was asserted against it.
+ *
+ * Every field is OPTIONAL / additive: a continuity object formed before the
+ * business-context chain reached the surface simply omits the binding, and the
+ * existing three-scope model is unchanged.
+ *
+ * FROZEN INVARIANT: binding a continuity item to business context never merges
+ * it into canonical org truth — AI continuity remains a separate plane.
+ */
+export type GroundingFreshness = "live" | "recent" | "stale" | "historical" | "unknown";
+
+/** What a continuity object was formed against in the Business Context Spine. */
+export interface BusinessContextRef {
+  objectiveId?: string;
+  goalId?: string;
+  kpiRefs?: string[];
+  contextSnapshotId?: string;
+  contextVersion?: number;
+  /** ISO-8601 timestamp of when the object was formed against this context. */
+  formedAgainstAt: string;
+}
+
+/**
+ * Honest-degradation grounding state, reusing the freshness / chainComplete /
+ * uncertainty vocabulary of `BusinessContextAlignment`.
+ */
+export interface GroundingState {
+  freshness: GroundingFreshness;
+  chainComplete: boolean;
+  stale: boolean;
+  uncertainty?: string[];
+}
+
 // ─── Continuity Object (Understanding Object) ───────────────────────────────
 
 export interface ContinuityObject extends SpineDocument {
@@ -142,6 +186,16 @@ export interface ContinuityObject extends SpineDocument {
   schemaVersion: string;
   /** Free-form tags for discovery */
   tags?: string[];
+  /**
+   * G-10 grounding: what business context this continuity object was formed
+   * against. Optional/additive — omitted when no binding is known.
+   */
+  businessContextRef?: BusinessContextRef;
+  /**
+   * G-10 grounding: honest-degradation state of the binding above (fresh vs
+   * stale, chain completeness, uncertainty markers). Optional/additive.
+   */
+  groundingState?: GroundingState;
 }
 
 // ─── Object Type-Specific Content Shapes (documentary, not enforced at runtime) ─

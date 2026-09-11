@@ -176,13 +176,13 @@
 
 ## 7. CONTINUITY SERVICE (services/continuity/)
 
-**Files:** src/index.ts, src/types.ts, src/couchdb.ts, src/continuity.test.ts
-**What it does:** CouchDB Memory Layer - session event write (append-only), session read (events + checkpoints), session listing (by user, status, tags), triage integration (promote to canonical layer), TTL cleanup.
+**Files:** src/index.ts, src/types.ts, src/continuity-assembler.ts, src/continuity.test.ts (the earlier `src/couchdb.ts` no longer exists)
+**What it does:** Continuity Memory Layer - session event write (append-only), session read (events + checkpoints), session listing (by user, status, tags), triage integration (promote to canonical layer), TTL cleanup.
 
-**Imports:** hono, hono/cors, zod, ./couchdb (CouchDB client)
-**Database:** CouchDB (session*memory*{tenantId} databases)
-**Tables READ:** session containers, session events, continuity checkpoints (all CouchDB)
-**Tables WRITE:** session containers, session events, continuity checkpoints (all CouchDB)
+**Imports:** hono, hono/cors, zod
+**Database:** Cloudflare D1 (`env.DB`), bound in wrangler.toml (DECISION 22 — was CouchDB, no longer)
+**Tables READ:** session containers, session events, continuity checkpoints (all D1)
+**Tables WRITE:** session containers, session events, continuity checkpoints (all D1)
 **External APIs:** None (uses KNOWLEDGE service binding for triage promotion)
 **Routes:**
 

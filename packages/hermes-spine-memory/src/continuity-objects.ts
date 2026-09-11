@@ -16,8 +16,10 @@
 
 import { CouchDbClient } from "./client.js";
 import type {
+  BusinessContextRef,
   ContinuityObject,
   ContinuityObjectType,
+  GroundingState,
   LineageEntry,
   MemoryScope,
   ObjectReference,
@@ -49,6 +51,10 @@ export interface CreateObjectInput {
   lineage?: LineageEntry[];
   references?: ObjectReference[];
   tags?: string[];
+  /** G-10 grounding: business context this object was formed against (optional). */
+  businessContextRef?: BusinessContextRef;
+  /** G-10 grounding: honest-degradation state of the binding (optional). */
+  groundingState?: GroundingState;
 }
 
 /**
@@ -96,6 +102,8 @@ export function createContinuityObject(input: CreateObjectInput): ContinuityObje
     lineage: input.lineage || [],
     references: input.references || [],
     tags: input.tags || [],
+    businessContextRef: input.businessContextRef,
+    groundingState: input.groundingState,
     schemaVersion: CURRENT_SCHEMA_VERSION,
     createdAt: now,
     updatedAt: now,
@@ -152,7 +160,12 @@ export class ContinuityObjectStore {
     scope: MemoryScope,
     subjectId: string,
     objectId: string,
-    updates: Partial<Pick<ContinuityObject, "content" | "domain" | "references" | "tags">>
+    updates: Partial<
+      Pick<
+        ContinuityObject,
+        "content" | "domain" | "references" | "tags" | "businessContextRef" | "groundingState"
+      >
+    >
   ): Promise<{ id: string; rev: string }> {
     const db = this.dbName(scope, subjectId);
     const existing = await this.client.getDoc<ContinuityObject>(db, objectId);
@@ -171,6 +184,22 @@ export class ContinuityObjectStore {
 
     const res = await this.client.putDoc(db, updated);
     return { id: res.id, rev: res.rev };
+  }
+
+  /**
+   * Record a re-assessed grounding state on an object (e.g. marking it stale
+   * when its business context has moved — G-10 half two). This only stamps the
+   * honest-degradation `groundingState`; it never merges the item into
+   * canonical org truth. The pure invalidation decision lives in
+   * `@integratewise/spine-schema` (`assessGrounding`); this persists its result.
+   */
+  async recordGroundingState(
+    scope: MemoryScope,
+    subjectId: string,
+    objectId: string,
+    groundingState: GroundingState
+  ): Promise<{ id: string; rev: string }> {
+    return this.update(scope, subjectId, objectId, { groundingState });
   }
 
   /** Append a lineage entry to an existing object */
