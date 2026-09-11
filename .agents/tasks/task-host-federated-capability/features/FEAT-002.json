@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-002",
+  "type": "docs",
+  "description": "PHASE 1 - Land the Final Host-Federated Capability Architecture document into the canonical tree as a DOWNSTREAM IMPLEMENTATION SPECIFICATION (not a second architecture authority), and record an ADR that freezes the host federation boundary. Follows docs/canonical/README.md conventions exactly and reconciles explicitly with the accepted ADR-2026-09-06-03 (Spine context envelope law), ADR-2026-09-04-09 (host-first capability routing), ADR-2026-09-06-01/02 (OmniRoute containment / vendored fork) and ADR-2026-09-03-01 (local route scope). This feature fixes the vocabulary the later phases reference.",
+  "status": "pending",
+  "steps": [
+    "Read docs/canonical/README.md and an existing downstream-spec doc (e.g. docs/canonical/06-CONNECTOR-SCHEMA-CAPABILITY-CONTINUITY-6.1.md) and an existing ADR (docs/canonical/adr/ADR-2026-09-06-03-spine-is-the-context-authority.md) to match house style.",
+    "Create the architecture document at docs/canonical/09-CAPABILITY-FABRIC-AND-ADK.md (the deliberately-unwritten Appendix B slot 09 that this content most naturally fills). Reproduce the user-provided document verbatim as its body (sections 1-10 exactly as given, including the exact type shapes in section 4, the exact transport enum values \"mcp\" | \"host_api\" | \"native_oauth\" | \"local\" | \"a2a\", the exact riskClass values read|draft|internal_write|external_write, the ConnectionBinding lifecycle steps in section 5, and the ten security/governance rules in section 8).",
+    "Add a mandatory header block ABOVE the reproduced body declaring: Class: DOWNSTREAM IMPLEMENTATION SPECIFICATION (per README rule that only 00 may redefine architecture); a one-line statement that it implements/refines part of 00 and does NOT redefine canon; a Reconciliation subsection that explicitly cites and is consistent with ADR-2026-09-06-03 (same server-resolved context envelope; discovery != execution; no direct external writes; same path for human and AI; derived memory never outranks canonical truth), ADR-2026-09-04-09 (ConnectionBinding maps host connection <-> canonical principal <-> optional IW integration; confirmed-vs-declared availability), ADR-2026-09-06-01/02 (OmniRoute is an internal replaceable runtime behind an adapter, never the perimeter or canonical authority; the doc's section 3/section 7 OmniRoute + Twin plane align with this), and ADR-2026-09-03-01 (the server-side fabric models only routes it operates - connector, mcp_pool - and Local is a client-proximity path; explain that the doc's section 4 `transport` enum describes HOW a host exposes a capability and is a DIFFERENT axis from the server-side execution `route`, so `local`/`a2a`/`host_api`/`native_oauth` as transports do not contradict the frozen route set).",
+    "Add a short 'Relationship to code today' note in the header pointing forward to the gap register companion (Phase 2) rather than making implementation claims in the spec itself (a spec states target, not observed state).",
+    "Create the ADR at docs/canonical/adr/ADR-2026-09-11-01-host-federation-boundary.md with the standard structure (Status: ACCEPTED - 2026-09-11; Date; Context; Decision; Consequences). The frozen Decision is section 2's rule verbatim: 'Discover and federate all capabilities that each connected host legitimately exposes through an authorized integration/delegation interface.' Context must record the valid/not-valid host-boundary lists from section 2. Consequences must state: newly discovered write capabilities default disabled (section 8 rule 3); discovery != execution (rule 2); no direct external writes (rule 5); and that this ADR is ADDITIVE to and consistent with ADR-2026-09-06-03 and ADR-2026-09-04-09, introducing no competing envelope/authority model. Explicitly flag as a FOUNDER DECISION REQUIRED (do not silently decide) any part that would promote this document above 00 or resolve the CapabilityRoute name-collision by renaming the existing union.",
+    "Update the docs/canonical/README.md 'Target structure' list so the 09 slot is marked written with the correct filename and (downstream spec) annotation, and add a one-paragraph note in the README body describing 09 the way the 06 6.1 suite and 01 operating model are described (target spec, does not redefine 00). Do NOT edit 00. Do NOT mark slot 09 as canonical.",
+    "If a docs/canonical/adr index or register exists that lists ADRs, add the new ADR id there; if none exists, skip.",
+    "Verify all intra-doc markdown links resolve (relative paths to the cited ADRs and to 00/17)."
+  ],
+  "acceptance_criteria": [
+    "docs/canonical/09-CAPABILITY-FABRIC-AND-ADK.md exists, reproduces the provided document body verbatim (sections 1-10 with the exact type shapes and enum values), and carries a header that declares Class: DOWNSTREAM IMPLEMENTATION SPECIFICATION and does not claim to redefine canon.",
+    "The 09 doc contains an explicit Reconciliation section citing ADR-2026-09-06-03, ADR-2026-09-04-09, ADR-2026-09-06-01/02 and ADR-2026-09-03-01, and it introduces no competing context-envelope or authority model.",
+    "docs/canonical/adr/ADR-2026-09-11-01-host-federation-boundary.md exists with Status/Date/Context/Decision/Consequences, freezes the section-2 boundary rule verbatim, is declared additive to ADR-2026-09-06-03, and flags founder-only decisions rather than making them.",
+    "docs/canonical/README.md Target structure marks the 09 slot as written (downstream spec) and 00 is unmodified.",
+    "All markdown links in the new files resolve to existing paths."
+  ],
+  "verification": [
+    "Confirm docs/canonical/09-CAPABILITY-FABRIC-AND-ADK.md and docs/canonical/adr/ADR-2026-09-11-01-host-federation-boundary.md exist and open cleanly.",
+    "Grep the 09 doc for the exact strings 'host_api', 'native_oauth', 'external_write', 'DOWNSTREAM IMPLEMENTATION SPECIFICATION' and 'ADR-2026-09-06-03' to confirm verbatim body + declared class + reconciliation.",
+    "Confirm `git diff docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` is empty (00 untouched).",
+    "Verify relative links resolve, e.g. that the cited adr/ file paths exist under docs/canonical/adr/."
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
