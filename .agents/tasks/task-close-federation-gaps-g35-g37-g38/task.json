@@ -1,7 +1,14 @@
 {
   "task_id": "task-close-federation-gaps-g35-g37-g38",
   "task_description": "Continue the host-federated capability fixes on branch arch/host-federated-capability (flows into open PR #165). Close the safely-implementable remaining gaps: G-35 (add optional semanticIntent/evidenceRequirements/policyRefs to SemanticCapability), G-38 (binding-level authorizationStatus revocation propagation so revoked bindings stop being resolvable, plus the reachable G-21 connector-lifecycle portions), G-37 (fail-closed context-aware MCP middleware requiring the Spine context envelope at the tool surface). Update the 17- gap register with dated fix notes. Do NOT rename CapabilityRoute (G-32, founder-only). Keep every change additive/backward-compatible. Do NOT push or open PRs.",
-  "status": "in_progress",
+  "status": "completed",
   "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
-  "blocked_reason": null
+  "blocked_reason": null,
+  "verification": {
+    "build": "skipped",
+    "tests": "pass",
+    "test_quality": "pass",
+    "docker_build": "skipped",
+    "summary": "Per-package scoped verification (full/governed-chain build is pre-existingly red at @integratewise/spine-schema#build DTS duplicate-export failure — BASELINE; spine-schema was NOT touched by this task). capability: typecheck clean, 68 tests pass (baseline 65 + 3 new for G-35/G-38). mcp-connector: typecheck clean, 70 tests pass (baseline 53 + 17 new for G-37). connector: 18 tests pass (baseline 17 + 1 new for G-38); typecheck unchanged at 5 pre-existing errors ALL in ../loader/src/index.ts, 0 in services/connector/src. govern tests pass (14) in the governed chain before the spine-schema build gate. test_quality: reviewed the G-38 resolver test (proves healthy resolves / revoked yields distinct connection_revoked; fails if the revoked check is reverted) and the G-37 envelope tests (end-to-end through the real MCP server + client transport; assert the DB prepare spy is NOT called when the envelope is incomplete, IS called when complete — proves rejection before dispatch). Both meaningful. Frozen invariants intact: docs/canonical/00-*.md byte-for-byte unchanged, ADR-2026-09-06-03 body unchanged, no change to CapabilityRoute/RiskClass/RISK_ORDER/planHash. Docker build not applicable (Cloudflare Workers monorepo, no Dockerfile-based build path)."
+  }
 }
