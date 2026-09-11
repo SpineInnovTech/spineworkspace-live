@@ -1,0 +1,25 @@
+{
+  "id": "FEAT-006",
+  "type": "docs",
+  "description": "Update the measurement doc docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md to reflect the Wave 1 outcomes for G-12, G-18, G-19, G-20: revise each gap's 'Remaining' checklist and status line (STARTED -> CLOSED where fully closed, or keep STARTED/PARTIAL with an honest dated fix note in the established file:line-evidence style) and update the summary status table (lines ~1454-1456 and the G-12 row). This doc is a MEASUREMENT doc and may NEVER redefine architecture. docs/canonical/00-*.md stays byte-for-byte untouched. Runs last, after FEAT-002..005 land, so the notes are accurate.",
+  "status": "pending",
+  "steps": [
+    "For each of G-18, G-19, G-20, G-12: read the actual state after FEAT-002..005 landed (files touched, tests added). Update the 'Remaining:' bullet list to strike/remove items now done and keep any genuinely un-runnable residual (e.g. G-18 'verify end-to-end with real connector data' remains, scoped as requiring live connector infra unavailable in-sandbox) with an honest dated note.",
+    "Update each gap's status header: set to CLOSED only if every Remaining item is either done or is a clearly-scoped out-of-sandbox residual with unit/integration coverage substituting for the live check; otherwise keep STARTED/PARTIAL and add a dated fix note (format consistent with existing 'Re-verified YYYY-MM-DD (<hash>) — HOLDS.' / 'CLOSED YYYY-MM-DD:' notes already in the file) citing the new files (path:line) as evidence.",
+    "Update the summary status table rows for G-18/G-19/G-20 (around lines 1454-1456) and the G-12 entry to match the new statuses, listing the new files/tests as evidence in the same terse style as existing rows.",
+    "Do NOT edit docs/canonical/00-*.md. Do NOT add architecture to the register. Add a date-namespaced ADR under docs/canonical/adr/ONLY if FEAT-002..005 introduced a genuinely new architectural decision (e.g. a new priority-ranking rule or a new pipeline endpoint contract) that is not already covered by ADR-2026-09-01-01; if so, name it ADR-2026-MM-DD-NN-<slug>.md with the actual date and reference it from the relevant register entry.",
+    "Keep the edits surgical and evidence-based; every claim in a 'CLOSED'/'PARTIAL' note must point to a real file:line that exists after the code features landed."
+  ],
+  "acceptance_criteria": [
+    "The G-12, G-18, G-19, G-20 entries' 'Remaining' sections and status headers accurately reflect the post-implementation state, with dated evidence notes citing real file:line references.",
+    "The summary status table rows for G-18/G-19/G-20 and the G-12 entry are updated consistently.",
+    "docs/canonical/00-*.md is unchanged (git diff shows no changes under docs/canonical/00-).",
+    "No architecture is (re)defined in the register; any new ADR (if added) is date-namespaced and references a genuinely new decision only."
+  ],
+  "verification": [
+    "git diff --stat docs/canonical/ (confirm only 17-...GAP-REGISTER.md and, if justified, a new adr/ file changed; NO 00-*.md changes)",
+    "grep the four gap headers to confirm updated status lines"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
