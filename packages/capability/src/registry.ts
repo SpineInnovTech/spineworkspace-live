@@ -157,6 +157,7 @@ export type CapabilityResolutionFailure =
   | "no_tool_capability"
   | "tool_capability_disabled"
   | "no_connection"
+  | "connection_revoked"
   | "connection_unhealthy"
   | "insufficient_scopes";
 
@@ -213,6 +214,7 @@ export class FabricCapabilityResolver implements CapabilityResolver {
     });
 
     let sawConnectionType = false;
+    let sawRevoked = false;
     let sawUnhealthy = false;
     let sawScopeGap = false;
 
@@ -224,6 +226,14 @@ export class FabricCapabilityResolver implements CapabilityResolver {
         if (intent.connectionId && connection.id !== intent.connectionId) continue;
         sawConnectionType = true;
 
+        // Binding-level revocation (09 §5 step 9 / §8 rule 9): a revoked
+        // authorization stops resolution with a DISTINCT, testable failure
+        // rather than being masked as a generic unhealthy connection. Checked
+        // before the health gate so `revoked` never silently degrades.
+        if (connection.status === "revoked") {
+          sawRevoked = true;
+          continue;
+        }
         if (connection.status !== "healthy") {
           sawUnhealthy = true;
           continue;
@@ -247,6 +257,12 @@ export class FabricCapabilityResolver implements CapabilityResolver {
       return resolutionFailure(
         "insufficient_scopes",
         `No connection grants the scopes required by ${intent.capabilityId}`
+      );
+    }
+    if (sawRevoked) {
+      return resolutionFailure(
+        "connection_revoked",
+        `The tenant connection backing ${intent.capabilityId} has been revoked`
       );
     }
     if (sawUnhealthy) {

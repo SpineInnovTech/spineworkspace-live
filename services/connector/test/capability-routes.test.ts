@@ -64,9 +64,13 @@ class FakeD1 {
         }
         if (sql.startsWith("update tenant_connections")) {
           const key = bindings[2];
+          const setsAuthorization = sql.includes("authorization_status = 'revoked'");
           for (const row of self.connections) {
             if (row.tenant_id !== bindings[1]) continue;
-            if (row.id === key || row.provider === key) row.status = "revoked";
+            if (row.id === key || row.provider === key) {
+              row.status = "revoked";
+              if (setsAuthorization) row.authorization_status = "revoked";
+            }
           }
           return { success: true };
         }
@@ -149,6 +153,17 @@ describe("connection registration", () => {
 
     expect(res.status).toBe(200);
     expect(db.connections[0]?.status).toBe("revoked");
+  });
+
+  it("propagates binding-level revocation to authorization_status", async () => {
+    // G-38: revoke at the BINDING level via the authorization axis (additive)
+    // alongside the operational status, so revoked bindings stop resolving.
+    await post("/internal/capability/connections", gmailRegistration);
+    const { res } = await post("/internal/capability/connections/revoke", { provider: "gmail" });
+
+    expect(res.status).toBe(200);
+    expect(db.connections[0]?.status).toBe("revoked");
+    expect(db.connections[0]?.authorization_status).toBe("revoked");
   });
 });
 
