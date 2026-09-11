@@ -913,7 +913,7 @@ even though the mapping plane above it is still absent.
 
 ---
 
-## G-19 · KPI and Signal are not first-class business objects — **HIGH · STARTED 2026-09-06** *(new, 2026-09-03)*
+## G-19 · KPI and Signal are not first-class business objects — **HIGH · WIRED 2026-09-11 (live-verify pending)** *(new, 2026-09-03)*
 
 **Canon:** §6 defines KPI as a governed object with metric identity, target, actual, thresholds,
 ownership, period, trend and alert policy. §9 defines Signal with source, severity, baseline, delta,
@@ -935,10 +935,65 @@ impact, evidence and recommended Work. Together they form the traceable KPI → 
 - `services/pipeline/src/canonical/kpi-signal-writer.test.ts`:7 tests covering KPI write, Signal
   write, chain linking, and error handling.
 
+**Fixed (Wave 1, FEAT-003 — G-19 wiring, 2026-09-11):**
+- **KPI threshold/trend evaluation:** added
+  `services/pipeline/src/canonical/kpi-evaluation.ts` (`evaluateKPI`). It grounds
+  breach semantics strictly in the existing `kpi.ts` contract fields carried on
+  `CanonicalKPIRecord` — `direction` (`higher_is_better` / `lower_is_better` /
+  `target_range`), `warning_threshold`, `critical_threshold`, `target_value`,
+  `previous_value`, `trend`. It returns a `CanonicalSignalRecord` proposal
+  (severity/priority/direction/delta/impact/recommended_work) on a critical or
+  warning threshold breach, or on a degrading trend against the preferred
+  direction; it returns no signal for a healthy KPI. No new KPI fields were
+  introduced. Covered by `kpi-evaluation.test.ts` (no-breach, warning breach,
+  critical breach, lower_is_better ceiling breach, degrading-trend generation,
+  deterministic signal id).
+- **KPI → Signal auto-generation via KPISignalChainWriter:**
+  `KPICanonicalWriter` now takes optional `{ signalWriter, chainWriter }` deps;
+  after a successful KPI write it evaluates the KPI and, on a breach, persists
+  the Signal via `SignalCanonicalWriter` and records the KPI → Signal link via
+  `KPISignalChainWriter.linkKpiToSignal` (chain_state `signal_created`). Signal
+  auto-generation is additive and NON-FATAL — a Signal-write or link failure
+  never fails the KPI write (mirrors the best-effort edge-cache pattern in
+  `canonical-writer.ts`). The chain-writer usage is kept clean/importable so
+  FEAT-004 (G-20) can build the Signal → Work → verified continuation
+  (`linkSignalToWork` / `markChainVerified`). Covered by
+  `kpi-signal-chain.test.ts` (KPI write → Signal auto-generated → kpi_signal_links
+  row with `signal_created`; healthy KPI generates nothing; non-fatal on Signal
+  failure; end-to-end via the ingestion entry).
+- **KPIs are first-class in the pipeline producer path:** added
+  `services/pipeline/src/canonical/kpi-ingestion.ts`
+  (`ingestKpiMetric` / `ingestKpiMetrics` / `toCanonicalKPI` / `buildKpiId`),
+  the minimal tested entry the accelerator/metric-computation path calls to
+  promote computed metrics to first-class `spine.kpi_records` through
+  `KPICanonicalWriter` (wired with the Signal + chain writers). The
+  `accelerator-trigger` queue consumer in `services/pipeline/src/index.ts` now
+  routes its computed metrics through `ingestKpiMetrics`
+  (via `buildAcceleratorKpiMetrics`) when `DATABASE_URL` is bound — best-effort
+  and non-fatal, and it still emits the existing intelligence-queue payload.
+- **KPIs connected to entity projections / workbench:** added a first-class KPI
+  read route (`/v1/spine/kpis` + `/api/kpis`) to the pipeline `fetch` handler
+  that queries `spine.kpi_records` (by `entity_type`/`entity_id`, `domain`, or
+  tenant). `packages/projection-engine/src/enrichers/business-context-enricher.ts`
+  now sources the tenant's governing first-class KPIs through the existing
+  Pipeline service binding (the projection engine cannot reach Neon directly)
+  and merges them into the projected business context ALONGSIDE the existing
+  template/entity-level KPI dimensions (keyed by `firstclass_<kpi_id>` so the
+  merge is idempotent and template KPIs remain intact). Best-effort: with no
+  binding or on any read failure it degrades to the prior template-only
+  behaviour. Covered by `business-context-enricher.test.ts`.
+- **Verification (2026-09-11, in-sandbox, mocked Neon SQL + mocked D1):**
+  `pnpm --filter @integratewise/pipeline test` = 136 passed / 136 skipped / 0
+  failed (was 125 passed at FEAT-002 baseline; +11 new);
+  `pnpm --filter @integratewise/projection-engine test` = 57 passed (was 55; +2
+  new); `pnpm --filter @integratewise/pipeline typecheck` introduces no new
+  errors (pre-existing spine-schema DTS TS7016 cascade + unrelated unused-var
+  errors persist per baseline caveat). No live Neon/D1 binding is available
+  in-sandbox, so the write + read paths were verified only with mocks; a live
+  connector-sync + Neon/D1 run remains for final closure.
+
 **Remaining:**
-- Wire signal engine to create canonical Signal records through KPISignalChainWriter.
-- Implement KPI threshold/trend evaluation that auto-generates Signals.
-- Connect KPI records to entity projections and workbench views.
+- Verify end-to-end with a live Neon/D1 binding (not achievable in-sandbox).
 
 ---
 
