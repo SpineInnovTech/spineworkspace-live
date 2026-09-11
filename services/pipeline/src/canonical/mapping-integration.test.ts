@@ -334,6 +334,48 @@ describe("connector-registry provider_object_class drives MappingResolver.resolv
     expect(result.mapping_version_id).toBeUndefined();
   });
 
+  it("surfaces a class mismatch (observable) when an active mapping exists for the same object under a different class", () => {
+    // The mapping is registered for object "account" under the WORK_ITEM class
+    // (disagreeing with the classifier, which derives BUSINESS_ENTITY for
+    // "account"). Resolving with the classified BUSINESS_ENTITY class misses,
+    // but the resolver must report a class_mismatch instead of a silent miss so
+    // the bypass is diagnosable rather than invisible.
+    const store = new MappingActivationStore();
+    store.activate(baseMappingVersion({ provider_object_class: "WORK_ITEM" }));
+    const resolver = new MappingResolver(store);
+
+    const result = resolver.resolve({
+      tenant_id: "tenant-abc",
+      provider: "salesforce",
+      provider_object_name: "account",
+      provider_object_class: "BUSINESS_ENTITY", // classifier-derived
+      raw_data: { Name: "Acme Corp" },
+    });
+
+    expect(result.has_mapping).toBe(false);
+    expect((result as any).class_mismatch).toEqual({
+      classified: "BUSINESS_ENTITY",
+      registered: "WORK_ITEM",
+    });
+  });
+
+  it("does NOT flag a class mismatch for a genuine no-mapping miss", () => {
+    // No mapping at all for this object → ordinary legacy fallback, no mismatch.
+    const store = new MappingActivationStore();
+    const resolver = new MappingResolver(store);
+
+    const result = resolver.resolve({
+      tenant_id: "tenant-abc",
+      provider: "salesforce",
+      provider_object_name: "account",
+      provider_object_class: "BUSINESS_ENTITY",
+      raw_data: { Name: "Acme Corp" },
+    });
+
+    expect(result.has_mapping).toBe(false);
+    expect((result as any).class_mismatch).toBeUndefined();
+  });
+
   it("an unknown connector/object classifies to the default and still writes via the legacy path", async () => {
     expect(classifyProviderObjectClass("no-such-connector", "no-such-object")).toBe("BUSINESS_ENTITY");
 

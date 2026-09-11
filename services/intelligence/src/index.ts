@@ -84,6 +84,13 @@ export interface Env {
   SERVICE_SECRET?: string;
   /** Spine → Memory promotion queue (for governed Outcome feedback, Phase 12). */
   MEMORY_PROMOTE: Queue; // MANDATORY: All memory writes go through governed promotion
+  /**
+   * G-20 runtime binding: Neon connection string. When present, a successful
+   * handoff outcome transition ALSO advances the linked ContinuityRun stage in
+   * Neon (spine.continuity_runs) — best-effort and non-fatal. Absent in-sandbox
+   * (no live Neon binding) so this path is verified via the seam's unit tests.
+   */
+  DATABASE_URL?: string;
 }
 
 function createRuntimeEnv(env: Env, ctx: ExecutionContext): Env & Record<string, unknown> {
@@ -340,6 +347,59 @@ export default {
       } catch (err: any) {
         return new Response(JSON.stringify({ error: err.message }), { status: 500 });
       }
+    }
+
+    // Handoff outcome ingestion (Phase 6 Task 24 / G-20).
+    // POST /api/v1/handoff/outcome — accepts an execution outcome, transitions
+    // the handoff package state, and (when a Neon binding is present) advances
+    // the linked ContinuityRun stage in spine.continuity_runs. The ContinuityRun
+    // advance is best-effort and NON-FATAL: it only runs when env.DATABASE_URL
+    // is bound, and a failure never fails the outcome transition (see
+    // ingestOutcome + transitionTo). This route is what makes the G-20
+    // handoff → ContinuityRun stage seam reachable at runtime.
+    if (url.pathname === "/api/v1/handoff/outcome" && request.method === "POST") {
+      const { ingestOutcome, OutcomeEventSchema } = await import("./handoff/outcome-ingestion");
+      const tenantId = request.headers.get("x-tenant-id");
+      if (!tenantId) {
+        return new Response(JSON.stringify({ error: "x-tenant-id required" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      let parsed: unknown;
+      try {
+        parsed = await request.json();
+      } catch {
+        return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      const validation = OutcomeEventSchema.safeParse(parsed);
+      if (!validation.success) {
+        return new Response(
+          JSON.stringify({ error: "Invalid outcome event", details: validation.error.issues }),
+          { status: 400, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      // G-20: populate the Neon SQL binding on the path that calls ingestOutcome
+      // so the ContinuityRun stage advance is actually reachable. When
+      // DATABASE_URL is unbound (as in-sandbox), NEON_SQL stays undefined and
+      // the advance is skipped — the outcome transition still succeeds.
+      const neonSql = env.DATABASE_URL
+        ? (await import("@neondatabase/serverless")).neon(env.DATABASE_URL)
+        : undefined;
+
+      const result = await ingestOutcome(validation.data, tenantId, {
+        D1: env.D1,
+        MEMORY_PROMOTE: env.MEMORY_PROMOTE,
+        NEON_SQL: neonSql,
+      });
+      return new Response(JSON.stringify(result.body), {
+        status: result.status,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     // Route to sub-service based on URL path

@@ -318,21 +318,38 @@ const SIGNAL_SEVERITY_RANK: Record<AuthorizedSignal["severity"], number> = {
 };
 
 /**
- * Business-priority rank for a work item on the surface (canon §1A, G-12).
- * When the active context resolves a priorityRank for the selected entity, that
- * business-priority rank leads for the matching signal; otherwise the signal's
- * own severity is the honest fallback ordering. Returns undefined when neither
- * exists, so the item is not promoted over genuinely ranked work.
+ * Sort bands keep the two rank scales COHERENT in one sort space (G-12).
+ *
+ * The business priorityRank (1–5, from computePriorityRank) and signal severity
+ * (1–4) are different scales, so comparing them directly is incoherent: a
+ * selected entity's P5 (lowest business priority) would otherwise sort BEHIND a
+ * `low`-severity (4) sibling, defeating the intent that the focused entity's
+ * business priority leads. Instead we place the selected entity's business rank
+ * in a band that ALWAYS precedes the severity band, so the focused entity leads
+ * regardless of scale, while both scales stay monotonic within their band.
  */
-function signalPriorityRank(
+const SELECTED_ENTITY_BAND = 0; // business rank 1–5 → 1..5
+const SEVERITY_BAND = 10; // severity 1–4 → 11..14 (always after the selected entity)
+
+/**
+ * Business-priority rank for a work item on the surface (canon §1A, G-12).
+ * The selected entity's resolved business priorityRank leads (band 0, values
+ * 1–5); every other signal is ordered by its own severity in a strictly later
+ * band (band 10, values 11–14). This makes the two scales comparable in a
+ * single ascending sort without cross-scale inversion. Returns undefined only
+ * when a non-selected signal has no severity, so it is never promoted over
+ * genuinely ranked work.
+ */
+export function signalPriorityRank(
   signal: AuthorizedSignal,
   activeContext: ActiveContextBundle | null
 ): number | undefined {
   const businessRank = activeContext?.businessContext?.priorityRank;
   if (typeof businessRank === "number" && activeContext?.selection.entityId === signal.entity_id) {
-    return businessRank;
+    return SELECTED_ENTITY_BAND + businessRank;
   }
-  return SIGNAL_SEVERITY_RANK[signal.severity];
+  const severityRank = SIGNAL_SEVERITY_RANK[signal.severity];
+  return typeof severityRank === "number" ? SEVERITY_BAND + severityRank : undefined;
 }
 
 function proposalForAuthority(

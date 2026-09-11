@@ -959,6 +959,35 @@ state must represent `source_conflict`, `stale`, `unverified`, `missing`, `inval
   `packages/spine-schema/src/mapping-activation-lifecycle.test.ts`). A live run
   against a real connector sync + Neon/D1 is still required to close this item.
 
+**Review v1 fix (2026-09-11) — classifier/mapping-key coupling made observable.**
+The review noted that `classifyProviderObjectClass`'s output is the mapping-store
+lookup KEY, so a heuristic class that disagrees with how a tenant registered its
+mapping silently bypassed the mapping plane and fell back to legacy. The class
+remains the authoritative lookup key (resolution/writes stay class-keyed, so the
+registered class is authoritative), but the silent fallback is now OBSERVABLE:
+`MappingActivationStore.resolveIgnoringClass(tenant, provider, object_name)`
+(`packages/spine-schema/src/mapping-plane.ts`) is a diagnostic lookup, and
+`MappingResolver.resolve` uses it on a miss to detect "an active mapping exists
+for this object under a DIFFERENT class", emits a `console.warn` naming the
+classified vs registered class, and returns a
+`class_mismatch: { classified, registered }` field on `NoMappingResult` so
+callers can meter it. A genuine no-mapping miss reports no `class_mismatch`
+(ordinary fallback). New `mapping-integration.test.ts` cases cover both.
+Chose observability over dropping the class from the key to keep the registered
+class authoritative and the change additive.
+
+**Review v1 note (2026-09-11) — context-fetch projection-engine tsc narrowing is
+INTENTIONAL and drift-guarded.** `services/context-fetch/tsconfig.json` maps
+`@integratewise/projection-engine` to the single self-contained
+`src/resolvers/objective-chain-resolver.ts` module rather than the package
+barrel; pointing it at the barrel was tried and VERIFIED to break the worker
+typecheck (the barrel transitively pulls the full projection-engine surface).
+The narrowing is documented in-file (top-level `//projection-engine-narrowing`
+key) and guarded by
+`packages/projection-engine/src/resolvers/objective-chain-resolver.reexport.test.ts`,
+which asserts the barrel re-exports `resolveObjectiveChain` + `computePriorityRank`
+so runtime (bundler → barrel) and tsc (narrowed path) stay in agreement.
+
 **Re-verified 2026-09-04 (`b60d21ec`) — HOLDS.** All three claims re-read and confirmed. Note:
 `packages/spine-entities/src/schema.ts` defines a `Schema` shape with `canonicalMappings`,
 `version` and `hash`, but it is a type definition, not a durable activated tenant mapping policy.
@@ -1047,8 +1076,25 @@ impact, evidence and recommended Work. Together they form the traceable KPI → 
   in-sandbox, so the write + read paths were verified only with mocks; a live
   connector-sync + Neon/D1 run remains for final closure.
 
+**Review v1 fix (2026-09-11) — `kpi_signal_links` idempotency:** the review
+found `KPISignalChainWriter.linkKpiToSignal` inserted with
+`ON CONFLICT (id) DO NOTHING` on a fresh random UUID, so re-evaluating the same
+KPI/period (which the accelerator does every run, auto-generating the SAME
+deterministic `sig-<kpi_id>-<period>` id) inserted a DUPLICATE link row for the
+same `(kpi_id, signal_id)`. The intended idempotency key is the
+`(tenant_id, kpi_id, signal_id)` chain triple. Additive migration
+`sql-migrations/093_kpi_signal_links_idempotency.sql` collapses any pre-existing
+duplicates (keeping the earliest) and adds `UNIQUE INDEX
+kpi_signal_links_chain_uidx ON spine.kpi_signal_links (tenant_id, kpi_id,
+signal_id)`; `linkKpiToSignal` now uses `ON CONFLICT (tenant_id, kpi_id,
+signal_id) DO UPDATE` (upserting `kpi_metric_key`/`signal_type`/`updated_at`).
+The random `id` remains only the surrogate PK. Covered by a new
+`kpi-signal-writer.test.ts` case asserting the conflict target. Live-apply of
+the migration is the residual (no live Neon in-sandbox).
+
 **Remaining:**
-- Verify end-to-end with a live Neon/D1 binding (not achievable in-sandbox).
+- Verify end-to-end with a live Neon/D1 binding, including applying migration
+  093 (not achievable in-sandbox).
 
 ---
 
@@ -1078,13 +1124,29 @@ reconciliation and canonical-state refresh.
 **Fixed (Wave 1, FEAT-004 — G-20 wiring, 2026-09-11):**
 - **Work wired to the canonical write path (work → Work):** added
   `services/pipeline/src/canonical/work-ingestion.ts` (`ingestWork`,
-  `verifyWorkChain`, `resolvedSignalId`). `entity-type-map.ts` already maps
-  `'work' → 'Work'`; `ingestWork` is the tested entry point that promotes a
+  `verifyWorkChain`, `resolvedSignalId`, `normalizedRecordToWork`).
+  `entity-type-map.ts` already maps `'work' → 'Work'`; `ingestWork` promotes a
   `work`-typed record to a first-class `spine.work_records` row via
   `WorkCanonicalWriter` rather than letting it land only in generic
   `spine_entities`. It asserts the `'work' → 'Work'` map is intact (fails loud
   if that regresses) and leaves the generic `CanonicalSpineWriter` path (all
   other entity types) untouched and backward-compatible.
+- **Work promotion WIRED INTO THE RUNTIME (review v1 fix, 2026-09-11):** the
+  `isSpineWrite` branch in `services/pipeline/src/index.ts` now branches
+  `work`-typed records (`getCanonicalType(rec.type) === 'Work'`) through
+  `ingestWork(normalizedRecordToWork(rec, tenantId))` — mirroring how the
+  accelerator queue path calls `ingestKpiMetrics` — so at runtime a `work`
+  record becomes a first-class `spine.work_records` row (and advances the
+  KPI → Signal → Work chain) instead of flowing through the generic
+  `CanonicalSpineWriter` into `spine_entities`. The promotion is additive,
+  best-effort and NON-FATAL; every other entity type still routes through the
+  generic canonical write. Proven at the handler level by
+  `services/pipeline/src/work-ingestion-handler.test.ts`, which POSTs a
+  `work`-typed record to the pipeline's spine-write endpoint and asserts it hits
+  `spine.work_records` (not `INSERT INTO spine_entities`) and advances
+  `kpi_signal_links` to `'work_created'`, plus a companion case proving a
+  non-work record still routes to `spine_entities`. (Before this fix `ingestWork`
+  had no caller in `index.ts` and the claim held only at the library/test level.)
 - **Work linked to the KPI → Signal chain:** when the Work resolves a Signal
   (carried on `resolves_signal_id` or `metadata.resolves_signal_id` /
   `metadata.source_signal_id`, grounded in the existing Signal
@@ -1120,6 +1182,24 @@ reconciliation and canonical-state refresh.
   (`outcome-ingestion.ts`) wires this adapter through an optional `env.NEON_SQL`
   binding so the success/failure outcome path advances the ContinuityRun when a
   live Neon binding is present.
+- **Outcome path made REACHABLE in-repo (review v1 fix, 2026-09-11):** the
+  intelligence worker now exposes `POST /api/v1/handoff/outcome`
+  (`services/intelligence/src/index.ts`), which validates the `OutcomeEvent` and
+  calls `ingestOutcome`, POPULATING `NEON_SQL` from a new optional
+  `env.DATABASE_URL` binding (`neon(env.DATABASE_URL)`). When `DATABASE_URL` is
+  bound, `NeonContinuityRunStageAdvancer` is constructed and the ContinuityRun
+  stage actually advances; when unbound (as in-sandbox) `NEON_SQL` stays
+  undefined and the outcome transition still succeeds (best-effort/non-fatal).
+  This closes the review gap where `ingestOutcome` had NO in-repo caller and
+  `NEON_SQL` was declared but never populated (advance was dead). R8 is
+  respected: intelligence holds no persistent Neon binding by default and its
+  canonical entity writes still go through the `PIPELINE` service binding; the
+  optional `DATABASE_URL` is used only to populate the ContinuityRun seam on the
+  outcome path. Proven by
+  `services/intelligence/src/handoff/outcome-ingestion.test.ts`, which drives
+  `ingestOutcome` with a POPULATED `NEON_SQL` + mocked D1 and asserts the seam
+  issues the `UPDATE spine.continuity_runs … WHERE run_id = …` advance (and a
+  companion case proving success with `NEON_SQL` absent).
 - **Tests (mocked Neon SQL + mocked D1):**
   `services/pipeline/src/canonical/work-ingestion.test.ts` (work → first-class
   `spine.work_records`; generic map intact; chain advances to `work_created`;
@@ -1146,18 +1226,32 @@ reconciliation and canonical-state refresh.
   `pnpm --filter @integratewise/pipeline typecheck` introduces no new errors
   (pre-existing spine-schema DTS TS7016 cascade + unrelated unused-var errors
   persist per the baseline caveat).
+- **Review v1 re-verification (2026-09-11):**
+  `pnpm --filter @integratewise/pipeline test` = 153 passed / 136 skipped / 0
+  failed (adds the handler-level Work-promotion test);
+  `pnpm --filter @integratewise/intelligence test` = 99 passed / 1 PRE-EXISTING
+  failure (the same `chatgpt-brainstorm` R8-guard case, confirmed on stashed
+  base) — the 2 new `outcome-ingestion.test.ts` cases pass;
+  `pnpm --filter @integratewise/intelligence typecheck` = clean;
+  `pnpm --filter @integratewise/pipeline typecheck` = no new errors in touched
+  files (git-stash diff empty).
 - **Not-verified-in-sandbox (runtime binding = integration point):** no live
   Neon/D1 binding is available in-sandbox, so the `NeonContinuityRunStageAdvancer`
   Neon write against `spine.continuity_runs` and the `env.NEON_SQL` wiring in
-  `ingestOutcome` are verified only through the seam's unit tests with mocks; a
-  live handoff-transition → ContinuityRun-stage-append run against Neon remains
-  the residual integration step. Likewise the live connector-sync → Work-record
-  path is exercised with mocks, not a live DB.
+  `ingestOutcome` are verified only through the seam's unit tests with mocks
+  (now including a test that drives `ingestOutcome` with a populated `NEON_SQL`
+  and asserts the `spine.continuity_runs` advance fires). The Work promotion is
+  now proven reachable through the pipeline HANDLER (not just the library) via
+  `work-ingestion-handler.test.ts`. What remains live-only: a real
+  handoff-transition → ContinuityRun-stage-append against Neon, and the live
+  connector-sync → Work-record path (both exercised with mocks, not a live DB).
 
 **Remaining:**
-- Verify end-to-end with a live Neon/D1 binding: the handoff-transition →
-  ContinuityRun stage append and the Work-record write path (not achievable
-  in-sandbox).
+- Verify end-to-end with a live Neon/D1 binding: bind `DATABASE_URL` on the
+  intelligence worker (currently optional) and confirm the
+  `POST /api/v1/handoff/outcome` → `ingestOutcome` → ContinuityRun stage append
+  against real Neon, plus the live connector-sync → `spine.work_records` write
+  path (not achievable in-sandbox).
 
 ---
 
@@ -1703,6 +1797,7 @@ IntegrateWise should instead send OmniRoute a **context-aware, capability-govern
 | 090 | kpi_records, signal_records, kpi_signal_links | ✅ Applied |
 | 091 | work_records, decision_records, commitment_records, continuity_runs | ✅ Applied |
 | 092 | promotion_queue | ✅ Applied |
+| 093 | kpi_signal_links unique (tenant_id, kpi_id, signal_id) — G-19 idempotency | ⏳ Pending apply (review v1 fix; no live Neon in-sandbox) |
 
 ### Test results (2026-09-06)
 

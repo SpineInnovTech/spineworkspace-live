@@ -47,6 +47,79 @@ export interface WorkIngestionResult extends WorkWriteResult {
 }
 
 /**
+ * The normalized record shape the pipeline's spine-write path produces
+ * (services/pipeline/src/index.ts). A `work`-typed record carries its
+ * business fields in `data`.
+ */
+export interface NormalizedWorkInput {
+  id?: string;
+  tenant_id?: string;
+  type?: string;
+  source?: string;
+  source_id?: string;
+  data?: Record<string, unknown>;
+}
+
+function asString(v: unknown): string | undefined {
+  return typeof v === "string" && v.length > 0 ? v : undefined;
+}
+
+function asStringArray(v: unknown): string[] | undefined {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : undefined;
+}
+
+/**
+ * Map a `work`-typed normalized pipeline record into a CanonicalWorkRecord.
+ *
+ * The pipeline's spine-write path hands records as `{ id, tenant_id, type,
+ * source, source_id, data }` where `data` holds the business fields. This
+ * flattens those into the first-class Work contract, defaulting the required
+ * fields defensively so a thin `work` record still promotes cleanly. Fields
+ * WorkCanonicalWriter already defaults (status, priority, handoff_state,
+ * verification_state, ...) are left to it.
+ */
+export function normalizedRecordToWork(
+  record: NormalizedWorkInput,
+  fallbackTenantId?: string,
+): CanonicalWorkRecord & { resolves_signal_id?: string } {
+  const data = (record.data ?? {}) as Record<string, unknown>;
+  const workId =
+    asString(data.work_id) ?? asString(record.source_id) ?? asString(record.id) ?? crypto.randomUUID();
+  const tenantId = asString(record.tenant_id) ?? asString(data.tenant_id) ?? fallbackTenantId ?? "";
+  const ownerId = asString(data.owner_id) ?? asString(data.owner) ?? "system";
+  const initiator = asString(data.initiator) ?? asString(record.source) ?? "system";
+
+  return {
+    work_id: workId,
+    tenant_id: tenantId,
+    workspace_id: asString(data.workspace_id),
+    work_type: asString(data.work_type) ?? asString(record.type) ?? "work",
+    title: asString(data.title) ?? asString(data.name) ?? asString(data.summary) ?? workId,
+    objective: asString(data.objective) ?? asString(data.description) ?? "",
+    status: asString(data.status),
+    priority: asString(data.priority),
+    owner_id: ownerId,
+    initiator,
+    human_participants: asStringArray(data.human_participants),
+    ai_participants: asStringArray(data.ai_participants),
+    assigned_agent_ids: asStringArray(data.assigned_agent_ids),
+    related_entity_ids: asStringArray(data.related_entity_ids),
+    related_kpi_ids: asStringArray(data.related_kpi_ids),
+    handoff_state: asString(data.handoff_state),
+    current_holder: asString(data.current_holder) ?? ownerId,
+    previous_holder: asString(data.previous_holder),
+    continuity_thread_id: asString(data.continuity_thread_id),
+    verification_state: asString(data.verification_state),
+    reconciliation_state: asString(data.reconciliation_state),
+    next_action: asString(data.next_action),
+    due_at: asString(data.due_at),
+    metadata: (data.metadata as Record<string, unknown> | undefined) ?? {},
+    resolves_signal_id:
+      asString(data.resolves_signal_id) ?? asString(data.source_signal_id),
+  };
+}
+
+/**
  * Determine whether a Work record resolves a Signal, and if so which one.
  * The link is grounded in the Signal id the Work carries, either explicitly
  * (`resolves_signal_id`) or in metadata (`resolves_signal_id` /

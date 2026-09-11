@@ -2009,8 +2009,42 @@ export default {
             tenantId: tenantId || undefined,
           });
 
+          // G-20: `work`-typed records are promoted to FIRST-CLASS Work
+          // records (spine.work_records) via ingestWork rather than landing in
+          // the generic spine_entities store — mirroring how the accelerator
+          // path promotes metrics to spine.kpi_records via ingestKpiMetrics.
+          // ingestWork advances the KPI → Signal → Work chain when the Work
+          // resolves a Signal. This is additive and best-effort: the promotion
+          // is attempted alongside the D1 edge-cache write, and any failure is
+          // non-fatal (the generic canonical write below still runs for all
+          // other types).
+          const { getCanonicalType } = await import("./canonical/entity-type-map");
+          const { ingestWork, normalizedRecordToWork } = await import(
+            "./canonical/work-ingestion"
+          );
+
           for (const rec of normalizedRecords) {
             await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
+
+            // Branch: promote Work-typed records to first-class spine.work_records.
+            if (rec.type && getCanonicalType(rec.type) === "Work") {
+              try {
+                const workResult = await ingestWork(
+                  neonSql,
+                  normalizedRecordToWork(rec as any, tenantId || undefined)
+                );
+                if (!workResult.success) {
+                  console.warn(
+                    `[Pipeline] Work promotion failed for ${rec.id} (non-fatal): ${workResult.error}`
+                  );
+                }
+              } catch (workErr: any) {
+                console.warn(
+                  `[Pipeline] Work ingestion errored for ${rec.id} (non-fatal): ${workErr?.message}`
+                );
+              }
+              continue;
+            }
 
             const result = await new CanonicalSpineWriter(
               neonSql,
