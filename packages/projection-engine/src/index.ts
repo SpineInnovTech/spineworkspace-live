@@ -12,6 +12,21 @@ export { ReadinessCalculator } from "./resolvers/readiness-calculator";
 export { ProjectionProfileResolver } from "./resolvers/projection-profile-resolver";
 export { KnowledgeEnricher, SignalEnricher } from "./enrichers/knowledge-enricher";
 export { GovernanceEvaluator } from "./evaluators/governance-evaluator";
+export { BusinessContextEnricher } from "./enrichers/business-context-enricher";
+export type {
+  BusinessContext,
+  CanonicalKpiRecordInput,
+} from "./enrichers/business-context-enricher";
+export { resolveEntityObjectiveChain } from "./resolvers/objective-chain-resolver";
+export type {
+  EntityObjectiveChain,
+  SelectedEntityChainInput,
+} from "./resolvers/objective-chain-resolver";
+export type {
+  BusinessObjective,
+  BusinessGoal,
+  BusinessKPI,
+} from "./types/index";
 export {
   ProjectionEngine,
   ProjectionCompositionError,

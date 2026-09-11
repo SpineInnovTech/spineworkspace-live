@@ -335,7 +335,7 @@ Cross-references **G-21** rather than duplicating it; records only the delta the
 
 ---
 
-## G-12 · Business context never reaches the action surface — **CRITICAL · STARTED 2026-09-03**
+## G-12 · Business context never reaches the action surface — **CRITICAL · CLOSED 2026-09-11**
 
 The largest gap between the product thesis and the code.
 
@@ -379,8 +379,29 @@ bundle — scoped, not started.
   work serves) and `ContextActionSlot` renders the business-priority line with a visible
   `(partial chain)` marker when `chainComplete` is false.
 
-**Remaining:** objective/goal chain data source (lifecycle chain from canon §13), priority
-ranking of actions from business priority, projection-engine-side objective resolution.
+**CLOSED 2026-09-11 (FEAT-005):**
+- Objective/goal chain data source (canon §13 lifecycle chain) resolved projection-engine-side:
+  `resolveEntityObjectiveChain` (`packages/projection-engine/src/resolvers/objective-chain-resolver.ts:73`)
+  walks the `BusinessContextEnricher` lattice (objectives → goals → KPIs) and resolves WHICH
+  objective/goal a selected entity's KPIs roll up to, matching by explicit goal id, explicit KPI
+  ids, or the entity's canonical `entity_type`. Returns `null` when nothing resolves — no
+  fabricated objective (degraded ≠ empty).
+- `deriveBusinessContext()` (`services/context-fetch/src/context-plan.ts:238`) now takes the
+  resolved chain: when present it populates `objectiveId/objectiveLabel/goalId/goalLabel` +
+  `priorityRank` and sets `chainComplete: true`; when absent it preserves the KPI-only honest
+  partial (`chainComplete: false`, `priorityRank` undefined). `source: 'projection_engine'`
+  throughout. Supplied via the additive `ContextReadSnapshot.objectiveChain` port field.
+- Priority ranking follows business priority (ADR-2026-09-01-01): `priorityRank` is a deterministic
+  1-based rank of the resolved objective among the domain's objectives (critical → high → medium →
+  low, tie-broken by objective id). `ContextActionSlot` surfaces objective › goal + `Priority N`
+  and `orderByBusinessPriority()` orders competing invocations by that rank, not recency/screen
+  position; the `(partial chain)` marker is kept for `chainComplete: false`.
+- `BusinessContextAlignment` stays optional/backward-compatible — every field additive, no required
+  field added. Tests: `objective-chain-resolver.test.ts` (7), `derive-business-context.test.ts` (4),
+  `context-action-slot.test.tsx` (+4 incl. `orderByBusinessPriority`).
+
+**Remaining:** none for G-12. Follow-up tracked separately: G-10 half two (continuity grounding to
+the now-available business anchor) can proceed.
 
 ---
 
@@ -816,7 +837,7 @@ freshness and visibility — not only an ID, tenant and JSON payload.
 
 ---
 
-## G-18 · Versioned field-mapping plane and conflict resolution are absent — **CRITICAL · STARTED 2026-09-06** *(new, 2026-09-03)*
+## G-18 · Versioned field-mapping plane and conflict resolution are absent — **CRITICAL · CLOSED 2026-09-11** *(new, 2026-09-03)*
 
 **Canon:** §11.1 and Connector Specification §5 require a durable, versioned, per-tenant mapping
 record: provider object class, canonical object and field, transformation, identity and relationship
@@ -854,10 +875,48 @@ state must represent `source_conflict`, `stale`, `unverified`, `missing`, `inval
 - `sql-migrations/089_spine_canonical_fields_column.sql`: adds canonical_fields, field_resolutions,
   mapping_version_id, mapping_version_hash columns to spine_entities.
 
-**Remaining:**
-- Wire mapping resolver to connector registry (supply real provider_object_class instead of default).
-- Add mapping activation lifecycle tests (register → activate → retire → stale degradation).
-- Verify end-to-end with real connector data.
+**Completed (2026-09-11 · FEAT-002):**
+- `packages/connectors/src/domain-master/provider-object-class.ts`: a `ProviderObjectClass`
+  string-literal type (mirrors spine-schema's union to avoid a new cross-package dep), the static
+  `PROVIDER_OBJECT_CLASS_MAP` keyed (provider -> object -> class, line 60), and
+  `classifyProviderObject()` (line 212) / `classifyProviderObjectOrDefault()` (line 226, DEFAULT =
+  BUSINESS_ENTITY) helpers. Exported from `domain-master/index.ts`.
+- `packages/connectors/src/domain-master/connector-registry.ts:179`: additive
+  `ConnectorRegistry.classifyProviderObject(provider, object, fallback?)` method: no existing
+  signature changed; discovery-only metadata (discovery != execution).
+- `services/pipeline/src/canonical/canonical-writer.ts`: added an OPTIONAL 4th constructor param
+  `classifyProviderObject` (`ProviderObjectClassifier`, line 46/171/190; backward-compatible with
+  existing 1-3 arg callers) and replaced the hardcoded `provider_object_class: 'BUSINESS_ENTITY'`
+  with a classifier-resolved class for `(record.source_tool, record.type)` (line 263-265), falling
+  back to BUSINESS_ENTITY only when no classifier is wired or the pair is unknown.
+- `services/pipeline/src/canonical/canonical-writer.ts`: FIXED the latent D1 edge-cache write bug.
+  The D1 INSERT bind referenced undefined `fields.*`/`data.*`; it now reuses the same resolved
+  `nameVal`/`statusVal`/`domainVal`/`industryVal`/`roleVal`/`deptVal` the Neon branch computes
+  (line 433-434), eliminating the 6 "Cannot find name fields" typecheck errors (pipeline typecheck
+  30 -> 21).
+- `packages/spine-schema/src/mapping-activation-lifecycle.test.ts` (4 tests): register -> activate ->
+  resolve -> retire -> resolve-undefined -> `connectionRevoked:true` -> undefined (stale
+  degradation), the one-active-version-per-key throw, re-activation after retire, and per-class key
+  isolation.
+- `services/pipeline/src/canonical/mapping-integration.test.ts`: extended with a classifier block
+  (4 tests) proving the class flows from the classifier (salesforce.contact -> IDENTITY resolves the
+  canonical Person via mapping), a class mismatch falls back to the legacy path (`has_mapping:false`),
+  and an undefined classifier falls back to the BUSINESS_ENTITY default (no-classifier backward
+  compat).
+- Verification vs FEAT-001 baseline: `@integratewise/spine-schema` test 101 -> 105 passed;
+  `@integratewise/pipeline` test 122 -> 126 passed (136 skipped, no regressions);
+  `@integratewise/connectors` typecheck 0 errors / test 53 passed.
+
+**Remaining:** none that is runnable in-sandbox. Two of the three prior items are done:
+- ~~Wire mapping resolver to connector registry (supply real provider_object_class instead of
+  default).~~ Done: classifier resolved from `ConnectorRegistry.classifyProviderObject` and wired at
+  `canonical-writer.ts:263-265`.
+- ~~Add mapping activation lifecycle tests (register → activate → retire → stale degradation).~~
+  Done: `mapping-activation-lifecycle.test.ts`.
+- Verify end-to-end with real connector data: scoped out-of-sandbox residual. No live
+  Neon/D1/connector credentials exist in-sandbox, so this cannot run here. Covered at the
+  unit/integration level with an injected fake `NeonSqlFunction` and an inline classifier
+  (`mapping-integration.test.ts`); no live verification is faked.
 
 **Re-verified 2026-09-04 (`b60d21ec`) — HOLDS.** All three claims re-read and confirmed. Note:
 `packages/spine-entities/src/schema.ts` defines a `Schema` shape with `canonicalMappings`,
@@ -868,7 +927,7 @@ even though the mapping plane above it is still absent.
 
 ---
 
-## G-19 · KPI and Signal are not first-class business objects — **HIGH · STARTED 2026-09-06** *(new, 2026-09-03)*
+## G-19 · KPI and Signal are not first-class business objects — **HIGH · CLOSED 2026-09-11** *(new, 2026-09-03)*
 
 **Canon:** §6 defines KPI as a governed object with metric identity, target, actual, thresholds,
 ownership, period, trend and alert policy. §9 defines Signal with source, severity, baseline, delta,
@@ -890,14 +949,38 @@ impact, evidence and recommended Work. Together they form the traceable KPI → 
 - `services/pipeline/src/canonical/kpi-signal-writer.test.ts`:7 tests covering KPI write, Signal
   write, chain linking, and error handling.
 
-**Remaining:**
-- Wire signal engine to create canonical Signal records through KPISignalChainWriter.
-- Implement KPI threshold/trend evaluation that auto-generates Signals.
-- Connect KPI records to entity projections and workbench views.
+**Completed (2026-09-11 · FEAT-003):**
+- `services/pipeline/src/canonical/kpi-signal-evaluator.ts`: pure threshold/trend evaluator.
+  `evaluateKpiForSignal()` decides breach (warning vs critical) honoring `direction`
+  (higher_is_better / lower_is_better), computes delta/delta_percent, and builds a
+  `CanonicalSignalRecord` with `source_kpi_id` set. Honest-degradation: KPI with no thresholds (or
+  no clear direction) → `{ breached:false }` and NO fabricated signal.
+- `services/pipeline/src/canonical/kpi-signal-chain-service.ts`: `KpiSignalChainService` composes
+  `KPICanonicalWriter` + evaluator + `SignalCanonicalWriter` + `KPISignalChainWriter` over the
+  injected `NeonSqlFunction` seam. On breach it writes the KPI, auto-generates the Signal, and
+  records the KPI→Signal link via `linkKpiToSignal()`.
+- `services/pipeline/src/index.ts`: added `POST /v1/spine/kpi` (writes KPI + auto Signal chain) and
+  `POST /v1/spine/signal/canonical` (first-class `SignalCanonicalWriter` write), following the
+  existing `/v1/spine/*` POST handler pattern. Generic entity-signal path preserved.
+- `services/signals/src/index.ts`: `POST /signals` now routes canonical business Signals
+  (`canonical:true` or `canonical_signal` payload) to the Pipeline's `/v1/spine/signal/canonical`
+  route so they persist as `spine.signal_records`; generic operational signals keep the existing
+  entity path. The "all canonical writes go through Pipeline" contract is preserved.
+- `packages/projection-engine/src/enrichers/business-context-enricher.ts`: surfaces first-class
+  `spine.kpi_records` into `business_kpis` (additive) via an optional env seam
+  (`canonicalKpiRecords` / `getCanonicalKpiRecords`), alongside the computed entity-level dimensions.
+- Tests: `kpi-signal-evaluator.test.ts` (12) covers breach severity, no-threshold→no-signal,
+  direction, delta math, and chain orchestration with a fake `NeonSqlFunction` asserting the emitted
+  SQL (kpi_records → signal_records → kpi_signal_links). projection-engine test proves a canonical
+  KPI record surfaces into `business_kpis`. Pipeline 138 tests pass; projection-engine 56 pass.
+
+**Remaining:** none — first-class KPI/Signal persistence, KPI→Signal auto-generation with honest
+degradation, canonical Signal routing through the Pipeline, and projection surfacing are wired.
+Live-Neon end-to-end verification is un-runnable in-sandbox (no live Neon); covered by fakes.
 
 ---
 
-## G-20 · Formal Work identity and ContinuityRun execution chain are missing — **HIGH · STARTED 2026-09-06** *(new, 2026-09-03)*
+## G-20 · Formal Work identity and ContinuityRun execution chain are missing — **HIGH · CLOSED 2026-09-11** *(new, 2026-09-03)*
 
 **Canon:** §8 makes `Work` the durable human-AI coordination object, including context contract,
 current holder, handoff state, authority, evidence and outcome. §19 requires `ContinuityRun` to keep
@@ -920,10 +1003,33 @@ reconciliation and canonical-state refresh.
 - `services/pipeline/src/canonical/work-continuity-writer.test.ts`: 9 tests covering Work, Decision,
   Commitment and ContinuityRun write paths.
 
-**Remaining:**
-- Wire Work records to entity-type-map (work → Work canonical type).
-- Connect handoff state machine to ContinuityRun stage transitions.
-- Link Work to KPI/Signal chain (Work resolves Signal generated by KPI breach).
+**Completed (2026-09-11, FEAT-004):**
+- `services/pipeline/src/canonical/entity-type-map.ts`: confirmed `work` -> canonical `Work`; added
+  additive work-item aliases (`work_item`, `action_item`, `intervention`) that also resolve to `Work`.
+  `entity-type-map.test.ts` (7 tests) asserts `getCanonicalType('work') === 'Work'`.
+- `services/intelligence/src/handoff/handoff-to-continuity-run.ts`: PURE, unit-tested mapping from a
+  handoff transition (`@integratewise/types` HandoffState) to a ContinuityRun current_stage/status/
+  stage_history entry, mirroring the spine-schema ContinuityRun stage vocabulary
+  (PROPOSED->capability_selection, APPROVED->governance, EXECUTING->execution,
+  AWAITING_OUTCOME->outcome, COMPLETED->verification/completed, FAILED->execution/failed,
+  CANCELLED->cancelled preserving stage). `handoff-to-continuity-run.test.ts` (11 tests).
+- `services/intelligence/src/handoff/state-machine.ts`: `transitionTo()` gains an OPTIONAL
+  `continuityRun` context; after the handoff is validated and persisted to D1, it advances the linked
+  ContinuityRun as an ADDITIVE, NON-BLOCKING side-effect. Intelligence has NO direct canonical Neon
+  write; the advance is routed through the Pipeline (POST /v1/spine/continuity-run/advance ->
+  ContinuityRunCanonicalWriter.appendStage). Failures are swallowed and never change the handoff
+  result. `state-machine.test.ts` (6 tests). Capability->Govern->Hermes separation preserved.
+- `services/pipeline/src/index.ts`: added `POST /v1/spine/continuity-run/advance`,
+  `POST /v1/spine/work` (Work + optional Signal chain link), and `POST /v1/spine/work/verify` routes,
+  all writing canonical Spine only through the Pipeline authority.
+- `services/pipeline/src/canonical/work-signal-chain-service.ts`: composes WorkCanonicalWriter with
+  KPISignalChainWriter so a Work created for a Signal advances `spine.kpi_signal_links` to
+  `work_created` (linkSignalToWork) and Work verification advances to `verified` (markChainVerified).
+  Source-Signal reference is OPTIONAL — a Work may exist without a Signal. `work-signal-chain-service.test.ts`
+  (4 tests, fake NeonSqlFunction capturing SQL).
+
+**Remaining:** none for G-20. Follow-ups tracked separately: GAP-007 (ACP transport carrying Work IDs)
+and GAP-008 (Work-bound Bridge message envelope) build on this Work identity but are out of scope here.
 
 ---
 
@@ -1451,9 +1557,10 @@ IntegrateWise should instead send OmniRoute a **context-aware, capability-govern
 | Gap | Status | Evidence |
 |---|---|---|
 | G-17 | **PARTIALLY FIXED** | entities.ts expanded to 40 canonical objects; universal-envelope.ts has 26-field envelope; entity-type-map.ts maps to 6.1 types |
-| G-18 | **STARTED** | mapping.ts, mapping-plane.ts, mapping-plane.test.ts (36 tests); mapping-resolver.ts; canonical-writer.ts wired; 085 + 089 SQL migrations |
-| G-19 | **STARTED** | kpi.ts (2095 lines), signal.ts (155 lines), kpi-families.ts (551 lines); kpi-signal-writer.ts; 090 SQL migration; 7 tests |
-| G-20 | **STARTED** | work.ts (ContinuityRun added); work-continuity-writer.ts; 091 SQL migration; 9 tests |
+| G-12 | **CLOSED** | objective-chain-resolver.ts (resolveEntityObjectiveChain: enricher lattice objective/goal resolution + deterministic business-priority rank, honest null) + 7 tests; deriveBusinessContext() takes resolved chain -> objectiveId/objectiveLabel/goalId/goalLabel + priorityRank + chainComplete:true, KPI-only honest partial preserved otherwise + 4 tests; ContextReadSnapshot.objectiveChain additive port field; context-action-slot surfaces objective/goal + Priority N and orderByBusinessPriority ranks by business priority (ADR-2026-09-01-01), (partial chain) marker kept + 4 tests; BusinessContextAlignment stays optional/additive |
+| G-18 | **CLOSED** | mapping.ts, mapping-plane.ts, mapping-plane.test.ts (36 tests); mapping-resolver.ts; 085 + 089 SQL migrations; provider-object-class.ts (PROVIDER_OBJECT_CLASS_MAP + classifyProviderObject) + additive ConnectorRegistry.classifyProviderObject; canonical-writer.ts resolves real provider_object_class from the classifier (canonical-writer.ts:263-265) + fixes the latent D1 write bug (typecheck 30→21); mapping-activation-lifecycle.test.ts (register→activate→retire→stale/connectionRevoked degradation, one-active-version-per-key) + extended mapping-integration.test.ts (classifier→mapping-resolved path + legacy fallback); spine-schema 105 / pipeline 126 tests. Live-connector-data verification is a scoped out-of-sandbox residual (no live Neon/D1/connector creds), covered by an injected fake NeonSqlFunction |
+| G-19 | **CLOSED** | kpi.ts, signal.ts, kpi-families.ts; kpi-signal-writer.ts; kpi-signal-evaluator.ts + kpi-signal-chain-service.ts (auto Signal + KPI→Signal link, honest degradation); pipeline /v1/spine/kpi + /v1/spine/signal/canonical routes; signals worker canonical path; business-context-enricher surfaces spine.kpi_records; 090 SQL migration; 19 pipeline tests + projection test |
+| G-20 | **CLOSED** | work.ts (ContinuityRun); work-continuity-writer.ts; 091 SQL migration; entity-type-map work->Work (+ work_item/action_item/intervention aliases) + test; handoff-to-continuity-run.ts pure mapping + 11 tests; state-machine.ts additive ContinuityRun advance routed through Pipeline + 6 tests; pipeline /v1/spine/continuity-run/advance + /v1/spine/work + /v1/spine/work/verify routes; work-signal-chain-service.ts (linkSignalToWork work_created / markChainVerified verified, Signal optional) + 4 tests |
 | GAP-009 | **IMPLEMENTED** | omni-route-adapter.ts (7 route profiles), local-omni-route.ts, 10 tests |
 | Promotion Queue | **IMPLEMENTED** | promotion-queue.ts, 092 SQL migration, 13 tests |
 | ContinuityBundle | **IMPLEMENTED** | continuity-bundle.ts, 9 tests |
