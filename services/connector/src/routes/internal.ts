@@ -13,6 +13,17 @@ import { createConnectSession, deleteNangoConnection, toNangoIntegrationId } fro
 
 const app = new Hono<{ Bindings: Env }>();
 
+/**
+ * Whether an error is a D1/SQLite "no such column" failure — the only case for
+ * which the revoke path may fall back to a status-only update (an environment
+ * that has not run migration 014's additive authorization_status column). Any
+ * other error must propagate rather than silently degrade the revoke.
+ */
+function isMissingColumnError(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  return /no such column|has no column|unknown column|no column named/i.test(message);
+}
+
 // ─── Nango: Session Token ─────────────────────────────────────────────────────
 
 const NangoSessionSchema = z.object({
@@ -138,7 +149,12 @@ app.post("/internal/nango/disconnect", async (c) => {
           )
           .bind(now, tenantId, integration_id)
           .run();
-      } catch {
+      } catch (err) {
+        // The status-only fallback exists ONLY for an environment that has not
+        // run migration 014 (the additive authorization_status column). Narrow
+        // to that missing-column signal so an unrelated D1 failure is not
+        // silently downgraded to a partial (status-only) revoke.
+        if (!isMissingColumnError(err)) throw err;
         await db
           .prepare(
             `UPDATE tenant_connections SET status = 'revoked', updated_at = ?
