@@ -10,6 +10,12 @@
 // Spine = connecting layer between all tools; LLMs access operational DB via this bundle.
 
 import {
+  resolveObjectiveChain,
+  computePriorityRank,
+  type ChainRelatedEntity,
+  type KpiHealthInput,
+} from "@integratewise/projection-engine";
+import {
   assembleEntity360,
   assessEntity360Formation,
   createEntityContext,
@@ -207,15 +213,47 @@ function stripEntityContextEvidence(
 }
 
 /**
- * G-12 first slice — derive the selected entity's business-context alignment
- * from the canonical KPI dimensions projected at entity level
- * (projection-engine §11.1a: target_value, current_value, health_score, …).
- * The objective/goal chain above the KPIs is not yet populated anywhere in
- * the data — chainComplete stays false until it lands (honest partial, never
- * a fabricated objective).
+ * Related canonical entities disclosed alongside the selected entity, in the
+ * minimal shape the objective-chain resolver walks. Threaded from the read
+ * snapshot's Entity360 formation input so the projection-engine resolver can
+ * place the selected entity in the Mission → Objectives → Goals → KPIs chain.
+ */
+export type BusinessContextChainInput = ChainRelatedEntity[];
+
+/**
+ * Extract the objective-chain-shaped related entities from the read snapshot's
+ * Entity360 formation input. Only canonical id, type and the typed relationship
+ * are disclosed at this boundary — labels are best-effort (absent unless the
+ * reader surfaced one), which the resolver handles as honest partial.
+ */
+export function chainRelatedEntitiesFromInput(
+  entityInput: Entity360FormationInput
+): BusinessContextChainInput {
+  return entityInput.resolvedRelatedEntities.map((related) => ({
+    canonicalId: related.canonicalId,
+    canonicalType: related.canonicalType,
+    relationshipType: related.relationship.relationshipType,
+  }));
+}
+
+/**
+ * G-12 — derive the selected entity's business-context alignment.
+ *
+ * KPI measures come from the canonical KPI dimensions projected at entity level
+ * (projection-engine §11.1a: target_value, current_value, health_score, …). The
+ * objective/goal chain ABOVE the KPIs is resolved by the projection-engine
+ * objective resolver from Spine data (flattened canonical attributes and/or
+ * related Objective/Goal entities reachable over the part_of/measured_by/informs
+ * edges). `chainComplete` flips true ONLY when the full Mission → Objectives →
+ * Goals → KPIs chain is present for the entity; otherwise it stays false — the
+ * honest-partial discipline (never a fabricated objective/goal). `priorityRank`
+ * is computed from business-priority inputs (objective priority, KPI breach
+ * severity, Work due dates) and is set only when those inputs exist.
  */
 export function deriveBusinessContext(
-  selectionFields: Record<string, unknown>
+  selectionFields: Record<string, unknown>,
+  relatedEntities: BusinessContextChainInput = [],
+  now: Date = new Date()
 ): BusinessContextAlignment | null {
   const attributes =
     selectionFields.attributes && typeof selectionFields.attributes === "object"
@@ -264,9 +302,45 @@ export function deriveBusinessContext(
 
   if (kpis.length === 0) return null;
 
+  // Projection-engine-side objective resolution: place the entity in the
+  // Mission → Objectives → Goals → KPIs chain from Spine data. Never fabricated.
+  const chain = resolveObjectiveChain(
+    {
+      ...(typeof selectionFields.canonicalType === "string"
+        ? { anchorType: selectionFields.canonicalType }
+        : {}),
+      attributes,
+      relatedEntities,
+    },
+    /* hasKpi */ kpis.length > 0
+  );
+
+  // Business-priority ranking (canon §1A). Only set when inputs exist.
+  const kpiHealth: KpiHealthInput[] = kpis.map((k) => ({
+    ...(typeof k.currentValue === "number" ? { currentValue: k.currentValue } : {}),
+    ...(typeof k.targetValue === "number" ? { targetValue: k.targetValue } : {}),
+    ...(typeof k.healthScore === "number" ? { healthScore: k.healthScore } : {}),
+  }));
+  const workDueDate =
+    (typeof attributes.due_date === "string" && attributes.due_date) ||
+    (typeof attributes.due_at === "string" && attributes.due_at) ||
+    (typeof attributes.target_date === "string" && attributes.target_date) ||
+    undefined;
+  const priorityRank = computePriorityRank({
+    ...(chain.objectivePriority ? { objectivePriority: chain.objectivePriority } : {}),
+    kpis: kpiHealth,
+    ...(workDueDate ? { workDueDate } : {}),
+    now,
+  });
+
   return {
+    ...(chain.objectiveId ? { objectiveId: chain.objectiveId } : {}),
+    ...(chain.objectiveLabel ? { objectiveLabel: chain.objectiveLabel } : {}),
+    ...(chain.goalId ? { goalId: chain.goalId } : {}),
+    ...(chain.goalLabel ? { goalLabel: chain.goalLabel } : {}),
+    ...(priorityRank !== undefined ? { priorityRank } : {}),
     kpis,
-    chainComplete: false,
+    chainComplete: chain.chainComplete,
     source: "projection_engine",
   };
 }
@@ -394,7 +468,11 @@ export function createContextFetchService(ports: ContextFetchPorts) {
             unresolvedLinkCount: entityContext.unresolvedLinks.length,
           },
           returnState: { ...request.returnState },
-          businessContext: deriveBusinessContext(snapshot.selectionFields),
+          businessContext: deriveBusinessContext(
+            snapshot.selectionFields,
+            chainRelatedEntitiesFromInput(snapshot.entityInput),
+            now
+          ),
           expiresAt: ports.expiresAt(now),
         };
 

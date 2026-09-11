@@ -18,6 +18,7 @@ import { getDonorRuntimeBinding } from "@/lib/projection-registry/view-bindings"
 
 import {
   ContextActionSlot,
+  orderByBusinessPriority,
   type ContextActionDecisionInput,
   type ContextActionOwner,
   type ContextualTwinInvocation,
@@ -309,6 +310,31 @@ function riskFromAction(action: AuthorizedAction | undefined): string | undefine
   return typeof risk === "string" ? risk : undefined;
 }
 
+const SIGNAL_SEVERITY_RANK: Record<AuthorizedSignal["severity"], number> = {
+  critical: 1,
+  high: 2,
+  medium: 3,
+  low: 4,
+};
+
+/**
+ * Business-priority rank for a work item on the surface (canon §1A, G-12).
+ * When the active context resolves a priorityRank for the selected entity, that
+ * business-priority rank leads for the matching signal; otherwise the signal's
+ * own severity is the honest fallback ordering. Returns undefined when neither
+ * exists, so the item is not promoted over genuinely ranked work.
+ */
+function signalPriorityRank(
+  signal: AuthorizedSignal,
+  activeContext: ActiveContextBundle | null
+): number | undefined {
+  const businessRank = activeContext?.businessContext?.priorityRank;
+  if (typeof businessRank === "number" && activeContext?.selection.entityId === signal.entity_id) {
+    return businessRank;
+  }
+  return SIGNAL_SEVERITY_RANK[signal.severity];
+}
+
 function proposalForAuthority(
   profile: ResolvedProjectionProfile,
   payload: AuthorizedProjectionPayload
@@ -345,6 +371,12 @@ function invocationForOwner(
     ? {
         ...(activeContext.businessContext.objectiveLabel
           ? { objectiveLabel: activeContext.businessContext.objectiveLabel }
+          : {}),
+        ...(activeContext.businessContext.goalLabel
+          ? { goalLabel: activeContext.businessContext.goalLabel }
+          : {}),
+        ...(typeof activeContext.businessContext.priorityRank === "number"
+          ? { priorityRank: activeContext.businessContext.priorityRank }
           : {}),
         kpis: activeContext.businessContext.kpis.map((k) => ({
           label: k.label,
@@ -723,7 +755,9 @@ export function DomainViewShell({
                 Signal Intelligence & Attention
               </h3>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {payload.workbench.signals.map((signal) => {
+                {orderByBusinessPriority(payload.workbench.signals, (signal) =>
+                  signalPriorityRank(signal, activeContext)
+                ).map((signal) => {
                   const owner: ContextActionOwner = {
                     kind: "signal",
                     id: signal.id,

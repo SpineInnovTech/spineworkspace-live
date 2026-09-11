@@ -335,7 +335,7 @@ Cross-references **G-21** rather than duplicating it; records only the delta the
 
 ---
 
-## G-12 · Business context never reaches the action surface — **CRITICAL · STARTED 2026-09-03**
+## G-12 · Business context never reaches the action surface — **CRITICAL · CODE-COMPLETE 2026-09-03 (honest-partial; awaits Spine lifecycle data)**
 
 The largest gap between the product thesis and the code.
 
@@ -379,8 +379,59 @@ bundle — scoped, not started.
   work serves) and `ContextActionSlot` renders the business-priority line with a visible
   `(partial chain)` marker when `chainComplete` is false.
 
-**Remaining:** objective/goal chain data source (lifecycle chain from canon §13), priority
-ranking of actions from business priority, projection-engine-side objective resolution.
+**Fix 2026-09-03 (second slice) — the three 'Remaining' items are now wired end to end
+(objective/goal chain data source, priority ranking, projection-engine-side objective
+resolution):**
+
+- **Projection-engine-side objective resolution.** New pure, unit-tested resolver
+  `packages/projection-engine/src/resolvers/objective-chain-resolver.ts` (`resolveObjectiveChain`,
+  exported from the engine barrel) places the selected entity in the canon §13
+  Mission → Objectives → Goals → KPIs chain from Spine data. It resolves objective/goal from the
+  flattened canonical attributes the engine already assembles (`objective_id` / `objective_label` /
+  `goal_id` / `goal_label` / `objective_priority`) AND from related canonical `Objective` / `Goal`
+  entities reachable over the `spine_relationships` chain edges (`part_of` / `measured_by` /
+  `informs`, `OBJECTIVE_CHAIN_EDGES`). It NEVER fabricates: a field is emitted only when it traces
+  to Spine data, and `chainComplete` is set true ONLY when a governing objective AND goal are both
+  resolved AND at least one KPI dimension is present. Otherwise it stays `false` — the honest-partial
+  KPI-only behaviour the first slice established.
+- **Priority ranking of actions from business priority.** `computePriorityRank` (same module) derives
+  `BusinessContextAlignment.priorityRank` (1 = highest) from an explicit, tested rule combining
+  objective priority (weight), worst governing-KPI breach severity (health_score, or current-vs-target
+  distance, direction-aware for lower-is-better KPIs; sourced from G-19's first-class KPIs/Signals) and
+  Work due-date urgency (from G-20's Work due dates). It returns `undefined` — never a guessed rank —
+  when no priority input exists.
+- **Bundle assembly.** `services/context-fetch/src/context-plan.ts` `deriveBusinessContext` now threads
+  the read snapshot's resolved related entities (`chainRelatedEntitiesFromInput`) plus the selected
+  entity's canonical attributes through the resolver, populating
+  `objectiveId` / `objectiveLabel` / `goalId` / `goalLabel` / `priorityRank` and setting `chainComplete`
+  from the resolver. KPI-only entities keep `chainComplete: false`. (`@integratewise/projection-engine`
+  is a new workspace dependency of the context-fetch service; tsc resolves it directly to the pure
+  resolver module to keep the worker's typecheck narrow.)
+- **Action surface.** `ContextActionSlot` (`apps/web/components/context-actions/context-action-slot.tsx`)
+  now renders the objective → goal chain line and a `P{n}` business-priority badge, retains the
+  `(partial chain)` marker when `chainComplete` is false, and exports `orderByBusinessPriority`;
+  `domain-view-shell.tsx` threads `goalLabel` / `priorityRank` into the alignment and orders the signal
+  work-items so higher-business-priority work ranks first.
+
+**In-sandbox verification note (honest coverage):** verified with unit/component tests
+(`@integratewise/projection-engine` 68 passed incl. the new resolver + ranking tests;
+`@integratewise/context-fetch` `business-context.test.ts` 7 passed; apps/web
+`context-action-slot.test.tsx` 23 passed and `domain-view-shell.test.tsx` 16 passed). No live
+Neon/D1 was available in-sandbox, so the chain was exercised against mocked Spine data. The mechanism
+is wired: `chainComplete` flips to `true` and objective/goal/priorityRank populate automatically once
+real Spine data carries the Objective/Goal entities and their `part_of` / `measured_by` / `informs`
+edges (or the flattened chain attributes). Until then the surface stays honest-partial (KPI-only,
+`chainComplete: false`), never fabricating an objective.
+
+**Effect on G-10:** the G-10 half-two blocker ("no business anchor to ground *to*") is relieved on the
+data-availability axis — objectives, goals and KPIs now reach the context surface via
+`ActiveContextBundle.businessContext`, so a continuity-grounding contract now has a concrete business
+anchor to bind against. The G-10 *grounding-contract* decision itself (what a continuity item must
+reference and what invalidates it) remains OPEN under G-10.
+
+**Remaining:** none for G-12's own scope. The chain surfaces as fully as the underlying Spine data
+allows (honest partial); enriching the Spine with first-class Objective/Goal lifecycle entities and
+their edges is ongoing data work tracked with the connector/canonicalization gaps, not a G-12 code gap.
 
 ---
 
@@ -696,8 +747,12 @@ Even once persisted, there is no mechanism keeping AI continuity anchored to the
   context surface — so even a grounding mechanism would have nothing to bind against beyond entity
   identity.
 
-**G-10 half two is therefore blocked on `G-12`.** Business context has to arrive at the surface
-before AI continuity can be held against it.
+**G-10 half two was blocked on `G-12`.** Business context has to arrive at the surface before AI
+continuity can be held against it. **Update 2026-09-03:** with G-12 code-complete, objectives, goals
+and KPIs now reach the surface via `ActiveContextBundle.businessContext` (see the G-12 second-slice
+fix note), so the "no business anchor to ground *to*" blocker is relieved on the data-availability
+axis. The grounding-contract decision below (what a continuity item must reference, and what
+invalidates it when that context moves) is now unblocked and remains the open G-10 work.
 
 ### Decisions needed
 

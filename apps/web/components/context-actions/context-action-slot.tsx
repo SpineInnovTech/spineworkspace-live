@@ -92,12 +92,37 @@ export interface ContextualTwinInvocation {
   capabilityRoute?: string;
   risk?: string;
   approvalState?: string;
-  /** Business-context alignment (canon §1A): the KPIs this work serves. */
+  /** Business-context alignment (canon §1A): the objective/goal chain and KPIs
+   *  this work serves, plus its business-priority rank. */
   businessAlignment?: {
     objectiveLabel?: string;
+    goalLabel?: string;
+    /** 1 = highest business priority; set only when priority inputs exist. */
+    priorityRank?: number;
     kpis: Array<{ label: string; currentValue: number; unit?: string }>;
     chainComplete: boolean;
   };
+}
+
+/**
+ * Order context-action-bearing work items by business priority (canon §1A):
+ * lower `priorityRank` (1 = highest) ranks first, items without a resolved rank
+ * fall to the end, and ties preserve the caller's stable order. Never fabricates
+ * a rank — items lacking one are simply not promoted.
+ */
+export function orderByBusinessPriority<T>(
+  items: readonly T[],
+  rankOf: (item: T) => number | undefined
+): T[] {
+  return items
+    .map((item, index) => ({ item, index, rank: rankOf(item) }))
+    .sort((a, b) => {
+      const ra = a.rank ?? Number.POSITIVE_INFINITY;
+      const rb = b.rank ?? Number.POSITIVE_INFINITY;
+      if (ra !== rb) return ra - rb;
+      return a.index - b.index;
+    })
+    .map((entry) => entry.item);
 }
 
 function hasControl(
@@ -339,24 +364,38 @@ export function ContextActionSlot({
 
   if (!hasVisibleAction) return null;
 
+  const alignment = invocation.businessAlignment;
+  // Objective → Goal chain segment (canon §13): shown when either resolves.
+  const objectiveGoal = alignment
+    ? [alignment.objectiveLabel, alignment.goalLabel].filter(Boolean).join(" → ")
+    : "";
   const businessLine =
-    invocation.businessAlignment && invocation.businessAlignment.kpis.length > 0
+    alignment && alignment.kpis.length > 0
       ? [
-          invocation.businessAlignment.objectiveLabel,
-          invocation.businessAlignment.kpis
+          objectiveGoal || undefined,
+          alignment.kpis
             .map((k) => `${k.label}: ${k.currentValue}${k.unit ?? ""}`)
             .join(" · "),
         ]
           .filter(Boolean)
           .join(" — ")
       : null;
+  const priorityRank = alignment?.priorityRank;
 
   return (
     <div className="space-y-2" role="group" aria-label={`${owner.label} actions`}>
       {businessLine && (
         <p className="text-xs text-muted-foreground" title="Business context (canon §1A)">
+          {typeof priorityRank === "number" && (
+            <span
+              className="mr-1 rounded bg-primary/10 px-1.5 py-0.5 font-medium text-primary"
+              title="Business priority rank (1 = highest)"
+            >
+              P{priorityRank}
+            </span>
+          )}
           {businessLine}
-          {!invocation.businessAlignment?.chainComplete && " (partial chain)"}
+          {!alignment?.chainComplete && " (partial chain)"}
         </p>
       )}
       <div className="flex flex-wrap gap-2">

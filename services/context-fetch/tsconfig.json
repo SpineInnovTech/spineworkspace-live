@@ -9,7 +9,10 @@
     "baseUrl": ".",
     "paths": {
       "@integratewise/context-contracts": ["../../packages/context-contracts/index.ts"],
-      "@integratewise/types": ["../../packages/types/src/index.ts"]
+      "@integratewise/types": ["../../packages/types/src/index.ts"],
+      "@integratewise/projection-engine": [
+        "../../packages/projection-engine/src/resolvers/objective-chain-resolver.ts"
+      ]
     },
     "types": ["@cloudflare/workers-types", "node"],
     "strict": true,
