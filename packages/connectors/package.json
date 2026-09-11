@@ -21,6 +21,10 @@
       "types": "./src/catalog-types.ts",
       "default": "./src/catalog-types.ts"
     },
+    "./provider-object-class": {
+      "types": "./src/provider-object-class.ts",
+      "default": "./src/provider-object-class.ts"
+    },
     "./mcp-pool": {
       "types": "./src/mcp-pool.ts",
       "default": "./src/mcp-pool.ts"

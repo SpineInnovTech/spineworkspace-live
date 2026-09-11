@@ -112,3 +112,6 @@ export * from "./sync-adapters";
 export * from "./catalog-types";
 export * from "./catalog";
 export * from "./registry";
+
+// G-18: Provider object class classifier (connector-registry-grounded)
+export * from "./provider-object-class";
