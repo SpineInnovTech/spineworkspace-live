@@ -335,7 +335,7 @@ Cross-references **G-21** rather than duplicating it; records only the delta the
 
 ---
 
-## G-12 · Business context never reaches the action surface — **CRITICAL · STARTED 2026-09-03**
+## G-12 · Business context never reaches the action surface — **CRITICAL · CLOSED 2026-09-11**
 
 The largest gap between the product thesis and the code.
 
@@ -379,8 +379,29 @@ bundle — scoped, not started.
   work serves) and `ContextActionSlot` renders the business-priority line with a visible
   `(partial chain)` marker when `chainComplete` is false.
 
-**Remaining:** objective/goal chain data source (lifecycle chain from canon §13), priority
-ranking of actions from business priority, projection-engine-side objective resolution.
+**CLOSED 2026-09-11 (FEAT-005):**
+- Objective/goal chain data source (canon §13 lifecycle chain) resolved projection-engine-side:
+  `resolveEntityObjectiveChain` (`packages/projection-engine/src/resolvers/objective-chain-resolver.ts:73`)
+  walks the `BusinessContextEnricher` lattice (objectives → goals → KPIs) and resolves WHICH
+  objective/goal a selected entity's KPIs roll up to, matching by explicit goal id, explicit KPI
+  ids, or the entity's canonical `entity_type`. Returns `null` when nothing resolves — no
+  fabricated objective (degraded ≠ empty).
+- `deriveBusinessContext()` (`services/context-fetch/src/context-plan.ts:238`) now takes the
+  resolved chain: when present it populates `objectiveId/objectiveLabel/goalId/goalLabel` +
+  `priorityRank` and sets `chainComplete: true`; when absent it preserves the KPI-only honest
+  partial (`chainComplete: false`, `priorityRank` undefined). `source: 'projection_engine'`
+  throughout. Supplied via the additive `ContextReadSnapshot.objectiveChain` port field.
+- Priority ranking follows business priority (ADR-2026-09-01-01): `priorityRank` is a deterministic
+  1-based rank of the resolved objective among the domain's objectives (critical → high → medium →
+  low, tie-broken by objective id). `ContextActionSlot` surfaces objective › goal + `Priority N`
+  and `orderByBusinessPriority()` orders competing invocations by that rank, not recency/screen
+  position; the `(partial chain)` marker is kept for `chainComplete: false`.
+- `BusinessContextAlignment` stays optional/backward-compatible — every field additive, no required
+  field added. Tests: `objective-chain-resolver.test.ts` (7), `derive-business-context.test.ts` (4),
+  `context-action-slot.test.tsx` (+4 incl. `orderByBusinessPriority`).
+
+**Remaining:** none for G-12. Follow-up tracked separately: G-10 half two (continuity grounding to
+the now-available business anchor) can proceed.
 
 ---
 
@@ -1498,6 +1519,7 @@ IntegrateWise should instead send OmniRoute a **context-aware, capability-govern
 | Gap | Status | Evidence |
 |---|---|---|
 | G-17 | **PARTIALLY FIXED** | entities.ts expanded to 40 canonical objects; universal-envelope.ts has 26-field envelope; entity-type-map.ts maps to 6.1 types |
+| G-12 | **CLOSED** | objective-chain-resolver.ts (resolveEntityObjectiveChain: enricher lattice objective/goal resolution + deterministic business-priority rank, honest null) + 7 tests; deriveBusinessContext() takes resolved chain -> objectiveId/objectiveLabel/goalId/goalLabel + priorityRank + chainComplete:true, KPI-only honest partial preserved otherwise + 4 tests; ContextReadSnapshot.objectiveChain additive port field; context-action-slot surfaces objective/goal + Priority N and orderByBusinessPriority ranks by business priority (ADR-2026-09-01-01), (partial chain) marker kept + 4 tests; BusinessContextAlignment stays optional/additive |
 | G-18 | **STARTED** | mapping.ts, mapping-plane.ts, mapping-plane.test.ts (36 tests); mapping-resolver.ts; canonical-writer.ts wired; 085 + 089 SQL migrations |
 | G-19 | **CLOSED** | kpi.ts, signal.ts, kpi-families.ts; kpi-signal-writer.ts; kpi-signal-evaluator.ts + kpi-signal-chain-service.ts (auto Signal + KPI→Signal link, honest degradation); pipeline /v1/spine/kpi + /v1/spine/signal/canonical routes; signals worker canonical path; business-context-enricher surfaces spine.kpi_records; 090 SQL migration; 19 pipeline tests + projection test |
 | G-20 | **CLOSED** | work.ts (ContinuityRun); work-continuity-writer.ts; 091 SQL migration; entity-type-map work->Work (+ work_item/action_item/intervention aliases) + test; handoff-to-continuity-run.ts pure mapping + 11 tests; state-machine.ts additive ContinuityRun advance routed through Pipeline + 6 tests; pipeline /v1/spine/continuity-run/advance + /v1/spine/work + /v1/spine/work/verify routes; work-signal-chain-service.ts (linkSignalToWork work_created / markChainVerified verified, Signal optional) + 4 tests |
