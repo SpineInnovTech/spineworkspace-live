@@ -1,0 +1,30 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "G-19: make KPI and Signal first-class end-to-end by wiring a KPI evaluation step that auto-generates canonical Signal records through KPISignalChainWriter, wiring the signal-producing path to write canonical Signal records via SignalCanonicalWriter, and connecting KPI records to entity projections/workbench views. Depends on the KPICanonicalWriter/SignalCanonicalWriter/KPISignalChainWriter that already exist in services/pipeline/src/canonical/kpi-signal-writer.ts. This closes the three items in the G-19 'Remaining' list.",
+  "status": "pending",
+  "steps": [
+    "Read the authoritative G-19 'Remaining' text at docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md around line 871 first. Scope is exactly: (1) wire signal engine to create canonical Signal records through KPISignalChainWriter, (2) implement KPI threshold/trend evaluation that auto-generates Signals, (3) connect KPI records to entity projections and workbench views.",
+    "Implement KPI threshold/trend evaluation: add a function/module (e.g. services/pipeline/src/canonical/kpi-evaluation.ts) that takes a CanonicalKPIRecord (or the fields needed) and its thresholds (warning_threshold, critical_threshold, target_value, direction from packages/spine-schema/src/kpi.ts) and decides whether a breach/trend condition holds, returning a CanonicalSignalRecord proposal (severity/direction/delta/impact/recommended_work) when it does. Ground the threshold semantics in the existing kpi.ts contract fields; do not invent new KPI fields.",
+    "Wire the evaluation into the pipeline canonical write flow: when a KPI record is written (KPICanonicalWriter.write), run the evaluator; when it produces a Signal, write it via SignalCanonicalWriter and record the KPI->Signal link via KPISignalChainWriter.linkKpiToSignal. Keep this additive and non-fatal (a Signal-write failure must not fail the KPI write), consistent with the best-effort pattern used elsewhere in canonical-writer.ts.",
+    "Determine where canonical KPI records originate in the pipeline (grep for how accelerator/metric computation currently flows — see the 'accelerator-trigger' queue path in services/pipeline/src/index.ts). Route that path to use KPICanonicalWriter so KPIs become first-class records, then flow into the evaluator above. If no such producer exists yet, add a minimal, tested KPI ingestion entry (function) that the queue/accelerator path can call, rather than leaving the writer unused.",
+    "Connect KPI records to entity projections/workbench views: in packages/projection-engine (business-context-enricher.ts and/or the entity assembler), source the entity's KPIs from the first-class spine.kpi_records (by entity_type/entity_id) in addition to the existing entity-level KPI dimension fields, so a projected entity carries its governing first-class KPIs. Keep the existing entity-level dimension behavior working (backward compatible). If projection-engine cannot reach Neon directly in this architecture, expose the KPIs through the same read path the projection engine already uses and wire that; decide based on the actual data-access pattern you observe.",
+    "Add tests: (a) KPI evaluation unit tests covering no-breach, warning breach, critical breach, and trend-based signal generation; (b) an integration test (mocked Neon SQL + mocked D1, following kpi-signal-writer.test.ts / e2e/canonicalization-to-continuity.test.ts patterns) asserting KPI write -> Signal auto-generated -> kpi_signal_links row created with chain_state 'signal_created'; (c) a projection-engine test asserting a projected entity surfaces its first-class KPIs.",
+    "Update the G-19 gap entry in docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md with a dated fix note describing the KPI evaluation, the KPI->Signal auto-generation via KPISignalChainWriter, and the projection wiring; move the completed items out of 'Remaining'."
+  ],
+  "acceptance_criteria": [
+    "A KPI threshold/trend evaluator exists and, given a breaching KPI, produces a CanonicalSignalRecord proposal; given a healthy KPI, produces none.",
+    "Writing a KPI record auto-generates and persists a Signal via SignalCanonicalWriter and links it via KPISignalChainWriter.linkKpiToSignal (chain_state 'signal_created'), with Signal generation non-fatal to the KPI write.",
+    "The pipeline path that produces KPIs routes through KPICanonicalWriter (KPIs are first-class records, not only entity-level dimensions).",
+    "A projected entity surfaces its governing first-class KPIs while existing entity-level KPI dimension behavior remains intact.",
+    "New unit + integration + projection tests pass; `pnpm --filter @integratewise/pipeline test` and `pnpm --filter @integratewise/projection-engine test` pass with no fewer passing than baseline (plus new tests).",
+    "The G-19 register entry is updated to reflect the wiring."
+  ],
+  "verification": [
+    "pnpm --filter @integratewise/pipeline test",
+    "pnpm --filter @integratewise/projection-engine test",
+    "pnpm --filter @integratewise/pipeline typecheck"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
