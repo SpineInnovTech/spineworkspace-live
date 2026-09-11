@@ -1,0 +1,42 @@
+{
+  "project_type": "TypeScript monorepo (Turborepo + pnpm, Node 22). Services are Cloudflare Workers (Hono); packages are shared TS libraries. Host-federated capability fabric.",
+  "language": "TypeScript",
+  "build_system": "Turborepo + pnpm. Full workspace build is PRE-EXISTINGLY RED (unresolved imports; spine-schema#build has a known DTS duplicate-export failure that aborts the governed-chain build step). This is BASELINE, not a regression. Validate per-package instead.",
+  "test_framework": "vitest (per package: `vitest run`). mcp-pool uses `--passWithNoTests`.",
+  "build_command": "Per-package: `pnpm --filter <pkg> build`. Do NOT rely on full `pnpm build` (pre-existing red).",
+  "test_command": "Scoped: `pnpm --filter @integratewise/capability test|typecheck`; `pnpm --filter @integratewise/mcp-connector test|typecheck`; `pnpm --filter @integratewise/mcp-pool test|typecheck`; `pnpm --filter @integratewise/connector test|typecheck`; and `pnpm test:governed-chain` when the governed chain is touched.",
+  "verification_instructions": "For every package changed, run its `test` and `typecheck` filters and compare error/test counts against the recorded baseline below. Record baseline-vs-new counts. Do not treat pre-existing cross-package errors as regressions.",
+  "snapshot_or_generated_files": "None relevant. planHash is pinned by a regression test in packages/capability (route.test.ts) — any change that alters planHash is a FAILURE.",
+  "setup_instructions": "Dependencies already installed. Repo already on branch arch/host-federated-capability with clean tree. Commit onto THIS branch (do NOT branch off main, do NOT push, do NOT open a PR).",
+  "environment_constraints": "Network OPEN_INTERNET. Commit onto branch arch/host-federated-capability so work flows into already-open PR #165. NEVER push or open PRs.",
+  "contribution_requirements": "docs/canonical/00-*.md is the ONLY architecture authority and must stay byte-for-byte untouched. 09-CAPABILITY-FABRIC-AND-ADK.md is the downstream target spec. 17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md is the alignment doc holding gaps G-01..G-38; update relevant gap statuses to CLOSED/PARTIAL with dated fix notes in the same evidence-with-file:line style used for G-32..G-38. ADRs live in docs/canonical/adr/ as ADR-2026-MM-DD-NN-slug.md; add a new date-namespaced ADR ONLY for a genuinely new decision. Must remain consistent with ACCEPTED ADR-2026-09-06-03 (Spine-is-the-context-authority).",
+  "key_patterns": "FROZEN INVARIANTS (never violate): CapabilityRoute = 'connector'|'mcp_pool' union + its planHash binding in packages/capability/src/execution-plan.ts unchanged; RiskClass = read|low|medium|high|critical union + RISK_CLASSES/RISK_ORDER ordering (governance.ts/registry.ts) unchanged (reconcile by mapping, never fork). Twin proposes/never writes; ack != done; degraded != empty; discovery != execution; no direct external writes; same governed path for human and AI; canonical truth = Neon Postgres (not D1); Capability->Govern->Hermes separation and Hermes' refusal to do canonical Spine writes must not be redesigned. Every new contract field / schema column MUST be OPTIONAL/additive and backward-compatible. Fail-closed gate pattern to mirror: packages/capability/src/authorization.ts:113-124 (throw on failure, deliberately no 'warn and continue' branch).",
+  "relevant_files": [
+    "packages/capability/src/contracts.ts (SemanticCapability at lines ~62-69; ConnectionBinding + authorizationStatus already exist ~140-220; health-axis split doc comment already present)",
+    "packages/capability/src/risk-taxonomy.ts (FederatedRiskClass mapping - G-35 mapping half already done)",
+    "packages/capability/src/risk-taxonomy.test.ts (test pattern for taxonomy)",
+    "packages/capability/src/registry.ts (FabricCapabilityResolver.resolve ~180-265; filters connections by connection.status !== 'healthy'; RISK_ORDER ~268)",
+    "packages/capability/src/resolution.test.ts (resolver test pattern)",
+    "packages/capability/src/federation-contracts.test.ts (ConnectionBinding construction test pattern)",
+    "packages/spine-schema/src/tenant-schema.ts (ConnectionBinding entity fields ~254-270; authorization_status enum column already added; entity health enum = healthy|degraded|revoked|error)",
+    "services/connector/src/routes/capability.ts:241-249 (revocation handler: bare UPDATE tenant_connections SET status='revoked')",
+    "services/connector/src/routes/internal.ts:129-133 (second revocation UPDATE)",
+    "services/connector/test/capability-routes.test.ts (fake D1 test harness pattern for connector routes)",
+    "services/mcp-connector/src/context-boundary.ts (ContextBoundary/ContextBoundaryRequestSchema; fail-closed on DB error already; purpose/scope/permissions/policyRefs)",
+    "services/mcp-connector/src/governance-client.ts (actorHeaders builds x-tenant-id/x-workspace-id/x-actor-id/x-actor-type/x-correlation-id; GovernanceUnavailableError/GovernanceRejectedError)",
+    "services/mcp-connector/src/spine-mcp-server.ts (dispatchSpineTool ~ tool-surface dispatch; createSpineMcpServer sets CallToolRequestSchema handler - the fail-closed envelope check must run BEFORE dispatchSpineTool)",
+    "services/mcp-connector/src/mcp-server.ts (second MCP server surface)",
+    "services/mcp-connector/src/middleware/actor.ts (resolveActor, validateActorCanAccessTool - existing permission gate pattern)",
+    "services/mcp-pool/src/invocation-router.ts (InvocationRouter.invoke; routes through registry.resolveWithGovernance)",
+    "services/mcp-pool/src/types.ts (InvocationContext: tenantId/userId/correlationId - the pool-side context shape)",
+    "docs/canonical/adr/ADR-2026-09-06-03-spine-is-the-context-authority.md:184-185 (item 3 = enforcement point; 'until middleware fails closed, the law is advisory')",
+    "docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md (G-35 ~line 274, G-37 ~line 320, G-38 ~line 342, G-21 ~line 924)"
+  ],
+  "directory_structure": "packages/capability = the capability fabric (contracts, registry/resolution, authorization gate, risk taxonomy). packages/spine-schema = canonical entity/field schema (ConnectionBinding entity). services/connector = connector-lifecycle Worker (revocation handler). services/mcp-connector = public MCP tool surface (spine-mcp-server, mcp-server, context-boundary, governance-client, middleware). services/mcp-pool = governed internal MCP invocation router. docs/canonical = architecture authority (00 frozen), target spec (09), gap register (17), ADRs (adr/).",
+  "baselines": {
+    "@integratewise/capability": "test: 65 pass (9 files); typecheck: clean (0 errors)",
+    "@integratewise/mcp-connector": "test: 53 pass (6 files); typecheck: clean (0 errors)",
+    "@integratewise/mcp-pool": "test: 21 pass (4 files); typecheck: clean (0 errors)",
+    "@integratewise/connector": "test: 17 pass (2 files); typecheck: 5 PRE-EXISTING errors ALL in ../loader/src/index.ts (a dependency), 0 errors in services/connector/src"
+  }
+}

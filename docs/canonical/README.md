@@ -66,7 +66,7 @@ docs/canonical/
   06-IDENTITY-CONFIG-INTEGRATION-DISCOVERY-ACTIVATION.md
   07-INGESTION-FOUR-FLOWS-AND-GOVERNED-WRITES.md
   08-PROJECTION-UI-AND-CONTEXT-COMPOSITION.md
-  09-CAPABILITY-FABRIC-AND-ADK.md
+  09-CAPABILITY-FABRIC-AND-ADK.md                   ✅ written (downstream spec — host-federated capability architecture)
   10-GOVERNANCE-AUTHORITY-AND-APPROVAL.md
   11-HERMES-EXECUTION-AND-PROVIDERS.md
   12-SYNC-VERIFICATION-RECONCILIATION.md
@@ -115,6 +115,23 @@ The founder's **Canon 6.1.0 — Schema/SSOT expansion** suite is adopted verbati
 The suite expands the logical Business Context Spine contract only; the Founder Canon and `00`
 still govern the product hierarchy, memory boundaries, authority model, execution model and
 four-flow architecture.
+
+### The host-federated capability spec (2026-09-11)
+
+[`09-CAPABILITY-FABRIC-AND-ADK.md`](09-CAPABILITY-FABRIC-AND-ADK.md) fills the Appendix B `09-`
+slot as a **downstream implementation specification** — the same class as the `06-` 6.1 connector
+suite and the `01-` operating model. It states the **target** host-federated capability
+architecture (host federation boundary, Capability Fabric contract, `ConnectionBinding` lifecycle,
+Spine-governed execution) and does **not** redefine `00`; it carries an explicit Reconciliation
+section keeping it consistent with the accepted context-envelope law
+([`ADR-2026-09-06-03`](adr/ADR-2026-09-06-03-spine-is-the-context-authority.md)), host-first
+routing ([`ADR-2026-09-04-09`](adr/ADR-2026-09-04-09-host-first-capability-routing.md)), OmniRoute
+containment/fork ([`ADR-2026-09-06-01`](adr/ADR-2026-09-06-01-omniroute-runtime-containment.md) /
+[`ADR-2026-09-06-02`](adr/ADR-2026-09-06-02-integratewise-runtime-fork-vendored-omniroute.md)), and
+local route scope ([`ADR-2026-09-03-01`](adr/ADR-2026-09-03-01-local-execution-route-scope.md)).
+The host federation boundary it draws is frozen in
+[`ADR-2026-09-11-01`](adr/ADR-2026-09-11-01-host-federation-boundary.md); the measured delta between
+this target and the code is evidence-only in the `17-` register.
 
 ### Numbering note
 

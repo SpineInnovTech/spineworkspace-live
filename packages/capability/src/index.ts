@@ -13,6 +13,7 @@
 
 export * from "./runtime-result";
 export * from "./contracts";
+export * from "./risk-taxonomy";
 export * from "./canonical-json";
 export * from "./registry";
 export * from "./execution-plan";

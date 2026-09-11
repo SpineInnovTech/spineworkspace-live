@@ -256,6 +256,18 @@ export const CANONICAL_BUSINESS_FIELDS: TenantFieldDefinition[] = [
   { name: "scopes", type: "array", description: "OAuth/API granted scopes", required: true, domain: "Platform", entity_type: "ConnectionBinding" },
   { name: "consent", type: "boolean", description: "User explicit consent status", required: true, domain: "Platform", entity_type: "ConnectionBinding" },
   { name: "health", type: "enum", description: "Connection operational health", required: true, domain: "Platform", enum_values: ["healthy", "degraded", "revoked", "error"], entity_type: "ConnectionBinding" },
+  // Host-federation lifecycle fields (09 §4/§5). ADDITIVE + NON-required so no existing
+  // ConnectionBinding consumer breaks; none of the fields above is removed or made optional.
+  // These persist the runtime ConnectionBinding shape (packages/capability contracts) against
+  // the canonical cnb_ ConnectionBinding entity; the runtime `Connection` type is distinct.
+  { name: "transport", type: "enum", description: "How the host exposes the capability (federation transport, orthogonal to server route)", required: false, domain: "Platform", enum_values: ["mcp", "host_api", "native_oauth", "local", "a2a"], entity_type: "ConnectionBinding" },
+  { name: "authorization_status", type: "enum", description: "Authorization lifecycle status of the binding", required: false, domain: "Platform", enum_values: ["active", "expired", "revoked", "degraded"], entity_type: "ConnectionBinding" },
+  { name: "granted_scopes", type: "array", description: "Scopes actually granted at bind time", required: false, domain: "Platform", entity_type: "ConnectionBinding" },
+  { name: "discovered_at", type: "date", description: "When the capability was discovered/bound", required: false, domain: "Platform", entity_type: "ConnectionBinding" },
+  { name: "expires_at", type: "date", description: "When the binding/authorization expires", required: false, domain: "Platform", entity_type: "ConnectionBinding" },
+  { name: "capability_version", type: "string", description: "Version of the bound capability definition", required: false, domain: "Platform", entity_type: "ConnectionBinding" },
+  { name: "policy_refs", type: "array", description: "Governing policy references for the binding", required: false, domain: "Platform", entity_type: "ConnectionBinding" },
+  { name: "route_id", type: "string", description: "Discovery-time route descriptor id (orthogonal to the planHash-bound server route)", required: false, domain: "Platform", entity_type: "ConnectionBinding" },
   { name: "schema_version", type: "string", description: "Canonical schema version", required: true, domain: "Platform" },
 ];
 

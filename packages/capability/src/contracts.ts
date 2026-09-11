@@ -69,6 +69,29 @@ export interface SemanticCapability {
   readonly description: string;
   readonly inputSchema: JSONSchema;
   readonly outputSchema?: JSONSchema;
+
+  /**
+   * The 09 §4 semantic intent phrase: the provider-free statement of what the
+   * capability means to a human or Twin. OPTIONAL/additive for backward
+   * compatibility — a SemanticCapability constructed without it stays valid and
+   * existing literals compile unchanged.
+   */
+  readonly semanticIntent?: string;
+
+  /**
+   * The 09 §4 evidence requirements a governed invocation of this capability
+   * must satisfy (e.g. required receipts/attestations). OPTIONAL/additive for
+   * backward compatibility — a SemanticCapability constructed without it stays
+   * valid and existing literals compile unchanged.
+   */
+  readonly evidenceRequirements?: readonly string[];
+
+  /**
+   * The 09 §4 governing policy references that apply to this capability.
+   * OPTIONAL/additive for backward compatibility — a SemanticCapability
+   * constructed without it stays valid and existing literals compile unchanged.
+   */
+  readonly policyRefs?: readonly string[];
 }
 
 /**
@@ -83,6 +106,29 @@ export interface SemanticCapability {
  * execution plan, so the approved planHash binds the route choice.
  */
 export type CapabilityRoute = "connector" | "mcp_pool";
+
+/**
+ * Federation transport: HOW a host exposes a capability at discovery/binding
+ * time (09 §4/§5). This is ORTHOGONAL to the server-side {@link CapabilityRoute}
+ * union: `route` names the two server dispatchers the runtime operates
+ * (`connector` | `mcp_pool`, stamped into the immutable ExecutionPlan and bound
+ * by planHash), whereas `transport` describes the exposure mechanism a host
+ * advertised. `local`, `a2a`, `host_api` and `native_oauth` are transports, not
+ * server routes, so they do not contradict the frozen route set (see
+ * ADR-2026-09-11-02 and ADR-2026-09-03-01). Purely descriptive/additive: it is
+ * never added to the ExecutionPlan body and never affects planHash.
+ */
+export type CapabilityTransport = "mcp" | "host_api" | "native_oauth" | "local" | "a2a";
+
+/**
+ * Federated (write-blast-radius) risk taxonomy from 09 §4:
+ * `read` < `draft` < `internal_write` < `external_write`. This is DISTINCT from
+ * the load-bearing severity-magnitude {@link RiskClass} (`read|low|medium|high|critical`)
+ * that drives resolution ordering and governance thresholds. The two vocabularies
+ * are reconciled by an explicit mapping in `risk-taxonomy.ts` (NOT duplicated or
+ * merged); only `read` is shared verbatim.
+ */
+export type FederatedRiskClass = "read" | "draft" | "internal_write" | "external_write";
 
 export interface ToolCapability {
   readonly id: string;
@@ -107,6 +153,13 @@ export interface ToolCapability {
 
   /** Governing execution route. Omitted = "connector". */
   readonly route?: CapabilityRoute;
+
+  /**
+   * Optional federation transport describing HOW the host exposed this
+   * capability (09 §4). Purely descriptive and orthogonal to {@link route};
+   * additive so existing tools/plans are unaffected. Not stamped into the plan.
+   */
+  readonly transport?: CapabilityTransport;
 }
 
 /** Tenant-owned, credentialled instance of a connector definition. */
@@ -123,6 +176,93 @@ export interface Connection {
   readonly status: ConnectionStatus;
   readonly ownerActorId?: string;
   readonly lastCheckedAt?: string;
+}
+
+/**
+ * Authorization lifecycle state of a federated {@link ConnectionBinding}
+ * (09 §4/§5). Distinct from {@link ConnectionStatus} (the runtime `Connection`
+ * health/credential state) and from the `health` axis below.
+ */
+export type ConnectionBindingAuthorizationStatus = "active" | "expired" | "revoked" | "degraded";
+
+/**
+ * Operational health of a federated binding (09 §4). This is the OPERATIONAL
+ * axis only — `revoked` deliberately does NOT live here; it moved to the
+ * separate authorization axis {@link ConnectionBindingAuthorizationStatus}.
+ *
+ * VOCABULARY-SPLIT NOTE (intended divergence): the pre-existing canonical
+ * `cnb_` ENTITY `health` column (`packages/spine-schema/src/tenant-schema.ts`)
+ * enumerates `healthy | degraded | revoked | error`, which overloads operational
+ * health with authorization (`revoked`) and a generic failure state (`error`).
+ * This runtime type splits that overloaded column into two orthogonal axes:
+ * operational `health` (`healthy | degraded | unavailable`) and authorization
+ * {@link ConnectionBindingAuthorizationStatus} (`active | expired | revoked |
+ * degraded`). The split is intentional; consequently the two `health` value
+ * sets no longer match. A future persistence layer that maps this runtime type
+ * onto the entity's `health` column MUST translate explicitly and MUST NOT
+ * silently drop or mis-coerce the entity's `revoked`/`error` values — map
+ * entity `revoked` → runtime `authorizationStatus = "revoked"` (and leave
+ * runtime `health` operational), and map entity `error` → runtime `health =
+ * "unavailable"`. See gap G-34 in
+ * docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md.
+ */
+export type ConnectionBindingHealth = "healthy" | "degraded" | "unavailable";
+
+/**
+ * Runtime ConnectionBinding — the discovery/binding record for a federated
+ * capability exposed by a host (09 §4/§5 lifecycle: discover → normalize →
+ * bind → review → grant → resolve → execute → reconcile → revoke).
+ *
+ * DELIBERATELY DISTINCT from two other "binding/connection" concepts, and the
+ * distinction is load-bearing — do NOT conflate:
+ *   1. the canonical `ConnectionBinding` ENTITY (`packages/spine-schema`,
+ *      `kind: "entity"`, prefix `cnb_`, canonical_table `connection_binding`) —
+ *      the persisted spine entity; this runtime type is its in-memory shape at
+ *      the fabric boundary, not the entity itself; and
+ *   2. the tenant-owned runtime {@link Connection} type above (the credentialled
+ *      instance with {@link ConnectionStatus}) — a different thing entirely.
+ *
+ * Additive: introducing this type does not alter the ExecutionPlan or planHash.
+ */
+export interface ConnectionBinding {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly workspaceId: string;
+  /** The federating host that exposed the capability. */
+  readonly host: string;
+  readonly provider?: string;
+  readonly transport: CapabilityTransport;
+  readonly authorizationStatus: ConnectionBindingAuthorizationStatus;
+  readonly grantedScopes: readonly string[];
+  readonly discoveredAt: string;
+  readonly expiresAt?: string;
+  readonly capabilityVersion: string;
+  readonly health: ConnectionBindingHealth;
+  readonly policyRefs: readonly string[];
+}
+
+/**
+ * The 09 §4 federation route DESCRIPTOR: a per-binding discovery/eligibility
+ * record the resolver evaluates business intent, context, identity, task type,
+ * policy, scope, risk, health and budget against. This is a NEW, distinctly
+ * named additive type — it does NOT rename or replace the frozen
+ * {@link CapabilityRoute} union. The server-side dispatcher choice stamped into
+ * the immutable plan remains that union; whether to eventually rename the union
+ * to resolve the 09 §4 name collision is a founder decision (see G-32 /
+ * ADR-2026-09-11-01) and is intentionally left open here.
+ */
+export interface CapabilityRouteDescriptor {
+  readonly capabilityId: string;
+  readonly connectionBindingId: string;
+  readonly routeId: string;
+  readonly toolOrActionName: string;
+  readonly transport: CapabilityTransport;
+  readonly riskClass: FederatedRiskClass;
+  readonly requiresApproval: boolean;
+  readonly allowedRoles: readonly string[];
+  readonly allowedTaskTypes: readonly string[];
+  readonly estimatedCost?: string;
+  readonly latencyClass?: "fast" | "standard" | "slow";
 }
 
 /**

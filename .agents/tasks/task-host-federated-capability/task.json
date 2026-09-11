@@ -1,0 +1,14 @@
+{
+  "task_id": "task-host-federated-capability",
+  "task_description": "Land the Final Host-Federated Capability Architecture as a canonical downstream implementation specification + freezing ADR (Phase 1); survey the code against it and produce a ranked, commit-stamped gap register (Phase 2); and implement the confirmed gaps - formalized section-4 Capability Fabric contract fields (CapabilityTransport, runtime ConnectionBinding lifecycle, CapabilityRouteDescriptor, FederatedRiskClass) and section-8 default-deny enforcement for newly discovered write capabilities - keeping every addition optional/additive and backward-compatible, without redesigning the Capability->Govern->Hermes chain or altering the planHash-bound execution route (Phase 3). Frozen invariants preserved; founder-only decisions (CapabilityRoute union rename; promoting the doc above 00) flagged blocked-on-decision rather than guessed. Reconciles explicitly with the accepted ADR-2026-09-06-03 context-envelope law, ADR-2026-09-04-09 host-first routing, ADR-2026-09-06-01/02 OmniRoute containment, and ADR-2026-09-03-01 local-route scope.",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null,
+  "verification": {
+    "build": "pass",
+    "tests": "pass",
+    "test_quality": "pass",
+    "docker_build": "skipped",
+    "summary": "Independently re-ran final verification on branch arch/host-federated-capability. `pnpm --filter @integratewise/capability typecheck` PASS; `pnpm --filter @integratewise/capability test` PASS 65/65 (50 baseline + 15 new across discovery/federation-contracts/risk-taxonomy). `pnpm --filter @integratewise/spine-schema typecheck` = 33 errors == pre-existing baseline (ZERO new errors introduced by the additive schema fields). Frozen invariants confirmed via git+grep: `export type CapabilityRoute = \"connector\" | \"mcp_pool\";` (contracts.ts:85) and `RiskClass` (contracts.ts:44) unchanged; no ConnectionBinding schema field removed. Test-quality review: planHash regression test pins the real hash 132584ba... and asserts it stays byte-identical even when a ToolCapability carries transport (proves additive fields never enter the immutable plan); default-deny tests prove write-capable tools (by op AND by risk class) are forced enabled=false + review-required while reads stay enabled and existing registerTool semantics are preserved; risk-taxonomy tests exercise real mapping with documented lossy reverse direction. Tests genuinely exercise new code paths and would fail on revert. Docker build skipped (no task-relevant Dockerfile; monorepo full-suite is pre-existingly red per briefing, not a task regression). governed-chain aborts only at the pre-existing spine-schema#build DTS duplicate-export failure (baseline), capability builds+tests green inside the chain."
+  }
+}

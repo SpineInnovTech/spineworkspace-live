@@ -93,6 +93,17 @@ interface ConnectionRow {
   granted_scopes: string;
 }
 
+/**
+ * Whether an error is a D1/SQLite "no such column" failure — the only case for
+ * which the revoke path may fall back to a status-only update (an environment
+ * that has not run migration 014's additive authorization_status column). Any
+ * other error must propagate rather than silently degrade the revoke.
+ */
+function isMissingColumnError(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  return /no such column|has no column|unknown column|no column named/i.test(message);
+}
+
 function unauthorized(env: CapabilityEnv, headers: Headers): boolean {
   if (!env.SERVICE_SECRET) return true;
   return headers.get("x-service-secret") !== env.SERVICE_SECRET;
@@ -230,7 +241,8 @@ app.post("/internal/capability/connections/revoke", async (c) => {
 
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
-  if (!c.env.EDGE_DB) return c.json({ error: "connection_store_unavailable" }, 503);
+  const db = c.env.EDGE_DB;
+  if (!db) return c.json({ error: "connection_store_unavailable" }, 503);
 
   const parsed = RevokeConnectionSchema.safeParse(await c.req.json().catch(() => ({})));
   if (!parsed.success) {
@@ -238,17 +250,37 @@ app.post("/internal/capability/connections/revoke", async (c) => {
   }
 
   const now = new Date().toISOString();
-  const statement = parsed.data.connection_id
-    ? c.env.EDGE_DB.prepare(
-        `UPDATE tenant_connections SET status = 'revoked', updated_at = ?
-          WHERE tenant_id = ? AND id = ?`
-      ).bind(now, tenantId, parsed.data.connection_id)
-    : c.env.EDGE_DB.prepare(
-        `UPDATE tenant_connections SET status = 'revoked', updated_at = ?
-          WHERE tenant_id = ? AND provider = ?`
-      ).bind(now, tenantId, parsed.data.provider);
+  const byId = Boolean(parsed.data.connection_id);
+  const key = parsed.data.connection_id ?? parsed.data.provider;
+  const column = byId ? "id" : "provider";
 
-  await statement.run();
+  // Binding-level revocation (09 §5 step 9 / §8 rule 9): revoke at the BINDING
+  // level by ALSO setting the authorization axis so revoked bindings stop being
+  // resolvable. Backward-compatible: if the additive authorization_status column
+  // is absent in this environment, fall back to the operational status update so
+  // the request never hard-fails.
+  const revokeWith = async (withAuthorization: boolean) => {
+    const setClause = withAuthorization
+      ? "status = 'revoked', authorization_status = 'revoked', updated_at = ?"
+      : "status = 'revoked', updated_at = ?";
+    await db.prepare(
+      `UPDATE tenant_connections SET ${setClause}
+          WHERE tenant_id = ? AND ${column} = ?`
+    )
+      .bind(now, tenantId, key)
+      .run();
+  };
+
+  try {
+    await revokeWith(true);
+  } catch (err) {
+    // The status-only fallback exists ONLY for an environment that has not run
+    // migration 014 (the additive authorization_status column). Narrow the
+    // fallback to that missing-column signal so an unrelated D1 failure is not
+    // silently downgraded to a partial (status-only) revoke reported as success.
+    if (!isMissingColumnError(err)) throw err;
+    await revokeWith(false);
+  }
   return c.json({ revoked: true });
 });
 
