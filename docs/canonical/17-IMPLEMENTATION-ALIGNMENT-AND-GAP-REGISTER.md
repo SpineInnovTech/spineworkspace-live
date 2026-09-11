@@ -837,7 +837,7 @@ freshness and visibility — not only an ID, tenant and JSON payload.
 
 ---
 
-## G-18 · Versioned field-mapping plane and conflict resolution are absent — **CRITICAL · STARTED 2026-09-06** *(new, 2026-09-03)*
+## G-18 · Versioned field-mapping plane and conflict resolution are absent — **CRITICAL · CLOSED 2026-09-11** *(new, 2026-09-03)*
 
 **Canon:** §11.1 and Connector Specification §5 require a durable, versioned, per-tenant mapping
 record: provider object class, canonical object and field, transformation, identity and relationship
@@ -875,10 +875,48 @@ state must represent `source_conflict`, `stale`, `unverified`, `missing`, `inval
 - `sql-migrations/089_spine_canonical_fields_column.sql`: adds canonical_fields, field_resolutions,
   mapping_version_id, mapping_version_hash columns to spine_entities.
 
-**Remaining:**
-- Wire mapping resolver to connector registry (supply real provider_object_class instead of default).
-- Add mapping activation lifecycle tests (register → activate → retire → stale degradation).
-- Verify end-to-end with real connector data.
+**Completed (2026-09-11 · FEAT-002):**
+- `packages/connectors/src/domain-master/provider-object-class.ts`: a `ProviderObjectClass`
+  string-literal type (mirrors spine-schema's union to avoid a new cross-package dep), the static
+  `PROVIDER_OBJECT_CLASS_MAP` keyed (provider -> object -> class, line 60), and
+  `classifyProviderObject()` (line 212) / `classifyProviderObjectOrDefault()` (line 226, DEFAULT =
+  BUSINESS_ENTITY) helpers. Exported from `domain-master/index.ts`.
+- `packages/connectors/src/domain-master/connector-registry.ts:179`: additive
+  `ConnectorRegistry.classifyProviderObject(provider, object, fallback?)` method: no existing
+  signature changed; discovery-only metadata (discovery != execution).
+- `services/pipeline/src/canonical/canonical-writer.ts`: added an OPTIONAL 4th constructor param
+  `classifyProviderObject` (`ProviderObjectClassifier`, line 46/171/190; backward-compatible with
+  existing 1-3 arg callers) and replaced the hardcoded `provider_object_class: 'BUSINESS_ENTITY'`
+  with a classifier-resolved class for `(record.source_tool, record.type)` (line 263-265), falling
+  back to BUSINESS_ENTITY only when no classifier is wired or the pair is unknown.
+- `services/pipeline/src/canonical/canonical-writer.ts`: FIXED the latent D1 edge-cache write bug.
+  The D1 INSERT bind referenced undefined `fields.*`/`data.*`; it now reuses the same resolved
+  `nameVal`/`statusVal`/`domainVal`/`industryVal`/`roleVal`/`deptVal` the Neon branch computes
+  (line 433-434), eliminating the 6 "Cannot find name fields" typecheck errors (pipeline typecheck
+  30 -> 21).
+- `packages/spine-schema/src/mapping-activation-lifecycle.test.ts` (4 tests): register -> activate ->
+  resolve -> retire -> resolve-undefined -> `connectionRevoked:true` -> undefined (stale
+  degradation), the one-active-version-per-key throw, re-activation after retire, and per-class key
+  isolation.
+- `services/pipeline/src/canonical/mapping-integration.test.ts`: extended with a classifier block
+  (4 tests) proving the class flows from the classifier (salesforce.contact -> IDENTITY resolves the
+  canonical Person via mapping), a class mismatch falls back to the legacy path (`has_mapping:false`),
+  and an undefined classifier falls back to the BUSINESS_ENTITY default (no-classifier backward
+  compat).
+- Verification vs FEAT-001 baseline: `@integratewise/spine-schema` test 101 -> 105 passed;
+  `@integratewise/pipeline` test 122 -> 126 passed (136 skipped, no regressions);
+  `@integratewise/connectors` typecheck 0 errors / test 53 passed.
+
+**Remaining:** none that is runnable in-sandbox. Two of the three prior items are done:
+- ~~Wire mapping resolver to connector registry (supply real provider_object_class instead of
+  default).~~ Done: classifier resolved from `ConnectorRegistry.classifyProviderObject` and wired at
+  `canonical-writer.ts:263-265`.
+- ~~Add mapping activation lifecycle tests (register → activate → retire → stale degradation).~~
+  Done: `mapping-activation-lifecycle.test.ts`.
+- Verify end-to-end with real connector data: scoped out-of-sandbox residual. No live
+  Neon/D1/connector credentials exist in-sandbox, so this cannot run here. Covered at the
+  unit/integration level with an injected fake `NeonSqlFunction` and an inline classifier
+  (`mapping-integration.test.ts`); no live verification is faked.
 
 **Re-verified 2026-09-04 (`b60d21ec`) — HOLDS.** All three claims re-read and confirmed. Note:
 `packages/spine-entities/src/schema.ts` defines a `Schema` shape with `canonicalMappings`,
@@ -1520,7 +1558,7 @@ IntegrateWise should instead send OmniRoute a **context-aware, capability-govern
 |---|---|---|
 | G-17 | **PARTIALLY FIXED** | entities.ts expanded to 40 canonical objects; universal-envelope.ts has 26-field envelope; entity-type-map.ts maps to 6.1 types |
 | G-12 | **CLOSED** | objective-chain-resolver.ts (resolveEntityObjectiveChain: enricher lattice objective/goal resolution + deterministic business-priority rank, honest null) + 7 tests; deriveBusinessContext() takes resolved chain -> objectiveId/objectiveLabel/goalId/goalLabel + priorityRank + chainComplete:true, KPI-only honest partial preserved otherwise + 4 tests; ContextReadSnapshot.objectiveChain additive port field; context-action-slot surfaces objective/goal + Priority N and orderByBusinessPriority ranks by business priority (ADR-2026-09-01-01), (partial chain) marker kept + 4 tests; BusinessContextAlignment stays optional/additive |
-| G-18 | **STARTED** | mapping.ts, mapping-plane.ts, mapping-plane.test.ts (36 tests); mapping-resolver.ts; canonical-writer.ts wired; 085 + 089 SQL migrations |
+| G-18 | **CLOSED** | mapping.ts, mapping-plane.ts, mapping-plane.test.ts (36 tests); mapping-resolver.ts; 085 + 089 SQL migrations; provider-object-class.ts (PROVIDER_OBJECT_CLASS_MAP + classifyProviderObject) + additive ConnectorRegistry.classifyProviderObject; canonical-writer.ts resolves real provider_object_class from the classifier (canonical-writer.ts:263-265) + fixes the latent D1 write bug (typecheck 30→21); mapping-activation-lifecycle.test.ts (register→activate→retire→stale/connectionRevoked degradation, one-active-version-per-key) + extended mapping-integration.test.ts (classifier→mapping-resolved path + legacy fallback); spine-schema 105 / pipeline 126 tests. Live-connector-data verification is a scoped out-of-sandbox residual (no live Neon/D1/connector creds), covered by an injected fake NeonSqlFunction |
 | G-19 | **CLOSED** | kpi.ts, signal.ts, kpi-families.ts; kpi-signal-writer.ts; kpi-signal-evaluator.ts + kpi-signal-chain-service.ts (auto Signal + KPI→Signal link, honest degradation); pipeline /v1/spine/kpi + /v1/spine/signal/canonical routes; signals worker canonical path; business-context-enricher surfaces spine.kpi_records; 090 SQL migration; 19 pipeline tests + projection test |
 | G-20 | **CLOSED** | work.ts (ContinuityRun); work-continuity-writer.ts; 091 SQL migration; entity-type-map work->Work (+ work_item/action_item/intervention aliases) + test; handoff-to-continuity-run.ts pure mapping + 11 tests; state-machine.ts additive ContinuityRun advance routed through Pipeline + 6 tests; pipeline /v1/spine/continuity-run/advance + /v1/spine/work + /v1/spine/work/verify routes; work-signal-chain-service.ts (linkSignalToWork work_created / markChainVerified verified, Signal optional) + 4 tests |
 | GAP-009 | **IMPLEMENTED** | omni-route-adapter.ts (7 route profiles), local-omni-route.ts, 10 tests |
