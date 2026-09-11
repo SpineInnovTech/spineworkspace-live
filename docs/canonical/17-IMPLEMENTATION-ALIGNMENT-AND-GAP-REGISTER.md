@@ -194,7 +194,144 @@ redesign:
 > `@integratewise/projection-engine` passes 54/54 and `@integratewise/capability` 50/50,
 > including new `denied` / `bounded_delegation` cases. See per-gap notes below for status.
 
+> ## Surveyed against the 09 host-federation spec — 2026-09-11
+>
+> Surveyed at `4c1f5829c4697798bc3b7f3da5959663fdd5cdb4` (branch `arch/host-federated-capability`)
+> against [`09-CAPABILITY-FABRIC-AND-ADK.md`](09-CAPABILITY-FABRIC-AND-ADK.md), the downstream
+> implementation specification for host-federated capability discovery landed this pass. The 09
+> spec's "Relationship to code today" note names this register as the authority for observed
+> state, so the measured delta between that target and the code lives here as evidence only. This
+> is a scoped survey banner; it does not restamp the file-level **Describes commit** header. New
+> gaps are **G-32 onward** (highest prior id was G-31); each references 09 by section number.
+>
+> **Method:** every `Code:` claim below was re-read from the file it names on this branch before
+> being written. `packages/capability` is dependency-free; the fabric contracts live in
+> `packages/capability/src/contracts.ts` and `execution-plan.ts`, the runtime authority in
+> `authorization.ts` and `registry.ts`, and the `ConnectionBinding` entity in
+> `packages/spine-schema`.
+>
+> **Aligned — recorded so the survey does not invent a gap where code already satisfies the rule:**
+> 09 §8 rule 5 (no direct external writes) and rule 2 (discovery is not execution) are enforced in
+> the governed chain today. `packages/capability/src/authorization.ts:118-124` is a single gate
+> in front of provider dispatch with "deliberately no 'warn and continue' branch"; it refuses a
+> `denied` decision (`decision_denied`, `authorization.ts:196-200`), a `blocked` decision
+> (`decision_blocked`, `:201-205`), plan tampering, and every tenant/actor/plan/input mismatch
+> before any dispatch. The catalogue service is descriptive only (recorded in this document's
+> "Capability Fabric → Governance → Hermes — correctly built" section). The residual enforcement
+> gap for these rules is at the MCP tool surface, recorded precisely as **G-37** rather than
+> re-opened here.
+
 Ranked by structural consequence, not by effort.
+
+---
+
+## G-32 · `CapabilityRoute` names two different things — narrow server-dispatcher union vs the 09 §4 route-descriptor object — **CRITICAL · PARTIAL (descriptor landed 2026-09-11; union rename OPEN / blocked on founder decision)** *(new, 2026-09-11)*
+
+Ranked first because it is a naming collision on the identifier the immutable plan is built around: two incompatible meanings compete for `CapabilityRoute`, and the one stamped into the plan is bound by `planHash`.
+
+**Canon (09 §4):** `CapabilityRoute` is a rich **object** — `{ capabilityId; connectionBindingId; routeId; toolOrActionName; transport; riskClass; requiresApproval; allowedRoles; allowedTaskTypes; estimatedCost?; latencyClass? }` — the per-binding eligible route the resolver evaluates business intent, context, identity, task type, policy, scope, risk, health and budget against.
+
+**Code:** `packages/capability/src/contracts.ts:85` defines `export type CapabilityRoute = "connector" | "mcp_pool";` — a narrow **union** of the two server-side dispatchers, documented at `contracts.ts:78-84` as "The resolved route is stamped into the immutable execution plan, so the approved planHash binds the route choice." It is stamped at `packages/capability/src/execution-plan.ts:74` (`readonly route: CapabilityRoute;`) and `execution-plan.ts:120` (`route: resolved.toolCapability.route ?? "connector"`), then included in the `contentHash(body)` at `execution-plan.ts:128`. [ADR-2026-09-03-01](adr/ADR-2026-09-03-01-local-execution-route-scope.md) froze that the fabric models only the routes the server runtime operates (`connector`, `mcp_pool`); Local is a client-proximity path, not a server adapter. 09 §4's own reconciliation note (its "Reconciliation with accepted ADRs" section) already flags this as a *different axis*: `transport` is HOW a host exposes a capability, `route` is the governed server dispatcher.
+
+**Consequence:** the same identifier means "server dispatcher enum bound by planHash" in code and "per-binding eligible route object" in the target spec. Naively adopting the 09 §4 object under the existing name would either break `planHash` (the union value is part of the hashed plan body) or silently reinterpret a frozen field, and either way collides with the ADR-2026-09-03-01 freeze.
+
+**Required fix (orthogonal, not a rename):** keep the frozen `CapabilityRoute` union as the server dispatcher stamped into the plan; introduce a *separate* route-descriptor type (e.g. `CapabilityRouteDescriptor`) for the 09 §4 object and a `transport` axis (see **G-33**) so the discovery/binding vocabulary sits beside, not on top of, the dispatcher union. **Renaming the union is a founder decision** — recorded in [ADR-2026-09-11-01](adr/ADR-2026-09-11-01-host-federation-boundary.md) — so the union half stays **OPEN / blocked-on-decision**; the additive descriptor type is **STARTED** (Phase 3 of this task introduces `CapabilityRouteDescriptor` + the `transport` axis as optional/additive contracts).
+
+**Fix 2026-09-11 — PARTIAL (descriptor half CLOSED; union rename OPEN).** `packages/capability/src/contracts.ts` now defines `CapabilityRouteDescriptor` — the additive 09 §4 route-descriptor object (`capabilityId`, `connectionBindingId`, `routeId`, `toolOrActionName`, `transport`, `riskClass: FederatedRiskClass`, `requiresApproval`, `allowedRoles`, `allowedTaskTypes`, `estimatedCost?`, `latencyClass?`) — sitting BESIDE, not on top of, the frozen `export type CapabilityRoute = "connector" | "mcp_pool";` union. The union is unchanged: still stamped at `execution-plan.ts:74/120` and bound by `contentHash(body)` at `:128`; a pinned-planHash regression test (`federation-contracts.test.ts`) proves the immutable plan and its hash are byte-identical after the additive change. **Still OPEN / blocked-on-founder-decision:** whether to eventually RENAME the union to free the `CapabilityRoute` identifier for the descriptor object (recorded in [ADR-2026-09-11-01](adr/ADR-2026-09-11-01-host-federation-boundary.md); the orthogonality of the two axes is recorded in [ADR-2026-09-11-02](adr/ADR-2026-09-11-02-federation-transport-orthogonal-to-execution-route.md)).
+
+---
+
+## G-33 · The 09 §4 `transport` axis does not exist in code — **HIGH · CLOSED 2026-09-11** *(new, 2026-09-11)*
+
+**Canon (09 §4/§5):** every `ConnectionBinding` and `CapabilityRoute` carries `transport: "mcp" | "host_api" | "native_oauth" | "local" | "a2a"` — the discovered mechanism by which a host exposes a capability, distinct from the server-side dispatch route (see **G-32**). 09's reconciliation note makes the axis explicit: `local`, `a2a`, `host_api`, `native_oauth` are transports, not server routes, and so do not contradict the frozen `connector | mcp_pool` route set.
+
+**Code:** no `transport` field or enum exists in the fabric contracts. `packages/capability/src/contracts.ts` carries `CapabilityRoute` (`:85`), `RiskClass` (`:44`), `ConnectionStatus` (`:113`) and `ToolCapability` (with `route?` at `:109`) but nothing modelling exposure mechanism; `execution-plan.ts` stamps only `route`. The `ConnectionBinding` runtime schema (`packages/spine-schema/src/tenant-schema.ts:254-258`) has no `transport` column. Grep for the enum literals (`host_api`, `native_oauth`, `a2a`) across `packages/capability` and `packages/spine-schema` returns no matches.
+
+**Consequence:** the fabric cannot record or reason about how a federated capability is exposed, so it cannot distinguish an MCP-exposed tool from a host-API action or a local grant at discovery/binding time — the exact distinction 09 §2 (the host-federation boundary) and §5 (bind/review) depend on.
+
+**Required fix:** add an additive optional `transport` axis to the ConnectionBinding lifecycle fields (**G-34**) and to the route descriptor (**G-32**), as a discovery-time descriptor that never mutates the frozen server-side `route`. **STARTED** — Phase 3 introduces the `transport` axis alongside the route descriptor.
+
+**Fix 2026-09-11 — CLOSED.** `packages/capability/src/contracts.ts` defines `export type CapabilityTransport = "mcp" | "host_api" | "native_oauth" | "local" | "a2a";` documented as the federation exposure axis, ORTHOGONAL to the frozen `CapabilityRoute` union. It is carried on the runtime `ConnectionBinding` type, on `CapabilityRouteDescriptor`, and as an optional `transport?` on `ToolCapability`; the ConnectionBinding runtime schema (`packages/spine-schema/src/tenant-schema.ts`) gains a non-required `transport` enum column. It is purely descriptive: never stamped into the ExecutionPlan and never part of planHash (proven by the pinned-hash regression test). The engineering decision that transport is orthogonal to route is recorded in [ADR-2026-09-11-02](adr/ADR-2026-09-11-02-federation-transport-orthogonal-to-execution-route.md).
+
+---
+
+## G-34 · `ConnectionBinding` lifecycle fields from 09 §4/§5 are absent from the runtime schema and from any TS type — **HIGH · CLOSED 2026-09-11** *(new, 2026-09-11)*
+
+**Canon (09 §4/§5):** `ConnectionBinding` carries `transport`, `authorizationStatus: "active" | "expired" | "revoked" | "degraded"`, `grantedScopes`, `discoveredAt`, `expiresAt?`, `capabilityVersion`, `health: "healthy" | "degraded" | "unavailable"`, and `policyRefs`, and moves through the nine-step lifecycle (discover → normalize → bind → review → grant → resolve → execute → reconcile → revoke).
+
+**Code:** `ConnectionBinding` is a canonical **entity** (`packages/spine-schema/src/entities.ts:529-539`, `kind: "entity"`, `hasLifecycle: true`, `prefix: "cnb_"`, `canonical_table: "connection_binding"`). Its runtime schema fields in `packages/spine-schema/src/tenant-schema.ts:254-258` are only `provider`, `connection_status`, `scopes`, `consent`, and `health` (enum `healthy | degraded | revoked | error`). None of `transport`, `authorizationStatus`, `grantedScopes`, `discoveredAt`, `expiresAt`, `capabilityVersion`, `policyRefs`, or `routeId` is present in that schema, and no TS interface for the binding declares them. A **separate runtime `Connection` type** exists in `packages/capability/src/contracts.ts:115-126` (the tenant-owned credentialled instance, `ConnectionStatus = healthy | degraded | expired | revoked | unavailable` at `:113`, with `grantedScopes` at `:122`) — this is distinct from the `ConnectionBinding` entity and must not be conflated with it.
+
+**Consequence:** the binding entity cannot record authorization lifecycle, discovery/expiry timestamps, capability versioning, or its governing policy references, so the 09 §5 lifecycle (especially step 4 review and step 9 revoke) has no schema to persist against and the entity's declared `hasLifecycle: true` is unbacked by fields.
+
+**Required fix:** extend the `ConnectionBinding` runtime schema (and add a TS type) with the 09 §4 fields as **optional/additive, backward-compatible** columns, keeping the entity-vs-runtime-`Connection`-type distinction explicit. **STARTED** — Phase 3 adds the lifecycle fields to the ConnectionBinding schema.
+
+**Fix 2026-09-11 — CLOSED.** Two additions, both additive and backward-compatible: (1) a runtime `ConnectionBinding` TS type in `packages/capability/src/contracts.ts` with the 09 §4/§5 fields (`id`, `tenantId`, `workspaceId`, `host`, `provider?`, `transport`, `authorizationStatus: "active"|"expired"|"revoked"|"degraded"`, `grantedScopes`, `discoveredAt`, `expiresAt?`, `capabilityVersion`, `health: "healthy"|"degraded"|"unavailable"`, `policyRefs`), documented as DISTINCT from both the canonical cnb_ `ConnectionBinding` ENTITY and the tenant-owned runtime `Connection` type; and (2) the ConnectionBinding runtime schema in `packages/spine-schema/src/tenant-schema.ts` gains the missing lifecycle columns (`transport`, `authorization_status`, `granted_scopes`, `discovered_at`, `expires_at`, `capability_version`, `policy_refs`, `route_id`) all as `required: false` alongside the untouched existing `provider`/`connection_status`/`scopes`/`consent`/`health` — no field removed or made required. spine-schema introduces zero new typecheck errors vs the pre-existing baseline red. Binding-level revocation propagation of `authorizationStatus` remains tracked under **G-38** / **G-21** (OPEN).
+
+**Health-axis split note (2026-09-11, review v1 follow-up).** The runtime `ConnectionBinding` deliberately splits the entity's overloaded `health` column into two orthogonal axes: operational `health` (`healthy | degraded | unavailable`) and authorization `authorizationStatus` (`active | expired | revoked | degraded`). This is intended, so the runtime `health` value set (`healthy | degraded | unavailable`) no longer matches the pre-existing canonical `cnb_` entity `health` column (`healthy | degraded | revoked | error`): `revoked` moved to `authorizationStatus` and `error` has no operational-health equivalent. A future persistence layer mapping runtime → entity MUST translate explicitly and MUST NOT silently drop or mis-coerce `revoked`/`error` — map entity `revoked` → runtime `authorizationStatus = "revoked"`, and entity `error` → runtime `health = "unavailable"`. The mapping caveat is also recorded in the `ConnectionBindingHealth` doc comment in `packages/capability/src/contracts.ts`.
+
+---
+
+## G-35 · Capability / `riskClass` taxonomy diverges from 09 §4 — **HIGH · CLOSED 2026-09-12** *(new, 2026-09-11)*
+
+**Canon (09 §4):** `Capability = { id; semanticIntent; riskClass: "read" | "draft" | "internal_write" | "external_write"; inputSchema; outputSchema; evidenceRequirements: string[]; policyRefs: string[] }`. The risk taxonomy is expressed in **write-blast-radius** terms (draft vs internal write vs external write).
+
+**Code:** the fabric's semantic type is `SemanticCapability` (`packages/capability/src/contracts.ts:62-69`: `id`, `domain`, `name`, `description`, `inputSchema`, `outputSchema?`) — no `semanticIntent`, `evidenceRequirements`, or `policyRefs`. Risk lives on `ToolCapability` (`contracts.ts:100`, `readonly riskClass: RiskClass`) as `RiskClass = "read" | "low" | "medium" | "high" | "critical"` (`contracts.ts:44`), a **severity-magnitude** taxonomy, not a write-blast-radius one. The two vocabularies share only `read`; `low|medium|high|critical` and `draft|internal_write|external_write` do not map one-to-one. `RiskClass` also drives ordering in resolution (`packages/capability/src/registry.ts` `RISK_ORDER`), so it is load-bearing, not cosmetic.
+
+**Consequence:** the fabric cannot express "draft vs internal write vs external write" — the exact distinction 09 §5 step 4 (default-deny for WRITE capabilities, see **G-36**) and §8 rule 5 (no direct external writes) key on — and evidence/policy requirements have no home on the semantic capability.
+
+**Required fix:** reconcile by **mapping, not duplication** — introduce a federated write-oriented risk vocabulary (e.g. `FederatedRiskClass`) mapped explicitly onto the existing `RiskClass`, and add optional `semanticIntent`, `evidenceRequirements`, and `policyRefs` to the semantic capability additively. Do not fork a second parallel `RiskClass`. **STARTED** — Phase 3 adds the `FederatedRiskClass` mapping.
+
+**Fix 2026-09-11 — PARTIAL.** The taxonomy divergence is reconciled by MAPPING, not duplication: `packages/capability/src/contracts.ts` adds `export type FederatedRiskClass = "read" | "draft" | "internal_write" | "external_write";` and a new module `packages/capability/src/risk-taxonomy.ts` provides explicit, tested conversions. `federatedToRiskClass` is TOTAL and NON-LOSSY (`read→read`, `draft→low`, `internal_write→medium`, `external_write→high`; `critical` is never manufactured); the reverse `riskClassToFederated` is TOTAL but LOSSY (`high` and `critical` both collapse to `external_write`) — the lossy direction is documented at the module and asserted in `risk-taxonomy.test.ts`. The frozen `RiskClass` values and `RISK_CLASSES` ordering used by `governance.ts`/`registry.ts` are UNCHANGED; no second parallel `RiskClass` was forked. **Still OPEN:** adding optional `semanticIntent`, `evidenceRequirements`, and `policyRefs` to `SemanticCapability` was NOT done in this phase (out of scope for the mapping-reconciliation step) and remains OPEN.
+
+**Fix 2026-09-12 — CLOSED.** The remaining half is done. `SemanticCapability` (`packages/capability/src/contracts.ts`) gains three OPTIONAL readonly fields, all additive and backward-compatible: `readonly semanticIntent?: string;` (`contracts.ts:79`), `readonly evidenceRequirements?: readonly string[];` (`contracts.ts:87`), and `readonly policyRefs?: readonly string[];` (`contracts.ts:94`) — each doc-commented to 09 §4. No existing `SemanticCapability` field (`id`, `domain`, `name`, `description`, `inputSchema`, `outputSchema?`) was renamed, removed, or made required, so existing literals compile unchanged. The frozen `RiskClass` union / `RISK_CLASSES` ordering is UNTOUCHED (the write-blast-radius vocabulary continues to live on the already-landed `FederatedRiskClass` mapping, not on `SemanticCapability`), and `planHash` is unchanged. Tested in `packages/capability/src/semantic-capability.test.ts` (a binding constructed WITHOUT the fields round-trips = backward compatible; a binding WITH all three round-trips via JSON preserving values). G-35 is now fully CLOSED.
+
+---
+
+## G-36 · 09 §8 rule 3 default-deny for newly discovered WRITE capabilities is not enforced on discovery — **HIGH · CLOSED 2026-09-11** *(new, 2026-09-11)*
+
+**Canon (09 §8 rule 3, §5 step 4):** a newly discovered write-capable tool, an expanded input schema, an elevated scope, or a changed capability definition requires policy review **before exposure**; new/materially-changed WRITE capabilities default to **disabled**. "Newly discovered capabilities must not auto-become executable merely because a host exposes them" (09 §5).
+
+**Code:** `ToolCapability` carries `readonly enabled: boolean` (`packages/capability/src/contracts.ts:106`) and the resolver refuses disabled tools (`packages/capability/src/registry.ts` — `enabled.length === 0` → `tool_capability_disabled`), so the *flag exists and is honoured at resolution*. But `CapabilityRegistry.registerTool` (`packages/capability/src/registry.ts:45-60`) performs only semantic-binding and duplicate-id checks; it does **not** inspect `riskClass`, `effectSignature.operation`, or scopes and does **not** force `enabled = false` for write-capable tools on registration. No discovery or normalization path in `packages/capability` forces default-off: the seed catalogue sets `enabled` per entry by hand (`packages/capability/src/catalog.ts` — several `enabled: true`, one `enabled: false` at `:252`). Nothing enforces the default-deny invariant at the discovery boundary.
+
+**Consequence:** a newly discovered write-capable tool registered with `enabled: true` (or a materially-changed definition) is immediately resolvable and executable without the mandated policy review — the flag is a manual convention, not an enforced gate, so rule 3 holds only if every caller remembers to set it.
+
+**Required fix:** enforce default-deny at the discovery/registration boundary — `registerTool` (or a discovery/normalization step) must force `enabled = false` for newly discovered or materially-changed write-capable capabilities (write per `effectSignature.operation` / risk taxonomy) until an explicit policy-review grant flips it. **STARTED** — Phase 3 implements the §8-rule-3 default-deny on discovery.
+
+**Fix 2026-09-11 — CLOSED.** `packages/capability/src/registry.ts` adds an ADDITIVE discovery gate that does not change `registerTool` semantics for already-reviewed tools: a `classifyForDiscovery(tool)` helper and a `CapabilityRegistry.registerDiscoveredTool(tool)` method force `enabled = false` and return `{ reviewRequired: true, reason }` when the tool is write-capable — write-capable meaning its `effectSignature.operation` is a write op (`create|update|delete|send|transition`, i.e. anything but `read`) OR its `riskClass` is a write class (anything above `read`, via `isWriteRiskClass`). Read-only capabilities pass through with their discovered `enabled` value untouched. The frozen invariant discovery != execution is preserved (this gate runs at registration, not dispatch). Tested in `discovery.test.ts`: a discovered write tool is forced disabled and review-gated, a discovered read tool stays enabled, and the existing `registerTool` path for reviewed tools is unaffected. The residual MCP-tool-surface enforcement remains **G-37** (OPEN).
+
+---
+
+## G-37 · 09 §8 rules 2 and 5 are enforced in the governed chain but the residual gap is at the MCP tool surface — **MEDIUM · CLOSED 2026-09-12** *(new, 2026-09-11)*
+
+Recorded to fix the residual precisely without re-opening a gap where the governed chain already satisfies the rule (the aligned half is noted in the 2026-09-11 survey banner).
+
+**Canon (09 §8 rule 2, rule 5):** discovery is not execution; UI clicks and model outputs create Work / Action Intent, they do not call providers directly. This matches [ADR-2026-09-06-03](adr/ADR-2026-09-06-03-spine-is-the-context-authority.md)'s "context before capability" and "every write is governed."
+
+**Code (enforcement that exists):** `packages/capability/src/authorization.ts:113-124` is "the single gate in front of provider dispatch … deliberately no 'warn and continue' branch"; it refuses `denied` (`:196-200`), `blocked` (`:201-205`), plan tampering (`verifyPlanIntegrity`, `:141-143`), decision/plan mismatch, input mismatch and duplicate execution before any dispatch. Governance therefore fails closed for anything routed through the execution-plan → authority path.
+
+**Code (residual gap):** the enforcement point ADR-2026-09-06-03 names is the **context-aware MCP middleware** at the tool surface. That ADR's own ordering note (`docs/canonical/adr/ADR-2026-09-06-03-spine-is-the-context-authority.md:184-185`) states: "item 3 is the enforcement point. Until the middleware fails closed, the law is advisory — which is the state the audit found (governance documented, unenforced at the tool surface)." A survey of `services/mcp-connector/src` and `services/govern/src` found no middleware that requires the Spine context envelope and fails closed before an MCP capability runs.
+
+**Consequence:** capabilities entering through the governed execution-plan path are fail-closed, but a capability invoked at the MCP tool surface without passing through that gate is governed only advisorily — the residual hole 09 §8 rules 2 and 5 close only once the middleware fails closed.
+
+**Required fix:** implement the context-aware MCP middleware (ADR-2026-09-06-03 item 3) so the Spine context envelope is required and the tool surface fails closed, closing the advisory residual. Tracked here as the fabric-side view of that ADR item; **OPEN** (not scheduled in this task's Phase 3).
+
+**Fix 2026-09-12 — CLOSED.** The context-aware MCP middleware (ADR-2026-09-06-03 item 3) is implemented and wired fail-closed at the MCP tool surface. A new module `services/mcp-connector/src/context-envelope.ts` exports a single gate `requireContextEnvelope(input): ContextEnvelope` (`context-envelope.ts:103`) that THROWS a typed `ContextEnvelopeError` (`context-envelope.ts:46`, carrying a `ContextEnvelopeFailureCode` at `:34`) when any of tenant id, principal id, purpose, permission scope, OR correlation id is missing/blank/whitespace — the five envelope fields ADR-06-03 names. There is deliberately no "warn and continue" branch, mirroring the fail-closed gate at `packages/capability/src/authorization.ts:113-124`; it composes the fields the surrounding pieces already model (`governance-client.ts` actor headers, `context-boundary.ts` purpose/scope) rather than forking a parallel actor/boundary abstraction. The gate runs BEFORE any dispatch in BOTH tool-surface `CallToolRequestSchema` handlers: `createSpineMcpServer` calls it before `dispatchSpineTool` (`services/mcp-connector/src/spine-mcp-server.ts:541`, ahead of the dispatch at `:549`), and `createMcpServer` calls it before `dispatchTool` (`services/mcp-connector/src/mcp-server.ts:578`, ahead of the dispatch at `:602`), so a call lacking a valid envelope is rejected (`isError`) before reaching any provider/vault/DB logic. Correctly-formed authenticated calls that carry `purpose` + `correlation_id` still proceed (additive/backward-compatible). Tested in `services/mcp-connector/src/context-envelope.test.ts`: the pure gate rejects each of the five missing/blank fields with the right code, and the wired spine surface (end-to-end via the MCP SDK in-memory transport) proves a complete envelope reaches dispatch while missing purpose / correlation id / permission scope / principal are each rejected with NO dispatch side effect. **No new ADR** was warranted: the gate is the direct implementation of ADR-2026-09-06-03's already-named "item 3" and makes no genuinely new engineering decision, so the ADR-06-03 body and all `00-*.md` files are byte-for-byte untouched. **Scoped residual:** the pool-side internal router `services/mcp-pool/src/invocation-router.ts` was intentionally NOT changed — `InvocationContext.tenantId/userId/correlationId` already flow through `registry.resolveWithGovernance` and `correlationIdFor()` backfills a correlation id, so a second check there would duplicate governance. The pool is the governed INTERNAL router, not the public MCP tool surface ADR item 3 targets; pool-side defence-in-depth remains available if later desired but is out of scope for this gap.
+
+---
+
+## G-38 · 09 §5 step 9 / §8 rule 9 immediate revocation — host-federation adds `authorizationStatus` propagation atop the existing G-21 gap — **MEDIUM · CLOSED 2026-09-12 (binding-level `authorizationStatus` delta; connector-lifecycle half stays under G-21)** *(new, 2026-09-11)*
+
+Cross-references **G-21** rather than duplicating it; records only the delta the host-federation framing adds.
+
+**Canon (09 §5 step 9, §8 rule 9):** revocation is immediate on auth / scope / policy / health / connector change. In the 09 model this propagates through the `ConnectionBinding.authorizationStatus` field (`active | expired | revoked | degraded`, 09 §4).
+
+**Code:** the connector-lifecycle revocation gap is already measured in **G-21** ("Connector revocation does not complete the degradation lifecycle", this document) — re-verified 2026-09-04 at `b60d21ec`, where the revocation handler remains a single `UPDATE tenant_connections SET status = 'revoked'` with no event, credential invalidation or sync stop. The host-federation delta is that 09 revokes at the **binding** level via `authorizationStatus`, a field that does not exist in the `ConnectionBinding` schema at all (see **G-34**, `packages/spine-schema/src/tenant-schema.ts:254-258`), so there is no field to propagate a revocation through even before the lifecycle wiring of G-21 is considered.
+
+**Consequence:** immediate revocation cannot propagate at the binding granularity 09 requires, because the `authorizationStatus` axis it would flip is absent; the connector-level lifecycle incompleteness recorded in G-21 compounds this.
+
+**Required fix:** close the connector-lifecycle half under **G-21**; add `authorizationStatus` to the ConnectionBinding schema under **G-34**; then wire binding-level revocation propagation (auth/scope/policy/health/connector change → `authorizationStatus = revoked` → route-capability recompute). **OPEN** — depends on G-34 and G-21.
+
+**Fix 2026-09-12 — CLOSED (the binding-level `authorizationStatus` delta this gap owns).** With G-34 landed (the `authorizationStatus` axis now exists), the binding-level revocation propagation the host-federation framing adds is wired end to end: (1) **Resolution recompute** — `FabricCapabilityResolver.resolve` (`packages/capability/src/registry.ts`) now checks `connection.status === "revoked"` (`registry.ts:233`) BEFORE the generic `status !== "healthy"` health gate, so a revoked binding stops resolving and yields a DISTINCT, testable failure code `"connection_revoked"` (added to the `CapabilityResolutionFailure` union at `registry.ts:160`; returned at `registry.ts:262-266`) rather than being masked as `connection_unhealthy` or a silent generic no-connection. The revoked branch is placed before the unhealthy branch so `revoked` is never silently degraded; `RISK_ORDER`, `CapabilityRoute`, `RiskClass` and `planHash` are all untouched, and no contract change was needed because the runtime `Connection.status` union already carried `revoked`. (2) **Connector propagation** — both revoke handlers now ALSO set `authorization_status = 'revoked'` alongside the existing `status = 'revoked'`: the capability revoke route (`services/connector/src/routes/capability.ts:251-267`) and the Nango disconnect handler (`services/connector/src/routes/internal.ts:130-149`). Both are backward-compatible — the write is wrapped so it falls back to a status-only `UPDATE` if the additive `authorization_status` column is absent in a given environment, so revocation never hard-fails. (3) **Migration** — additive `sql-migrations/d1/014_connection_binding_authorization_status.sql` (`ALTER TABLE tenant_connections ADD COLUMN authorization_status TEXT NOT NULL DEFAULT 'active'`), orthogonal to the operational `status` column so the health-axis split recorded in **G-34** is respected (revoked lives on the authorization axis, never silently dropped). Tested in `packages/capability/src/resolution.test.ts` (an otherwise-identical connection resolves when healthy but stops resolving once `status='revoked'`, yielding `connection_revoked` — `resolution.test.ts:67-82`) and `services/connector/test/capability-routes.test.ts` (the revoke route sets both `status` and `authorization_status` to `'revoked'` — `capability-routes.test.ts:158-166`). **Residual stays under G-21 (OPEN):** the connector-lifecycle half NOT closed here — emitting a revocation lifecycle/audit event (the connector service has no existing emit/audit helper and no new subsystem was invented), live provider credential invalidation, and stopping a running sync scheduler. See the G-21 cross-reference note.
 
 ---
 
@@ -820,6 +957,22 @@ credential invalidation, no sync stop. The governance evaluator's healthy-path c
 capability whose connection is not healthy cannot resolve, so the Workbench shows it as blocked")
 and `FreshnessSource {sourceRef, observedAt, status}` confirm both halves exist with no link
 between them.
+
+**Cross-reference 2026-09-12 (partial — see G-38).** The host-federation revocation work closed the
+binding-level slice of this lifecycle under **G-38**: the connector revoke handlers now set
+`authorization_status = 'revoked'` additively (`services/connector/src/routes/capability.ts:251-267`,
+`services/connector/src/routes/internal.ts:130-149`, additive migration
+`sql-migrations/d1/014_connection_binding_authorization_status.sql`), and the fabric resolver
+recomputes route-dependent capability availability off it — a revoked binding stops resolving with a
+distinct `connection_revoked` failure (`packages/capability/src/registry.ts:233,262-266`). That
+satisfies the "recompute route-dependent capability availability" clause of the required fix at the
+binding granularity. **Still OPEN under G-21** (genuinely out of reach in-sandbox / not attempted
+here): emit and audit a revocation lifecycle event (the connector service has no existing
+emit/audit helper, and no new subsystem was invented), stop scheduled and queued sync, invalidate
+credentials against the live provider, mark projection sources stale with last-successful-sync and
+revocation reason, and verify re-install/retention/reconciliation end to end. G-21 therefore remains
+**OPEN** for those portions; only the binding-level authorization propagation + resolver recompute
+moved to CLOSED (tracked under G-38).
 
 ---
 

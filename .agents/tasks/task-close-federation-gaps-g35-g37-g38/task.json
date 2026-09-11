@@ -1,0 +1,20 @@
+{
+  "task_id": "task-close-federation-gaps-g35-g37-g38",
+  "task_description": "Continue the host-federated capability fixes on branch arch/host-federated-capability (flows into open PR #165). Close the safely-implementable remaining gaps: G-35 (add optional semanticIntent/evidenceRequirements/policyRefs to SemanticCapability), G-38 (binding-level authorizationStatus revocation propagation so revoked bindings stop being resolvable, plus the reachable G-21 connector-lifecycle portions), G-37 (fail-closed context-aware MCP middleware requiring the Spine context envelope at the tool surface). Update the 17- gap register with dated fix notes. Do NOT rename CapabilityRoute (G-32, founder-only). Keep every change additive/backward-compatible. Do NOT push or open PRs.",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004"],
+  "blocked_reason": null,
+  "verification": {
+    "build": "skipped",
+    "tests": "pass",
+    "test_quality": "pass",
+    "docker_build": "skipped",
+    "summary": "Per-package scoped verification (full/governed-chain build is pre-existingly red at @integratewise/spine-schema#build DTS duplicate-export failure — BASELINE; spine-schema was NOT touched by this task). Post-review-fix counts: capability typecheck clean + 68 tests; mcp-connector typecheck clean + 73 tests (baseline 53 + 17 for G-37 + 3 from review fixes); connector 20 tests (baseline 17 + 1 for G-38 + 2 from review fixes), typecheck unchanged at 5 pre-existing errors ALL in ../loader/src/index.ts, 0 in services/connector/src. test_quality: G-38 resolver test proves healthy resolves / revoked yields distinct connection_revoked (revert-sensitive); G-37 envelope tests drive the real MCP server end-to-end and assert the DB prepare spy is NOT called on incomplete envelopes (proves rejection before dispatch). Frozen invariants intact: docs/canonical/00-*.md and ADR-2026-09-06-03 body byte-for-byte unchanged; no change to CapabilityRoute/RiskClass/RISK_ORDER/planHash. Docker not applicable (Cloudflare Workers monorepo, no Dockerfile build path)."
+  },
+  "review": {
+    "iterations": 1,
+    "verdict": "APPROVED (v1)",
+    "review_file": ".agents/tasks/task-close-federation-gaps-g35-g37-g38/2026-09-11-072321-review.md",
+    "follow_up": "The v1 review APPROVED with 3 non-blocking notes; all 3 were addressed in commit 8c9f0a6e (declare purpose/correlation_id in tool inputSchemas; symmetric typed-code rejection on the spine surface; narrow the connector revoke fallback to missing-column errors and rethrow unrelated D1 errors) with added tests."
+  }
+}

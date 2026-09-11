@@ -1,0 +1,26 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Establish a green baseline for the governed Capability Fabric packages before any change, so Phase 3 regressions are attributable. The full workspace build is pre-existingly red; this feature confirms the SCOPED per-package baseline only.",
+  "status": "completed",
+  "steps": [
+    "Confirm dependencies are installed: from repo root run `pnpm install` only if node_modules is missing (it is a large monorepo; skip if already present).",
+    "Run `pnpm --filter @integratewise/capability typecheck` and `pnpm --filter @integratewise/capability test`. Record pass/fail counts (baseline expectation per the 17- register: 50/50 tests pass).",
+    "Run `pnpm --filter @integratewise/spine-schema typecheck` and its tests if present. Record result.",
+    "Run `pnpm test:governed-chain` once and record the aggregate result as the pre-change governed-chain baseline (note: this may include pre-existing failures outside @integratewise/capability; capture the numbers so later comparison is possible).",
+    "Do NOT attempt to fix pre-existing failures outside the packages this task will change. Record any pre-existing red as baseline, not as a task regression."
+  ],
+  "acceptance_criteria": [
+    "`pnpm --filter @integratewise/capability test` result is recorded (pass count / fail count).",
+    "`pnpm --filter @integratewise/capability typecheck` result is recorded.",
+    "The governed-chain baseline numbers from `pnpm test:governed-chain` are recorded in findings for later comparison."
+  ],
+  "verification": [
+    "pnpm --filter @integratewise/capability typecheck",
+    "pnpm --filter @integratewise/capability test",
+    "pnpm test:governed-chain"
+  ],
+  "status_note": "completed by orchestrator diagnostic run",
+  "blocked_reason": null,
+  "findings": "BASELINE (branch arch/host-federated-capability @ 8d24d19c, off main d6bdd8cc), 2026-09-11:\n- node_modules present (no install needed).\n- `pnpm --filter @integratewise/capability typecheck` => PASS (tsc --noEmit clean).\n- `pnpm --filter @integratewise/capability test` => PASS 50/50 across 6 files (resolution 7, route 3, reconciliation 8, governance 11, authority 15, customer-zero 6). This is the authoritative regression signal for Phase 3.\n- `pnpm --filter @integratewise/spine-schema typecheck` => PRE-EXISTING FAIL: TS errors in src/sql-migrations-convergence.test.ts (TaskPriority/TaskStatus/AccountsIntelligenceOSRecord/TenantSpineConfig) unrelated to this task. Treat as baseline red; acceptance for spine-schema changes = introduce NO NEW typecheck errors, not a fully green typecheck.\n- `pnpm test:governed-chain` => PRE-EXISTING FAIL at @integratewise/spine-schema#build (tsup DTS build: duplicate exports in packages/spine-schema/src/index.ts - ContinuityRunStatus, AccountMaster, AccountTask, PlatformHealthMetric, StakeholderOutcome, ValueStream, BusinessContext, SpineMetric, SupportTicket, ComplianceTracker). The turbo chain aborts on this build before tests run (4 cached-successful, 6 total, failed spine-schema#build). This is the ~61-failed/50-passed pre-existing red the briefing warned about. Do NOT treat governed-chain red as a task regression; rely on per-package @integratewise/capability results and a scoped check that the edited files themselves compile.\nWARN (non-fatal, pre-existing): apps/marketing has a misplaced pnpm.overrides field."
+}

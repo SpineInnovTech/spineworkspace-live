@@ -64,9 +64,13 @@ class FakeD1 {
         }
         if (sql.startsWith("update tenant_connections")) {
           const key = bindings[2];
+          const setsAuthorization = sql.includes("authorization_status = 'revoked'");
           for (const row of self.connections) {
             if (row.tenant_id !== bindings[1]) continue;
-            if (row.id === key || row.provider === key) row.status = "revoked";
+            if (row.id === key || row.provider === key) {
+              row.status = "revoked";
+              if (setsAuthorization) row.authorization_status = "revoked";
+            }
           }
           return { success: true };
         }
@@ -74,6 +78,63 @@ class FakeD1 {
       },
       async all() {
         return { results: [] };
+      },
+    };
+    return statement;
+  }
+}
+
+/**
+ * D1 stand-in for an environment that has NOT run migration 014: any UPDATE
+ * touching the additive authorization_status column throws a "no such column"
+ * error, while the status-only UPDATE succeeds. Exercises the narrowed revoke
+ * fallback branch.
+ */
+class MissingAuthorizationColumnD1 {
+  constructor(public connections: Row[]) {}
+
+  prepare(query: string) {
+    const sql = query.replace(/\s+/g, " ").trim().toLowerCase();
+    const self = this;
+    let bindings: unknown[] = [];
+    const statement = {
+      bind(...values: unknown[]) {
+        bindings = values;
+        return statement;
+      },
+      async run() {
+        if (sql.includes("authorization_status")) {
+          throw new Error("D1_ERROR: no such column: authorization_status");
+        }
+        if (sql.startsWith("update tenant_connections")) {
+          const key = bindings[2];
+          for (const row of self.connections) {
+            if (row.tenant_id !== bindings[1]) continue;
+            if (row.id === key || row.provider === key) row.status = "revoked";
+          }
+          return { success: true };
+        }
+        throw new Error(`MissingAuthorizationColumnD1 cannot run: ${query}`);
+      },
+    };
+    return statement;
+  }
+}
+
+/**
+ * D1 stand-in that fails EVERY write with an unrelated error (not a missing
+ * column). The revoke route must propagate this rather than degrade silently.
+ */
+class AlwaysFailingD1 {
+  constructor(public connections: Row[]) {}
+
+  prepare(_query: string) {
+    const statement = {
+      bind() {
+        return statement;
+      },
+      async run(): Promise<never> {
+        throw new Error("D1_ERROR: database is locked");
       },
     };
     return statement;
@@ -99,11 +160,11 @@ const gmailRegistration = {
   status: "healthy",
 };
 
-async function post(path: string, body: unknown, headers = trusted) {
+async function post(path: string, body: unknown, headers = trusted, envOverride?: Record<string, unknown>) {
   const res = await app.request(
     path,
     { method: "POST", headers, body: JSON.stringify(body) },
-    env as never
+    (envOverride ?? env) as never
   );
   return { res, body: (await res.json()) as Record<string, any> };
 }
@@ -149,6 +210,57 @@ describe("connection registration", () => {
 
     expect(res.status).toBe(200);
     expect(db.connections[0]?.status).toBe("revoked");
+  });
+
+  it("propagates binding-level revocation to authorization_status", async () => {
+    // G-38: revoke at the BINDING level via the authorization axis (additive)
+    // alongside the operational status, so revoked bindings stop resolving.
+    await post("/internal/capability/connections", gmailRegistration);
+    const { res } = await post("/internal/capability/connections/revoke", { provider: "gmail" });
+
+    expect(res.status).toBe(200);
+    expect(db.connections[0]?.status).toBe("revoked");
+    expect(db.connections[0]?.authorization_status).toBe("revoked");
+  });
+
+  it("falls back to a status-only revoke when authorization_status column is absent", async () => {
+    // Backward-compat: an environment that has not run migration 014 has no
+    // authorization_status column. The with-authorization UPDATE throws a
+    // "no such column" error; the route must retry the status-only UPDATE and
+    // still report success.
+    await post("/internal/capability/connections", gmailRegistration);
+
+    const missingColumnDb = new MissingAuthorizationColumnD1(db.connections);
+    const { res, body } = await post(
+      "/internal/capability/connections/revoke",
+      { provider: "gmail" },
+      trusted,
+      { EDGE_DB: missingColumnDb, SERVICE_SECRET }
+    );
+
+    expect(res.status).toBe(200);
+    expect(body.revoked).toBe(true);
+    // Operational status flipped via the fallback; authorization axis untouched.
+    expect(missingColumnDb.connections[0]?.status).toBe("revoked");
+    expect(missingColumnDb.connections[0]?.authorization_status).toBeUndefined();
+  });
+
+  it("does NOT swallow an unrelated D1 error during revoke", async () => {
+    // A non-missing-column failure must NOT silently degrade to a partial
+    // status-only revoke reported as success: the error propagates.
+    await post("/internal/capability/connections", gmailRegistration);
+
+    const brokenDb = new AlwaysFailingD1(db.connections);
+    const res = await app.request(
+      "/internal/capability/connections/revoke",
+      { method: "POST", headers: trusted, body: JSON.stringify({ provider: "gmail" }) },
+      { EDGE_DB: brokenDb, SERVICE_SECRET } as never
+    );
+
+    // Unhandled throw surfaces as a 500 rather than a false { revoked: true }.
+    expect(res.status).toBe(500);
+    // The status-only fallback write was never applied.
+    expect(brokenDb.connections[0]?.status).toBe("healthy");
   });
 });
 
