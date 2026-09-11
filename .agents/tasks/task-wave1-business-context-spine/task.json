@@ -1,7 +1,14 @@
 {
   "task_id": "task-wave1-business-context-spine",
   "task_description": "Wave 1 gap-closure: close the interlinked business-context spine gaps G-18 (versioned field-mapping plane + conflict resolution), G-19 (KPI/Signal first-class), G-20 (formal Work identity + ContinuityRun chain), and G-12 (business context reaches the action surface). All four were STARTED (contracts + schemas + writer classes exist); the remaining work is wiring / end-to-end integration. Sequence: G-18 (mapping plane feeds everything) -> G-19 (KPI/Signal) -> G-20 (Work/ContinuityRun) -> G-12 (objective/goal chain + priority ranking at the surface). Deliver committed work on branch gaps/wave1-business-context-spine plus a completion report. Do NOT push or open PRs. FROZEN INVARIANTS and additive/backward-compatible rules apply throughout.",
-  "status": "in_progress",
+  "status": "completed",
   "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006"],
-  "blocked_reason": null
+  "blocked_reason": null,
+  "verification": {
+    "build": "skipped",
+    "tests": "pass",
+    "test_quality": "pass",
+    "docker_build": "skipped",
+    "summary": "Full workspace build intentionally skipped (baseline RED: @integratewise/spine-schema#build DTS duplicate-export aborts turbo build; BASELINE, not a regression) — no Dockerfile-based build path applies for these packages/services. Scoped tests all green with no regressions vs baseline: spine-schema 101->105, pipeline 122->149 passed (136 skipped, unchanged), projection-engine 55->62, context-fetch 42->46 passed (the single remaining failure is the KNOWN BASELINE d1-context-fetch 'summarizes every returned external-identity provenance source' — not a regression), intelligence 84->100 passed (the single remaining failure is the KNOWN BASELINE chatgpt-brainstorm.vertical.integration test — not a regression), apps/web 233 passed (context-action-slot +4). Typecheck: pipeline 30->21 errors (latent 'fields' D1 bug fixed; no new errors), spine-schema 33 (unchanged baseline DTS chain), projection-engine 0, context-contracts 0, signals 0, intelligence 0, connectors 0. Governed-chain packages all green at TEST level (capability 68, govern 14, hermes 17, connector 20, projection-engine, mcp-connector 73, pipeline); pnpm test:governed-chain's BUILD step fails only on the baseline spine-schema DTS issue. Test quality reviewed: kpi-signal-evaluator.test.ts and state-machine.test.ts exercise real code paths (threshold/direction/delta logic, SQL statements+params emitted, honest-degradation no-fabrication, PIPELINE-routed ContinuityRun advance rather than direct Neon write, failure non-breaking) and would fail if the implementation were reverted. Scope confirmed clean via git diff: only docs/canonical/17-...GAP-REGISTER.md changed under docs/canonical (00-*.md byte-for-byte untouched); 37 files, +3360/-58."
+  }
 }
