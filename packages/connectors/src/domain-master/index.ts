@@ -20,6 +20,7 @@
 export * from "./types";
 export * from "./domain-master-connector";
 export * from "./connector-registry";
+export * from "./provider-object-class";
 export * from "./domains";
 
 // ----- Factory: Pre-registers all 11 domain masters -----
