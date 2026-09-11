@@ -1,0 +1,7 @@
+{
+  "task_id": "task-wave2-continuity-agent-planes",
+  "task_description": "Wave 2 gap-closure: close five interlinked continuity/agent-runtime gaps in the integratewise-live monorepo — G-15 (Fortress audit plane), G-10 (persist + ground AI continuity), G-02 (Personal Contextual Spine plane, ontology founder-blocked), G-05 (Spine Agents first-class), G-14 (Agent Home unified runtime). Built on the closed three-scope memory model (G-01) and Wave 1's business-context spine. Order respects dependencies: Fortress first (everything audits into it), then grounded continuity, then the personal plane, then first-class agents, then Agent Home which unifies them. All new contract fields/columns additive+backward-compatible; new SQL migrations start at 093. Validate per-package (full turbo build is baseline-RED). Do NOT push or open PRs.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006"],
+  "blocked_reason": null
+}

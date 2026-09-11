@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "G-15 (HIGH) — Establish the Fortress audit plane as a NAMED plane. Canon defines Fortress as an append-oriented, tamper-evident, retention-governed audit plane over decisions, approvals, policy checks, actions, outcomes and verification, with a defined DECISION-TRACE shape (context-snapshot refs, evidence refs, rationale SUMMARIES, model/version, proposal/approval, tool calls, results, verification state). Audit logs exist today (gateway audit_logs, action_audit) but there is NO unified Fortress plane or decision-trace type. Build: (a) a decision-trace + Fortress-record CONTRACT in packages; (b) an append-oriented store/writer implemented against an INJECTED store interface (no live DB in sandbox); (c) retention + tamper-evidence semantics (e.g. per-record hash + prev-hash chain). Foundational for the wave: G-10/G-02/G-05/G-14 all audit into it. FROZEN: Fortress must NEVER persist raw model chain-of-thought — rationale SUMMARIES only (matches ADR-2026-09-06-03 rule 10). All new contract fields optional/additive.",
+  "status": "pending",
+  "steps": [
+    "Add a Fortress contract module in packages/spine-schema/src (e.g. fortress.ts) exporting: a FortressDecisionTrace interface with the canon shape — contextSnapshotRefs: string[], evidenceRefs: string[], rationaleSummary: string (a SUMMARY, explicitly NOT raw chain-of-thought — document this in a doc comment), model: {name; version} (optional), proposal/approval refs, toolCalls: Array<{tool; args-summary; resultRef}>, results/outcomeRefs, verificationState (reuse VerificationState from work.ts). Add a FortressRecordType union covering decisions|approvals|policy_checks|actions|outcomes|verification. Add a FortressRecord append-record interface carrying: id, tenant_id, workspace_id?, record_type, subject refs (work_id?/run_id?/entity refs), actor (reuse the actorType vocabulary human|twin|agent|service), created_at, retention_class, and tamper-evidence fields recordHash + prevHash (hash chain). Keep every field additive; do NOT modify existing exports of memory-continuity-reconciliation.ts or work.ts.",
+    "Export the new module from packages/spine-schema/src/index.ts (add a single `export * from \"./fortress.js\";` line).",
+    "Implement an append-oriented Fortress WRITER + tamper-evidence helper as a pure, dependency-injected module. Prefer a new small package OR a module co-located with the writer that takes an injected append-only store interface (e.g. FortressStore { append(record): Promise<void>; head(subjectKey): Promise<{recordHash}|null>; list(...) }). The writer computes recordHash = hash(canonical(record-without-hash) + prevHash) so any tampering breaks the chain; it MUST refuse to write a record whose rationaleSummary field is missing when record_type requires rationale, and MUST have no code path that stores raw chain-of-thought. Use a canonical-JSON + hash approach mirroring packages/capability/src/canonical-json.ts (study it for the pattern). Do the crypto with the Web Crypto API (available in Workers + Node 22) or a pure hash; keep it deterministic and testable.",
+    "Add an ADDITIVE SQL migration sql-migrations/093_fortress_audit_plane.sql creating an append-oriented fortress record table (record id PK, tenant_id, record_type, subject refs, actor, rationale_summary TEXT, evidence_refs JSON, context_snapshot_refs JSON, model_name/model_version, verification_state, retention_class, record_hash, prev_hash, created_at) with indexes on (tenant_id, created_at) and (tenant_id, record_type). Additive only; do not alter existing tables. Follow the SQL style of the highest existing migrations (086-092).",
+    "Add a date-namespaced ADR docs/canonical/adr/ADR-2026-MM-DD-NN-fortress-decision-trace-shape.md recording: the Fortress decision-trace shape as a real decision, the tamper-evidence hash-chain approach, retention-governance intent, and the invariant that raw chain-of-thought is never persisted (rationale summaries only). Cross-link G-15.",
+    "Add unit tests (vitest) next to the contract/writer: assert the decision-trace round-trips; assert the hash chain detects tampering (mutating an earlier record's content invalidates the chain); assert the writer REFUSES a record missing a required rationale summary; assert there is no field/path that would accept raw chain-of-thought. Use an in-memory fake FortressStore.",
+    "Update the G-15 entry in docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md (line ~774) from OPEN/HIGH to CLOSED (or PARTIAL with an honest dated note if the persistence wiring to a live store is left for later), in the established file:line-evidence style, citing the new contract file, writer, migration and ADR."
+  ],
+  "acceptance_criteria": [
+    "A FortressDecisionTrace + FortressRecord contract exists in packages/spine-schema/src and is exported from index.ts; all new fields are optional/additive and existing exports are unchanged.",
+    "An append-oriented Fortress writer with a hash-chain tamper-evidence mechanism exists, is dependency-injected (no live DB dependency), and has no code path that stores raw chain-of-thought.",
+    "sql-migrations/093_fortress_audit_plane.sql exists, is additive-only, and follows existing migration numbering/style.",
+    "A new ADR documents the decision-trace shape and the no-raw-CoT invariant.",
+    "New vitest tests pass and demonstrably fail if an earlier record is tampered with, and if a required rationale summary is omitted.",
+    "The G-15 gap-register entry is updated honestly with file:line evidence.",
+    "spine-schema typecheck introduces ZERO new errors beyond the recorded baseline (12 test-file errors)."
+  ],
+  "verification": [
+    "Run the vitest suite for the package(s) holding the new Fortress tests and confirm all pass",
+    "Run `pnpm --filter @integratewise/spine-schema run typecheck` and confirm no NEW errors beyond baseline",
+    "Run `pnpm --filter @integratewise/spine-schema run build` and confirm the new fortress module compiles"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
