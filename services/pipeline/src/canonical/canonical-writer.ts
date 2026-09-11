@@ -33,6 +33,20 @@ import {
   generateCanonicalId,
 } from "./entity-type-map";
 import type { MappingResolver, MappingResolutionResult } from "./mapping-resolver";
+import type { ProviderObjectClass } from "@integratewise/spine-schema";
+
+/**
+ * G-18: Classifier that maps a (provider, providerObjectName) pair to its
+ * ProviderObjectClass. Supplied by the connector registry
+ * (ConnectorRegistry.classifyProviderObject) so the writer no longer assumes
+ * BUSINESS_ENTITY. Injected as an OPTIONAL function to keep the pipeline
+ * decoupled from @integratewise/connectors and backward-compatible with
+ * existing constructor callers.
+ */
+export type ProviderObjectClassifier = (
+  provider: string,
+  providerObjectName: string,
+) => ProviderObjectClass | undefined;
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -103,7 +117,7 @@ interface D1Meta {
 }
 
 /** Neon SQL tagged template function (from @neondatabase/serverless) */
-type NeonSqlFunction = (
+export type NeonSqlFunction = (
   strings: TemplateStringsArray,
   ...values: unknown[]
 ) => PromiseLike<Record<string, unknown>[]>;
@@ -154,16 +168,27 @@ export class CanonicalSpineWriter {
   private neonSql: NeonSqlFunction;
   private d1?: D1Database;
   private mappingResolver?: MappingResolver;
+  private classifyProviderObject?: ProviderObjectClassifier;
 
   /**
    * @param neonSql Neon SQL function (REQUIRED — canonical SSOT)
    * @param d1 Optional D1 database for edge cache writes (best-effort)
    * @param mappingResolver Optional mapping resolver for canonical field resolution (G-18)
+   * @param classifyProviderObject Optional provider-object-class classifier (G-18).
+   *   When provided, the writer resolves the real ProviderObjectClass for
+   *   (record.source_tool, record.type) via the connector registry instead of
+   *   assuming BUSINESS_ENTITY. Backward-compatible: omitting it preserves the
+   *   BUSINESS_ENTITY default for existing callers.
    *
    * R8: neonSql is required. If you're passing only D1, you're violating
    * the boundary rule. Canonical entities live in Neon, not D1.
    */
-  constructor(neonSql: NeonSqlFunction, d1?: D1Database, mappingResolver?: MappingResolver) {
+  constructor(
+    neonSql: NeonSqlFunction,
+    d1?: D1Database,
+    mappingResolver?: MappingResolver,
+    classifyProviderObject?: ProviderObjectClassifier
+  ) {
     const boundary = validateBoundaryGuard(neonSql, d1);
     if (!boundary.valid) {
       throw new Error(boundary.error!);
@@ -171,6 +196,7 @@ export class CanonicalSpineWriter {
     this.neonSql = neonSql;
     this.d1 = d1;
     this.mappingResolver = mappingResolver;
+    this.classifyProviderObject = classifyProviderObject;
   }
 
   /**
@@ -232,11 +258,18 @@ export class CanonicalSpineWriter {
       // Always get the type mapping for default_relationships (used later)
       const mapping = getTypeMapping(record.type);
 
+      // G-18: resolve the REAL provider object class from the connector
+      // registry classifier for (source_tool, type). Falls back to
+      // BUSINESS_ENTITY only when no classifier is wired or the pair is unknown.
+      const providerName = record.source_tool ?? "unknown";
+      const providerObjectClass: ProviderObjectClass =
+        this.classifyProviderObject?.(providerName, record.type) ?? "BUSINESS_ENTITY";
+
       const mappingResult = this.mappingResolver?.resolve({
         tenant_id: record.tenant_id,
-        provider: record.source_tool ?? "unknown",
+        provider: providerName,
         provider_object_name: record.type,
-        provider_object_class: "BUSINESS_ENTITY", // Default; connector registry supplies real class
+        provider_object_class: providerObjectClass,
         raw_data: data,
       });
 
@@ -397,13 +430,13 @@ export class CanonicalSpineWriter {
               canonical_type,
               record.tenant_id,
               version,
-              fields.name ?? data.name ?? null,
-              fields.status ?? data.status ?? "active",
+              nameVal,
+              statusVal,
               "1",
-              fields.domain ?? data.domain ?? null,
-              fields.industry ?? data.industry ?? null,
-              fields.role ?? data.role ?? null,
-              fields.department ?? data.department ?? null,
+              domainVal,
+              industryVal,
+              roleVal,
+              deptVal,
               JSON.stringify(data),
               record.source_tool ?? null,
               record.source_id ?? null,

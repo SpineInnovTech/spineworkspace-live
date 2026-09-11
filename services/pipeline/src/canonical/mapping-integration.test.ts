@@ -8,7 +8,11 @@
 import { describe, it, expect } from "vitest";
 import { MappingActivationStore, type MappingVersion } from "@integratewise/spine-schema";
 import { MappingResolver } from "./mapping-resolver";
-import { CanonicalSpineWriter } from "./canonical-writer";
+import {
+  CanonicalSpineWriter,
+  type NeonSqlFunction,
+  type ProviderObjectClassifier,
+} from "./canonical-writer";
 
 // ─── Test Fixtures ──────────────────────────────────────────────────────────
 
@@ -81,15 +85,15 @@ function makeNeonSql() {
   // Mock Neon SQL tagged template function.
   // Returns empty array for SELECT (no existing rows),
   // empty result for INSERT/UPDATE.
-  const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
+  const handler: NeonSqlFunction = (strings: TemplateStringsArray) => {
     const query = strings.join("").trim().toUpperCase();
     if (query.startsWith("SELECT")) {
-      return Promise.resolve([] as any[]);
+      return Promise.resolve([] as Record<string, unknown>[]);
     }
     // INSERT, UPDATE, DELETE — return success
-    return Promise.resolve([] as any[]);
+    return Promise.resolve([] as Record<string, unknown>[]);
   };
-  return handler as unknown as typeof import("@neondatabase/serverless").neon;
+  return handler;
 }
 
 // ─── MappingResolver Tests ──────────────────────────────────────────────────
@@ -271,5 +275,152 @@ describe("CanonicalSpineWriter with MappingResolver (G-18 integration)", () => {
     expect(result.success).toBe(true);
     expect(result.entity_type).toBe("Person");
     expect(result.mapping_resolved).toBe(false);
+  });
+});
+
+// ─── Provider-Object-Class Classifier Wiring (G-18 FEAT-002) ────────────────
+//
+// Proves the writer resolves the REAL provider_object_class from an injected
+// connector-registry classifier instead of hardcoding BUSINESS_ENTITY, and
+// that the full resolve path reports mapping_resolved:true with the canonical
+// type from the mapping (not the legacy entity-type-map). Also proves the
+// legacy fallback still fires when no active mapping matches the classified
+// class (has_mapping:false path).
+
+describe("CanonicalSpineWriter with provider-object-class classifier (G-18 FEAT-002)", () => {
+  /**
+   * A stand-in for ConnectorRegistry.classifyProviderObject: classifies
+   * salesforce.contact as IDENTITY (NOT BUSINESS_ENTITY) so we can prove the
+   * class flows from the classifier through to the activation-store lookup.
+   */
+  const classifier: ProviderObjectClassifier = (provider, objectName) => {
+    if (provider === "salesforce" && objectName === "contact") return "IDENTITY";
+    if (provider === "salesforce" && objectName === "account") return "BUSINESS_ENTITY";
+    return undefined; // unknown -> writer falls back to BUSINESS_ENTITY
+  };
+
+  it("resolves via a mapping keyed on the classifier-returned class (IDENTITY, not BUSINESS_ENTITY)", async () => {
+    const store = new MappingActivationStore();
+    // Active mapping is registered under provider_object_class IDENTITY.
+    const mv = baseMappingVersion({
+      id: "mv-identity-001",
+      provider_object_class: "IDENTITY",
+      provider_object_name: "contact",
+      canonical_object: "Person",
+      hash: "identity-hash",
+      field_mappings: [
+        {
+          provider_field: "Name",
+          canonical_field: "name",
+          transformation: { kind: "passthrough" },
+          required: true,
+          authoritative: true,
+          confidence: 1.0,
+        },
+      ],
+    });
+    store.activate(mv);
+
+    const resolver = new MappingResolver(store);
+    const writer = new CanonicalSpineWriter(makeNeonSql(), undefined, resolver, classifier);
+
+    const result = await writer.write({
+      id: "rec-contact-001",
+      tenant_id: "tenant-abc",
+      type: "contact",
+      data: { Id: "003xx", Name: "Jane Doe" },
+      source_tool: "salesforce",
+      source_id: "003xx",
+    });
+
+    expect(result.success).toBe(true);
+    // mapping-resolved path
+    expect(result.mapping_resolved).toBe(true);
+    // canonical type comes from the mapping, not the legacy entity-type-map
+    expect(result.entity_type).toBe("Person");
+    expect(result.mapping_version_id).toBe("mv-identity-001");
+    expect(result.record_state).toBeDefined();
+  });
+
+  it("does NOT resolve when the classified class mismatches the mapping's class", async () => {
+    const store = new MappingActivationStore();
+    // Mapping registered under BUSINESS_ENTITY, but classifier says contact is IDENTITY,
+    // so the activation lookup misses and the writer falls back to legacy.
+    const mv = baseMappingVersion({
+      id: "mv-mismatch-001",
+      provider_object_class: "BUSINESS_ENTITY",
+      provider_object_name: "contact",
+    });
+    store.activate(mv);
+
+    const resolver = new MappingResolver(store);
+    const writer = new CanonicalSpineWriter(makeNeonSql(), undefined, resolver, classifier);
+
+    const result = await writer.write({
+      id: "rec-contact-002",
+      tenant_id: "tenant-abc",
+      type: "contact",
+      data: { Id: "003yy", Name: "John Roe" },
+      source_tool: "salesforce",
+      source_id: "003yy",
+    });
+
+    expect(result.success).toBe(true);
+    // legacy fallback path (has_mapping:false)
+    expect(result.mapping_resolved).toBe(false);
+    expect(result.mapping_version_id).toBeUndefined();
+    // legacy entity-type-map maps contact -> Person
+    expect(result.entity_type).toBe("Person");
+  });
+
+  it("falls back to BUSINESS_ENTITY default when the classifier returns undefined", async () => {
+    const store = new MappingActivationStore();
+    // Mapping registered under the default class BUSINESS_ENTITY for an object
+    // the classifier does not know (salesforce.account is known; use it).
+    const mv = baseMappingVersion(); // provider_object_class BUSINESS_ENTITY, name "account"
+    store.activate(mv);
+
+    const resolver = new MappingResolver(store);
+    // Classifier returns undefined for unknown (provider, object) pairs.
+    const unknownClassifier: ProviderObjectClassifier = () => undefined;
+    const writer = new CanonicalSpineWriter(makeNeonSql(), undefined, resolver, unknownClassifier);
+
+    const result = await writer.write({
+      id: "rec-account-003",
+      tenant_id: "tenant-abc",
+      type: "account",
+      data: { Id: "001zz", Name: "Acme Corp", Industry: "Technology" },
+      source_tool: "salesforce",
+      source_id: "001zz",
+    });
+
+    expect(result.success).toBe(true);
+    // default BUSINESS_ENTITY class matches the mapping -> resolved
+    expect(result.mapping_resolved).toBe(true);
+    expect(result.entity_type).toBe("Account");
+    expect(result.mapping_version_id).toBe("mv-test-001");
+  });
+
+  it("works without a classifier (backward compat — BUSINESS_ENTITY default preserved)", async () => {
+    const store = new MappingActivationStore();
+    const mv = baseMappingVersion(); // BUSINESS_ENTITY / account
+    store.activate(mv);
+
+    const resolver = new MappingResolver(store);
+    // No classifier passed — existing 3-arg construction still resolves.
+    const writer = new CanonicalSpineWriter(makeNeonSql(), undefined, resolver);
+
+    const result = await writer.write({
+      id: "rec-account-004",
+      tenant_id: "tenant-abc",
+      type: "account",
+      data: { Id: "001aa", Name: "Acme Corp" },
+      source_tool: "salesforce",
+      source_id: "001aa",
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.mapping_resolved).toBe(true);
+    expect(result.entity_type).toBe("Account");
   });
 });

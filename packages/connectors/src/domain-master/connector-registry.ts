@@ -1,6 +1,10 @@
 import { ConnectorConfig, ConnectorError } from "@integratewise/connector-contracts";
 import { DomainMasterConnector } from "./domain-master-connector";
 import { ConfigChangeEvent, DomainHealthSummary, DomainId } from "./types";
+import {
+  classifyProviderObjectOrDefault,
+  type ProviderObjectClass,
+} from "./provider-object-class";
 
 // ============================================================================
 // CONNECTOR REGISTRY — SINGLE ENTRY POINT FOR ALL DOMAINS
@@ -159,6 +163,25 @@ export class ConnectorRegistry {
         console.warn(`[Registry] Skipping unknown domain: ${domain}`);
       }
     }
+  }
+
+  // ----- Provider object classification (G-18) -----
+
+  /**
+   * Classify a provider object into its ProviderObjectClass (IDENTITY,
+   * BUSINESS_ENTITY, ACTIVITY, ...). The mapping plane keys every activation
+   * on this class; the pipeline uses it instead of assuming BUSINESS_ENTITY.
+   *
+   * Additive helper — supplies metadata only, never invokes the provider
+   * (Discovery != execution). Unknown (provider, object) pairs fall back to
+   * BUSINESS_ENTITY (or an explicit `fallback`).
+   */
+  classifyProviderObject(
+    provider: string,
+    providerObjectName: string,
+    fallback?: ProviderObjectClass
+  ): ProviderObjectClass {
+    return classifyProviderObjectOrDefault(provider, providerObjectName, fallback);
   }
 
   // ----- Event system -----
