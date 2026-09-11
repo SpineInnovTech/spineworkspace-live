@@ -10,7 +10,8 @@
  */
 
 import { z } from "zod";
-import { transitionTo } from "./state-machine";
+import { transitionTo, type ContinuityRunStageAdvancer } from "./state-machine";
+import { NeonContinuityRunStageAdvancer } from "./continuity-run-advancer";
 import type { HandoffState } from "@integratewise/types";
 
 export const OutcomeEventSchema = z.object({
@@ -33,6 +34,18 @@ export type OutcomeEvent = z.infer<typeof OutcomeEventSchema>;
 export interface OutcomeIngestionEnv {
   D1: D1Database;
   MEMORY_PROMOTE?: { send(message: unknown): Promise<void> };
+  /**
+   * G-20 runtime binding (INTEGRATION POINT): a Neon SQL tagged-template
+   * function bound from DATABASE_URL. When present, a successful handoff
+   * transition ALSO advances the associated ContinuityRun stage in Neon
+   * (spine.continuity_runs) — best-effort and non-fatal. Absent in-sandbox
+   * (no live Neon binding), so this path is verified via the seam's unit tests
+   * with mocks rather than a live run.
+   */
+  NEON_SQL?: (
+    strings: TemplateStringsArray,
+    ...values: unknown[]
+  ) => PromiseLike<Record<string, unknown>[]>;
 }
 
 export interface OutcomeResult {
@@ -85,13 +98,19 @@ export async function ingestOutcome(
   // 3. Determine target state
   const targetState: HandoffState = status === "success" ? "COMPLETED" : "FAILED";
 
-  // 4. Transition state
+  // 4. Transition state — advancing the ContinuityRun stage when a Neon
+  // binding is available (G-20). The advance is best-effort and non-fatal:
+  // transitionTo never lets a ContinuityRun failure fail the handoff.
+  const continuityRun: ContinuityRunStageAdvancer | undefined = env.NEON_SQL
+    ? new NeonContinuityRunStageAdvancer(env.NEON_SQL, env.D1)
+    : undefined;
   const transition = await transitionTo(
     env.D1,
     handoff_id,
     targetState,
     source,
-    `outcome_${status}`
+    `outcome_${status}`,
+    { continuityRun }
   );
   if (!transition.success) {
     return { status: 409, body: { error: transition.error } };
