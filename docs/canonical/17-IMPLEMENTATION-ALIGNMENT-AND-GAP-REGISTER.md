@@ -997,7 +997,7 @@ impact, evidence and recommended Work. Together they form the traceable KPI → 
 
 ---
 
-## G-20 · Formal Work identity and ContinuityRun execution chain are missing — **HIGH · STARTED 2026-09-06** *(new, 2026-09-03)*
+## G-20 · Formal Work identity and ContinuityRun execution chain are missing — **HIGH · WIRED 2026-09-11 (live-verify pending)** *(new, 2026-09-03)*
 
 **Canon:** §8 makes `Work` the durable human-AI coordination object, including context contract,
 current holder, handoff state, authority, evidence and outcome. §19 requires `ContinuityRun` to keep
@@ -1020,10 +1020,89 @@ reconciliation and canonical-state refresh.
 - `services/pipeline/src/canonical/work-continuity-writer.test.ts`: 9 tests covering Work, Decision,
   Commitment and ContinuityRun write paths.
 
+**Fixed (Wave 1, FEAT-004 — G-20 wiring, 2026-09-11):**
+- **Work wired to the canonical write path (work → Work):** added
+  `services/pipeline/src/canonical/work-ingestion.ts` (`ingestWork`,
+  `verifyWorkChain`, `resolvedSignalId`). `entity-type-map.ts` already maps
+  `'work' → 'Work'`; `ingestWork` is the tested entry point that promotes a
+  `work`-typed record to a first-class `spine.work_records` row via
+  `WorkCanonicalWriter` rather than letting it land only in generic
+  `spine_entities`. It asserts the `'work' → 'Work'` map is intact (fails loud
+  if that regresses) and leaves the generic `CanonicalSpineWriter` path (all
+  other entity types) untouched and backward-compatible.
+- **Work linked to the KPI → Signal chain:** when the Work resolves a Signal
+  (carried on `resolves_signal_id` or `metadata.resolves_signal_id` /
+  `metadata.source_signal_id`, grounded in the existing Signal
+  `source_kpi_id`/`created_work_id` + `kpi_signal_links` contract), `ingestWork`
+  calls `KPISignalChainWriter.linkSignalToWork(signalId, workId, workType)` to
+  advance `kpi_signal_links.chain_state` to `'work_created'`; and when the
+  Work's `verification_state`/`reconciliation_state` is confirmed
+  (`verified` / `verified_passed` / `reconciled`) it calls
+  `markChainVerified(signalId)` to advance the chain to `'verified'`.
+  `verifyWorkChain` covers the case where verification completes after Work
+  creation. Both chain calls are additive and NON-FATAL — a link/verify failure
+  never fails the Work write (mirrors the best-effort pattern in
+  `canonical-writer.ts`/`kpi-signal-writer.ts`). This completes the FEAT-003
+  KPI → Signal groundwork into the full KPI → Signal → Work → verified chain.
+- **Handoff state machine connected to ContinuityRun stage transitions:**
+  `services/intelligence/src/handoff/state-machine.ts` `transitionTo` now takes
+  an optional `{ continuityRun }` seam (`ContinuityRunStageAdvancer` interface).
+  After a successful, already-persisted handoff transition it advances the
+  associated ContinuityRun stage via `appendStage`, mapping handoff target
+  states to the `ContinuityRunStage` vocabulary in `work.ts`
+  (`APPROVED → governance`, `EXECUTING → execution`,
+  `AWAITING_OUTCOME → outcome`, `COMPLETED → verification`,
+  `FAILED → reconciliation`; `PROPOSED`/`CANCELLED` map to no stage). The
+  advance is best-effort and NON-FATAL: no seam, no linked run, no mapped stage,
+  or a writer error never fails the handoff transition (which is persisted
+  before the advance). The seam is exercised end-to-end by the runtime adapter
+  `services/intelligence/src/handoff/continuity-run-advancer.ts`
+  (`NeonContinuityRunStageAdvancer`), which resolves the linked run id from the
+  handoff package (`continuity_run_id`, falling back to `run_id`) in D1 and
+  appends the stage to Neon `spine.continuity_runs` using the SAME
+  `stage_history || {…}::jsonb` shape as
+  `ContinuityRunCanonicalWriter.appendStage`. `ingestOutcome`
+  (`outcome-ingestion.ts`) wires this adapter through an optional `env.NEON_SQL`
+  binding so the success/failure outcome path advances the ContinuityRun when a
+  live Neon binding is present.
+- **Tests (mocked Neon SQL + mocked D1):**
+  `services/pipeline/src/canonical/work-ingestion.test.ts` (work → first-class
+  `spine.work_records`; generic map intact; chain advances to `work_created`;
+  verified→`verified`; chain linkage non-fatal; no chain touch without a
+  resolved Signal). `services/pipeline/src/e2e/canonicalization-to-continuity.test.ts`
+  extended with `4b` asserting the full KPI → Signal (`signal_created`) → Work
+  (`work_created`, first-class `spine.work_records`) → verified (`verified`)
+  chain. `services/intelligence/src/handoff/state-machine.test.ts` (transition
+  advances the mapped ContinuityRun stage; state→stage map; skip when no run;
+  no advance for `CANCELLED`; non-fatal on advancer failure; backward-compatible
+  with no seam; invalid transition does not advance).
+  `services/intelligence/src/handoff/continuity-run-advancer.test.ts` (runId
+  resolution + Neon `spine.continuity_runs` append shape).
+- **Verification (2026-09-11, in-sandbox, mocked Neon SQL + mocked D1):**
+  `pnpm --filter @integratewise/pipeline test` = 148 passed / 136 skipped / 0
+  failed (was 136 passed at FEAT-003; +12 new);
+  `pnpm --filter @integratewise/intelligence test` = 97 passed / 1 failed — the
+  single failure (`chatgpt-brainstorm.vertical.integration.test.ts`) is
+  PRE-EXISTING and unrelated (it passes a D1 handle as the required Neon SQL arg
+  to `CanonicalSpineWriter`, which the R8 boundary guard correctly refuses),
+  confirmed by stashing this feature's changes; intelligence had 84 passed at
+  this feature's start, +13 new all green;
+  `pnpm --filter @integratewise/intelligence typecheck` = clean (0 errors);
+  `pnpm --filter @integratewise/pipeline typecheck` introduces no new errors
+  (pre-existing spine-schema DTS TS7016 cascade + unrelated unused-var errors
+  persist per the baseline caveat).
+- **Not-verified-in-sandbox (runtime binding = integration point):** no live
+  Neon/D1 binding is available in-sandbox, so the `NeonContinuityRunStageAdvancer`
+  Neon write against `spine.continuity_runs` and the `env.NEON_SQL` wiring in
+  `ingestOutcome` are verified only through the seam's unit tests with mocks; a
+  live handoff-transition → ContinuityRun-stage-append run against Neon remains
+  the residual integration step. Likewise the live connector-sync → Work-record
+  path is exercised with mocks, not a live DB.
+
 **Remaining:**
-- Wire Work records to entity-type-map (work → Work canonical type).
-- Connect handoff state machine to ContinuityRun stage transitions.
-- Link Work to KPI/Signal chain (Work resolves Signal generated by KPI breach).
+- Verify end-to-end with a live Neon/D1 binding: the handoff-transition →
+  ContinuityRun stage append and the Work-record write path (not achievable
+  in-sandbox).
 
 ---
 
