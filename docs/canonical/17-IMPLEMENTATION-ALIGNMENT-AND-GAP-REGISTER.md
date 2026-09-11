@@ -780,6 +780,32 @@ tool calls, results, verification state. Raw chain-of-thought must NOT be retain
 persistence contract. Audit logs exist (canon §17) but no unified Fortress plane or decision-trace
 shape.
 
+**PARTIAL — contract + writer + migration landed; live-store wiring deferred (2026-09-08 · FEAT-002):**
+- `packages/spine-schema/src/fortress.ts`: named Fortress plane contract — `FortressDecisionTrace`
+  (contextSnapshotRefs, evidenceRefs, rationaleSummary [SUMMARY only, doc-commented NOT raw
+  chain-of-thought], optional model {name;version}, proposalRef/approvalRef, toolCalls[{tool;
+  argsSummary;resultRef}], outcomeRefs, verificationState reused from `work.ts`), the
+  `FortressRecordType` union (decisions|approvals|policy_checks|actions|outcomes|verification), the
+  append `FortressRecord` (id, tenant/workspace, subject refs work_id?/run_id?/entityRefs, actor
+  human|twin|agent|service, createdAt, retentionClass, tamper-evidence recordHash + prevHash), and
+  `FORTRESS_RATIONALE_REQUIRED`. All fields optional/additive; exported via `src/index.ts`.
+- `packages/spine-schema/src/fortress-writer.ts` + `fortress-hash.ts`: dependency-injected
+  append writer over a `FortressStore` interface (append/head/list) — no live DB. `recordHash =
+  sha256(canonical(record-without-hashes) + prevHash)` forms a per-subject hash chain;
+  `verifyFortressChain` detects any tampering or broken link; `appendFortressRecord` REFUSES
+  (`FortressRationaleRequiredError`) governance records missing a rationale summary. No code path
+  stores raw chain-of-thought.
+- `sql-migrations/093_fortress_audit_plane.sql`: additive-only `spine.fortress_records` append table
+  (record_hash/prev_hash chain, rationale_summary SUMMARY-only column, retention_class) with
+  (tenant_id, created_at) and (tenant_id, record_type) indexes; follows 086–092 style.
+- `docs/canonical/adr/ADR-2026-09-08-01-fortress-decision-trace-shape.md`: records the decision-trace
+  shape, hash-chain tamper-evidence, retention-governance intent, and the no-raw-CoT invariant.
+- `packages/spine-schema/src/fortress.test.ts`: vitest coverage — decision-trace round-trip, hash
+  chain detects a tampered earlier record and a severed link, writer refuses a governance record
+  without a rationale summary, and no field accepts raw chain-of-thought.
+- DEFERRED: binding the writer to a concrete Neon/D1-backed `FortressStore` and routing
+  G-10/G-02/G-05/G-14 audits into it are follow-on wiring (no live store in this environment).
+
 ---
 
 ## G-16 · Role grammar (16 sections) and role-specific entity models — **MEDIUM** *(new, 2026-09-03, from Canonical Product Spec)*
