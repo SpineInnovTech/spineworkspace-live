@@ -9,6 +9,7 @@ import type { InteractionControl } from "@integratewise/workbench-config";
 import {
   ContextActionSlot,
   decideContextActions,
+  orderByBusinessPriority,
   type ContextActionDecisionInput,
 } from "./context-action-slot";
 
@@ -463,5 +464,79 @@ describe("ContextActionSlot", () => {
     for (const button of screen.getAllByRole("button")) {
       expect(button.hasAttribute("disabled")).toBe(true);
     }
+  });
+
+  it("renders the objective → goal chain, KPIs, and priority rank when resolved (G-12)", () => {
+    const owner = { kind: "record" as const, id: "opportunity-1", label: "Acme renewal" };
+    render(
+      <ContextActionSlot
+        owner={owner}
+        decision={decideContextActions(decisionInput())}
+        invocation={{
+          owner,
+          contextBundle: activeContext(),
+          businessAlignment: {
+            objectiveLabel: "Retention above 95%",
+            goalLabel: "Health score > 80",
+            priorityRank: 1,
+            kpis: [{ label: "Health score", currentValue: 72 }],
+            chainComplete: true,
+          },
+        }}
+      />
+    );
+
+    // Objective → Goal chain segment is surfaced.
+    expect(screen.getByText(/Retention above 95% → Health score > 80/)).toBeTruthy();
+    // KPI measure is surfaced.
+    expect(screen.getByText(/Health score: 72/)).toBeTruthy();
+    // Business priority rank is annotated (1 = highest).
+    expect(screen.getByText("P1")).toBeTruthy();
+    // No partial-chain marker when the chain is complete.
+    expect(screen.queryByText(/\(partial chain\)/)).toBeNull();
+  });
+
+  it("keeps the '(partial chain)' marker when chainComplete is false (honest partial)", () => {
+    const owner = { kind: "record" as const, id: "opportunity-1", label: "Acme renewal" };
+    render(
+      <ContextActionSlot
+        owner={owner}
+        decision={decideContextActions(decisionInput())}
+        invocation={{
+          owner,
+          contextBundle: activeContext(),
+          businessAlignment: {
+            kpis: [{ label: "Probability", currentValue: 60, unit: "%" }],
+            chainComplete: false,
+          },
+        }}
+      />
+    );
+
+    expect(screen.getByText(/Probability: 60%/)).toBeTruthy();
+    expect(screen.getByText(/\(partial chain\)/)).toBeTruthy();
+    // No priority badge when no rank was resolved.
+    expect(screen.queryByText(/^P\d+$/)).toBeNull();
+  });
+});
+
+describe("orderByBusinessPriority", () => {
+  it("orders lower priorityRank first, unranked items last, ties stable", () => {
+    const items = [
+      { id: "a", rank: 3 },
+      { id: "b", rank: undefined as number | undefined },
+      { id: "c", rank: 1 },
+      { id: "d", rank: 3 },
+      { id: "e", rank: 2 },
+    ];
+    const ordered = orderByBusinessPriority(items, (item) => item.rank).map((i) => i.id);
+    // 1 (c), 2 (e), 3 (a then d — stable), then unranked (b).
+    expect(ordered).toEqual(["c", "e", "a", "d", "b"]);
+  });
+
+  it("leaves order unchanged when no item carries a rank", () => {
+    const items = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    const ordered = orderByBusinessPriority(items, () => undefined).map((i) => i.id);
+    expect(ordered).toEqual(["a", "b", "c"]);
   });
 });

@@ -7,6 +7,20 @@
 
 export { EntityAssembler } from "./assemblers/entity-assembler";
 export { RelationshipResolver } from "./resolvers/relationship-resolver";
+export {
+  resolveObjectiveChain,
+  computePriorityRank,
+  OBJECTIVE_CHAIN_EDGES,
+} from "./resolvers/objective-chain-resolver";
+export type {
+  ObjectiveChainInput,
+  ObjectiveChainEdge,
+  ChainRelatedEntity,
+  ObjectivePriority,
+  ResolvedObjectiveChain,
+  KpiHealthInput,
+  PriorityRankingInput,
+} from "./resolvers/objective-chain-resolver";
 export { CapabilityResolver } from "./resolvers/capability-resolver";
 export { ReadinessCalculator } from "./resolvers/readiness-calculator";
 export { ProjectionProfileResolver } from "./resolvers/projection-profile-resolver";
