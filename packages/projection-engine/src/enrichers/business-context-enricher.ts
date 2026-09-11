@@ -28,6 +28,29 @@ export interface BusinessContext {
   priorities: string[];
 }
 
+/**
+ * G-19: shape of a first-class canonical KPI record (spine.kpi_records) as
+ * surfaced into the projection. Mirrors the pipeline's CanonicalKPIRecord;
+ * only the fields the projection needs are declared here. All additive.
+ */
+export interface CanonicalKpiRecordInput {
+  kpi_id: string;
+  tenant_id: string;
+  metric_name: string;
+  metric_key: string;
+  value: number;
+  target_value?: number;
+  unit?: string;
+  trend?: string;
+  direction?: string;
+  entity_type?: string;
+  entity_id?: string;
+  goal_id?: string;
+  last_calculated_at?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
 interface DomainModelTemplate {
   objectives: Array<{
     suffix: string;
@@ -916,6 +939,15 @@ export class BusinessContextEnricher {
       }
     }
 
+    // G-19: surface first-class canonical KPI records (spine.kpi_records)
+    // ALONGSIDE the computed entity-level KPI dimensions. Additive — the
+    // template-derived KPIs above are preserved; canonical records are appended
+    // so the workbench view reflects first-class KPIs, not only computed ones.
+    const canonicalKpis = await this.resolveCanonicalKpiRecords(request);
+    for (const rec of canonicalKpis) {
+      kpis.push(this.mapCanonicalKpiToBusinessKpi(rec, tenant_id, now));
+    }
+
     const priorities = this.derivePriorities(objectives, goals, kpis);
 
     return {
@@ -923,6 +955,65 @@ export class BusinessContextEnricher {
       goals,
       kpis,
       priorities,
+    };
+  }
+
+  /**
+   * Resolve first-class canonical KPI records for this tenant/domain.
+   *
+   * Additive + degrade-honestly: the records come from an optional env seam so
+   * this never breaks callers that don't provide one. Supported seams:
+   *  - env.canonicalKpiRecords: CanonicalKpiRecordInput[]  (static injection / tests)
+   *  - env.getCanonicalKpiRecords(request): Promise<...> | ...  (resolver fn)
+   * If neither is present (or it throws), we return [] — no fabrication.
+   */
+  private async resolveCanonicalKpiRecords(
+    request: LegacyProjectionRequest
+  ): Promise<CanonicalKpiRecordInput[]> {
+    try {
+      const env = this.env || {};
+      if (typeof env.getCanonicalKpiRecords === "function") {
+        const result = await env.getCanonicalKpiRecords(request);
+        return Array.isArray(result) ? (result as CanonicalKpiRecordInput[]) : [];
+      }
+      if (Array.isArray(env.canonicalKpiRecords)) {
+        return env.canonicalKpiRecords as CanonicalKpiRecordInput[];
+      }
+    } catch (err) {
+      console.warn("[BusinessContextEnricher] canonical KPI resolve failed:", err);
+    }
+    return [];
+  }
+
+  /**
+   * Map a canonical KPI record onto the projection's BusinessKPI shape.
+   */
+  private mapCanonicalKpiToBusinessKpi(
+    rec: CanonicalKpiRecordInput,
+    tenantId: string,
+    now: string
+  ): BusinessKPI {
+    const trend: "up" | "down" | "flat" =
+      rec.trend === "up" || rec.trend === "improving"
+        ? "up"
+        : rec.trend === "down" || rec.trend === "degrading"
+          ? "down"
+          : "flat";
+
+    return {
+      id: rec.kpi_id,
+      goal_id: rec.goal_id ?? "canonical",
+      tenant_id: rec.tenant_id ?? tenantId,
+      name: rec.metric_name,
+      current_value: rec.value,
+      target_value: rec.target_value ?? rec.value,
+      unit: rec.unit,
+      trend,
+      entity_id: rec.entity_id ?? "portfolio",
+      entity_type: rec.entity_type ?? "Account",
+      last_measured_at: rec.last_calculated_at ?? rec.updated_at ?? now,
+      created_at: rec.created_at ?? now,
+      updated_at: rec.updated_at ?? now,
     };
   }
 

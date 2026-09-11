@@ -21,6 +21,12 @@ import spineWorker, {
   type SpineTarget,
 } from "./spine/index";
 import { CanonicalSpineWriter } from "./canonical/canonical-writer";
+import { KpiSignalChainService } from "./canonical/kpi-signal-chain-service";
+import {
+  SignalCanonicalWriter,
+  type CanonicalKPIRecord,
+  type CanonicalSignalRecord,
+} from "./canonical/kpi-signal-writer";
 import { indexOrgMemoryBulk } from "./memory-indexer";
 import { handleMemoryPromoteBatch, type SpineWriteEvent } from "./memory-promoter";
 import {
@@ -1921,6 +1927,100 @@ export default {
         // insert | upsert → D1 INSERT ... ON CONFLICT(id) DO UPDATE
         await syncDbProxyWriteToEdge(env.CACHE_DB, table, "UPSERT", rows);
         return json({ success: true, data: rows });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
+    // ── FIRST-CLASS CANONICAL KPI WRITE (G-19) ──
+    // Persists a governed KPI to spine.kpi_records and, when it breaches a
+    // threshold, AUTO-GENERATES a canonical Signal (spine.signal_records) and
+    // records the KPI→Signal link (spine.kpi_signal_links) — all through the
+    // Pipeline, honoring the "canonical writes go through Pipeline" contract.
+    // Honest-degradation: a KPI with no thresholds produces NO fabricated signal.
+    if (url.pathname === "/v1/spine/kpi" && request.method === "POST") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
+      if (!env.DATABASE_URL) {
+        return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
+      }
+
+      try {
+        const body = (await request.json()) as {
+          kpi?: CanonicalKPIRecord;
+          signal_id?: string;
+          signal_type?: string;
+        };
+        const kpi = body?.kpi;
+        if (!kpi || !kpi.kpi_id || !kpi.metric_key) {
+          return json({ error: "kpi with kpi_id and metric_key required" }, { status: 400 });
+        }
+        // Enforce tenant isolation — the header is authoritative.
+        kpi.tenant_id = tenantId;
+
+        const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+        const service = new KpiSignalChainService(neonSql as any, env.CANONICAL_SPINE_DB);
+        const result = await service.writeKpiAndEvaluate(kpi, {
+          signalId: body.signal_id,
+          signalType: body.signal_type,
+        });
+
+        if (!result.kpi.success) {
+          return json(
+            { success: false, error: result.kpi.error, stage: "kpi_write" },
+            { status: 500 }
+          );
+        }
+
+        return json({
+          success: true,
+          kpi_id: result.kpi.record_id,
+          breached: result.evaluation.breached,
+          breach_reason: result.evaluation.reason,
+          signal_created: !!result.signalRecord,
+          signal_id: result.signalRecord?.signal_id,
+          chain_linked: result.chainLinked,
+        });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
+    // ── FIRST-CLASS CANONICAL SIGNAL WRITE (G-19) ──
+    // Persists a business Signal object to spine.signal_records via the
+    // SignalCanonicalWriter. Distinct from the generic entity write below:
+    // callers (e.g. the signals worker) route canonical business signals here so
+    // they become first-class spine.signal_records rows rather than opaque
+    // entity_type:"signal" entities. Non-canonical operational signals continue
+    // to use the generic /v1/spine/ entity path (backward compatible).
+    if (url.pathname === "/v1/spine/signal/canonical" && request.method === "POST") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
+      if (!env.DATABASE_URL) {
+        return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
+      }
+
+      try {
+        const body = (await request.json()) as { signal?: CanonicalSignalRecord };
+        const signal = body?.signal;
+        if (!signal || !signal.signal_id || !signal.signal_type || !signal.severity) {
+          return json(
+            { error: "signal with signal_id, signal_type and severity required" },
+            { status: 400 }
+          );
+        }
+        // Enforce tenant isolation — the header is authoritative.
+        signal.tenant_id = tenantId;
+
+        const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+        const writer = new SignalCanonicalWriter(neonSql as any, env.CANONICAL_SPINE_DB);
+        const result = await writer.write(signal);
+
+        if (!result.success) {
+          return json({ success: false, error: result.error }, { status: 500 });
+        }
+
+        return json({ success: true, signal_id: result.record_id, via: "signal-canonical-writer" });
       } catch (err: any) {
         return json({ error: err.message }, { status: 500 });
       }

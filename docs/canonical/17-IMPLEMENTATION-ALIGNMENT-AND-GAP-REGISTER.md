@@ -868,7 +868,7 @@ even though the mapping plane above it is still absent.
 
 ---
 
-## G-19 · KPI and Signal are not first-class business objects — **HIGH · STARTED 2026-09-06** *(new, 2026-09-03)*
+## G-19 · KPI and Signal are not first-class business objects — **HIGH · CLOSED 2026-09-11** *(new, 2026-09-03)*
 
 **Canon:** §6 defines KPI as a governed object with metric identity, target, actual, thresholds,
 ownership, period, trend and alert policy. §9 defines Signal with source, severity, baseline, delta,
@@ -890,10 +890,34 @@ impact, evidence and recommended Work. Together they form the traceable KPI → 
 - `services/pipeline/src/canonical/kpi-signal-writer.test.ts`:7 tests covering KPI write, Signal
   write, chain linking, and error handling.
 
-**Remaining:**
-- Wire signal engine to create canonical Signal records through KPISignalChainWriter.
-- Implement KPI threshold/trend evaluation that auto-generates Signals.
-- Connect KPI records to entity projections and workbench views.
+**Completed (2026-09-11 · FEAT-003):**
+- `services/pipeline/src/canonical/kpi-signal-evaluator.ts`: pure threshold/trend evaluator.
+  `evaluateKpiForSignal()` decides breach (warning vs critical) honoring `direction`
+  (higher_is_better / lower_is_better), computes delta/delta_percent, and builds a
+  `CanonicalSignalRecord` with `source_kpi_id` set. Honest-degradation: KPI with no thresholds (or
+  no clear direction) → `{ breached:false }` and NO fabricated signal.
+- `services/pipeline/src/canonical/kpi-signal-chain-service.ts`: `KpiSignalChainService` composes
+  `KPICanonicalWriter` + evaluator + `SignalCanonicalWriter` + `KPISignalChainWriter` over the
+  injected `NeonSqlFunction` seam. On breach it writes the KPI, auto-generates the Signal, and
+  records the KPI→Signal link via `linkKpiToSignal()`.
+- `services/pipeline/src/index.ts`: added `POST /v1/spine/kpi` (writes KPI + auto Signal chain) and
+  `POST /v1/spine/signal/canonical` (first-class `SignalCanonicalWriter` write), following the
+  existing `/v1/spine/*` POST handler pattern. Generic entity-signal path preserved.
+- `services/signals/src/index.ts`: `POST /signals` now routes canonical business Signals
+  (`canonical:true` or `canonical_signal` payload) to the Pipeline's `/v1/spine/signal/canonical`
+  route so they persist as `spine.signal_records`; generic operational signals keep the existing
+  entity path. The "all canonical writes go through Pipeline" contract is preserved.
+- `packages/projection-engine/src/enrichers/business-context-enricher.ts`: surfaces first-class
+  `spine.kpi_records` into `business_kpis` (additive) via an optional env seam
+  (`canonicalKpiRecords` / `getCanonicalKpiRecords`), alongside the computed entity-level dimensions.
+- Tests: `kpi-signal-evaluator.test.ts` (12) covers breach severity, no-threshold→no-signal,
+  direction, delta math, and chain orchestration with a fake `NeonSqlFunction` asserting the emitted
+  SQL (kpi_records → signal_records → kpi_signal_links). projection-engine test proves a canonical
+  KPI record surfaces into `business_kpis`. Pipeline 138 tests pass; projection-engine 56 pass.
+
+**Remaining:** none — first-class KPI/Signal persistence, KPI→Signal auto-generation with honest
+degradation, canonical Signal routing through the Pipeline, and projection surfacing are wired.
+Live-Neon end-to-end verification is un-runnable in-sandbox (no live Neon); covered by fakes.
 
 ---
 
@@ -1452,7 +1476,7 @@ IntegrateWise should instead send OmniRoute a **context-aware, capability-govern
 |---|---|---|
 | G-17 | **PARTIALLY FIXED** | entities.ts expanded to 40 canonical objects; universal-envelope.ts has 26-field envelope; entity-type-map.ts maps to 6.1 types |
 | G-18 | **STARTED** | mapping.ts, mapping-plane.ts, mapping-plane.test.ts (36 tests); mapping-resolver.ts; canonical-writer.ts wired; 085 + 089 SQL migrations |
-| G-19 | **STARTED** | kpi.ts (2095 lines), signal.ts (155 lines), kpi-families.ts (551 lines); kpi-signal-writer.ts; 090 SQL migration; 7 tests |
+| G-19 | **CLOSED** | kpi.ts, signal.ts, kpi-families.ts; kpi-signal-writer.ts; kpi-signal-evaluator.ts + kpi-signal-chain-service.ts (auto Signal + KPI→Signal link, honest degradation); pipeline /v1/spine/kpi + /v1/spine/signal/canonical routes; signals worker canonical path; business-context-enricher surfaces spine.kpi_records; 090 SQL migration; 19 pipeline tests + projection test |
 | G-20 | **STARTED** | work.ts (ContinuityRun added); work-continuity-writer.ts; 091 SQL migration; 9 tests |
 | GAP-009 | **IMPLEMENTED** | omni-route-adapter.ts (7 route profiles), local-omni-route.ts, 10 tests |
 | Promotion Queue | **IMPLEMENTED** | promotion-queue.ts, 092 SQL migration, 13 tests |
