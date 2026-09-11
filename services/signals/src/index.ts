@@ -33,6 +33,51 @@ export interface SignalMessage {
   request_id?: string;
   correlation_id?: string;
   timestamp: number;
+  /**
+   * G-19: when true (or when `canonical_signal` is supplied), this signal
+   * represents a first-class business Signal object and must be persisted as a
+   * spine.signal_records row via the Pipeline's SignalCanonicalWriter — not the
+   * generic entity_type:"signal" write. Backward compatible: absent → generic.
+   */
+  canonical?: boolean;
+  /**
+   * Optional pre-shaped canonical Signal payload (CanonicalSignalRecord). When
+   * present it is forwarded to the Pipeline's first-class canonical route.
+   */
+  canonical_signal?: CanonicalSignalRecordInput;
+}
+
+/**
+ * Minimal shape of a first-class canonical Signal accepted by the Pipeline's
+ * /v1/spine/signal/canonical route. Mirrors the pipeline's CanonicalSignalRecord
+ * (only the fields the signals worker forwards). All additive/optional.
+ */
+export interface CanonicalSignalRecordInput {
+  signal_id: string;
+  tenant_id?: string;
+  workspace_id?: string;
+  signal_type: string;
+  domain: string;
+  entity_type?: string;
+  entity_id?: string;
+  severity: string;
+  priority?: string;
+  direction?: string;
+  status?: string;
+  baseline_value?: number;
+  current_value?: number;
+  delta?: number;
+  delta_percent?: number;
+  impact?: Record<string, unknown>;
+  affected_entities?: string[];
+  evidence?: Array<{ source: string; record_id: string; observed_at: string }>;
+  source_kpi_id?: string;
+  recommended_work?: Record<string, unknown>;
+  source_system?: string;
+  source_service?: string;
+  source_record_id?: string;
+  correlation_id?: string;
+  metadata?: Record<string, unknown>;
 }
 
 const router = Router<{ Bindings: Env }>();
@@ -47,6 +92,69 @@ router.post("/signals", async (request, env) => {
     // Validate signal
     if (!signal.signal_type || !signal.tenant_id || !signal.event_name) {
       return new Response("Missing required signal fields", { status: 400 });
+    }
+
+    // ── FIRST-CLASS CANONICAL SIGNAL PATH (G-19) ──
+    // When the caller flags this as a canonical business Signal (or supplies a
+    // shaped canonical_signal), persist it as a first-class spine.signal_records
+    // row through the Pipeline's SignalCanonicalWriter. Still routes through
+    // PIPELINE — the "all canonical writes go through Pipeline" contract holds.
+    const isCanonical = signal.canonical === true || !!signal.canonical_signal;
+    if (isCanonical) {
+      const canonicalSignal: CanonicalSignalRecordInput = signal.canonical_signal ?? {
+        signal_id: signal.id,
+        tenant_id: signal.tenant_id,
+        signal_type: signal.signal_type,
+        // event_data may carry canonical fields; fall back to sensible defaults.
+        domain: String(signal.event_data?.domain ?? signal.source_service ?? "unknown"),
+        entity_type: signal.event_data?.entity_type,
+        entity_id: signal.event_data?.entity_id,
+        severity: String(signal.event_data?.severity ?? "medium"),
+        priority: signal.event_data?.priority,
+        direction: signal.event_data?.direction,
+        baseline_value: signal.event_data?.baseline_value,
+        current_value: signal.event_data?.current_value,
+        delta: signal.event_data?.delta,
+        delta_percent: signal.event_data?.delta_percent,
+        impact: signal.event_data?.impact,
+        source_kpi_id: signal.event_data?.source_kpi_id,
+        recommended_work: signal.event_data?.recommended_work,
+        source_service: signal.source_service,
+        source_record_id: signal.source_id,
+        correlation_id: signal.correlation_id,
+      };
+      // Enforce tenant on the payload from the authoritative message field.
+      canonicalSignal.tenant_id = signal.tenant_id;
+
+      const canonicalRes = await env.PIPELINE.fetch(
+        new Request("http://pipeline/v1/spine/signal/canonical", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-tenant-id": signal.tenant_id,
+          },
+          body: JSON.stringify({ signal: canonicalSignal }),
+        })
+      );
+
+      if (!canonicalRes.ok) {
+        const err = await canonicalRes.text();
+        console.error("[signals] Canonical Pipeline write failed:", err);
+        return new Response("Failed to write canonical signal to Spine", { status: 500 });
+      }
+
+      await env.SIGNAL_QUEUE.send(signal);
+
+      env.SIGNALS_ANALYTICS.writeDataPoint({
+        indexes: [signal.tenant_id, signal.signal_type],
+        blobs: [signal.source_service || "unknown"],
+        doubles: [1],
+      });
+
+      return new Response(JSON.stringify({ success: true, id: signal.id, canonical: true }), {
+        status: 201,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     // MANDATORY: Route through Pipeline for canonical Spine write
