@@ -1,0 +1,30 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "G-18 (CRITICAL): finish wiring the versioned field-mapping plane end-to-end. Supply the REAL provider_object_class from the connector registry instead of the hardcoded 'BUSINESS_ENTITY' default in CanonicalSpineWriter; add mapping-activation lifecycle tests (register -> activate -> retire -> stale degradation); and add an integration test that resolves a record through a real mapping activation via the pipeline write path. The mapping contracts (packages/spine-schema/src/mapping.ts + mapping-plane.ts, 36 tests) and migrations (085, 089) already exist and must NOT be redesigned. Canon: §11.1 + Connector Spec §5.",
+  "status": "pending",
+  "steps": [
+    "Add a provider-object-class classification source keyed by (provider, provider_object_name) -> ProviderObjectClass (one of IDENTITY|BUSINESS_ENTITY|ACTIVITY|COMMUNICATION|DOCUMENT|TRANSACTION|FINANCIAL|WORK_ITEM|PRODUCT|ENGINEERING|ANALYTICS|PLATFORM, defined in packages/spine-schema/src/mapping.ts). Prefer exposing this from the connector registry layer (packages/connectors/src/domain-master/ — e.g. a ProviderObjectClass classifier/lookup on ConnectorRegistry or a small companion map) so the pipeline can ask the registry for the class of a given provider object rather than assuming BUSINESS_ENTITY. Keep it additive; do not change existing ConnectorRegistry method signatures — add a new method/helper.",
+    "Wire that classifier into the pipeline write path: in services/pipeline/src/canonical/canonical-writer.ts, replace the hardcoded `provider_object_class: 'BUSINESS_ENTITY'` (with comment 'Default; connector registry supplies real class') so the class is resolved from the connector-registry classifier for (record.source_tool, record.type), falling back to a sensible default only when the provider/object is unknown. Inject the classifier via the CanonicalSpineWriter constructor (new OPTIONAL param, backward-compatible) or via the MappingResolver — choose the seam that keeps existing constructor callers working. Do NOT break existing canonical-writer.test.ts (4 tests) or mapping-integration.test.ts (7 tests).",
+    "While in canonical-writer.ts, FIX the latent baseline bug in the D1 edge-cache write branch: it references `fields.name`/`fields.status`/`fields.domain`/`fields.industry`/`fields.role`/`fields.department` and `data.name`/etc. but the in-scope variables are `canonicalFields`/`cf` and `data` (loosely typed). This causes 6 'Cannot find name fields' typecheck errors. Make the D1 branch use the same resolved values the Neon branch uses (nameVal/statusVal/domainVal/industryVal/roleVal/deptVal already computed above). This reduces the pipeline typecheck error count and makes the D1 cache write actually correct.",
+    "Add mapping-activation lifecycle tests exercising MappingActivationStore in packages/spine-schema (extend mapping-plane.test.ts or add a new *.test.ts in packages/spine-schema/src): register a MappingVersion -> activate -> resolve returns it -> retire(version, reason, by, at) -> resolve returns undefined (stale/no-active) -> resolving with {connectionRevoked:true} returns undefined (stale degradation). Assert the one-active-version-per-key invariant (activating a different active version for the same key throws). Follow the existing 36-test file's style and factory helpers.",
+    "Add a pipeline-side integration test (extend services/pipeline/src/canonical/mapping-integration.test.ts or a sibling) proving the full resolve path: build a MappingActivationStore with one active version whose provider_object_class matches what the new classifier returns for a chosen (provider, object), run a NormalizedRecord through CanonicalSpineWriter.write() with a fake NeonSqlFunction, and assert the result reports mapping_resolved:true, the canonical_type from the mapping (not the legacy entity-type-map), the mapping_version_id, and a record_state. Also assert the legacy fallback still fires when no active mapping exists (has_mapping:false path).",
+    "This wave has no live Neon/D1/connector credentials. Do NOT attempt real-provider verification. In the gap register 'Remaining' note (FEAT-006 will edit the register), the 'verify end-to-end with real connector data' item stays scoped as the un-runnable residual, satisfied at the unit/integration level here with fakes.",
+    "Keep every new field/param OPTIONAL and additive. Respect the R8 boundary guard (Neon is canonical, D1 is best-effort edge cache) — do not weaken validateBoundaryGuard."
+  ],
+  "acceptance_criteria": [
+    "CanonicalSpineWriter no longer hardcodes 'BUSINESS_ENTITY'; the provider_object_class is derived from a connector-registry-backed classifier keyed on (provider, object), with an explicit fallback for unknown providers.",
+    "The 6 'Cannot find name fields' typecheck errors in canonical-writer.ts are eliminated (pipeline typecheck error count drops relative to the FEAT-001 baseline, and does not increase for any other reason).",
+    "New lifecycle tests in spine-schema cover register -> activate -> retire -> resolve-undefined and connectionRevoked -> undefined, and the one-active-version-per-key throw. `pnpm --filter @integratewise/spine-schema test` passes with MORE tests than the 101 baseline.",
+    "New pipeline integration test proves mapping-resolved path (mapping_resolved:true, canonical type from mapping, version id, record_state) AND legacy fallback. `pnpm --filter @integratewise/pipeline test` passes with MORE tests than the 122 baseline and no previously-passing test regresses.",
+    "No FROZEN INVARIANT violated; all new fields/params optional and additive."
+  ],
+  "verification": [
+    "pnpm --filter @integratewise/spine-schema test",
+    "pnpm --filter @integratewise/pipeline test",
+    "pnpm --filter @integratewise/pipeline typecheck (compare error count to FEAT-001 baseline; must be lower due to the fields fix and never higher)",
+    "pnpm --filter @integratewise/connectors typecheck (confirm the new classifier does not add errors)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

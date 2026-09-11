@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-005",
+  "type": "feat",
+  "description": "G-12 (CRITICAL): make business context reach the action surface. Add an objective/goal chain data source, resolve it projection-engine-side to populate BusinessContextAlignment's objective/goal fields and flip chainComplete -> true when the full Mission->Objectives->Goals->KPIs chain is present, and populate priorityRank so ContextActionSlot orders work by business priority. Keep BusinessContextAlignment OPTIONAL/backward-compatible exactly as the first slice did (chainComplete:false honest-partial pattern preserved when the chain is incomplete). Canon: §1A, §13; governing ADR docs/canonical/adr/ADR-2026-09-01-01-context-actions-are-ambient.md. Depends on FEAT-003 (KPI first-class) and FEAT-004 (Work first-class) so the lifecycle chain has real anchors.",
+  "status": "pending",
+  "steps": [
+    "Provide an objective/goal chain data source. The BusinessContextEnricher (packages/projection-engine/src/enrichers/business-context-enricher.ts) already produces per-domain objectives -> goals -> KPIs -> priorities for the workbench projection. Use it as the objective/goal chain source: add projection-engine-side resolution that, for a selected entity, resolves WHICH objective/goal the entity's KPIs roll up to (map the entity's canonical KPI dimensions and any first-class KPI records from FEAT-003 to the enricher's goals/objectives). This is the '§13 lifecycle chain' anchor — do not fabricate objectives for entities that have none; when no objective can be resolved, keep chainComplete:false (honest partial).",
+    "Extend the context-fetch deriveBusinessContext() in services/context-fetch/src/context-plan.ts (and/or its projection-engine input) so that when the objective/goal chain resolves for the selected entity, it populates objectiveId/objectiveLabel/goalId/goalLabel on BusinessContextAlignment and sets chainComplete:true; when only KPI measures resolve (current behavior), it stays chainComplete:false. Preserve source:'projection_engine'. Keep the KPI-only path exactly as today for entities without a resolvable chain.",
+    "Populate priorityRank: derive the rank among the objective's active work from business priority (the enricher's objective priority: critical/high/medium plus goal/KPI health). Compute a deterministic 1-based rank (1 = highest business priority) for the selected entity's work relative to sibling work under the same objective. Populate BusinessContextAlignment.priorityRank. Where the chain is incomplete, leave priorityRank undefined (do not fabricate a rank).",
+    "Have ContextActionSlot order/annotate by business priority: in apps/web/components/context-actions/context-action-slot.tsx the business line already renders and shows '(partial chain)' when chainComplete is false. Extend the ContextualTwinInvocation.businessAlignment shape and the slot so that objectiveLabel/goalLabel and priorityRank are surfaced, and when multiple owners/actions are compared the ranking derives from priorityRank (business priority), not recency/screen position — per ADR-2026-09-01-01 'Priority follows business context'. Keep the '(partial chain)' marker behavior for chainComplete:false. Do not break context-action-slot.test.tsx.",
+    "Keep the businessContext field OPTIONAL and backward-compatible: BusinessContextAlignment stays optional on ActiveContextBundle; consumers must tolerate its absence and tolerate chainComplete:false. Any new sub-fields (priorityRank already exists; objective/goal already exist) must remain optional. Do NOT introduce a required field.",
+    "Add tests: (a) context-fetch/projection tests proving that when the objective/goal chain resolves, deriveBusinessContext returns objectiveLabel/goalLabel and chainComplete:true, and when it does not, it returns the KPI-only partial with chainComplete:false (honest partial, no fabricated objective); (b) a priorityRank test (deterministic ranking by business priority); (c) a ContextActionSlot test that the business line shows objective/goal + rank when chainComplete:true and shows '(partial chain)' when false. Extend context-action-slot.test.tsx and context-fetch tests. NOTE: context-fetch has a KNOWN BASELINE failing test (d1-context-fetch.integration.test.ts 'summarizes every returned external-identity provenance source') — do NOT count fixing it as required, but do NOT let your changes add new failures.",
+    "docs/canonical/00-*.md is byte-for-byte untouchable. The ADR ADR-2026-09-01-01 already governs this; add a NEW ADR ONLY if a genuinely new decision is made (e.g. the exact priority-ranking formula if it constitutes a new architectural decision) — otherwise do not add one."
+  ],
+  "acceptance_criteria": [
+    "When the objective/goal chain resolves for a selected entity, BusinessContextAlignment carries objectiveId/objectiveLabel/goalId/goalLabel and chainComplete:true; when it does not, it stays chainComplete:false with KPI measures only (honest partial, no fabricated objective) — proven by tests.",
+    "priorityRank is populated deterministically from business priority when the chain is complete and left undefined otherwise — proven by a test.",
+    "ContextActionSlot surfaces objective/goal + priorityRank and orders by priorityRank (business priority) when complete, and still shows the '(partial chain)' marker when chainComplete:false — proven by a slot test.",
+    "BusinessContextAlignment remains optional and backward-compatible; no required field added.",
+    "`pnpm --filter @integratewise/context-fetch test` shows no NEW failures beyond the known baseline failure; `pnpm --filter @integratewise/projection-engine test` and the apps/web slot test pass with MORE tests than baseline and no regressions.",
+    "No FROZEN INVARIANT violated; degraded != empty honored."
+  ],
+  "verification": [
+    "pnpm --filter @integratewise/projection-engine test",
+    "pnpm --filter @integratewise/context-fetch test (compare failing set to FEAT-001 baseline: only the known d1-context-fetch failure may remain; no new failures)",
+    "pnpm --filter @integratewise/context-contracts typecheck",
+    "run the apps/web context-action-slot test (e.g. pnpm --filter @integratewise/web test -- context-action-slot, or the app's configured vitest invocation)"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

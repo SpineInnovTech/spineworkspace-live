@@ -1,0 +1,7 @@
+{
+  "task_id": "task-wave1-business-context-spine",
+  "task_description": "Wave 1 gap-closure: close the interlinked business-context spine gaps G-18 (versioned field-mapping plane + conflict resolution), G-19 (KPI/Signal first-class), G-20 (formal Work identity + ContinuityRun chain), and G-12 (business context reaches the action surface). All four were STARTED (contracts + schemas + writer classes exist); the remaining work is wiring / end-to-end integration. Sequence: G-18 (mapping plane feeds everything) -> G-19 (KPI/Signal) -> G-20 (Work/ContinuityRun) -> G-12 (objective/goal chain + priority ranking at the surface). Deliver committed work on branch gaps/wave1-business-context-spine plus a completion report. Do NOT push or open PRs. FROZEN INVARIANTS and additive/backward-compatible rules apply throughout.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006"],
+  "blocked_reason": null
+}
