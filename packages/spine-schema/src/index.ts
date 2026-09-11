@@ -39,6 +39,10 @@ export * from "./cognitive-artifacts.js";
 export * from "./adaptive-spine-12x11.js";
 export * from "./memory-continuity-reconciliation.js";
 
+// G-15: Fortress audit plane (append-oriented, tamper-evident, retention-governed)
+export * from "./fortress.js";
+export * from "./fortress-writer.js";
+
 // Operational Business Schema (Real ground truth fields from v0-core migrations)
 // Concrete models for Emails, Chat/Slack/Discord, Meetings, Tasks, Deals, Invoices, Marketing, etc.
 export * from "./operational-business-schema.js";

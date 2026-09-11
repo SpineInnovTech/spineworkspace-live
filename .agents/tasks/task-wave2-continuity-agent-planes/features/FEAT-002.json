@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "G-15 (HIGH) — Establish the Fortress audit plane as a NAMED plane. Canon defines Fortress as an append-oriented, tamper-evident, retention-governed audit plane over decisions, approvals, policy checks, actions, outcomes and verification, with a defined DECISION-TRACE shape (context-snapshot refs, evidence refs, rationale SUMMARIES, model/version, proposal/approval, tool calls, results, verification state). Audit logs exist today (gateway audit_logs, action_audit) but there is NO unified Fortress plane or decision-trace type. Build: (a) a decision-trace + Fortress-record CONTRACT in packages; (b) an append-oriented store/writer implemented against an INJECTED store interface (no live DB in sandbox); (c) retention + tamper-evidence semantics (e.g. per-record hash + prev-hash chain). Foundational for the wave: G-10/G-02/G-05/G-14 all audit into it. FROZEN: Fortress must NEVER persist raw model chain-of-thought — rationale SUMMARIES only (matches ADR-2026-09-06-03 rule 10). All new contract fields optional/additive.",
-  "status": "pending",
+  "status": "completed",
   "steps": [
     "Add a Fortress contract module in packages/spine-schema/src (e.g. fortress.ts) exporting: a FortressDecisionTrace interface with the canon shape — contextSnapshotRefs: string[], evidenceRefs: string[], rationaleSummary: string (a SUMMARY, explicitly NOT raw chain-of-thought — document this in a doc comment), model: {name; version} (optional), proposal/approval refs, toolCalls: Array<{tool; args-summary; resultRef}>, results/outcomeRefs, verificationState (reuse VerificationState from work.ts). Add a FortressRecordType union covering decisions|approvals|policy_checks|actions|outcomes|verification. Add a FortressRecord append-record interface carrying: id, tenant_id, workspace_id?, record_type, subject refs (work_id?/run_id?/entity refs), actor (reuse the actorType vocabulary human|twin|agent|service), created_at, retention_class, and tamper-evidence fields recordHash + prevHash (hash chain). Keep every field additive; do NOT modify existing exports of memory-continuity-reconciliation.ts or work.ts.",
     "Export the new module from packages/spine-schema/src/index.ts (add a single `export * from \"./fortress.js\";` line).",
@@ -27,5 +27,26 @@
     "Run `pnpm --filter @integratewise/spine-schema run build` and confirm the new fortress module compiles"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": {
+    "status": "completed",
+    "summary": "Established the Fortress audit plane (G-15) as a named plane: decision-trace + record contract, dependency-injected append-writer with a per-subject SHA-256 hash chain, additive migration 093, ADR, vitest tests, and an honest PARTIAL gap-register update.",
+    "files_added": [
+      "packages/spine-schema/src/fortress.ts — FortressDecisionTrace, FortressRecordType union, FortressRecord (tamper-evidence recordHash/prevHash), FortressActor (human|twin|agent|service), FORTRESS_RATIONALE_REQUIRED, FORTRESS_RECORD_TYPES. VerificationState imported (type-only) from ./work.js — NOT re-declared, so no new duplicate re-export.",
+      "packages/spine-schema/src/fortress-writer.ts — FortressStore interface (append/head/list), appendFortressRecord (chains recordHash onto prevHash; refuses governance records missing rationaleSummary via FortressRationaleRequiredError), verifyFortressChain, computeRecordHash.",
+      "packages/spine-schema/src/fortress-hash.ts — canonicalize + sha256Hex (Web Crypto globalThis.crypto.subtle) mirroring packages/capability/src/canonical-json.ts; local to spine-schema to avoid a cross-package runtime dep.",
+      "packages/spine-schema/src/fortress.test.ts — 10 vitest tests with an in-memory fake FortressStore.",
+      "sql-migrations/093_fortress_audit_plane.sql — additive-only spine.fortress_records append table, (tenant_id, created_at) + (tenant_id, record_type) indexes, 086-092 style.",
+      "docs/canonical/adr/ADR-2026-09-08-01-fortress-decision-trace-shape.md — decision-trace shape, hash-chain tamper-evidence, retention governance, no-raw-CoT invariant, cross-links G-15."
+    ],
+    "files_modified": [
+      "packages/spine-schema/src/index.ts — added `export * from \"./fortress.js\";` and `export * from \"./fortress-writer.js\";` (fortress-hash NOT barrel-exported to avoid canonicalize/sha256Hex name leakage).",
+      "docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md — G-15 updated OPEN→PARTIAL with file:line evidence; live-store wiring honestly marked DEFERRED (no live store in sandbox)."
+    ],
+    "verification": {
+      "tests": "pnpm --filter @integratewise/spine-schema run test => 115 passed / 12 files (baseline 105/11 + 10 new fortress tests). GREEN, no regressions.",
+      "typecheck": "pnpm --filter @integratewise/spine-schema run typecheck => exactly 33 `error TS` lines, unchanged distribution (10 src/index.ts pre-existing TS2308 duplicate re-exports, 11 operational-business-schema.test.ts, 11 sql-migrations-convergence.test.ts, 1 account-base-schema.test.ts). ZERO new errors from fortress files. Matches FEAT-001 baseline exactly.",
+      "build": "pnpm --filter @integratewise/spine-schema run build => CJS + ESM build SUCCESS (fortress modules bundle cleanly into dist/index.js). DTS build fails ONLY on the 10 pre-existing index.ts TS2308 duplicate-re-export ambiguities (ContinuityRunStatus/AccountMaster/etc.) — the documented baseline-RED DTS failure per context.json/FEAT-001, NOT introduced or worsened by this feature. No fortress symbol appears in the DTS errors."
+    },
+    "invariant_notes": "No Fortress type has a field for verbatim model reasoning; rationaleSummary is a SUMMARY only (doc-commented). Writer has no code path that stores raw chain-of-thought and refuses governance records lacking a rationale summary. Migration column rationale_summary carries the same invariant in a COMMENT. All new contract fields optional/additive; existing exports of work.ts and memory-continuity-reconciliation.ts unchanged."
+  }
 }
