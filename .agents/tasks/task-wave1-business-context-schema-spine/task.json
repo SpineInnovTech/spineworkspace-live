@@ -1,0 +1,7 @@
+{
+  "task_id": "task-wave1-business-context-schema-spine",
+  "task_description": "Wave 1: drive the CRITICAL/STARTED business-context and schema-spine gaps G-12, G-18, G-19, G-20 to end-to-end wiring in a single coherent, reviewable change set on branch wave1/g12-g18-g19-g20-business-context-schema-spine (off main, tip 020055de with PR #165 merged). For all four gaps the contracts and schemas already exist; the remaining work is the wiring/integration and they interlink: G-18 mapping resolver -> connector registry; G-19 KPI -> Signal -> Work chain (first-class KPI/Signal + auto-generation + projection surfacing); G-20 Work -> KPI/Signal chain + ContinuityRun stages; G-12 objective/goal chain reaching ActiveContextBundle + business-priority ranking. The gap register (docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) is updated per gap. Verification is unit/integration tests with mocked Neon SQL and D1 (no live DB/connector in-sandbox).",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005"],
+  "blocked_reason": null
+}
