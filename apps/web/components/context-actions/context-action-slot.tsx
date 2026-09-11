@@ -92,12 +92,52 @@ export interface ContextualTwinInvocation {
   capabilityRoute?: string;
   risk?: string;
   approvalState?: string;
-  /** Business-context alignment (canon §1A): the KPIs this work serves. */
+  /**
+   * Business-context alignment (canon §1A, ADR-2026-09-01-01): the objective,
+   * goal and KPIs this work serves, plus its business-priority rank. Per the
+   * ADR, business context is the PRIMARY dimension and "priority follows
+   * business context" — priorityRank orders competing work, not recency or
+   * screen position. `chainComplete:false` marks an honest partial chain
+   * (KPI measures only, no resolved objective); priorityRank is then undefined.
+   */
   businessAlignment?: {
+    objectiveId?: string;
     objectiveLabel?: string;
+    goalId?: string;
+    goalLabel?: string;
+    /** 1 = highest business priority. Undefined when the chain is incomplete. */
+    priorityRank?: number;
     kpis: Array<{ label: string; currentValue: number; unit?: string }>;
     chainComplete: boolean;
   };
+}
+
+/**
+ * Order context-action invocations by business priority (ADR-2026-09-01-01:
+ * "Priority follows business context"). Lower priorityRank ranks first (1 =
+ * highest). Invocations whose chain is incomplete (no resolved objective, so
+ * no rank) sort after ranked ones; ties and unranked items preserve their
+ * incoming order (stable). This is the ranking surfaces must use instead of
+ * recency or screen position.
+ */
+export function orderByBusinessPriority(
+  invocations: readonly ContextualTwinInvocation[]
+): ContextualTwinInvocation[] {
+  const rankOf = (invocation: ContextualTwinInvocation): number => {
+    const alignment = invocation.businessAlignment;
+    if (alignment && alignment.chainComplete && typeof alignment.priorityRank === "number") {
+      return alignment.priorityRank;
+    }
+    return Number.POSITIVE_INFINITY;
+  };
+  return invocations
+    .map((invocation, index) => ({ invocation, index }))
+    .sort((a, b) => {
+      const byRank = rankOf(a.invocation) - rankOf(b.invocation);
+      if (byRank !== 0) return byRank;
+      return a.index - b.index;
+    })
+    .map((entry) => entry.invocation);
 }
 
 function hasControl(
@@ -339,24 +379,32 @@ export function ContextActionSlot({
 
   if (!hasVisibleAction) return null;
 
-  const businessLine =
-    invocation.businessAlignment && invocation.businessAlignment.kpis.length > 0
-      ? [
-          invocation.businessAlignment.objectiveLabel,
-          invocation.businessAlignment.kpis
-            .map((k) => `${k.label}: ${k.currentValue}${k.unit ?? ""}`)
-            .join(" · "),
-        ]
-          .filter(Boolean)
-          .join(" — ")
-      : null;
+  const alignment = invocation.businessAlignment;
+  const hasBusinessContext = Boolean(
+    alignment && (alignment.kpis.length > 0 || alignment.objectiveLabel || alignment.goalLabel)
+  );
+  // Business context first (ADR-2026-09-01-01): objective -> goal -> KPI
+  // measures, prefixed by the business-priority rank when the chain is complete.
+  const businessLine = hasBusinessContext
+    ? [
+        alignment?.chainComplete && typeof alignment.priorityRank === "number"
+          ? `Priority ${alignment.priorityRank}`
+          : undefined,
+        [alignment?.objectiveLabel, alignment?.goalLabel].filter(Boolean).join(" › ") || undefined,
+        alignment && alignment.kpis.length > 0
+          ? alignment.kpis.map((k) => `${k.label}: ${k.currentValue}${k.unit ?? ""}`).join(" · ")
+          : undefined,
+      ]
+        .filter(Boolean)
+        .join(" — ")
+    : null;
 
   return (
     <div className="space-y-2" role="group" aria-label={`${owner.label} actions`}>
       {businessLine && (
         <p className="text-xs text-muted-foreground" title="Business context (canon §1A)">
           {businessLine}
-          {!invocation.businessAlignment?.chainComplete && " (partial chain)"}
+          {!alignment?.chainComplete && " (partial chain)"}
         </p>
       )}
       <div className="flex flex-wrap gap-2">

@@ -64,6 +64,14 @@ export interface ContextReadSnapshot {
   capabilities: EffectiveCapability[];
   freshnessSources: FreshnessSource[];
   uncertainties: EntityContextUncertainty[];
+  /**
+   * G-12 (FEAT-005): the objective/goal chain resolved for the selected entity
+   * by the projection-engine BusinessContextEnricher lattice (resolveEntityObjectiveChain).
+   * Optional and additive: when the read port resolves it, the assembled bundle
+   * reports chainComplete:true with objective/goal labels + priorityRank; when
+   * absent, the KPI-only honest partial (chainComplete:false) is preserved.
+   */
+  objectiveChain?: ResolvedObjectiveChain | null;
 }
 
 export interface LastFormedEntity360Snapshot {
@@ -207,15 +215,41 @@ function stripEntityContextEvidence(
 }
 
 /**
- * G-12 first slice — derive the selected entity's business-context alignment
- * from the canonical KPI dimensions projected at entity level
+ * G-12 (FEAT-005): the objective/goal chain resolved for the selected entity
+ * by the projection-engine BusinessContextEnricher lattice. When present it
+ * flips `chainComplete` to true and supplies objective/goal labels + a
+ * deterministic business-priority rank. When absent the KPI-only honest
+ * partial is preserved (chainComplete:false, no fabricated objective).
+ *
+ * Kept structural (not a hard import of @integratewise/projection-engine) so
+ * this contract-shaped module stays backward-compatible and free of a runtime
+ * dependency on the engine package. Mirrors EntityObjectiveChain.
+ */
+export interface ResolvedObjectiveChain {
+  objectiveId: string;
+  objectiveLabel: string;
+  goalId: string;
+  goalLabel: string;
+  /** 1 = highest business priority among the domain's objectives. */
+  priorityRank: number;
+}
+
+/**
+ * G-12 — derive the selected entity's business-context alignment.
+ *
+ * KPI measures are always projected from the canonical entity-level dimensions
  * (projection-engine §11.1a: target_value, current_value, health_score, …).
- * The objective/goal chain above the KPIs is not yet populated anywhere in
- * the data — chainComplete stays false until it lands (honest partial, never
- * a fabricated objective).
+ *
+ * When an objective/goal chain is resolved for the entity (FEAT-005; supplied
+ * by the projection-engine resolver), the alignment additionally carries
+ * objectiveId/objectiveLabel/goalId/goalLabel + priorityRank and sets
+ * chainComplete:true. When no chain resolves, chainComplete stays false and
+ * priorityRank is left undefined — an honest partial, never a fabricated
+ * objective (FROZEN INVARIANT: degraded != empty).
  */
 export function deriveBusinessContext(
-  selectionFields: Record<string, unknown>
+  selectionFields: Record<string, unknown>,
+  objectiveChain?: ResolvedObjectiveChain | null
 ): BusinessContextAlignment | null {
   const attributes =
     selectionFields.attributes && typeof selectionFields.attributes === "object"
@@ -262,7 +296,21 @@ export function deriveBusinessContext(
     };
   }).filter((k): k is NonNullable<typeof k> => k !== null);
 
-  if (kpis.length === 0) return null;
+  // No KPI measures and no resolvable chain -> nothing to align on.
+  if (kpis.length === 0 && !objectiveChain) return null;
+
+  if (objectiveChain) {
+    return {
+      objectiveId: objectiveChain.objectiveId,
+      objectiveLabel: objectiveChain.objectiveLabel,
+      goalId: objectiveChain.goalId,
+      goalLabel: objectiveChain.goalLabel,
+      priorityRank: objectiveChain.priorityRank,
+      kpis,
+      chainComplete: true,
+      source: "projection_engine",
+    };
+  }
 
   return {
     kpis,
@@ -394,7 +442,10 @@ export function createContextFetchService(ports: ContextFetchPorts) {
             unresolvedLinkCount: entityContext.unresolvedLinks.length,
           },
           returnState: { ...request.returnState },
-          businessContext: deriveBusinessContext(snapshot.selectionFields),
+          businessContext: deriveBusinessContext(
+            snapshot.selectionFields,
+            snapshot.objectiveChain
+          ),
           expiresAt: ports.expiresAt(now),
         };
 
