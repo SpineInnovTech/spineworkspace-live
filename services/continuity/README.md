@@ -67,12 +67,17 @@ When a session closes or reaches `MAX_EVENTS_PER_SESSION`:
 
 ## Deployment
 
-```bash
-# Set secrets
-wrangler secret put COUCHDB_URL
-wrangler secret put COUCHDB_USER
-wrangler secret put COUCHDB_PASSWORD
+This service binds Cloudflare **D1** (`env.DB`) exclusively — there are no
+CouchDB secrets to set (DECISION 22; the earlier `src/couchdb.ts` client no
+longer exists). The D1 binding is declared in `wrangler.toml`
+(`[[d1_databases]] binding = "DB"`).
 
-# Deploy
+```bash
+# No COUCHDB_* / SUPABASE_* secrets — the D1 binding is configured in wrangler.toml.
 wrangler deploy
 ```
+
+> **Note (2026-09-08):** The prose above still describes the original CouchDB
+> memory layer for historical context. The running service persists through
+> `env.DB` (D1). See ADR-2026-08-31-02 (three continuity scopes) and
+> ADR-2026-09-08-02 (AI-continuity grounding + store) for the current model.
