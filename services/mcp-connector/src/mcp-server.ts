@@ -60,10 +60,62 @@ import { hasToolScope, filterToolsByScope } from "./lib/oauth-scopes";
 import { requireContextEnvelope, ContextEnvelopeError } from "./context-envelope";
 
 // ---------------------------------------------------------------------------
+// Spine context-envelope properties (ADR-2026-09-06-03, item 3)
+// ---------------------------------------------------------------------------
+//
+// The fail-closed envelope gate (see `requireContextEnvelope`) requires a
+// `purpose` and a `correlation_id` on every tool call. Declaring them here — in
+// every tool's inputSchema — makes the requirement DISCOVERABLE: a schema-
+// compliant client reading the advertised contract can see they are required
+// rather than only learning so via a runtime rejection. The remaining envelope
+// components (tenant / principal / permission scope) are composed from the
+// already-authenticated actor, so only these two are surfaced as tool args.
+const CONTEXT_ENVELOPE_PROPERTIES = {
+  purpose: {
+    type: "string",
+    minLength: 1,
+    description:
+      "Spine context envelope (ADR-2026-09-06-03): why this context is being touched (minimum necessary). Required on every call.",
+  },
+  correlation_id: {
+    type: "string",
+    minLength: 1,
+    description:
+      "Spine context envelope (ADR-2026-09-06-03): audit thread tying this call to its governance record. Required on every call.",
+  },
+} as const;
+
+/**
+ * Return a copy of `tools` with the Spine context-envelope fields declared on
+ * every tool's inputSchema (both as `properties` and as `required`). Additive:
+ * existing declared fields are preserved; the two envelope fields are appended
+ * to the `required` list if not already present.
+ */
+function withContextEnvelopeSchema(tools: Tool[]): Tool[] {
+  return tools.map((tool) => {
+    const schema = (tool.inputSchema ?? { type: "object" }) as {
+      type?: string;
+      required?: string[];
+      properties?: Record<string, unknown>;
+      [key: string]: unknown;
+    };
+    const required = Array.from(new Set([...(schema.required ?? []), "purpose", "correlation_id"]));
+    return {
+      ...tool,
+      inputSchema: {
+        ...schema,
+        properties: { ...(schema.properties ?? {}), ...CONTEXT_ENVELOPE_PROPERTIES },
+        required,
+      },
+    } as Tool;
+  });
+}
+
+// ---------------------------------------------------------------------------
 // MCP Tool Definitions (official schema format)
 // ---------------------------------------------------------------------------
 
-export const MCP_TOOL_DEFINITIONS: Tool[] = [
+const BASE_MCP_TOOL_DEFINITIONS: Tool[] = [
   {
     name: "kb.write_session_summary",
     description:
@@ -399,6 +451,12 @@ export const MCP_TOOL_DEFINITIONS: Tool[] = [
     },
   },
 ];
+
+/**
+ * The advertised tool contract, with the Spine context-envelope fields declared
+ * on every tool so the fail-closed requirement is discoverable to clients.
+ */
+export const MCP_TOOL_DEFINITIONS: Tool[] = withContextEnvelopeSchema(BASE_MCP_TOOL_DEFINITIONS);
 
 // ---------------------------------------------------------------------------
 // Tool dispatch

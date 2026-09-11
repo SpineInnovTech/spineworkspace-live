@@ -93,6 +93,17 @@ interface ConnectionRow {
   granted_scopes: string;
 }
 
+/**
+ * Whether an error is a D1/SQLite "no such column" failure — the only case for
+ * which the revoke path may fall back to a status-only update (an environment
+ * that has not run migration 014's additive authorization_status column). Any
+ * other error must propagate rather than silently degrade the revoke.
+ */
+function isMissingColumnError(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err ?? "");
+  return /no such column|has no column|unknown column|no column named/i.test(message);
+}
+
 function unauthorized(env: CapabilityEnv, headers: Headers): boolean {
   if (!env.SERVICE_SECRET) return true;
   return headers.get("x-service-secret") !== env.SERVICE_SECRET;
@@ -262,7 +273,12 @@ app.post("/internal/capability/connections/revoke", async (c) => {
 
   try {
     await revokeWith(true);
-  } catch {
+  } catch (err) {
+    // The status-only fallback exists ONLY for an environment that has not run
+    // migration 014 (the additive authorization_status column). Narrow the
+    // fallback to that missing-column signal so an unrelated D1 failure is not
+    // silently downgraded to a partial (status-only) revoke reported as success.
+    if (!isMissingColumnError(err)) throw err;
     await revokeWith(false);
   }
   return c.json({ revoked: true });

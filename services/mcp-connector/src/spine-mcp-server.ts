@@ -23,7 +23,7 @@ import {
   ListToolsRequestSchema,
   type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
-import { requireContextEnvelope } from "./context-envelope";
+import { requireContextEnvelope, ContextEnvelopeError } from "./context-envelope";
 // Vault and crypto functions inlined to avoid cross-service imports
 // (Original in services/pipeline/src/spine/vault.ts and crypto.ts)
 
@@ -165,11 +165,56 @@ function isSourceConnected(schema: SchemaProjection, source: string): boolean {
 
 // ─── Tool Definitions ────────────────────────────────────────────────────────
 
+// Spine context-envelope properties (ADR-2026-09-06-03, item 3). Declaring
+// `purpose` and `correlation_id` on every tool's inputSchema makes the fail-
+// closed envelope requirement DISCOVERABLE to a schema-compliant client rather
+// than surfacing only as a runtime rejection. Tenant / principal / permission
+// scope are composed from the authenticated actor, so only these two are args.
+const CONTEXT_ENVELOPE_PROPERTIES = {
+  purpose: {
+    type: "string",
+    minLength: 1,
+    description:
+      "Spine context envelope (ADR-2026-09-06-03): why this context is being touched (minimum necessary). Required on every call.",
+  },
+  correlation_id: {
+    type: "string",
+    minLength: 1,
+    description:
+      "Spine context envelope (ADR-2026-09-06-03): audit thread tying this call to its governance record. Required on every call.",
+  },
+} as const;
+
+/**
+ * Return a copy of `tools` with the Spine context-envelope fields declared on
+ * every tool's inputSchema (both as `properties` and as `required`). Additive:
+ * existing declared fields are preserved.
+ */
+function withContextEnvelopeSchema(tools: Tool[]): Tool[] {
+  return tools.map((tool) => {
+    const schema = (tool.inputSchema ?? { type: "object" }) as {
+      type?: string;
+      required?: string[];
+      properties?: Record<string, unknown>;
+      [key: string]: unknown;
+    };
+    const required = Array.from(new Set([...(schema.required ?? []), "purpose", "correlation_id"]));
+    return {
+      ...tool,
+      inputSchema: {
+        ...schema,
+        properties: { ...(schema.properties ?? {}), ...CONTEXT_ENVELOPE_PROPERTIES },
+        required,
+      },
+    } as Tool;
+  });
+}
+
 /**
  * These are the ONLY tools an AI client can call.
  * No raw queries. No schema exposure. No direct D1 access.
  */
-const SPINE_MCP_TOOLS: Tool[] = [
+const SPINE_MCP_TOOLS: Tool[] = withContextEnvelopeSchema([
   {
     name: "spine.query",
     description:
@@ -281,7 +326,7 @@ const SPINE_MCP_TOOLS: Tool[] = [
       },
     },
   },
-];
+]);
 
 // ─── Tool Dispatch ───────────────────────────────────────────────────────────
 
@@ -551,6 +596,17 @@ export function createSpineMcpServer(actor: SpineMcpActor, env: SpineMcpEnv): Se
         content: [{ type: "text", text: JSON.stringify(result) }],
       };
     } catch (error) {
+      // Surface the typed envelope failure code so this surface rejects with
+      // the same shape ({ error, code }) as mcp-server.ts. Both fail closed
+      // (isError: true); only the envelope rejection carries a typed code.
+      if (error instanceof ContextEnvelopeError) {
+        return {
+          content: [
+            { type: "text", text: JSON.stringify({ error: error.message, code: error.code }) },
+          ],
+          isError: true,
+        };
+      }
       const message = error instanceof Error ? error.message : "Unknown error";
       return {
         content: [{ type: "text", text: JSON.stringify({ error: message }) }],
