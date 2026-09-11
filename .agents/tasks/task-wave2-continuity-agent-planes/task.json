@@ -1,7 +1,17 @@
 {
   "task_id": "task-wave2-continuity-agent-planes",
   "task_description": "Wave 2 gap-closure: close five interlinked continuity/agent-runtime gaps in the integratewise-live monorepo — G-15 (Fortress audit plane), G-10 (persist + ground AI continuity), G-02 (Personal Contextual Spine plane, ontology founder-blocked), G-05 (Spine Agents first-class), G-14 (Agent Home unified runtime). Built on the closed three-scope memory model (G-01) and Wave 1's business-context spine. Order respects dependencies: Fortress first (everything audits into it), then grounded continuity, then the personal plane, then first-class agents, then Agent Home which unifies them. All new contract fields/columns additive+backward-compatible; new SQL migrations start at 093. Validate per-package (full turbo build is baseline-RED). Do NOT push or open PRs.",
-  "status": "in_progress",
+  "status": "blocked",
   "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005", "FEAT-006"],
-  "blocked_reason": null
+  "verification": {
+    "build": "skipped",
+    "tests": "pass",
+    "test_quality": "not_run",
+    "docker_build": "skipped",
+    "summary": "Partial wave: FEAT-001/002/003 complete + committed and independently re-verified by the architect — @integratewise/spine-schema 125 tests pass / typecheck held at exactly 33 baseline errors; @integratewise/hermes-spine-memory 32 tests pass. FEAT-004/005/006 NOT started because the subagent_coder tool became durably unavailable (returned 'not available' across 5 retries incl. after 60s+ waits). Full turbo build intentionally skipped (pre-existingly RED baseline). Final semantic-review pass not run because the wave is incomplete."
+  },
+  "blocked_reason": {
+    "retryable": true,
+    "detail": "subagent_coder tool unavailable, blocking delegation of the last 3 features. The architect role forbids implementing code directly, so FEAT-004 (G-02 Personal Contextual Spine), FEAT-005 (G-05 Spine Agents first-class), and FEAT-006 (G-14 Agent Home unified runtime) remain pending. Resume by re-invoking subagent_coder for FEAT-004 -> FEAT-005 -> FEAT-006 in order (each feature file has the full grounded step list + acceptance criteria + verification), then run the final per-package verification pass and the semantic-review loop. The corrected baseline in FEAT-001.json (spine-schema typecheck = 33 errors, NOT 12; iw-agent-runtime typecheck = 10 pre-existing; intelligence test = 1 pre-existing infra failure) must be respected by the remaining features."
+  }
 }
