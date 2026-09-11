@@ -64,6 +64,24 @@ describe("capability resolution", () => {
     expect(result.error.code).toBe("connection_unhealthy");
   });
 
+  it("refuses to bind a revoked connection and yields a distinct connection_revoked failure", async () => {
+    // Binding-level revocation (G-38): an otherwise-identical connection is
+    // resolvable when healthy but STOPS resolving once its authorization is
+    // revoked, with a distinct failure code rather than a masked unhealthy one.
+    const healthy = await resolverWith(gmailConnection).resolve(
+      { capabilityId: "email.send", input: {} },
+      scope
+    );
+    expect(isHealthy(healthy)).toBe(true);
+
+    const resolver = resolverWith({ ...gmailConnection, status: "revoked" });
+    const result = await resolver.resolve({ capabilityId: "email.send", input: {} }, scope);
+
+    expect(result.state).toBe("failed");
+    if (result.state !== "failed") return;
+    expect(result.error.code).toBe("connection_revoked");
+  });
+
   it("refuses to bind when the connection lacks the tool capability scopes", async () => {
     const resolver = resolverWith({ ...gmailConnection, grantedScopes: ["profile"] });
     const result = await resolver.resolve({ capabilityId: "email.send", input: {} }, scope);
