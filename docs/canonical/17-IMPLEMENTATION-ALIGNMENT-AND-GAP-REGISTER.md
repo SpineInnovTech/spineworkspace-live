@@ -271,7 +271,7 @@ Ranked first because it is a naming collision on the identifier the immutable pl
 
 ---
 
-## G-35 · Capability / `riskClass` taxonomy diverges from 09 §4 — **HIGH · PARTIAL 2026-09-11 (mapping landed; SemanticCapability fields OPEN)** *(new, 2026-09-11)*
+## G-35 · Capability / `riskClass` taxonomy diverges from 09 §4 — **HIGH · CLOSED 2026-09-12** *(new, 2026-09-11)*
 
 **Canon (09 §4):** `Capability = { id; semanticIntent; riskClass: "read" | "draft" | "internal_write" | "external_write"; inputSchema; outputSchema; evidenceRequirements: string[]; policyRefs: string[] }`. The risk taxonomy is expressed in **write-blast-radius** terms (draft vs internal write vs external write).
 
@@ -282,6 +282,8 @@ Ranked first because it is a naming collision on the identifier the immutable pl
 **Required fix:** reconcile by **mapping, not duplication** — introduce a federated write-oriented risk vocabulary (e.g. `FederatedRiskClass`) mapped explicitly onto the existing `RiskClass`, and add optional `semanticIntent`, `evidenceRequirements`, and `policyRefs` to the semantic capability additively. Do not fork a second parallel `RiskClass`. **STARTED** — Phase 3 adds the `FederatedRiskClass` mapping.
 
 **Fix 2026-09-11 — PARTIAL.** The taxonomy divergence is reconciled by MAPPING, not duplication: `packages/capability/src/contracts.ts` adds `export type FederatedRiskClass = "read" | "draft" | "internal_write" | "external_write";` and a new module `packages/capability/src/risk-taxonomy.ts` provides explicit, tested conversions. `federatedToRiskClass` is TOTAL and NON-LOSSY (`read→read`, `draft→low`, `internal_write→medium`, `external_write→high`; `critical` is never manufactured); the reverse `riskClassToFederated` is TOTAL but LOSSY (`high` and `critical` both collapse to `external_write`) — the lossy direction is documented at the module and asserted in `risk-taxonomy.test.ts`. The frozen `RiskClass` values and `RISK_CLASSES` ordering used by `governance.ts`/`registry.ts` are UNCHANGED; no second parallel `RiskClass` was forked. **Still OPEN:** adding optional `semanticIntent`, `evidenceRequirements`, and `policyRefs` to `SemanticCapability` was NOT done in this phase (out of scope for the mapping-reconciliation step) and remains OPEN.
+
+**Fix 2026-09-12 — CLOSED.** The remaining half is done. `SemanticCapability` (`packages/capability/src/contracts.ts`) gains three OPTIONAL readonly fields, all additive and backward-compatible: `readonly semanticIntent?: string;` (`contracts.ts:79`), `readonly evidenceRequirements?: readonly string[];` (`contracts.ts:87`), and `readonly policyRefs?: readonly string[];` (`contracts.ts:94`) — each doc-commented to 09 §4. No existing `SemanticCapability` field (`id`, `domain`, `name`, `description`, `inputSchema`, `outputSchema?`) was renamed, removed, or made required, so existing literals compile unchanged. The frozen `RiskClass` union / `RISK_CLASSES` ordering is UNTOUCHED (the write-blast-radius vocabulary continues to live on the already-landed `FederatedRiskClass` mapping, not on `SemanticCapability`), and `planHash` is unchanged. Tested in `packages/capability/src/semantic-capability.test.ts` (a binding constructed WITHOUT the fields round-trips = backward compatible; a binding WITH all three round-trips via JSON preserving values). G-35 is now fully CLOSED.
 
 ---
 
@@ -299,7 +301,7 @@ Ranked first because it is a naming collision on the identifier the immutable pl
 
 ---
 
-## G-37 · 09 §8 rules 2 and 5 are enforced in the governed chain but the residual gap is at the MCP tool surface — **MEDIUM · OPEN** *(new, 2026-09-11)*
+## G-37 · 09 §8 rules 2 and 5 are enforced in the governed chain but the residual gap is at the MCP tool surface — **MEDIUM · CLOSED 2026-09-12** *(new, 2026-09-11)*
 
 Recorded to fix the residual precisely without re-opening a gap where the governed chain already satisfies the rule (the aligned half is noted in the 2026-09-11 survey banner).
 
@@ -313,9 +315,11 @@ Recorded to fix the residual precisely without re-opening a gap where the govern
 
 **Required fix:** implement the context-aware MCP middleware (ADR-2026-09-06-03 item 3) so the Spine context envelope is required and the tool surface fails closed, closing the advisory residual. Tracked here as the fabric-side view of that ADR item; **OPEN** (not scheduled in this task's Phase 3).
 
+**Fix 2026-09-12 — CLOSED.** The context-aware MCP middleware (ADR-2026-09-06-03 item 3) is implemented and wired fail-closed at the MCP tool surface. A new module `services/mcp-connector/src/context-envelope.ts` exports a single gate `requireContextEnvelope(input): ContextEnvelope` (`context-envelope.ts:103`) that THROWS a typed `ContextEnvelopeError` (`context-envelope.ts:46`, carrying a `ContextEnvelopeFailureCode` at `:34`) when any of tenant id, principal id, purpose, permission scope, OR correlation id is missing/blank/whitespace — the five envelope fields ADR-06-03 names. There is deliberately no "warn and continue" branch, mirroring the fail-closed gate at `packages/capability/src/authorization.ts:113-124`; it composes the fields the surrounding pieces already model (`governance-client.ts` actor headers, `context-boundary.ts` purpose/scope) rather than forking a parallel actor/boundary abstraction. The gate runs BEFORE any dispatch in BOTH tool-surface `CallToolRequestSchema` handlers: `createSpineMcpServer` calls it before `dispatchSpineTool` (`services/mcp-connector/src/spine-mcp-server.ts:541`, ahead of the dispatch at `:549`), and `createMcpServer` calls it before `dispatchTool` (`services/mcp-connector/src/mcp-server.ts:578`, ahead of the dispatch at `:602`), so a call lacking a valid envelope is rejected (`isError`) before reaching any provider/vault/DB logic. Correctly-formed authenticated calls that carry `purpose` + `correlation_id` still proceed (additive/backward-compatible). Tested in `services/mcp-connector/src/context-envelope.test.ts`: the pure gate rejects each of the five missing/blank fields with the right code, and the wired spine surface (end-to-end via the MCP SDK in-memory transport) proves a complete envelope reaches dispatch while missing purpose / correlation id / permission scope / principal are each rejected with NO dispatch side effect. **No new ADR** was warranted: the gate is the direct implementation of ADR-2026-09-06-03's already-named "item 3" and makes no genuinely new engineering decision, so the ADR-06-03 body and all `00-*.md` files are byte-for-byte untouched. **Scoped residual:** the pool-side internal router `services/mcp-pool/src/invocation-router.ts` was intentionally NOT changed — `InvocationContext.tenantId/userId/correlationId` already flow through `registry.resolveWithGovernance` and `correlationIdFor()` backfills a correlation id, so a second check there would duplicate governance. The pool is the governed INTERNAL router, not the public MCP tool surface ADR item 3 targets; pool-side defence-in-depth remains available if later desired but is out of scope for this gap.
+
 ---
 
-## G-38 · 09 §5 step 9 / §8 rule 9 immediate revocation — host-federation adds `authorizationStatus` propagation atop the existing G-21 gap — **MEDIUM · OPEN** *(new, 2026-09-11)*
+## G-38 · 09 §5 step 9 / §8 rule 9 immediate revocation — host-federation adds `authorizationStatus` propagation atop the existing G-21 gap — **MEDIUM · CLOSED 2026-09-12 (binding-level `authorizationStatus` delta; connector-lifecycle half stays under G-21)** *(new, 2026-09-11)*
 
 Cross-references **G-21** rather than duplicating it; records only the delta the host-federation framing adds.
 
@@ -326,6 +330,8 @@ Cross-references **G-21** rather than duplicating it; records only the delta the
 **Consequence:** immediate revocation cannot propagate at the binding granularity 09 requires, because the `authorizationStatus` axis it would flip is absent; the connector-level lifecycle incompleteness recorded in G-21 compounds this.
 
 **Required fix:** close the connector-lifecycle half under **G-21**; add `authorizationStatus` to the ConnectionBinding schema under **G-34**; then wire binding-level revocation propagation (auth/scope/policy/health/connector change → `authorizationStatus = revoked` → route-capability recompute). **OPEN** — depends on G-34 and G-21.
+
+**Fix 2026-09-12 — CLOSED (the binding-level `authorizationStatus` delta this gap owns).** With G-34 landed (the `authorizationStatus` axis now exists), the binding-level revocation propagation the host-federation framing adds is wired end to end: (1) **Resolution recompute** — `FabricCapabilityResolver.resolve` (`packages/capability/src/registry.ts`) now checks `connection.status === "revoked"` (`registry.ts:233`) BEFORE the generic `status !== "healthy"` health gate, so a revoked binding stops resolving and yields a DISTINCT, testable failure code `"connection_revoked"` (added to the `CapabilityResolutionFailure` union at `registry.ts:160`; returned at `registry.ts:262-266`) rather than being masked as `connection_unhealthy` or a silent generic no-connection. The revoked branch is placed before the unhealthy branch so `revoked` is never silently degraded; `RISK_ORDER`, `CapabilityRoute`, `RiskClass` and `planHash` are all untouched, and no contract change was needed because the runtime `Connection.status` union already carried `revoked`. (2) **Connector propagation** — both revoke handlers now ALSO set `authorization_status = 'revoked'` alongside the existing `status = 'revoked'`: the capability revoke route (`services/connector/src/routes/capability.ts:251-267`) and the Nango disconnect handler (`services/connector/src/routes/internal.ts:130-149`). Both are backward-compatible — the write is wrapped so it falls back to a status-only `UPDATE` if the additive `authorization_status` column is absent in a given environment, so revocation never hard-fails. (3) **Migration** — additive `sql-migrations/d1/014_connection_binding_authorization_status.sql` (`ALTER TABLE tenant_connections ADD COLUMN authorization_status TEXT NOT NULL DEFAULT 'active'`), orthogonal to the operational `status` column so the health-axis split recorded in **G-34** is respected (revoked lives on the authorization axis, never silently dropped). Tested in `packages/capability/src/resolution.test.ts` (an otherwise-identical connection resolves when healthy but stops resolving once `status='revoked'`, yielding `connection_revoked` — `resolution.test.ts:67-82`) and `services/connector/test/capability-routes.test.ts` (the revoke route sets both `status` and `authorization_status` to `'revoked'` — `capability-routes.test.ts:158-166`). **Residual stays under G-21 (OPEN):** the connector-lifecycle half NOT closed here — emitting a revocation lifecycle/audit event (the connector service has no existing emit/audit helper and no new subsystem was invented), live provider credential invalidation, and stopping a running sync scheduler. See the G-21 cross-reference note.
 
 ---
 
@@ -951,6 +957,22 @@ credential invalidation, no sync stop. The governance evaluator's healthy-path c
 capability whose connection is not healthy cannot resolve, so the Workbench shows it as blocked")
 and `FreshnessSource {sourceRef, observedAt, status}` confirm both halves exist with no link
 between them.
+
+**Cross-reference 2026-09-12 (partial — see G-38).** The host-federation revocation work closed the
+binding-level slice of this lifecycle under **G-38**: the connector revoke handlers now set
+`authorization_status = 'revoked'` additively (`services/connector/src/routes/capability.ts:251-267`,
+`services/connector/src/routes/internal.ts:130-149`, additive migration
+`sql-migrations/d1/014_connection_binding_authorization_status.sql`), and the fabric resolver
+recomputes route-dependent capability availability off it — a revoked binding stops resolving with a
+distinct `connection_revoked` failure (`packages/capability/src/registry.ts:233,262-266`). That
+satisfies the "recompute route-dependent capability availability" clause of the required fix at the
+binding granularity. **Still OPEN under G-21** (genuinely out of reach in-sandbox / not attempted
+here): emit and audit a revocation lifecycle event (the connector service has no existing
+emit/audit helper, and no new subsystem was invented), stop scheduled and queued sync, invalidate
+credentials against the live provider, mark projection sources stale with last-successful-sync and
+revocation reason, and verify re-install/retention/reconciliation end to end. G-21 therefore remains
+**OPEN** for those portions; only the binding-level authorization propagation + resolver recompute
+moved to CLOSED (tracked under G-38).
 
 ---
 
