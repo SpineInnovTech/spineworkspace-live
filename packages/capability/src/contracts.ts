@@ -162,7 +162,27 @@ export interface Connection {
  */
 export type ConnectionBindingAuthorizationStatus = "active" | "expired" | "revoked" | "degraded";
 
-/** Operational health of a federated binding (09 §4). */
+/**
+ * Operational health of a federated binding (09 §4). This is the OPERATIONAL
+ * axis only — `revoked` deliberately does NOT live here; it moved to the
+ * separate authorization axis {@link ConnectionBindingAuthorizationStatus}.
+ *
+ * VOCABULARY-SPLIT NOTE (intended divergence): the pre-existing canonical
+ * `cnb_` ENTITY `health` column (`packages/spine-schema/src/tenant-schema.ts`)
+ * enumerates `healthy | degraded | revoked | error`, which overloads operational
+ * health with authorization (`revoked`) and a generic failure state (`error`).
+ * This runtime type splits that overloaded column into two orthogonal axes:
+ * operational `health` (`healthy | degraded | unavailable`) and authorization
+ * {@link ConnectionBindingAuthorizationStatus} (`active | expired | revoked |
+ * degraded`). The split is intentional; consequently the two `health` value
+ * sets no longer match. A future persistence layer that maps this runtime type
+ * onto the entity's `health` column MUST translate explicitly and MUST NOT
+ * silently drop or mis-coerce the entity's `revoked`/`error` values — map
+ * entity `revoked` → runtime `authorizationStatus = "revoked"` (and leave
+ * runtime `health` operational), and map entity `error` → runtime `health =
+ * "unavailable"`. See gap G-34 in
+ * docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md.
+ */
 export type ConnectionBindingHealth = "healthy" | "degraded" | "unavailable";
 
 /**
