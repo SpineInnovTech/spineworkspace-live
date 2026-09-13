@@ -104,7 +104,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - Read operational owners (`services/loader`, `services/normalizer`, `services/pipeline`) and cognitive owners (`services/twin-orchestrator`, `services/continuity`, `packages/memory`, `packages/hermes-spine-memory`); confirm operational truth enters only via the governed operational path and cognitive artifacts enter via their designated cognitive intake path.
     - IF a cognitive artifact is forced through operational ingestion for symmetry, or operational reality is admitted without governed promotion, or the Normalizer reasons, record the finding (stop-ship where noted) and minimum-repair.
     - _Requirements: RCC-INTAKE-01_
-  - [ ]* 4.5 Write normalize contract + ER-determinism unit tests (and negatives)
+  - [x]* 4.5 Write normalize contract + ER-determinism unit tests (and negatives)
     - Contract: canonical output is provider-independent. Unit: one source id → one Account, or recorded confidence; ambiguous external id fails safely. Negative: cognitive-through-operational-ingestion and Normalizer-as-reasoner detected.
     - _Requirements: RCC-NORM-01, RCC-PIPE-01, RCC-INTAKE-01_
   - [~] 4.6 RUNTIME VERIFY Path A ingestion and update evidence
@@ -128,7 +128,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - Read `packages/spine-entities`, `packages/spine-schema`, `packages/context-contracts`, `packages/capability`; scan for schema/context/capability/governance/loop-stage specialization to a single business domain that prevents reuse for another entity type.
     - IF specialization prevents reuse, record a finding and minimum-repair toward entity-neutral contracts.
     - _Requirements: RCC-PLAT-01_
-  - [ ]* 5.5 Write writer-boundary + region/scope-distinction contract tests (and negatives)
+  - [x]* 5.5 Write writer-boundary + region/scope-distinction contract tests (and negatives)
     - Unit: canonical write only via promotion path. Contract: four-way distinction and entity-type neutrality hold. Negative: memory-as-truth conflation and domain-specialization detected.
     - _Requirements: RCC-SPINE-01, RCC-MEM-01, RCC-PLAT-01_
   - [~] 5.6 RUNTIME VERIFY Spine + continuity and update evidence
@@ -151,7 +151,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - Read `services/continuity`, `packages/hermes-spine-memory`, `services/marketplace-installation`, `packages/handoff-adapters`; verify Bridge federates capabilities/context/continuity (ConnectionBinding-based) and delivers a governed `ContinuityBundle` to Workbench/Twin/agents/capabilities/AI runtimes (not one destination).
     - IF the Bridge federates raw credentials/sessions or durably persists canonical continuity itself, record a finding and minimum-repair; ensure attributable audit/continuity events per destination.
     - _Requirements: RCC-BRIDGE-01_
-  - [ ]* 7.4 Write active-context compat + egress-policy tests (and negatives)
+  - [x]* 7.4 Write active-context compat + egress-policy tests (and negatives)
     - Contract: `ActiveContextBundle` shape stable; no parallel context object. Security negative: egress without policy denied; Bridge credential-federation / durable-write detected.
     - _Requirements: RCC-CTX-01, RCC-TOOLS-01, RCC-BRIDGE-01_
   - [~] 7.5 RUNTIME VERIFY context/tools/bridge and update evidence
@@ -175,7 +175,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - Read `packages/omni-router`, `packages/model-gateway`, `services/mcp-pool`, `packages/skills`, `marketplace/`, and reuse assertions in `services/conformance`; verify build-vs-reuse evaluations are traceable.
     - IF a second generic router/agent platform/MCP product/connector product/memory product/marketplace duplicates an existing ecosystem capability, record a `stop-ship` finding (GATE-12 material→stop-ship on the certification branch).
     - _Requirements: RCC-REUSE-01_
-  - [ ]* 8.5 Write capability-resolution + single-router + reuse tests (and negatives)
+  - [x]* 8.5 Write capability-resolution + single-router + reuse tests (and negatives)
     - Unit/contract: capability identity + plane provider-independent; Fabric emits route profile only. Negative: vendor-keyed id, concrete-model selection (INV-08), duplicate infrastructure detected.
     - _Requirements: RCC-CAP-01, RCC-OMNI-01, RCC-REUSE-01_
   - [~] 8.6 RUNTIME VERIFY capability/routing and update evidence
@@ -207,7 +207,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - Read `services/hermes/src/connector-adapter.ts`, `mcp-pool-adapter.ts`, `services/connector`, `packages/connectors`, `packages/adapters`; run the mock-adapter-fallback scan.
     - IF an adapter reports completion on provider ACK/2xx without independent observation, or a mock/simulated adapter is reachable on a certification path, record a finding; ensure adapters report dispatch evidence (provider object id, correlation id) only and set state to `submitted`/`verification_pending`.
     - _Requirements: RCC-ADPT-01_
-  - [ ]* 9.7 Write proposal-only + trigger-resolution + governance fail-closed + plan-immutability + orchestrator unit tests
+  - [x]* 9.7 Write proposal-only + trigger-resolution + governance fail-closed + plan-immutability + orchestrator unit tests
     - Twin proposal-only + single-trigger resolution; governance indeterminate→fail-closed; plan mutation changes hash + Hermes rejects mismatch; orchestrator emits envelope not canonical write; adapter ACK not treated as completion. Include negatives.
     - _Requirements: RCC-TWIN-01, RCC-TWINTRIG-01, RCC-GOV-01, RCC-PLAN-01, RCC-HERMES-01, RCC-ADPT-01_
   - [~] 9.8 RUNTIME VERIFY cognition + governed execution and update evidence
@@ -236,7 +236,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - Read `packages/workbenches`, `packages/workbench-config`, `packages/ui`, `services/projection`, `packages/projection-engine`; confirm `STORE IN SPINE`, `ASK YOUR TWIN`, `ASSIGN YOUR TWIN`, `APPROVE TWIN'S ACTION` are domain-agnostic primitives.
     - IF a primitive is account-specific/domain-specialized, `STORE IN SPINE` writes canonical state directly, or `APPROVE TWIN'S ACTION` binds to an ambiguous AI response instead of `ExecutionPlan.planHash`, record a finding and minimum-repair.
     - _Requirements: RCC-GRAMMAR-01_
-  - [ ]* 10.6 Write return-path wiring + idempotency + projection + grammar-neutrality tests (and negatives)
+  - [x]* 10.6 Write return-path wiring + idempotency + projection + grammar-neutrality tests (and negatives)
     - Unit: state → `PROMOTE/HOLD/REJECT/NO_OP` mapping in `return-path.ts`; idempotent re-ingestion. Contract: projection Spine-backed; grammar neutral. Negative: promote-on-partial, transform-not-spawn, UI→provider, account-specific primitive, completion-on-ACK.
     - _Requirements: RCC-RECON-01, RCC-PROMO-01, RCC-SYNC-01, RCC-PROJ-01, RCC-GRAMMAR-01_
   - [~] 10.7 RUNTIME VERIFY closed loop and update evidence
@@ -256,7 +256,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - Read `packages/capability/src/reconciliation.ts`, `promotion.ts`, `services/connector-sync`, `services/hermes`; confirm capability-floor-not-met fails closed before plan construction, `partially_reconciled→HOLD`, `reconciliation_failed→REJECT`, no observed effect→`NO_OP`, transient outages retry idempotently by `correlationId` and converge.
     - IF any failure path presents completion or writes canonical state under uncertainty, minimum-repair to `submitted`/`uncertain`/`verification_pending`/`reconciliation_required` with a recorded finding.
     - _Requirements: RCC-FAIL-01_
-  - [ ]* 11.4 Write mandatory authorization/isolation suite + secret-redaction + state→outcome mapping tests
+  - [x]* 11.4 Write mandatory authorization/isolation suite + secret-redaction + state→outcome mapping tests
     - Security suite covering all RCC-SEC-01 cases (fail-closed + audit + zero disclosure); INV-07 secret-in-log negative; failure state→outcome mapping unit tests.
     - _Requirements: RCC-SEC-01, RCC-OBS-01, RCC-FAIL-01_
   - [~] 11.5 RUNTIME VERIFY cross-cutting and update evidence

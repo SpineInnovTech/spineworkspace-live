@@ -1271,6 +1271,12 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^4.20260317.1
         version: 4.20260702.1
+      '@integratewise/spine-schema':
+        specifier: workspace:*
+        version: link:../spine-schema
+      fast-check:
+        specifier: ^4.10.0
+        version: 4.10.0
       typescript:
         specifier: ^5.4.0
         version: 5.9.3
@@ -2184,6 +2190,9 @@ importers:
       '@integratewise/capability':
         specifier: workspace:*
         version: link:../../packages/capability
+      '@integratewise/types':
+        specifier: workspace:*
+        version: link:../../packages/types
     devDependencies:
       '@types/node':
         specifier: ^25.9.2

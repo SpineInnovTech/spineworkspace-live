@@ -282,9 +282,9 @@ describe("Property 2 · governance fails closed on indeterminate authority", () 
         arbPlanSeed(),
         fc.constantFrom(...DIMENSIONS),
         fc.constantFrom<Connection["status"]>("expired", "revoked", "unavailable", "degraded"),
-        // Varied independently of authority. Confidence must never move the outcome,
-        // so if it ever does, this generator is what surfaces it.
-        fc.double({ min: 0, max: 1, noNaN: true }),
+        // GovernanceInput carries NO confidence field by design — the law
+        // "confidence never grants authority" is enforced structurally. This
+        // property proves the outcome depends only on authority-shaped inputs.
         async (rawSeed, dimension, brokenStatus) => {
           // The tool must require a scope for "missingScopes" to mean anything.
           const seed: PlanSeed = { ...rawSeed, enabled: true, scopes: ["write"] };

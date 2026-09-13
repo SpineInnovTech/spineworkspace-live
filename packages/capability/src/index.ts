@@ -22,6 +22,7 @@ export * from "./approval";
 export * from "./authorization";
 export * from "./reconciliation";
 export * from "./promotion";
+export * from "./return-path";
 export * from "./execution";
 export * from "./d1-stores";
 export * from "./catalog";
