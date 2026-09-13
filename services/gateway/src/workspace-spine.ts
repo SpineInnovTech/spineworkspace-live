@@ -449,16 +449,16 @@ async function searchEntities(
   let stmt;
   if (body.entity_type) {
     stmt = env.DB.prepare(
-      `SELECT id, entity_type, name, status, metadata, updated_at
+      `SELECT id, entity_type, name, status, payload AS metadata, updated_at
        FROM spine_entities
-       WHERE tenant_id = ? AND entity_type = ? AND (name LIKE ? OR metadata LIKE ?)
+       WHERE tenant_id = ? AND entity_type = ? AND (name LIKE ? OR payload LIKE ?)
        ORDER BY updated_at DESC LIMIT ?`
     ).bind(tenantId, body.entity_type, q, q, limit);
   } else {
     stmt = env.DB.prepare(
-      `SELECT id, entity_type, name, status, metadata, updated_at
+      `SELECT id, entity_type, name, status, payload AS metadata, updated_at
        FROM spine_entities
-       WHERE tenant_id = ? AND (name LIKE ? OR metadata LIKE ?)
+       WHERE tenant_id = ? AND (name LIKE ? OR payload LIKE ?)
        ORDER BY updated_at DESC LIMIT ?`
     ).bind(tenantId, q, q, limit);
   }
@@ -477,7 +477,7 @@ async function getWorkspaceDashboard(env: WorkspaceEnv, tenantId: string): Promi
   const [entitiesRes, tasksRes, activityRes, healthRes] = await Promise.allSettled([
     db
       .prepare(
-        `SELECT id, entity_type, name, status, metadata, updated_at
+        `SELECT id, entity_type, name, status, payload AS metadata, updated_at
          FROM spine_entities
          WHERE tenant_id = ? AND status = 'active'
          ORDER BY updated_at DESC LIMIT 20`
@@ -486,7 +486,7 @@ async function getWorkspaceDashboard(env: WorkspaceEnv, tenantId: string): Promi
       .all(),
     db
       .prepare(
-        `SELECT id, name as title, status, metadata
+        `SELECT id, name as title, status, payload AS metadata
          FROM spine_entities
          WHERE tenant_id = ? AND entity_type = 'task' AND status != 'completed'
          ORDER BY updated_at DESC LIMIT 10`
@@ -502,7 +502,7 @@ async function getWorkspaceDashboard(env: WorkspaceEnv, tenantId: string): Promi
       .all(),
     db
       .prepare(
-        `SELECT metadata FROM spine_entities
+        `SELECT payload AS metadata FROM spine_entities
          WHERE tenant_id = ? AND entity_type = 'workspace_health'
          ORDER BY updated_at DESC LIMIT 1`
       )
@@ -1517,7 +1517,7 @@ export async function getSpineEntities(
   // Note: spine_entities table may not have top-level `workspace` column (data lives in metadata.workspace).
   // Query safely without it, then filter in JS so PERSONAL scoping works without SQL errors.
   const rows = await env.DB.prepare(
-    `SELECT id, entity_type, name, status, metadata, updated_at
+    `SELECT id, entity_type, name, status, payload AS metadata, updated_at
        FROM spine_entities WHERE ${conds.join(" AND ")}
        ORDER BY updated_at DESC LIMIT ?`
   )
