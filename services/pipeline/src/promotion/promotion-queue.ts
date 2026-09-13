@@ -187,6 +187,27 @@ export class PromotionQueue {
   async submit(item: Omit<PromotionItem, "state" | "created_at" | "updated_at">): Promise<PromotionQueueResult> {
     const now = new Date().toISOString();
 
+    // F-V20: a replayed promotion_id is an idempotent no-op, not a failure.
+    // The promotion_id UNIQUE constraint already prevents duplicate canonical
+    // state; this check makes the REDELIVERY honest — the caller learns the
+    // outcome was already accepted instead of receiving a spurious
+    // requires_review error for an event that was correctly deduped.
+    const existing = await this.neonSql`
+      SELECT promotion_id, state, created_at
+        FROM spine.promotion_queue
+       WHERE promotion_id = ${item.promotion_id}
+       LIMIT 1
+    `;
+    if (existing.length > 0) {
+      const prior = existing[0] as { promotion_id: string; state: string; created_at: string };
+      return {
+        success: true,
+        promotion_id: prior.promotion_id,
+        state: prior.state as PromotionState,
+        requires_review: false,
+      };
+    }
+
     // Evaluate materiality and determine initial state
     const evaluation = this.evaluateCandidate(item);
 

@@ -693,6 +693,10 @@ async function stageNA5_SpinePublisher(
     tenant_id: ctx.tenant_id,
     source: ctx.source,
     source_id: String(data.source_id || data.id || ""),
+    // F-V17 repair: the Normalizer maps and validates; it does not invent
+    // business meaning. When no real name-bearing field exists the name is
+    // empty — downstream validation decides whether that record is acceptable.
+    // The previous "Untitled" default fabricated a canonical-looking value.
     name: String(
       data.name ||
         data.title ||
@@ -700,7 +704,7 @@ async function stageNA5_SpinePublisher(
         data.deal_name ||
         data.company_name ||
         data.invoice_number ||
-        "Untitled"
+        ""
     ),
     attributes: data as Record<string, unknown>,
     lineage: (data.lineage || []) as LineageRef[],

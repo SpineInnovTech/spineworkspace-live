@@ -108,6 +108,25 @@ app.post("/v1/normalize", async (c) => {
     const normalizer = createNormalizer(config);
     const entity = await normalizer.normalize(raw_data, context);
 
+    // F-V17 convergence: mirror the pipeline validator's strictness — a record
+    // with no derivable business name is not silently accepted with an
+    // invented placeholder. The Normalizer maps and validates; it does not
+    // invent business meaning.
+    if (!entity.name || entity.name.trim() === "") {
+      return c.json(
+        {
+          error: "normalization_validation_failed",
+          details: [
+            {
+              code: "missing_name",
+              message: `No name-bearing field (name/title/subject/deal_name/company_name/invoice_number) on ${entity_type}; the Normalizer does not invent one`,
+            },
+          ],
+        },
+        422
+      );
+    }
+
     return c.json({
       success: true,
       data: entity,
