@@ -1,0 +1,73 @@
+# Phase S/T evidence — failure & recovery, tenant isolation (live, local)
+
+**Date:** 2026-09-13
+**Environment:** local dev mesh on shared state — gateway `:8786`, govern `:8801`, hermes `:8802`, mcp-connector `:8792`, pipeline `:8794`, normalizer `:8793`, continuity `:8806`, loader `:8791`, OmniRoute `:20128`
+**Evidence classes:** E4 (live), E6 (governance), E7 (failure), E8 (persistence)
+
+## Phase T — Tenant and security isolation (§28, INV-13)
+
+Two real tenants seeded: `tenant-iw-customer-zero` (user-cz-test-c0, admin) and
+`tenant-acme-corp` (user-acme-bob, admin) — each with its own spine entity,
+org memory (B holds a CONFIDENTIAL record), and connector binding.
+
+| # | Attempt | Result | Class |
+|---|---|---|---|
+| T-1 | Tenant B login | `200` JWT (tenant `tenant-acme-corp`, sub `user-acme-bob`) | E4 |
+| T-2 | A's valid token + B's tenant header on gateway read | **`403 Tenant mismatch`** | E6+E7 |
+| T-3 | B normal read | sees only B's data (`ent-acme-secret-001`, total 1) | E4 |
+| T-4 | A normal read | **B's confidential entity NOT visible** (total 1, A's own) | E6 |
+| T-5 | Continuity assemble A-user @ B-tenant header | **returned B's confidential memory — FINDING F-V16** | E6 |
+| T-6 | A prepares action targeting B's connection (`con_sf_acmeB`) | **`409 no_connection`** — resolution is tenant-scoped; cross-tenant binding invisible | E6+E7 |
+| T-7 | B-tenant actor executes A-tenant plan | **`404 plan_not_found`** — authority store is tenant-scoped | E6+E7 |
+| T-8 | MCP `get_context` for A's entity under B tenant | no context (empty); control (B's own entity) also empty — no leak either way | E6 |
+| T-9 | Loader: A's tenant header + B's connection id | **`404 Connection not found`** (no existence leak) | E6+E7 |
+
+### F-V16 (P1) — continuity service performs no principal verification
+
+`services/continuity` trusts the `x-tenant-id` header with zero authentication
+(`index.ts:95,140,281,330,380` — header read, no verifyAuth). T-5 demonstrated a
+cross-tenant read of a CONFIDENTIAL memory by header manipulation alone.
+
+**Why it passed T-2 but failed T-5:** the Gateway enforces JWT↔tenant agreement on
+its own routes, but the continuity service is independently exposed in local dev.
+In the deployed topology it is reached only through the Gateway service binding —
+but the canon's defense-in-depth (and the T-5 result) requires the service itself
+to verify the principal or reject non-binding callers.
+
+**Minimum repair (recommended, not yet applied):** reuse the mcp-connector's
+`verifyAuth` pattern — require the Gateway's internal assertion (`cf-worker` +
+`GATEWAY_CONNECTOR_AUTH_SECRET`) or a valid bearer; reject bare header callers.
+Recorded as an open P1.
+
+## Phase S — Failure and recovery (§27, INV-14)
+
+| # | Failure injected | Observed behavior | Verdict | Class |
+|---|---|---|---|---|
+| S-1 | Provider/connector failure at Hermes | connector 503 → `reconciliation_failed`, `no_observed_effect`, `complete:false, promotable:false` (M-6) | fail-safe, no false completion | E7 |
+| S-2 | Malformed entity at pipeline write | per-entity failure reported (`failed:[{id,error}]`), `success:false`, HTTP 500 — **no success claimed** (F-V05 fix verified live) | fail-safe | E7 |
+| S-3 | Unreconciled / broken-chain promotion | `409 not_reconciled` / `409 incomplete_evidence_chain` (O-1/O-2) | fail-closed | E7 |
+| S-4 | Unauthenticated gateway request | `401` (B-4) | fail-closed | E7 |
+| S-5 | OmniRoute provider failures | structured per-provider diagnostics (502/400 disclosed, no silent substitution) (H-3) | disclosed degradation | E7 |
+| S-6 | Duplicate execution / replayed approval token | `409 duplicate_execution` / `403 token_replayed` (M-3/M-4) | idempotent refusal | E7 |
+| S-7 | Unknown/stale source at normalizer | accepted WITH provenance (`source_connector:"unknown-provider-xyz"`, lineage kept); no trust inflation, no fabrication | honest provenance | E4 |
+| S-8 | Promotion queue unavailable | structural refusal `pipeline_queue_unavailable` (`execution-outcome.ts:91`) | fail-closed (structural) | E1+E7 |
+| S-9 | Hermes without authority bindings | health reports `degraded` + missing bindings; `/execute` refuses `governance_unavailable` | honest health + fail-closed | E7 |
+| S-10 | Governance rejection path | approval_required never auto-dispatched; refusals at every layer (L/M) | fail-closed | E6 |
+| S-11 | Loader sync on connection | connection resolved tenant-scoped (after F-V19 fix) → dispatch → connector 503 disclosed | fail-safe | E7 |
+| S-12 | Cross-tenant loader access | `404 Connection not found` (no existence leak) | fail-closed | E7 |
+| S-13 | Promotion replay (same `promotion_id` ×2) | `promotion_id UNIQUE` constraint blocks the duplicate INSERT; canonical state safe. **Finding F-V20:** the replay surfaces as `success:false/requires_review` instead of an idempotent dedup acknowledgment | safe-but-noisy | E8 |
+
+## New findings from this phase
+
+| ID | Severity | Finding | Status |
+|---|---|---|---|
+| **F-V16** | **P1** | Continuity service performs no principal verification — header-only tenant switching reads cross-tenant memory (proven T-5) | **OPEN** — minimum repair designed, not applied |
+| F-V17 | P2 (DUPLICATE) | Two normalizers with different validation strictness: the normalizer service accepts a `client` record missing `name`/`external_id` (defaults `name:"Untitled"`) while the pipeline module's `validate()` rejects it | OPEN |
+| F-V18 | P1 (DUPLICATE) | `tenant_connections` defined in two databases (govern's spine-test via 013; loader writes expect it in spine-cache). Split-brain across the mesh | Worked around (applied 013 to spine-cache + mirrored rows); single-home repair needed |
+| F-V19 | P1 | Loader query bound `connectionId` for BOTH `id` and `tenant_id` — a real row could never match (`WHERE id = ? AND tenant_id = ?` with identical values) | **REPAIRED** (both sites; tenant from header, isolation enforced, no existence leak) |
+| F-V20 | P2 | Promotion replay hits the `promotion_id UNIQUE` constraint and is reported as a failure/review item instead of an idempotent no-op | OPEN (state is safe; reporting is wrong) |
+
+## Verdicts
+
+- **Phase T: PARTIAL** — Gateway/MCP/govern/Hermes/loader isolation all PASS live with two real tenants; continuity service is the P1 gap (F-V16).
+- **Phase S: PASS** — every injected failure either failed safely, disclosed honestly, or was refused idempotently; no contradictory canonical state was created in any scenario.
