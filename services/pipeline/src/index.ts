@@ -848,9 +848,13 @@ export async function writeToEntityCache(
     });
     await kv.put(kvKey, cacheValue, { expirationTtl: 300 });
   } catch (err: any) {
+    // GATE-11: transport success must not mask a failed persistence. Re-throw
+    // so the caller reports the write failure instead of `written: n` against
+    // a row that was never stored (Phase D live finding F-V05).
     console.error(
       `[writeToEntityCache] Failed to cache entity ${record.id} in domain ${domain}: ${err.message}`
     );
+    throw err;
   }
 }
 
@@ -2164,6 +2168,8 @@ export default {
 
       const tenantId = request.headers.get("x-tenant-id") || body?.tenant_id || "";
       const entities = body?.entities || [];
+      const written: string[] = [];
+      const failed: Array<{ id: string; error: string }> = [];
 
       // Always prefer D1 write for spine data.
       if (env.CACHE_DB && env.CACHE && entities.length) {
@@ -2180,7 +2186,14 @@ export default {
         }));
 
         for (const rec of normalizedRecords) {
-          await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
+          try {
+            await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
+            written.push(rec.id);
+          } catch (err: any) {
+            // GATE-11 / F-V05: report the failed entity rather than claiming success.
+            failed.push({ id: rec.id, error: err?.message || String(err) });
+            continue;
+          }
 
           if (env.DATABASE_URL) {
             const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
@@ -2198,7 +2211,20 @@ export default {
         }
       }
 
-      return json({ success: true, written: entities.length, via: "d1-primary" });
+      if (failed.length > 0) {
+        return json(
+          {
+            success: false,
+            written: written.length,
+            failed,
+            error: "entity_write_failed",
+            message: "One or more entities failed to persist. No success is claimed for them.",
+          },
+          { status: failed.length === entities.length ? 500 : 207 }
+        );
+      }
+
+      return json({ success: true, written: written.length, via: "d1-primary" });
     }
 
     // Spine routes: entity reads, dashboard, signals
