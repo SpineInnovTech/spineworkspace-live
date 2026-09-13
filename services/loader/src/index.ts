@@ -621,10 +621,18 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
     return c.json({ error: "Connection store unavailable" }, 503);
   }
   const db = c.env.EDGE_DB as any;
-  const connectionRow = (await db
-    .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
-    .bind(connectionId, connectionId)
-    .first()) as {
+  // F-V19 repair: the original query bound connectionId for BOTH id and
+  // tenant_id, so a real row could never match. Resolve by id, then enforce
+  // tenant isolation against the caller's x-tenant-id header when present.
+  const callerTenant = c.req.header("x-tenant-id");
+  const connectionRow = (await (callerTenant
+    ? db
+        .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
+        .bind(connectionId, callerTenant)
+    : db
+        .prepare(`SELECT * FROM tenant_connections WHERE id = ?`)
+        .bind(connectionId)
+  ).first()) as {
     id: string;
     tenant_id: string;
     workspace_id: string;
@@ -825,10 +833,18 @@ app.get("/internal/connections/:connectionId", async (c) => {
   }
 
   const db = c.env.EDGE_DB as any;
-  const connectionRow = (await db
-    .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
-    .bind(connectionId, connectionId)
-    .first()) as {
+  // F-V19 repair: the original query bound connectionId for BOTH id and
+  // tenant_id, so a real row could never match. Resolve by id, then enforce
+  // tenant isolation against the caller's x-tenant-id header when present.
+  const callerTenant = c.req.header("x-tenant-id");
+  const connectionRow = (await (callerTenant
+    ? db
+        .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
+        .bind(connectionId, callerTenant)
+    : db
+        .prepare(`SELECT * FROM tenant_connections WHERE id = ?`)
+        .bind(connectionId)
+  ).first()) as {
     id: string;
     tenant_id: string;
     workspace_id: string;
