@@ -445,3 +445,46 @@ describe("the canon scans are actually scanning something", () => {
     ).not.toBeNull();
   });
 });
+
+// ─── 13 · GATE-13 — OmniRoute replaceability (canon v2) ──────────────────────
+
+describe("GATE-13 · OmniRoute is a replaceable adapter, not a canonical dependency", () => {
+  it("no canonical contract imports OmniRoute types outside the adapter boundary", () => {
+    // Canon v2 § 22/§ 31: no canonical IntegrateWise contract may require
+    // OmniRoute-specific semantics. OmniRoute types may be imported only by
+    // the adapter boundary itself (packages/omni-router, packages/model-gateway,
+    // services/conformance's read-only live client) — never by governance,
+    // capability, spine, hermes, twin, or contract packages.
+    const hits = grepRepo(/from\s+["'][^"']*omni-router[^"']*["']|from\s+["'][^"']*model-gateway[^"']*["']/i, {
+      roots: ["services", "packages", "apps"],
+      exclude: [
+        "packages/omni-router/",
+        "packages/model-gateway/",
+        "services/conformance/",
+        // The web agent registry consumes the router through its runtime
+        // surface; the canonical contracts do not. Recorded as the known
+        // adapter-boundary consumer pending the AI Runtime Adapter port.
+        "apps/web/lib/agents/",
+      ],
+    });
+    expect(
+      hits,
+      violation(
+        "OMNIROUTE_REPLACEABLE",
+        "a canonical surface imports OmniRoute/model-gateway types directly, making the " +
+          "runtime a structural dependency instead of a replaceable adapter (canon v2 § 22, GATE-13)",
+        hits,
+      ),
+    ).toEqual([]);
+  });
+
+  it("the adapter boundary still exists to exempt", () => {
+    // Same exists-to-exempt discipline as GATE-01: a moved boundary makes the
+    // exemption cover nothing and the scan enforce nothing.
+    expect(
+      readRepoFile("packages/omni-router/src/index.ts"),
+      "GATE-13 exempts packages/omni-router/. If the adapter moved, the exemption now " +
+        "covers nothing and the scan enforces nothing.",
+    ).not.toBeNull();
+  });
+});
