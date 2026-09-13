@@ -178,7 +178,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
   - [x]* 8.5 Write capability-resolution + single-router + reuse tests (and negatives)
     - Unit/contract: capability identity + plane provider-independent; Fabric emits route profile only. Negative: vendor-keyed id, concrete-model selection (INV-08), duplicate infrastructure detected.
     - _Requirements: RCC-CAP-01, RCC-OMNI-01, RCC-REUSE-01_
-  - [~] 8.6 RUNTIME VERIFY capability/routing and update evidence
+  - [~] 8.6 RUNTIME VERIFY capability/routing and update evidence  # OmniRoute live probes PASS (6/6) — evidence/live-omniroute-probes.md; routing fallback/outage/cost-latency still open
     - Live probe: same capability resolves across sources; reuse INV-01/INV-04 family-contract + disclosure live checks; routing fallback/outage/policy-denial/cost-latency behavior. Update the Capability Fabric and OmniRoute Verification Matrix rows.
     - _Requirements: RCC-CAP-01, RCC-OMNI-01, RCC-ROUTE-01, RCC-REUSE-01_
 
