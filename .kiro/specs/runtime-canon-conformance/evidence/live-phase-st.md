@@ -106,3 +106,41 @@ Recorded as an open P1.
 **Phase T verdict: PASS.** The T-5 exploit is closed; every cross-tenant vector
 now fails closed at one of the two enforced boundaries (Gateway JWT check or
 continuity assertion gate).
+
+---
+
+# F-V18 repair — tenant_connections single home (DUPLICATE → repaired)
+
+**Date:** 2026-09-13 · commit: F-V18 repair
+
+## Canonical decision
+
+`tenant_connections` has **one home: `integratewise-spine-cache` (EDGE_DB)** —
+the database the writer (`services/connector`) and the other reader
+(`services/loader`) already bind. Governance authority records
+(`execution_plans`, decisions, policy snapshots) remain in govern's own DB per
+013's storage-authority note; connection bindings are shared infrastructure,
+not per-service authority state.
+
+## Repair
+
+1. `services/govern` — new `CONNECTIONS_DB` binding (spine-cache);
+   `fabricFor(db, connectionsDb)` passes `D1ConnectionLookup(connectionsDb)`
+   while `D1PolicySource` keeps reading the authority DB. Fallback to the
+   authority DB only for deployments without the split binding — and that
+   fallback fails closed (no connections found → resolution fails).
+2. `services/govern/wrangler.toml` — `[[d1_databases]] binding = "CONNECTIONS_DB"`.
+3. `sql-migrations/d1/017_tenant_connections_single_home.sql` — idempotent DDL
+   for the edge DB home in fresh environments.
+
+## Re-verification
+
+| # | Check | Result |
+|---|---|---|
+| FV18-1 | Govern capability resolution from the single home | `crm.account.read → available`; `crm.account.update → approval_required` (unchanged semantics) |
+| FV18-2 | Cross-tenant connection still invisible | A + `con_sf_acmeB` → `409 no_connection` |
+| FV18-3 | Loader regression (same home) | dispatch → disclosed connector 503 (S-11 behavior unchanged) |
+| FV18-4 | govern typecheck | clean |
+
+**F-V18: CLOSED.** The mesh now has exactly one `tenant_connections` table in
+use; govern no longer reads a private divergent copy.
