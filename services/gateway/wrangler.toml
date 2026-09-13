@@ -173,6 +173,12 @@ ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:8786,https://app.integ
 # binding = "CONTINUITY"
 # service = "continuity"
 
+# F-V16: continuity assembler is a governed internal surface reached through
+# the Gateway trust boundary (the service verifies the Gateway assertion).
+[[services]]
+binding = "CONTINUITY"
+service = "continuity"
+
 # [[services]]
 # binding = "LOADER"
 # service = "integratewise-loader"

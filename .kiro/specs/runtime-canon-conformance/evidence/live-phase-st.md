@@ -71,3 +71,38 @@ Recorded as an open P1.
 
 - **Phase T: PARTIAL** — Gateway/MCP/govern/Hermes/loader isolation all PASS live with two real tenants; continuity service is the P1 gap (F-V16).
 - **Phase S: PASS** — every injected failure either failed safely, disclosed honestly, or was refused idempotently; no contradictory canonical state was created in any scenario.
+
+---
+
+# F-V16 repair — continuity principal verification (Phase T → PASS)
+
+**Date:** 2026-09-13 · commit: F-V16 repair
+
+## Repair
+
+1. **`services/continuity/src/index.ts`** — new `"/v1/continuity/*"` middleware:
+   identity headers are authoritative ONLY when the request carries the Gateway
+   service-binding markers (`cf-worker` present AND `x-iw-gateway-auth` ===
+   `GATEWAY_CONNECTOR_AUTH_SECRET`). Bare callers → `401` before any
+   tenant-scoped read. Fail-closed: if the secret is unconfigured, nothing passes.
+2. **`services/gateway`** — `routeContinuityRequest()` forwards
+   `/api/v1/continuity/*` → `env.CONTINUITY` with rewritten `/v1/continuity/*`
+   path, client-forged internal markers stripped, Gateway assertion set
+   (mirroring `routeConnectorRequest`). New `ROUTES` entry
+   `["/api/v1/continuity", "CONTINUITY"]` preceding the `/api` catch-all;
+   `CONTINUITY` service binding uncommented in the default env.
+3. Local dev secrets: `GATEWAY_CONNECTOR_AUTH_SECRET` set in both services'
+   `.dev.vars` (same value).
+
+## Re-verification
+
+| # | Check | Before | After | Class |
+|---|---|---|---|---|
+| T-5r | Bare header call to continuity (`x-tenant-id: tenant-acme-corp`) | **read B's CONFIDENTIAL memory** | **`401 unauthorized` — "must arrive through the Gateway trust boundary"** | E6+E7 |
+| T-5p | A via Gateway (valid JWT) | — | `200` — A's own memory w/ provenance | E4 |
+| T-5q | B via Gateway (valid JWT, A's user_id in query) | — | `200` — tenant `tenant-acme-corp`, **only B's memory**; query-param user_id never selects tenant | E6 |
+| — | Gateway typecheck | — | clean | E1 |
+
+**Phase T verdict: PASS.** The T-5 exploit is closed; every cross-tenant vector
+now fails closed at one of the two enforced boundaries (Gateway JWT check or
+continuity assertion gate).

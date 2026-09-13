@@ -66,6 +66,15 @@ interface Env {
   TRIAGE_BOT_API_KEY?: string;
   DB: D1Database;
   PIPELINE: Fetcher;
+  /**
+   * F-V16 repair: the private shared assertion the Gateway sets on internal
+   * service-binding forwards. Identity headers (x-tenant-id / x-user-id) are
+   * trustworthy ONLY when this secret is presented alongside `cf-worker` —
+   * a public caller can forge both headers. Unset in an environment means the
+   * service accepts ONLY binding traffic (cf-worker present, assertion
+   * checked against the secret when configured).
+   */
+  GATEWAY_CONNECTOR_AUTH_SECRET?: string;
 }
 
 function getConfig(env: Env) {
@@ -87,15 +96,57 @@ function sb(env: Env): DbConfig {
 // App Setup
 // ============================================================================
 
-const app = new Hono<{ Bindings: Env; Variables: { requestId: string; tenantId?: string } }>();
+const app = new Hono<{ Bindings: Env; Variables: { requestId: string; tenantId?: string; actor?: { tenantId: string; userId?: string; role?: string } } }>();
 app.use("*", cors());
+
+/**
+ * F-V16 repair — principal verification at the continuity boundary.
+ *
+ * Identity headers (x-tenant-id / x-user-id) are resolved authority ONLY when
+ * the request arrived over a Gateway service binding carrying the private
+ * shared assertion (`x-iw-gateway-auth` === GATEWAY_CONNECTOR_AUTH_SECRET).
+ * A public caller can forge both headers, so bare HTTP callers are rejected
+ * with 401 before any tenant-scoped read executes (proven exploitable by the
+ * Phase T cross-tenant memory read).
+ *
+ * Fail-closed: if the secret is not configured in the environment, the
+ * assertion check cannot pass and ALL traffic is refused — a monitoring or
+ * provenance gap must not become an authorization bypass.
+ */
+app.use("/v1/continuity/*", async (c, next) => {
+  const assertion = c.req.header("x-iw-gateway-auth");
+  const secret = c.env.GATEWAY_CONNECTOR_AUTH_SECRET;
+  const isServiceBinding = c.req.header("cf-worker") !== undefined;
+  const trusted =
+    isServiceBinding && Boolean(secret) && assertion === secret;
+
+  if (!trusted) {
+    return c.json(
+      {
+        error: "unauthorized",
+        message:
+          "Continuity is an internal governed surface. Requests must arrive through the Gateway trust boundary.",
+      },
+      401
+    );
+  }
+
+  const tenantId = c.req.header("x-tenant-id");
+  if (!tenantId) {
+    return c.json({ error: "x-tenant-id required" }, 400);
+  }
+  c.set("actor", {
+    tenantId,
+    userId: c.req.header("x-user-id") || undefined,
+    role: c.req.header("x-user-role") || undefined,
+  });
+  await next();
+});
 
 app.use("*", async (c, next) => {
   const requestId = c.req.header("x-request-id") || crypto.randomUUID();
-  const tenantId = c.req.header("x-tenant-id");
   c.res.headers.set("x-correlation-id", requestId);
   c.set("requestId", requestId);
-  if (tenantId) c.set("tenantId", tenantId);
   await next();
 });
 
