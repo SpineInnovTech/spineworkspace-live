@@ -112,7 +112,7 @@ binding = "CONNECTOR"
 service = "connector-test"
 
 # MCP_POOL (test): governed outward MCP capability surface.
-[[services]]
+[[env.test.services]]
 binding = "MCP_POOL"
 service = "integratewise-mcp-pool-test"
 
@@ -185,7 +185,7 @@ binding = "CONNECTOR"
 service = "connector-prod"
 
 # MCP_POOL (prod): governed outward MCP capability surface.
-[[services]]
+[[env.prod.services]]
 binding = "MCP_POOL"
 service = "integratewise-mcp-pool-prod"
 

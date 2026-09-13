@@ -7,6 +7,11 @@
 # environment before governed actions can run in production.
 # Without APPROVAL_SIGNING_SECRET the service refuses to issue approvals
 # rather than issuing unsigned ones.
+name = "integratewise-govern-worker"
+main = "src/index.ts"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
+
 [observability]
 enabled = true
 [observability.logs]
@@ -16,10 +21,6 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-name = "integratewise-govern-worker"
-main = "src/index.ts"
-compatibility_date = "2024-09-23"
-compatibility_flags = ["nodejs_compat"]
 
 [vars]
 ENVIRONMENT = "production"
@@ -44,12 +45,12 @@ binding = "DB"
 database_name = "integratewise-spine-prod"
 database_id = "7ed968b2-0383-4262-90dc-525c9ade4936"
 
-[env.prod.secrets_store_secrets]
+[[env.prod.secrets_store_secrets]]
 binding = "SERVICE_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "SERVICE_SECRET"
 
-[env.prod.secrets_store_secrets]
+[[env.prod.secrets_store_secrets]]
 binding = "APPROVAL_SIGNING_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "APPROVAL_SIGNING_SECRET"
