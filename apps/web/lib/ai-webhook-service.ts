@@ -92,55 +92,21 @@ Provide:
 Format as JSON: { "summary": "...", "recommendations": ["...", "...", "..."], "alerts": ["..."] }`;
 
   try {
-    // Try Claude first
-    if (process.env.CLAUDE_API_KEY) {
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": process.env.CLAUDE_API_KEY,
-          "anthropic-version": "2023-06-01",
-        },
-        body: JSON.stringify({
-          model: "claude-3-5-sonnet-20241022",
-          max_tokens: 500,
-          messages: [{ role: "user", content: prompt }],
-        }),
-      });
-
-      if (response.ok) {
-        const data = (await response.json()) as any;
-        const content = data.content?.[0]?.text || "";
-        const jsonMatch = content.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-          return JSON.parse(jsonMatch[0]);
-        }
-      }
-    }
-
-    // Fallback to DeepSeek
-    if (process.env.DEEPSEEK_API_KEY) {
-      const response = await fetch("https://api.deepseek.com/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: "deepseek-chat",
-          messages: [{ role: "user", content: prompt }],
-          max_tokens: 500,
-        }),
-      });
-
-      if (response.ok) {
-        const data = (await response.json()) as any;
-        const content = data.choices?.[0]?.message?.content || "";
-        const jsonMatch = content.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-          return JSON.parse(jsonMatch[0]);
-        }
-      }
+    // Route through the app's single model-selection surface (GATE-04: no
+    // provider-specific fallback chain outside the routing boundary).
+    const { generateText } = await import("ai");
+    const { selectModel } = await import("./ai/config");
+    const { text } = await generateText({
+      // `selectModel` returns the @ai-sdk v4 language-model type while `ai` v5
+      // expects its own — a pre-existing workspace version skew; the runtime
+      // object is compatible. Selection stays on the single app surface.
+      model: selectModel("analyze insights") as unknown as Parameters<typeof generateText>[0]["model"],
+      prompt,
+      maxOutputTokens: 500,
+    });
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      return JSON.parse(jsonMatch[0]);
     }
   } catch (error) {
     console.error("[AI Webhook] AI generation error:", error);

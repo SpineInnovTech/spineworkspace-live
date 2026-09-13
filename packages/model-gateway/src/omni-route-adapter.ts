@@ -18,15 +18,13 @@
 /**
  * Stable route profiles that agents and capabilities use.
  * OmniRoute resolves the actual model/provider behind each profile.
+ *
+ * The frozen vocabulary lives in `@integratewise/types` (`route-profile.ts`) so
+ * every surface — agents, projection bindings, capabilities — shares one
+ * contract and no parallel routing vocabulary can form (GATE-04).
  */
-export type RouteProfile =
-  | "fast-interactive"      // Low latency, conversational, lightweight
-  | "reasoning-standard"    // Balanced reasoning, tool calling, structured output
-  | "reasoning-deep"        // Deep analysis, chain-of-thought, complex reasoning
-  | "engineering-standard"  // Code generation, technical analysis, debugging
-  | "mcp-tool-use"          // MCP tool orchestration, multi-step tool chains
-  | "sentinel-economy"      // Background monitoring, low-cost, batch-friendly
-  | "research-cited";       // Research synthesis, citation-heavy, multi-source
+export type { RouteProfile } from "@integratewise/types";
+import type { RouteProfile } from "@integratewise/types";
 
 /**
  * Execution modes that control how the runtime request is handled.

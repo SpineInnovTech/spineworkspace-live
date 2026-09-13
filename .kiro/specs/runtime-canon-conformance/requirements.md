@@ -2,10 +2,10 @@
 
 ## Introduction
 
-This document is the **implementation contract** for the `runtime-canon-conformance` program in the repository at `integratewise-live`. It is derived directly from the locked design at `.kiro/specs/runtime-canon-conformance/design.md`, and it is bound to the two authoritative steering documents:
+This document is the **implementation contract** for the `runtime-canon-conformance` program in the repository at `/projects/sandbox/integratewise-live`. It is derived directly from the locked design at `/projects/sandbox/integratewise-live/.kiro/specs/runtime-canon-conformance/design.md`, and it is bound to the two authoritative steering documents:
 
-- **Highest authority (locked canon):** `.kiro/steering/integratewise-locked-canon.md`
-- **Conformance program (validation authority):** `.kiro/steering/integratewise-runtime-conformance.md`
+- **Highest authority (locked canon):** `/projects/sandbox/integratewise-live/.kiro/steering/integratewise-locked-canon.md`
+- **Conformance program (validation authority):** `/projects/sandbox/integratewise-live/.kiro/steering/integratewise-runtime-conformance.md`
 
 **Framing (non-negotiable).** This is a runtime **conformance + verification** program, **not** a greenfield build and **not** a re-opening of architecture. The architecture is locked canon. Nearly every canonical component already exists in the repository. These requirements do three things and nothing else:
 

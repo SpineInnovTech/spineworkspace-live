@@ -121,7 +121,11 @@ export interface ContextAssembly {
 export interface AIModelBinding {
   id: string;
   label: string;
-  model: string;
+  /**
+   * Route profile this binding requests — OmniRoute resolves the concrete
+   * model/provider (GATE-04: no literal model id outside the router).
+   */
+  routeProfile: string;
   purpose: string;
   description: string;
 }
