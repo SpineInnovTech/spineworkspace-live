@@ -214,7 +214,6 @@ describe("10.6 · ingestOutcome — honest workbench states and projection keys"
 
 describe("10.6 · sync re-ingestion is correlation-keyed", () => {
   it("the sync mutation carries the correlation id, enabling idempotent re-ingestion", async () => {
-    const plan = await planFor();
     const rec = reconciliation("reconciled", [{ id: "m1" }]);
     const evt = { ...outcomeEvent };
     const m1 = toSyncMutation(evt, rec);
