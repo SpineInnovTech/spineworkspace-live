@@ -1,946 +1,927 @@
-# IntegrateWise — Full End-to-End Locked Canon
+# IntegrateWise — Final Canonical Architecture (Locked Canon v2)
 
-**Status:** Canon established as the authoritative implementation source of truth; running-code conformance has not yet been validated.  
-**Scope:** Repository-wide.  
-**Authority:** Use this document as the architectural source of truth for implementation and review. Make existing repositories and runtimes conform to these ownership boundaries. Do not introduce competing architectural concepts. If existing code or documentation conflicts with this canon, identify the conflict and favor this canon unless the user explicitly changes it.  
+**Status:** Canon frozen by explicit founder revision (supersedes `integratewise-locked-canon-v1.md`). Running-code conformance is being validated by `.kiro/specs/runtime-canon-conformance/` and `.kiro/specs/runtime-verification-certification/`.
+**Scope:** Repository-wide.
+**Authority:** This document is the architectural source of truth for implementation and review. Make existing repositories and runtimes conform to these ownership boundaries. Do not introduce competing architectural concepts. If existing code or documentation conflicts with this canon, identify the conflict and favor this canon unless the user explicitly revises it.
 **Lock discipline:** Do not expand this canon merely to add components. Change an architectural invariant or ownership boundary only when implementation validation exposes a conflict that requires resolution, or when the user explicitly revises the canon.
+**Supersession note:** v1 named OmniRoute as the owned runtime substrate. This revision **demotes OmniRoute to a replaceable AI runtime adapter** behind a Hermes-facing runtime adapter port, and adds the four-way state model, the cognitive intake boundary, the IntegrateWise agent system, the external-hosts layer, the event-driven Twin trigger policy, and the final product boundary. All conformance gates and ownership discipline from v1 carry forward.
 
-## Canon, implementation, and validation
+---
 
-Keep these three concerns distinct:
+## 1. Core Product Definition
 
-- **Canon:** architectural invariants, ownership boundaries, governance, the Spine model, runtime boundaries, and reuse rules.
-- **Implementation:** repositories, services, schemas, adapters, configuration, and deployment that realize the canon.
-- **Validation:** tests, static checks, runtime checks, and architecture reviews that prove the implementation conforms to the canon.
+**IntegrateWise is the Spine-centered business operating environment where humans, organizations, and AI work against the same governed business context and continuity.**
 
-The existence of this document establishes architectural authority; it does not prove that the current implementation conforms. Do not describe the running system as finally locked or canon-compliant until implementation validation supplies evidence for every required conformance gate below.
+The product core is not AI infrastructure.
 
-## Canonical product definition
+The product core is:
 
-> **IntegrateWise is a Spine-anchored Organizational Continuity Operating System that connects Humans, Organizations, and AI through one living business context.**
+> **Spine + Business Context + Continuity + Workspaces + Our Agents + Capability Fabric + Governance + Closed-Loop Execution.**
 
-It provides one operational environment in which humans work, AI reasons, agents execute, existing tools/MCPs/AI ecosystems remain usable, organizational information becomes canonical business context, personal and AI continuity persist, capabilities are discovered and routed, consequential actions remain governed, and verified outcomes become future context.
+IntegrateWise uses external AI infrastructure where appropriate, but does not depend on any single AI provider, model router, host, agent platform, or MCP platform.
 
-The user experiences the **AI Workspace and its Workbenches**, not the underlying runtime topology.
+IntegrateWise is **not**:
 
-## Fundamental doctrine
+* a foundation-model provider;
+* another generic AI assistant;
+* another generic agent platform;
+* another MCP platform;
+* another workflow engine;
+* another model router;
+* another integration silo;
+* another memory application.
 
-### One Spine
+The architectural doctrine:
 
-There is one **Spine Fabric**. It is not merely a database; it is the living memory, context, relationship, evidence, operational truth, and continuity fabric of the enterprise.
+> **Do not create another silo. Connect the existing ecosystem, federate what it can already do, anchor the meaning of that work in Spine, and continuously return verified outcomes to the same business context.**
 
-```text
-                 SPINE
-                   │
-       ┌───────────┼───────────┐
-       │           │           │
-   ORGANIZATION   HUMAN        AI
-       │           │           │
-       └───────────┼───────────┘
-                   │
-             ONE CONTINUITY
-                FABRIC
-```
+---
 
-Personal contextual memory and AI continuity are governed scopes within the same Spine, never separate memory products.
-
-### Responsibility boundary: operational vs cognitive
-
-Classify a system or capability by asking:
-
-> **Does it represent or mutate business truth, or does it produce cognition about business truth?**
-
-- **Operational capabilities** own or maintain business reality. Examples: Salesforce, HubSpot, Jira, GitHub, Notion, Slack, ERP, and operational databases. Their outputs can establish operational facts only through governed ingestion and promotion.
-- **Cognitive capabilities** reason, summarize, predict, recommend, research, or propose. Examples: ChatGPT, Claude, Perplexity, Gemini, AI agents, reasoning models, and AI-generated research. Their output is cognition and never automatically becomes operational truth.
-
-Classification belongs to the **capability**, not the vendor. One provider may expose both operational and cognitive capabilities.
-
-## One Spine, two canonical regions
-
-The Spine is one living fabric with two semantically distinct regions:
+## 2. Top-Level Architecture
 
 ```text
-                    SPINE FABRIC
-        ┌─────────────────────────────────┐
-        │       COGNITIVE REGION          │
-        │  Research, proposals,           │
-        │  hypotheses, AI conversations,  │
-        │  draft reasoning, continuity,   │
-        │  and evidence                    │
-        │──────── APPROVAL MEMBRANE ──────│
-        │      OPERATIONAL REGION         │
-        │  Accounts, contacts, deals,     │
-        │  work, decisions, KPIs, and     │
-        │  operational records            │
-        └─────────────────────────────────┘
+                         ORGANIZATION
+                              │
+                Goals • Objectives • KPIs
+                Policies • Responsibilities
+                              │
+                              ▼
+                     SPINE WORKSPACE
+                              │
+          ┌───────────────────┼───────────────────┐
+          ▼                   ▼                   ▼
+   Human Workbench       AI Workbench       Domain Workbenches
+          │                   │                   │
+          └───────────────────┼───────────────────┘
+                              │
+                              ▼
+                       BUSINESS CONTEXT
+                              │
+                              ▼
+                         SPINE FABRIC
+                              │
+        ┌─────────────────────┼─────────────────────┐
+        ▼                     ▼                     ▼
+ Operational Truth          Memory              Knowledge
+        │                     │                     │
+        ├── Evidence          ├── Human Context     ├── Retrieval
+        ├── Relationships     ├── Org Memory        ├── Semantic Views
+        ├── Decisions         └── AI Continuity     └── Evidence Index
+        ├── KPIs
+        ├── Work
+        └── Outcomes
+                              │
+                              ▼
+                    BUSINESS CONTEXT TOOLS
+                              │
+                       CONTEXT ASSEMBLY
+                              │
+                              ▼
+                     CONTINUITY BRIDGE
+                              │
+             ┌────────────────┼────────────────┐
+             ▼                ▼                ▼
+           HUMAN          OUR AGENTS       EXTERNAL HOSTS
+                             │                  │
+                             │            External Agents
+                             │            AI Hosts
+                             │            IDE Agents
+                             │            Plugin Hosts
+                             │
+                             ▼
+                      AGENT RUNTIME
+                             │
+                      AGENT REGISTRY
+                             │
+                             ▼
+                     CAPABILITY FABRIC
+                             │
+                             ▼
+                        GOVERNANCE
+                             │
+                             ▼
+                 IMMUTABLE EXECUTION PLAN
+                             │
+                             ▼
+                           HERMES
+                             │
+                             ▼
+                     RUNTIME ADAPTER LAYER
+                             │
+          ┌──────────────────┼───────────────────┐
+          ▼                  ▼                   ▼
+       MCP Pool        Native Connectors     AI Runtime Port
+          │                  │                   │
+          │                  │          ┌────────┴────────┐
+          │                  │          ▼                 ▼
+          │                  │     OmniRoute Adapter   Direct Runtime
+          │                  │          │                 │
+          │                  │       Models           Models/Agents
+          │                  │
+          └──────────────────┼───────────────────────────┐
+                             │                           │
+                             ▼                           ▼
+                     EXTERNAL SYSTEMS              HOST RUNTIMES
+                             │                           │
+                             └────────────┬──────────────┘
+                                          ▼
+                                       OUTCOME
+                                          │
+                                  OBSERVATION
+                                          │
+                                  RECONCILIATION
+                                          │
+                                     PROMOTION
+                                          │
+                                          ▼
+                                     SPINE FABRIC
+                                          │
+                                          ▼
+                                UPDATED BUSINESS CONTEXT
 ```
 
-Unapproved or rejected cognition remains valuable continuity in the cognitive region. Approval is required only to cross into operational state.
+Everything begins with business reality and everything meaningful returns to business reality.
 
-### Spawn, never transform
+---
 
-A cognitive object never changes type merely because it is approved. Approval spawns a linked operational object while preserving the cognitive source.
+## 3. The Organizational Driver
+
+The architecture starts with the organization, not AI.
+
+```text
+Organization
+     │
+     ├── Goals
+     ├── Objectives
+     ├── KPIs
+     ├── Policies
+     ├── Responsibilities
+     ├── Customers
+     ├── Projects
+     ├── Products
+     ├── Revenue
+     ├── Operations
+     └── Work
+             │
+             ▼
+        BUSINESS CONTEXT
+```
+
+Humans and AI exist in this architecture because they perform work toward organizational objectives.
+
+```text
+Business Goals
+      ↓
+Business Context
+      ↓
+Human + AI Work
+      ↓
+Business Outcomes
+```
+
+AI is not the center. **Business context is the center.**
+
+---
+
+## 4. SpineWorkspace
+
+```text
+                     SPINE WORKSPACE
+                           │
+            ┌──────────────┼──────────────┐
+            ▼              ▼              ▼
+     Human Workbench   AI Workbench   Domain Workbenches
+            │              │              │
+            └──────────────┼──────────────┘
+                           │
+                     SAME SPINE
+```
+
+All Workbenches are governed projections of Spine. They do not become independent sources of truth. Projection depends on tenant, workspace, user, role, authority, policy, scope, business context, and current work — users do not automatically receive identical information.
+
+---
+
+## 5. IW-One-Auth
+
+```text
+Actor
+ ↓
+Identity
+ ↓
+Tenant
+ ↓
+Workspace
+ ↓
+Role
+ ↓
+Scope
+ ↓
+Grant
+ ↓
+Trusted Principal
+```
+
+Trust begins before context. IW-One-Auth establishes who the actor is, their organization, workspace, role, scope, grants, and trust relationship.
+
+Provider authorization remains provider-owned. IntegrateWise maintains governed bindings through a **`ConnectionBinding`** rather than copying credentials between systems.
+
+---
+
+## 6. Connected Environment and Discovery
+
+IntegrateWise connects to the existing environment rather than replacing it: business applications, SaaS, databases, APIs, files, documents, email, calendar, messaging, CRM, ERP, support, projects, developer systems, cloud systems, MCP, AI hosts, agent runtimes, plugins, connectors.
+
+The onboarding/discovery sequence:
+
+```text
+DISCOVER → CLASSIFY → NORMALIZE → SUGGEST → CONSENT → AUTHORIZE → BIND → ACTIVATE
+```
+
+Discovery is not authorization. Authorization is not ingestion. Ingestion is not promotion. These boundaries remain separate.
+
+---
+
+## 7. Operational Ingestion
+
+```text
+Source
+ ↓
+Loader
+ ↓
+Normalizer
+ ↓
+Entity Resolution
+ ↓
+Validation / Promotion
+ ↓
+Spine
+```
+
+**Loader owns:** acquisition, provider interaction, incremental ingestion, retries, timestamps, source identifiers, provenance, source envelopes. Loader does not establish canonical truth.
+
+**Normalizer owns:** mapping provider-specific records (Salesforce Account, HubSpot Company, Zendesk Organization, Jira Project, GitHub Repository…) into canonical business meaning. The Normalizer does not reason creatively; it maps and validates.
+
+Neither independently establishes truth.
+
+---
+
+## 8. Cognitive Intake
+
+AI-generated artifacts enter through a designated cognitive intake boundary, not through Loader:
+
+```text
+Insight
+Draft
+Research
+Recommendation
+Proposal
+Plan
+Hypothesis
+```
+
+They remain cognitive until governed promotion. Canonical principles:
+
+> **Stored does not mean canonical.**
+> **Approval changes authority, never origin.**
+> **Spawn, never transform.**
 
 ```text
 Proposal
-   │
-   └── Approval Edge ──► Work Item
+    │
+ approval
+    ▼
+Work Item
 ```
 
-Both records remain.
+The Proposal remains a Proposal. The approved operational Work Item is spawned from it with provenance.
 
-### Immutable provenance
+---
 
-Approval changes authority, never origin. Approved AI-derived records retain, at minimum where applicable:
+## 9. Four-Way State Model
 
 ```text
-origin
-approved_by
-approved_at
-approval_reason
-confidence
-source_evidence
+TRUTH
+MEMORY
+KNOWLEDGE
+TWIN MEMORY
 ```
 
-Never make rented cognition indistinguishable from native operational truth.
+**Truth** — governed operational state.
+**Memory** — durable contextual continuity (human context, org memory, AI continuity).
+**Knowledge** — retrieval and semantic representation.
+**Twin Memory** — working continuity for AI participants.
 
-## Two governance membranes
+These exist within one Spine ecosystem but have different authority semantics.
 
-### Membrane A — Truth egress
+Fundamental rule:
 
 ```text
-SPINE → Context → Policy → AI / external provider
+Stored ≠ Canonical
+Retrieved ≠ Canonical
+Remembered ≠ Canonical
+AI-generated ≠ Canonical
 ```
 
-Controls what organizational information an AI or external provider may see. Enforce tenant, identity, role, purpose, sensitivity, provider, scope, policy, and data minimization.
+Only governed promotion establishes operational authority.
 
-### Membrane B — Truth promotion
+---
 
-```text
-AI → Cognitive Proposal → Approval → Operational Entity
-```
+## 10. Business Context and Spine Tools
 
-Controls what AI-derived cognition may make operational. Both membranes are mandatory.
+Business Context converts Spine state into usable business meaning: entities, business fields, relationships, KPIs, commitments, evidence, decisions, timelines, work state, relevant memory, provenance. It must not degrade into metadata-only APIs.
 
-## Locked controlling runtime model
-
-The live IntegrateWise implementation must conform to **two joined runtime paths with one authoritative Spine**. This model controls runtime wiring, implementation review, conformance evidence, and demo scope. A discovery, model, agent, MCP, workflow, or successful provider response never replaces either path.
-
-### Path 1 — reality ingestion
+AI systems consume semantic business capabilities, never storage primitives:
 
 ```text
-External Source
-    ↓
-Authorized Connection
-    ↓
-Loader
-    ↓
-Normalizer
-    ↓
-Entity Resolution
-    ↓
-Governance / Promotion Evaluation
-    ↓
-SPINE
-    ↓
-Projection / Workbench
-```
-
-This is how authorized external reality becomes governed organizational knowledge. Discovery identifies what exists; it is not ingestion. Operational facts become canonical only after normalization, entity/business mapping, and governed promotion.
-
-### Path 2 — cognition and execution
-
-```text
-Human / Host
-    ↓
-IW-One-Auth
-    ↓
-Workbench / Gateway
-    ↓
-IntegrateWise Runtime (owned vendored OmniRoute fork)
-    ↓
-IW Business Context Spine Tools
-    ↓
-External Canonical Spine / IQ governed context assembly
-    ↓
-Governed Evidence Bundle returns to the Runtime
-    ↓
-Runtime-selected Model / Agent
-    ↓
-Twin Proposal
-    ↓
-Capability Fabric
-    ↓
-Plan Builder / Draft ExecutionPlan
-    ↓
-Governance / approval of that exact plan version
-    ↓
-Approved Immutable / Versioned ExecutionPlan
-    ↓
-Hermes
-    ↓
-Runtime Adapter / Tool
-    ↓
-External Provider / System
-    ↓
-Verification
-    ↓
-Reconciliation
-    ↓
-Loader
-    ↓
-Normalizer
-    ↓
-Governed Promotion Evaluation
-    ↓
-SPINE
-    ↓
-Projection invalidation / Workbench refresh
-```
-
-Spine Tools and the curated customer catalog run inside the owned IntegrateWise Runtime, but canonical Spine data and authority remain outside it. The governed context boundary is `IntegrateWise Runtime (owned vendored OmniRoute fork) → IW Business Context Spine Tools → External Canonical Spine / IQ governed context assembly → Governed Evidence Bundle returns to Runtime`. Models and agents reason only after that context boundary.
-
-### Locked ownership boundary
-
-| Layer | Canonical responsibility |
-|---|---|
-| **Spine** | Authoritative business truth and organizational, Human, and AI continuity. |
-| **Loader** | Ingest reality from authorized sources and reconciled outcomes. |
-| **Normalizer** | Convert heterogeneous source data into provider-independent canonical structures. |
-| **Spine Tools** | Governed semantic interface between the Runtime and the external canonical Spine. |
-| **IntegrateWise Runtime / OmniRoute** | Owned runtime substrate for model, agent, MCP, tool, and capability routing; never truth authority. |
-| **Capability Fabric** | Discover authorized capabilities and resolve enterprise-owned capability identities to executable sources. |
-| **Twin** | Reason over governed evidence and produce proposals; never execute. |
-| **Governance** | Decide authority, policy, approval, and promotion. |
-| **ExecutionPlan** | Immutable/versioned representation of the exact approved work. |
-| **Hermes** | Coordinate approved execution; never perform arbitrary external mutation itself. |
-| **Runtime Adapters / Tools** | Perform actual authorized external operations. |
-| **Verification / Reconciliation** | Establish what actually happened and produce the outcome that re-enters ingestion. |
-| **Workbench** | Human-facing operational interface and projection; never truth authority. |
-
-### Mandatory closed-loop invariants
-
-```text
-Models do not own truth.
-Agents do not own truth.
-MCPs do not own truth.
-OmniRoute does not own truth.
-Workbench does not own truth.
-
-SPINE OWNS TRUTH.
-```
-
-The converse is also mandatory: **Spine does not execute arbitrary work.** Consequential execution follows:
-
-```text
-Twin Proposal
-  → Capability Fabric
-  → Plan Builder / Draft ExecutionPlan
-  → Governance / approval of that exact plan version
-  → Approved Immutable / Versioned ExecutionPlan
-  → Hermes
-  → Runtime Adapter / Tool
-  → External Provider / System
-```
-
-Capability Fabric may expose authorized capability availability before reasoning, but concrete execution resolution occurs after a Twin proposal and before Governance/ExecutionPlan authorization. Hermes coordinates; adapters and tools execute.
-
-Every meaningful result must complete:
-
-```text
-External Provider / System
-  → Verification
-  → Reconciliation
-  → Loader
-  → Normalizer
-  → Governed Promotion Evaluation
-  → Spine
-  → Projection / Workbench refresh
-```
-
-A successful API call, model response, agent response, MCP response, tool response, or workflow completion is not canonical business reality. **The return path is mandatory.**
-
-## Canonical end-to-end architecture
-
-```text
-                         INTEGRATEWISE
-                              │
-             ┌────────────────┼────────────────┐
-             │                │                │
-          SPINE           RUNTIME          WORKBENCH
-       Business truth     Owned vendored       Human
-       and continuity     OmniRoute fork       interface
-             │                │                │
-             │         ┌──────┼──────┐         │
-             │         │      │      │         │
-             │       Models Agents   MCP       │
-             │                │                │
-             │         Authorized catalog      │
-             │         + IW Spine Tools        │
-             │                │                │
-             └────────────────┼────────────────┘
-                              │
-                   Governed context and action
-```
-
-The Runtime owns composition, interaction, and routing. The external canonical Spine owns truth, continuity, durable business context, and canonical policy/approval/provenance records. Governance is the decision boundary that evaluates those facts and authorizes or denies action and promotion. The Workbench is the Human-facing projection over that system.
-
-Canonical AI/agent execution path:
-
-```text
-Human / Host
-   ↓
-IW-One-Auth
-   ↓
-Workbench / Gateway
-   ↓
-IntegrateWise Runtime (owned vendored OmniRoute fork)
-   ↓
-IW Business Context Spine Tools
-   ↓
-External Canonical Spine / IQ governed context assembly
-   ↓
-Governed Evidence Bundle returns to Runtime
-   ↓
-Runtime-selected Model / Agent
-   ↓
-Twin Proposal
-   ↓
-Capability Fabric
-   ↓
-Plan Builder / Draft ExecutionPlan
-   ↓
-Governance / approval of that exact plan version
-   ↓
-Approved Immutable / Versioned ExecutionPlan
-   ↓
-Hermes
-   ↓
-Runtime Adapter / Tool
-   ↓
-External Provider / System
-   ↓
-Verification
-   ↓
-Reconciliation
-   ↓
-Loader
-   ↓
-Normalizer
-   ↓
-Governed Promotion Evaluation
-   ↓
-Spine
-   ↓
-Projection / Workbench refresh
-```
-
-## Component ownership and runtime boundaries
-
-### 1. Provider Adapter Layer — connect
-
-Provider adapters connect external systems using OAuth, APIs, webhooks, polling, MCP, CSV, email, or another supported acquisition mechanism. Transport is abstracted behind the conceptual lifecycle:
-
-```text
-connect()
-discover()
-fetch()
-normalize()
-sync()
-webhook()
-disconnect()
-```
-
-The adapter lifecycle's `normalize()` operation means provider transport shaping and emission into the canonical ingestion boundary; it never replaces the canonical Normalizer, Entity Resolution, Governance/Promotion Evaluation, or governed Spine writer.
-
-Adapters do not own canonical business context.
-
-### 2. Loader Runtime — acquire and ingest
-
-Mission: **universal acquisition and ingestion runtime**.
-
-```text
-External Source → Authorized Connection → Loader → Normalizer → Entity Resolution → Governance / Promotion Evaluation → Spine → Projection / Workbench
-```
-
-Loader handles acquisition, ingestion, batching, incremental loading, streaming, retry, idempotency, source metadata, and provenance. Loader is not the canonical store.
-
-### 3. Normalization Engine — create canonical meaning
-
-Convert heterogeneous provider structures into canonical IntegrateWise semantics. Examples:
-
-```text
-Salesforce Account → Account
-HubSpot Company → Account
-Slack message → Conversation / Evidence / Relationship
-AI research → Cognitive Evidence / Proposal
-```
-
-Provider schemas must not determine the internal business model after normalization.
-
-### 4. Adaptive Spine — own business truth and continuity
-
-Mission: **maintain the living canonical business context and continuity of the enterprise**.
-
-The Spine owns canonical entities, relationships, timelines, operational memory, cognitive memory, knowledge, evidence, signals, decisions, business context, continuity, policies, and semantic indexes.
-
-Logical stores may include operational, knowledge, memory, relationship, timeline, signals, policy, and semantic stores. They may use different physical technologies but remain architecturally one Spine.
-
-> **No provider, AI model, agent, workflow, or Workbench owns canonical organizational truth. Adaptive Spine owns it.**
-
-### 5. IQ Hub — assemble governed evidence
-
-Mission: **transform Spine context into an Evidence Bundle suitable for reasoning**.
-
-IQ Hub performs context assembly, semantic and operational retrieval, relationship traversal, permission filtering, evidence ranking, confidence handling, context compression, and prompt/context construction.
-
-Its Evidence Bundle can contain canonical entities, timelines, memory, knowledge, signals, semantic matches, policies, and confidence/evidence metadata. Twin reasons over this bundle rather than directly querying physical databases.
-
-### 6. Twin — reason and propose
-
-Mission: **reason over governed business context**.
-
-Twin performs analysis, reasoning, planning, recommendations, prediction, decision support, conversation, and proposal generation. Twin does not own canonical truth, storage, retrieval, authorization, or execution. Twin proposes; it never directly changes reality.
-
-### 7. Governance — authorize
-
-Mission: **control authority and execution**.
-
-Governance evaluates identity, authority, scope, policy, risk, evidence, confidence, compliance, and approval requirements.
-
-Gate 1 — pre-proposal governance:
-
-```text
-Authority + Scope + Policy
-    → ALLOW_PROCEED | REQUIRE_PRE_APPROVAL | DENY
-```
-
-Gate 2 — post-proposal governance:
-
-```text
-Risk + Evidence + Confidence + Approval Requirement
-    → AUTO_APPROVE | REQUIRE_HUMAN_APPROVAL | DENY
-```
-
-> **Confidence can increase trust in a proposal. Confidence never grants authority.**
-
-Gate 1 is enforced during Spine Tool/context assembly before governed evidence reaches an external model or agent. Gate 2 is the post-proposal Governance/approval boundary shown explicitly before the approved immutable/versioned ExecutionPlan. The top-level path does not collapse or remove either gate.
-
-### 8. Plan Builder — produce an approvable plan
-
-A proposal is not an execution instruction. Governance approves the exact draft plan version; only the approved, immutable/versioned `ExecutionPlan` may leave the boundary for Hermes.
-
-```text
-Twin Proposal
-  → Capability Fabric / Capability Resolution
-  → Plan Builder / Draft ExecutionPlan
-  → Governance / approval of that exact plan version
-  → Approved Immutable / Versioned ExecutionPlan
-  → Hermes
-```
-
-Every controlling, canonical, federation, proof, observability, and closed-loop consequential-execution sequence must render `Plan Builder / Draft ExecutionPlan → Governance / approval of that exact plan version → Approved Immutable / Versioned ExecutionPlan` explicitly. No shorthand may omit the draft-plan boundary. The approval UI and policy decision bind to concrete plan content and version, never an ambiguous AI response.
-
-### 9. Capability Fabric — resolve business intent
-
-Mission: **resolve business intent into an executable capability**.
-
-The canonical unit is a `Capability`, not a provider. The Fabric can resolve to a native connector, MCP, AI provider, agent, API, workflow, local execution, or another capability provider.
-
-Example:
-
-```text
-gmail.read
-  sources:
-    - ChatGPT
-    - Claude
-    - Native Gmail
-    - MCP
-```
-
-The enterprise/Spine registry owns canonical capability identity. Providers are execution sources.
-
-Conceptual capability registry:
-
-```text
-Capability
-  ├── Plane: operational | cognitive
-  ├── Sources
-  ├── Permissions
-  ├── Policies
-  ├── Health
-  ├── Cost
-  ├── Evidence requirements
-  └── Promotion policy
-```
-
-### 10. MCP Pool — federate MCP capabilities
-
-MCP Pool owns MCP registration/discovery metadata, provider/resource manifests, health, routing/invocation metadata, and MCP federation. It must not become another organizational database or the enterprise capability resolver.
-
-> **MCP Pool federates MCP registrations, manifests, health, and routing metadata; Capability Fabric resolves enterprise capabilities; Spine owns organizational context.**
-
-### 11. OmniRoute — supply the existing AI ecosystem
-
-OmniRoute is the runtime substrate inside the accepted owned IntegrateWise Runtime. Use it for generic model routing, agent routing, MCP infrastructure, AI provider infrastructure, agent templates, build modes, extensions, workflows, superpowers, and existing agent capabilities where it already provides them.
-
-```text
-IntegrateWise Runtime (owned vendored OmniRoute fork)
-  → Authorized catalog / IW Business Context Spine Tools
-  → External Canonical Spine / IQ governed context assembly
-  → Governed Evidence Bundle returns to Runtime
-  → Runtime-selected Model / Agent
-  → Twin Proposal
-  → Capability Fabric resolves executable source
-```
-
-Capability Fabric may expose authorized capability availability to the Runtime before reasoning; after the Twin proposal it resolves the requested enterprise capability to a concrete execution source. Neither use grants authority: Governance and the immutable/versioned ExecutionPlan remain mandatory.
-
-> **Spine owns business reality. OmniRoute supplies the AI ecosystem that operates against it.**
-
-Do not build a second generic router or AI ecosystem in IntegrateWise.
-
-### 12. IW Continuity Bridge — federate capabilities and continuity
-
-The Continuity Bridge is the federation gateway connecting ChatGPT, Claude, Kiro, Perplexity, Gemini, Hermes, Twin, MCP ecosystems, and native capabilities to IntegrateWise.
-
-It owns runtime federation, capability exposure, context transfer, Bridge-boundary policy enforcement, normalized result exchange, and emission of attributable audit/continuity events. It exchanges continuity but never owns or durably preserves canonical continuity; governed Spine writers preserve it in the Spine. It is not a connector database and never exchanges raw credentials or provider sessions.
-
-> **The Bridge federates capabilities, not credentials.**
-
-### 13. IW Business Context Spine Tools — expose business meaning
-
-Expose a semantic business interface into Spine, not physical storage details.
-
-Examples:
-
-```text
+get_context
+get_customer_context
+get_project_context
+get_work_context
+get_kpis
+get_relationships
+get_decisions
+get_commitments
+get_recent_changes
+get_evidence
+get_continuity
 retrieve_verified_context
-prepare_account_brief
-resolve_customer_risk
-get_my_continuity
-get_prepared_work
 ```
 
-AI and users should not need to understand D1, KV, R2, vector stores, embeddings, caches, provider schemas, or pipeline tables.
+Raw storage interfaces (`raw_sql`, `read_d1`, `query_vector_table`, `read_kv`, `internal_write`) remain internal.
 
-### 14. Hermes — coordinate approved execution
+---
 
-Freeze Hermes scope as:
+## 11. Context Assembly — Membrane A
+
+Before context leaves Spine for a human or AI runtime:
 
 ```text
-RECEIVE → RESOLVE RUNTIME → VALIDATE → ROUTE → DISPATCH → TRACK → REPORT
+Spine
+ ↓
+Identity
+ ↓
+Scope
+ ↓
+Policy
+ ↓
+Role
+ ↓
+Context Assembly
+ ↓
+Evidence Selection
+ ↓
+ContinuityBundle
 ```
 
-Hermes does not resolve semantic capabilities, assemble continuity, make governance decisions, select AI models, mutate Spine directly, reconcile provider state, or own AI reasoning.
+This is the truth-egress membrane. The consumer receives only relevant, permitted, current, evidence-backed, scoped context.
 
-Required separation:
+---
+
+## 12. Continuity Bridge
 
 ```text
-Twin Proposal
-  → Capability Fabric
-  → Plan Builder / Draft ExecutionPlan
-  → Governance / approval of that exact plan version
-  → Approved Immutable / Versioned ExecutionPlan
-  → Hermes
-  → Runtime Adapter / Tool
-  → External Provider / System
-  → Verification
-  → Reconciliation
-  → Loader
-  → Normalizer
-  → Governed Promotion Evaluation
-  → Spine
-  → Projection / Workbench refresh
+External Host / Agent
+       ↓
+Continuity Bridge
+       ↓
+Identity / Scope
+       ↓
+Spine Context
+       ↓
+ContinuityBundle
 ```
 
-### 15. Projection Engine, AI Workspace, and Workbenches — human runtime
+The Bridge federates governed context into external environments, preserves lineage, carries scope, and exposes approved capability information.
 
-AI Workspace is the human runtime where the operating system becomes usable. It is not another CRM, dashboard, ChatGPT clone, MCP client, or the Spine itself.
+The Bridge does not: become another memory system; mint a separate identity; copy credentials; establish operational truth; authorize consequential execution.
 
-Workspace surfaces continuity, entity views, evidence, actions, approvals, Twin interaction, capability execution, memory, timelines, integrations, governance, workflows, and role/domain Workbenches.
+---
 
-Workbenches may include Customer Success, Sales, Marketing, Finance, Engineering, Product, Operations, Executive, Governance, Connector, Twin, Memory, Timeline, and Capability.
+## 13. Our Agents (IntegrateWise Agent System)
 
-Each Workbench composes:
+IntegrateWise has its **own** agent system — product-level runtime participants, not replaced by external agents:
 
 ```text
-Fields
-+ Operational Data
-+ Memory
-+ Business Context
-+ Authorized Capabilities
-+ AI Continuity
-+ Actions
+OUR AGENTS
+   │
+   ├── Twin
+   ├── Specialized Agents
+   ├── Orchestration Agents
+   ├── Swarm / Worker Agents
+   └── Business Agents
+            │
+            ▼
+       Agent Runtime
+            │
+       Agent Registry
 ```
 
-Every Workbench uses the same Spine. Only the projection changes. A Workbench is never a source of truth or a separate domain database.
+---
 
-## Continuity assembly
+## 14. External Agents and Hosts
+
+**External agents** (coding, IDE, research, host-native, enterprise, customer-owned, third-party) are ecosystem participants. They receive governed context and capabilities through IntegrateWise; they do not own Spine truth.
+
+**Hosts** (AI hosts, IDE hosts, coding environments, plugin hosts, agent hosts, browser runtimes, enterprise AI surfaces) are replaceable execution environments. They connect to the Continuity Bridge and Capability Fabric; they do not become the product core.
 
 ```text
-Request
-  → Identity Resolution
-  → Tenant Resolution
-  → Compiled Configuration
-  → Role / Responsibility
-  → Active Context
-  → Spine Network
-  → Memory Fetch
-  → Knowledge Retrieval
-  → Work State
-  → Continuity Assembly
-  → Continuity Bundle
+Host
+  ↓
+Continuity Bridge
+  ↓
+Spine Context
+  ↓
+Capability Fabric
 ```
 
-The AI receives the governed bundle and need not know how it was physically assembled.
+---
 
-## Host-connected MCP federation
+## 15. Twin
 
-Avoid N×M point-to-point integrations between every AI host and every MCP/capability.
+Twin is the primary cognitive partner. Twin can: understand, retrieve, reason, investigate, summarize, prepare, recommend, plan, draft, propose.
+
+Twin cannot: authorize, execute consequential operations, create canonical truth, bypass governance, promote its own conclusions.
+
+> **Twin proposes. Governance approves. Hermes executes.**
+
+### Event-driven Twin
+
+Twin does not require continuous inference. Every context event resolves to exactly one trigger outcome, defaulting to `NO_INFERENCE`:
 
 ```text
-AI hosts / authorized runtime clients
-  → Host Connection
-  → Authorized Discovery
-  → Normalize metadata / register source / ConnectionBinding
-  → Capability Fabric
-  → Authorized capability availability
+NO_INFERENCE
+PREFETCH_CONTEXT
+RETRIEVE_MEMORY
+RUN_LIGHT_ANALYSIS
+INVOKE_TWIN
 ```
 
-This chain ends in authorized capability availability—not execution or ingestion. Discovery directly establishes neither canonical Spine truth nor canonical continuity; persistence requires a governed cognitive writer with provenance and never a direct Spine write. A governed context read follows `IntegrateWise Runtime (owned vendored OmniRoute fork) → IW Business Context Spine Tools → External Canonical Spine / IQ governed context assembly → Governed Evidence Bundle returns to Runtime`. Consequential work rejoins the locked cognition/execution path at `Twin Proposal → Capability Fabric → Plan Builder / Draft ExecutionPlan → Governance / approval of that exact plan version → Approved Immutable / Versioned ExecutionPlan → Hermes → Runtime Adapter / Tool → External Provider / System → Verification → Reconciliation → Loader → Normalizer → Governed Promotion Evaluation → Spine → Projection / Workbench refresh`.
+AI use stays intentional and cost-aware.
 
-Required sequence:
+---
 
-1. Connect host.
-2. Authenticate and authorize.
-3. Discover only what the host legitimately exposes.
-4. Normalize capability metadata.
-5. Register capability sources.
-6. Bind authorized consumers.
-7. Expose through the governed capability layer.
-
-This is capability federation, not credential copying. Use reusable `ConnectionBinding` relationships.
-
-## AI provider federation
-
-Authorized capabilities from multiple providers form one capability universe without sharing credentials among providers.
-
-```text
-Capability consumer
-  → Authorized non-consequential read / cognitive request
-  → Continuity Bridge
-  → Capability Fabric
-  → Authorized Source
-  → Normalized result bound to business context
-  → Consumer / Cognitive Evidence
-```
-
-This abbreviated federation path is read/cognition-only: a non-consequential result directly establishes neither canonical Spine truth nor canonical continuity. Persisting it as cognitive evidence or continuity requires a governed cognitive writer with provenance and never a direct Spine write. Consequential work rejoins at `Twin Proposal → Capability Fabric → Plan Builder / Draft ExecutionPlan → Governance / approval of that exact plan version → Approved Immutable / Versioned ExecutionPlan → Hermes → Runtime Adapter / Tool → External Provider / System → Verification → Reconciliation → Loader → Normalizer → Governed Promotion Evaluation → Spine → Projection / Workbench refresh`.
-
-For example, Claude can invoke an authorized `gmail.read` source without receiving ChatGPT's Gmail credentials. ChatGPT can invoke authorized GitHub capability without receiving Claude's credentials.
-
-## Model and agent doctrine
-
-Model selection belongs to OmniRoute/the AI runtime and may consider task, capability, context length, quality, latency, cost, availability, subscriptions, API-key availability, and tenant policy.
-
-Business context must not depend on one model. GPT, Claude, Kimi, Qwen, Gemini, Perplexity, and other models can consume the same governed Spine context when authorized.
-
-Agents are runtime participants with role-specific boundaries, not separate business-context systems. Twin reasons and proposes only; Hermes coordinates approved work; Runtime Adapters/tools perform external operations. Other agents may reason or request authorized capabilities but may not bypass Governance, the approved ExecutionPlan, or the mandatory return path. Existing Claude, Kimi, Cursor, Devin, Kiro, Hermes, and Twin integrations consume governed continuity/context according to their role. Do not recreate their internal machinery in IntegrateWise.
-
-## Execution and outcome reconciliation
-
-Canonical consequential-execution path:
-
-```text
-Twin Proposal
-  → Capability Fabric
-  → Capability Contract / executable source
-  → Plan Builder / Draft ExecutionPlan
-  → Governance / approval of that exact plan version
-  → Approved Immutable / Versioned ExecutionPlan
-  → Hermes
-  → Runtime Adapter / Tool
-  → External Provider / System
-  → Verification
-  → Reconciliation
-  → Loader
-  → Normalizer
-  → Governed Promotion Evaluation
-  → Spine
-  → Projection / Workbench refresh
-```
-
-Execution technology is replaceable: MCP, REST, GraphQL, API, workflow, queue, scheduled job, local execution, n8n, Cloudflare Workflows, or another authorized runtime. The business capability identity remains stable.
-
-Execution never ends the loop:
-
-```text
-External Provider / System
-  → Verification
-  → Reconciliation
-  → Loader
-  → Normalizer
-  → Governed Promotion Evaluation
-  → Spine
-  → Projection / Workbench refresh
-```
-
-A successful API call is not automatically canonical truth. Promotion considers capability promotion policy, execution status, evidence, sync state, source ownership, and canonical-state policy, producing exactly one of:
-
-```text
-PROMOTE
-HOLD
-REJECT
-NO_OP
-```
-
-## The IW-Loop
-
-```text
-PATH A — REALITY INGESTION
-External Source
-  → Authorized Connection
-  → Loader
-  → Normalizer
-  → Entity Resolution
-  → Governance / Promotion Evaluation
-  → Spine
-  → Projection / Workbench
-
-PATH B — COGNITION, EXECUTION, AND RETURN
-Human / Host
-  → IW-One-Auth
-  → Workbench / Gateway
-  → IntegrateWise Runtime (owned vendored OmniRoute fork)
-  → IW Business Context Spine Tools
-  → External Canonical Spine / IQ governed context assembly
-  → Governed Evidence Bundle returns to Runtime
-  → Runtime-selected Model / Agent
-  → Twin Proposal
-  → Capability Fabric
-  → Plan Builder / Draft ExecutionPlan
-  → Governance / approval of that exact plan version
-  → Approved Immutable / Versioned ExecutionPlan
-  → Hermes
-  → Runtime Adapter / Tool
-  → External Provider / System
-  → Verification
-  → Reconciliation
-  → Loader
-  → Normalizer
-  → Governed Promotion Evaluation
-  → Spine
-  → Projection / Workbench refresh
-```
-
-This is the closed organizational learning loop. Work, decisions, execution, and outcomes create continuity; valuable context must not disappear when a session ends.
-
-## Universal user interaction grammar
+## 16. Universal Human–Twin Interaction Grammar
 
 ```text
 THINK
-  Ask Your Twin
-  Assign Your Twin
-  Get Prepared Work
+ ├── Ask Your Twin
+ ├── Assign Your Twin
+ └── Get Prepared Work
 
 ACT
-  Get Available Actions
-  Prepare Action
-  Get Action Plan
-  Approve Action
+ ├── Get Available Actions
+ ├── Prepare Action
+ ├── Review Action Plan
+ └── Approve Twin's Action
 
 PRESERVE
-  Store in Spine
+ └── Store in Spine
 ```
 
-These are user-intent labels, not direct storage or execution routes. `Store in Spine` means submit cognition/continuity through the governed writer and applicable promotion policy; it never means a Workbench, model, agent, or tool writes canonical state directly. IntegrateWise resolves `Context → Capability → Governance → Execution` without requiring the user to understand the runtime mechanism.
+These primitives remain domain-neutral.
 
-## IW-One-Auth and ConnectionBinding
+---
 
-Goal: **one last authentication to the total connected ecosystem**.
+## 17. Capability Fabric and MCP Pool
+
+Capability Fabric is a key product primitive:
 
 ```text
-User → IW-One-Auth → Identity → Tenant → Role → Grants → Connected Ecosystem
+Business Intent
+      ↓
+Capability
+      ↓
+Eligible Runtime
 ```
 
-One IntegrateWise identity plus authorized provider bindings, capability grants, and policy creates one governed access experience while preserving every downstream provider's authorization boundary.
-
-A `ConnectionBinding` represents the reusable authorization relationship among:
-
 ```text
-Tenant
-Workspace
-Principal
-Provider
-Scopes
-Consent
-Grants
-Health
-Freshness
-Authorized Consumers
+send follow-up
+    ↓
+email.send
+    ↓
+Capability Fabric
+    ↓
+Gmail / MCP / Host Agent / Connector
 ```
 
-Reuse bindings where policy permits rather than creating unnecessary OAuth relationships for each consuming surface.
+The capability belongs to the enterprise. The provider is simply an execution source.
 
-## Discovery doctrine
-
-Discovery is never automatic ingestion.
-
-Correct:
+**MCP Pool remains its own federation capability:**
 
 ```text
-DISCOVER
-  → CLASSIFY
-  → NORMALIZE
-  → SUGGEST
-  → CONSENT / AUTHORIZATION
-  → BIND
-  → USE
+Capability Fabric
+       ↓
+     MCP Pool
+       ↓
+Authorized MCP Servers
 ```
 
-Forbidden:
+MCP Pool is not owned by OmniRoute. OmniRoute may expose MCP capabilities as one source among several.
+
+---
+
+## 18. Governance — Two Gates
+
+**Gate 1 — before proposal/planning:**
 
 ```text
-Discover → Copy credentials → Copy everything → Make canonical
+Authority + Scope + Policy
+      ↓
+ALLOW_PROCEED | REQUIRE_PRE_APPROVAL | DENY
 ```
 
-Host discovery exposes only what an authorized connected host legitimately delegates.
-
-## Native and federated capabilities
-
-Both models coexist.
-
-- **Native:** IntegrateWise owns the authorized provider connection and uses Path A exactly: `External Source → Authorized Connection → Loader → Normalizer → Entity Resolution → Governance / Promotion Evaluation → Spine → Projection / Workbench`. The Provider Adapter implements the authorized connection/acquisition boundary but never replaces Loader or later stages. Prefer native connectivity for continuous synchronization, canonical operational truth, enterprise governance, deterministic ingestion, and enterprise-controlled connectivity.
-- **Federated:** another ecosystem owns the connection and IntegrateWise uses `Host capability/MCP → Continuity Bridge → Capability Fabric` for authorized discovery and capability access. Discovery and non-consequential results directly establish neither canonical Spine truth nor canonical continuity; persistence requires a governed cognitive writer with provenance and never a direct Spine write. Any consequential operation rejoins Path 2 at `Twin Proposal → Capability Fabric → Plan Builder / Draft ExecutionPlan → Governance / approval of that exact plan version → Approved Immutable / Versioned ExecutionPlan → Hermes → Runtime Adapter / Tool → External Provider / System → Verification → Reconciliation → Loader → Normalizer → Governed Promotion Evaluation → Spine → Projection / Workbench refresh`. Do not duplicate the connection unnecessarily.
-
-## Build/reuse boundary
-
-### IntegrateWise-owned differentiated components
-
-Build and own:
+**Gate 2 — after proposal:**
 
 ```text
-IW-One-Auth
-Loader
-Normalizer
-Adaptive Spine
-Business Context Spine Tools
-Continuity Bridge
-Capability Framework/Fabric
-IQ Hub
-Governance
-Plan Builder
-Projection Engine
-AI Workspace
-Workbenches
-IW-Loop
+Risk + Evidence + Confidence + Authority + Approval Requirement
+      ↓
+AUTO_APPROVE | REQUIRE_HUMAN_APPROVAL | DENY
+```
+
+> **Confidence never grants authority.**
+
+When material authority cannot be established: **FAIL CLOSED**.
+
+---
+
+## 19. Immutable ExecutionPlan
+
+```text
+ExecutionPlan
+├── actor
+├── tenant
+├── capability
+├── target
+├── runtime
+├── provider
+├── input
+├── expected effects
+├── evidence
+├── governance decision
+├── idempotency key
+├── version
+└── planHash
+```
+
+Approval binds the exact plan. A mutated plan requires new authorization.
+
+---
+
+## 20. Hermes
+
+```text
+RECEIVE
+ ↓
+VALIDATE
+ ↓
+RESOLVE APPROVED RUNTIME
+ ↓
+ROUTE
+ ↓
+DISPATCH
+ ↓
+TRACK
+ ↓
+REPORT
+```
+
+Hermes does not: perform business reasoning, replace Capability Fabric, override Governance, own context, mutate Spine, choose arbitrary models/providers, or claim provider ACK as verified success.
+
+---
+
+## 21. Runtime Adapter Layer
+
+**This is the structural change of this revision.** Hermes does not depend directly on OmniRoute:
+
+```text
+                 HERMES
+                    │
+            RUNTIME ADAPTER PORT
+                    │
+      ┌─────────────┼─────────────┐
+      ▼             ▼             ▼
+   MCP Adapter   Connector     AI Runtime
+                  Adapter        Adapter
+                                   │
+                          ┌────────┴────────┐
+                          ▼                 ▼
+                   OmniRoute Adapter   Direct Adapter
+```
+
+Hermes already realizes this shape with its `connector-adapter` and `mcp-pool-adapter`; the AI Runtime Adapter port completes it.
+
+---
+
+## 22. OmniRoute — Final Role
+
+OmniRoute is:
+
+> **A replaceable AI runtime gateway and provider adapter.**
+
+It can supply: model invocation, provider normalization, provider health, quotas, cost telemetry, latency telemetry, model catalog, controlled fallback, host configuration helpers.
+
+It does not own:
+
+```text
 Business Context
-Business KPI models
-Continuity
+Memory
+Twin Memory
+Agent Registry
+Capability Fabric
+MCP Pool
+Governance
+Identity
+Execution Authority
+Spine
 Promotion
-Canonical data model
-Enterprise capability registry
-ConnectionBinding policy model
 ```
 
-### Reuse existing ecosystem where suitable
+### OmniRoute Replaceability Invariant
 
-Prefer and integrate:
+No canonical IntegrateWise contract may require OmniRoute-specific semantics.
 
 ```text
+OmniRoute present  → IntegrateWise works
+OmniRoute removed  → another runtime adapter → IntegrateWise still works
+```
+
+This is a canonical conformance invariant (GATE-13).
+
+---
+
+## 23. Three AI Routing Modes
+
+**Mode A — Opportunistic Cognition** (low-risk: summarization, drafting, brainstorming, coding assistance, research): dynamic routing and controlled fallback are acceptable.
+
+**Mode B — Governed Cognition** (important reasoning): Approved Provider Set + Capability Floor + Data Policy + Model Class. The runtime may select only inside that approved envelope. Every substitution must be disclosed.
+
+**Mode C — Bound Execution** (approved consequential execution): `ExecutionPlan → Approved Runtime Route → NO silent rerouting`. Failure means FAIL or REQUEST NEWLY APPROVED FALLBACK — never silent substitution.
+
+---
+
+## 24. Outcome Verification and Governed Promotion
+
+An external ACK is not canonical success:
+
+```text
+Execution
+ ↓
+Provider ACK
+ ↓
+Observation
+ ↓
+Verification
+ ↓
+Reconciliation
+```
+
+States: `submitted`, `verification_pending`, `completed`, `reconciliation_failed`, `failed`.
+
+Only verified outcomes become promotion candidates:
+
+```text
+Observed Outcome
+      ↓
+Reconciliation
+      ↓
+Promotion Decision
+      ↓
+PROMOTE | HOLD | REJECT | NO_OP
+```
+
+Promotion maintains provenance. The result returns to Spine.
+
+---
+
+## 25. The IW Closed Loop
+
+```text
+Business Reality
+      ↓
+Spine
+      ↓
+Business Context
+      ↓
+Human / Twin / Agents
+      ↓
+Intent
+      ↓
+Capability Fabric
+      ↓
+Governance
+      ↓
+ExecutionPlan
+      ↓
+Hermes
+      ↓
+Runtime Adapter
+      ↓
+External Effect
+      ↓
+Observation
+      ↓
+Reconciliation
+      ↓
+Promotion
+      ↓
+Spine
+      ↓
+Updated Business Reality
+```
+
+This is the defining architecture.
+
+---
+
+## 26. Projection
+
+```text
+Spine
+ ↓
+Projection Registry
+ ↓
+Role / Domain Projection
+ ↓
+Workbench
+```
+
+The Workbench is always derived from Spine. It never becomes a competing authority.
+
+---
+
+## 27. Final Product Boundary
+
+**IntegrateWise owns:**
+
+```text
+Spine Fabric
+Spine Workspace
+Business Context
+Context Assembly
+Continuity
+Business Context Tools
+Our Agents
+Agent Runtime
+Agent Registry
+Twin
+Capability Fabric
+MCP Pool federation
+Governance
+ExecutionPlan
+Hermes
+Reconciliation
+Promotion
+Projection
+IW-Loop
+```
+
+**IntegrateWise leverages (substitutable ecosystem):**
+
+```text
+Foundation Models
+Model Providers
+External Agents
+External Hosts
+MCP Servers
+SaaS APIs
+Connectors
+Workflow Engines
+Cloud Runtimes
+Plugins
+Skills
+Coding Agents
 OmniRoute
-MCP infrastructure and servers
-AI models and provider subscriptions
-Claude / ChatGPT / Kiro / Perplexity / Gemini
-Cursor / Devin / Hermes
-Existing agents and templates
-Build modes / gstack / workflows
-Extensions / superpowers
-Provider APIs
-Existing execution runtimes
 ```
 
-> **Use before build. Integrate before duplicate. Federate before recreate.**
+---
 
-### Explicitly forbidden duplication
-
-Do not build:
+## 28. Final Layered Architecture
 
 ```text
-A second model router
-A second generic MCP ecosystem
-A second agent marketplace
-A second AI IDE
-A second generic workflow engine
-Duplicate provider integration where federation works
-A separate personal-memory application
-A separate AI-memory database
-A provider-specific business-context layer
-A connector-per-Workbench architecture
-Raw provider-session sharing
+┌──────────────────────────────────────────────────────────┐
+│                     PRODUCT EXPERIENCE                   │
+│ SpineWorkspace • Human • AI • Domain Workbenches         │
+└────────────────────────────┬─────────────────────────────┘
+                             │
+┌────────────────────────────▼─────────────────────────────┐
+│                     BUSINESS CONTEXT                     │
+│ Semantic Tools • Context Assembly • Projections          │
+└────────────────────────────┬─────────────────────────────┘
+                             │
+┌────────────────────────────▼─────────────────────────────┐
+│                       SPINE FABRIC                       │
+│ Truth • Memory • Knowledge • Continuity • Evidence       │
+│ Entities • Relationships • Work • KPIs • Outcomes        │
+└────────────────────────────┬─────────────────────────────┘
+                             │
+┌────────────────────────────▼─────────────────────────────┐
+│                 INTELLIGENCE / CONTINUITY                │
+│ Twin • Our Agents • Agent Runtime • Agent Registry       │
+│ Continuity Bridge                                        │
+└────────────────────────────┬─────────────────────────────┘
+                             │
+┌────────────────────────────▼─────────────────────────────┐
+│                     CAPABILITY FABRIC                    │
+│ Provider-independent business capability resolution      │
+│ MCP Pool • Native Capabilities • Host Capabilities       │
+└────────────────────────────┬─────────────────────────────┘
+                             │
+┌────────────────────────────▼─────────────────────────────┐
+│                         GOVERNANCE                       │
+│ Authority • Scope • Policy • Evidence • Risk • Approval  │
+└────────────────────────────┬─────────────────────────────┘
+                             │
+┌────────────────────────────▼─────────────────────────────┐
+│                    EXECUTION CONTROL                     │
+│ Immutable ExecutionPlan • planHash • Hermes              │
+└────────────────────────────┬─────────────────────────────┘
+                             │
+┌────────────────────────────▼─────────────────────────────┐
+│                     RUNTIME ADAPTERS                     │
+│ MCP • Connectors • Host Adapters • AI Runtime Port       │
+│                         │                                │
+│                  OmniRoute Adapter                       │
+│                   Direct Adapters                        │
+└────────────────────────────┬─────────────────────────────┘
+                             │
+┌────────────────────────────▼─────────────────────────────┐
+│                     EXTERNAL ECOSYSTEM                   │
+│ Models • Agents • Apps • APIs • MCP • Hosts • Workflows  │
+└────────────────────────────┬─────────────────────────────┘
+                             │
+┌────────────────────────────▼─────────────────────────────┐
+│                      OUTCOME CONTROL                     │
+│ Observe • Verify • Reconcile • Promote                   │
+└────────────────────────────┬─────────────────────────────┘
+                             │
+                             ▼
+                        SPINE FABRIC
 ```
 
-## Business context is the linking layer
+---
 
-The same Spine context links Human, Organization, and AI.
+## 29. Final Canonical Statement
 
-- Human sees role, work, accounts, continuity, and responsibilities.
-- Organization owns accounts, customers, KPIs, decisions, work, relationships, and operational history.
-- AI receives relevant governed business context, evidence, continuity, knowledge, relationships, current work, policies, and capabilities.
+> **IntegrateWise connects humans, organizations, and AI through one living Spine Fabric that holds governed business context and continuity. Humans and IntegrateWise agents work from that shared reality, capabilities are resolved independently of providers, governance controls consequential action, Hermes coordinates approved execution through replaceable runtime adapters, and verified outcomes continuously return to Spine.**
 
-All originate from one Spine.
+> **OmniRoute is a replaceable AI runtime adapter — not a source of truth, not the agent platform, not the capability authority, not the MCP authority, and not the governance layer.**
 
-Users and AI interact with work, context, Twin, capabilities, actions, approvals, and continuity—not D1, KV, R2, Vectorize, pgvector, Redis, embeddings, Loader internals, sync internals, promotion queues, MCP registry internals, provider implementation, or connection storage.
+The shortest version:
 
-## Immutable architectural laws
+> **Spine owns reality. IntegrateWise owns context, continuity, capabilities, agents, governance, and the loop. The ecosystem supplies execution.**
 
-1. **One Spine.** There is one living Spine Fabric.
-2. **Spine owns truth.** No provider, model, agent, workflow, or Workbench owns canonical organizational truth.
-3. **Everything operational enters through ingestion.** Operational information follows External Source → Authorized Connection → Loader → Normalizer → Entity Resolution → Governance / Promotion Evaluation → Spine → Projection / Workbench.
-4. **Cognitive memory is still memory.** AI proposals, reasoning, research, and rejected ideas may persist in the cognitive region.
-5. **Promotion approval is governed and durably recorded in Spine.** Governance makes the authority decision; Spine preserves the policy, approval, provenance, and linked cognitive/operational records. The operational promotion membrane is between cognitive and operational regions.
-6. **Provenance never disappears.** Approval never launders origin.
-7. **Spawn, never transform.** Approval creates a linked operational object; it does not mutate the cognitive source into one.
-8. **Capability belongs to the enterprise.** The enterprise owns canonical capability identity; providers are execution sources.
-9. **Classify the capability, not the vendor.** Operational/cognitive classification belongs to each capability.
-10. **Continuity Bridge federates capabilities.** It never exchanges raw credentials or provider sessions.
-11. **Leverage OmniRoute.** Do not rebuild generic AI, model, agent, or MCP routing that OmniRoute already supplies.
-12. **Twin reasons.** Twin never directly executes.
-13. **Governance authorizes.** No consequential execution bypasses Governance.
-14. **Hermes coordinates.** Hermes is not a second reasoning or capability-resolution engine.
-15. **Execution returns to Spine.** Every meaningful outcome follows External Provider / System → Verification → Reconciliation → Loader → Normalizer → Governed Promotion Evaluation → Spine → Projection / Workbench refresh.
-16. **Workbenches are projections.** No Workbench becomes a parallel source of truth.
-17. **Context precedes cognition.** AI operates from governed Evidence/Continuity Bundles.
-18. **Business context links Human, Organization, and AI.** Spine is the shared contextual foundation.
-19. **Connect once, federate where possible.** Do not recreate an integration when an authorized host already exposes the capability.
-20. **Existing ecosystem first.** Use existing tools, agents, models, MCPs, and runtimes wherever they satisfy the requirement.
+---
 
-## Running-code conformance gates
+## 30. Component Ownership Matrix
 
-Before calling the implementation finally locked or canon-compliant, validation evidence must show that the running code enforces every gate below:
+| Canonical component | Owns | Must not own | Primary repo paths |
+|---|---|---|---|
+| **Spine** | Canonical truth; Human/Org/AI continuity | Execution, routing, projection authority | `services/spine`, `packages/spine-entities`, `packages/spine-schema` |
+| **Loader** | Acquisition/ingestion + provenance | Canonical store | `services/loader`, `packages/loader` |
+| **Normalizer** | Provider-independent canonical meaning | Reasoning | `services/normalizer`, `services/pipeline/src/normalizer` |
+| **Entity Resolution / Pipeline** | Resolve source → one canonical entity; Mapping Plane substage | Governed promotion, Spine write | `services/pipeline` |
+| **Spine Tools** | Governed semantic interface Runtime↔Spine | Storage details, truth authority | `services/context`, `services/context-fetch`, `packages/context-contracts` |
+| **Agent Runtime + Registry** | Our Agents execution surface | Truth, governance | `services/agent-registry`, `services/iw-agent-runtime` |
+| **Twin** | Reason over governed evidence; produce proposals | Truth, storage, authorization, execution | `services/twin-local`, `services/twin-orchestrator` |
+| **Governance** | Authority, policy, approval, promotion decisions | Reasoning, execution, capability resolution | `services/govern`, `packages/capability/src/governance.ts` |
+| **ExecutionPlan** | Immutable/versioned approved work | Mutation after approval | `packages/capability/src/execution-plan.ts` |
+| **Hermes** | Coordinate approved execution (RECEIVE→…→REPORT) | Semantic resolution, governance, Spine mutation, model selection | `services/hermes` |
+| **Runtime Adapter Layer** | Authorized external operations via ports | Authority decisions; OmniRoute-specific contracts | `services/hermes/src/*-adapter.ts`, `packages/adapters` |
+| **OmniRoute (adapter)** | AI runtime gateway: invocation, health, telemetry, catalog, fallback | Truth, context, memory, capability identity, MCP authority, governance, identity | `packages/omni-router`, `packages/model-gateway` |
+| **MCP Pool** | MCP registration/manifest/health/routing metadata | Org DB, capability resolution, OmniRoute ownership | `services/mcp-pool` |
+| **Continuity Bridge** | Federation of context/capabilities/continuity | Durable canonical continuity, credentials | `services/continuity`, `packages/hermes-spine-memory` |
+| **Verification / Reconciliation** | Establish what actually happened; emit outcome | Truth authority | `packages/capability/src/reconciliation.ts`, `services/connector-sync` |
+| **Promotion** | Governed admission to canonical truth (spawn, never transform) | Caller-asserted promotable | `packages/capability/src/promotion.ts`, `services/pipeline/src/promotion` |
+| **Workbench / Projection** | Human-facing projection | Truth authority, parallel store | `services/projection`, `packages/projection-engine`, `packages/workbenches` |
+| **IW-One-Auth / Gateway** | Identity, tenant, role, scope, grants | Downstream provider authority | `services/gateway`, `packages/auth`, `packages/rbac` |
+| **Conformance (validation)** | Machine-checkable canon enforcement | — (validation only) | `services/conformance` |
 
-1. **Spine authority:** Spine remains the authority for canonical business context; no provider, model, agent, workflow, Workbench, bridge, or registry becomes a competing source of organizational truth.
-2. **Canonical ingestion:** operational information enters through `External Source → Authorized Connection → Loader → Normalizer → Entity Resolution → Governance / Promotion Evaluation → Spine → Projection / Workbench`; no operational writer bypasses this path.
-3. **Unified continuity:** Human, Organization, and AI continuity remain governed scopes within the one Spine rather than separate memory products or stores with independent authority.
-4. **OmniRoute reuse:** IntegrateWise leverages OmniRoute for existing generic model, agent, AI-provider, and MCP routing instead of recreating those facilities.
-5. **Federated connectivity:** MCP Pool federates only MCP source-registration metadata, manifests, health, and routing/invocation metadata; the enterprise/Spine registry owns canonical capability identity, and Capability Fabric performs enterprise capability resolution. Host-connected federation reduces duplicate N×M connectivity through authorized discovery and reusable bindings.
-6. **Semantic Spine interface:** IW Business Context Spine Tools expose business semantics and governed context rather than physical storage, retrieval, embedding, cache, or provider-schema internals.
-7. **Bridge boundary:** Continuity Bridge exchanges authorized capabilities, context, normalized results, and continuity without becoming another data silo, credential store, source of truth, or owner/durable preserver of canonical continuity; persistence requires governed Spine writers.
-8. **Provider-independent capabilities:** Capability Framework/Fabric resolves enterprise-owned capability identities independently of execution provider, with plane classification applied to each capability rather than each vendor.
-9. **Execution responsibility:** Twin proposes, Capability Fabric resolves, Plan Builder drafts the exact ExecutionPlan version, the Governance / approval of that exact plan version gate authorizes that draft, the approved immutable/versioned ExecutionPlan gates Hermes, Hermes coordinates execution, and Runtime Adapters/tools execute. No component bypasses these ownership boundaries.
-10. **Governed promotion and provenance:** cognitive-to-operational promotion follows the defined approval membrane, preserves immutable origin/evidence/approval metadata, and spawns linked operational records rather than transforming cognitive records.
-11. **Closed outcome loop:** meaningful execution outcomes follow `External Provider / System → Verification → Reconciliation → Loader → Normalizer → Governed Promotion Evaluation → Spine → Projection / Workbench refresh`; transport success alone never establishes truth.
-12. **Existing ecosystem first:** usable tools, agents, models, MCPs, workflows, gstack capabilities, extensions, superpowers, provider APIs, and execution runtimes are reused or federated rather than rebuilt.
+---
 
-Validation may use automated tests, architecture/static checks, runtime traces, schema constraints, policy tests, and focused code review. Each gate requires concrete evidence; the absence of a known violation is not proof of conformance. Reject or redesign implementation that violates an immutable law.
+## 31. Running-Code Conformance Gates
 
-## Governing implementation principle
+The twelve gates from v1 carry forward, plus one new gate for this revision's structural change:
 
-> **IntegrateWise does not compete with the connected AI/tool ecosystem by rebuilding it. It provides the Spine, business context, continuity, governance, and federation layer that makes the existing ecosystem operate as one connected organizational environment.**
+| id | gate | statement |
+|---|---|---|
+| GATE-01 | Spine authority | Canonical truth written only through the governed promotion path into the Spine writer |
+| GATE-02 | Canonical ingestion | `Source→Connection→Loader→Normalizer→ER→Governance/Promotion→Spine→Projection`; no stage bypassed |
+| GATE-03 | Unified continuity | Human/Org/AI continuity are governed scopes of one Spine; no separate memory products |
+| GATE-04 | OmniRoute reuse→adapter | **Revised:** OmniRoute is used where it supplies the AI ecosystem, but ONLY behind the runtime adapter port — no canonical contract may require OmniRoute-specific semantics |
+| GATE-05 | Federated connectivity | MCP Pool federates metadata only; Fabric owns capability resolution |
+| GATE-06 | Semantic Spine interface | Spine Tools expose business meaning, never storage internals |
+| GATE-07 | Continuity Bridge boundary | Bridge exchanges context/capabilities/continuity; never owns them durably or exchanges credentials |
+| GATE-08 | Provider-independent capabilities | Capability identity + plane independent of provider source |
+| GATE-09 | Execution responsibility | Twin proposes → Fabric resolves → Plan Builder drafts → Governance authorizes exact plan version → Hermes coordinates → Adapters execute |
+| GATE-10 | Governed promotion & provenance | `promotable` derived from reconciliation state; outcome ∈ {PROMOTE, HOLD, REJECT, NO_OP}; spawn, never transform |
+| GATE-11 | Closed outcome loop | `Provider→Verification→Reconciliation→Loader→Normalizer→Promotion→Spine→Projection`; transport success ≠ truth |
+| GATE-12 | Ecosystem first | Existing models/agents/MCPs/workflows/provider APIs reused or federated, not rebuilt |
+| **GATE-13** | **OmniRoute replaceability** | **Removing OmniRoute and substituting another AI runtime adapter must not change any canonical IntegrateWise contract, contract shape, or governance semantic. No canonical import of OmniRoute types outside the adapter boundary.** |
 
-## Canonical statement
+Existing invariants INV-01…08 (family contract, fail-closed, unknown-excluded, disclosure, tool budget, no-silent-error, credential redaction, single-router-at-the-adapter) are retained; INV-08's "one router" is reinterpreted as "one router **per adapter slot**" — the adapter port is canonical, the router behind it is not.
 
-> **IntegrateWise connects the Human, the Organization, and AI through one living Spine Fabric. Reality enters through External Source → Authorized Connection → Loader → Normalizer → Entity Resolution → Governance / Promotion Evaluation → Spine → Projection / Workbench. Cognition and execution follow Human / Host → IW-One-Auth → Workbench / Gateway → IntegrateWise Runtime (owned vendored OmniRoute fork) → IW Business Context Spine Tools → External Canonical Spine / IQ governed context assembly → Governed Evidence Bundle returns to Runtime → Runtime-selected Model / Agent → Twin Proposal → Capability Fabric → Plan Builder / Draft ExecutionPlan → Governance / approval of that exact plan version → Approved Immutable / Versioned ExecutionPlan → Hermes → Runtime Adapter / Tool → External Provider / System → Verification → Reconciliation → Loader → Normalizer → Governed Promotion Evaluation → Spine → Projection / Workbench refresh. Spine alone preserves canonical operational and cognitive continuity; the Runtime supplies the authorized model/agent/tool ecosystem without becoming truth authority.**
->
-> **We do not rebuild the ecosystem. We connect it, federate it, govern it, and give it business meaning through Spine.**
+---
+
+## 32. Conformance Status Statement
+
+Architecture: frozen by founder revision. Implementation conformance: being proven by the live verification program (`.kiro/specs/runtime-canon-conformance/evidence/` — phases B, D, G–O, R, S, T verified live at the audited commits; findings F-V01…F-V20 recorded and repaired or carried). No requirement may be marked CONFORMANT from documentation alone.

@@ -21,7 +21,7 @@ import {
 import { REPO_ROOT } from "./lib/repo";
 
 describe("the twelve gates are present and well-formed", () => {
-  it("GATE-01 … GATE-12 all exist, in canon order", () => {
+  it("GATE-01 … GATE-13 all exist, in canon order (GATE-13 added by canon v2)", () => {
     expect(gates().map((g) => g.id)).toEqual([
       "GATE-01",
       "GATE-02",
@@ -35,6 +35,7 @@ describe("the twelve gates are present and well-formed", () => {
       "GATE-10",
       "GATE-11",
       "GATE-12",
+      "GATE-13",
     ]);
   });
 
