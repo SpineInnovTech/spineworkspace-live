@@ -818,6 +818,9 @@ importers:
       '@integratewise/intelligence-contracts':
         specifier: workspace:*
         version: link:../../packages/intelligence
+      '@integratewise/model-gateway':
+        specifier: workspace:*
+        version: link:../../packages/model-gateway
       '@integratewise/omni-router':
         specifier: workspace:*
         version: link:../../packages/omni-router
@@ -1701,6 +1704,9 @@ importers:
 
   packages/model-gateway:
     dependencies:
+      '@integratewise/omni-router':
+        specifier: workspace:*
+        version: link:../omni-router
       '@integratewise/provider-base':
         specifier: workspace:*
         version: link:../provider-base

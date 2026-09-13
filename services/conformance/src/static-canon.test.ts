@@ -454,17 +454,16 @@ describe("GATE-13 · OmniRoute is a replaceable adapter, not a canonical depende
     // OmniRoute-specific semantics. OmniRoute types may be imported only by
     // the adapter boundary itself (packages/omni-router, packages/model-gateway,
     // services/conformance's read-only live client) — never by governance,
-    // capability, spine, hermes, twin, or contract packages.
+    // capability, spine, hermes, twin, or contract packages. The web agent
+    // registry is the app-side adapter BOOTSTRAP: it binds the concrete
+    // runtime into the ToolRuntimePort and is checked separately below.
     const hits = grepRepo(/from\s+["'][^"']*omni-router[^"']*["']|from\s+["'][^"']*model-gateway[^"']*["']/i, {
       roots: ["services", "packages", "apps"],
       exclude: [
         "packages/omni-router/",
         "packages/model-gateway/",
         "services/conformance/",
-        // The web agent registry consumes the router through its runtime
-        // surface; the canonical contracts do not. Recorded as the known
-        // adapter-boundary consumer pending the AI Runtime Adapter port.
-        "apps/web/lib/agents/",
+        "apps/web/lib/agents/agent-registry.ts",
       ],
     });
     expect(
@@ -475,6 +474,26 @@ describe("GATE-13 · OmniRoute is a replaceable adapter, not a canonical depende
           "runtime a structural dependency instead of a replaceable adapter (canon v2 § 22, GATE-13)",
         hits,
       ),
+    ).toEqual([]);
+  });
+
+  it("the web agent registry uses OmniRoute only as adapter bootstrap — never direct execution", () => {
+    // The registry binds the concrete runtime into the ToolRuntimePort
+    // (registerBuiltinConnectors + new ToolRuntimeAdapter). It must NOT use
+    // createToolCall/createAgentIdentity/omniRouter.execute directly — those
+    // belong inside the adapter (packages/model-gateway/tool-runtime-adapter.ts).
+    const src = readRepoFile("apps/web/lib/agents/agent-registry.ts");
+    expect(src, "the adapter bootstrap file must exist for this scan to enforce anything").not.toBeNull();
+    const code = src!.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    const violations: string[] = [];
+    if (/createToolCall\s*\(/.test(code)) violations.push("createToolCall used outside the adapter");
+    if (/createAgentIdentity\s*\(/.test(code)) violations.push("createAgentIdentity used outside the adapter");
+    if (/omniRouter\.execute\s*\(/.test(code)) violations.push("omniRouter.execute used outside the adapter");
+    expect(
+      violations,
+      violation("OMNIROUTE_REPLACEABLE", violations.join("; "), [
+        { file: "apps/web/lib/agents/agent-registry.ts", line: 0, text: violations.join("; ") },
+      ]),
     ).toEqual([]);
   });
 
