@@ -98,7 +98,9 @@ async function runLocalOrchestration(
 
   return {
     executionId,
-    status: "completed",
+    // Dispatch evidence, not a verified outcome: the run finished dispatching its
+    // nodes. `completed` is set only by Verification/Reconciliation (GATE-11).
+    status: "submitted",
     startedAt,
     finishedAt: new Date().toISOString(),
     nodeResults,
@@ -150,7 +152,8 @@ async function executeNode(
     return {
       nodeId: node.id,
       nodeName: node.name,
-      status: "completed",
+      // Node executed locally — dispatch evidence only, never outcome completion.
+      status: "submitted",
       startedAt,
       finishedAt: new Date().toISOString(),
       output,

@@ -66,30 +66,30 @@ export const INVARIANTS: Record<string, Invariant> = {
     statement:
       "A route whose name asserts a concrete model family must resolve within that family, or return an explicit error.",
     canon:
-      "OmniRoute failure: use an approved fallback and record degradation; never silently use an incompatible model.",
-    source: "docs/canonical/ — controlling document not yet confirmed",
-    clause: "failure boundaries",
-    authority: "unverified",
+      "Provider/model selection, fallback, cost/latency routing; model invocation; provider credentials; runtime traces, route telemetry, cost signals.",
+    source: "docs/canonical/adr/ADR-2026-09-06-01-omniroute-runtime-containment.md",
+    clause: "OmniRoute may own (behind an adapter)",
+    authority: "verified",
     severity: "stop-ship",
   },
   FAIL_CLOSED: {
     id: "INV-02",
     statement:
       "When the required capability floor cannot be satisfied, routing returns an error or queues for human decision. It never substitutes a lower-capability route.",
-    canon: "Governance returns: allowed / approval_required / blocked / indeterminate. Indeterminate fails closed.",
-    source: "docs/canonical/ — controlling document not yet confirmed",
-    clause: "capability framework and governance",
-    authority: "unverified",
+    canon: "Confidence can increase trust in a proposal. Confidence never grants authority.",
+    source: ".kiro/steering/integratewise-locked-canon.md",
+    clause: "§ 7 Governance — authorize",
+    authority: "verified",
     severity: "stop-ship",
   },
   UNKNOWN_EXCLUDED: {
     id: "INV-03",
     statement:
       "A model with unknown or absent capability metadata is excluded from candidate selection. Unknown is never treated as satisfying a requirement.",
-    canon: "Model availability ≠ execution authority.",
-    source: "docs/canonical/ — controlling document not yet confirmed",
-    clause: "governance and security invariants",
-    authority: "unverified",
+    canon: "confidence must never grant authority. Authority comes from Governance.",
+    source: "docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md",
+    clause: "§ 18.2 Business Context Spine Schema",
+    authority: "verified",
     severity: "stop-ship",
   },
   RESOLUTION_DISCLOSED: {
@@ -119,10 +119,10 @@ export const INVARIANTS: Record<string, Invariant> = {
     statement:
       "Catalog, capability and routing failures are surfaced. No empty catch swallows a resolution error into a silent fallback.",
     canon:
-      "Context failure: return stale, partial, or unavailable context; do not silently provide high-impact ungrounded advice.",
-    source: "docs/canonical/ — controlling document not yet confirmed",
-    clause: "failure boundaries",
-    authority: "unverified",
+      "The system must not silently choose a value where tenant policy requires resolution.",
+    source: "docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md",
+    clause: "§ 57 Conflict States",
+    authority: "verified",
     severity: "stop-ship",
   },
   CREDENTIAL_REDACTION: {
@@ -130,10 +130,10 @@ export const INVARIANTS: Record<string, Invariant> = {
     statement:
       "Credential redaction is enabled before any request or response artifact is persisted to disk.",
     canon:
-      "Provider credentials remain behind governed connector or host bindings; they are not copied into model prompts, agent manifests, browser clients, or continuity payloads.",
-    source: "docs/canonical/ — controlling document not yet confirmed",
-    clause: "One Auth",
-    authority: "unverified",
+      "Provider credentials remain managed connection artifacts. One Auth supplies the shared organisational authority context around them.",
+    source: "docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md",
+    clause: "§ 8 One Auth — Ecosystem Entry",
+    authority: "verified",
     severity: "stop-ship",
   },
   SINGLE_ROUTER: {

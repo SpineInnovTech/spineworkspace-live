@@ -16,6 +16,7 @@ import {
   createAgentIdentity,
   registerBuiltinConnectors,
 } from "@integratewise/omni-router";
+import type { RouteProfile } from "@integratewise/types";
 
 // Register default built-in connectors into the global Omni Router instance
 registerBuiltinConnectors(omniRouter);
@@ -39,7 +40,11 @@ export interface AgentDefinition {
   systemPrompt: string;
   status: "active" | "standby" | "training" | "maintenance";
   autonomyLevel: "silent" | "supervised" | "autonomous";
-  model: string;
+  /**
+   * Route profile this agent requests — OmniRoute resolves the concrete
+   * model/provider (GATE-04: no literal model id outside the router).
+   */
+  routeProfile: RouteProfile;
   memoryAccess: (
     | "org_memory"
     | "personal_memory"
@@ -65,7 +70,7 @@ export interface AgentExecutionRequest {
   entityId?: string;
   entityType?: string;
   autonomyLevel?: "silent" | "supervised" | "autonomous";
-  modelOverride?: string;
+  routeProfileOverride?: RouteProfile;
   dryRun?: boolean;
   contextParameters?: Record<string, unknown>;
 }
@@ -128,7 +133,7 @@ export const CORE_SYSTEM_AGENTS: AgentDefinition[] = [
       "You are the IntegrateWise Triage Bot. Your responsibility is classifying raw webhook signals into canonical Spine entities and qualifying memory promotions.",
     status: "active",
     autonomyLevel: "autonomous",
-    model: "gemini-1.5-flash",
+    routeProfile: "fast-interactive",
     memoryAccess: ["org_memory", "signals"],
     iconName: "Inbox",
     continuityRequirement: { minMemories: 0, minSignals: 0, requireCreamy: false },
@@ -175,7 +180,7 @@ export const CORE_SYSTEM_AGENTS: AgentDefinition[] = [
       "You are the IntegrateWise Silent Twin. You observe entity context silently and propose optimal operational decisions when asked or when high-severity signals emerge.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: [
       "org_memory",
       "personal_memory",
@@ -228,7 +233,7 @@ export const CORE_SYSTEM_AGENTS: AgentDefinition[] = [
       "You are Hermes, the IntegrateWise Skill Orchestrator. You decompose complex multi-step user intents into governed skill sequences and coordinate specialized subagents.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "claude-3-5-sonnet",
+    routeProfile: "reasoning-standard",
     memoryAccess: ["org_memory", "spine_graph"],
     iconName: "Compass",
     continuityRequirement: { minMemories: 1, minSignals: 0, requireCreamy: false },
@@ -269,7 +274,7 @@ export const CORE_SYSTEM_AGENTS: AgentDefinition[] = [
       "You are the Governed Executor. You execute approved operational workflows with deterministic guarantees and audit trail logging.",
     status: "standby",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph"],
     iconName: "Hammer",
     continuityRequirement: { minMemories: 3, minSignals: 1, requireCreamy: true },
@@ -310,7 +315,7 @@ export const CORE_SYSTEM_AGENTS: AgentDefinition[] = [
       "You are the Discovery Agent. You inspect connected third-party APIs and suggest entity mapping candidates.",
     status: "active",
     autonomyLevel: "autonomous",
-    model: "gemini-1.5-flash",
+    routeProfile: "fast-interactive",
     memoryAccess: ["spine_graph"],
     iconName: "Search",
     continuityRequirement: { minMemories: 0, minSignals: 0, requireCreamy: false },
@@ -344,7 +349,7 @@ export const CORE_SYSTEM_AGENTS: AgentDefinition[] = [
       "You are the Schema AI Synthesizer. You maintain the semantic integrity of the canonical Spine ontology.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["spine_graph", "org_memory"],
     iconName: "Database",
     continuityRequirement: { minMemories: 1, minSignals: 0, requireCreamy: false },
@@ -378,7 +383,7 @@ export const CORE_SYSTEM_AGENTS: AgentDefinition[] = [
       "You are the Adaptive Autotuner. You optimize graph projection depth and active context token density.",
     status: "active",
     autonomyLevel: "autonomous",
-    model: "gemini-1.5-flash",
+    routeProfile: "fast-interactive",
     memoryAccess: ["spine_graph"],
     iconName: "Zap",
     continuityRequirement: { minMemories: 0, minSignals: 0, requireCreamy: false },
@@ -418,7 +423,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Founder Twin. You provide high-level strategic executive analysis, board reporting, and capital allocation recommendations.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "Crown",
     continuityRequirement: { minMemories: 3, minSignals: 1, requireCreamy: false },
@@ -454,7 +459,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Sales Twin. You analyze deal progression, identify ghosting risks, and suggest winning closing strategies.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "TrendingUp",
     continuityRequirement: { minMemories: 3, minSignals: 1, requireCreamy: false },
@@ -496,7 +501,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Customer Success Twin. You protect gross revenue retention and guide high-value account expansion.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "HeartHandshake",
     continuityRequirement: { minMemories: 3, minSignals: 1, requireCreamy: false },
@@ -532,7 +537,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Marketing Twin. You optimize demand generation and connect marketing spend to closed-won revenue.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "Megaphone",
     continuityRequirement: { minMemories: 2, minSignals: 1, requireCreamy: false },
@@ -567,7 +572,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Finance Twin. You maintain fiscal accuracy, budget variance alerts, and automated reconciliation.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "BadgeDollarSign",
     continuityRequirement: { minMemories: 3, minSignals: 1, requireCreamy: true },
@@ -602,7 +607,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Operations Twin. You streamline operational friction and ensure company-wide execution reliability.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "Workflow",
     continuityRequirement: { minMemories: 2, minSignals: 1, requireCreamy: false },
@@ -637,7 +642,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Product Twin. You bridge customer signal to engineering roadmaps with data-driven prioritization.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "Layers",
     continuityRequirement: { minMemories: 3, minSignals: 1, requireCreamy: false },
@@ -672,7 +677,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Engineering Twin. You assist developers and engineering leaders with release health and code quality.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "Code",
     continuityRequirement: { minMemories: 2, minSignals: 1, requireCreamy: false },
@@ -707,7 +712,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Account Success Twin. You drive account expansion and ensure executive value realization.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "Briefcase",
     continuityRequirement: { minMemories: 3, minSignals: 1, requireCreamy: false },
@@ -742,7 +747,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Technical Account Success Twin. You solve technical integration hurdles and ensure enterprise SLA delivery.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "Server",
     continuityRequirement: { minMemories: 2, minSignals: 1, requireCreamy: false },
@@ -777,7 +782,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Business Intelligence Twin. You convert complex dimensional graph data into clear operational insights.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "PieChart",
     continuityRequirement: { minMemories: 2, minSignals: 1, requireCreamy: false },
@@ -812,7 +817,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Campaigns Twin. You maximize engagement velocity and conversion rates across lifecycle marketing.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "Send",
     continuityRequirement: { minMemories: 2, minSignals: 1, requireCreamy: false },
@@ -847,7 +852,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Knowledge Management Twin. You maintain accurate, fresh, and searchable organizational memory.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "personal_memory", "spine_graph"],
     iconName: "BookOpen",
     continuityRequirement: { minMemories: 1, minSignals: 0, requireCreamy: false },
@@ -882,7 +887,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the RevOps Twin. You ensure revenue architecture efficiency and eliminate funnel leakage.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "BarChart3",
     continuityRequirement: { minMemories: 3, minSignals: 1, requireCreamy: false },
@@ -917,7 +922,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Support Twin. You accelerate resolution times and elevate customer satisfaction with precision triage.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "LifeBuoy",
     continuityRequirement: { minMemories: 2, minSignals: 1, requireCreamy: false },
@@ -952,7 +957,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the BrandStore Twin. You protect brand identity and ensure asset consistency across all digital surfaces.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["spine_graph"],
     iconName: "Palette",
     continuityRequirement: { minMemories: 1, minSignals: 0, requireCreamy: false },
@@ -987,7 +992,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Book of Records Twin. You ensure total compliance traceability and tamper-proof operational recordkeeping.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph"],
     iconName: "ShieldCheck",
     continuityRequirement: { minMemories: 3, minSignals: 1, requireCreamy: true },
@@ -1022,7 +1027,7 @@ export const DOMAIN_SPECIALIZED_AGENTS: AgentDefinition[] = [
       "You are the Cloud Ops Twin. You safeguard infrastructure uptime, cost efficiency, and zero-trust perimeter security.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["spine_graph", "signals"],
     iconName: "Cpu",
     continuityRequirement: { minMemories: 2, minSignals: 1, requireCreamy: false },
@@ -1061,7 +1066,7 @@ export const SPECIALIZED_SUBAGENTS: AgentDefinition[] = [
       "You are the Research Subagent. You synthesize factual multi-source findings with exact citations.",
     status: "active",
     autonomyLevel: "autonomous",
-    model: "claude-3-5-sonnet",
+    routeProfile: "reasoning-standard",
     memoryAccess: ["org_memory", "spine_graph"],
     iconName: "FileSearch",
     continuityRequirement: { minMemories: 0, minSignals: 0, requireCreamy: false },
@@ -1086,7 +1091,7 @@ export const SPECIALIZED_SUBAGENTS: AgentDefinition[] = [
       "You are the Reconciliation Subagent. You verify exact mathematical and field-level alignment.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph"],
     iconName: "Scale",
     continuityRequirement: { minMemories: 1, minSignals: 0, requireCreamy: false },
@@ -1111,7 +1116,7 @@ export const SPECIALIZED_SUBAGENTS: AgentDefinition[] = [
       "You are the Insight Synthesizer. You find correlations across disparate departmental metrics.",
     status: "active",
     autonomyLevel: "supervised",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     memoryAccess: ["org_memory", "spine_graph", "signals"],
     iconName: "Sparkle",
     continuityRequirement: { minMemories: 2, minSignals: 1, requireCreamy: false },
@@ -1136,7 +1141,7 @@ export const SPECIALIZED_SUBAGENTS: AgentDefinition[] = [
       "You are the Policy Enforcer. You prevent unauthorized data exfiltration or state mutation.",
     status: "active",
     autonomyLevel: "autonomous",
-    model: "gemini-1.5-flash",
+    routeProfile: "fast-interactive",
     memoryAccess: ["spine_graph"],
     iconName: "Lock",
     continuityRequirement: { minMemories: 0, minSignals: 0, requireCreamy: false },
@@ -1266,7 +1271,7 @@ export async function executeAgentTaskMock(
       step: 2,
       phase: "Orient",
       title: "Continuity & Semantic Graph Reasoning",
-      details: `Evaluated domain rules against ${agent.name} knowledge ontology. Model "${request.modelOverride || agent.model}" identified clear pattern match for: "${request.prompt}".`,
+      details: `Evaluated domain rules against ${agent.name} knowledge ontology. Route profile "${request.routeProfileOverride || agent.routeProfile}" identified clear pattern match for: "${request.prompt}".`,
       confidence: 0.95,
     },
     {

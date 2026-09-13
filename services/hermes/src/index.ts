@@ -476,7 +476,9 @@ app.post("/orchestrate", async (c) => {
   const result = await orchestrate(request, c.env);
 
   return c.json({
-    success: result.status === "completed",
+    // Dispatch accepted — the orchestration dispatched its nodes. Business
+    // completion is claimed only after verification/reconciliation (GATE-11).
+    success: result.status === "submitted",
     data: {
       execution_id: result.executionId,
       status: result.status,

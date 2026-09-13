@@ -282,8 +282,8 @@ export interface SpineLead {
   assigned_at?: string;
   converted_to_client_id?: string;
   converted_at?: string;
-  hubspot_id?: string;
-  pipedrive_id?: string;
+  // External ids are source-generic: `source` names the connector, `external_id`
+  // carries that source's id (GATE-08: no provider-named canonical columns).
   external_source?: string;
   external_id?: string;
   tags: string[];
@@ -319,8 +319,9 @@ export interface SpineDealRecord {
   source?: string;
   notes?: string;
   lost_reason?: string;
-  hubspot_deal_id?: string;
-  pipedrive_deal_id?: string;
+  // Source-generic external id (GATE-08: no provider-named canonical columns).
+  external_source?: string;
+  external_id?: string;
   created_at?: string;
   updated_at?: string;
 }
@@ -362,7 +363,9 @@ export interface SpineCampaignRecord {
   leads_generated: number;
   conversions: number;
   revenue_generated: number;
-  hubspot_campaign_id?: string;
+  // Source-generic external id (GATE-08: no provider-named canonical columns).
+  external_source?: string;
+  external_id?: string;
   tags: string[];
   created_at?: string;
   updated_at?: string;
@@ -641,7 +644,9 @@ export interface SpineWebsiteVisitor {
   first_utm_source?: string;
   first_utm_campaign?: string;
   lifecycle_stage: "visitor" | "subscriber" | "lead" | "mql" | "sql" | "customer";
-  hubspot_contact_id?: string;
+  // Source-generic external id (GATE-08: no provider-named canonical columns).
+  external_source?: string;
+  external_id?: string;
 }
 
 export interface SpineConversionFunnelStep {

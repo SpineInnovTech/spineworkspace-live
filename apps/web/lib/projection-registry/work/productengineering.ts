@@ -103,7 +103,7 @@ export const productengineering: ProjectionManifest = {
     {
       id: "domain-assistant",
       label: "Domain Assistant",
-      model: "gpt-4o",
+      routeProfile: "reasoning-standard",
       purpose: "Domain-specific AI assistance",
       description: "AI model for domain-specific tasks",
     },

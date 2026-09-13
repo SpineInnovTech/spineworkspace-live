@@ -46,7 +46,8 @@ interface PlatformAgent {
   domain?: string;
   description: string;
   status: "active" | "standby" | "governed";
-  model: string;
+  /** Route profile — OmniRoute resolves the concrete model (GATE-04). */
+  routeProfile: string;
   icon: any;
   capabilities: string[];
   samplePrompt: string;
@@ -62,7 +63,7 @@ const CORE_AGENTS: PlatformAgent[] = [
       "Observes all incoming signals — webhooks, events, messages — and classifies them against canonical entity schemas. Manages org memory promotion.",
     icon: Inbox,
     status: "active",
-    model: "gemini-1.5-flash",
+    routeProfile: "fast-interactive",
     capabilities: ["classify_content", "write_org_memory", "manage_api_keys", "enforce_governance"],
     samplePrompt: "Classify incoming Salesforce webhook payload and promote to Account entity",
   },
@@ -75,7 +76,7 @@ const CORE_AGENTS: PlatformAgent[] = [
       "Context-bound to the focused entity or view. Silent by default. Assembles Active Context and proposes high-confidence operational actions.",
     icon: Sparkles,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: [
       "assemble_context",
       "generate_proposals",
@@ -93,7 +94,7 @@ const CORE_AGENTS: PlatformAgent[] = [
       "Orchestrates 140+ registered tools and specialized skills. Dynamically routes sub-tasks across reasoning and fast-path model architectures.",
     icon: Compass,
     status: "active",
-    model: "claude-3-5-sonnet",
+    routeProfile: "reasoning-standard",
     capabilities: ["skill_orchestration", "adaptive_routing", "subagent_dispatch"],
     samplePrompt: "Plan cross-system data pipeline sync between HubSpot and BigQuery",
   },
@@ -106,7 +107,7 @@ const CORE_AGENTS: PlatformAgent[] = [
       "Executes multi-step tasks once a human approval token is minted. Writes back to canonical Spine only through governed zero-trust writers.",
     icon: Hammer,
     status: "governed",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["execute_workflow", "governed_spine_mutation", "audit_logging"],
     samplePrompt: "Execute approved account status transition in Salesforce and notify CS in Slack",
   },
@@ -119,7 +120,7 @@ const CORE_AGENTS: PlatformAgent[] = [
       "Proactively scans connected third-party SaaS APIs (Salesforce, Stripe, GitHub, Jira) to discover unmapped objects and fields.",
     icon: Search,
     status: "active",
-    model: "gemini-1.5-flash",
+    routeProfile: "fast-interactive",
     capabilities: ["schema_discovery", "mapping_proposal", "drift_detection"],
     samplePrompt: "Discover custom objects in Salesforce and suggest mappings to Deal entity",
   },
@@ -132,7 +133,7 @@ const CORE_AGENTS: PlatformAgent[] = [
       "Synthesizes cross-system data models into a unified 360-degree graph ontology with confidence and provenance scores.",
     icon: Database,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["synthesize_relationships", "detect_drift", "provenance_scoring"],
     samplePrompt: "Synthesize unified Contact 360 identity across HubSpot and Stripe",
   },
@@ -145,7 +146,7 @@ const CORE_AGENTS: PlatformAgent[] = [
       "Monitors projection query latency, context window token density, and cache hit rates to optimize domain workbench performance.",
     icon: Zap,
     status: "active",
-    model: "gemini-1.5-flash",
+    routeProfile: "fast-interactive",
     capabilities: ["optimize_projection", "cache_prewarming", "latency_profiling"],
     samplePrompt: "Tune active context limits for Sales workbench to reduce load latency",
   },
@@ -161,7 +162,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     description: "Synthesizes cross-company health: burn rate, runway modeling, and board updates.",
     icon: Crown,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["runway_forecast", "board_brief_synthesis"],
     samplePrompt: "Generate monthly investor executive briefing with key ARR metrics",
   },
@@ -175,7 +176,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
       "Analyzes pipeline progression, calculates deal slippage risks, and validates MEDDPICC.",
     icon: TrendingUp,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["deal_risk_score", "meddic_validation", "closing_actions"],
     samplePrompt: "Evaluate Q4 pipeline risk and flag deals with missing economic buyers",
   },
@@ -189,7 +190,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
       "Monitors customer health scores, usage telemetry, and proactively flags accounts at risk.",
     icon: HeartHandshake,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["churn_prediction", "qbr_generator"],
     samplePrompt: "Flag top 5 at-risk accounts renewing in the next 90 days with mitigation steps",
   },
@@ -203,7 +204,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
       "Evaluates multi-touch attribution, ad spend efficiency, and content conversion performance.",
     icon: Megaphone,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["multi_touch_attribution", "cac_ltv_analysis"],
     samplePrompt: "Analyze pipeline contribution of Q3 Webinar series vs Paid LinkedIn",
   },
@@ -217,7 +218,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
       "Reconciles Stripe, NetSuite, and bank transactions, and flags budget expense variances.",
     icon: BadgeDollarSign,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["arr_reconciliation", "variance_alerting"],
     samplePrompt: "Reconcile Stripe payouts against Bank Deposits for the month of July",
   },
@@ -231,7 +232,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
       "Identifies workflow bottlenecks, measures cross-functional SLA adherence, and drafts SOPs.",
     icon: Workflow,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["bottleneck_analysis", "sop_generator"],
     samplePrompt: "Analyze lead-to-opportunity handoff latency between Marketing and SDRs",
   },
@@ -245,7 +246,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
       "Clusters customer feature requests, tracks telemetry, and drafts PRDs from Spine evidence.",
     icon: Layers,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["feedback_clustering", "prd_drafting"],
     samplePrompt: "Cluster top requested integrations from lost sales deals and churned accounts",
   },
@@ -258,7 +259,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     description: "Monitors DORA metrics, PR review velocity, dependency alerts, and error budgets.",
     icon: Code,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["dora_telemetry", "pr_bottleneck_detection"],
     samplePrompt: "Assess DORA metrics across frontend and gateway microservices",
   },
@@ -272,7 +273,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
       "Maps white space opportunities, monitors contract milestones, and tracks stakeholder relationships.",
     icon: Briefcase,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["whitespace_mapping", "expansion_proposal"],
     samplePrompt: "Map expansion whitespace for Global Corp across APAC divisions",
   },
@@ -285,7 +286,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     description: "Analyzes API rate limits, connector error rates, and webhook delivery latencies.",
     icon: Server,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["api_health_audit", "connector_latency_score"],
     samplePrompt: "Audit API quota utilization and webhook failure spikes for Enterprise Tenant",
   },
@@ -299,7 +300,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
       "Detects metric drift across data warehouses and generates optimized BigQuery SQL.",
     icon: PieChart,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["metric_drift_detection", "nl_to_sql"],
     samplePrompt: "Explain unexpected 15% dip in Tuesday API query volume",
   },
@@ -313,7 +314,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
       "Monitors email deliverability and A/B test significance across lifecycle sequences.",
     icon: Send,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["ab_test_significance", "sequence_optimization"],
     samplePrompt: "Evaluate conversion significance of Variant B in Onboarding Sequence",
   },
@@ -327,7 +328,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
       "Audits documentation coverage, flags obsolete articles, and computes RAG embeddings.",
     icon: BookOpen,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["semantic_coverage_audit", "obsolete_doc_detector"],
     samplePrompt: "Identify top 10 search queries with zero matching documentation results",
   },
@@ -340,7 +341,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     description: "Audits lead routing, CPQ pricing consistency, and sales rep quota attainment.",
     icon: BarChart3,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["funnel_leakage_audit", "cpq_discount_governance"],
     samplePrompt: "Audit lead routing accuracy from website contact forms to SDR territories",
   },
@@ -354,7 +355,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
       "Classifies tickets, calculates SLA breach probabilities, and suggests resolution macros.",
     icon: LifeBuoy,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["ticket_auto_classification", "macro_recommendation"],
     samplePrompt: "Classify high-priority incident tickets and flag common root causes",
   },
@@ -367,7 +368,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     description: "Enforces brand guidelines, logo usage compliance, and typography standards.",
     icon: Palette,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["brand_compliance_check", "asset_catalog_indexing"],
     samplePrompt:
       "Verify that all partner landing pages use the official 2026 IntegrateWise logo vector",
@@ -382,7 +383,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
       "Maintains cryptographically verified audit trails and SOX/SOC2 compliance reports.",
     icon: ShieldCheck,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["soc2_compliance_report", "tamper_verification"],
     samplePrompt: "Generate SOC2 Type II audit evidence packet for user access changes",
   },
@@ -395,7 +396,7 @@ const DOMAIN_TWINS: PlatformAgent[] = [
     description: "Monitors compute consumption, flags cost anomalies, and suggests rightsizing.",
     icon: Cpu,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["cost_anomaly_detection", "resource_rightsizing"],
     samplePrompt: "Analyze Cloudflare Workers CPU time and memory allocation efficiency",
   },
@@ -410,7 +411,7 @@ const SUBAGENTS: PlatformAgent[] = [
     description: "Reads codebase, documentation, and external references to gather deep context.",
     icon: Search,
     status: "active",
-    model: "claude-3-5-sonnet",
+    routeProfile: "reasoning-standard",
     capabilities: ["deep_search", "citation_graph"],
     samplePrompt: "Research competitor pricing model changes and synthesize summary",
   },
@@ -422,7 +423,7 @@ const SUBAGENTS: PlatformAgent[] = [
     description: "Performs row-by-row comparisons across database records and flags discrepancies.",
     icon: Scale,
     status: "active",
-    model: "mimo-v2.5-pro",
+    routeProfile: "reasoning-deep",
     capabilities: ["diff_analysis", "discrepancy_delta"],
     samplePrompt: "Compare Salesforce accounts against Stripe customer billing records",
   },
@@ -434,7 +435,7 @@ const SUBAGENTS: PlatformAgent[] = [
     description: "Evaluates proposed agent actions against tenant isolation and data loss rules.",
     icon: Lock,
     status: "active",
-    model: "gemini-1.5-flash",
+    routeProfile: "fast-interactive",
     capabilities: ["guardrail_check", "pii_sanitization"],
     samplePrompt: "Verify that proposal payload contains no un-masked PII or API secrets",
   },
@@ -461,7 +462,7 @@ export default function AgentsPage() {
       setTestOutput({
         execution_id: `exec_${Date.now()}`,
         agent: testAgent.name,
-        model: testAgent.model,
+        route_profile: testAgent.routeProfile,
         prompt: testPrompt,
         ooda_chain: [
           { phase: "Observe", result: "Active context retrieved from Fortress Spine graph." },
@@ -604,7 +605,7 @@ export default function AgentsPage() {
 
                 <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-3">
                   <span className="font-mono text-[10px] text-muted-foreground">
-                    Model: {agent.model}
+                    Route: {agent.routeProfile}
                   </span>
                   <button
                     type="button"
@@ -658,7 +659,7 @@ export default function AgentsPage() {
 
                 <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-3">
                   <span className="font-mono text-[10px] text-muted-foreground">
-                    Model: {agent.model}
+                    Route: {agent.routeProfile}
                   </span>
                   <button
                     type="button"
@@ -714,7 +715,7 @@ export default function AgentsPage() {
 
                 <div className="mt-3 flex items-center justify-between border-t border-border/50 pt-3">
                   <span className="font-mono text-[10px] text-muted-foreground">
-                    Model: {agent.model}
+                    Route: {agent.routeProfile}
                   </span>
                   <button
                     type="button"
@@ -745,7 +746,7 @@ export default function AgentsPage() {
                     {testAgent.name} Test Runner
                   </h3>
                   <p className="font-mono text-xs text-muted-foreground">
-                    {testAgent.role} · {testAgent.model}
+                    {testAgent.role} · {testAgent.routeProfile}
                   </p>
                 </div>
               </div>

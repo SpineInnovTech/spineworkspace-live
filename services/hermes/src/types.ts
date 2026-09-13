@@ -7,13 +7,18 @@
 
 // ─── Execution Domain ───────────────────────────────────────────────────────
 
+// Dispatch-lifecycle status. Hermes reports dispatch evidence only — per the
+// locked canon, `completed` is established solely by Verification/Reconciliation
+// downstream, never by the orchestrator or an adapter. A provider ACK / finished
+// orchestration run sets `submitted`; unobserved effects stay `verification_pending`.
 export type ExecutionStatus =
   | "pending"
   | "queued"
   | "orchestrating"
   | "running"
+  | "submitted"
+  | "verification_pending"
   | "awaiting_hitl"
-  | "completed"
   | "failed"
   | "cancelled"
   | "fallback";
