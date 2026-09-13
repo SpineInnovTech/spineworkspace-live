@@ -1,10 +1,10 @@
 /**
- * ContinuityBundle — Context Compilation Process
+ * CompiledContinuityProjection — Context Compilation Process
  *
  * Implements the Frozen Canonical Spine Architecture's context compilation:
  * "Identity → Tenant → Workspace → Role → Delegated authority → Entity anchors
  *  → Work anchors → Decisions → Evidence → Relevant memory → Signals → Freshness
- *  → Constraints → Current state → Prior runs → Policy summary → ContinuityBundle"
+ *  → Constraints → Current state → Prior runs → Policy summary → CompiledContinuityProjection"
  *
  * The bundle distinguishes FACTS, INFERENCES, UNKNOWNS, and PROPOSALS.
  * It includes evidence references, access filtering, data-classification decisions,
@@ -109,9 +109,15 @@ export interface RetrievalTrace {
 }
 
 /**
- * The compiled ContinuityBundle — a bounded projection, not a duplicate memory store.
+ * The compiled continuity projection — a bounded projection, not a duplicate
+ * memory store.
+ *
+ * F-007 repair (RCC-CTX-01 AC3): the canonical `ContinuityBundle` name is owned
+ * by `ActiveContextBundle` (@integratewise/context-contracts). This compiled
+ * projection is an input to assembly, never the assembled bundle itself.
+
  */
-export interface ContinuityBundle {
+export interface CompiledContinuityProjection {
   /** Bundle identity */
   continuity_id: string;
   /** Tenant boundary */
@@ -220,7 +226,7 @@ export interface ContinuityBundle {
 // ─── Compilation Input ──────────────────────────────────────────────────────
 
 /**
- * Input parameters for compiling a ContinuityBundle.
+ * Input parameters for compiling a CompiledContinuityProjection.
  */
 export interface CompileBundleInput {
   tenant_id: string;
@@ -255,7 +261,7 @@ export interface CompileBundleInput {
   trace_id: string;
 }
 
-// ─── ContinuityBundle Compiler ──────────────────────────────────────────────
+// ─── Continuity Projection Compiler ─────────────────────────────────────────
 
 type NeonSqlFunction = (
   strings: TemplateStringsArray,
@@ -263,15 +269,15 @@ type NeonSqlFunction = (
 ) => PromiseLike<Record<string, unknown>[]>;
 
 /**
- * The ContinuityBundle compiler — compiles bounded context projections from Spine.
+ * The continuity projection compiler — compiles bounded context projections from Spine.
  */
 export class ContinuityBundleCompiler {
   constructor(private readonly neonSql: NeonSqlFunction) {}
 
   /**
-   * Compile a ContinuityBundle from Spine context.
+   * Compile a CompiledContinuityProjection from Spine context.
    */
-  async compile(input: CompileBundleInput): Promise<ContinuityBundle> {
+  async compile(input: CompileBundleInput): Promise<CompiledContinuityProjection> {
     const startTime = Date.now();
     const traceId = input.trace_id;
     const warnings: string[] = [];
@@ -426,7 +432,7 @@ export class ContinuityBundleCompiler {
     };
 
     // 14. Compile the bundle
-    const bundle: ContinuityBundle = {
+    const bundle: CompiledContinuityProjection = {
       continuity_id: `cont_${crypto.randomUUID()}`,
       tenant_id: input.tenant_id,
       workspace_id: input.workspace_id,

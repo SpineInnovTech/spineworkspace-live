@@ -32,7 +32,15 @@ export interface ContinuityMemory {
   lineageRef: string | null;
 }
 
-export interface ContinuityBundle {
+/**
+ * Memory-scope assembly for one continuity query (org/team/role/personal).
+ *
+ * F-007 repair (RCC-CTX-01 AC3): this is NOT the canonical ContinuityBundle —
+ * that name is owned by `ActiveContextBundle` (`active-context.v1`,
+ * @integratewise/context-contracts). This type feeds context assembly; it must
+ * never be presented to cognition as the assembled bundle.
+ */
+export interface ContinuityMemoryScopes {
   tenantId: string;
   role: string | null;
   scopes: Record<ContinuityScope, ContinuityMemory[]>;
@@ -167,7 +175,7 @@ async function resolveEntityBusinessContext(
 export async function assembleContinuity(
   db: D1Database,
   q: ContinuityQuery
-): Promise<ContinuityBundle> {
+): Promise<ContinuityMemoryScopes> {
   const scopes = q.scopes && q.scopes.length ? q.scopes : DEFAULT_SCOPES;
   const limit = Math.min(q.limit ?? 50, 200);
 
@@ -176,7 +184,7 @@ export async function assembleContinuity(
   // role scope still populates (closes the Twin role-scope gap).
   let twinContext: Record<string, unknown> | undefined;
   let businessContext: Record<string, unknown> = {};
-  let activationThresholds: ContinuityBundle["activationThresholds"];
+  let activationThresholds: ContinuityMemoryScopes["activationThresholds"];
   try {
     const cfg = await db
       .prepare(`SELECT * FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`)
@@ -185,7 +193,7 @@ export async function assembleContinuity(
     twinContext = safeParse<Record<string, unknown>>(cfg?.twin_context ?? null, {});
     businessContext = tenantBusinessContext(cfg, twinContext);
     const at = (twinContext.activationThresholds || twinContext.activation_thresholds) as
-      | ContinuityBundle["activationThresholds"]
+      | ContinuityMemoryScopes["activationThresholds"]
       | undefined;
     if (at) activationThresholds = at;
   } catch {

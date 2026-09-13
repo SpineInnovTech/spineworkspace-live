@@ -17,6 +17,7 @@
     "vitest": "^4.1.9"
   },
   "dependencies": {
-    "@integratewise/capability": "workspace:*"
+    "@integratewise/capability": "workspace:*",
+    "@integratewise/types": "workspace:*"
   }
 }

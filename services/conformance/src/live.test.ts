@@ -119,7 +119,7 @@ live("INV-05 · the tool surface stays inside its budget", () => {
         signal: AbortSignal.timeout(15_000),
       });
       if (!detail.ok) continue;
-      const body = (await detail.json())?.requestBody;
+      const body = (await detail.json() as { requestBody?: { tools?: unknown[] } })?.requestBody;
       if (!Array.isArray(body?.tools)) continue;
       const bytes = JSON.stringify(body.tools).length;
       if (bytes > TOOL_SURFACE_BUDGET_BYTES) {
