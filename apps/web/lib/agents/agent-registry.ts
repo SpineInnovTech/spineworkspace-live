@@ -10,18 +10,24 @@
  * The Fortress Spine stays untouchable by autonomous unverified agents.
  */
 
-import {
-  omniRouter,
-  createToolCall,
-  createAgentIdentity,
-  registerBuiltinConnectors,
-} from "@integratewise/omni-router";
+import { registerBuiltinConnectors, omniRouter } from "@integratewise/omni-router";
+import type { ToolInvocationRequest, ToolInvocationResult, ToolRuntimePort } from "@integratewise/model-gateway";
+import { ToolRuntimeAdapter } from "@integratewise/model-gateway";
 import type { RouteProfile } from "@integratewise/types";
 
-// Register default built-in connectors into the global Omni Router instance
+// Register default built-in connectors into the global Omni Router instance.
+// This registration is the adapter BOOTSTRAP — it happens here (the one place
+// in the app that touches the concrete runtime) so every canonical surface
+// downstream depends only on the ToolRuntimePort (GATE-13, canon v2 § 21).
 registerBuiltinConnectors(omniRouter);
 
-export { omniRouter };
+/**
+ * The bound tool runtime. Swapping OmniRoute for a direct runtime adapter is a
+ * one-line change here — no canonical contract moves (GATE-13).
+ */
+const toolRuntime: ToolRuntimePort = new ToolRuntimeAdapter();
+
+export { toolRuntime };
 
 export interface AgentCapability {
   id: string;
@@ -1341,16 +1347,21 @@ export async function executeAgentTaskMock(
 }
 
 /**
- * Executes a tool call directly via OmniRouter with zero-trust caller identity.
+ * Executes a tool call through the bound tool runtime with zero-trust caller
+ * identity. Canonical surfaces depend on the ToolRuntimePort — the concrete
+ * runtime (OmniRoute today) is an adapter detail (GATE-13, canon v2 § 21).
  */
-export async function executeToolViaOmniRouter(
+export async function executeTool(
   tool: string,
   args: Record<string, unknown>,
   callerAgentId: string,
   userId: string = "system_principal",
   tenantId: string = "default_tenant"
-) {
-  const caller = createAgentIdentity(callerAgentId, userId, { tenantId });
-  const call = createToolCall(tool, args, caller);
-  return await omniRouter.execute(call);
+): Promise<ToolInvocationResult> {
+  const request: ToolInvocationRequest = {
+    tool: { id: tool, name: tool, connectorId: tool.split(".")[0] },
+    args,
+    caller: { agentId: callerAgentId, userId, tenantId },
+  };
+  return toolRuntime.invoke(request);
 }

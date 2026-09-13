@@ -14,7 +14,8 @@
     "@integratewise/types": "workspace:*",
     "@integratewise/provider-base": "workspace:*",
     "hono": "^4.0.0",
-    "zod": "^3.22.0"
+    "zod": "^3.22.0",
+    "@integratewise/omni-router": "workspace:*"
   },
   "devDependencies": {
     "typescript": "^5.4.0",
