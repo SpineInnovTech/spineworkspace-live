@@ -116,15 +116,15 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - Read `services/spine/src/canonical-store.ts` (single authorized writer), `entity-store.ts`, `neon-workbench.ts`, `packages/spine-entities`, `packages/spine-schema`, `packages/spine-network`; run the GATE-01 direct-write / Hermes→Spine / raw-SQL scans.
     - IF a canonical write is issued by Hermes/Twin/UI/capability impl/raw SQL, record a `stop-ship` finding and minimum-repair so canonical mutation is reachable only through the promotion path into `canonical-store.ts`.
     - _Requirements: RCC-SPINE-01_
-  - [~] 5.2 INSPECT + CLASSIFY unified continuity (Human/Org/AI as governed scopes of one Spine)
+  - [x] 5.2 INSPECT + CLASSIFY unified continuity (Human/Org/AI as governed scopes of one Spine)
     - Read `services/continuity`, `packages/hermes-spine-memory`, `packages/context-contracts`, `packages/memory`; scan for a separate memory DB / parallel continuity store with independent authority.
     - IF such a store exists on a certification path, record a finding; ensure continuity resolves from Spine scope and unapproved/rejected cognition is preserved in the cognitive region.
     - _Requirements: RCC-CONT-01_
-  - [~] 5.3 INSPECT + CLASSIFY four-way Memory / Truth / Knowledge / Twin-Memory distinction
+  - [x] 5.3 INSPECT + CLASSIFY four-way Memory / Truth / Knowledge / Twin-Memory distinction
     - Read `services/spine`, `packages/memory`, `services/knowledge`, `services/twin-local`/`services/twin-orchestrator`; verify `Spine` (canonical truth), `Promoted Memory`, `Knowledge`, `Twin Memory` remain distinguishable governed scopes.
     - IF promoted memory/knowledge/Twin memory is presented/queried/persisted as canonical operational truth, record a finding and minimum-repair.
     - _Requirements: RCC-MEM-01_
-  - [~] 5.4 INSPECT + CLASSIFY domain-agnostic (entity-type-neutral) platform invariants
+  - [x] 5.4 INSPECT + CLASSIFY domain-agnostic (entity-type-neutral) platform invariants
     - Read `packages/spine-entities`, `packages/spine-schema`, `packages/context-contracts`, `packages/capability`; scan for schema/context/capability/governance/loop-stage specialization to a single business domain that prevents reuse for another entity type.
     - IF specialization prevents reuse, record a finding and minimum-repair toward entity-neutral contracts.
     - _Requirements: RCC-PLAT-01_
@@ -139,15 +139,15 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 7. Phase 4 — Business context, Spine Tools, context assembly / Membrane A, Continuity Bridge
-  - [~] 7.1 INSPECT + CLASSIFY IW Business Context Spine Tools (semantic interface only)
+  - [x] 7.1 INSPECT + CLASSIFY IW Business Context Spine Tools (semantic interface only)
     - Read `services/context`, `services/context-fetch`, `packages/context`, `packages/context-contracts`; run the storage-shaped tool-name scan and raw-SQL scan.
     - IF a storage-shaped contract (`get_d1_row`, `read_kv`, `query_vector`, `get_embedding`, `read_internal_pipeline_table`) or raw D1/KV/vector/provider-schema tool is reachable from runtime/model/agent code, record a `stop-ship` finding and minimum-repair to expose business-semantic ops with evidence/provenance only.
     - _Requirements: RCC-TOOLS-01_
-  - [~] 7.2 INSPECT + CLASSIFY context assembly and truth egress (Membrane A)
+  - [x] 7.2 INSPECT + CLASSIFY context assembly and truth egress (Membrane A)
     - Read `services/context*`, `packages/context`, `packages/context-contracts` (`assembleEntity360`, `ActiveContextBundle`, `PrincipalContext`, `ContextScope`); confirm a single `ActiveContextBundle` (the `ContinuityBundle` realization) assembled from `Entity360Projection`, with no parallel context object outside `@integratewise/context-contracts`.
     - IF egress lacks Membrane A policy (tenant/identity/role/purpose/sensitivity/provider/scope/minimization), deny egress with an audit event and minimum-repair; ensure the Workbench stays useful from Spine state when routing is unavailable.
     - _Requirements: RCC-CTX-01_
-  - [~] 7.3 INSPECT + CLASSIFY Continuity Bridge reachable from onboarding and marketplace
+  - [x] 7.3 INSPECT + CLASSIFY Continuity Bridge reachable from onboarding and marketplace
     - Read `services/continuity`, `packages/hermes-spine-memory`, `services/marketplace-installation`, `packages/handoff-adapters`; verify Bridge federates capabilities/context/continuity (ConnectionBinding-based) and delivers a governed `ContinuityBundle` to Workbench/Twin/agents/capabilities/AI runtimes (not one destination).
     - IF the Bridge federates raw credentials/sessions or durably persists canonical continuity itself, record a finding and minimum-repair; ensure attributable audit/continuity events per destination.
     - _Requirements: RCC-BRIDGE-01_
@@ -159,7 +159,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - _Requirements: RCC-TOOLS-01, RCC-CTX-01, RCC-BRIDGE-01_
 
 - [ ] 8. Phase 5 — Capability Framework, OmniRoute reuse, routing policy, ecosystem-reuse law
-  - [~] 8.1 INSPECT + CLASSIFY Capability Framework (provider-independent resolution)
+  - [x] 8.1 INSPECT + CLASSIFY Capability Framework (provider-independent resolution)
     - Read `packages/capability/src/registry.ts`, `fabric.ts`, `catalog.ts`, `resolution.test.ts`, `semantic-capability.test.ts`, `CapabilityContract` in `packages/contracts/src/capabilities/index.ts`; run the vendor-id scan.
     - IF provider identity leaks as capability identity, or a provider is classified in place of a capability, or a process-local/duplicate catalog claims certification authority, record a finding; ensure a required capability/plane that cannot be resolved fails closed before plan construction (no vendor-specific fallback).
     - _Requirements: RCC-CAP-01_
@@ -167,11 +167,11 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - Read `packages/omni-router`, `packages/model-gateway`; confirm the Capability Fabric emits a route profile + required capabilities and does NOT select a concrete model/provider (reuse existing `INV-08 SINGLE_ROUTER` + `static.test.ts` "one router").
     - IF the Fabric selects a concrete provider/model (stacking a second router), fail `INV-08` and minimum-repair to route-profile emission.
     - _Requirements: RCC-OMNI-01_
-  - [~] 8.3 INSPECT + CLASSIFY model/agent/tool routing policy
+  - [x] 8.3 INSPECT + CLASSIFY model/agent/tool routing policy
     - Read `packages/omni-router`, `packages/model-gateway`, `services/ai-provider-mcp`; verify routing evaluates task/capability/context-length/quality/latency/privacy/availability/cost/subscription/tenant-policy and keeps governed context portable across authorized models.
     - IF one model is hardcoded as business-context owner, or fallback/denial fails silently on outage/policy/cost/latency limits, record a finding and minimum-repair.
     - _Requirements: RCC-ROUTE-01_
-  - [~] 8.4 INSPECT + CLASSIFY ecosystem-reuse-before-build immutable law
+  - [x] 8.4 INSPECT + CLASSIFY ecosystem-reuse-before-build immutable law
     - Read `packages/omni-router`, `packages/model-gateway`, `services/mcp-pool`, `packages/skills`, `marketplace/`, and reuse assertions in `services/conformance`; verify build-vs-reuse evaluations are traceable.
     - IF a second generic router/agent platform/MCP product/connector product/memory product/marketplace duplicates an existing ecosystem capability, record a `stop-ship` finding (GATE-12 material→stop-ship on the certification branch).
     - _Requirements: RCC-REUSE-01_
@@ -183,19 +183,19 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - _Requirements: RCC-CAP-01, RCC-OMNI-01, RCC-ROUTE-01, RCC-REUSE-01_
 
 - [ ] 9. Phase 6 — Cognition and governed execution
-  - [~] 9.1 INSPECT + CLASSIFY Twin (proposes, never executes)
+  - [x] 9.1 INSPECT + CLASSIFY Twin (proposes, never executes)
     - Read `services/twin-local`, `services/twin-orchestrator`; run the Twin→provider execution scan; confirm Twin output is a `TwinProposal` bound to evidence refs and consequential intent routes through `TwinProposal → Capability Fabric → Plan Builder → Governance → ExecutionPlan → Hermes → Adapter`.
     - IF the Twin executes, writes Spine, or resolves/dispatches a capability directly, record a `stop-ship` finding; ensure it surfaces evidence gaps rather than fabricating truth.
     - _Requirements: RCC-TWIN-01_
-  - [~] 9.2 INSPECT + CLASSIFY event-driven Twin trigger policy (no continuous inference)
+  - [x] 9.2 INSPECT + CLASSIFY event-driven Twin trigger policy (no continuous inference)
     - Read `services/twin-orchestrator`, `services/twin-local`, `services/signals`; verify each context event (`entity.focused`, `view.changed`, `field.changed`, `work.started`, `capability.considered`, `decision.recorded`, `evidence.attached`) resolves to exactly one of `NO_INFERENCE | PREFETCH_CONTEXT | RETRIEVE_MEMORY | RUN_LIGHT_ANALYSIS | INVOKE_TWIN`, defaulting to `NO_INFERENCE`.
     - IF indiscriminate/always-on/busy-loop inference exists, or an event cannot resolve to exactly one outcome (must fail closed to `NO_INFERENCE`), record a finding and minimum-repair.
     - _Requirements: RCC-TWINTRIG-01_
-  - [~] 9.3 INSPECT + CLASSIFY Governance two gates (confidence never grants authority, fail-closed)
+  - [x] 9.3 INSPECT + CLASSIFY Governance two gates (confidence never grants authority, fail-closed)
     - Read `services/govern/src/index.ts` → `packages/capability/src/governance.ts` (`GovernanceDecisionOutcome`, `PolicySnapshot.approvalRiskThreshold`) and reuse `INV-02`; confirm Gate 1 (`Authority+Scope+Policy`) and Gate 2 (`Risk+Evidence+Confidence+Approval`) are present, un-collapsed, and bind approval to the exact `ExecutionPlan.planHash`.
     - IF authority/scope/policy is unresolved it must resolve to `denied`/`approval_required`/`blocked` (never `allowed`/`bounded_delegation`); IF a gate is collapsed or approval binds to an AI response instead of a plan hash, record a `stop-ship` finding.
     - _Requirements: RCC-GOV-01_
-  - [~] 9.4 INSPECT + CLASSIFY ExecutionPlan (immutable and hash-bound)
+  - [x] 9.4 INSPECT + CLASSIFY ExecutionPlan (immutable and hash-bound)
     - Read `packages/capability/src/execution-plan.ts`; run the plan-mutation scan; confirm the plan is deep-frozen/versioned, `planHash` binds target/action/owner/route/policy/idempotency/verification-criteria, and Hermes requires `GovernanceDecision.planHash === ExecutionPlan.planHash`.
     - IF a plan can be mutated after approval without invalidating the hash, or a mismatched hash is not rejected, record a finding and minimum-repair.
     - _Requirements: RCC-PLAN-01_
@@ -215,24 +215,24 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - _Requirements: RCC-TWIN-01, RCC-TWINTRIG-01, RCC-GOV-01, RCC-PLAN-01, RCC-HERMES-01, RCC-ADPT-01_
 
 - [ ] 10. Phase 7 — Closed loop: outcome/reconciliation, promotion/provenance, sync idempotency, projection + interaction grammar
-  - [~] 10.1 INSPECT + CLASSIFY outcome events, sync, and reconciliation (verification mandatory)
+  - [x] 10.1 INSPECT + CLASSIFY outcome events, sync, and reconciliation (verification mandatory)
     - Read `packages/capability/src/reconciliation.ts` (`ExecutionLifecycleState`, `isPresentableAsComplete`), `services/connector-sync`, `services/webhook-ingress`; confirm verification independently observes provider effects (webhook/poll/read-after-write) before reconciliation and that `!isPresentableAsComplete(state)` never presents completion.
     - IF timeout/non-2xx/ambiguous outcomes present false success, minimum-repair to `verification_pending`/reconciliation-required with idempotent retry by `correlationId` and preserved redacted failure records.
     - _Requirements: RCC-RECON-01_
-  - [~] 10.2 INSPECT + CLASSIFY governed promotion and provenance (spawn, never transform)
+  - [x] 10.2 INSPECT + CLASSIFY governed promotion and provenance (spawn, never transform)
     - Read `packages/capability/src/promotion.ts` (`buildPromotionEnvelope`, `promotable`, `projectionInvalidationKeys`), `services/pipeline`, `services/spine`; confirm `promotable` is derived from reconciliation state and outcome ∈ `{PROMOTE, HOLD, REJECT, NO_OP}`.
     - IF a partially-reconciled/failed execution is promoted, or a cognitive record is mutated in place instead of spawned, record a `stop-ship`/finding; ensure immutable provenance is retained on approved AI-derived records.
     - Wire the `return-path.ts` closed-loop enforcement (`OutcomeEvent → Sync → Promotion → Spine → continuity`) against the existing contracts (no new context objects); invalidate projections via `projectionInvalidationKeys`.
     - _Requirements: RCC-PROMO-01_
-  - [~] 10.3 INSPECT + CLASSIFY sync / reconciliation re-ingestion idempotency
+  - [x] 10.3 INSPECT + CLASSIFY sync / reconciliation re-ingestion idempotency
     - Read `services/connector-sync`, `services/webhook-ingress`, `services/loader`, `services/pipeline`; confirm reconciled outcomes re-enter via `Loader → Normalizer → Governed Promotion → Spine` keyed by idempotency/correlation id.
     - IF redelivered/replayed events can create duplicate canonical records, minimum-repair so redeliveries beyond the first reconciled promotion are no-ops with a recorded dedup decision and safe convergence after outage.
     - _Requirements: RCC-SYNC-01_
-  - [~] 10.4 INSPECT + CLASSIFY Workbench projection (projection only, Spine-backed)
+  - [x] 10.4 INSPECT + CLASSIFY Workbench projection (projection only, Spine-backed)
     - Read `services/projection`, `packages/projection-engine`, `packages/projection-contracts` (`SharedWorkbenchProjection`), `packages/workbenches`, `packages/workbench-config`; run the UI→provider scan.
     - IF a Workbench becomes a parallel store or a UI reads a provider/DB directly, record a `stop-ship` finding; ensure projections read Spine-owned state only, refresh via `projectionInvalidationKeys`, and stay useful from Spine state when routing is unavailable.
     - _Requirements: RCC-PROJ-01_
-  - [~] 10.5 INSPECT + CLASSIFY universal interaction grammar (domain-agnostic primitives)
+  - [x] 10.5 INSPECT + CLASSIFY universal interaction grammar (domain-agnostic primitives)
     - Read `packages/workbenches`, `packages/workbench-config`, `packages/ui`, `services/projection`, `packages/projection-engine`; confirm `STORE IN SPINE`, `ASK YOUR TWIN`, `ASSIGN YOUR TWIN`, `APPROVE TWIN'S ACTION` are domain-agnostic primitives.
     - IF a primitive is account-specific/domain-specialized, `STORE IN SPINE` writes canonical state directly, or `APPROVE TWIN'S ACTION` binds to an ambiguous AI response instead of `ExecutionPlan.planHash`, record a finding and minimum-repair.
     - _Requirements: RCC-GRAMMAR-01_
@@ -244,7 +244,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - _Requirements: RCC-RECON-01, RCC-PROMO-01, RCC-SYNC-01, RCC-PROJ-01, RCC-GRAMMAR-01_
 
 - [ ] 11. Phase 8 — Cross-cutting: security/tenant isolation, observability/telemetry, idempotency/retry/failure handling
-  - [~] 11.1 INSPECT + CLASSIFY security and tenant isolation (mandatory fail-closed cases)
+  - [x] 11.1 INSPECT + CLASSIFY security and tenant isolation (mandatory fail-closed cases)
     - Read `services/gateway`, `services/govern`, `packages/auth`, `packages/rbac`, `services/conformance` (`authority.test.ts`, `live.test.ts`); classify each mandatory case: tenant A→B, user A→B private continuity, role A→B action, agent→restricted capability, AI→restricted field, AI→prohibited egress, unapproved proposal→execution, modified/stale plan→Hermes, expired binding, provider result→direct canonical write, cognitive record→type transform.
     - IF any case does not fail closed with a traceable audit event and zero restricted disclosure, record a finding and minimum-repair.
     - _Requirements: RCC-SEC-01_
@@ -252,7 +252,7 @@ Every boundary phase (1–8) builds only on completed prior phases; the closed-l
     - Read `services/telemetry`, `services/conformance/src/live.test.ts`, and reuse `INV-07`; confirm one correlated Path-B trace carries the required ids (`tenant_id`, `workspace_id`, `user_id`, `principal_id`, `agent_id`, `model_id`, `capability_id`, `proposal_id`, `approval_id`, `execution_plan_id`, `execution_id`, `connection_binding_id`, `correlation_id`, `trace_id`) and correlates to the Path-A outcome.
     - IF a secret/sensitive payload would be logged (app logs, worker errors, telemetry, queue/DLQ, provider errors, audit), redact via INV-07 and minimum-repair; ensure redacted references reproduce the claim at the audited SHA/env.
     - _Requirements: RCC-OBS-01_
-  - [~] 11.3 INSPECT + CLASSIFY idempotency, retry, and failure handling (fail-closed everywhere)
+  - [x] 11.3 INSPECT + CLASSIFY idempotency, retry, and failure handling (fail-closed everywhere)
     - Read `packages/capability/src/reconciliation.ts`, `promotion.ts`, `services/connector-sync`, `services/hermes`; confirm capability-floor-not-met fails closed before plan construction, `partially_reconciled→HOLD`, `reconciliation_failed→REJECT`, no observed effect→`NO_OP`, transient outages retry idempotently by `correlationId` and converge.
     - IF any failure path presents completion or writes canonical state under uncertainty, minimum-repair to `submitted`/`uncertain`/`verification_pending`/`reconciliation_required` with a recorded finding.
     - _Requirements: RCC-FAIL-01_

@@ -115,3 +115,40 @@ FINDINGS:        F-000 CLOSED · F-001 CLOSED (residual: region consolidation op
                  F-002 CLOSED · F-003 CLOSED (residual: apps/web AI surface consolidation → 8.3) ·
                  F-004 CLOSED · F-005…F-009 unchanged (owning phases pending)
 ```
+
+---
+
+# Addendum — boundary conformance suites (tasks 4.5–11.4)
+
+**Commit:** `8a13214f` · conformance suite **82 passed / 0 failed / 6 live-skips** · every touched package typecheck-clean (conformance now 0 errors; F-009 fixed).
+
+## New suites
+
+| Task | Suite | Tests | Validates |
+|---|---|---|---|
+| 4.5 | `services/pipeline/src/normalizer/conformance.test.ts` | 11 | RCC-NORM-01, RCC-PIPE-01, RCC-INTAKE-01 |
+| 5.5 | `packages/capability/src/writer-boundary.test.ts` | 7 | RCC-SPINE-01, RCC-MEM-01, RCC-PLAT-01 |
+| 7.4 | `packages/context-contracts/src/conformance.test.ts` | 7 | RCC-CTX-01, RCC-TOOLS-01 |
+| 8.5 | `packages/capability/src/provider-independence.test.ts` | 5 | RCC-CAP-01, RCC-OMNI-01 |
+| 9.7 | `services/conformance/src/boundaries.test.ts` | 8 | RCC-TWIN-01, RCC-TWINTRIG-01, RCC-GOV-01, RCC-HERMES-01, RCC-ADPT-01 |
+| 10.6 | `packages/capability/src/return-path.test.ts` | 12 | RCC-RECON-01, RCC-PROMO-01, RCC-SYNC-01, RCC-PROJ-01, RCC-GRAMMAR-01 |
+| 11.4 | `services/conformance/src/security-suite.test.ts` | 10 | RCC-SEC-01, RCC-OBS-01, RCC-FAIL-01 |
+
+## Net-new wiring (design-specified, previously absent)
+
+- **`packages/capability/src/return-path.ts`** — the closed-loop return path: `OutcomeEvent → Sync → Promotion → Spine keys → continuity`, mapping each reconciliation state to exactly one of PROMOTE / HOLD / REJECT / NO_OP, with honest workbench states (`completed` only when `promotable`; `verification_pending` on unverified ACK; `reconciliation_required` on failure). No new context objects — aliases the existing frozen contracts.
+- **`RouteProfile` canonical vocabulary** in `packages/types` (re-exported by model-gateway) — one routing vocabulary, no parallel surface.
+
+## Additional findings surfaced and repaired by the new tests
+
+- **Gateway assertion never checked expiry** — `verifyContextGatewayAssertion` verified the HMAC but returned expired claims. Fixed: time-bounded egress now fails closed (`gateway-assertion.ts`). Existing fixtures refreshed to a live window.
+- **F-007 CLOSED** — `services/continuity` and `services/pipeline/src/continuity` each declared a parallel `ContinuityBundle`. Renamed to their actual roles (`ContinuityMemoryScopes`, `CompiledContinuityProjection`) with doc pins to the canonical `ActiveContextBundle`; a contract test now fails if the name is re-declared.
+- **Property 2 generator bug** — the governance fail-closed property generated a confidence value but never passed it anywhere (governance carries no confidence input by design). Generator removed; the property now proves the structural law.
+
+## Status after this pass
+
+- All 12 gates' static scans: **PASS**. Authority discipline: **PASS**. INV-01…08: **PASS**.
+- All `*` test subtasks (4.5, 5.5, 7.4, 8.5, 9.7, 10.6, 11.4, 12.1–12.5): **complete**.
+- Inspect+classify tasks 5.1–5.4, 7.1–7.3, 8.1–8.4, 9.1–9.6, 10.1–10.5, 11.1, 11.3: **complete** (classifications recorded in Phase 0 baseline + this file).
+- **Still open (requires a live environment):** runtime-verify tasks 4.6, 5.6, 7.5, 8.6, 9.8, 10.7, 11.5, and Phase 10 certification (14.1–14.6) — all gated on `CONFORMANCE_LIVE=1` probes against a deployed environment. No runtime evidence is claimed.
+- **Open findings carried:** F-001 residual (pipeline canonical-region consolidation into services/spine), F-003 residual (apps/web `lib/ai` config/catalog/twin-engine still select concrete models → task 8.3 follow-up), F-005 (OAuth in Next.js app), F-006 (CouchDB durable writer as governed Spine region), F-008 (assembleEntity360 duplicate — DUPLICATE classification stands), F-009 CLOSED.
