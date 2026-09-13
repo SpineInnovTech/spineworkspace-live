@@ -38,6 +38,14 @@ import {
 
 export interface Env {
   DB?: D1Like;
+  /**
+   * F-V18 repair: the single home of `tenant_connections` is the shared edge
+   * database (spine-cache) — the same database the connector (writer) and
+   * loader (reader) bind as EDGE_DB. Governance authority records (plans,
+   * decisions, policy snapshots) stay in this service's own DB; connection
+   * bindings are shared infrastructure and must not be duplicated per-service.
+   */
+  CONNECTIONS_DB?: D1Like;
   ENVIRONMENT?: string;
   SERVICE_SECRET?: string;
   APPROVAL_SIGNING_SECRET?: string;
@@ -88,10 +96,14 @@ function isTrustedService(headers: Headers, env: Env): boolean {
   return headers.get("x-service-secret") === env.SERVICE_SECRET;
 }
 
-function fabricFor(db: D1Like): CapabilityFabric {
+function fabricFor(db: D1Like, connectionsDb?: D1Like): CapabilityFabric {
   return new CapabilityFabric(
     createCanonicalRegistry(),
-    new D1ConnectionLookup(db),
+    // F-V18: connections resolve from the single shared home (EDGE_DB /
+    // spine-cache). Falls back to the authority DB for deployments that have
+    // not yet provisioned the split binding — never silently: the lookup
+    // simply finds no connections there and resolution fails closed.
+    new D1ConnectionLookup(connectionsDb ?? db),
     new D1PolicySource(db)
   );
 }
@@ -210,7 +222,7 @@ app.get("/v1/capabilities", async (c) => {
   if (!actor) return c.json({ error: "unauthorized" }, 401);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
 
-  const surface = await fabricFor(c.env.DB).describeAvailableActions(actor);
+  const surface = await fabricFor(c.env.DB, c.env.CONNECTIONS_DB).describeAvailableActions(actor);
   return c.json({ success: true, capabilities: surface });
 });
 
@@ -235,7 +247,7 @@ app.post("/v1/capability/prepare", async (c) => {
     entityType: body.entity_type,
   };
 
-  const prepared = await fabricFor(c.env.DB).prepareAction({
+  const prepared = await fabricFor(c.env.DB, c.env.CONNECTIONS_DB).prepareAction({
     intent: {
       capabilityId: body.capability_id,
       input: body.input,
