@@ -1,3 +1,7 @@
+import {
+  bindingAuthorityFromConnection,
+  bindingAuthorityFromHostBinding,
+} from "./binding-authority";
 import type {
   CapabilityRouteDescriptor,
   CapabilityTransport,
@@ -39,19 +43,13 @@ export interface CapabilityRouteLookup {
 
 /**
  * Classifies non-secret operational connections by custody/runtime source.
- *
- * Classification belongs to composition/configuration. The source providers do
- * not know that a particular managed implementation is Pipedream, Composio,
- * Paragon, or something else; they only consume the classification.
+ * Classification belongs to composition/configuration, never semantic intent.
  */
 export type ConnectionSourceClassifier = (
   connection: Connection,
 ) => Extract<CapabilitySource, "managed" | "iw-native"> | null;
 
-/**
- * Host-federated discovery: ConnectionBinding + CapabilityRouteDescriptor are
- * projected into the resolver's transport-neutral SourceDiscovery shape.
- */
+/** Host-federated discovery from ConnectionBinding + route metadata. */
 export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
   readonly source = "host" as const;
   readonly priority = 1;
@@ -79,9 +77,7 @@ export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
       }),
     ]);
 
-    const tools = this.registry
-      .listTools(input.intent.capabilityId)
-      .filter((tool) => tool.enabled);
+    const tools = this.registry.listTools(input.intent.capabilityId).filter((tool) => tool.enabled);
     const discoveries: SourceDiscovery[] = [];
 
     for (const binding of bindings) {
@@ -102,12 +98,10 @@ export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
           provider: binding.provider,
           semanticCapability,
           toolCapability: tool,
-          // Host execution is bound to the canonical ConnectionBinding id. The
-          // downstream route/adapter decides how that binding reaches the host;
-          // no credential or remote endpoint is exposed here.
           connectionId: binding.id,
           connectionRef: binding.id,
           scopes: binding.grantedScopes,
+          bindingAuthority: bindingAuthorityFromHostBinding(binding),
           transport: route.transport,
           handlerRef: `${route.routeId}:${route.toolOrActionName}`,
         });
@@ -179,9 +173,7 @@ async function discoverOperationalConnections(
     tenantId: input.tenantId,
     workspaceId: input.workspaceId,
   });
-  const tools = registry
-    .listTools(input.intent.capabilityId)
-    .filter((tool) => tool.enabled);
+  const tools = registry.listTools(input.intent.capabilityId).filter((tool) => tool.enabled);
   const discoveries: SourceDiscovery[] = [];
 
   for (const connection of available) {
@@ -203,6 +195,7 @@ async function discoverOperationalConnections(
         toolCapability: tool,
         connectionId: connection.id,
         scopes: connection.grantedScopes,
+        bindingAuthority: bindingAuthorityFromConnection(connection),
         transport: tool.transport ?? defaultTransport,
         handlerRef: `tool:${tool.id}`,
       });
@@ -213,9 +206,7 @@ async function discoverOperationalConnections(
 }
 
 function bindingIsEligible(binding: ConnectionBinding, input: ResolveCapabilityInput): boolean {
-  if (binding.tenantId !== input.tenantId || binding.workspaceId !== input.workspaceId) {
-    return false;
-  }
+  if (binding.tenantId !== input.tenantId || binding.workspaceId !== input.workspaceId) return false;
   if (binding.authorizationStatus !== "active" || binding.health !== "healthy") return false;
   if (input.intent.connectionId && binding.id !== input.intent.connectionId) return false;
   if (input.intent.preferredProvider && binding.provider !== input.intent.preferredProvider) {
