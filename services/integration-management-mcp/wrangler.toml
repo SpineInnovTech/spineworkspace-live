@@ -10,18 +10,35 @@ enabled = true
 head_sampling_rate = 1
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
+compatibility_flags = ["nodejs_compat"]
 
-# No secrets needed — this service manages metadata and orchestration,
-# not direct provider credentials (that's Provider Management MCP's job).
+# Integration Management owns durable capability metadata in Neon platform.*.
+# Provider credentials/tokens are NOT stored here; DATABASE_URL is infrastructure
+# access to canonical control-plane metadata only.
+[[secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
 
 [env.dev]
 vars = { ENVIRONMENT = "development" }
+[[env.dev.secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
 
 # customer-zero profile. Deploys as integratewise-integration-management-mcp-test
 # and is the INTEGRATION_MANAGEMENT target for integratewise-mcp-pool-test.
 [env.test]
 vars = { ENVIRONMENT = "test" }
+[[env.test.secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
 
 [env.prod]
 vars = { ENVIRONMENT = "production" }
-
+[[env.prod.secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
