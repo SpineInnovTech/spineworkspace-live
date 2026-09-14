@@ -120,6 +120,9 @@ export type CapabilityRoute = "connector" | "mcp_pool";
  */
 export type CapabilityTransport = "mcp" | "host_api" | "native_oauth" | "local" | "a2a";
 
+/** Resolver custody for a concrete tool capability. */
+export type CapabilitySourceKind = "host" | "managed" | "iw-native";
+
 /**
  * Federated (write-blast-radius) risk taxonomy from 09 §4:
  * `read` < `draft` < `internal_write` < `external_write`. This is DISTINCT from
@@ -150,6 +153,13 @@ export interface ToolCapability {
 
   readonly scopes: readonly string[];
   readonly enabled: boolean;
+
+  /**
+   * Explicit resolver custody from the durable registry. Optional so the
+   * existing static catalogue remains backward-compatible; absence is treated
+   * as legacy composition metadata, never as proof that a tool is managed.
+   */
+  readonly sourceKind?: CapabilitySourceKind;
 
   /** Governing execution route. Omitted = "connector". */
   readonly route?: CapabilityRoute;
