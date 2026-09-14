@@ -8,7 +8,7 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-main = "src/index.ts"
+main = "src/worker.ts"
 compatibility_date = "2026-04-01"
 compatibility_flags = ["nodejs_compat"]
 
@@ -20,12 +20,23 @@ binding = "DATABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DATABASE_URL"
 
+# Direct internal HTTP callers authenticate with the shared service secret.
+# Cloudflare service-binding calls are also accepted via the cf-worker header.
+[[secrets_store_secrets]]
+binding = "SERVICE_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SERVICE_SECRET"
+
 [env.dev]
 vars = { ENVIRONMENT = "development" }
 [[env.dev.secrets_store_secrets]]
 binding = "DATABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DATABASE_URL"
+[[env.dev.secrets_store_secrets]]
+binding = "SERVICE_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SERVICE_SECRET"
 
 # customer-zero profile. Deploys as integratewise-integration-management-mcp-test
 # and is the INTEGRATION_MANAGEMENT target for integratewise-mcp-pool-test.
@@ -35,6 +46,10 @@ vars = { ENVIRONMENT = "test" }
 binding = "DATABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DATABASE_URL"
+[[env.test.secrets_store_secrets]]
+binding = "SERVICE_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SERVICE_SECRET"
 
 [env.prod]
 vars = { ENVIRONMENT = "production" }
@@ -42,3 +57,7 @@ vars = { ENVIRONMENT = "production" }
 binding = "DATABASE_URL"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DATABASE_URL"
+[[env.prod.secrets_store_secrets]]
+binding = "SERVICE_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SERVICE_SECRET"
