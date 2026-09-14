@@ -15,7 +15,7 @@ Three things, precisely:
 >
 > **Spine Fabric:** the living, adaptive data fabric at the base of the stack — the single source of truth for business context and connection state — through which every tool, host, human, and agent connects once and continues forever.
 
-**Core thesis:** Account is the gravitational center. Everything that happens is counted against an Account. Then classified by Domain. Then categorized by Connector Category. Connector state is owned once, centrally, by the spine. Once connected, no other host/agent may reconnect the same connector; it must read through the spine.
+**Core thesis:** Account is the commercial/customer anchor. Everything meaningful in revenue, sales, CS, and support flows resolves to `account_id`. Then classified by Domain. Business data, events, and actions reach Spine through authorized capabilities — not through IW-owned connectors. See Capability-First Connectivity Canon below.
 
 ---
 
@@ -146,8 +146,8 @@ This is the TypeScript schema layer. Key files:
 1. **Account is the root anchor.** Every meaningful event must resolve to an `account_id`.
 2. **Bridge keys connect everything.** `linked_initiative_id`, `linked_feature_id`, `linked_ticket_id`, etc.
 3. **Count everything that happens across an account.** Activity counters track the pulse.
-4. **Connectors connect once in Spine.** No duplicate connections through different hosts/agents.
-5. **Connector data flows from Spine.** Once connected, read from Spine — not source systems.
+4. **Capabilities resolve through Spine; connections stay with their owning environment.** Spine records capability references, evidence, and health — not provider credentials.
+5. **Prefer Spine for contextual reads; source systems remain authoritative.** Reconciliation and freshness checks may require direct source observation.
 6. **Progressive data maturation.** Stage1 (visibility) → Stage2 (diagnosis) → Stage3 (optimization).
 7. **Traceability first, context second.** Bridge keys on Day 1. Rich fields grow with adoption.
 
@@ -249,31 +249,115 @@ The TypeScript types exist but they're not yet connected to:
 
 ### Priority next steps
 1. Wire `spine-database-schema.ts` types to actual Neon queries
-2. Implement connector duplicate-connection-blocking in `services/connector/`
+2. Wire Capability Resolver into connector service dispatch path
 3. Populate `AccountActivityCounters` from real event data
 4. Surface KPI business context in the workbench
 5. Implement `CrossDomainTrace` following bridge keys
 
 ---
 
-### Capability Resolution Architecture (Canon v2 Inversion)
+### Capability-First Connectivity Canon
 
-IntegrateWise does NOT own provider connectors. The platform owns the protocol and semantic layer.
+IntegrateWise does **not** own provider connectors or provider connections as its primary integration model.
 
-**Resolution order:**
-1. **Host-controlled** — host MCP, host API, host-connected deployment (PREFERRED)
-2. **Managed provider** — Pipedream, Composio, etc. (FALLBACK)
-3. **IW-native adapter** — packages/connectors (EXCEPTIONAL)
+SpineWorkspace operates above the connector layer.
 
-**Key rule:** Host authorization failure is TERMINAL. If host has a capability but actor is unauthorized, resolution fails with `authorization_denied` — it does NOT silently fall through to managed/native.
+Business data, events, observations, and actions reach Spine through authorized capabilities supplied by:
 
-**Canonical definition:** "Business data and events reach Spine through host-controlled capabilities, MCP servers, plugins, managed integration providers, APIs, and other authorized ecosystem connections."
+1. **Host-controlled capabilities** — host MCP servers, host plugins, host APIs, host-connected tools, customer-controlled execution environments.
+2. **Managed capability providers** — Pipedream, Composio, or equivalent managed providers.
+3. **IW-native adapters** — IntegrateWise-maintained provider adapters used only when the required capability cannot be supplied through the preferred paths.
 
-**Implementation:** `packages/capability/src/resolver.ts` — single architectural entry point for external capability execution.
+The canonical precedence is: **Host-controlled → Managed provider → IW-native**
 
-**Precedence rule:** Host-controlled > Managed provider > IW-native.
+`packages/capability/` is the architectural boundary for external execution.
 
-**Connector is one execution adapter**, not universal execution plane. Provider transport, authentication, API implementation and execution details must not leak into Work, Twin, Spine, or business-context contracts.
+Work, Twin, Spine, Business Context, and other upstream systems express semantic capability intents such as `crm.account.update`. They must not request `SalesforceConnector.updateAccount` or `Pipedream.runAction`. Provider, transport, authentication, token handling, endpoint selection, SDK implementation, and execution mechanism are resolved behind the Capability Plane.
+
+#### Connection ownership
+
+The system that owns the connection retains responsibility for that connection.
+
+* A ChatGPT-hosted Salesforce connection remains host controlled.
+* A customer-operated Salesforce MCP remains customer controlled.
+* A Pipedream-managed connection remains managed-provider controlled.
+* An IW-native Salesforce adapter may use IntegrateWise-owned connection infrastructure.
+
+Spine retains connection references, capability metadata, provenance, authority information, health state, execution evidence, and reconciliation state **without taking custody** of the underlying provider credential.
+
+#### Resolution
+
+Every external execution begins as a `CapabilityIntent`. The Capability Resolver determines whether an authorized execution capability exists.
+
+Resolution order:
+1. Resolve an eligible host-controlled capability.
+2. If none exists, resolve an eligible managed-provider capability.
+3. If none exists, resolve an eligible IW-native adapter.
+4. Otherwise return an explicit unresolved capability result.
+
+An authorization failure is not equivalent to capability absence. If a host capability exists but the actor is unauthorized to use it, resolution returns `authorization_denied`. The resolver must not bypass that denial by falling through to another transport.
+
+#### Connector boundary
+
+A connector is an execution adapter. It is **not** the architectural center of IntegrateWise, the canonical representation of a business capability, the owner of all provider connections, or the universal execution plane.
+
+`services/connector/` and `packages/connectors/` serve only execution paths that require IntegrateWise-controlled adapters. Host-controlled capabilities may execute without passing through the Connector service.
+
+#### Source-system authority
+
+Source applications remain operational systems of record for the domains they own. Spine maintains normalized Business Context, continuity, relationships, Work, evidence, memory, and reconciled state. The Workspace normally reads from Spine, but the runtime may read or observe authoritative source systems for capability execution, freshness checks, evidence collection, reconciliation, conflict detection, or provider-authoritative verification.
+
+#### Canonical execution path
+
+```
+Business Need / Signal / Work / Twin / Host
+                  |
+                  v
+           CapabilityIntent
+                  |
+                  v
+        Capability Resolver
+                  |
+       +----------+-----------+
+       v          v           v
+     Host      Managed     IW-native
+   capability   provider      adapter
+       |          |           |
+       +----------+-----------+
+                  v
+          Bound Capability
+                  |
+                  v
+             Governance
+                  |
+                  v
+             Execution
+                  |
+                  v
+         Source Application
+                  |
+                  v
+         Observe / Evidence
+                  |
+                  v
+           Reconciliation
+                  |
+                  v
+                Spine
+```
+
+#### Governing rules
+
+1. **Business intent is transport-independent.**
+2. **Spine requests capabilities, never connectors.**
+3. **Host-controlled execution is preferred.**
+4. **Managed capability providers are fallback execution infrastructure.**
+5. **IW-native adapters are exceptional compatibility paths.**
+6. **Connection ownership remains with the environment that created and controls the connection.**
+7. **Authorization failure is terminal and must never be bypassed through resolver fallback.**
+8. **Provider implementation details must not leak into Work, Twin, Spine, or Business Context contracts.**
+9. **All consequential execution remains subject to governance, authority, evidence, and reconciliation.**
+10. **Source applications remain authoritative for the operational domains they own; Spine maintains the shared Business Context and continuity across them.**
 
 ---
 
@@ -282,8 +366,8 @@ IntegrateWise does NOT own provider connectors. The platform owns the protocol a
 1. **Read before you write.** The codebase is large. Understand what exists before adding.
 2. **Account is the center.** Every new table must carry `account_id`.
 3. **Bridge keys are mandatory.** New tables must link to other domains via foreign keys.
-4. **Connectors connect once.** Check spine before connecting. Fetch from spine after connecting.
-5. **No duplicate connections.** One active connection per account + connector.
+4. **Capabilities resolve through Spine.** The Capability Resolver selects an authorized execution path; do not bypass it.
+5. **Connection ownership stays with the environment that controls it.** IW-native duplicate blocking applies only to IW-owned connections.
 6. **Progressive maturation.** Start with bridge keys + core metrics. Rich fields grow with adoption.
 7. **Follow the existing patterns.** Look at `canonical-store.ts`, `neon-workbench.ts`, `normalize.ts` for patterns.
 8. **Test everything.** Run `vitest` before committing.
