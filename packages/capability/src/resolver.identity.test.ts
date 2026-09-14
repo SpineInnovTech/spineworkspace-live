@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { ActorContext, CapabilityIntent, SemanticCapability, ToolCapability } from "./contracts";
+import type {
+  ActorContext,
+  CapabilityIntent,
+  SemanticCapability,
+  ToolCapability,
+} from "./contracts";
 import {
   PERMISSIVE_AUTH,
   resolveCapability,
@@ -26,7 +31,11 @@ const tool: ToolCapability = {
   inputSchema: { type: "object" },
   riskClass: "medium",
   reversibility: "compensatable",
-  effectSignature: { kind: "crm_account", operation: "update", targetType: "salesforce_account" },
+  effectSignature: {
+    kind: "crm_account",
+    operation: "update",
+    targetType: "salesforce_account",
+  },
   scopes: ["api"],
   enabled: true,
 };
@@ -56,9 +65,18 @@ const discovery: SourceDiscovery = {
   provider: "salesforce",
   semanticCapability: semantic,
   toolCapability: tool,
-  connectionId: "conn_host_001",
+  connectionId: "cnb_host_001",
   connectionRef: "cnb_host_001",
   scopes: ["api"],
+  bindingAuthority: {
+    kind: "host_binding",
+    id: "cnb_host_001",
+    tenantId: actor.tenantId,
+    workspaceId: actor.workspaceId,
+    grantedScopes: ["api"],
+    authorizationStatus: "active",
+    health: "healthy",
+  },
   transport: "host_api",
   handlerRef: "host-route:account-update",
 };
@@ -72,7 +90,7 @@ const hostProvider: CapabilitySourceProvider = {
 };
 
 describe("resolver authority context", () => {
-  it("preserves trusted tenant, workspace, and actor identity", async () => {
+  it("preserves trusted tenant, workspace, actor, and binding authority", async () => {
     const result = await resolveCapability(
       { providers: [hostProvider], authorizationChecker: PERMISSIVE_AUTH },
       input,
@@ -84,5 +102,7 @@ describe("resolver authority context", () => {
     expect(result.resolved.tenantId).toBe(input.tenantId);
     expect(result.resolved.workspaceId).toBe(input.workspaceId);
     expect(result.authority.actorId).toBe(input.actor.actorId);
+    expect(result.authority.binding.id).toBe(discovery.connectionId);
+    expect(result.authority.binding.kind).toBe("host_binding");
   });
 });
