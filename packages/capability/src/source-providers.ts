@@ -50,7 +50,10 @@ export interface CapabilityRouteLookup {
   }): Promise<readonly CapabilityRouteDescriptor[]>;
 }
 
-/** Runtime custody classification; never inferred from business intent. */
+/**
+ * Transitional custody classifier for legacy Connection records. Durable
+ * ToolCapability.sourceKind overrides this whenever present.
+ */
 export type ConnectionSourceClassifier = (
   connection: Connection,
 ) => Extract<CapabilitySource, "managed" | "iw-native"> | null;
@@ -138,7 +141,9 @@ export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
       this.metadata.listTools(input.intent.capabilityId),
     ]);
 
-    const tools = allTools.filter((tool) => tool.enabled);
+    const tools = allTools.filter(
+      (tool) => tool.enabled && (!tool.sourceKind || tool.sourceKind === "host"),
+    );
     const discoveries: SourceDiscovery[] = [];
 
     for (const binding of bindings) {
@@ -248,13 +253,18 @@ async function discoverOperationalConnections(
   const discoveries: SourceDiscovery[] = [];
 
   for (const connection of available) {
-    if (classify(connection) !== source) continue;
     if (input.intent.connectionId && connection.id !== input.intent.connectionId) continue;
     if (input.intent.preferredProvider && connection.provider !== input.intent.preferredProvider) {
       continue;
     }
 
+    const legacySource = classify(connection);
+
     for (const tool of tools) {
+      // Durable tool custody is authoritative. The legacy classifier exists only
+      // for static catalogue entries that predate sourceKind persistence.
+      const toolSource = tool.sourceKind ?? legacySource;
+      if (toolSource !== source) continue;
       if (tool.provider !== connection.provider) continue;
       if (tool.connectionType !== connection.connectionType) continue;
 
