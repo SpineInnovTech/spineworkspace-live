@@ -31,6 +31,7 @@ const managedTool: ToolCapability = {
   effectSignature: { kind: "crm_account", operation: "update", targetType: "account" },
   scopes: ["crm:write"],
   enabled: true,
+  sourceKind: "managed",
 };
 
 const connection: Connection = {
@@ -75,10 +76,12 @@ const connections: ConnectionLookup = {
   },
 };
 
-const classifier: ConnectionSourceClassifier = () => "managed";
+// Deliberately stale/wrong legacy classification. Durable tool sourceKind must
+// win, proving managed/native custody no longer depends on connector naming.
+const classifier: ConnectionSourceClassifier = () => "iw-native";
 
 describe("async capability metadata lookup", () => {
-  it("allows source providers to resolve metadata from durable asynchronous stores", async () => {
+  it("uses durable tool sourceKind over transitional connection classification", async () => {
     const provider = new ManagedCapabilitySourceProvider(
       new AsyncMetadataLookup(),
       connections,
@@ -90,6 +93,7 @@ describe("async capability metadata lookup", () => {
     expect(discoveries).toHaveLength(1);
     expect(discoveries[0].semanticCapability.id).toBe(semantic.id);
     expect(discoveries[0].toolCapability.id).toBe(managedTool.id);
+    expect(discoveries[0].toolCapability.sourceKind).toBe("managed");
     expect(discoveries[0].connectionId).toBe(connection.id);
   });
 });
