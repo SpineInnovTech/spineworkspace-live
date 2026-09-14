@@ -28,6 +28,16 @@ export interface IntegrationManagementClientOptions {
   serviceSecret?: string;
 }
 
+export class CapabilityRegistryUnavailableError extends Error {
+  readonly status: number;
+
+  constructor(status: number) {
+    super(`Capability registry request failed with HTTP ${status}`);
+    this.name = "CapabilityRegistryUnavailableError";
+    this.status = status;
+  }
+}
+
 /**
  * Reads durable capability metadata from Integration Management's internal API.
  * Implements the same lookup interfaces as the durable registry store, keeping
@@ -53,7 +63,8 @@ export class IntegrationManagementRegistryClient
     const res = await this.fetch(
       `/api/v1/capability-registry/semantic/${encodeURIComponent(capabilityId)}`,
     );
-    if (!res.ok) return undefined;
+    if (res.status === 404) return undefined;
+    this.assertAvailable(res);
     const body = (await res.json()) as { found: boolean; capability?: SemanticCapability };
     return body.found ? body.capability : undefined;
   }
@@ -63,7 +74,7 @@ export class IntegrationManagementRegistryClient
       ? `/api/v1/capability-registry/tools?capabilityId=${encodeURIComponent(capabilityId)}`
       : "/api/v1/capability-registry/tools";
     const res = await this.fetch(path);
-    if (!res.ok) return [];
+    this.assertAvailable(res);
     const body = (await res.json()) as { tools: ToolCapability[] };
     return body.tools ?? [];
   }
@@ -77,7 +88,7 @@ export class IntegrationManagementRegistryClient
       `/api/v1/capability-registry/routes?capabilityId=${encodeURIComponent(query.capabilityId)}`,
       { headers: { "x-tenant-id": query.tenantId, "x-workspace-id": query.workspaceId } },
     );
-    if (!res.ok) return [];
+    this.assertAvailable(res);
     const body = (await res.json()) as { routes: CapabilityRouteDescriptor[] };
     return body.routes ?? [];
   }
@@ -93,9 +104,15 @@ export class IntegrationManagementRegistryClient
     const res = await this.fetch(path, {
       headers: { "x-tenant-id": query.tenantId, "x-workspace-id": query.workspaceId },
     });
-    if (!res.ok) return [];
+    this.assertAvailable(res);
     const body = (await res.json()) as { bindings: ConnectionBinding[] };
     return body.bindings ?? [];
+  }
+
+  private assertAvailable(response: Response): void {
+    if (!response.ok) {
+      throw new CapabilityRegistryUnavailableError(response.status);
+    }
   }
 
   private async fetch(path: string, init?: RequestInit): Promise<Response> {
