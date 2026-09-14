@@ -2227,7 +2227,49 @@ export default {
       return json({ success: true, written: written.length, via: "d1-primary" });
     }
 
-    // Spine routes: entity reads, dashboard, signals
+    // ── Canonical ConnectionBinding routes ──
+  if (url.pathname === "/api/v1/connection-bindings" && request.method === "GET") {
+    const tenantId = request.headers.get("x-tenant-id");
+    const workspaceId = request.headers.get("x-workspace-id");
+    if (!tenantId || !workspaceId) {
+      return json({ error: "x-tenant-id and x-workspace-id required" }, { status: 400 });
+    }
+    if (!env.DATABASE_URL) {
+      return json({ error: "DATABASE_URL not configured" }, { status: 503 });
+    }
+    const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+    const { ConnectionBindingCanonicalStore } = await import("./canonical/connection-binding-store");
+    const store = new ConnectionBindingCanonicalStore(neonSql as any);
+    const capabilityId = url.searchParams.get("capabilityId") || undefined;
+    const bindings = await store.listBindings({ tenantId, workspaceId, capabilityId });
+    return json({ bindings, total: bindings.length });
+  }
+
+  if (url.pathname === "/api/v1/connection-bindings" && request.method === "POST") {
+    const tenantId = request.headers.get("x-tenant-id");
+    const workspaceId = request.headers.get("x-workspace-id");
+    if (!tenantId || !workspaceId) {
+      return json({ error: "x-tenant-id and x-workspace-id required" }, { status: 400 });
+    }
+    if (!env.DATABASE_URL) {
+      return json({ error: "DATABASE_URL not configured" }, { status: 503 });
+    }
+    try {
+      const body = await request.json();
+      if (!body.binding || !body.binding.id) {
+        return json({ error: "binding with id required" }, { status: 400 });
+      }
+      const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+      const { ConnectionBindingCanonicalStore } = await import("./canonical/connection-binding-store");
+      const store = new ConnectionBindingCanonicalStore(neonSql as any);
+      await store.upsert(body.binding);
+      return json({ persisted: true, id: body.binding.id }, 201);
+    } catch (err: any) {
+      return json({ error: err.message }, { status: 500 });
+    }
+  }
+
+  // Spine routes: entity reads, dashboard, signals
     if (
       url.pathname === "/api/entities" ||
       url.pathname.startsWith("/api/entities/") ||
