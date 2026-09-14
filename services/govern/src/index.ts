@@ -17,17 +17,24 @@ import { z } from "zod";
 
 import {
   ApprovalError,
+  BINDING_AUTHORIZATION,
   CapabilityFabric,
   D1ApprovalReplayStore,
   D1AuthorityStore,
   D1ConnectionLookup,
   D1IdempotencyStore,
   D1PolicySource,
+  HostCapabilitySourceProvider,
+  IWNativeCapabilitySourceProvider,
+  ManagedCapabilitySourceProvider,
   createCanonicalRegistry,
   isHealthy,
   issueApprovalToken,
   policySnapshot,
   type ActorContext,
+  type CapabilityRouteLookup,
+  type ConnectionBindingLookup,
+  type ConnectionSourceClassifier,
   type D1Like,
   type ExpectedEffectDraft,
   type EvidenceReference,
@@ -96,15 +103,45 @@ function isTrustedService(headers: Headers, env: Env): boolean {
   return headers.get("x-service-secret") === env.SERVICE_SECRET;
 }
 
+/**
+ * Production capability composition.
+ *
+ * All paths go through the canonical source resolver. Host lookups are
+ * deliberately empty until the durable ConnectionBinding/Route metadata store
+ * is wired; this fails closed rather than fabricating host capabilities.
+ * Managed classification is explicit for Pipedream Connect. Everything else in
+ * the current tenant_connections store remains IW-native until a durable source
+ * classification field replaces this transitional rule.
+ */
 function fabricFor(db: D1Like, connectionsDb?: D1Like): CapabilityFabric {
+  const registry = createCanonicalRegistry();
+  const connections = new D1ConnectionLookup(connectionsDb ?? db);
+
+  const hostBindings: ConnectionBindingLookup = {
+    async listBindings() {
+      return [];
+    },
+  };
+  const hostRoutes: CapabilityRouteLookup = {
+    async listRoutes() {
+      return [];
+    },
+  };
+  const classifyConnection: ConnectionSourceClassifier = (connection) =>
+    connection.connectionType === "pipedream_connect" ? "managed" : "iw-native";
+
   return new CapabilityFabric(
-    createCanonicalRegistry(),
-    // F-V18: connections resolve from the single shared home (EDGE_DB /
-    // spine-cache). Falls back to the authority DB for deployments that have
-    // not yet provisioned the split binding — never silently: the lookup
-    // simply finds no connections there and resolution fails closed.
-    new D1ConnectionLookup(connectionsDb ?? db),
-    new D1PolicySource(db)
+    registry,
+    connections,
+    new D1PolicySource(db),
+    {
+      providers: [
+        new HostCapabilitySourceProvider(registry, hostBindings, hostRoutes),
+        new ManagedCapabilitySourceProvider(registry, connections, classifyConnection),
+        new IWNativeCapabilitySourceProvider(registry, connections, classifyConnection),
+      ],
+      authorizationChecker: BINDING_AUTHORIZATION,
+    },
   );
 }
 
@@ -268,7 +305,7 @@ app.post("/v1/capability/prepare", async (c) => {
     return c.json({ success: false, result: prepared }, status);
   }
 
-  const { plan, decision, resolved, connection } = prepared.data;
+  const { plan, decision, resolved, binding, resolution } = prepared.data;
 
   const store = new D1AuthorityStore(c.env.DB);
   await store.putExecutionPlan(plan);
@@ -279,13 +316,16 @@ app.post("/v1/capability/prepare", async (c) => {
       success: true,
       execution_plan: plan,
       governance_decision: decision,
-      // Provider identity is provenance for the reviewer, never a control.
+      // Provider/source identity is provenance for the reviewer, never a control.
       provenance: {
         capability: resolved.semanticCapability.id,
         tool_capability: resolved.toolCapability.id,
-        provider: resolved.toolCapability.provider,
-        connection_id: connection.id,
-        connection_health: connection.status,
+        source: resolution.source,
+        provider: resolution.provider ?? resolved.toolCapability.provider,
+        binding_kind: binding.kind,
+        connection_id: binding.id,
+        connection_health:
+          binding.kind === "operational_connection" ? binding.status : binding.health,
         risk_class: resolved.toolCapability.riskClass,
         reversibility: resolved.toolCapability.reversibility,
       },
