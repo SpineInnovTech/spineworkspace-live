@@ -1,0 +1,246 @@
+import { describe, expect, it } from "vitest";
+
+import type {
+  CapabilityRouteDescriptor,
+  ConnectionBinding,
+  SemanticCapability,
+  ToolCapability,
+} from "@integratewise/capability";
+import runtime from "../src/runtime";
+import type { Env } from "../src/index";
+import { FakeD1 } from "./fake-d1";
+
+const tenantId = "tenant_001";
+const workspaceId = "workspace_001";
+const capabilityId = "crm.account.update";
+
+const semantic: SemanticCapability = {
+  id: capabilityId,
+  domain: "crm",
+  name: "Update account",
+  description: "Update an account",
+  inputSchema: { type: "object" },
+};
+
+const hostTool: ToolCapability = {
+  id: "host.salesforce.account.update@1",
+  capabilityId,
+  provider: "salesforce",
+  version: "1",
+  connectionType: "host_binding",
+  operation: "account.update",
+  inputSchema: { type: "object" },
+  riskClass: "medium",
+  reversibility: "compensatable",
+  effectSignature: { kind: "crm_account", operation: "update", targetType: "account" },
+  scopes: ["crm:write"],
+  enabled: true,
+  sourceKind: "host",
+  route: "mcp_pool",
+  transport: "mcp",
+};
+
+const managedTool: ToolCapability = {
+  id: "pipedream.salesforce.account.update@1",
+  capabilityId,
+  provider: "pipedream",
+  version: "1",
+  connectionType: "pipedream_connect",
+  operation: "salesforce-account-update",
+  inputSchema: { type: "object" },
+  riskClass: "medium",
+  reversibility: "compensatable",
+  effectSignature: { kind: "crm_account", operation: "update", targetType: "account" },
+  scopes: ["crm:write"],
+  enabled: true,
+  sourceKind: "managed",
+  route: "connector",
+  transport: "host_api",
+};
+
+const nativeTool: ToolCapability = {
+  id: "salesforce.account.update@3",
+  capabilityId,
+  provider: "salesforce",
+  version: "3",
+  connectionType: "salesforce",
+  operation: "sobjects.Account.patch",
+  inputSchema: { type: "object" },
+  riskClass: "medium",
+  reversibility: "compensatable",
+  effectSignature: { kind: "crm_account", operation: "update", targetType: "account" },
+  scopes: ["crm:write"],
+  enabled: true,
+  sourceKind: "iw-native",
+  route: "connector",
+  transport: "native_oauth",
+};
+
+const hostBinding: ConnectionBinding = {
+  id: "cnb_host_001",
+  tenantId,
+  workspaceId,
+  host: "customer-host",
+  provider: "salesforce",
+  transport: "mcp",
+  authorizationStatus: "active",
+  grantedScopes: ["crm:write"],
+  discoveredAt: "2026-09-14T00:00:00.000Z",
+  capabilityVersion: "1",
+  health: "healthy",
+  policyRefs: ["policy.crm.write"],
+};
+
+const hostRoute: CapabilityRouteDescriptor = {
+  capabilityId,
+  connectionBindingId: hostBinding.id,
+  routeId: "route_host_update",
+  toolOrActionName: hostTool.operation,
+  transport: "mcp",
+  riskClass: "external_write",
+  requiresApproval: true,
+  allowedRoles: ["Manager"],
+  allowedTaskTypes: ["account_update"],
+};
+
+class RegistryFetcher {
+  constructor(private readonly hostAvailable: boolean) {}
+
+  async fetch(input: Request | string, init?: RequestInit): Promise<Response> {
+    const request = input instanceof Request ? input : new Request(String(input), init);
+    const url = new URL(request.url);
+
+    if (url.pathname.endsWith(`/semantic/${capabilityId}`)) {
+      return Response.json({ found: true, capability: semantic });
+    }
+    if (url.pathname.endsWith("/tools")) {
+      return Response.json({ tools: [hostTool, managedTool, nativeTool], total: 3 });
+    }
+    if (url.pathname.endsWith("/routes")) {
+      return Response.json({ routes: this.hostAvailable ? [hostRoute] : [], total: this.hostAvailable ? 1 : 0 });
+    }
+    if (url.pathname.endsWith("/bindings")) {
+      return Response.json({ bindings: this.hostAvailable ? [hostBinding] : [], total: this.hostAvailable ? 1 : 0 });
+    }
+
+    return Response.json({ error: "not_found" }, { status: 404 });
+  }
+}
+
+const actorHeaders = {
+  "content-type": "application/json",
+  "x-tenant-id": tenantId,
+  "x-workspace-id": workspaceId,
+  "x-actor-id": "actor_001",
+  "x-actor-type": "human",
+  "x-actor-roles": "Manager",
+  "x-actor-permissions": "capability.execute,crm:write",
+};
+
+function seedConnection(db: FakeD1, source: "managed" | "iw-native") {
+  db.tables.tenant_connections.push(
+    source === "managed"
+      ? {
+          id: "conn_managed_001",
+          tenant_id: tenantId,
+          workspace_id: workspaceId,
+          connector_id: "pipedream-connect",
+          connection_type: "pipedream_connect",
+          provider: "pipedream",
+          granted_scopes: JSON.stringify(["crm:write"]),
+          status: "healthy",
+          owner_actor_id: null,
+          last_checked_at: "2026-09-14T00:00:00.000Z",
+        }
+      : {
+          id: "conn_native_001",
+          tenant_id: tenantId,
+          workspace_id: workspaceId,
+          connector_id: "iw-salesforce",
+          connection_type: "salesforce",
+          provider: "salesforce",
+          granted_scopes: JSON.stringify(["crm:write"]),
+          status: "healthy",
+          owner_actor_id: null,
+          last_checked_at: "2026-09-14T00:00:00.000Z",
+        },
+  );
+}
+
+async function prepare(options: {
+  hostAvailable: boolean;
+  connections: Array<"managed" | "iw-native">;
+}) {
+  const db = new FakeD1();
+  for (const source of options.connections) seedConnection(db, source);
+
+  const env = {
+    DB: db,
+    CONNECTIONS_DB: db,
+    ENVIRONMENT: "production",
+    SERVICE_SECRET: "svc-secret",
+    APPROVAL_SIGNING_SECRET: "approval-secret",
+    INTEGRATION_MANAGEMENT: new RegistryFetcher(options.hostAvailable) as unknown as Fetcher,
+  } satisfies Env;
+
+  const response = await runtime.request(
+    "/v1/capability/prepare",
+    {
+      method: "POST",
+      headers: actorHeaders,
+      body: JSON.stringify({
+        capability_id: capabilityId,
+        input: { accountId: "acc_001", status: "active" },
+        expected_effects: [{ targetId: "acc_001", description: "Update account status" }],
+        evidence: [],
+      }),
+    },
+    env,
+  );
+
+  return { response, body: (await response.json()) as any };
+}
+
+describe("Governance durable source precedence", () => {
+  it("chooses host when host, managed and IW-native are all available", async () => {
+    const { response, body } = await prepare({
+      hostAvailable: true,
+      connections: ["managed", "iw-native"],
+    });
+
+    expect(response.status).toBe(201);
+    expect(body.provenance).toMatchObject({
+      source: "host",
+      tool_capability: hostTool.id,
+      connection_id: hostBinding.id,
+    });
+  });
+
+  it("falls through to managed when no usable host binding exists", async () => {
+    const { response, body } = await prepare({
+      hostAvailable: false,
+      connections: ["managed", "iw-native"],
+    });
+
+    expect(response.status).toBe(201);
+    expect(body.provenance).toMatchObject({
+      source: "managed",
+      tool_capability: managedTool.id,
+      connection_id: "conn_managed_001",
+    });
+  });
+
+  it("falls through to IW-native only when host and managed are unavailable", async () => {
+    const { response, body } = await prepare({
+      hostAvailable: false,
+      connections: ["iw-native"],
+    });
+
+    expect(response.status).toBe(201);
+    expect(body.provenance).toMatchObject({
+      source: "iw-native",
+      tool_capability: nativeTool.id,
+      connection_id: "conn_native_001",
+    });
+  });
+});
