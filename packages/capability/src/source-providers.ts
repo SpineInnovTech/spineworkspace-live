@@ -1,5 +1,4 @@
 import {
-  bindingAuthorityFailureCode,
   bindingAuthorityFromConnection,
   bindingAuthorityFromHostBinding,
 } from "./binding-authority";
@@ -53,10 +52,10 @@ export type ConnectionSourceClassifier = (
 /**
  * Production authorization at the source-resolution boundary.
  *
- * Governance still decides whether an authorized action may execute. This
- * checker answers only whether the actor may use the discovered binding/route.
- * In particular, revoked/expired host authorization is denied here so the
- * resolver's terminal-host rule prevents managed/native bypass.
+ * Availability/health is deliberately NOT authorization. Operational connection
+ * health is checked by CapabilityFabric after the resolver selects an exact
+ * binding. Host authorization state is checked here because host denial is
+ * terminal and must never fall through to managed/native execution.
  */
 export const BINDING_AUTHORIZATION: AuthorizationChecker = {
   async check(actor: ActorContext, discovery: SourceDiscovery, input: ResolveCapabilityInput) {
@@ -69,9 +68,19 @@ export const BINDING_AUTHORIZATION: AuthorizationChecker = {
       return { authorized: false, reason: "binding_scope_mismatch" };
     }
 
-    const authorityFailure = bindingAuthorityFailureCode(discovery.bindingAuthority);
-    if (authorityFailure) {
-      return { authorized: false, reason: authorityFailure };
+    if (discovery.bindingAuthority.kind === "host_binding") {
+      if (discovery.bindingAuthority.authorizationStatus !== "active") {
+        return {
+          authorized: false,
+          reason: `host_authorization_${discovery.bindingAuthority.authorizationStatus}`,
+        };
+      }
+      if (
+        discovery.bindingAuthority.expiresAt &&
+        Date.parse(discovery.bindingAuthority.expiresAt) <= Date.now()
+      ) {
+        return { authorized: false, reason: "host_authorization_expired" };
+      }
     }
 
     const requiredScopes = discovery.toolCapability.scopes;
@@ -126,9 +135,9 @@ export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
     const discoveries: SourceDiscovery[] = [];
 
     for (const binding of bindings) {
-      // Operational health determines whether this route is discoverable. Do
-      // NOT hide authorizationStatus here: revoked/expired host authority must
-      // reach BINDING_AUTHORIZATION and become a terminal host denial.
+      // Operational health determines whether this host route is discoverable.
+      // AuthorizationStatus is deliberately preserved so revoked/expired host
+      // authority reaches BINDING_AUTHORIZATION and becomes terminal.
       if (!bindingIsDiscoverable(binding, input)) continue;
 
       const bindingRoutes = routes.filter(
@@ -229,7 +238,6 @@ async function discoverOperationalConnections(
   const discoveries: SourceDiscovery[] = [];
 
   for (const connection of available) {
-    if (connection.status !== "healthy") continue;
     if (classify(connection) !== source) continue;
     if (input.intent.connectionId && connection.id !== input.intent.connectionId) continue;
     if (input.intent.preferredProvider && connection.provider !== input.intent.preferredProvider) {
