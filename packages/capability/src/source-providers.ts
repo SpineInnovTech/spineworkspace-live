@@ -20,10 +20,16 @@ import type {
   SourceDiscovery,
 } from "./resolver";
 
-/** Structural metadata port. CapabilityRegistry satisfies this without coupling providers to storage. */
+export type MaybePromise<T> = T | Promise<T>;
+
+/**
+ * Storage-neutral metadata port. In-memory CapabilityRegistry satisfies this
+ * synchronously; durable Neon-backed implementations may satisfy it
+ * asynchronously without changing source-provider semantics.
+ */
 export interface CapabilityMetadataLookup {
-  getSemantic(capabilityId: string): SemanticCapability | undefined;
-  listTools(capabilityId?: string): readonly ToolCapability[];
+  getSemantic(capabilityId: string): MaybePromise<SemanticCapability | undefined>;
+  listTools(capabilityId?: string): MaybePromise<readonly ToolCapability[]>;
 }
 
 /** Authoritative lookup for federated host bindings. */
@@ -115,10 +121,10 @@ export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
   ) {}
 
   async discover(input: ResolveCapabilityInput): Promise<SourceDiscovery[]> {
-    const semanticCapability = this.metadata.getSemantic(input.intent.capabilityId);
+    const semanticCapability = await this.metadata.getSemantic(input.intent.capabilityId);
     if (!semanticCapability) return [];
 
-    const [bindings, routes] = await Promise.all([
+    const [bindings, routes, allTools] = await Promise.all([
       this.bindings.listBindings({
         tenantId: input.tenantId,
         workspaceId: input.workspaceId,
@@ -129,9 +135,10 @@ export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
         workspaceId: input.workspaceId,
         capabilityId: input.intent.capabilityId,
       }),
+      this.metadata.listTools(input.intent.capabilityId),
     ]);
 
-    const tools = this.metadata.listTools(input.intent.capabilityId).filter((tool) => tool.enabled);
+    const tools = allTools.filter((tool) => tool.enabled);
     const discoveries: SourceDiscovery[] = [];
 
     for (const binding of bindings) {
@@ -227,14 +234,17 @@ async function discoverOperationalConnections(
   input: ResolveCapabilityInput,
   defaultTransport: CapabilityTransport,
 ): Promise<SourceDiscovery[]> {
-  const semanticCapability = metadata.getSemantic(input.intent.capabilityId);
+  const [semanticCapability, allTools, available] = await Promise.all([
+    metadata.getSemantic(input.intent.capabilityId),
+    metadata.listTools(input.intent.capabilityId),
+    connections.listConnections({
+      tenantId: input.tenantId,
+      workspaceId: input.workspaceId,
+    }),
+  ]);
   if (!semanticCapability) return [];
 
-  const available = await connections.listConnections({
-    tenantId: input.tenantId,
-    workspaceId: input.workspaceId,
-  });
-  const tools = metadata.listTools(input.intent.capabilityId).filter((tool) => tool.enabled);
+  const tools = allTools.filter((tool) => tool.enabled);
   const discoveries: SourceDiscovery[] = [];
 
   for (const connection of available) {
