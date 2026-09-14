@@ -37,7 +37,8 @@ export * from "./domain-satellite-schemas.js";
 export * from "./accounts-intelligence-os.js";
 export * from "./cognitive-artifacts.js";
 export * from "./adaptive-spine-12x11.js";
-export * from "./memory-continuity-reconciliation.js";
+export * as MemoryContinuity from "./memory-continuity-reconciliation.js";
+export type { MemoryTier, MemoryVisibilityScope, MemoryPromotionStatus } from "./memory-continuity-reconciliation.js";
 
 // G-15: Fortress audit plane (append-oriented, tamper-evident, retention-governed)
 export * from "./fortress.js";
@@ -51,7 +52,8 @@ export * from "./continuity-grounding-fortress.js";
 
 // Operational Business Schema (Real ground truth fields from v0-core migrations)
 // Concrete models for Emails, Chat/Slack/Discord, Meetings, Tasks, Deals, Invoices, Marketing, etc.
-export * from "./operational-business-schema.js";
+export * as OperationalBusinessSchema from "./operational-business-schema.js";
+export type { SpineDealRecord, SpineCampaignRecord, SpineWebsiteVisitor } from "./operational-business-schema.js";
 
 // Canonical Object Inventory (Section 19) — Full field definitions for all40 canonical objects
 export * from "./canonical-object-inventory.js";
@@ -63,26 +65,38 @@ export * from "./kpi-families.js";
 export * from "./business-domain-coverage.js";
 
 // Account Intelligence — 14-table schema with 233 typed fields and utility functions
-export * from "./account-intelligence.js";
+export * as AccountIntelligence from "./account-intelligence.js";
+// Older generation duplicated newer names (AccountMaster, AccountTask,
+// PlatformHealthMetric, StakeholderOutcome, ValueStream, BusinessContext);
+// namespace-scoped to keep the barrel unambiguous while both remain importable.
+export type {
+  AccountMaster as AccountIntelligenceAccountMaster,
+  AccountTask as AccountIntelligenceAccountTask,
+  PlatformHealthMetric as AccountIntelligencePlatformHealthMetric,
+  StakeholderOutcome as AccountIntelligenceStakeholderOutcome,
+  ValueStream as AccountIntelligenceValueStream,
+  BusinessContext as AccountIntelligenceBusinessContext,
+} from "./account-intelligence.js";
 
 // Universal Account Anchor Architecture — Account as gravitational center
 export * from "./account-anchor.js";
 
 // Real database schema — mirrors Neon Postgres + D1 tables
-export * from "./spine-database-schema.js";
+export * as SpineDatabaseSchema from "./spine-database-schema.js";
+export type { SpineMetric as SpineDatabaseSpineMetric, SupportTicket as SpineDatabaseSupportTicket } from "./spine-database-schema.js";
 
 // Internal Domain Schemas — 17-table schema across Personal, HR, Legal, and Founder Ops
-export * from "./domain-schemas/internal-domain.js";
+export * as InternalDomainSchema from "./domain-schemas/internal-domain.js";
 
 // Product, Service & Support — 10-table schema covering product engineering,
 // professional services delivery, and customer support operations
-export * from "./domain-schemas/product-service-domain.js";
+export * as ProductServiceDomainSchema from "./domain-schemas/product-service-domain.js";
 
 // Operations Domain — 11-table schema covering Finance/RevOps, Business Ops, and Internal Ops
-export * from "./domain-schemas/operations-domain.js";
+export * as OperationsDomainSchema from "./domain-schemas/operations-domain.js";
 
 // Revenue Domain — Sales (5), Marketing (4), Content (2) — 11 tables, 181 typed fields
-export * from "./domain-schemas/revenue-domain.js";
+export * as RevenueDomainSchema from "./domain-schemas/revenue-domain.js";
 
 // Account Success & Technical Account Success — 12-table schema with ~220 typed fields
-export * from "./domain-schemas/account-success-domain.js";
+export * as AccountSuccessDomainSchema from "./domain-schemas/account-success-domain.js";

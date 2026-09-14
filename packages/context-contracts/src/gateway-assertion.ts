@@ -187,6 +187,10 @@ export async function verifyContextGatewayAssertion(
       new TextEncoder().encode(canonicalPayload)
     );
     if (!valid) return null;
+    // Time-bounded egress: an expired assertion must not verify even though its
+    // HMAC is valid — the signature authenticates the claim, the window
+    // authorizes it. Both must hold (fail closed on staleness).
+    if (claim.expiresAt <= Date.now()) return null;
     return claim;
   } catch {
     return null;

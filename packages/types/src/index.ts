@@ -40,6 +40,7 @@ export * from "./api-contracts.js";
 
 export type { PipelineQueueMessage } from "./pipeline-contracts.js";
 export { getFlowTypeDescription } from "./flow-classifier.js";
+export * from "./route-profile.js";
 export * from "./signal-analyzer.js";
 export * from "./morning-context.js";
 export * from "./handoff.js";

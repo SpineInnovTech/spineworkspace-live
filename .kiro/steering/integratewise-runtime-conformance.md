@@ -2,7 +2,7 @@
 
 **Status:** Active implementation-validation program; not architecture canon and not proof of runtime conformance.  
 **Scope:** Repository implementation, deployed services, integrations, state planes, and end-to-end runtime behavior.  
-**Canonical authority:** `integratewise-locked-canon.md`. This program validates implementation against that canon; it must not expand or reinterpret the canon merely to accommodate existing code.
+**Canonical authority:** `integratewise-locked-canon.md` (v2 — Final Canonical Architecture; supersedes v1, preserved as `integratewise-locked-canon-v1.md`). This program validates implementation against that canon; it must not expand or reinterpret the canon merely to accommodate existing code.
 
 #[[file:integratewise-locked-canon.md]]
 

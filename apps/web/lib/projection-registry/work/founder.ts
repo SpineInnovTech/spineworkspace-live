@@ -166,14 +166,14 @@ export const founder: ProjectionManifest = {
     {
       id: "executive-summary",
       label: "Executive Summary",
-      model: "gpt-4o",
+      routeProfile: "reasoning-standard",
       purpose: "Generate executive summaries and board reports",
       description: "AI model for executive-level analysis and reporting",
     },
     {
       id: "strategic-analysis",
       label: "Strategic Analysis",
-      model: "claude-3-opus",
+      routeProfile: "reasoning-deep",
       purpose: "Strategic planning and scenario analysis",
       description: "AI model for strategic decision support",
     },

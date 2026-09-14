@@ -1117,7 +1117,10 @@ function resolveBusinessContext(
   };
 }
 
-function triggerFor(event: ActiveContextEvent): TwinTriggerAction {
+/** Exported for conformance verification (RCC-TWINTRIG-01): the trigger
+ *  policy is total — every event resolves to exactly one action, defaulting
+ *  to NO_INFERENCE. */
+export function triggerFor(event: ActiveContextEvent): TwinTriggerAction {
   switch (event.eventType) {
     case "view.opened":
       return "PREFETCH_CONTEXT";

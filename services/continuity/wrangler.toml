@@ -1,16 +1,14 @@
 name = "continuity"
+main = "src/index.ts"
+compatibility_date = "2024-12-30"
+compatibility_flags = ["nodejs_compat"]
+
 [observability]
 enabled = true
 [observability.logs]
 enabled = true
 invocation_logs = true
 head_sampling_rate = 1
-[observability.traces]
-enabled = true
-head_sampling_rate = 1
-main = "src/index.ts"
-compatibility_date = "2024-12-30"
-compatibility_flags = ["nodejs_compat"]
 
 [vars]
 DEFAULT_TTL_DAYS = "7"

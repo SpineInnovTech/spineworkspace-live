@@ -5,6 +5,7 @@
 // Twin is the sole user-facing orchestrator executing the OODA loop.
 // Part of the self-organizing workspace: agents contribute to context assembly, not just consume it.
 
+import type { RouteProfile } from "@integratewise/types";
 import { useState } from "react";
 import {
   Sparkles,
@@ -70,7 +71,7 @@ export function AgentActivationDrawer({
   const [autonomyLevel, setAutonomyLevel] = useState<"silent" | "supervised" | "autonomous">(
     "supervised"
   );
-  const [selectedModel, setSelectedModel] = useState<string>("mimo-v2.5-pro");
+  const [selectedProfile, setSelectedProfile] = useState<RouteProfile>("reasoning-deep");
   const [dryRun, setDryRun] = useState<boolean>(true);
   const [isExecuting, setIsExecuting] = useState<boolean>(false);
   const [executionResult, setExecutionResult] = useState<AgentExecutionResult | null>(null);
@@ -103,7 +104,7 @@ export function AgentActivationDrawer({
         entityId: selectedEntityId,
         entityType: focusedEntityType || domain,
         autonomyLevel,
-        modelOverride: selectedModel,
+        routeProfileOverride: selectedProfile,
         dryRun,
       });
       setExecutionResult(result);
@@ -215,7 +216,7 @@ export function AgentActivationDrawer({
           </div>
           <div className="flex items-center gap-2">
             <span className="rounded-md border border-border bg-secondary/50 px-2 py-1 font-mono text-[11px] text-muted-foreground">
-              Model: {currentAgent.model}
+              Route: {currentAgent.routeProfile}
             </span>
             <span className="rounded-md border border-border bg-secondary/50 px-2 py-1 font-mono text-[11px] text-muted-foreground">
               Autonomy: {currentAgent.autonomyLevel}
@@ -310,14 +311,17 @@ export function AgentActivationDrawer({
               Model Routing
             </label>
             <select
-              value={selectedModel}
-              onChange={(e) => setSelectedModel(e.target.value)}
+              value={selectedProfile}
+              onChange={(e) => setSelectedProfile(e.target.value as RouteProfile)}
               className="rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none"
             >
-              <option value="mimo-v2.5-pro">Mimo v2.5 Pro (Fast Reasoning)</option>
-              <option value="claude-3-5-sonnet">Claude 3.5 Sonnet (Skill Router)</option>
-              <option value="gemini-1.5-pro">Gemini 1.5 Pro (Broad Context)</option>
-              <option value="gemini-1.5-flash">Gemini 1.5 Flash (Fast Triage)</option>
+              <option value="fast-interactive">Fast Interactive (low latency)</option>
+              <option value="reasoning-standard">Reasoning Standard (balanced)</option>
+              <option value="reasoning-deep">Reasoning Deep (chain-of-thought)</option>
+              <option value="engineering-standard">Engineering Standard (code)</option>
+              <option value="mcp-tool-use">MCP Tool Use (tool chains)</option>
+              <option value="sentinel-economy">Sentinel Economy (background)</option>
+              <option value="research-cited">Research Cited (multi-source)</option>
             </select>
           </div>
 

@@ -123,7 +123,8 @@ describe("Operational Business Schema (Real Ground Truth Models)", () => {
       assigned_to: "Nirmal Prince",
       source: "referral",
       notes: "6-month retainer discussion covering API architecture and team coaching",
-      hubspot_deal_id: "hs_deal_999",
+      external_source: "hubspot",
+      external_id: "hs_deal_999",
     };
 
     const tx: SpineRevenueTransaction = {
