@@ -8,7 +8,8 @@
  *   Host authorization failure is TERMINAL — no fallthrough to managed/native.
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, expect, it } from "vitest";
+import type { ExecutionBindingAuthority } from "./binding-authority";
 import type {
   ActorContext,
   CapabilityIntent,
@@ -16,19 +17,14 @@ import type {
   ToolCapability,
 } from "./contracts";
 import {
-  resolveCapability,
   PERMISSIVE_AUTH,
   denyForSource,
+  resolveCapability,
+  type CapabilitySource,
   type CapabilitySourceProvider,
-  type AuthorizationChecker,
   type ResolveCapabilityInput,
   type SourceDiscovery,
-  type CapabilitySource,
 } from "./resolver";
-
-// ---------------------------------------------------------------------------
-// Test fixtures
-// ---------------------------------------------------------------------------
 
 const SEMANTIC_CRM_UPDATE: SemanticCapability = {
   id: "sem_crm_account_update",
@@ -59,17 +55,41 @@ function makeTool(id: string, provider: string): ToolCapability {
   };
 }
 
-function makeDiscovery(
+function makeBindingAuthority(
   source: CapabilitySource,
-  provider: string,
-): SourceDiscovery {
+  connectionId: string,
+): ExecutionBindingAuthority {
+  if (source === "host") {
+    return {
+      kind: "host_binding",
+      id: connectionId,
+      tenantId: "tenant_001",
+      workspaceId: "ws_001",
+      grantedScopes: ["crm:write"],
+      authorizationStatus: "active",
+      health: "healthy",
+    };
+  }
+  return {
+    kind: "operational_connection",
+    id: connectionId,
+    tenantId: "tenant_001",
+    workspaceId: "ws_001",
+    grantedScopes: ["crm:write"],
+    status: "healthy",
+  };
+}
+
+function makeDiscovery(source: CapabilitySource, provider: string): SourceDiscovery {
+  const connectionId = `conn_${source}_${provider}`;
   return {
     source,
     provider,
     semanticCapability: SEMANTIC_CRM_UPDATE,
     toolCapability: makeTool(`tool_${source}_${provider}`, provider),
-    connectionId: `conn_${source}_${provider}`,
+    connectionId,
     scopes: ["crm:write"],
+    bindingAuthority: makeBindingAuthority(source, connectionId),
     transport: source === "host" ? "host_api" : "mcp",
     handlerRef: `handler_${source}_${provider}`,
   };
@@ -129,10 +149,6 @@ function emptyProvider(source: CapabilitySource): CapabilitySourceProvider {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Test: Host selected when available
-// ---------------------------------------------------------------------------
-
 describe("CapabilityResolver", () => {
   describe("precedence", () => {
     it("selects host when available", async () => {
@@ -153,12 +169,11 @@ describe("CapabilityResolver", () => {
       );
 
       expect(result).toHaveProperty("resolved");
-      if (!("resolved" in result) || !result.resolved) {
-        throw new Error("Expected successful resolution");
-      }
+      if (!("resolved" in result) || !result.resolved) throw new Error("Expected resolution");
       expect(result.source).toBe("host");
       expect(result.provider).toBe("salesforce");
       expect(result.provenance.source).toBe("host");
+      expect(result.authority.binding.kind).toBe("host_binding");
     });
 
     it("selects managed when host unavailable", async () => {
@@ -177,12 +192,10 @@ describe("CapabilityResolver", () => {
         makeInput(),
       );
 
-      expect(result).toHaveProperty("resolved");
-      if (!("resolved" in result) || !result.resolved) {
-        throw new Error("Expected successful resolution");
-      }
+      if (!("resolved" in result) || !result.resolved) throw new Error("Expected resolution");
       expect(result.source).toBe("managed");
       expect(result.provider).toBe("pipedream");
+      expect(result.authority.binding.kind).toBe("operational_connection");
     });
 
     it("selects iw-native when host and managed unavailable", async () => {
@@ -200,10 +213,7 @@ describe("CapabilityResolver", () => {
         makeInput(),
       );
 
-      expect(result).toHaveProperty("resolved");
-      if (!("resolved" in result) || !result.resolved) {
-        throw new Error("Expected successful resolution");
-      }
+      if (!("resolved" in result) || !result.resolved) throw new Error("Expected resolution");
       expect(result.source).toBe("iw-native");
       expect(result.provider).toBe("hubspot");
     });
@@ -221,17 +231,32 @@ describe("CapabilityResolver", () => {
         makeInput(),
       );
 
-      expect(result).toHaveProperty("resolved");
-      if ("resolved" in result) {
-        expect(result.resolved).toBe(false);
-        expect(result.reason).toBe("no_capability_found");
-      }
+      expect("resolved" in result && result.resolved).toBe(false);
+      if ("reason" in result) expect(result.reason).toBe("no_capability_found");
+    });
+
+    it("rejects a source adapter that crosses tenant scope", async () => {
+      const discovery = makeDiscovery("managed", "pipedream");
+      const crossTenant: SourceDiscovery = {
+        ...discovery,
+        bindingAuthority: { ...discovery.bindingAuthority, tenantId: "tenant_other" },
+      };
+
+      const result = await resolveCapability(
+        {
+          providers: [makeProvider("managed", [crossTenant])],
+          authorizationChecker: PERMISSIVE_AUTH,
+        },
+        makeInput(),
+      );
+
+      expect(result).toMatchObject({
+        resolved: false,
+        reason: "connection_unavailable",
+        source: "managed",
+      });
     });
   });
-
-  // -------------------------------------------------------------------------
-  // Authorization: host denial is terminal
-  // -------------------------------------------------------------------------
 
   describe("authorization", () => {
     it("host authorization failure is terminal — does NOT fall through to managed", async () => {
@@ -239,8 +264,6 @@ describe("CapabilityResolver", () => {
       const managedDiscovery = makeDiscovery("managed", "pipedream");
       const nativeDiscovery = makeDiscovery("iw-native", "hubspot");
 
-      // Host denies, managed and native would permit.
-      // The resolver MUST return authorization_denied, NOT managed.
       const result = await resolveCapability(
         {
           providers: [
@@ -253,18 +276,14 @@ describe("CapabilityResolver", () => {
         makeInput(),
       );
 
-      expect(result).toHaveProperty("resolved");
-      if ("resolved" in result) {
-        expect(result.resolved).toBe(false);
-        expect(result.reason).toBe("authorization_denied");
-        expect(result.source).toBe("host");
-      }
+      expect(result).toMatchObject({
+        resolved: false,
+        reason: "authorization_denied",
+        source: "host",
+      });
     });
 
     it("same CapabilityIntent produces transport-independent governance contract", async () => {
-      // Regardless of source, the resolved capability carries the same
-      // semantic capability. Governance operates on the semantic contract,
-      // not the transport.
       const hostDiscovery = makeDiscovery("host", "salesforce");
       const managedDiscovery = makeDiscovery("managed", "pipedream");
 
@@ -275,7 +294,6 @@ describe("CapabilityResolver", () => {
         },
         makeInput(),
       );
-
       const managedResult = await resolveCapability(
         {
           providers: [emptyProvider("host"), makeProvider("managed", [managedDiscovery])],
@@ -284,31 +302,22 @@ describe("CapabilityResolver", () => {
         makeInput(),
       );
 
-      // Both should resolve successfully
-      expect(hostResult).toHaveProperty("resolved");
-      expect(managedResult).toHaveProperty("resolved");
-
       if (
-        !("resolved" in hostResult) || !hostResult.resolved ||
-        !("resolved" in managedResult) || !managedResult.resolved
+        !("resolved" in hostResult) ||
+        !hostResult.resolved ||
+        !("resolved" in managedResult) ||
+        !managedResult.resolved
       ) {
         throw new Error("Expected successful resolutions");
       }
 
-      // Same semantic capability regardless of source
       expect(hostResult.resolved.semanticCapability.id).toBe(
         managedResult.resolved.semanticCapability.id,
       );
       expect(hostResult.resolved.semanticCapability.domain).toBe(
         managedResult.resolved.semanticCapability.domain,
       );
-
-      // Different execution transports — that's expected
-      expect(hostResult.execution.transport).not.toBe(
-        managedResult.execution.transport,
-      );
-
-      // But both carry the same governance-relevant risk class
+      expect(hostResult.execution.transport).not.toBe(managedResult.execution.transport);
       expect(hostResult.resolved.toolCapability.riskClass).toBe(
         managedResult.resolved.toolCapability.riskClass,
       );
@@ -321,7 +330,6 @@ describe("CapabilityResolver", () => {
       const managedDiscovery = makeDiscovery("managed", "pipedream");
       const nativeDiscovery = makeDiscovery("iw-native", "hubspot");
 
-      // Managed denies, native permits. Fallthrough IS allowed for non-host sources.
       const result = await resolveCapability(
         {
           providers: [
@@ -334,7 +342,6 @@ describe("CapabilityResolver", () => {
         makeInput(),
       );
 
-      expect(result).toHaveProperty("resolved");
       if (!("resolved" in result) || !result.resolved) {
         throw new Error("Expected iw-native fallback after managed denial");
       }
