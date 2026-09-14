@@ -28,6 +28,7 @@ export * from "./d1-stores";
 export * from "./catalog";
 export * from "./fabric";
 export * from "./resolver";
+export * from "./source-providers";
 
 /**
  * Retained for existing capability service binding shape. New code should
