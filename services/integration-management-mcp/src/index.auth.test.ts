@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import worker, { type Bindings } from "./index";
+import worker, { type Bindings } from "./worker";
 
 describe("capability registry internal auth", () => {
   it("rejects unauthenticated registry reads before touching the database", async () => {
