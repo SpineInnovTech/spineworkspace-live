@@ -23,6 +23,12 @@ import { createExecutionPlan } from "./execution-plan";
 import type { GovernanceDecision, PolicySnapshot } from "./governance";
 import { evaluate } from "./governance";
 import { failed, healthy, isHealthy, structuredError, type RuntimeResult } from "./runtime-result";
+import {
+  resolveCapability,
+  type CapabilityResolverOptions,
+  type ResolvedCapabilityEnvelope,
+  type ResolutionResult,
+} from "./resolver";
 
 export interface PolicySource {
   snapshotFor(tenantId: string, workspaceId: string): Promise<PolicySnapshot>;
@@ -33,6 +39,8 @@ export interface PreparedAction {
   readonly connection: Connection;
   readonly plan: ExecutionPlan;
   readonly decision: GovernanceDecision;
+  /** Source that won resolution: "host" | "managed" | "iw-native". Undefined for legacy path. */
+  readonly source?: string;
 }
 
 export interface PrepareActionInput {
@@ -64,15 +72,52 @@ export interface CapabilitySurfaceItem {
   readonly reversibility?: string;
 }
 
+export interface CapabilityFabricOptions {
+  /** When provided, uses canonical resolveCapability() with source providers. */
+  readonly resolverOptions?: CapabilityResolverOptions;
+}
+
 export class CapabilityFabric {
-  readonly #resolver: FabricCapabilityResolver;
+  readonly #resolver: FabricCapabilityResolver | null;
+  readonly #resolverOptions: CapabilityResolverOptions | null;
+  readonly registry: CapabilityRegistry;
+  private readonly connections: ConnectionLookup;
+  private readonly policies: PolicySource;
 
   constructor(
-    readonly registry: CapabilityRegistry,
-    private readonly connections: ConnectionLookup,
-    private readonly policies: PolicySource
+    registry: CapabilityRegistry,
+    connections: ConnectionLookup,
+    policies: PolicySource,
+    options?: CapabilityFabricOptions,
   ) {
-    this.#resolver = new FabricCapabilityResolver(registry, connections);
+    this.registry = registry;
+    this.connections = connections;
+    this.policies = policies;
+
+    if (options?.resolverOptions) {
+      // Canonical path: source providers + resolver
+      this.#resolver = null;
+      this.#resolverOptions = options.resolverOptions;
+    } else {
+      // Legacy path: FabricCapabilityResolver
+      this.#resolver = new FabricCapabilityResolver(registry, connections);
+      this.#resolverOptions = null;
+    }
+  }
+
+  /**
+   * Create a CapabilityFabric backed by the canonical resolver with source providers.
+   *
+   * This is the capability-first path: resolution goes through
+   * host → managed → iw-native precedence via `resolveCapability()`.
+   */
+  static fromSourceProviders(
+    registry: CapabilityRegistry,
+    connections: ConnectionLookup,
+    policies: PolicySource,
+    resolverOptions: CapabilityResolverOptions,
+  ): CapabilityFabric {
+    return new CapabilityFabric(registry, connections, policies, { resolverOptions });
   }
 
   /**
@@ -82,12 +127,40 @@ export class CapabilityFabric {
   async prepareAction(input: PrepareActionInput): Promise<RuntimeResult<PreparedAction>> {
     const { actor, context, intent } = input;
 
-    const resolution = await this.#resolver.resolve(intent, {
-      tenantId: actor.tenantId,
-      workspaceId: actor.workspaceId,
-    });
-    if (!isHealthy(resolution)) return resolution as RuntimeResult<PreparedAction>;
-    const resolved = resolution.data;
+    // --- Resolution: canonical resolver (source providers) or legacy registry ---
+    let resolved: ResolvedCapability;
+    let source: string | undefined;
+
+    if (this.#resolverOptions) {
+      // Canonical path: resolveCapability() with host → managed → iw-native precedence
+      const result: ResolutionResult = await resolveCapability(this.#resolverOptions, {
+        tenantId: actor.tenantId,
+        workspaceId: actor.workspaceId,
+        actor,
+        intent,
+        context: { correlationId: context.correlationId, origin: context.origin },
+      });
+
+      if (!result.resolved) {
+        return failed(
+          structuredError(
+            result.reason === "authorization_denied" ? "forbidden" : "no_connection",
+            result.detail ?? `Resolution failed: ${result.reason}`,
+          ),
+        );
+      }
+
+      resolved = result.resolved;
+      source = result.source;
+    } else {
+      // Legacy path: FabricCapabilityResolver
+      const resolution = await this.#resolver!.resolve(intent, {
+        tenantId: actor.tenantId,
+        workspaceId: actor.workspaceId,
+      });
+      if (!isHealthy(resolution)) return resolution as RuntimeResult<PreparedAction>;
+      resolved = resolution.data;
+    }
 
     const connection = (
       await this.connections.listConnections({
@@ -98,7 +171,14 @@ export class CapabilityFabric {
 
     if (!connection) {
       return failed(
-        structuredError("connection_unavailable", "Resolved connection is no longer available")
+        structuredError("connection_unavailable", "Resolved connection is no longer available"),
+      );
+    }
+
+    // Health gate: connection must be healthy before creating execution plan
+    if (connection.status !== "healthy") {
+      return failed(
+        structuredError("connection_unhealthy", `Connection backing ${intent.capabilityId} is not healthy (status: ${connection.status})`),
       );
     }
 
@@ -125,7 +205,7 @@ export class CapabilityFabric {
       now: input.now,
     });
 
-    return healthy<PreparedAction>({ resolved, connection, plan, decision });
+    return healthy<PreparedAction>({ resolved, connection, plan, decision, source });
   }
 
   /**

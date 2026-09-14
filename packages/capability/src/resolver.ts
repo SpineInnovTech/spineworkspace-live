@@ -306,7 +306,7 @@ export async function resolveCapability(
     }
 
     // Authorized. Build the envelope.
-    return buildEnvelope(best, authResult.grantedScopes ?? []);
+    return buildEnvelope(best, authResult.grantedScopes ?? [], input.tenantId, input.workspaceId, input.actor.actorId);
   }
 
   // No source had a capability, or all had authorization failures.
@@ -347,13 +347,16 @@ function applyRequirements(
 function buildEnvelope(
   discovery: SourceDiscovery,
   grantedScopes: readonly string[],
+  tenantId: string,
+  workspaceId: string,
+  actorId: string,
 ): ResolvedCapabilityEnvelope {
   const resolved: ResolvedCapability = {
     semanticCapability: discovery.semanticCapability,
     toolCapability: discovery.toolCapability,
     connectionId: discovery.connectionId,
-    tenantId: "", // Will be set by the caller from input.tenantId
-    workspaceId: "", // Will be set by the caller from input.workspaceId
+    tenantId,
+    workspaceId,
   };
 
   return {
@@ -361,7 +364,7 @@ function buildEnvelope(
     provider: discovery.provider,
     resolved,
     authority: {
-      actorId: "", // Will be set by the caller from input.actor
+      actorId,
       scopes: grantedScopes,
     },
     execution: {

@@ -27,6 +27,10 @@ import {
   isHealthy,
   issueApprovalToken,
   policySnapshot,
+  HostCapabilitySourceProvider,
+  ManagedCapabilitySourceProvider,
+  IWNativeCapabilitySourceProvider,
+  ScopeBasedAuthorizationChecker,
   type ActorContext,
   type D1Like,
   type ExpectedEffectDraft,
@@ -97,15 +101,21 @@ function isTrustedService(headers: Headers, env: Env): boolean {
 }
 
 function fabricFor(db: D1Like, connectionsDb?: D1Like): CapabilityFabric {
-  return new CapabilityFabric(
-    createCanonicalRegistry(),
-    // F-V18: connections resolve from the single shared home (EDGE_DB /
-    // spine-cache). Falls back to the authority DB for deployments that have
-    // not yet provisioned the split binding — never silently: the lookup
-    // simply finds no connections there and resolution fails closed.
-    new D1ConnectionLookup(connectionsDb ?? db),
-    new D1PolicySource(db)
-  );
+  const registry = createCanonicalRegistry();
+  const connections = new D1ConnectionLookup(connectionsDb ?? db);
+  const policies = new D1PolicySource(db);
+
+  // Canonical source-provider composition: host → managed → iw-native
+  const resolverOptions = {
+    providers: [
+      new HostCapabilitySourceProvider(registry, connections),
+      new ManagedCapabilitySourceProvider(registry, connections),
+      new IWNativeCapabilitySourceProvider(registry, connections),
+    ],
+    authorizationChecker: new ScopeBasedAuthorizationChecker(),
+  };
+
+  return CapabilityFabric.fromSourceProviders(registry, connections, policies, resolverOptions);
 }
 
 // ── Schemas ─────────────────────────────────────────────────────────────────
