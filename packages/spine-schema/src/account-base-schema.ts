@@ -21,19 +21,16 @@ export type AccountHealthCategory = "critical" | "at_risk" | "healthy" | "champi
 export type PaymentStatus = "current" | "overdue" | "grace_period" | "defaulted";
 
 /**
- * Cross-system external IDs mapping to originating SaaS tools.
- * Fixed invariant: External IDs are captured here rather than scattered.
+ * Cross-system external IDs, keyed by connector identity.
+ *
+ * Canonical-law repair (GATE-08 / RCC-NORM-01 AC3): the canonical schema never
+ * carries provider-named columns (`salesforce_id`, `hubspot_id`, …) — that would
+ * let a provider schema determine the internal business model. Keys are the
+ * connector/binding identity that owns the external record (e.g. the ConnectionBinding's
+ * provider slug); values are that source's external id. Provider names are *values*
+ * of the key, never schema members.
  */
 export interface ExternalSystemIdMap {
-  salesforce_id?: string;
-  hubspot_id?: string;
-  zendesk_id?: string;
-  intercom_id?: string;
-  stripe_customer_id?: string;
-  jira_organization_id?: string;
-  slack_channel_id?: string;
-  mixpanel_group_id?: string;
-  gong_account_id?: string;
   [connector_key: string]: string | undefined;
 }
 

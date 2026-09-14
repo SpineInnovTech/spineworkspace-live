@@ -216,6 +216,10 @@ const ROUTES: [string, RouteTarget][] = [
   ["/api/v1/agents", "INTELLIGENCE"],
   // Workspace routes (must come before /api/v1/connectors to take precedence)
   ["/api/v1/workspace", "BFF"],
+  // Continuity assembler (F-V16): the continuity service verifies the Gateway
+  // assertion itself; this entry must precede the generic /api route so
+  // continuity requests never fall through to Hub Controller.
+  ["/api/v1/continuity", "CONTINUITY"],
   // Semantic continuity facade used by the Product Workbench. This precedes
   // the generic /api route so context never falls through to Hub Controller.
   ["/api/v1/spine-network", "MCP_CONNECTOR"],
@@ -496,6 +500,8 @@ function routeRequest(
       return routeConnectorRequest(request, env);
     case "INTELLIGENCE":
       return routeIntelligenceRequest(request, env);
+    case "CONTINUITY":
+      return routeContinuityRequest(request, env);
     case "KNOWLEDGE":
       return routeKnowledgeRequest(request, env);
     case "INTERNAL_TENANTS":
@@ -671,6 +677,41 @@ function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response>
   }
 
   return resilientFetch("iw-agent-runtime", env.AGENT_RUNTIME, rewrittenRequest, tenantId);
+}
+
+/**
+ * F-V16: forward continuity requests to the continuity service with the
+ * private Gateway assertion. The service verifies the assertion itself and
+ * treats the resolved identity headers as authoritative only then — the
+ * gateway must NOT forward client-supplied identity without having verified
+ * the JWT (this handler is reached only post-auth).
+ */
+function routeContinuityRequest(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+  let rewrittenPath = url.pathname;
+  if (rewrittenPath.startsWith("/api/v1/continuity/")) {
+    rewrittenPath = rewrittenPath.replace("/api/v1/continuity/", "/v1/continuity/");
+  } else if (rewrittenPath === "/api/v1/continuity") {
+    rewrittenPath = "/v1/continuity";
+  }
+
+  if (!env.CONTINUITY) {
+    return Promise.resolve(new Response("CONTINUITY service unavailable", { status: 503 }));
+  }
+
+  const internalHeaders = new Headers(request.headers);
+  // Strip client-forged internal markers, then assert Gateway authority.
+  internalHeaders.delete("cf-worker");
+  internalHeaders.delete("x-iw-gateway-auth");
+  if (env.GATEWAY_CONNECTOR_AUTH_SECRET) {
+    internalHeaders.set("cf-worker", "integratewise-gateway");
+    internalHeaders.set("x-iw-gateway-auth", env.GATEWAY_CONNECTOR_AUTH_SECRET);
+  }
+  const rewrittenUrl = new URL(request.url);
+  rewrittenUrl.pathname = rewrittenPath;
+  const rewrittenRequest = createForwardRequest(rewrittenUrl.toString(), request, internalHeaders);
+
+  return resilientFetch("continuity", env.CONTINUITY, rewrittenRequest, getTenantId(request));
 }
 
 function routeIntelligenceRequest(request: Request, env: Env): Promise<Response> {

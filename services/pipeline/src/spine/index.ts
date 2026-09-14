@@ -6,6 +6,7 @@ import {
   ALL_CANONICAL_ENTITY_TYPES,
 } from "@integratewise/types";
 import { assembleEntity360, assembleEntity360Batch } from "./entity360-assembler.js";
+import { writeCanonicalDoc } from "../canonical/doc-writer.js";
 import { vaultWrite } from "./vault";
 import type { Entity360Request, Entity360BatchRequest } from "@integratewise/types";
 
@@ -1684,25 +1685,23 @@ export default {
           .catch(() => {});
         return json({ success: true, decision: "rejected", proposal_id: body.proposal_id });
       }
-      // Approve → write canonical_doc
+      // Approve → write canonical_doc through the governed writer (GATE-01:
+      // canonical mutation only via the promotion path, never raw SQL here).
       const docId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-      await db
-        .prepare(
-          `INSERT INTO canonical_docs (id, tenant_id, workspace, doc_type, title, content, memory_layer, created_by, approval_id, version, created_at, updated_at)
-         VALUES (?, 'integratewise', ?, ?, ?, ?, 'canonical', ?, ?, 1, ?, ?)`
-        )
-        .bind(
-          docId,
-          proposal.workspace as string,
-          proposal.doc_type as string,
-          proposal.title as string,
-          proposal.proposed_change as string,
-          body.approved_by, // human created_by — Law II satisfied
-          body.proposal_id,
-          now,
-          now
-        )
-        .run();
+      const docWrite = await writeCanonicalDoc(db, {
+        id: docId,
+        tenantId: "integratewise",
+        workspace: proposal.workspace as string,
+        docType: proposal.doc_type as string,
+        title: proposal.title as string,
+        content: proposal.proposed_change as string,
+        createdBy: body.approved_by, // human created_by — Law II satisfied
+        approvalId: body.proposal_id,
+        now,
+      });
+      if (!docWrite.ok) {
+        return json({ error: docWrite.reason }, 403);
+      }
       // Mark proposal approved
       await db
         .prepare(

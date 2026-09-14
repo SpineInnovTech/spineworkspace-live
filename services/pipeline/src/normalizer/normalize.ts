@@ -369,7 +369,7 @@ async function getOrCreateVersion(
   }
   try {
     const existing = await db
-      .prepare(`SELECT version FROM canonical_versions WHERE dedup_key = ?`)
+      .prepare(`SELECT version FROM normalizer_dedup_versions WHERE dedup_key = ?`)
       .bind(dedupKey)
       .first<{ version: number }>();
 
@@ -377,7 +377,7 @@ async function getOrCreateVersion(
       const newVersion = existing.version + 1;
       await db
         .prepare(
-          `UPDATE canonical_versions SET version = ?, updated_at = CURRENT_TIMESTAMP WHERE dedup_key = ?`
+          `UPDATE normalizer_dedup_versions SET version = ?, updated_at = CURRENT_TIMESTAMP WHERE dedup_key = ?`
         )
         .bind(newVersion, dedupKey)
         .run();
@@ -385,7 +385,7 @@ async function getOrCreateVersion(
     }
 
     await db
-      .prepare(`INSERT INTO canonical_versions (dedup_key, version) VALUES (?, 1)`)
+      .prepare(`INSERT INTO normalizer_dedup_versions (dedup_key, version) VALUES (?, 1)`)
       .bind(dedupKey)
       .run();
 
