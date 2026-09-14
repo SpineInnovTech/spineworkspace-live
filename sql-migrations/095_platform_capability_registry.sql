@@ -6,16 +6,16 @@
 -- Canonical allocation:
 --   platform.semantic_capabilities  provider-neutral intent definitions
 --   platform.tool_capabilities      versioned executable provider bindings
---   platform.capability_routes      tenant/workspace host-route policy metadata
---
--- ConnectionBinding is intentionally NOT duplicated here. It is a canonical
--- Spine lifecycle entity (`cnb_`, entity type ConnectionBinding). Routes keep
--- only its stable canonical identity in connection_binding_id.
+--   spine.connection_binding        canonical federated binding lifecycle
+--   platform.capability_routes      tenant/workspace route/policy metadata
 --
 -- Credentials/tokens are never stored in these tables.
 -- =============================================================================
 
 CREATE SCHEMA IF NOT EXISTS platform;
+CREATE SCHEMA IF NOT EXISTS spine;
+
+-- ─── SEMANTIC CAPABILITIES ──────────────────────────────────────────────────
 
 CREATE TABLE IF NOT EXISTS platform.semantic_capabilities (
   id                    TEXT PRIMARY KEY,
@@ -36,6 +36,8 @@ CREATE TABLE IF NOT EXISTS platform.semantic_capabilities (
 
 CREATE INDEX IF NOT EXISTS semantic_capabilities_domain_idx
   ON platform.semantic_capabilities (domain, status);
+
+-- ─── TOOL CAPABILITIES ──────────────────────────────────────────────────────
 
 CREATE TABLE IF NOT EXISTS platform.tool_capabilities (
   id                  TEXT PRIMARY KEY,
@@ -67,9 +69,8 @@ CREATE TABLE IF NOT EXISTS platform.tool_capabilities (
   created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
 
-  -- Discovery != execution. A newly discovered mutating capability cannot be
-  -- enabled until its review state is explicitly approved. Read-only discovery
-  -- may be enabled immediately.
+  -- Discovery != execution. Newly discovered mutating capabilities stay off
+  -- until review explicitly approves them. Read-only discoveries may be enabled.
   CONSTRAINT tool_capabilities_discovery_default_deny CHECK (
     NOT enabled
     OR registration_origin <> 'discovered'
@@ -85,13 +86,47 @@ CREATE INDEX IF NOT EXISTS tool_capabilities_source_idx
 CREATE UNIQUE INDEX IF NOT EXISTS tool_capabilities_provider_operation_version_idx
   ON platform.tool_capabilities (provider, connection_type, operation, version);
 
+-- ─── CANONICAL CONNECTION BINDING ──────────────────────────────────────────
+-- Physical Neon home for the canonical cnb_ ConnectionBinding entity named by
+-- packages/spine-schema. Authorization and operational health remain separate
+-- axes; provider credentials are not copied here.
+
+CREATE TABLE IF NOT EXISTS spine.connection_binding (
+  id                   TEXT PRIMARY KEY,
+  tenant_id            TEXT NOT NULL REFERENCES platform.tenants(id) ON DELETE CASCADE,
+  workspace_id         TEXT NOT NULL,
+  host                 TEXT NOT NULL,
+  provider             TEXT,
+  transport            TEXT NOT NULL
+                       CHECK (transport IN ('mcp', 'host_api', 'native_oauth', 'local', 'a2a')),
+  authorization_status TEXT NOT NULL DEFAULT 'active'
+                       CHECK (authorization_status IN ('active', 'expired', 'revoked', 'degraded')),
+  granted_scopes       TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+  discovered_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at           TIMESTAMPTZ,
+  capability_version   TEXT NOT NULL,
+  health               TEXT NOT NULL DEFAULT 'healthy'
+                       CHECK (health IN ('healthy', 'degraded', 'unavailable')),
+  policy_refs          TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+  created_at           TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at           TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS connection_binding_resolution_idx
+  ON spine.connection_binding (tenant_id, workspace_id, authorization_status, health);
+CREATE INDEX IF NOT EXISTS connection_binding_provider_idx
+  ON spine.connection_binding (tenant_id, workspace_id, provider, transport);
+
+-- ─── CAPABILITY ROUTES ──────────────────────────────────────────────────────
+
 CREATE TABLE IF NOT EXISTS platform.capability_routes (
   route_id              TEXT PRIMARY KEY,
   tenant_id             TEXT NOT NULL REFERENCES platform.tenants(id) ON DELETE CASCADE,
   workspace_id          TEXT NOT NULL,
   capability_id         TEXT NOT NULL
                         REFERENCES platform.semantic_capabilities(id) ON DELETE RESTRICT,
-  connection_binding_id TEXT NOT NULL,
+  connection_binding_id TEXT NOT NULL
+                        REFERENCES spine.connection_binding(id) ON DELETE CASCADE,
   tool_or_action_name   TEXT NOT NULL,
   transport             TEXT NOT NULL
                         CHECK (transport IN ('mcp', 'host_api', 'native_oauth', 'local', 'a2a')),
@@ -127,5 +162,8 @@ COMMENT ON TABLE platform.tool_capabilities IS
 COMMENT ON COLUMN platform.tool_capabilities.source_kind IS
   'Resolver source custody: host, managed, or iw-native. Explicit metadata replaces provider/connector-name inference.';
 
+COMMENT ON TABLE spine.connection_binding IS
+  'Canonical federated ConnectionBinding lifecycle record (cnb_). Stores non-secret authorization/health/binding metadata; credentials remain with the host/provider custody plane.';
+
 COMMENT ON TABLE platform.capability_routes IS
-  'Tenant/workspace host-federation route descriptors. connection_binding_id references the stable canonical Spine ConnectionBinding identity; the binding lifecycle itself is not duplicated here.';
+  'Tenant/workspace host-federation route descriptors bound by FK to the canonical Spine ConnectionBinding identity.';
