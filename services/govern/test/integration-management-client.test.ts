@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { IntegrationManagementRegistryClient } from "../src/integration-management-client";
+import {
+  CapabilityRegistryUnavailableError,
+  IntegrationManagementRegistryClient,
+} from "../src/integration-management-client";
 
 class FakeFetcher {
   readonly requests: Request[] = [];
 
-  async fetch(input: Request | string | URL, init?: RequestInit): Promise<Response> {
+  async fetch(input: Request | string, init?: RequestInit): Promise<Response> {
     const request = input instanceof Request ? input : new Request(String(input), init);
     this.requests.push(request);
     const url = new URL(request.url);
@@ -21,6 +24,14 @@ class FakeFetcher {
           inputSchema: { type: "object" },
         },
       });
+    }
+
+    if (url.pathname.endsWith("/semantic/missing.capability")) {
+      return Response.json({ found: false, capability: null }, { status: 404 });
+    }
+
+    if (url.pathname.endsWith("/semantic/outage.capability")) {
+      return Response.json({ error: "capability_registry_unavailable" }, { status: 503 });
     }
 
     return Response.json({ tools: [], routes: [], bindings: [] });
@@ -43,5 +54,19 @@ describe("IntegrationManagementRegistryClient", () => {
       "http://integration-management/api/v1/capability-registry/semantic/email.send",
     );
     expect(fetcher.requests[0].headers.get("x-service-secret")).toBe("svc-secret");
+  });
+
+  it("returns undefined only for an authoritative 404", async () => {
+    const client = new IntegrationManagementRegistryClient({ fetcher: new FakeFetcher() });
+
+    await expect(client.getSemantic("missing.capability")).resolves.toBeUndefined();
+  });
+
+  it("propagates registry 5xx as authority unavailability instead of no capability", async () => {
+    const client = new IntegrationManagementRegistryClient({ fetcher: new FakeFetcher() });
+
+    await expect(client.getSemantic("outage.capability")).rejects.toBeInstanceOf(
+      CapabilityRegistryUnavailableError,
+    );
   });
 });
