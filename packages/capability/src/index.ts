@@ -4,11 +4,11 @@
  * Canonical Capability Fabric: the single runtime contract for
  *
  *   Intent → Capability → Tool Capability → Connection → Governance
- *          → Approval → Hermes → Provider → Reconciliation → Promotion
+ *     → Approval → Hermes → Provider → Reconciliation → Promotion
  *
  * This package is deliberately dependency-free and contains no provider SDK,
  * no HTTP client and no storage driver, so it can be imported by every service
- * on the chain without dragging provider logic across a boundary.
+ * on the chain without dragging provider logic across the boundary.
  */
 
 export * from "./runtime-result";
@@ -27,9 +27,10 @@ export * from "./execution";
 export * from "./d1-stores";
 export * from "./catalog";
 export * from "./fabric";
+export * from "./resolver";
 
 /**
- * Retained for the existing capability service binding shape. New code should
+ * Retained for existing capability service binding shape. New code should
  * use ToolCapability, which carries provider, version, risk and reversibility.
  *
  * @deprecated Use {@link ToolCapability}.
