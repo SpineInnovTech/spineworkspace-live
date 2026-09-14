@@ -17,13 +17,13 @@ import type {
   Connection,
   ExecutionContext,
   ResolvedCapability,
+  SemanticCapability,
 } from "./contracts";
 import type { EvidenceReference, ExecutionPlan, ExpectedEffectDraft } from "./execution-plan";
 import { createExecutionPlan } from "./execution-plan";
 import type { GovernanceDecision, PolicySnapshot } from "./governance";
 import { evaluate } from "./governance";
 import type { ConnectionLookup } from "./registry";
-import { CapabilityRegistry } from "./registry";
 import {
   PERMISSIVE_AUTH,
   resolveCapability,
@@ -32,7 +32,10 @@ import {
   type ResolvedCapabilityEnvelope,
 } from "./resolver";
 import { failed, healthy, structuredError, type RuntimeResult } from "./runtime-result";
-import { IWNativeCapabilitySourceProvider } from "./source-providers";
+import {
+  IWNativeCapabilitySourceProvider,
+  type CapabilityMetadataLookup,
+} from "./source-providers";
 
 export interface PolicySource {
   snapshotFor(tenantId: string, workspaceId: string): Promise<PolicySnapshot>;
@@ -89,7 +92,7 @@ export class CapabilityFabric {
   private readonly authorizationChecker: AuthorizationChecker;
 
   constructor(
-    readonly registry: CapabilityRegistry,
+    readonly registry: CapabilityMetadataLookup,
     private readonly connections: ConnectionLookup,
     private readonly policies: PolicySource,
     resolution?: CapabilityFabricResolutionOptions,
@@ -208,15 +211,18 @@ export class CapabilityFabric {
   /**
    * Describe the contextual action surface through the same canonical resolver
    * used for execution preparation. There is no second provider-selection loop.
+   *
+   * The metadata source may be synchronous (CapabilityRegistry) or asynchronous
+   * (Integration Management / Neon). When a metadata source has no catalog-wide
+   * listSemantic method, the action surface derives semantic ids from its durable
+   * tool catalog and resolves each provider-neutral semantic definition by id.
    */
   async describeAvailableActions(
     actor: ActorContext,
     options: { capabilityIds?: readonly string[] } = {},
   ): Promise<readonly CapabilitySurfaceItem[]> {
     const policy = await this.policies.snapshotFor(actor.tenantId, actor.workspaceId);
-    const wanted = options.capabilityIds
-      ? this.registry.listSemantic().filter((capability) => options.capabilityIds?.includes(capability.id))
-      : this.registry.listSemantic();
+    const wanted = await listSurfaceSemantics(this.registry, options.capabilityIds);
     const surface: CapabilitySurfaceItem[] = [];
 
     for (const semantic of wanted) {
@@ -300,6 +306,34 @@ export class CapabilityFabric {
 
     return surface.sort((a, b) => a.capabilityId.localeCompare(b.capabilityId));
   }
+}
+
+async function listSurfaceSemantics(
+  metadata: CapabilityMetadataLookup,
+  requestedIds?: readonly string[],
+): Promise<readonly SemanticCapability[]> {
+  if (requestedIds) {
+    const semantics = await Promise.all(
+      [...new Set(requestedIds)].map((capabilityId) => metadata.getSemantic(capabilityId)),
+    );
+    return semantics.filter((value): value is SemanticCapability => Boolean(value));
+  }
+
+  const withCatalog = metadata as CapabilityMetadataLookup & {
+    listSemantic?: () =>
+      | readonly SemanticCapability[]
+      | Promise<readonly SemanticCapability[]>;
+  };
+  if (typeof withCatalog.listSemantic === "function") {
+    return await withCatalog.listSemantic();
+  }
+
+  const tools = await metadata.listTools();
+  const capabilityIds = [...new Set(tools.map((tool) => tool.capabilityId))];
+  const semantics = await Promise.all(
+    capabilityIds.map((capabilityId) => metadata.getSemantic(capabilityId)),
+  );
+  return semantics.filter((value): value is SemanticCapability => Boolean(value));
 }
 
 /** Static policy source. Real deployments read the snapshot from Governance. */
