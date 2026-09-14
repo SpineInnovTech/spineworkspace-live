@@ -17,6 +17,7 @@
  * must not leak into Work, Twin, Spine, or business-context contracts.
  */
 
+import type { ExecutionBindingAuthority } from "./binding-authority";
 import type {
   ActorContext,
   CapabilityIntent,
@@ -38,14 +39,8 @@ import type {
  */
 export type CapabilitySource = "host" | "managed" | "iw-native";
 
-/**
- * Ordered precedence. Lower number = tried first.
- */
-const SOURCE_PRECEDENCE: readonly CapabilitySource[] = [
-  "host",
-  "managed",
-  "iw-native",
-] as const;
+/** Ordered precedence. Lower number = tried first. */
+const SOURCE_PRECEDENCE: readonly CapabilitySource[] = ["host", "managed", "iw-native"] as const;
 
 // ---------------------------------------------------------------------------
 // Resolution input / output
@@ -74,28 +69,22 @@ export interface ResolveCapabilityInput {
  * Enriched resolution result that carries source and provenance metadata
  * alongside the standard ResolvedCapability.
  *
- * The source/provenance fields are resolver-layer metadata. They do NOT
- * leak into the canonical ResolvedCapability contract (which remains
- * provider-free above the tool capability boundary).
+ * Provider identity stays provenance/execution metadata; the binding authority
+ * is a non-secret lifecycle projection consumed by Governance.
  */
 export interface ResolvedCapabilityEnvelope {
-  /** The capability source that won resolution. */
   readonly source: CapabilitySource;
-  /** The provider identifier (e.g. "salesforce", "pipedream", "hubspot"). */
   readonly provider?: string;
-  /** The canonical resolved capability — transport-independent governance contract. */
   readonly resolved: ResolvedCapability;
-  /** Authority context for downstream governance. */
   readonly authority: {
     readonly actorId: string;
     readonly scopes: readonly string[];
+    readonly binding: ExecutionBindingAuthority;
   };
-  /** Execution binding details. */
   readonly execution: {
     readonly transport: CapabilityTransport;
     readonly handlerRef: string;
   };
-  /** Provenance for audit trail. */
   readonly provenance: {
     readonly resolver: string;
     readonly discoveredAt: string;
@@ -126,29 +115,10 @@ export type ResolutionResult = ResolvedCapabilityEnvelope | ResolutionFailure;
 // Source provider interface
 // ---------------------------------------------------------------------------
 
-/**
- * A source provider discovers capabilities from a specific source.
- *
- * Each source (host, managed, iw-native) implements this interface.
- * The resolver calls discover() in precedence order. The first source
- * that returns a valid, authorized capability wins.
- */
 export interface CapabilitySourceProvider {
   readonly source: CapabilitySource;
   readonly priority: number;
-
-  /**
-   * Discover capabilities matching the intent for this tenant.
-   *
-   * Returns empty array if no capability found — this is NOT an error,
-   * it means this source doesn't serve this intent.
-   *
-   * Returns capabilities that are available but potentially unauthorized —
-   * the resolver will check authorization separately.
-   */
-  discover(
-    input: ResolveCapabilityInput,
-  ): Promise<SourceDiscovery[]>;
+  discover(input: ResolveCapabilityInput): Promise<SourceDiscovery[]>;
 }
 
 export interface SourceDiscovery {
@@ -159,6 +129,7 @@ export interface SourceDiscovery {
   readonly connectionId: string;
   readonly connectionRef?: string;
   readonly scopes: readonly string[];
+  readonly bindingAuthority: ExecutionBindingAuthority;
   readonly transport: CapabilityTransport;
   readonly handlerRef: string;
 }
@@ -167,16 +138,6 @@ export interface SourceDiscovery {
 // Authorization checker interface
 // ---------------------------------------------------------------------------
 
-/**
- * Checks whether an actor is authorized to use a discovered capability.
- *
- * This is a separate concern from discovery. Discovery finds what exists;
- * authorization checks whether this actor may use it.
- *
- * CRITICAL: If authorization fails for a host capability, the resolver
- * MUST return an authorization_denied failure. It must NOT fall through
- * to a lower-precedence source.
- */
 export interface AuthorizationChecker {
   check(
     actor: ActorContext,
@@ -196,26 +157,13 @@ export interface AuthorizationResult {
 // ---------------------------------------------------------------------------
 
 export interface CapabilityResolverOptions {
-  /**
-   * Source providers in any order. The resolver applies canonical precedence
-   * (host > managed > iw-native) regardless of insertion order.
-   */
+  /** Providers may be supplied in any order; canonical precedence always wins. */
   readonly providers: readonly CapabilitySourceProvider[];
   readonly authorizationChecker: AuthorizationChecker;
 }
 
 /**
  * Resolve a semantic capability intent to a bound, authorized capability.
- *
- * Resolution order:
- *   1. Host-controlled capability (host MCP, host API, host-connected)
- *   2. Managed capability provider (Pipedream, Composio, etc.)
- *   3. IW-native adapter (packages/connectors)
- *   4. No capability → explicit unresolved result
- *
- * Authorization failure at any precedence level is TERMINAL for that source.
- * If a host capability exists but the actor is unauthorized, the resolver
- * returns authorization_denied — it does NOT fall through to managed.
  */
 export async function resolveCapability(
   options: CapabilityResolverOptions,
@@ -223,7 +171,6 @@ export async function resolveCapability(
 ): Promise<ResolutionResult> {
   const { providers, authorizationChecker } = options;
 
-  // Sort providers by canonical precedence.
   const sorted = [...providers].sort((a, b) => {
     const aIdx = SOURCE_PRECEDENCE.indexOf(a.source);
     const bIdx = SOURCE_PRECEDENCE.indexOf(b.source);
@@ -234,50 +181,31 @@ export async function resolveCapability(
 
   for (const provider of sorted) {
     const discoveries = await provider.discover(input);
+    if (discoveries.length === 0) continue;
 
-    if (discoveries.length === 0) {
-      // This source has no capability for this intent. Try next.
-      continue;
-    }
-
-    // Filter by requirements if specified.
     const filtered = applyRequirements(discoveries, input.requirements);
-    if (filtered.length === 0) {
-      // Capabilities exist but don't meet requirements.
-      // This is a "requirements not met" for this source, but we continue
-      // to lower-precedence sources — requirements filtering is not authorization.
-      continue;
+    if (filtered.length === 0) continue;
+
+    const best = filtered[0];
+
+    // Source providers are trusted runtime adapters, but tenant/workspace scope
+    // is still verified here so a bad adapter cannot cross a trust boundary.
+    if (
+      best.bindingAuthority.tenantId !== input.tenantId ||
+      best.bindingAuthority.workspaceId !== input.workspaceId ||
+      best.bindingAuthority.id !== best.connectionId
+    ) {
+      return {
+        resolved: false,
+        reason: "connection_unavailable",
+        source: provider.source,
+        detail: "Resolved binding authority does not match the requested tenant/workspace scope.",
+      };
     }
 
-    // Check authorization for the first (best) matching discovery.
-    const best = filtered[0];
-    const authResult = await authorizationChecker.check(
-      input.actor,
-      best,
-      input,
-    );
+    const authResult = await authorizationChecker.check(input.actor, best, input);
 
     if (!authResult.authorized) {
-      // CRITICAL: Authorization failure is terminal.
-      //
-      // If host has a capability but this actor is unauthorized, we do NOT
-      // silently fall through to managed/native. That would bypass governance.
-      //
-      // Record the first authorization failure. If NO other source succeeds,
-      // this is the error we return. If a lower-precedence source does succeed,
-      // we STILL prefer the authorization failure — because the actor should
-      // know they were denied at the higher-precedence source.
-      //
-      // Actually — let me reconsider. The question is: if host denies, should
-      // managed be tried? The answer is NO for host, but YES for managed→native.
-      //
-      // The rule is: if a source EXISTS and is UNAUTHORIZED, that is terminal.
-      // The actor must fix authorization at that source, not bypass it.
-      //
-      // Exception: managed → iw-native fallback IS allowed because neither
-      // is "the authoritative source" — they're both IW-controlled paths.
-      // Only host denial is terminal.
-
       if (provider.source === "host") {
         return {
           resolved: false,
@@ -285,13 +213,10 @@ export async function resolveCapability(
           source: "host",
           detail:
             authResult.reason ??
-            "Actor is not authorized for this host capability. " +
-              "Resolution does not fall through to lower-precedence sources.",
+            "Actor is not authorized for this host capability. Resolution does not fall through to lower-precedence sources.",
         };
       }
 
-      // For managed/native, record the failure but continue to next source.
-      // This allows managed → iw-native fallback.
       if (!firstAuthorizationFailure) {
         firstAuthorizationFailure = {
           resolved: false,
@@ -303,26 +228,19 @@ export async function resolveCapability(
       continue;
     }
 
-    // Authorized. Build the envelope.
     return buildEnvelope(best, authResult.grantedScopes ?? [], input);
   }
 
-  // No source had a capability, or all had authorization failures.
-  if (firstAuthorizationFailure) {
-    return firstAuthorizationFailure;
-  }
+  if (firstAuthorizationFailure) return firstAuthorizationFailure;
 
   return {
     resolved: false,
     reason: "no_capability_found",
-    detail: `No capability found for intent "${input.intent.capabilityId}" ` +
+    detail:
+      `No capability found for intent "${input.intent.capabilityId}" ` +
       `across sources: ${sorted.map((p) => p.source).join(", ")}`,
   };
 }
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 function applyRequirements(
   discoveries: SourceDiscovery[],
@@ -330,14 +248,8 @@ function applyRequirements(
 ): SourceDiscovery[] {
   if (!requirements) return discoveries;
 
-  return discoveries.filter((d) => {
-    if (requirements.transport && d.transport !== requirements.transport) {
-      return false;
-    }
-    // Risk class and reversibility filtering would be checked here
-    // if the SourceDiscovery carried those fields. For now, the
-    // tool capability on the resolved side carries them, and
-    // governance enforces them post-resolution.
+  return discoveries.filter((discovery) => {
+    if (requirements.transport && discovery.transport !== requirements.transport) return false;
     return true;
   });
 }
@@ -362,6 +274,7 @@ function buildEnvelope(
     authority: {
       actorId: input.actor.actorId,
       scopes: grantedScopes,
+      binding: discovery.bindingAuthority,
     },
     execution: {
       transport: discovery.transport,
@@ -375,34 +288,19 @@ function buildEnvelope(
   };
 }
 
-// ---------------------------------------------------------------------------
-// Convenience: no-op authorization checker (for testing)
-// ---------------------------------------------------------------------------
-
-/**
- * Authorization checker that permits everything. Useful for testing
- * resolution precedence without authorization concerns.
- *
- * NEVER use in production.
- */
+/** Authorization checker that permits everything. Tests only. */
 export const PERMISSIVE_AUTH: AuthorizationChecker = {
   async check() {
     return { authorized: true, grantedScopes: [] };
   },
 };
 
-/**
- * Authorization checker that denies everything for a specific source.
- * Useful for testing the authorization-does-not-fall-through invariant.
- */
+/** Test helper for exercising source-specific authorization denial. */
 export function denyForSource(source: CapabilitySource): AuthorizationChecker {
   return {
     async check(_actor, discovery) {
       if (discovery.source === source) {
-        return {
-          authorized: false,
-          reason: `Denied for source: ${source}`,
-        };
+        return { authorized: false, reason: `Denied for source: ${source}` };
       }
       return { authorized: true, grantedScopes: [] };
     },
