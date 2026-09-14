@@ -3,9 +3,9 @@
  *
  * Hermes calls exactly two routes here, and neither accepts a provider name, a
  * URL or an operation from the caller. The tool capability id is looked up in
- * the canonical registry, the connection is verified against the tenant, and
- * the operation comes from the registry entry — so a caller cannot widen what
- * it is allowed to do by renaming its request.
+ * the durable canonical registry, the connection is verified against the tenant,
+ * and the operation comes from the registry entry — so a caller cannot widen
+ * what it is allowed to do by renaming its request.
  *
  * Credentials never leave this service.
  */
@@ -13,20 +13,20 @@
 import { Hono } from "hono";
 import { z } from "zod";
 
+import type { ObservedEffect, ToolCapability } from "@integratewise/capability";
 import {
-  createCanonicalRegistry,
-  type ObservedEffect,
-  type ToolCapability,
-} from "@integratewise/capability";
+  getDurableTool,
+  listDurableTools,
+  ToolRegistryUnavailableError,
+} from "../durable-tool-registry";
 
 interface CapabilityEnv {
   EDGE_DB?: D1Database;
   LOADER?: Fetcher;
+  INTEGRATION_MANAGEMENT?: Fetcher;
   SERVICE_SECRET?: string;
   ENVIRONMENT?: string;
 }
-
-const registry = createCanonicalRegistry();
 
 const app = new Hono<{ Bindings: CapabilityEnv }>();
 
@@ -125,6 +125,21 @@ async function loadConnection(
   return row ?? null;
 }
 
+function registryUnavailable(c: { json: (body: unknown, status?: number) => Response }, error: unknown) {
+  const status = error instanceof ToolRegistryUnavailableError ? error.status : 503;
+  return c.json(
+    {
+      error: {
+        code: "capability_registry_unavailable",
+        message: "Durable capability metadata is unavailable",
+        upstream_status: status,
+        retryable: true,
+      },
+    },
+    503,
+  );
+}
+
 /**
  * Re-check the binding on this side of the boundary. Hermes already verified
  * it, but the connector must not take that on trust.
@@ -183,13 +198,17 @@ app.post("/internal/capability/connections", async (c) => {
   }
   const body = parsed.data;
 
-  // A connection is only useful if some registered tool capability can bind to
-  // it. Recording one that nothing can use would be a silent dead end.
-  const bindable = registry
-    .listTools()
-    .some(
-      (tool) => tool.provider === body.provider && tool.connectionType === body.connection_type
-    );
+  // A connection is only useful if some durable tool capability can bind to it.
+  // Recording one that nothing can use would be a silent dead end.
+  let tools: readonly ToolCapability[];
+  try {
+    tools = await listDurableTools(c.env);
+  } catch (error) {
+    return registryUnavailable(c, error);
+  }
+  const bindable = tools.some(
+    (tool) => tool.provider === body.provider && tool.connectionType === body.connection_type
+  );
   if (!bindable) {
     return c.json(
       {
@@ -298,7 +317,12 @@ app.post("/internal/capability/dispatch", async (c) => {
     );
   }
 
-  const tool = registry.getTool(parsed.data.tool_capability_id);
+  let tool: ToolCapability | undefined;
+  try {
+    tool = await getDurableTool(c.env, parsed.data.tool_capability_id);
+  } catch (error) {
+    return registryUnavailable(c, error);
+  }
   const connection = await loadConnection(c.env, tenantId, parsed.data.connection_id);
   const problem = bindingProblem(tool, connection);
   if (problem || !tool || !connection) {
@@ -321,7 +345,8 @@ app.post("/internal/capability/dispatch", async (c) => {
     );
   }
 
-  // The operation is taken from the registry entry, never from the caller.
+  // The operation is rehydrated by exact versioned tool id from the durable
+  // registry, never accepted from the caller and never re-selected here.
   const res = await c.env.LOADER.fetch(
     new Request(
       `https://loader/internal/connections/${encodeURIComponent(connection.id)}/operations/${encodeURIComponent(tool.operation)}`,
@@ -395,7 +420,12 @@ app.post("/internal/capability/observe", async (c) => {
     return c.json({ error: { code: "invalid_observe", message: "Invalid observe payload" } }, 400);
   }
 
-  const tool = registry.getTool(parsed.data.tool_capability_id);
+  let tool: ToolCapability | undefined;
+  try {
+    tool = await getDurableTool(c.env, parsed.data.tool_capability_id);
+  } catch (error) {
+    return registryUnavailable(c, error);
+  }
   const connection = await loadConnection(c.env, tenantId, parsed.data.connection_id);
   if (!tool || !connection || !c.env.LOADER || !parsed.data.provider_reference) {
     // Nothing observed. Reconciliation then refuses to report completion —
@@ -422,8 +452,8 @@ app.post("/internal/capability/observe", async (c) => {
   const record = (await res.json().catch(() => null)) as Record<string, unknown> | null;
   if (!record) return c.json({ observed_effects: [] });
 
-  // The signature comes from the registry, exactly as the plan's expected
-  // effects did, so reconciliation compares like with like.
+  // The signature comes from the same exact durable tool version as dispatch,
+  // so reconciliation compares like with like.
   const observed: ObservedEffect = {
     kind: tool.effectSignature.kind,
     operation: tool.effectSignature.operation,
