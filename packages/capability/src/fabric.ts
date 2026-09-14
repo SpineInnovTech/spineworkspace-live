@@ -156,6 +156,20 @@ export class CapabilityFabric {
           structuredError("connection_unavailable", "Resolved connection is no longer available"),
         );
       }
+
+      if (connection.status !== "healthy") {
+        return failed(
+          structuredError(
+            "connection_unhealthy",
+            `Resolved connection is ${connection.status}`,
+            {
+              retryable: connection.status === "degraded" || connection.status === "unavailable",
+              detail: { status: connection.status },
+            },
+          ),
+        );
+      }
+
       binding = bindingAuthorityFromConnection(connection);
     }
 
