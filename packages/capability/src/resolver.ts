@@ -66,6 +66,7 @@ export interface ResolvedCapabilityEnvelope {
 
 export type ResolutionFailureReason =
   | "no_capability_found"
+  | "no_connection"
   | "authorization_denied"
   | "connection_unavailable"
   | "requirements_not_met";
@@ -143,7 +144,7 @@ export async function resolveCapability(
   for (const provider of sorted) {
     const result = await provider.discover(input);
     capabilityFoundInAnySource = capabilityFoundInAnySource || result.capabilityFound;
-    const discoveries = result.discoveries;
+    const discoveries: SourceDiscovery[] = [...result.discoveries];
     if (discoveries.length === 0) continue;
 
     const filtered = applyRequirements(discoveries, input.requirements);

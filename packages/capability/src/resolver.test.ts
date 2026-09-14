@@ -24,7 +24,6 @@ import {
   type CapabilitySourceProvider,
   type ResolveCapabilityInput,
   type SourceDiscovery,
-  type SourceDiscoveryResult,
 } from "./resolver";
 
 const SEMANTIC_CRM_UPDATE: SemanticCapability = {
