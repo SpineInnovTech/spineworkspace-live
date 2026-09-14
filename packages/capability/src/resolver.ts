@@ -12,9 +12,6 @@
  * The caller chooses a semantic intent ("crm.account.update"). The resolver
  * determines how that intent is satisfied. The caller never chooses Pipedream,
  * Salesforce, Nango, or any connector.
- *
- * Provider transport, authentication, API implementation and execution details
- * must not leak into Work, Twin, Spine, or business-context contracts.
  */
 
 import type { ExecutionBindingAuthority } from "./binding-authority";
@@ -27,24 +24,9 @@ import type {
   ToolCapability,
 } from "./contracts";
 
-// ---------------------------------------------------------------------------
-// Source taxonomy
-// ---------------------------------------------------------------------------
-
-/**
- * The three capability sources in precedence order.
- * "host" = host-controlled or host-connected deployment (the host provides the capability)
- * "managed" = managed integration provider (Pipedream, Composio, Zapier, etc.)
- * "iw-native" = IW-owned adapter (packages/connectors, last resort)
- */
 export type CapabilitySource = "host" | "managed" | "iw-native";
 
-/** Ordered precedence. Lower number = tried first. */
 const SOURCE_PRECEDENCE: readonly CapabilitySource[] = ["host", "managed", "iw-native"] as const;
-
-// ---------------------------------------------------------------------------
-// Resolution input / output
-// ---------------------------------------------------------------------------
 
 export interface ResolveCapabilityInput {
   readonly tenantId: string;
@@ -56,22 +38,12 @@ export interface ResolveCapabilityInput {
     readonly origin: "workbench" | "twin" | "mcp" | "automation";
   };
   readonly requirements?: {
-    /** If set, resolver only considers capabilities at or below this risk class. */
     readonly maxRiskClass?: "read" | "low" | "medium" | "high" | "critical";
-    /** If set, resolver only considers capabilities with this reversibility or better. */
     readonly maxReversibility?: "reversible" | "compensatable" | "irreversible";
-    /** If set, resolver only considers capabilities exposed via this transport. */
     readonly transport?: CapabilityTransport;
   };
 }
 
-/**
- * Enriched resolution result that carries source and provenance metadata
- * alongside the standard ResolvedCapability.
- *
- * Provider identity stays provenance/execution metadata; the binding authority
- * is a non-secret lifecycle projection consumed by Governance.
- */
 export interface ResolvedCapabilityEnvelope {
   readonly source: CapabilitySource;
   readonly provider?: string;
@@ -92,10 +64,6 @@ export interface ResolvedCapabilityEnvelope {
   };
 }
 
-// ---------------------------------------------------------------------------
-// Resolution failure types
-// ---------------------------------------------------------------------------
-
 export type ResolutionFailureReason =
   | "no_capability_found"
   | "authorization_denied"
@@ -111,14 +79,16 @@ export interface ResolutionFailure {
 
 export type ResolutionResult = ResolvedCapabilityEnvelope | ResolutionFailure;
 
-// ---------------------------------------------------------------------------
-// Source provider interface
-// ---------------------------------------------------------------------------
-
 export interface CapabilitySourceProvider {
   readonly source: CapabilitySource;
   readonly priority: number;
   discover(input: ResolveCapabilityInput): Promise<SourceDiscovery[]>;
+}
+
+/** Constraints discovered from the source but evaluated by authorization. */
+export interface SourceAuthorizationConstraints {
+  readonly allowedRoles?: readonly string[];
+  readonly policyRefs?: readonly string[];
 }
 
 export interface SourceDiscovery {
@@ -130,13 +100,10 @@ export interface SourceDiscovery {
   readonly connectionRef?: string;
   readonly scopes: readonly string[];
   readonly bindingAuthority: ExecutionBindingAuthority;
+  readonly authorization?: SourceAuthorizationConstraints;
   readonly transport: CapabilityTransport;
   readonly handlerRef: string;
 }
-
-// ---------------------------------------------------------------------------
-// Authorization checker interface
-// ---------------------------------------------------------------------------
 
 export interface AuthorizationChecker {
   check(
@@ -152,30 +119,18 @@ export interface AuthorizationResult {
   readonly grantedScopes?: readonly string[];
 }
 
-// ---------------------------------------------------------------------------
-// Resolver
-// ---------------------------------------------------------------------------
-
 export interface CapabilityResolverOptions {
-  /** Providers may be supplied in any order; canonical precedence always wins. */
   readonly providers: readonly CapabilitySourceProvider[];
   readonly authorizationChecker: AuthorizationChecker;
 }
 
-/**
- * Resolve a semantic capability intent to a bound, authorized capability.
- */
 export async function resolveCapability(
   options: CapabilityResolverOptions,
   input: ResolveCapabilityInput,
 ): Promise<ResolutionResult> {
-  const { providers, authorizationChecker } = options;
-
-  const sorted = [...providers].sort((a, b) => {
-    const aIdx = SOURCE_PRECEDENCE.indexOf(a.source);
-    const bIdx = SOURCE_PRECEDENCE.indexOf(b.source);
-    return aIdx - bIdx;
-  });
+  const sorted = [...options.providers].sort(
+    (a, b) => SOURCE_PRECEDENCE.indexOf(a.source) - SOURCE_PRECEDENCE.indexOf(b.source),
+  );
 
   let firstAuthorizationFailure: ResolutionFailure | undefined;
 
@@ -187,9 +142,6 @@ export async function resolveCapability(
     if (filtered.length === 0) continue;
 
     const best = filtered[0];
-
-    // Source providers are trusted runtime adapters, but tenant/workspace scope
-    // is still verified here so a bad adapter cannot cross a trust boundary.
     if (
       best.bindingAuthority.tenantId !== input.tenantId ||
       best.bindingAuthority.workspaceId !== input.workspaceId ||
@@ -203,8 +155,7 @@ export async function resolveCapability(
       };
     }
 
-    const authResult = await authorizationChecker.check(input.actor, best, input);
-
+    const authResult = await options.authorizationChecker.check(input.actor, best, input);
     if (!authResult.authorized) {
       if (provider.source === "host") {
         return {
@@ -238,7 +189,7 @@ export async function resolveCapability(
     reason: "no_capability_found",
     detail:
       `No capability found for intent "${input.intent.capabilityId}" ` +
-      `across sources: ${sorted.map((p) => p.source).join(", ")}`,
+      `across sources: ${sorted.map((provider) => provider.source).join(", ")}`,
   };
 }
 
@@ -247,11 +198,9 @@ function applyRequirements(
   requirements?: ResolveCapabilityInput["requirements"],
 ): SourceDiscovery[] {
   if (!requirements) return discoveries;
-
-  return discoveries.filter((discovery) => {
-    if (requirements.transport && discovery.transport !== requirements.transport) return false;
-    return true;
-  });
+  return discoveries.filter(
+    (discovery) => !requirements.transport || discovery.transport === requirements.transport,
+  );
 }
 
 function buildEnvelope(
@@ -259,18 +208,16 @@ function buildEnvelope(
   grantedScopes: readonly string[],
   input: ResolveCapabilityInput,
 ): ResolvedCapabilityEnvelope {
-  const resolved: ResolvedCapability = {
-    semanticCapability: discovery.semanticCapability,
-    toolCapability: discovery.toolCapability,
-    connectionId: discovery.connectionId,
-    tenantId: input.tenantId,
-    workspaceId: input.workspaceId,
-  };
-
   return {
     source: discovery.source,
     provider: discovery.provider,
-    resolved,
+    resolved: {
+      semanticCapability: discovery.semanticCapability,
+      toolCapability: discovery.toolCapability,
+      connectionId: discovery.connectionId,
+      tenantId: input.tenantId,
+      workspaceId: input.workspaceId,
+    },
     authority: {
       actorId: input.actor.actorId,
       scopes: grantedScopes,
@@ -288,14 +235,13 @@ function buildEnvelope(
   };
 }
 
-/** Authorization checker that permits everything. Tests only. */
+/** Tests only; production composition must use an enforcing checker. */
 export const PERMISSIVE_AUTH: AuthorizationChecker = {
   async check() {
     return { authorized: true, grantedScopes: [] };
   },
 };
 
-/** Test helper for exercising source-specific authorization denial. */
 export function denyForSource(source: CapabilitySource): AuthorizationChecker {
   return {
     async check(_actor, discovery) {
