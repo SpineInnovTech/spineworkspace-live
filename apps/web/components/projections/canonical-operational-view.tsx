@@ -16,7 +16,7 @@ import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
 } from "@/components/projections/domain-view-shell";
-import type { ResolvedDomainView } from "@/lib/projection-runtime-contract";
+import type { ResolvedDomainView } from "@/components/projections/domain-view-shell";
 
 export interface CanonicalOperationalViewProps {
   view: ResolvedDomainView;

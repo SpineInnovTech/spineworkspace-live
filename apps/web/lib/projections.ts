@@ -49,7 +49,8 @@ export type AccessCapability =
   | "work:approve"
   | "knowledge:read"
   | "platform:read"
-  | "admin:read";
+  | "admin:read"
+  | `${string}.*`;
 export type SyncMode = "webhook" | "connector" | "pipeline" | "workflow";
 
 /**
