@@ -7,8 +7,9 @@ import type {
   ToolCapability,
 } from "./contracts";
 import { CapabilityRegistry, type ConnectionLookup } from "./registry";
-import type { ResolveCapabilityInput } from "./resolver";
+import { resolveCapability, type ResolveCapabilityInput } from "./resolver";
 import {
+  BINDING_AUTHORIZATION,
   HostCapabilitySourceProvider,
   IWNativeCapabilitySourceProvider,
   ManagedCapabilitySourceProvider,
@@ -179,7 +180,7 @@ const classifier: ConnectionSourceClassifier = (connection) => {
 };
 
 describe("Capability source providers", () => {
-  it("discovers only active, healthy host bindings and routes", async () => {
+  it("discovers active, healthy host bindings and routes", async () => {
     const provider = new HostCapabilitySourceProvider(
       registry,
       new StaticBindingLookup([hostBinding]),
@@ -202,15 +203,36 @@ describe("Capability source providers", () => {
     expect(discoveries[0].handlerRef).toBe("route_host_account_update:account.update");
   });
 
-  it("does not expose revoked or unhealthy host bindings", async () => {
+  it("keeps a revoked host capability discoverable so authorization denial is terminal", async () => {
     const revoked: ConnectionBinding = { ...hostBinding, authorizationStatus: "revoked" };
-    const provider = new HostCapabilitySourceProvider(
+    const hostProvider = new HostCapabilitySourceProvider(
       registry,
       new StaticBindingLookup([revoked]),
       new StaticRouteLookup([hostRoute]),
     );
+    const managedProvider = new ManagedCapabilitySourceProvider(
+      registry,
+      new StaticConnectionLookup([managedConnection]),
+      classifier,
+    );
 
-    expect(await provider.discover(input)).toEqual([]);
+    const discoveries = await hostProvider.discover(input);
+    expect(discoveries).toHaveLength(1);
+    expect(discoveries[0].bindingAuthority.kind).toBe("host_binding");
+
+    const result = await resolveCapability(
+      {
+        providers: [managedProvider, hostProvider],
+        authorizationChecker: BINDING_AUTHORIZATION,
+      },
+      input,
+    );
+
+    expect(result).toMatchObject({
+      resolved: false,
+      reason: "authorization_denied",
+      source: "host",
+    });
   });
 
   it("discovers managed connections without provider API knowledge", async () => {
@@ -253,7 +275,7 @@ describe("Capability source providers", () => {
     expect(discoveries[0].toolCapability.id).toBe(nativeTool.id);
   });
 
-  it("ignores unhealthy operational connections so resolution can fall through", async () => {
+  it("keeps unhealthy operational connections discoverable for the Fabric health gate", async () => {
     const degraded: Connection = { ...managedConnection, status: "degraded" };
     const provider = new ManagedCapabilitySourceProvider(
       registry,
@@ -261,6 +283,11 @@ describe("Capability source providers", () => {
       classifier,
     );
 
-    expect(await provider.discover(input)).toEqual([]);
+    const discoveries = await provider.discover(input);
+    expect(discoveries).toHaveLength(1);
+    expect(discoveries[0].bindingAuthority).toMatchObject({
+      kind: "operational_connection",
+      status: "degraded",
+    });
   });
 });
