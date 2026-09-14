@@ -117,7 +117,7 @@ const toolMap: Record<string, ToolHandler> = {
       a.eventType,
       a.url,
       a.tenantId,
-      a.secret
+      a.secret,
     );
   },
   "webhooks.pause": (args) => {
@@ -171,13 +171,12 @@ const toolMap: Record<string, ToolHandler> = {
     return schemaManager.diff(a.oldSchemaId, a.newSchemaId);
   },
 
-  // Legacy host discovery cache. This remains compatibility-only; canonical
+  // Legacy host discovery cache. Remains compatibility-only; canonical
   // Capability Fabric metadata is persisted through /api/v1/capability-registry/*.
   "discovery.register": (args) => {
     const a = args as any;
     const tenantId = a.tenantId || "default";
-    return connectorManager.registerDiscoveredTool({
-      tenantId,
+    return connectorManager.registerDiscoveredTool(tenantId, {
       toolId: a.toolId,
       platform: a.platform,
       config: a.config,
@@ -206,11 +205,11 @@ function buildApp(_env: Bindings) {
     c.json({
       ok: true,
       capability_registry: c.env.DATABASE_URL ? "durable" : "unavailable",
-      environment: c.env.ENVIRONMENT ?? "production",
-    })
+      environment: c.env.ENVIRONMENT || "production",
+    }),
   );
 
-  // ── Durable Capability Fabric metadata authority ──────────────────────────
+  // Durable Capability Fabric metadata authority ──────────────────────────
 
   app.get("/api/v1/capability-registry/semantic/:id", async (c) => {
     const registry = capabilityRegistry(c.env);
@@ -223,8 +222,9 @@ function buildApp(_env: Bindings) {
   app.get("/api/v1/capability-registry/tools", async (c) => {
     const registry = capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
-    const tools = await registry.listTools(c.req.query("capability_id") || undefined);
-    return c.json({ tools });
+    const capabilityId = c.req.query("capabilityId") || undefined;
+    const tools = await registry.listTools(capabilityId);
+    return c.json({ tools, total: tools.length });
   });
 
   app.get("/api/v1/capability-registry/routes", async (c) => {
@@ -232,38 +232,40 @@ function buildApp(_env: Bindings) {
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const tenantId = c.req.header("x-tenant-id");
     const workspaceId = c.req.header("x-workspace-id");
-    const capabilityId = c.req.query("capability_id");
+    const capabilityId = c.req.query("capabilityId");
     if (!tenantId || !workspaceId || !capabilityId) {
-      return c.json({ error: "tenant_workspace_capability_required" }, 400);
+      return c.json({ error: "missing x-tenant-id, x-workspace-id, or capabilityId" }, 400);
     }
     const routes = await registry.listRoutes({ tenantId, workspaceId, capabilityId });
-    return c.json({ routes });
+    return c.json({ routes, total: routes.length });
   });
 
   app.post("/api/v1/capability-registry/semantic", async (c) => {
     const registry = capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
-    const body = (await c.req.json().catch(() => null)) as
-      | { capability?: SemanticCapability; version?: string }
-      | null;
+    const body = (await c.req.json().catch(() => null)) as {
+      capability?: SemanticCapability;
+      version?: string;
+    } | null;
     if (!body?.capability || !isSemanticCapability(body.capability)) {
       return c.json({ error: "invalid_semantic_capability" }, 400);
     }
     await registry.upsertSemantic(body.capability, body.version);
-    return c.json({ persisted: true, capability_id: body.capability.id }, 201);
+    return c.json({ persisted: true, id: body.capability.id }, 201);
   });
 
   app.post("/api/v1/capability-registry/tool", async (c) => {
     const registry = capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
-    const body = (await c.req.json().catch(() => null)) as
-      | { tool?: ToolCapability; registration?: CapabilityToolRegistration }
-      | null;
-    if (!body?.tool || !body.registration || !isToolCapability(body.tool)) {
-      return c.json({ error: "invalid_tool_capability" }, 400);
+    const body = (await c.req.json().catch(() => null)) as {
+      tool?: ToolCapability;
+      registration?: CapabilityToolRegistration;
+    } | null;
+    if (!body?.tool || !isToolCapability(body.tool) || !body.registration) {
+      return c.json({ error: "invalid_tool_or_registration" }, 400);
     }
     await registry.upsertTool(body.tool, body.registration);
-    return c.json({ persisted: true, tool_capability_id: body.tool.id }, 201);
+    return c.json({ persisted: true, id: body.tool.id }, 201);
   });
 
   app.post("/api/v1/capability-registry/route", async (c) => {
@@ -271,9 +273,9 @@ function buildApp(_env: Bindings) {
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const tenantId = c.req.header("x-tenant-id");
     const workspaceId = c.req.header("x-workspace-id");
-    const body = (await c.req.json().catch(() => null)) as
-      | { route?: CapabilityRouteDescriptor }
-      | null;
+    const body = (await c.req.json().catch(() => null)) as {
+      route?: CapabilityRouteDescriptor;
+    } | null;
     if (!tenantId || !workspaceId || !body?.route || !isCapabilityRoute(body.route)) {
       return c.json({ error: "invalid_capability_route" }, 400);
     }
@@ -281,25 +283,36 @@ function buildApp(_env: Bindings) {
     return c.json({ persisted: true, route_id: body.route.routeId }, 201);
   });
 
-  // ── Legacy Cascade Discovery compatibility ────────────────────────────────
-  // These process-local records are explicitly non-authoritative. Callers that
+  app.get("/api/v1/capability-registry/bindings", async (c) => {
+    const registry = capabilityRegistry(c.env);
+    if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
+    const tenantId = c.req.header("x-tenant-id");
+    const workspaceId = c.req.header("x-workspace-id");
+    const capabilityId = c.req.query("capabilityId") || undefined;
+    if (!tenantId || !workspaceId) {
+      return c.json({ error: "missing x-tenant-id or x-workspace-id" }, 400);
+    }
+    const bindings = await registry.listBindings({ tenantId, workspaceId, capabilityId });
+    return c.json({ bindings, total: bindings.length });
+  });
+
+  // Legacy Cascade Discovery compatibility ────────────────────────────────
+  // Process-local records are explicitly non-authoritative. Callers that
   // want runtime resolution must normalize/register through the durable registry
   // endpoints above (and create the canonical ConnectionBinding through Spine).
   app.post("/api/v1/integrations/discover", async (c) => {
     const body = await c.req.json<{
       toolId: string;
-      platform: string;
-      config: Record<string, unknown>;
+      platform?: string;
       tenantId?: string;
+      config?: Record<string, unknown>;
     }>();
-
-    const tenantId = c.req.header("x-tenant-id") || body.tenantId;
+    const tenantId = body.tenantId || c.req.header("x-tenant-id");
     if (!tenantId) {
       return c.json({ success: false, error: "Missing tenantId" }, 400);
     }
 
-    const entry = connectorManager.registerDiscoveredTool({
-      tenantId,
+    const entry = connectorManager.registerDiscoveredTool(tenantId, {
       toolId: body.toolId,
       platform: body.platform as any,
       config: body.config,
@@ -309,16 +322,16 @@ function buildApp(_env: Bindings) {
       success: true,
       authoritative: false,
       persistence: "process_memory",
-      connectorId: entry.integrationManagerId,
       tool: entry,
-      next: "normalize and register SemanticCapability/ToolCapability/Route in capability registry",
     });
   });
 
   app.get("/api/v1/integrations/tools", (c) => {
-    const tenantId = c.req.header("x-tenant-id") || c.req.query("tenantId");
+    const tenantId = c.req.query("tenantId") || c.req.header("x-tenant-id");
     const platform = c.req.query("platform");
-    if (!tenantId) return c.json({ success: false, error: "Missing tenantId" }, 400);
+    if (!tenantId) {
+      return c.json({ success: false, error: "Missing tenantId" }, 400);
+    }
 
     const tools = connectorManager.listDiscoveredTools(tenantId, platform as any);
     return c.json({
@@ -336,62 +349,7 @@ function buildApp(_env: Bindings) {
     return c.json({ success: true, authoritative: false, tool });
   });
 
-  app.post("/api/v1/integrations/tools/:id/connect", (c) => {
-    const tool = connectorManager.updateDiscoveredToolStatus(c.req.param("id"), true);
-    if (!tool) return c.json({ success: false, error: "Tool not found" }, 404);
-    return c.json({ success: true, authoritative: false, tool });
-  });
-
-  app.get("/api/v1/integrations/tools/:id/health", (c) => {
-    const tool = connectorManager.getDiscoveredTool(c.req.param("id"));
-    if (!tool) return c.json({ success: false, error: "Tool not found" }, 404);
-    return c.json({
-      success: true,
-      authoritative: false,
-      healthy: tool.isConnected,
-      lastChecked: new Date().toISOString(),
-      toolId: tool.id,
-    });
-  });
-
-  // Streamable HTTP MCP transport
-  app.post("/mcp", async (c) => {
-    const body = await c.req.json<{
-      method: string;
-      params?: { name: string; arguments?: unknown };
-    }>();
-    const { method, params } = body;
-
-    if (method === "tools/list") {
-      return c.json({
-        tools: Object.keys(toolMap).map((name) => {
-          const parts = name.split(".");
-          return {
-            name,
-            description: `${parts[0]} management: ${parts[1]}`,
-            inputSchema: { type: "object" },
-          };
-        }),
-      });
-    }
-
-    if (method === "tools/call") {
-      const toolName = params?.name ?? "";
-      const handler = toolMap[toolName];
-      if (!handler) return c.json({ error: `Unknown tool: ${toolName}` }, 400);
-      try {
-        const result = await handler(params?.arguments);
-        return c.json({ result });
-      } catch (e: any) {
-        return c.json({ error: e.message }, 400);
-      }
-    }
-
-    if (method === "resources/list") return c.json({ resources: [] });
-    return c.json({ error: "Method not found" }, 404);
-  });
-
-  // MCP Pool invoke endpoint
+  // MCP invoke ────────────────────────────────────────────────────────────
   app.post("/invoke", async (c) => {
     const body = await c.req.json<{
       capability: string;
@@ -411,53 +369,38 @@ function buildApp(_env: Bindings) {
     }
   });
 
+  // MCP manifest ──────────────────────────────────────────────────────────
+  app.get("/manifest", (c) => {
+    return c.json({
+      name: "integration-management",
+      version: "1.0.0",
+      capabilities: Object.keys(toolMap).map((name) => {
+        const [resource, action] = name.split(".");
+        return { name, resource, action };
+      }),
+    });
+  });
+
   return app;
 }
 
+// ── Guards ──
 function isSemanticCapability(value: unknown): value is SemanticCapability {
   if (!value || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
-  return (
-    typeof v.id === "string" &&
-    typeof v.domain === "string" &&
-    typeof v.name === "string" &&
-    typeof v.description === "string" &&
-    Boolean(v.inputSchema) &&
-    typeof v.inputSchema === "object"
-  );
+  return typeof v.id === "string" && typeof v.domain === "string" && typeof v.name === "string";
 }
 
 function isToolCapability(value: unknown): value is ToolCapability {
   if (!value || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
-  return (
-    typeof v.id === "string" &&
-    typeof v.capabilityId === "string" &&
-    typeof v.provider === "string" &&
-    typeof v.version === "string" &&
-    typeof v.connectionType === "string" &&
-    typeof v.operation === "string" &&
-    typeof v.riskClass === "string" &&
-    typeof v.reversibility === "string" &&
-    Array.isArray(v.scopes) &&
-    typeof v.enabled === "boolean"
-  );
+  return typeof v.id === "string" && typeof v.capabilityId === "string" && typeof v.provider === "string";
 }
 
 function isCapabilityRoute(value: unknown): value is CapabilityRouteDescriptor {
   if (!value || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
-  return (
-    typeof v.routeId === "string" &&
-    typeof v.capabilityId === "string" &&
-    typeof v.connectionBindingId === "string" &&
-    typeof v.toolOrActionName === "string" &&
-    typeof v.transport === "string" &&
-    typeof v.riskClass === "string" &&
-    typeof v.requiresApproval === "boolean" &&
-    Array.isArray(v.allowedRoles) &&
-    Array.isArray(v.allowedTaskTypes)
-  );
+  return typeof v.routeId === "string" && typeof v.capabilityId === "string";
 }
 
 export default {

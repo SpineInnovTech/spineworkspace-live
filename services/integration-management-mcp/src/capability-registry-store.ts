@@ -3,6 +3,8 @@ import type {
   CapabilityRouteDescriptor,
   CapabilityRouteLookup,
   CapabilitySourceKind,
+  ConnectionBinding,
+  ConnectionBindingLookup,
   JSONSchema,
   SemanticCapability,
   ToolCapability,
@@ -64,6 +66,22 @@ interface RouteRow extends Record<string, unknown> {
   latency_class: CapabilityRouteDescriptor["latencyClass"] | null;
 }
 
+interface BindingRow extends Record<string, unknown> {
+  id: string;
+  tenant_id: string;
+  workspace_id: string;
+  host: string;
+  provider: string | null;
+  transport: ConnectionBinding["transport"];
+  authorization_status: ConnectionBinding["authorizationStatus"];
+  granted_scopes: unknown;
+  discovered_at: string;
+  expires_at: string | null;
+  capability_version: string;
+  health: ConnectionBinding["health"];
+  policy_refs: unknown;
+}
+
 /**
  * Durable Neon-backed Capability Fabric registry owned by Integration Management.
  *
@@ -71,9 +89,37 @@ interface RouteRow extends Record<string, unknown> {
  * OAuth tokens and session secrets are deliberately outside this boundary.
  */
 export class NeonCapabilityRegistryStore
-  implements CapabilityMetadataLookup, CapabilityRouteLookup
+  implements CapabilityMetadataLookup, CapabilityRouteLookup, ConnectionBindingLookup
 {
   constructor(private readonly sql: NeonSqlFunction) {}
+
+  async listBindings(query: {
+    tenantId: string;
+    workspaceId: string;
+    capabilityId?: string;
+  }): Promise<readonly ConnectionBinding[]> {
+    const rows = query.capabilityId
+      ? ((await this.sql`
+          SELECT id, tenant_id, workspace_id, host, provider, transport,
+            authorization_status, granted_scopes, discovered_at, expires_at,
+            capability_version, health, policy_refs
+          FROM spine.connection_binding
+          WHERE tenant_id = ${query.tenantId}
+            AND workspace_id = ${query.workspaceId}
+            AND capability_id = ${query.capabilityId}
+          ORDER BY id
+        `) as BindingRow[])
+      : ((await this.sql`
+          SELECT id, tenant_id, workspace_id, host, provider, transport,
+            authorization_status, granted_scopes, discovered_at, expires_at,
+            capability_version, health, policy_refs
+          FROM spine.connection_binding
+          WHERE tenant_id = ${query.tenantId}
+            AND workspace_id = ${query.workspaceId}
+          ORDER BY id
+        `) as BindingRow[]);
+    return rows.map(toBinding);
+  }
 
   async getSemantic(capabilityId: string): Promise<SemanticCapability | undefined> {
     const rows = (await this.sql`
@@ -341,4 +387,22 @@ function asStringArray(value: unknown): string[] {
     }
   }
   return [];
+}
+
+function toBinding(row: BindingRow): ConnectionBinding {
+  return Object.freeze({
+    id: row.id,
+    tenantId: row.tenant_id,
+    workspaceId: row.workspace_id,
+    host: row.host,
+    provider: row.provider ?? undefined,
+    transport: row.transport,
+    authorizationStatus: row.authorization_status,
+    grantedScopes: Object.freeze(asStringArray(row.granted_scopes)),
+    discoveredAt: row.discovered_at,
+    expiresAt: row.expires_at ?? undefined,
+    capabilityVersion: row.capability_version,
+    health: row.health,
+    policyRefs: Object.freeze(asStringArray(row.policy_refs)),
+  });
 }
