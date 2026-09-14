@@ -57,8 +57,8 @@ export interface Env {
   ENVIRONMENT?: string;
   SERVICE_SECRET: string;
   APPROVAL_SIGNING_SECRET: string;
-  /** Integration Management base URL for durable capability metadata. */
-  INTEGRATION_MANAGEMENT_URL?: string;
+  /** Internal service binding to the durable capability metadata authority. */
+  INTEGRATION_MANAGEMENT?: Fetcher;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -106,39 +106,41 @@ function isTrustedService(headers: Headers, env: Env): boolean {
   return headers.get("x-service-secret") === env.SERVICE_SECRET;
 }
 
+function hasCapabilityRegistry(env: Env): boolean {
+  // Unit tests intentionally keep the static registry as a deterministic fixture.
+  // Runtime environments must bind Integration Management and may never silently
+  // resurrect the process-local registry as execution authority.
+  return Boolean(env.INTEGRATION_MANAGEMENT || env.ENVIRONMENT === "test");
+}
+
 /**
  * Production capability composition.
  *
- * All paths go through the canonical source resolver. Host lookups are
- * deliberately empty until the durable ConnectionBinding/Route metadata store
- * is wired; this fails closed rather than fabricating host capabilities.
- * Managed classification is explicit for Pipedream Connect. Everything else in
- * the current tenant_connections store remains IW-native until a durable source
- * classification field replaces this transitional rule.
+ * Runtime metadata always comes from Integration Management's durable registry.
+ * The in-memory canonical registry is retained only as an explicit unit-test
+ * fixture; production/staging fail closed when the service binding is absent.
  */
-function fabricFor(db: D1Like, connectionsDb?: D1Like, env?: Env): CapabilityFabric {
+function fabricFor(db: D1Like, connectionsDb?: D1Like, env?: Env): CapabilityFabric | null {
   const connections = new D1ConnectionLookup(connectionsDb ?? db);
 
-  // Durable metadata source: Integration Management's Neon store
-  // or in-memory canonical registry as fallback.
-  const registry = env?.INTEGRATION_MANAGEMENT_URL
+  const durableRegistry = env?.INTEGRATION_MANAGEMENT
     ? new IntegrationManagementRegistryClient({
-        baseUrl: env.INTEGRATION_MANAGEMENT_URL,
-        tenantId: "__govern__",
-        workspaceId: "__govern__",
+        fetcher: env.INTEGRATION_MANAGEMENT,
+        serviceSecret: env.SERVICE_SECRET,
       })
-    : createCanonicalRegistry();
+    : null;
+
+  const registry = durableRegistry ?? (env?.ENVIRONMENT === "test" ? createCanonicalRegistry() : null);
+  if (!registry) return null;
 
   const hostBindings: ConnectionBindingLookup =
-    registry instanceof IntegrationManagementRegistryClient
-      ? registry
-      : { async listBindings() { return []; } };
-
+    durableRegistry ?? { async listBindings() { return []; } };
   const hostRoutes: CapabilityRouteLookup =
-    registry instanceof IntegrationManagementRegistryClient
-      ? registry
-      : { async listRoutes() { return []; } };
+    durableRegistry ?? { async listRoutes() { return []; } };
 
+  // Transitional compatibility for operational tenant_connections. Durable
+  // ToolCapability.sourceKind takes precedence inside source providers; this
+  // classifier is used only by older catalog entries without source metadata.
   const classifyConnection: ConnectionSourceClassifier = (connection) =>
     connection.connectionType === "pipedream_connect" ? "managed" : "iw-native";
 
@@ -230,16 +232,22 @@ const ApproveSchema = z.object({
 
 // ── Health & policy ─────────────────────────────────────────────────────────
 
-app.get("/health", (c) =>
-  c.json({
+app.get("/health", (c) => {
+  const reason = !c.env?.DB
+    ? "governance_storage_unavailable"
+    : !hasCapabilityRegistry(c.env)
+      ? "capability_registry_unavailable"
+      : undefined;
+
+  return c.json({
     service: "govern",
-    status: c.env?.DB ? "healthy" : "degraded",
-    reason: c.env?.DB ? undefined : "governance_storage_unavailable",
+    status: reason ? "degraded" : "healthy",
+    reason,
     environment: c.env?.ENVIRONMENT || "production",
     decision_engine: "capability-fabric/1",
     timestamp: new Date().toISOString(),
-  })
-);
+  });
+});
 
 app.get("/v1/policies", async (c) => {
   const tenantId = c.req.header("x-tenant-id");
@@ -271,7 +279,10 @@ app.get("/v1/capabilities", async (c) => {
   if (!actor) return c.json({ error: "unauthorized" }, 401);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
 
-  const surface = await fabricFor(c.env.DB, c.env.CONNECTIONS_DB, c.env).describeAvailableActions(actor);
+  const fabric = fabricFor(c.env.DB, c.env.CONNECTIONS_DB, c.env);
+  if (!fabric) return c.json({ error: "capability_registry_unavailable" }, 503);
+
+  const surface = await fabric.describeAvailableActions(actor);
   return c.json({ success: true, capabilities: surface });
 });
 
@@ -296,7 +307,10 @@ app.post("/v1/capability/prepare", async (c) => {
     entityType: body.entity_type,
   };
 
-  const prepared = await fabricFor(c.env.DB, c.env.CONNECTIONS_DB, c.env).prepareAction({
+  const fabric = fabricFor(c.env.DB, c.env.CONNECTIONS_DB, c.env);
+  if (!fabric) return c.json({ error: "capability_registry_unavailable" }, 503);
+
+  const prepared = await fabric.prepareAction({
     intent: {
       capabilityId: body.capability_id,
       input: body.input,
