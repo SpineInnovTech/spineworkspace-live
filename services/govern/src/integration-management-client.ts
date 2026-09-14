@@ -16,9 +16,13 @@ import type {
   ToolCapability,
 } from "@integratewise/capability";
 
+export interface RegistryFetcher {
+  fetch(input: Request | string, init?: RequestInit): Promise<Response>;
+}
+
 export interface IntegrationManagementClientOptions {
   /** Cloudflare service binding for Integration Management. */
-  fetcher: Pick<Fetcher, "fetch">;
+  fetcher: RegistryFetcher;
   /** Synthetic host used only to construct service-binding request URLs. */
   baseUrl?: string;
   serviceSecret?: string;
@@ -32,7 +36,7 @@ export interface IntegrationManagementClientOptions {
 export class IntegrationManagementRegistryClient
   implements CapabilityMetadataLookup, CapabilityRouteLookup, ConnectionBindingLookup
 {
-  private readonly fetcher: Pick<Fetcher, "fetch">;
+  private readonly fetcher: RegistryFetcher;
   private readonly baseUrl: string;
   private readonly headers: Record<string, string>;
 
