@@ -1,9 +1,9 @@
 /**
- * Lightweight HTTP client for Integration Management's durable capability registry.
+ * Service-bound client for Integration Management's durable capability registry.
  *
  * Governance reads canonical metadata (semantic, tools, routes, bindings)
- * from Integration Management's Neon store via its HTTP API.
- * This keeps the store authoritative in one place.
+ * through a Cloudflare service binding. It never opens its own Neon connection
+ * and never falls back to provider-specific metadata ownership.
  */
 
 import type {
@@ -16,35 +16,30 @@ import type {
   ToolCapability,
 } from "@integratewise/capability";
 
-interface IntegrationManagementClientOptions {
-  baseUrl: string;
-  tenantId: string;
-  workspaceId: string;
+export interface IntegrationManagementClientOptions {
+  /** Cloudflare service binding for Integration Management. */
+  fetcher: Pick<Fetcher, "fetch">;
+  /** Synthetic host used only to construct service-binding request URLs. */
+  baseUrl?: string;
   serviceSecret?: string;
 }
 
 /**
- * Reads durable capability metadata from Integration Management's HTTP API.
- * Implements the same lookup interfaces that NeonCapabilityRegistryStore does,
- * so it can be used interchangeably as the metadata source in CapabilityFabric.
+ * Reads durable capability metadata from Integration Management's internal API.
+ * Implements the same lookup interfaces as the durable registry store, keeping
+ * CapabilityFabric storage-neutral while avoiding a second database authority.
  */
 export class IntegrationManagementRegistryClient
   implements CapabilityMetadataLookup, CapabilityRouteLookup, ConnectionBindingLookup
 {
+  private readonly fetcher: Pick<Fetcher, "fetch">;
   private readonly baseUrl: string;
-  private readonly tenantId: string;
-  private readonly workspaceId: string;
   private readonly headers: Record<string, string>;
 
   constructor(options: IntegrationManagementClientOptions) {
-    this.baseUrl = options.baseUrl.replace(/\/$/, "");
-    this.tenantId = options.tenantId;
-    this.workspaceId = options.workspaceId;
-    this.headers = {
-      "x-tenant-id": options.tenantId,
-      "x-workspace-id": options.workspaceId,
-      "content-type": "application/json",
-    };
+    this.fetcher = options.fetcher;
+    this.baseUrl = (options.baseUrl ?? "http://integration-management").replace(/\/$/, "");
+    this.headers = { "content-type": "application/json" };
     if (options.serviceSecret) {
       this.headers["x-service-secret"] = options.serviceSecret;
     }
@@ -52,7 +47,7 @@ export class IntegrationManagementRegistryClient
 
   async getSemantic(capabilityId: string): Promise<SemanticCapability | undefined> {
     const res = await this.fetch(
-      `${this.baseUrl}/api/v1/capability-registry/semantic/${encodeURIComponent(capabilityId)}`,
+      `/api/v1/capability-registry/semantic/${encodeURIComponent(capabilityId)}`,
     );
     if (!res.ok) return undefined;
     const body = (await res.json()) as { found: boolean; capability?: SemanticCapability };
@@ -60,10 +55,10 @@ export class IntegrationManagementRegistryClient
   }
 
   async listTools(capabilityId?: string): Promise<readonly ToolCapability[]> {
-    const url = capabilityId
-      ? `${this.baseUrl}/api/v1/capability-registry/tools?capabilityId=${encodeURIComponent(capabilityId)}`
-      : `${this.baseUrl}/api/v1/capability-registry/tools`;
-    const res = await this.fetch(url);
+    const path = capabilityId
+      ? `/api/v1/capability-registry/tools?capabilityId=${encodeURIComponent(capabilityId)}`
+      : "/api/v1/capability-registry/tools";
+    const res = await this.fetch(path);
     if (!res.ok) return [];
     const body = (await res.json()) as { tools: ToolCapability[] };
     return body.tools ?? [];
@@ -75,7 +70,7 @@ export class IntegrationManagementRegistryClient
     capabilityId: string;
   }): Promise<readonly CapabilityRouteDescriptor[]> {
     const res = await this.fetch(
-      `${this.baseUrl}/api/v1/capability-registry/routes?capabilityId=${encodeURIComponent(query.capabilityId)}`,
+      `/api/v1/capability-registry/routes?capabilityId=${encodeURIComponent(query.capabilityId)}`,
       { headers: { "x-tenant-id": query.tenantId, "x-workspace-id": query.workspaceId } },
     );
     if (!res.ok) return [];
@@ -88,10 +83,10 @@ export class IntegrationManagementRegistryClient
     workspaceId: string;
     capabilityId?: string;
   }): Promise<readonly ConnectionBinding[]> {
-    const url = query.capabilityId
-      ? `${this.baseUrl}/api/v1/capability-registry/bindings?capabilityId=${encodeURIComponent(query.capabilityId)}`
-      : `${this.baseUrl}/api/v1/capability-registry/bindings`;
-    const res = await this.fetch(url, {
+    const path = query.capabilityId
+      ? `/api/v1/capability-registry/bindings?capabilityId=${encodeURIComponent(query.capabilityId)}`
+      : "/api/v1/capability-registry/bindings";
+    const res = await this.fetch(path, {
       headers: { "x-tenant-id": query.tenantId, "x-workspace-id": query.workspaceId },
     });
     if (!res.ok) return [];
@@ -99,8 +94,8 @@ export class IntegrationManagementRegistryClient
     return body.bindings ?? [];
   }
 
-  private async fetch(url: string, init?: RequestInit): Promise<Response> {
-    return globalThis.fetch(url, {
+  private async fetch(path: string, init?: RequestInit): Promise<Response> {
+    return this.fetcher.fetch(`${this.baseUrl}${path}`, {
       ...init,
       headers: { ...this.headers, ...init?.headers },
     });
