@@ -1,29 +1,33 @@
 import {
+  bindingAuthorityFailureCode,
   bindingAuthorityFromConnection,
   bindingAuthorityFromHostBinding,
 } from "./binding-authority";
 import type {
+  ActorContext,
   CapabilityRouteDescriptor,
   CapabilityTransport,
   Connection,
   ConnectionBinding,
+  SemanticCapability,
   ToolCapability,
 } from "./contracts";
-import { CapabilityRegistry, type ConnectionLookup } from "./registry";
+import type { ConnectionLookup } from "./registry";
 import type {
+  AuthorizationChecker,
   CapabilitySource,
   CapabilitySourceProvider,
   ResolveCapabilityInput,
   SourceDiscovery,
 } from "./resolver";
 
-/**
- * Authoritative lookup for federated host bindings.
- *
- * This is intentionally separate from `ConnectionLookup`: a host
- * `ConnectionBinding` carries discovery/authorization/health lifecycle metadata
- * that `tenant_connections` does not and must not be silently collapsed into.
- */
+/** Structural metadata port. CapabilityRegistry satisfies this without coupling providers to storage. */
+export interface CapabilityMetadataLookup {
+  getSemantic(capabilityId: string): SemanticCapability | undefined;
+  listTools(capabilityId?: string): readonly ToolCapability[];
+}
+
+/** Authoritative lookup for federated host bindings. */
 export interface ConnectionBindingLookup {
   listBindings(query: {
     tenantId: string;
@@ -41,13 +45,54 @@ export interface CapabilityRouteLookup {
   }): Promise<readonly CapabilityRouteDescriptor[]>;
 }
 
-/**
- * Classifies non-secret operational connections by custody/runtime source.
- * Classification belongs to composition/configuration, never semantic intent.
- */
+/** Runtime custody classification; never inferred from business intent. */
 export type ConnectionSourceClassifier = (
   connection: Connection,
 ) => Extract<CapabilitySource, "managed" | "iw-native"> | null;
+
+/**
+ * Production authorization at the source-resolution boundary.
+ *
+ * Governance still decides whether an authorized action may execute. This
+ * checker answers only whether the actor may use the discovered binding/route.
+ * In particular, revoked/expired host authorization is denied here so the
+ * resolver's terminal-host rule prevents managed/native bypass.
+ */
+export const BINDING_AUTHORIZATION: AuthorizationChecker = {
+  async check(actor: ActorContext, discovery: SourceDiscovery, input: ResolveCapabilityInput) {
+    if (
+      actor.tenantId !== input.tenantId ||
+      actor.workspaceId !== input.workspaceId ||
+      discovery.bindingAuthority.tenantId !== input.tenantId ||
+      discovery.bindingAuthority.workspaceId !== input.workspaceId
+    ) {
+      return { authorized: false, reason: "binding_scope_mismatch" };
+    }
+
+    const authorityFailure = bindingAuthorityFailureCode(discovery.bindingAuthority);
+    if (authorityFailure) {
+      return { authorized: false, reason: authorityFailure };
+    }
+
+    const requiredScopes = discovery.toolCapability.scopes;
+    const granted = new Set(discovery.bindingAuthority.grantedScopes);
+    if (!requiredScopes.every((scope) => granted.has(scope))) {
+      return { authorized: false, reason: "insufficient_connection_scopes" };
+    }
+
+    if (discovery.source === "host") {
+      const allowedRoles = discovery.authorization?.allowedRoles ?? [];
+      if (allowedRoles.length > 0 && !actor.roles.some((role) => allowedRoles.includes(role))) {
+        return { authorized: false, reason: "host_role_not_allowed" };
+      }
+    }
+
+    return {
+      authorized: true,
+      grantedScopes: discovery.bindingAuthority.grantedScopes,
+    };
+  },
+};
 
 /** Host-federated discovery from ConnectionBinding + route metadata. */
 export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
@@ -55,13 +100,13 @@ export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
   readonly priority = 1;
 
   constructor(
-    private readonly registry: CapabilityRegistry,
+    private readonly metadata: CapabilityMetadataLookup,
     private readonly bindings: ConnectionBindingLookup,
     private readonly routes: CapabilityRouteLookup,
   ) {}
 
   async discover(input: ResolveCapabilityInput): Promise<SourceDiscovery[]> {
-    const semanticCapability = this.registry.getSemantic(input.intent.capabilityId);
+    const semanticCapability = this.metadata.getSemantic(input.intent.capabilityId);
     if (!semanticCapability) return [];
 
     const [bindings, routes] = await Promise.all([
@@ -77,11 +122,14 @@ export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
       }),
     ]);
 
-    const tools = this.registry.listTools(input.intent.capabilityId).filter((tool) => tool.enabled);
+    const tools = this.metadata.listTools(input.intent.capabilityId).filter((tool) => tool.enabled);
     const discoveries: SourceDiscovery[] = [];
 
     for (const binding of bindings) {
-      if (!bindingIsEligible(binding, input)) continue;
+      // Operational health determines whether this route is discoverable. Do
+      // NOT hide authorizationStatus here: revoked/expired host authority must
+      // reach BINDING_AUTHORIZATION and become a terminal host denial.
+      if (!bindingIsDiscoverable(binding, input)) continue;
 
       const bindingRoutes = routes.filter(
         (route) =>
@@ -102,6 +150,10 @@ export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
           connectionRef: binding.id,
           scopes: binding.grantedScopes,
           bindingAuthority: bindingAuthorityFromHostBinding(binding),
+          authorization: {
+            allowedRoles: route.allowedRoles,
+            policyRefs: binding.policyRefs,
+          },
           transport: route.transport,
           handlerRef: `${route.routeId}:${route.toolOrActionName}`,
         });
@@ -118,7 +170,7 @@ export class ManagedCapabilitySourceProvider implements CapabilitySourceProvider
   readonly priority = 2;
 
   constructor(
-    private readonly registry: CapabilityRegistry,
+    private readonly metadata: CapabilityMetadataLookup,
     private readonly connections: ConnectionLookup,
     private readonly classify: ConnectionSourceClassifier,
   ) {}
@@ -126,7 +178,7 @@ export class ManagedCapabilitySourceProvider implements CapabilitySourceProvider
   async discover(input: ResolveCapabilityInput): Promise<SourceDiscovery[]> {
     return discoverOperationalConnections(
       this.source,
-      this.registry,
+      this.metadata,
       this.connections,
       this.classify,
       input,
@@ -141,7 +193,7 @@ export class IWNativeCapabilitySourceProvider implements CapabilitySourceProvide
   readonly priority = 3;
 
   constructor(
-    private readonly registry: CapabilityRegistry,
+    private readonly metadata: CapabilityMetadataLookup,
     private readonly connections: ConnectionLookup,
     private readonly classify: ConnectionSourceClassifier,
   ) {}
@@ -149,7 +201,7 @@ export class IWNativeCapabilitySourceProvider implements CapabilitySourceProvide
   async discover(input: ResolveCapabilityInput): Promise<SourceDiscovery[]> {
     return discoverOperationalConnections(
       this.source,
-      this.registry,
+      this.metadata,
       this.connections,
       this.classify,
       input,
@@ -160,20 +212,20 @@ export class IWNativeCapabilitySourceProvider implements CapabilitySourceProvide
 
 async function discoverOperationalConnections(
   source: Extract<CapabilitySource, "managed" | "iw-native">,
-  registry: CapabilityRegistry,
+  metadata: CapabilityMetadataLookup,
   connections: ConnectionLookup,
   classify: ConnectionSourceClassifier,
   input: ResolveCapabilityInput,
   defaultTransport: CapabilityTransport,
 ): Promise<SourceDiscovery[]> {
-  const semanticCapability = registry.getSemantic(input.intent.capabilityId);
+  const semanticCapability = metadata.getSemantic(input.intent.capabilityId);
   if (!semanticCapability) return [];
 
   const available = await connections.listConnections({
     tenantId: input.tenantId,
     workspaceId: input.workspaceId,
   });
-  const tools = registry.listTools(input.intent.capabilityId).filter((tool) => tool.enabled);
+  const tools = metadata.listTools(input.intent.capabilityId).filter((tool) => tool.enabled);
   const discoveries: SourceDiscovery[] = [];
 
   for (const connection of available) {
@@ -205,14 +257,13 @@ async function discoverOperationalConnections(
   return stableDiscoveries(discoveries);
 }
 
-function bindingIsEligible(binding: ConnectionBinding, input: ResolveCapabilityInput): boolean {
+function bindingIsDiscoverable(binding: ConnectionBinding, input: ResolveCapabilityInput): boolean {
   if (binding.tenantId !== input.tenantId || binding.workspaceId !== input.workspaceId) return false;
-  if (binding.authorizationStatus !== "active" || binding.health !== "healthy") return false;
+  if (binding.health !== "healthy") return false;
   if (input.intent.connectionId && binding.id !== input.intent.connectionId) return false;
   if (input.intent.preferredProvider && binding.provider !== input.intent.preferredProvider) {
     return false;
   }
-  if (binding.expiresAt && Date.parse(binding.expiresAt) <= Date.now()) return false;
   return true;
 }
 
