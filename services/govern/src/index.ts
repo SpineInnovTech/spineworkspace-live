@@ -42,20 +42,23 @@ import {
   type PolicySnapshot,
   type ReconciliationResult,
 } from "@integratewise/capability";
+import { IntegrationManagementRegistryClient } from "./integration-management-client";
 
 export interface Env {
   DB?: D1Like;
   /**
-   * F-V18 repair: the single home of `tenant_connections` is the shared edge
-   * database (spine-cache) — the same database the connector (writer) and
-   * loader (reader) bind as EDGE_DB. Governance authority records (plans,
+   * F-V18 repair: single home for `tenant_connections` on the shared edge
+   * database (spine-cache) — same database as connector (writer) and
+   * loader (reader) bound to EDGE_DB. Governance authority records (plans,
    * decisions, policy snapshots) stay in this service's own DB; connection
    * bindings are shared infrastructure and must not be duplicated per-service.
    */
-  CONNECTIONS_DB?: D1Like;
+  CONNECTIONS_DB: D1Like;
   ENVIRONMENT?: string;
-  SERVICE_SECRET?: string;
-  APPROVAL_SIGNING_SECRET?: string;
+  SERVICE_SECRET: string;
+  APPROVAL_SIGNING_SECRET: string;
+  /** Integration Management base URL for durable capability metadata. */
+  INTEGRATION_MANAGEMENT_URL?: string;
 }
 
 const app = new Hono<{ Bindings: Env }>();
@@ -113,20 +116,29 @@ function isTrustedService(headers: Headers, env: Env): boolean {
  * the current tenant_connections store remains IW-native until a durable source
  * classification field replaces this transitional rule.
  */
-function fabricFor(db: D1Like, connectionsDb?: D1Like): CapabilityFabric {
-  const registry = createCanonicalRegistry();
+function fabricFor(db: D1Like, connectionsDb?: D1Like, env?: Env): CapabilityFabric {
   const connections = new D1ConnectionLookup(connectionsDb ?? db);
 
-  const hostBindings: ConnectionBindingLookup = {
-    async listBindings() {
-      return [];
-    },
-  };
-  const hostRoutes: CapabilityRouteLookup = {
-    async listRoutes() {
-      return [];
-    },
-  };
+  // Durable metadata source: Integration Management's Neon store
+  // or in-memory canonical registry as fallback.
+  const registry = env?.INTEGRATION_MANAGEMENT_URL
+    ? new IntegrationManagementRegistryClient({
+        baseUrl: env.INTEGRATION_MANAGEMENT_URL,
+        tenantId: "__govern__",
+        workspaceId: "__govern__",
+      })
+    : createCanonicalRegistry();
+
+  const hostBindings: ConnectionBindingLookup =
+    registry instanceof IntegrationManagementRegistryClient
+      ? registry
+      : { async listBindings() { return []; } };
+
+  const hostRoutes: CapabilityRouteLookup =
+    registry instanceof IntegrationManagementRegistryClient
+      ? registry
+      : { async listRoutes() { return []; } };
+
   const classifyConnection: ConnectionSourceClassifier = (connection) =>
     connection.connectionType === "pipedream_connect" ? "managed" : "iw-native";
 
@@ -259,7 +271,7 @@ app.get("/v1/capabilities", async (c) => {
   if (!actor) return c.json({ error: "unauthorized" }, 401);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
 
-  const surface = await fabricFor(c.env.DB, c.env.CONNECTIONS_DB).describeAvailableActions(actor);
+  const surface = await fabricFor(c.env.DB, c.env.CONNECTIONS_DB, c.env).describeAvailableActions(actor);
   return c.json({ success: true, capabilities: surface });
 });
 
@@ -284,7 +296,7 @@ app.post("/v1/capability/prepare", async (c) => {
     entityType: body.entity_type,
   };
 
-  const prepared = await fabricFor(c.env.DB, c.env.CONNECTIONS_DB).prepareAction({
+  const prepared = await fabricFor(c.env.DB, c.env.CONNECTIONS_DB, c.env).prepareAction({
     intent: {
       capabilityId: body.capability_id,
       input: body.input,
