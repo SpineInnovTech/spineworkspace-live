@@ -170,6 +170,10 @@ service = "integratewise-mcp-connector"
 binding = "STORE"
 service = "integratewise-store"
 
+[[services]]
+binding = "INTEGRATION_MANAGEMENT"
+service = "integratewise-integration-management-mcp"
+
 [env.test]
 name = "connector-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
@@ -219,6 +223,10 @@ service = "integratewise-loader-staging"
 [[env.test.services]]
 binding = "STORE"
 service = "integratewise-store-staging"
+
+[[env.test.services]]
+binding = "INTEGRATION_MANAGEMENT"
+service = "integratewise-integration-management-mcp"
 
 # [[env.test.secrets_store_secrets]]
 # binding = "NANGO_SECRET_KEY"
@@ -290,6 +298,10 @@ bucket_name = "integratewise-files-prod"
 # [[env.prod.services]]
 # binding = "CONNECTOR_SYNC"
 # service = "connector-sync-prod"
+
+[[env.prod.services]]
+binding = "INTEGRATION_MANAGEMENT"
+service = "integratewise-integration-management-mcp"
 
 # [[env.prod.secrets_store_secrets]]
 # binding = "NANGO_SECRET_KEY"
