@@ -660,9 +660,11 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
   const toolCapabilityId = `${connectionRow.provider}-${connectionRow.connection_type}`;
 
   // Check if there's a bindable tool capability
-  const { createCanonicalRegistry } = await import("@integratewise/capability");
-  const registry = createCanonicalRegistry();
-  const tools = registry.listTools();
+const { NeonCapabilityRegistryStore } = await import(
+      "../../integration-management-mcp/src/capability-registry-store"
+    );
+    const durableRegistry = new NeonCapabilityRegistryStore(sql as any);
+    const tools = await durableRegistry.listTools();
   const bindableTool = tools.find(
     (tool) =>
       tool.provider === connectionRow.provider &&
