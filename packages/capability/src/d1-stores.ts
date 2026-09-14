@@ -17,6 +17,7 @@ import type { GovernanceDecision } from "./governance";
 import type { ReconciliationResult } from "./reconciliation";
 import type { Connection, ConnectionStatus } from "./contracts";
 import type { ConnectionLookup } from "./registry";
+import type { ConnectionSourceClassifier } from "./source-providers";
 import type { PolicySource } from "./fabric";
 import type { PolicySnapshot } from "./governance";
 import { policySnapshot } from "./governance";
@@ -282,6 +283,54 @@ function toConnection(row: ConnectionRow): Connection {
     ownerActorId: row.owner_actor_id ?? undefined,
     lastCheckedAt: row.last_checked_at ?? undefined,
   });
+}
+
+export interface ConnectionSourceClassifierConfig {
+  readonly managedConnectorIds?: readonly string[];
+  readonly managedConnectionTypes?: readonly string[];
+  readonly nativeConnectorIds?: readonly string[];
+  readonly nativeConnectionTypes?: readonly string[];
+}
+
+/**
+ * Build an explicit custody classifier for operational connections.
+ *
+ * The classifier is driven only by runtime configuration supplied by the
+ * composing service. It never infers custody from provider names, so adding a
+ * new managed provider does not change business contracts or this package.
+ */
+export function createConnectionSourceClassifier(
+  config: ConnectionSourceClassifierConfig,
+): ConnectionSourceClassifier {
+  const managedConnectorIds = new Set(config.managedConnectorIds ?? []);
+  const managedConnectionTypes = new Set(config.managedConnectionTypes ?? []);
+  const nativeConnectorIds = new Set(config.nativeConnectorIds ?? []);
+  const nativeConnectionTypes = new Set(config.nativeConnectionTypes ?? []);
+
+  for (const value of managedConnectorIds) {
+    if (nativeConnectorIds.has(value)) {
+      throw new Error(`Ambiguous connection source configuration for connector id '${value}'`);
+    }
+  }
+  for (const value of managedConnectionTypes) {
+    if (nativeConnectionTypes.has(value)) {
+      throw new Error(`Ambiguous connection source configuration for connection type '${value}'`);
+    }
+  }
+
+  return (connection) => {
+    const managed =
+      managedConnectorIds.has(connection.connectorId) ||
+      managedConnectionTypes.has(connection.connectionType);
+    const native =
+      nativeConnectorIds.has(connection.connectorId) ||
+      nativeConnectionTypes.has(connection.connectionType);
+
+    if (managed && native) return null;
+    if (managed) return "managed";
+    if (native) return "iw-native";
+    return null;
+  };
 }
 
 /**
