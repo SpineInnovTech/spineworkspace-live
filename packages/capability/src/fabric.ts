@@ -3,12 +3,14 @@
  *
  * One entry point for the chain the platform is built around:
  *
- *   Intent → Capability → Tool Capability → Connection → Governance → Approval
+ *   Intent → Capability Resolver → Binding Authority → Governance → Approval
  *
  * Everything after this (Hermes, provider, reconciliation, promotion) consumes
  * the immutable artefacts produced here.
  */
 
+import type { ExecutionBindingAuthority } from "./binding-authority";
+import { bindingAuthorityFromConnection } from "./binding-authority";
 import type {
   ActorContext,
   CapabilityIntent,
@@ -16,21 +18,40 @@ import type {
   ExecutionContext,
   ResolvedCapability,
 } from "./contracts";
-import type { ConnectionLookup } from "./registry";
-import { CapabilityRegistry, FabricCapabilityResolver } from "./registry";
 import type { EvidenceReference, ExecutionPlan, ExpectedEffectDraft } from "./execution-plan";
 import { createExecutionPlan } from "./execution-plan";
 import type { GovernanceDecision, PolicySnapshot } from "./governance";
 import { evaluate } from "./governance";
-import { failed, healthy, isHealthy, structuredError, type RuntimeResult } from "./runtime-result";
+import type { ConnectionLookup } from "./registry";
+import { CapabilityRegistry } from "./registry";
+import {
+  PERMISSIVE_AUTH,
+  resolveCapability,
+  type AuthorizationChecker,
+  type CapabilitySourceProvider,
+  type ResolvedCapabilityEnvelope,
+} from "./resolver";
+import { failed, healthy, structuredError, type RuntimeResult } from "./runtime-result";
+import { IWNativeCapabilitySourceProvider } from "./source-providers";
 
 export interface PolicySource {
   snapshotFor(tenantId: string, workspaceId: string): Promise<PolicySnapshot>;
 }
 
+export interface CapabilityFabricResolutionOptions {
+  readonly providers: readonly CapabilitySourceProvider[];
+  readonly authorizationChecker: AuthorizationChecker;
+}
+
 export interface PreparedAction {
+  /** Complete canonical resolution, including source/provenance and binding authority. */
+  readonly resolution: ResolvedCapabilityEnvelope;
+  /** Backward-compatible direct access to the provider-free resolved capability. */
   readonly resolved: ResolvedCapability;
-  readonly connection: Connection;
+  /** Neutral non-secret binding authority passed to Governance. */
+  readonly binding: ExecutionBindingAuthority;
+  /** Present only for managed/IW-native operational connections; never synthesized for host bindings. */
+  readonly connection?: Connection;
   readonly plan: ExecutionPlan;
   readonly decision: GovernanceDecision;
 }
@@ -46,9 +67,8 @@ export interface PrepareActionInput {
 }
 
 /**
- * A contextual, human-readable description of one capability in the current
- * work context. This is what the Workbench renders — semantic action first,
- * provider backing as provenance, never as the thing the user picks.
+ * A contextual, human-readable description of one capability in current work.
+ * Provider backing is provenance only; the Workbench never selects it.
  */
 export interface CapabilitySurfaceItem {
   readonly capabilityId: string;
@@ -57,7 +77,7 @@ export interface CapabilitySurfaceItem {
   readonly toolCapabilityId?: string;
   readonly providerBacking?: string;
   readonly connectionId?: string;
-  readonly connectionHealth?: Connection["status"];
+  readonly connectionHealth?: string;
   readonly policyState: "available" | "approval_required" | "blocked" | "unavailable";
   readonly reason?: string;
   readonly riskClass?: string;
@@ -65,45 +85,82 @@ export interface CapabilitySurfaceItem {
 }
 
 export class CapabilityFabric {
-  readonly #resolver: FabricCapabilityResolver;
+  private readonly providers: readonly CapabilitySourceProvider[];
+  private readonly authorizationChecker: AuthorizationChecker;
 
   constructor(
     readonly registry: CapabilityRegistry,
     private readonly connections: ConnectionLookup,
-    private readonly policies: PolicySource
+    private readonly policies: PolicySource,
+    resolution?: CapabilityFabricResolutionOptions,
   ) {
-    this.#resolver = new FabricCapabilityResolver(registry, connections);
+    if (resolution) {
+      this.providers = resolution.providers;
+      this.authorizationChecker = resolution.authorizationChecker;
+      return;
+    }
+
+    // Compatibility for existing package-level callers while production
+    // composition migrates. It still uses the ONE canonical resolver; every
+    // supplied operational connection is treated as an IW-native source. The
+    // Governance service supplies explicit managed/native classification.
+    this.providers = [
+      new IWNativeCapabilitySourceProvider(registry, connections, () => "iw-native"),
+    ];
+    this.authorizationChecker = PERMISSIVE_AUTH;
   }
 
-  /**
-   * Resolve an intent, freeze a plan and obtain a Governance decision. This
-   * never executes and never mutates canonical state.
-   */
+  /** Resolve once, freeze a plan, then obtain the single Governance decision. */
   async prepareAction(input: PrepareActionInput): Promise<RuntimeResult<PreparedAction>> {
     const { actor, context, intent } = input;
 
-    const resolution = await this.#resolver.resolve(intent, {
-      tenantId: actor.tenantId,
-      workspaceId: actor.workspaceId,
-    });
-    if (!isHealthy(resolution)) return resolution as RuntimeResult<PreparedAction>;
-    const resolved = resolution.data;
-
-    const connection = (
-      await this.connections.listConnections({
+    const resolution = await resolveCapability(
+      { providers: this.providers, authorizationChecker: this.authorizationChecker },
+      {
         tenantId: actor.tenantId,
         workspaceId: actor.workspaceId,
-      })
-    ).find((candidate) => candidate.id === resolved.connectionId);
+        actor,
+        intent,
+        context: {
+          correlationId: context.correlationId,
+          origin: context.origin,
+        },
+      },
+    );
 
-    if (!connection) {
+    if (resolution.resolved === false) {
       return failed(
-        structuredError("connection_unavailable", "Resolved connection is no longer available")
+        structuredError(resolution.reason, resolution.detail ?? "Capability resolution failed", {
+          retryable: false,
+          detail: resolution.source ? { source: resolution.source } : undefined,
+        }),
       );
     }
 
+    let binding = resolution.authority.binding;
+    let connection: Connection | undefined;
+
+    // Operational connections are re-read by exact id as a TOCTOU guard. This
+    // verifies the chosen binding still exists; it does NOT select another
+    // provider/connection after the canonical resolver has chosen one.
+    if (binding.kind === "operational_connection") {
+      connection = (
+        await this.connections.listConnections({
+          tenantId: actor.tenantId,
+          workspaceId: actor.workspaceId,
+        })
+      ).find((candidate) => candidate.id === resolution.resolved.connectionId);
+
+      if (!connection) {
+        return failed(
+          structuredError("connection_unavailable", "Resolved connection is no longer available"),
+        );
+      }
+      binding = bindingAuthorityFromConnection(connection);
+    }
+
     const plan = await createExecutionPlan({
-      resolved,
+      resolved: resolution.resolved,
       actor,
       context,
       normalizedInput: intent.input,
@@ -114,39 +171,38 @@ export class CapabilityFabric {
     });
 
     const policy = await this.policies.snapshotFor(actor.tenantId, actor.workspaceId);
-
     const decision = await evaluate({
       actor,
-      resolved,
-      connection,
+      resolved: resolution.resolved,
+      binding,
       plan,
       policy,
       context,
       now: input.now,
     });
 
-    return healthy<PreparedAction>({ resolved, connection, plan, decision });
+    return healthy<PreparedAction>({
+      resolution,
+      resolved: resolution.resolved,
+      binding,
+      connection,
+      plan,
+      decision,
+    });
   }
 
   /**
-   * The contextual tool-capability surface for the current work. Every entry
-   * reports its policy state, so the Workbench never has to guess and never
-   * embeds provider logic.
+   * Describe the contextual action surface through the same canonical resolver
+   * used for execution preparation. There is no second provider-selection loop.
    */
   async describeAvailableActions(
     actor: ActorContext,
-    options: { capabilityIds?: readonly string[] } = {}
+    options: { capabilityIds?: readonly string[] } = {},
   ): Promise<readonly CapabilitySurfaceItem[]> {
-    const connections = await this.connections.listConnections({
-      tenantId: actor.tenantId,
-      workspaceId: actor.workspaceId,
-    });
     const policy = await this.policies.snapshotFor(actor.tenantId, actor.workspaceId);
-
     const wanted = options.capabilityIds
-      ? this.registry.listSemantic().filter((c) => options.capabilityIds?.includes(c.id))
+      ? this.registry.listSemantic().filter((capability) => options.capabilityIds?.includes(capability.id))
       : this.registry.listSemantic();
-
     const surface: CapabilitySurfaceItem[] = [];
 
     for (const semantic of wanted) {
@@ -161,40 +217,47 @@ export class CapabilityFabric {
         continue;
       }
 
-      const tools = this.registry.listTools(semantic.id).filter((tool) => tool.enabled);
-      const bound = tools
-        .map((tool) => ({
-          tool,
-          connection: connections.find(
-            (candidate) =>
-              candidate.connectionType === tool.connectionType &&
-              candidate.provider === tool.provider
-          ),
-        }))
-        .find((candidate) => candidate.connection !== undefined);
+      const resolution = await resolveCapability(
+        { providers: this.providers, authorizationChecker: this.authorizationChecker },
+        {
+          tenantId: actor.tenantId,
+          workspaceId: actor.workspaceId,
+          actor,
+          intent: { capabilityId: semantic.id, input: {} },
+          context: {
+            correlationId: `surface:${actor.actorId}:${semantic.id}`,
+            origin: "workbench",
+          },
+        },
+      );
 
-      if (!bound?.connection) {
+      if (resolution.resolved === false) {
         surface.push({
           capabilityId: semantic.id,
           name: semantic.name,
           description: semantic.description,
-          policyState: "unavailable",
-          reason: tools.length === 0 ? "no_tool_capability" : "no_connection",
+          policyState: resolution.reason === "authorization_denied" ? "blocked" : "unavailable",
+          reason:
+            resolution.reason === "no_capability_found" ? "no_connection" : resolution.reason,
         });
         continue;
       }
 
-      const { tool, connection } = bound;
+      const tool = resolution.resolved.toolCapability;
+      const binding = resolution.authority.binding;
       const mutating = tool.riskClass !== "read";
-      const healthyConnection = connection.status === "healthy";
-      const hasScopes = tool.scopes.every((scope) => connection.grantedScopes.includes(scope));
+      const granted = new Set(binding.grantedScopes);
+      const hasScopes = tool.scopes.every((scope) => granted.has(scope));
+      const healthyBinding =
+        binding.kind === "operational_connection"
+          ? binding.status === "healthy"
+          : binding.authorizationStatus === "active" && binding.health === "healthy";
 
       let policyState: CapabilitySurfaceItem["policyState"];
       let reason: string | undefined;
-
-      if (!healthyConnection) {
+      if (!healthyBinding) {
         policyState = "unavailable";
-        reason = `connection_${connection.status}`;
+        reason = "binding_unavailable";
       } else if (!hasScopes) {
         policyState = "blocked";
         reason = "insufficient_connection_scopes";
@@ -210,9 +273,10 @@ export class CapabilityFabric {
         name: semantic.name,
         description: semantic.description,
         toolCapabilityId: tool.id,
-        providerBacking: tool.provider,
-        connectionId: connection.id,
-        connectionHealth: connection.status,
+        providerBacking: resolution.provider,
+        connectionId: binding.id,
+        connectionHealth:
+          binding.kind === "operational_connection" ? binding.status : binding.health,
         policyState,
         reason,
         riskClass: tool.riskClass,
@@ -247,7 +311,7 @@ export class StaticConnectionLookup implements ConnectionLookup {
         connection.tenantId === query.tenantId &&
         connection.workspaceId === query.workspaceId &&
         (!query.connectionType || connection.connectionType === query.connectionType) &&
-        (!query.provider || connection.provider === query.provider)
+        (!query.provider || connection.provider === query.provider),
     );
   }
 }
