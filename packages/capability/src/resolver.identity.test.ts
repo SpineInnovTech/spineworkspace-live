@@ -84,9 +84,9 @@ const discovery: SourceDiscovery = {
 const hostProvider: CapabilitySourceProvider = {
   source: "host",
   priority: 1,
-  async discover() {
-    return [discovery];
-  },
+    async discover() {
+      return { discoveries: [discovery], capabilityFound: true };
+    },
 };
 
 describe("resolver authority context", () => {

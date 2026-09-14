@@ -24,6 +24,7 @@ import {
   type CapabilitySourceProvider,
   type ResolveCapabilityInput,
   type SourceDiscovery,
+  type SourceDiscoveryResult,
 } from "./resolver";
 
 const SEMANTIC_CRM_UPDATE: SemanticCapability = {
@@ -134,7 +135,7 @@ function makeProvider(
     source,
     priority,
     async discover() {
-      return discoveries;
+      return { discoveries, capabilityFound: discoveries.length > 0 };
     },
   };
 }
@@ -144,7 +145,7 @@ function emptyProvider(source: CapabilitySource): CapabilitySourceProvider {
     source,
     priority: source === "host" ? 1 : source === "managed" ? 2 : 3,
     async discover() {
-      return [];
+      return { discoveries: [], capabilityFound: false };
     },
   };
 }

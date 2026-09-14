@@ -88,7 +88,7 @@ describe("async capability metadata lookup", () => {
       classifier,
     );
 
-    const discoveries = await provider.discover(input);
+    const { discoveries } = await provider.discover(input);
 
     expect(discoveries).toHaveLength(1);
     expect(discoveries[0].semanticCapability.id).toBe(semantic.id);

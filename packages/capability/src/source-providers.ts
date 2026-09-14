@@ -18,6 +18,7 @@ import type {
   CapabilitySourceProvider,
   ResolveCapabilityInput,
   SourceDiscovery,
+  SourceDiscoveryResult,
 } from "./resolver";
 
 export type MaybePromise<T> = T | Promise<T>;
@@ -123,9 +124,9 @@ export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
     private readonly routes: CapabilityRouteLookup,
   ) {}
 
-  async discover(input: ResolveCapabilityInput): Promise<SourceDiscovery[]> {
+  async discover(input: ResolveCapabilityInput): Promise<SourceDiscoveryResult> {
     const semanticCapability = await this.metadata.getSemantic(input.intent.capabilityId);
-    if (!semanticCapability) return [];
+    if (!semanticCapability) return { discoveries: [], capabilityFound: false };
 
     const [bindings, routes, allTools] = await Promise.all([
       this.bindings.listBindings({
@@ -181,7 +182,10 @@ export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
       }
     }
 
-    return stableDiscoveries(discoveries);
+    return {
+      discoveries: stableDiscoveries(discoveries),
+      capabilityFound: true,
+    };
   }
 }
 
@@ -196,7 +200,7 @@ export class ManagedCapabilitySourceProvider implements CapabilitySourceProvider
     private readonly classify: ConnectionSourceClassifier,
   ) {}
 
-  async discover(input: ResolveCapabilityInput): Promise<SourceDiscovery[]> {
+  async discover(input: ResolveCapabilityInput): Promise<SourceDiscoveryResult> {
     return discoverOperationalConnections(
       this.source,
       this.metadata,
@@ -219,7 +223,7 @@ export class IWNativeCapabilitySourceProvider implements CapabilitySourceProvide
     private readonly classify: ConnectionSourceClassifier,
   ) {}
 
-  async discover(input: ResolveCapabilityInput): Promise<SourceDiscovery[]> {
+  async discover(input: ResolveCapabilityInput): Promise<SourceDiscoveryResult> {
     return discoverOperationalConnections(
       this.source,
       this.metadata,
@@ -238,7 +242,7 @@ async function discoverOperationalConnections(
   classify: ConnectionSourceClassifier,
   input: ResolveCapabilityInput,
   defaultTransport: CapabilityTransport,
-): Promise<SourceDiscovery[]> {
+): Promise<SourceDiscoveryResult> {
   const [semanticCapability, allTools, available] = await Promise.all([
     metadata.getSemantic(input.intent.capabilityId),
     metadata.listTools(input.intent.capabilityId),
@@ -247,7 +251,7 @@ async function discoverOperationalConnections(
       workspaceId: input.workspaceId,
     }),
   ]);
-  if (!semanticCapability) return [];
+  if (!semanticCapability) return { discoveries: [], capabilityFound: false };
 
   const tools = allTools.filter((tool) => tool.enabled);
   const discoveries: SourceDiscovery[] = [];
@@ -282,7 +286,10 @@ async function discoverOperationalConnections(
     }
   }
 
-  return stableDiscoveries(discoveries);
+  return {
+    discoveries: stableDiscoveries(discoveries),
+    capabilityFound: true,
+  };
 }
 
 function bindingIsDiscoverable(binding: ConnectionBinding, input: ResolveCapabilityInput): boolean {

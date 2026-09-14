@@ -187,7 +187,7 @@ describe("Capability source providers", () => {
       new StaticRouteLookup([hostRoute]),
     );
 
-    const discoveries = await provider.discover(input);
+    const { discoveries } = await provider.discover(input);
 
     expect(discoveries).toHaveLength(1);
     expect(discoveries[0]).toMatchObject({
@@ -216,7 +216,7 @@ describe("Capability source providers", () => {
       classifier,
     );
 
-    const discoveries = await hostProvider.discover(input);
+    const { discoveries } = await hostProvider.discover(input);
     expect(discoveries).toHaveLength(1);
     expect(discoveries[0].bindingAuthority.kind).toBe("host_binding");
 
@@ -242,7 +242,7 @@ describe("Capability source providers", () => {
       classifier,
     );
 
-    const discoveries = await provider.discover(input);
+    const { discoveries } = await provider.discover(input);
 
     expect(discoveries).toHaveLength(1);
     expect(discoveries[0]).toMatchObject({
@@ -262,7 +262,7 @@ describe("Capability source providers", () => {
       classifier,
     );
 
-    const discoveries = await provider.discover(input);
+    const { discoveries } = await provider.discover(input);
 
     expect(discoveries).toHaveLength(1);
     expect(discoveries[0]).toMatchObject({
@@ -283,7 +283,7 @@ describe("Capability source providers", () => {
       classifier,
     );
 
-    const discoveries = await provider.discover(input);
+    const { discoveries } = await provider.discover(input);
     expect(discoveries).toHaveLength(1);
     expect(discoveries[0].bindingAuthority).toMatchObject({
       kind: "operational_connection",

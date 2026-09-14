@@ -79,10 +79,15 @@ export interface ResolutionFailure {
 
 export type ResolutionResult = ResolvedCapabilityEnvelope | ResolutionFailure;
 
+export interface SourceDiscoveryResult {
+  readonly discoveries: readonly SourceDiscovery[];
+  readonly capabilityFound: boolean;
+}
+
 export interface CapabilitySourceProvider {
   readonly source: CapabilitySource;
   readonly priority: number;
-  discover(input: ResolveCapabilityInput): Promise<SourceDiscovery[]>;
+  discover(input: ResolveCapabilityInput): Promise<SourceDiscoveryResult>;
 }
 
 /** Constraints discovered from the source but evaluated by authorization. */
@@ -133,9 +138,12 @@ export async function resolveCapability(
   );
 
   let firstAuthorizationFailure: ResolutionFailure | undefined;
+  let capabilityFoundInAnySource = false;
 
   for (const provider of sorted) {
-    const discoveries = await provider.discover(input);
+    const result = await provider.discover(input);
+    capabilityFoundInAnySource = capabilityFoundInAnySource || result.capabilityFound;
+    const discoveries = result.discoveries;
     if (discoveries.length === 0) continue;
 
     const filtered = applyRequirements(discoveries, input.requirements);
@@ -186,10 +194,10 @@ export async function resolveCapability(
 
   return {
     resolved: false,
-    reason: "no_capability_found",
-    detail:
-      `No capability found for intent "${input.intent.capabilityId}" ` +
-      `across sources: ${sorted.map((provider) => provider.source).join(", ")}`,
+    reason: capabilityFoundInAnySource ? "no_connection" : "no_capability_found",
+    detail: capabilityFoundInAnySource
+      ? `Capability "${input.intent.capabilityId}" exists but no usable connection found across sources: ${sorted.map((provider) => provider.source).join(", ")}`
+      : `No capability found for intent "${input.intent.capabilityId}" across sources: ${sorted.map((provider) => provider.source).join(", ")}`,
   };
 }
 
