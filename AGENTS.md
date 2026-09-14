@@ -256,6 +256,27 @@ The TypeScript types exist but they're not yet connected to:
 
 ---
 
+### Capability Resolution Architecture (Canon v2 Inversion)
+
+IntegrateWise does NOT own provider connectors. The platform owns the protocol and semantic layer.
+
+**Resolution order:**
+1. **Host-controlled** — host MCP, host API, host-connected deployment (PREFERRED)
+2. **Managed provider** — Pipedream, Composio, etc. (FALLBACK)
+3. **IW-native adapter** — packages/connectors (EXCEPTIONAL)
+
+**Key rule:** Host authorization failure is TERMINAL. If host has a capability but actor is unauthorized, resolution fails with `authorization_denied` — it does NOT silently fall through to managed/native.
+
+**Canonical definition:** "Business data and events reach Spine through host-controlled capabilities, MCP servers, plugins, managed integration providers, APIs, and other authorized ecosystem connections."
+
+**Implementation:** `packages/capability/src/resolver.ts` — single architectural entry point for external capability execution.
+
+**Precedence rule:** Host-controlled > Managed provider > IW-native.
+
+**Connector is one execution adapter**, not universal execution plane. Provider transport, authentication, API implementation and execution details must not leak into Work, Twin, Spine, or business-context contracts.
+
+---
+
 ## Agent rules
 
 1. **Read before you write.** The codebase is large. Understand what exists before adding.
