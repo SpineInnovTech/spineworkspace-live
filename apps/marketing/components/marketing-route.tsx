@@ -389,6 +389,8 @@ const solutions: Record<
     description:
       "Every account's health, usage, risk, and renewal timeline assembled in one success workspace.",
     points: ["Account health signals", "Twin-assembled QBRs", "Governed escalation queues"],
+    integrations: "Gainsight Zendesk HubSpot Slack Jira Intercom Mixpanel",
+    metrics: "40% faster QBRs 2x NRR improvement 100% renewal visibility",
   },
   "technical-account-success": {
     name: "Technical Account Success",

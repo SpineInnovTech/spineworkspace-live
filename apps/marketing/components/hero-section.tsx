@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "framer-motion";
-import { motion, useVariant } from "framer-motion";
+import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useHasMounted } from "@/hooks/use-has-mounted";
@@ -80,7 +80,7 @@ export function HeroSection() {
 
       <motion.div
         className="absolute inset-0 z-20 flex items-center justify-center"
-        transition={{ opacity: mounted ? 1 : 0, y: mounted ? 0 : 20 }}
+        animate={{ opacity: mounted ? 1 : 0, y: mounted ? 0 : 20 }}
         transition={{ duration: 1, delay: mounted ? 0.3 : 0, ease: [0.16, 1, 0.3, 1] }}
         style={{ pointerEvents: mounted ? "auto" : "none" }}
       >
@@ -160,30 +160,28 @@ export function HeroSection() {
             transition={{ type: "spring", damping: 16, stiffness: 52, delay: mounted ? 1.4 : 0 }}
             className="mt-12 flex flex-col items-center justify-center gap-4 sm:flex-row"
           >
-            <Button
-              size="lg"
-              className="h-[52px] rounded-full px-8 text-[15px] font-semibold tracking-[-0.02em] shadow-[0_0_40px_rgba(52,211,153,0.2)] transition-shadow hover:shadow-[0_0_60px_rgba(52,211,153,0.35)]"
-              style={{
-                background: "var(--gradient-primary)",
-                border: "2px solid rgba(52,211,153,0.2)",
-              }}
-              asChild
-            >
-              <Link href={MARKETING_POSITIONING.access.href}>
-                {MARKETING_POSITIONING.access.label}
-              </Link>
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="h-[52px] rounded-full border-white/10 bg-transparent px-8 text-[15px] font-semibold text-white/60 hover:border-white/25 hover:bg-white/[0.04] hover:text-white group"
-              asChild
-            >
-              <Link href="#how">
-                See How It Works
-                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </Button>
+    <Link href={MARKETING_POSITIONING.access.href}>
+        <Button
+          size="lg"
+          className="h-[52px] rounded-full px-8 text-[15px] font-semibold tracking-[-0.02em] shadow-[0_0_40px_rgba(52,211,153,0.2)] transition-shadow hover:shadow-[0_0_60px_rgba(52,211,153,0.35)]"
+          style={{
+            background: "var(--gradient-primary)",
+            border: "2px solid rgba(52,211,153,0.2)",
+          }}
+        >
+          {MARKETING_POSITIONING.access.label}
+        </Button>
+      </Link>
+    <Link href="#how">
+        <Button
+          size="lg"
+          variant="outline"
+          className="h-[52px] rounded-full border-white/10 bg-transparent px-8 text-[15px] font-semibold text-white/60 hover:border-white/25 hover:bg-white/[0.04] hover:text-white group"
+        >
+          See How It Works
+          <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+        </Button>
+      </Link>
           </motion.div>
         </div>
       </motion.div>
