@@ -24,6 +24,20 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-CTX / SPINE-AUTH]** Canonical entity linkage. `CanonicalEntityLink`
+  contract + `isRecordLinkedToAnchor` predicate; `GET
+  /api/v1/pipeline/relationships` exposes the tenant-scoped
+  `spine_relationships` store (normalized-written); migration 0015 adds
+  tenant scope + verification fields to `link_data` and tenant-scopes its
+  routes. Signals assembly reads the verified relationship lane first, legacy
+  links as hints only — `invalidated` never nominates.
+  - Proof: 172/172 spine-schema tests; signals typecheck clean; pipeline
+    typecheck unchanged (21 pre-existing).
+  - Boundary: normalizer edge emission unverified; no live cross-tenant probe;
+    pre-0015 link rows excluded by design.
+  - Evidence: `docs/evidence/2026-09-15/entity-linkage-verification.md`
+
+
 - **[SPINE-SIG → SPINE-PROJ → SPINE-UI]** Canonical KPI signals now compose
   into the authorized WorkbenchProjection. `POST /api/v1/spine/signals`
   (services/spine, tenant-scoped, signal + linked-Work join) feeds

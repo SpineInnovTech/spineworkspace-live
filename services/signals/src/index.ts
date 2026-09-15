@@ -18,6 +18,7 @@ import {
   assembleAccountContext,
   decideSignalWorkAction,
   evaluateKPI,
+  isRecordLinkedToAnchor,
   type AccountRelatedRecords,
   type AssembledRecord,
   type ContextDomain,
@@ -351,9 +352,19 @@ async function fetchTenantEntities(
 }
 
 /**
- * link_data rows are a hint layer only — the table has no tenant column, so
- * link ids are used solely to select candidates which must still resolve
- * through the tenant-scoped entity read.
+ * Account linkage candidates from two lanes:
+ *
+ *   verified — spine_relationships via /api/v1/pipeline/relationships:
+ *   tenant-scoped, normalized-written, temporally bounded. These are the
+ *   canonical associations.
+ *
+ *   hint — link_data via /api/v1/pipeline/links: a legacy candidate layer.
+ *   Rows carry tenant scope after migration 0015, but ids are still used
+ *   solely to select candidates; every candidate is re-read through the
+ *   tenant-scoped entity fetch. Invalidated links never nominate.
+ *
+ * Either lane only *selects* candidates — the tenant-scoped entity read and
+ * payload account references decide association.
  */
 async function readAccountLinkHints(
   env: Env,
@@ -365,6 +376,32 @@ async function readAccountLinkHints(
   const anchors = [entityId, accountRecord.id, accountRecord.canonical_id]
     .map(String)
     .filter(Boolean);
+
+  // Verified lane — canonical relationships for each anchor.
+  try {
+    await Promise.all(
+      anchors.map(async (anchor) => {
+        const res = await env.PIPELINE.fetch(
+          new Request(
+            `http://pipeline/api/v1/pipeline/relationships?entity_id=${encodeURIComponent(anchor)}&limit=100`,
+            { headers: { "x-tenant-id": tenantId } }
+          )
+        );
+        if (!res.ok) return;
+        const body = (await res.json()) as {
+          data?: Array<{ from_canonical_id?: string; to_canonical_id?: string }>;
+        };
+        for (const rel of body.data ?? []) {
+          if (rel.from_canonical_id) ids.add(String(rel.from_canonical_id));
+          if (rel.to_canonical_id) ids.add(String(rel.to_canonical_id));
+        }
+      })
+    );
+  } catch {
+    // Canonical lane failure is non-fatal — the hint lane still applies.
+  }
+
+  // Hint lane — legacy link_data (tenant-scoped since migration 0015).
   try {
     await Promise.all(
       anchors.flatMap((anchor) =>
@@ -376,8 +413,18 @@ async function readAccountLinkHints(
             )
           );
           if (!res.ok) return;
-          const body = (await res.json()) as { data?: Array<{ source_id?: string; target_id?: string }> };
+          const body = (await res.json()) as {
+            data?: Array<{
+              source_id?: string;
+              target_id?: string;
+              verification_status?: string;
+            }>;
+          };
           for (const link of body.data ?? []) {
+            // Invalidated links are known-wrong — they must not even
+            // nominate a candidate. Verified/inferred/pending links may hint;
+            // the tenant-scoped entity read remains the authority either way.
+            if (link.verification_status === "invalidated") continue;
             if (link.source_id) ids.add(String(link.source_id));
             if (link.target_id) ids.add(String(link.target_id));
           }
@@ -391,10 +438,11 @@ async function readAccountLinkHints(
 }
 
 /**
- * Whether a related record belongs to this Account. True when a link hint
- * names the record, or the record's own payload references the account by id,
- * canonical id, or name. Anything else is not the account's — related records
- * are never associated by type alone.
+ * Whether a related record belongs to this Account — delegates to the
+ * canonical linkage predicate. True when a (tenant-scoped) link hint names
+ * the record, or the record's own payload references the account by id,
+ * canonical id, or name. Anything else is not the account's — related
+ * records are never associated by type alone.
  */
 function isAccountLinked(
   rec: AssembledRecord,
@@ -402,23 +450,12 @@ function isAccountLinked(
   accountRecord: Record<string, any>,
   linkIds: Set<string>
 ): boolean {
-  if (rec.id && linkIds.has(String(rec.id))) return true;
   const anchors = new Set(
     [entityId, accountRecord.id, accountRecord.canonical_id, accountRecord.name]
       .map((v) => String(v ?? "").toLowerCase())
       .filter(Boolean)
   );
-  const data = (rec.data ?? {}) as Record<string, unknown>;
-  const refs = [
-    rec.account_id,
-    data.account_id,
-    data.accountId,
-    data.account,
-    data.account_ref,
-    data.account_name,
-    data.parent_id,
-  ];
-  return refs.some((r) => r !== undefined && anchors.has(String(r).toLowerCase()));
+  return isRecordLinkedToAnchor(rec, anchors, linkIds);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

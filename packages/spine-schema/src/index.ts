@@ -13,6 +13,7 @@ export * from "./kpi.js";
 export * from "./kpi-requirements.js";
 export * from "./kpi-evaluator.js";
 export * from "./account-context-assembly.js";
+export * from "./entity-link.js";
 export * from "./signal.js";
 export * from "./work.js";
 export * from "./object-kind.js";

@@ -61,10 +61,11 @@ governed action → reconciliation → KPI re-evaluation → refreshed Workbench
    render-matrix/screenshot evidence. Blocks "UI-visible proof" claim.
 3. **Live Work creation trace** — the consumer is wired; no real
    trigger → signal → Work run has been observed. Blocks "Demonstrated".
-4. **Account-linkage verification** — related records associate via
-   `link_data` hints (no tenant column) or payload account references;
-   a normalizer contract for emitting account linkage is not yet proven.
-   Blocks "Proven" for account-wide assembly.
+4. **Account-linkage verification** — `spine_relationships` is now the
+   verified lane (tenant-scoped, normalized-written); `link_data` carries
+   tenant scope + verification status post-migration-0015 and serves as hints
+   only. Remaining: confirm normalizers emit account edges, and run a live
+   cross-tenant probe. Blocks "Proven" for account-wide assembly.
 
 ## Boundary — changelog ≠ observability
 

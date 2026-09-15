@@ -1776,13 +1776,42 @@ export default {
       }
     }
 
+    // Canonical relationships — the tenant-scoped, normalized-written
+    // relation store (spine_relationships). This is the verified lane for
+    // entity association; link_data below is the legacy hint lane.
+    if (url.pathname === "/api/v1/pipeline/relationships" && request.method === "GET") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
+      const entityId = url.searchParams.get("entity_id");
+      if (!entityId) return json({ error: "entity_id required" }, { status: 400 });
+      const limit = Math.min(parseInt(url.searchParams.get("limit") || "100"), 200);
+
+      try {
+        const result = await env.CANONICAL_SPINE_DB.prepare(
+          `SELECT id, from_canonical_id, from_type, to_canonical_id, to_type,
+                  relation_type, metadata, valid_from, created_at
+           FROM spine_relationships
+           WHERE tenant_id = ? AND valid_until IS NULL
+             AND (from_canonical_id = ? OR to_canonical_id = ?)
+           ORDER BY created_at DESC LIMIT ?`
+        )
+          .bind(tenantId, entityId, entityId, limit)
+          .all();
+        return json({ success: true, data: result.results ?? [] });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
     if (url.pathname === "/api/v1/pipeline/links" && request.method === "GET") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
       const sourceId = url.searchParams.get("source_id");
       const targetId = url.searchParams.get("target_id");
       const limit = Math.min(parseInt(url.searchParams.get("limit") || "50"), 200);
 
-      let query = "SELECT * FROM link_data WHERE 1=1";
-      const params: string[] = [];
+      let query = "SELECT * FROM link_data WHERE tenant_id = ?";
+      const params: string[] = [tenantId];
 
       if (sourceId) {
         query += " AND source_id = ?";
@@ -1807,6 +1836,8 @@ export default {
     }
 
     if (url.pathname === "/api/v1/pipeline/links" && request.method === "POST") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
       try {
         const body = (await request.json()) as {
           source_id: string;
@@ -1815,6 +1846,10 @@ export default {
           target_domain: string;
           relationship_type: string;
           data?: Record<string, any>;
+          source?: string;
+          confidence?: number;
+          verification_status?: string;
+          observed_at?: string;
         };
 
         if (
@@ -1829,20 +1864,46 @@ export default {
 
         const id = `${body.source_id}:${body.target_id}:${body.relationship_type}`;
         const now = new Date().toISOString();
+        const verificationStatus = ["verified", "inferred", "pending", "invalidated"].includes(
+          body.verification_status ?? ""
+        )
+          ? body.verification_status!
+          : "pending";
+        const source = ["normalized", "provider", "user", "governed_inference"].includes(
+          body.source ?? ""
+        )
+          ? body.source!
+          : "normalized";
+        const confidence =
+          typeof body.confidence === "number" && body.confidence >= 0 && body.confidence <= 1
+            ? body.confidence
+            : verificationStatus === "verified"
+              ? 1
+              : 0.5;
 
         await env.CACHE_DB.prepare(
-          `INSERT INTO link_data (id, source_id, source_domain, target_id, target_domain, relationship_type, data, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+          `INSERT INTO link_data (id, tenant_id, source_id, source_domain, target_id, target_domain, relationship_type, source, confidence, verification_status, observed_at, data, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET
+             tenant_id = excluded.tenant_id,
+             source = excluded.source,
+             confidence = excluded.confidence,
+             verification_status = excluded.verification_status,
+             observed_at = excluded.observed_at,
              data = excluded.data`
         )
           .bind(
             id,
+            tenantId,
             body.source_id,
             body.source_domain,
             body.target_id,
             body.target_domain,
             body.relationship_type,
+            source,
+            confidence,
+            verificationStatus,
+            body.observed_at ?? now,
             JSON.stringify(body.data || {}),
             now
           )
