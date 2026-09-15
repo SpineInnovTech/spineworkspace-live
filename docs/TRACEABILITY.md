@@ -90,7 +90,23 @@ block the Customer Zero go-live path unless the affected artifacts are on it.
    WIP exists — see the temporary rule in `AGENTS.md`.
    Evidence: `docs/evidence/2026-09-15/navigation-importer-drift.md`.
 
-2. **Historical commit atomicity note** — `47dc4aaa` contains sidebar
+2. **External file-mutation risk (L1 tooling integrity)** — On 2026-09-15,
+   two files under active edit (`app/(workspace)/[...view]/page.tsx`,
+   `tests/visual/playwright.config.ts`) were found with a stray word
+   prepended to the first-line `import` (`Naughtyimport`, `Ammaimport`) and
+   once a stray leading space. Each corruption was caught by the test suite
+   and corrected; no corrupted content was committed. Diagnosis: a parallel
+   `qwen-code` agent (`--acp --experimental-skills`, running since 12:30) has
+   an attached `@modelcontextprotocol/server-filesystem` process whose
+   allowed directories resolve to `/` — an external writer with root
+   filesystem scope, live during the corruption window. **Status: In
+   progress — not yet eliminated.** Until the external writer is stopped or
+   scoped, every commit must run `git diff --check` plus a first-line scan
+   of modified source files before staging.
+   Evidence: `docs/evidence/2026-09-15/workbench-certification-gates.md`
+   (Tooling anomaly section).
+
+3. **Historical commit atomicity note** — `47dc4aaa` contains sidebar
    rendering that relies on the navigation group type expansion landed in
    `616cf440`. The branch tip is typechecked and tested; the intermediate
    commit may not independently typecheck. This is historical sequencing

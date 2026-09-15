@@ -1,0 +1,38 @@
+#!/bin/sh
+# pre-commit — file-integrity guard.
+#
+# An external writer (parallel agent with a root-scoped filesystem MCP
+# server) was observed mutating source files mid-session on 2026-09-15 —
+# stray tokens prepended to first-line `import` statements. Until that
+# writer is eliminated or scoped, every commit scans the first lines of
+# staged source files for the corruption pattern.
+#
+# Bypass once (only if you have verified the diff yourself):
+#   SPINE_GUARD_SKIP=1 git commit ...
+
+[ -n "$SPINE_GUARD_SKIP" ] && exit 0
+
+bad=0
+for f in $(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(ts|tsx|js|jsx|mjs|cjs|mts|cts)$'); do
+  [ -f "$f" ] || continue
+  first=$(head -n 1 "$f")
+  case "$first" in
+    # A valid first line: comment, directive, shebang, or a token starting
+    # a declaration — never a bare capitalized word followed by `import`.
+    *"import"*)
+      case "$first" in
+        "import "*|"import{"*) ;;
+        "//"*|"/*"*|'"'*|"'"*) ;;
+        *) echo "integrity: suspicious first line in $f: $first"; bad=1 ;;
+      esac
+      ;;
+  esac
+done
+[ "$bad" = "0" ] || {
+  echo ""
+  echo "commit blocked by file-integrity guard — see docs/TRACEABILITY.md"
+  echo "  (External file-mutation risk). Verify the diff, fix the line, or"
+  echo "  bypass once with SPINE_GUARD_SKIP=1"
+  exit 1
+}
+exit 0
