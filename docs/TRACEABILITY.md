@@ -55,8 +55,11 @@ governed action → reconciliation → KPI re-evaluation → refreshed Workbench
 
 ## Stop-ship items for the Customer Zero loop
 
-1. **`freshness_check` + `reconciliation_completed` producers** — contract
-   accepts them; nothing emits them yet. Blocks verified-outcome re-evaluation.
+1. **Trigger producers wired, unverified live** — `freshness_check` (15-min
+   cron over non-terminal signal holders) and `reconciliation_completed`
+   (post-verify emit) now exist. Remaining: no new-condition scan for
+   signal-free entities; provider-webhook reconciliation surfaces don't emit
+   yet; neither observed in a live environment.
 2. **Workbench visual verification** — panel is live-wired but has no
    render-matrix/screenshot evidence. Blocks "UI-visible proof" claim.
 3. **Live Work creation trace** — the consumer is wired; no real

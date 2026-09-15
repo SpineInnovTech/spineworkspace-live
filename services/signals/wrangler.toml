@@ -11,6 +11,11 @@ name = "integratewise-signals"
 main = "src/index.ts"
 compatibility_date = "2024-11-21"
 
+# freshness_check producer — re-evaluate non-terminal KPI conditions so
+# expired evidence degrades honestly rather than persisting silently.
+[triggers]
+crons = ["*/15 * * * *"]
+
 [env.production]
 name = "integratewise-signals-prod"
 routes = [

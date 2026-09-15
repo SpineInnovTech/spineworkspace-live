@@ -2295,6 +2295,40 @@ export default {
       }
     }
 
+    // ── DUE SIGNALS — freshness producer support ──
+    // Enumerates (tenant, entity) pairs holding non-terminal canonical
+    // signals so the signals worker's scheduled freshness_check can
+    // re-evaluate them. Tenant-enumerating → trusted service bindings only;
+    // a shared SERVICE_SECRET is not sufficient here.
+    if (url.pathname === "/v1/spine/signal/due" && request.method === "GET") {
+      const DUE_READERS = new Set([
+        "integratewise-signals",
+        "integratewise-signals-prod",
+        "integratewise-pipeline",
+        "pipeline-prod",
+      ]);
+      if (!cfWorkerHeader || !DUE_READERS.has(cfWorkerHeader)) {
+        return json(
+          { error: "Due-signal enumeration requires a trusted service binding" },
+          { status: 403 }
+        );
+      }
+      if (!env.DATABASE_URL) {
+        return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
+      }
+      try {
+        const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+        const rows = await neonSql`
+          SELECT DISTINCT tenant_id, entity_id, entity_type
+          FROM spine.signal_records
+          WHERE status NOT IN ('resolved', 'expired', 'invalidated')
+        `;
+        return json({ success: true, due: rows });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
     // ── CANONICAL WORK VERIFICATION -> chain 'verified' (G-20 / FEAT-004) ──
     // When a Work that resolved a Signal is verified/completed, advance the
     // KPI -> Signal -> Work chain to 'verified'
@@ -2316,6 +2350,34 @@ export default {
         const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
         const service = new WorkSignalChainService(neonSql as any);
         await service.verifyWorkForSignal(tenantId, body.source_signal_id);
+
+        // Verified outcome → reconciliation_completed trigger: the condition
+        // is re-evaluated against current evidence so a recovered KPI can
+        // resolve its signal. The signals worker decides; this only notifies.
+        if (env.SIGNAL_QUEUE) {
+          try {
+            const entityRows = await neonSql`
+              SELECT entity_id, entity_type FROM spine.signal_records
+              WHERE tenant_id = ${tenantId} AND signal_id = ${body.source_signal_id}
+              LIMIT 1
+            `;
+            const sig = entityRows[0];
+            if (sig?.entity_id) {
+              await env.SIGNAL_QUEUE.send({
+                event_type: "kpi_evaluation_requested",
+                eventId: crypto.randomUUID(),
+                tenantId,
+                trigger: "reconciliation_completed",
+                entityRefs: [`${sig.entity_type ?? "account"}:${sig.entity_id}`],
+                correlationId: `reconcile:${body.source_signal_id}`,
+                occurredAt: new Date().toISOString(),
+              });
+            }
+          } catch (triggerErr) {
+            // Trigger emission is best-effort — the verify itself succeeded.
+            console.warn("[pipeline] reconciliation_completed trigger failed:", triggerErr);
+          }
+        }
 
         return json({ success: true, source_signal_id: body.source_signal_id, chain_state: "verified" });
       } catch (err: any) {

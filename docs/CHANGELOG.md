@@ -24,6 +24,21 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-VERIFY / SPINE-OPS]** The remaining KPI evaluation trigger
+  producers. `freshness_check`: a 15-minute `scheduled()` handler in the
+  signals worker enumerates non-terminal signal holders via
+  `GET /v1/spine/signal/due` (service-binding allowlist — it enumerates
+  tenants) and re-requests evaluation so stale evidence degrades conditions
+  honestly. `reconciliation_completed`: `/v1/spine/work/verify` emits a
+  re-evaluation request for the verified signal's entity, closing the
+  verified-outcome → re-evaluation loop.
+  - Proof: signals typecheck clean; pipeline typecheck unchanged; both
+    emissions use the declared KPIEvaluationRequested contract.
+  - Boundary: freshness only covers entities with existing non-terminal
+    signals (no new-condition scan); verify-path only; not deployed.
+  - Evidence: `docs/evidence/2026-09-15/evaluation-trigger-producers.md`
+
+
 - **[SPINE-CTX / SPINE-AUTH]** Canonical entity linkage. `CanonicalEntityLink`
   contract + `isRecordLinkedToAnchor` predicate; `GET
   /api/v1/pipeline/relationships` exposes the tenant-scoped

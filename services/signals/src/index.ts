@@ -1032,4 +1032,48 @@ export default {
       }
     }
   },
+
+  /**
+   * freshness_check producer (bounded trigger #2).
+   *
+   * Enumerates (tenant, entity) pairs holding non-terminal canonical signals
+   * via the Pipeline's internal /v1/spine/signal/due route and re-requests
+   * KPI evaluation for each — so evidence that has since expired or been
+   * superseded degrades the condition honestly (stale quality → expired
+   * lifecycle) instead of persisting silently. One bounded message per
+   * entity; the queue consumer does the actual assembly/evaluation.
+   */
+  async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext) {
+    ctx.waitUntil(
+      (async () => {
+        try {
+          const res = await env.PIPELINE.fetch(
+            new Request("http://pipeline/v1/spine/signal/due")
+          );
+          if (!res.ok) {
+            console.warn("[signals] freshness_check due-read failed:", res.status);
+            return;
+          }
+          const body = (await res.json()) as {
+            due?: Array<{ tenant_id: string; entity_id: string; entity_type?: string }>;
+          };
+          const now = new Date().toISOString();
+          for (const row of body.due ?? []) {
+            if (!row.tenant_id || !row.entity_id) continue;
+            await env.SIGNAL_QUEUE.send({
+              event_type: "kpi_evaluation_requested",
+              eventId: crypto.randomUUID(),
+              tenantId: row.tenant_id,
+              trigger: "freshness_check",
+              entityRefs: [`${row.entity_type ?? "account"}:${row.entity_id}`],
+              correlationId: `freshness:${row.tenant_id}:${row.entity_id}:${now}`,
+              occurredAt: now,
+            });
+          }
+        } catch (err) {
+          console.error("[signals] freshness_check scheduled run failed:", err);
+        }
+      })()
+    );
+  },
 };
