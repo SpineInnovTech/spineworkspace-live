@@ -13,6 +13,16 @@ import { Router } from "itty-router";
 import { SignalHandler } from "./handlers";
 import { SignalStore } from "./store";
 import { ReplayEngine } from "./replay";
+import {
+  ACCOUNT_KPI_REQUIREMENTS,
+  assembleAccountContext,
+  decideSignalWorkAction,
+  evaluateKPI,
+  type AccountRelatedRecords,
+  type AssembledRecord,
+  type ContextDomain,
+  type ContextDomainCoverage,
+} from "@integratewise/spine-schema";
 
 export interface Env {
   SIGNALS_DB: D1Database;
@@ -82,6 +92,570 @@ export interface CanonicalSignalRecordInput {
 
 const router = Router<{ Bindings: Env }>();
 const handler = new SignalHandler();
+
+type KpiRequirement = (typeof ACCOUNT_KPI_REQUIREMENTS)[number];
+type KpiEvalResult = ReturnType<typeof evaluateKPI>;
+
+/**
+ * Persist an evaluation outcome through the Pipeline canonical path.
+ * - Emitted signal  → condition-keyed upsert (signal_id = dedupe key).
+ * - Resolution       → update-only resolve of the SAME dedupe-keyed row.
+ * - Gate refusal     → nothing is written; the gate's reason is returned.
+ * Shared by the /signals/evaluate route and the queue-driven trigger consumer.
+ */
+async function persistEvaluationResult(
+  result: KpiEvalResult,
+  requirement: KpiRequirement,
+  tenantId: string,
+  env: Env
+): Promise<{ emitted: boolean; resolved: boolean; error?: string }> {
+  if (!result.signal) {
+    if (!result.resolution) return { emitted: false, resolved: false };
+    const res = await env.PIPELINE.fetch(
+      new Request("http://pipeline/v1/spine/signal/canonical", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
+        body: JSON.stringify({
+          mode: "resolve",
+          resolve: {
+            signal_id: result.resolution.dedupeKey,
+            reason: result.resolution.reason,
+            resolved_by: "kpi-evaluator",
+          },
+        }),
+      })
+    );
+    if (!res.ok) {
+      console.error("[signals] KPI resolution write failed:", await res.text());
+      return { emitted: false, resolved: false, error: "resolution write failed" };
+    }
+    const body = (await res.json()) as { resolved?: boolean };
+    return { emitted: false, resolved: body.resolved === true };
+  }
+
+  const s = result.signal;
+  const canonicalSignal: CanonicalSignalRecordInput = {
+    signal_id: s.signalId,
+    tenant_id: s.tenantId,
+    signal_type: s.status,
+    domain: requirement.requiredDomains[0] ?? "unknown",
+    entity_type: s.entityRef.split(":")[0],
+    entity_id: s.entityRef.split(":")[1],
+    severity: s.severity,
+    status: s.lifecycle,
+    baseline_value: typeof s.priorValue === "number" ? s.priorValue : undefined,
+    current_value: typeof s.observedValue === "number" ? s.observedValue : undefined,
+    delta:
+      s.variance && typeof (s.variance as any).variance === "number"
+        ? (s.variance as any).variance
+        : undefined,
+    delta_percent:
+      s.variance && typeof (s.variance as any).variance_percent === "number"
+        ? (s.variance as any).variance_percent
+        : undefined,
+    evidence: s.evidenceRefs.map((r) => ({
+      source: "kpi_evaluation",
+      record_id: r,
+      observed_at: s.evaluatedAt,
+    })),
+    source_kpi_id: s.kpiId,
+    recommended_work: s.recommendedWork
+      ? {
+          template_id: s.recommendedWork.templateId,
+          objective: s.recommendedWork.objective,
+          suggested_owner: s.recommendedWork.suggestedOwner,
+          suggested_due_at: s.recommendedWork.suggestedDueAt,
+        }
+      : undefined,
+    source_service: "signals-kpi-evaluator",
+    correlation_id: s.dedupeKey,
+    metadata: {
+      kpi_definition_version: s.kpiDefinitionVersion,
+      coverage: s.coverage,
+      quality: s.quality,
+      confidence: s.confidence,
+      explanation: s.explanation,
+      source_freshness: s.sourceFreshness,
+      dedupe_key: s.dedupeKey,
+      valid_until: s.validUntil,
+    },
+  };
+
+  const canonicalRes = await env.PIPELINE.fetch(
+    new Request("http://pipeline/v1/spine/signal/canonical", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
+      body: JSON.stringify({ signal: canonicalSignal }),
+    })
+  );
+
+  if (!canonicalRes.ok) {
+    console.error("[signals] KPI canonical write failed:", await canonicalRes.text());
+    return { emitted: false, resolved: false, error: "canonical write failed" };
+  }
+  return { emitted: true, resolved: false };
+}
+
+/**
+ * Related entity types that can supply each context domain's required inputs.
+ * Bounded and Account-scoped — assembly queries only these types, and keeps
+ * only records proven linked to the Account.
+ */
+const DOMAIN_RELATED_TYPES: Array<{ domain: ContextDomain; type: string }> = [
+  { domain: "commercial", type: "renewal" },
+  { domain: "commercial", type: "opportunity" },
+  { domain: "support", type: "ticket" },
+  { domain: "finance", type: "invoice" },
+  { domain: "work", type: "commitment" },
+  { domain: "product", type: "ops_metric" },
+];
+
+/**
+ * Assemble KPI inputs and per-domain coverage for one Account: the canonical
+ * account record plus the related records (tickets, invoices, commitments,
+ * renewals, usage metrics) that supply each domain's declared inputs.
+ *
+ * Linkage is proven two ways — link_data rows (a hint layer; link_data has no
+ * tenant column so ids are never trusted directly) and explicit account
+ * references on the record payload. Every related record is resolved through
+ * the tenant-scoped entities read, so a stale or cross-tenant link simply
+ * fails to resolve — fail-closed, never a leak.
+ *
+ * When the account record itself cannot be read, every domain is
+ * "unresolved" — fail-closed, never "nothing connected".
+ */
+async function assembleEntityKpiContext(
+  env: Env,
+  tenantId: string,
+  entityType: string,
+  entityId: string
+): Promise<{
+  found: boolean;
+  inputs: Record<string, number | string | undefined>;
+  coverage: ContextDomainCoverage[];
+  evidenceRefs: string[];
+  sourceFreshness: Record<string, string>;
+}> {
+  const readRes = await env.PIPELINE.fetch(
+    new Request(
+      `http://pipeline/api/v1/pipeline/entities?type=${encodeURIComponent(entityType)}&id=${encodeURIComponent(entityId)}&limit=5`,
+      { headers: { "x-tenant-id": tenantId } }
+    )
+  );
+
+  if (!readRes.ok) {
+    const unresolved: ContextDomainCoverage[] = [];
+    for (const req of ACCOUNT_KPI_REQUIREMENTS) {
+      for (const d of req.requiredDomains) {
+        if (!unresolved.some((c) => c.domain === d)) {
+          unresolved.push({
+            domain: d,
+            coverage: "unresolved",
+            quality: "unknown",
+            metBy: [],
+            partiallyMetBy: [],
+            implication: "Could not confirm context — canonical entity read failed",
+          });
+        }
+      }
+    }
+    return {
+      found: false,
+      inputs: {},
+      coverage: unresolved,
+      evidenceRefs: [],
+      sourceFreshness: {},
+    };
+  }
+
+  const readBody = (await readRes.json()) as {
+    entities?: Array<Record<string, any>>;
+  };
+  const record = (readBody.entities ?? []).find(
+    (e) => e.id === entityId || e.entity_id === entityId || e.canonical_id === entityId
+  ) ?? readBody.entities?.[0];
+
+  if (!record) {
+    return assembleAccountContext({ account: null });
+  }
+
+  // Account linkage hints — link rows name related ids but carry no tenant
+  // scope, so they only *select* candidate ids; every candidate is still
+  // fetched through the tenant-scoped entities read below.
+  const linkIds = await readAccountLinkHints(env, tenantId, entityId, record);
+
+  const related: AccountRelatedRecords = {};
+  const failedDomains = new Set<ContextDomain>();
+  const relatedFetches = await Promise.all(
+    DOMAIN_RELATED_TYPES.map(async ({ domain, type }) => {
+      const rows = await fetchTenantEntities(env, tenantId, type);
+      return { domain, type, rows };
+    })
+  );
+  for (const { domain, type, rows } of relatedFetches) {
+    if (rows === null) {
+      failedDomains.add(domain);
+      continue;
+    }
+    const linked = rows.filter((r) =>
+      isAccountLinked(r, entityId, record, linkIds)
+    );
+    switch (type) {
+      case "renewal":
+        related.renewals = [...(related.renewals ?? []), ...linked];
+        break;
+      case "opportunity":
+        related.opportunities = [...(related.opportunities ?? []), ...linked];
+        break;
+      case "ticket":
+        related.tickets = [...(related.tickets ?? []), ...linked];
+        break;
+      case "invoice":
+        related.invoices = [...(related.invoices ?? []), ...linked];
+        break;
+      case "commitment":
+        related.commitments = [...(related.commitments ?? []), ...linked];
+        break;
+      case "ops_metric":
+        related.usageMetrics = [...(related.usageMetrics ?? []), ...linked];
+        break;
+    }
+  }
+
+  return assembleAccountContext({
+    account: record as AssembledRecord,
+    related,
+    failedDomains: [...failedDomains],
+  });
+}
+
+/** Tenant-scoped entity list read; null means the read failed. */
+async function fetchTenantEntities(
+  env: Env,
+  tenantId: string,
+  type: string
+): Promise<AssembledRecord[] | null> {
+  try {
+    const res = await env.PIPELINE.fetch(
+      new Request(
+        `http://pipeline/api/v1/pipeline/entities?type=${encodeURIComponent(type)}&limit=50`,
+        { headers: { "x-tenant-id": tenantId } }
+      )
+    );
+    if (!res.ok) return null;
+    const body = (await res.json()) as { entities?: AssembledRecord[] };
+    return body.entities ?? [];
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * link_data rows are a hint layer only — the table has no tenant column, so
+ * link ids are used solely to select candidates which must still resolve
+ * through the tenant-scoped entity read.
+ */
+async function readAccountLinkHints(
+  env: Env,
+  tenantId: string,
+  entityId: string,
+  accountRecord: Record<string, any>
+): Promise<Set<string>> {
+  const ids = new Set<string>();
+  const anchors = [entityId, accountRecord.id, accountRecord.canonical_id]
+    .map(String)
+    .filter(Boolean);
+  try {
+    await Promise.all(
+      anchors.flatMap((anchor) =>
+        ["source_id", "target_id"].map(async (param) => {
+          const res = await env.PIPELINE.fetch(
+            new Request(
+              `http://pipeline/api/v1/pipeline/links?${param}=${encodeURIComponent(anchor)}&limit=50`,
+              { headers: { "x-tenant-id": tenantId } }
+            )
+          );
+          if (!res.ok) return;
+          const body = (await res.json()) as { data?: Array<{ source_id?: string; target_id?: string }> };
+          for (const link of body.data ?? []) {
+            if (link.source_id) ids.add(String(link.source_id));
+            if (link.target_id) ids.add(String(link.target_id));
+          }
+        })
+      )
+    );
+  } catch {
+    // Hint layer failure is non-fatal — payload field matching still applies.
+  }
+  return ids;
+}
+
+/**
+ * Whether a related record belongs to this Account. True when a link hint
+ * names the record, or the record's own payload references the account by id,
+ * canonical id, or name. Anything else is not the account's — related records
+ * are never associated by type alone.
+ */
+function isAccountLinked(
+  rec: AssembledRecord,
+  entityId: string,
+  accountRecord: Record<string, any>,
+  linkIds: Set<string>
+): boolean {
+  if (rec.id && linkIds.has(String(rec.id))) return true;
+  const anchors = new Set(
+    [entityId, accountRecord.id, accountRecord.canonical_id, accountRecord.name]
+      .map((v) => String(v ?? "").toLowerCase())
+      .filter(Boolean)
+  );
+  const data = (rec.data ?? {}) as Record<string, unknown>;
+  const refs = [
+    rec.account_id,
+    data.account_id,
+    data.accountId,
+    data.account,
+    data.account_ref,
+    data.account_name,
+    data.parent_id,
+  ];
+  return refs.some((r) => r !== undefined && anchors.has(String(r).toLowerCase()));
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Signal → Work policy consumer (canonical path only)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const SEVERITY_RANK: Record<string, number> = { low: 1, medium: 2, high: 3, critical: 4 };
+
+interface SignalChainLink {
+  signal_id: string;
+  work_id: string | null;
+  chain_state: string;
+  signal_severity?: string;
+  signal_status?: string;
+  work_status?: string;
+  work_priority?: string;
+  work_owner_id?: string;
+}
+
+/**
+ * Read the tenant-scoped KPI → Signal → Work chain state for a signal BEFORE
+ * the current evaluation is persisted — the prior link is how we honestly
+ * know whether linked Work exists and what the signal looked like last time.
+ * A failed read returns null, which the caller treats as "cannot confirm
+ * prior link" — it never fabricates one.
+ */
+async function readSignalChain(
+  env: Env,
+  tenantId: string,
+  signalId: string
+): Promise<SignalChainLink | null> {
+  try {
+    const res = await env.PIPELINE.fetch(
+      new Request(
+        `http://pipeline/v1/spine/signal/chain?signal_id=${encodeURIComponent(signalId)}`,
+        { headers: { "x-tenant-id": tenantId } }
+      )
+    );
+    if (!res.ok) return null;
+    const body = (await res.json()) as { links?: SignalChainLink[] };
+    return body.links?.[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Apply the deterministic signal → Work policy for one evaluation outcome.
+ * All Work writes go through the Pipeline's /v1/spine/work canonical route
+ * with a deterministic work_id (one Work per signal + template scope), so
+ * re-evaluation updates rather than duplicates. Work status is never
+ * collapsed into signal status: review_closure and flag_basis_refresh only
+ * annotate — a human closes Work.
+ */
+async function applySignalWorkPolicy(
+  env: Env,
+  tenantId: string,
+  entityRef: string,
+  requirement: KpiRequirement,
+  result: KpiEvalResult,
+  priorLink: SignalChainLink | null
+): Promise<{ action: string; workId?: string; reason?: string }> {
+  const s = result.signal;
+  const signalId = s?.signalId ?? result.resolution?.dedupeKey;
+  if (!signalId) return { action: "none" };
+
+  const hasActiveWorkLink =
+    !!priorLink?.work_id && priorLink.chain_state !== "verified";
+
+  // Derive the honest transition from the pre-write chain state.
+  let transition: "new" | "escalated" | "de_escalated" | "resolved" | "unchanged" = "unchanged";
+  if (result.resolution) {
+    transition = "resolved";
+  } else if (!priorLink) {
+    transition = "new";
+  } else if (s) {
+    const prev = SEVERITY_RANK[priorLink.signal_severity ?? "low"] ?? 0;
+    const cur = SEVERITY_RANK[s.severity] ?? 0;
+    transition = cur > prev ? "escalated" : cur < prev ? "de_escalated" : "unchanged";
+  }
+
+  const decision = decideSignalWorkAction({
+    signalStatus: s?.status ?? "unknown",
+    severity: s?.severity ?? "low",
+    lifecycle: (result.resolution ? "resolved" : s?.lifecycle ?? "active") as any,
+    transition,
+    hasActiveWorkLink,
+  });
+
+  if (decision.action === "none") return { action: "none", reason: decision.reason };
+
+  const templateId = requirement.signalPolicy.recommendedWorkTemplate ?? "signal_response";
+  const workId = priorLink?.work_id ?? `signal-work:${tenantId}:${signalId}:${templateId}`;
+  const rec = s?.recommendedWork;
+
+  const statusForAction =
+    decision.action === "create_work"
+      ? "active"
+      : decision.action === "propose_work"
+        ? "proposed"
+        : priorLink?.work_status ?? "active"; // update actions preserve human state
+
+  const nextAction =
+    decision.action === "review_closure"
+      ? "Condition resolved by current evidence — review for closure"
+      : decision.action === "flag_basis_refresh"
+        ? "Evidence basis is stale or unavailable — refresh required"
+        : rec?.objective ?? requirement.name;
+
+  const workRes = await env.PIPELINE.fetch(
+    new Request("http://pipeline/v1/spine/work", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
+      body: JSON.stringify({
+        source_signal_id: signalId,
+        work: {
+          work_id: workId,
+          tenant_id: tenantId,
+          work_type: templateId,
+          title: rec?.objective ?? `${requirement.name} — ${entityRef}`,
+          objective: rec?.objective ?? requirement.name,
+          status: statusForAction,
+          priority: decision.suggestedPriority ?? priorLink?.work_priority ?? "medium",
+          owner_id:
+            priorLink?.work_owner_id ?? rec?.suggestedOwner ?? "unassigned",
+          initiator: "signals-kpi-evaluator",
+          current_holder: priorLink?.work_owner_id ?? rec?.suggestedOwner ?? "unassigned",
+          related_entity_ids: [entityRef.split(":")[1] ?? entityRef],
+          related_kpi_ids: [requirement.kpiId],
+          evidence_refs: s?.evidenceRefs ?? [],
+          next_action: nextAction,
+          due_at: rec?.suggestedDueAt,
+          metadata: {
+            signal_id: signalId,
+            dedupe_key: s?.dedupeKey ?? result.resolution?.dedupeKey,
+            signal_evaluated_at: s?.evaluatedAt,
+            policy_action: decision.action,
+            policy_reason: decision.reason,
+            notify_owner: decision.notifyOwner === true,
+          },
+        },
+      }),
+    })
+  );
+
+  if (!workRes.ok) {
+    console.error("[signals] Signal→Work write failed:", await workRes.text());
+    return { action: decision.action, workId, reason: "work write failed" };
+  }
+  return { action: decision.action, workId, reason: decision.reason };
+}
+
+// POST /signals/evaluate — deterministic KPI evaluation → canonical signal
+// Runs the declarative KPIRequirement against caller-assembled Business
+// Context (inputs + per-domain coverage/quality). The gate decides whether a
+// signal may exist at all; an emitted signal goes through the Pipeline's
+// canonical route. Re-evaluation dedupes on tenant+entity+kpi+version.
+router.post("/signals/evaluate", async (request, env) => {
+  try {
+    const body = (await request.json()) as {
+      tenantId: string;
+      entityRef: string;
+      kpiId: string;
+      inputs: Record<string, number | string | undefined>;
+      priorValue?: number;
+      coverage: ContextDomainCoverage[];
+      evidenceRefs?: string[];
+      sourceFreshness?: Record<string, string>;
+      kpiDefinitionVersion?: string;
+    };
+
+    if (!body.tenantId || !body.entityRef || !body.kpiId) {
+      return new Response("Missing tenantId, entityRef, or kpiId", { status: 400 });
+    }
+
+    const requirement = ACCOUNT_KPI_REQUIREMENTS.find((r) => r.kpiId === body.kpiId);
+    if (!requirement) {
+      return new Response(`Unknown KPI requirement: ${body.kpiId}`, { status: 404 });
+    }
+
+    const result = evaluateKPI({
+      requirement,
+      tenantId: body.tenantId,
+      entityRef: body.entityRef,
+      input: {
+        inputs: body.inputs || {},
+        priorValue: body.priorValue,
+        coverage: body.coverage || [],
+        evidenceRefs: body.evidenceRefs,
+        sourceFreshness: body.sourceFreshness,
+      },
+      kpiDefinitionVersion: body.kpiDefinitionVersion,
+    });
+
+    const dedupeKey = result.signal?.signalId ?? result.resolution?.dedupeKey;
+    const priorLink = dedupeKey
+      ? await readSignalChain(env, body.tenantId, dedupeKey)
+      : null;
+
+    const persisted = await persistEvaluationResult(result, requirement, body.tenantId, env);
+    if (persisted.error) {
+      return new Response("Failed to write signal outcome to Spine", { status: 500 });
+    }
+
+    let workDecision: { action: string; workId?: string; reason?: string } | undefined;
+    if (persisted.emitted || persisted.resolved || result.resolution) {
+      workDecision = await applySignalWorkPolicy(
+        env,
+        body.tenantId,
+        body.entityRef,
+        requirement,
+        result,
+        priorLink
+      );
+    }
+
+    return new Response(
+      JSON.stringify({
+        emitted: persisted.emitted,
+        resolved: persisted.resolved,
+        work: workDecision,
+        signal: result.signal,
+        gate: result.gate,
+        kpiStatus: result.kpiStatus,
+        confidence: result.confidence,
+        missingRequiredInputs: result.missingRequiredInputs,
+      }),
+      {
+        status: persisted.emitted ? 201 : 200,
+        headers: { "Content-Type": "application/json" },
+      }
+    );
+  } catch (err) {
+    console.error("[signals] Evaluate error:", err);
+    return new Response("Failed to evaluate KPI", { status: 500 });
+  }
+});
 
 // POST /signals — Emit a new signal
 // MANDATORY: All canonical signal writes go through Pipeline (Spine Fabric contract)
@@ -350,6 +924,69 @@ export default {
 
     for (const message of batch.messages) {
       try {
+        const body = message.body as SignalMessage & {
+          event_type?: string;
+          tenantId?: string;
+          trigger?: string;
+          entityRefs?: string[];
+        };
+
+        // KPI evaluation trigger — emitted by the Pipeline after a canonical
+        // write. Bounded: only the account-anchored KPI requirements are
+        // evaluated for the changed entity; coverage/quality are assembled
+        // from the canonical record itself and the gate decides honestly.
+        if (body.event_type === "kpi_evaluation_requested") {
+          const tenantId = body.tenantId ?? body.tenant_id;
+          for (const entityRef of body.entityRefs ?? []) {
+            const [entityType, entityId] = entityRef.split(":");
+            // First slice: Account-anchored KPIs only — other entity types
+            // honestly report no applicable requirement rather than guessing.
+            if (!entityType || entityType.toLowerCase() !== "account" || !entityId || !tenantId) {
+              continue;
+            }
+            const ctx = await assembleEntityKpiContext(env, tenantId, entityType, entityId);
+            for (const requirement of ACCOUNT_KPI_REQUIREMENTS) {
+              const result = evaluateKPI({
+                requirement,
+                tenantId,
+                entityRef,
+                input: {
+                  inputs: ctx.inputs,
+                  coverage: ctx.coverage,
+                  evidenceRefs: ctx.evidenceRefs,
+                  sourceFreshness: ctx.sourceFreshness,
+                },
+              });
+              // Read the chain BEFORE persisting — the prior link is the only
+              // honest way to know whether linked Work exists or the signal
+              // escalated. A failed read yields "cannot confirm", never a guess.
+              const dedupeKey =
+                result.signal?.signalId ?? result.resolution?.dedupeKey;
+              const priorLink = dedupeKey
+                ? await readSignalChain(env, tenantId, dedupeKey)
+                : null;
+              const persisted = await persistEvaluationResult(
+                result,
+                requirement,
+                tenantId,
+                env
+              );
+              if (persisted.emitted || persisted.resolved || result.resolution) {
+                await applySignalWorkPolicy(
+                  env,
+                  tenantId,
+                  entityRef,
+                  requirement,
+                  result,
+                  priorLink
+                );
+              }
+            }
+          }
+          message.ack();
+          continue;
+        }
+
         await handler.processSignal(message.body, env);
         message.ack();
       } catch (err) {

@@ -3,6 +3,18 @@
  *
  * The canonical projection shape returned by the Projection Engine.
  * Version: 1.0.0
+ *
+ * ── Contract relationship (frozen) ──────────────────────────────────────────
+ * `SharedWorkbenchProjection` is the internal runtime/composition model.
+ * `WorkbenchProjection` (see ./workbench-projection) is the versioned,
+ * browser-safe, user-facing API contract.
+ *
+ * Every WorkbenchProjection must be deterministically derived from a
+ * SharedWorkbenchProjection or equivalent canonical context bundle.
+ * Pattern: internal model → public DTO (projection mapper / redaction layer).
+ * The two contracts do not evolve independently — see the projection mapper
+ * and its mapping tests.
+ * ───────────────────────────────────────────────────────────────────────────
  */
 
 import type { ActiveContextBundle } from "@integratewise/context-contracts";
@@ -162,3 +174,11 @@ export interface ProjectionMetadata {
   totalTimelineEvents: number;
   fingerprint: string;
 }
+
+// Workbench Visual Contract — testable UX invariants for SpineWorkspace surfaces.
+// See ./visual-contract for the full doctrine and structured vision-review output.
+export * from "./visual-contract";
+
+// Canonical WorkbenchProjection — the compiled screen contract every Workbench
+// screen renders from. See ./workbench-projection for the full contract.
+export * from "./workbench-projection";

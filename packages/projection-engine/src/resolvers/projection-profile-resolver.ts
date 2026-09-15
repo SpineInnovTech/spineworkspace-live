@@ -2,6 +2,7 @@ import {
   boundProjectionContextLimits,
   createEmptyProjectionProfile,
   resolveCommonNavigation,
+  resolveEcosystemNavigation,
   resolvePlatformNavigation,
   resolveWorkbenchHost,
   type InteractionControl,
@@ -80,6 +81,7 @@ export class ProjectionProfileResolver {
       navigation: {
         common: resolveCommonNavigation(authority.permissions),
         work,
+        ecosystem: resolveEcosystemNavigation(authority.permissions),
         platform: resolvePlatformNavigation(authority.permissions),
       },
       selectedView,

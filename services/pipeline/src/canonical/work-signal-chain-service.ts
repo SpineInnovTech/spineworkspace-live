@@ -78,7 +78,12 @@ export class WorkSignalChainService {
 
     // Preserve the canonical Work type on the link for downstream analytics.
     const workType = getCanonicalType(work.work_type); // resolves to "Work"
-    await this.chainWriter.linkSignalToWork(sourceSignalId, work.work_id, workType);
+    await this.chainWriter.linkSignalToWork(
+      work.tenant_id,
+      sourceSignalId,
+      work.work_id,
+      workType
+    );
 
     return { work: workResult, chainLinked: true, sourceSignalId };
   }
@@ -88,7 +93,7 @@ export class WorkSignalChainService {
    * resolved the Signal is verified/completed. No-op-safe: callers that have no
    * source Signal simply do not invoke this.
    */
-  async verifyWorkForSignal(sourceSignalId: string): Promise<void> {
-    await this.chainWriter.markChainVerified(sourceSignalId);
+  async verifyWorkForSignal(tenantId: string, sourceSignalId: string): Promise<void> {
+    await this.chainWriter.markChainVerified(tenantId, sourceSignalId);
   }
 }

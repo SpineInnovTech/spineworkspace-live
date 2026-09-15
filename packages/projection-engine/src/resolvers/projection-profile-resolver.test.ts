@@ -288,13 +288,12 @@ describe("ProjectionProfileResolver", () => {
       "pipeline",
       "enterprise-forecast",
     ]);
-    expect(profile.navigation.platform).toEqual([
-      expect.objectContaining({
-        id: "platform",
-        href: "https://platform.spineworkspace.com/",
-        owner: "apps/platform",
-      }),
-    ]);
+    expect(profile.navigation.platform.map((item) => item.id)).toContain(
+      "integration-manager"
+    );
+    expect(profile.navigation.platform.every((item) => item.group === "platform")).toBe(true);
+    expect(profile.navigation.platform.map((item) => item.id)).not.toContain("organizations");
+    expect(profile.navigation.ecosystem).toEqual([]);
     expect(profile.selectedView?.path).toBe("pipeline");
     expect(profile.fieldVisibility).toEqual([
       { id: "name", label: "Name", type: "text", visible: true },

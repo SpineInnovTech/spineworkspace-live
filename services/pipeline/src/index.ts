@@ -24,6 +24,7 @@ import { CanonicalSpineWriter } from "./canonical/canonical-writer";
 import { KpiSignalChainService } from "./canonical/kpi-signal-chain-service";
 import {
   SignalCanonicalWriter,
+  KPISignalChainWriter,
   type CanonicalKPIRecord,
   type CanonicalSignalRecord,
 } from "./canonical/kpi-signal-writer";
@@ -2008,7 +2009,63 @@ export default {
       }
 
       try {
-        const body = (await request.json()) as { signal?: CanonicalSignalRecord };
+        const body = (await request.json()) as {
+          signal?: CanonicalSignalRecord;
+          mode?: "write" | "resolve";
+          resolve?: { signal_id: string; reason: string; resolved_by?: string };
+        };
+
+        // Resolution path — update-only. A resolution may not create a row:
+        // if no active signal exists at the id, the write is a no-op and the
+        // caller learns that rather than inserting a phantom "resolved" record.
+        //
+        // CALLER GUARD: resolution is evidence-driven, so only trusted resolver
+        // services may invoke it — the trusted KPI evaluator (signals worker),
+        // a controlled reconciliation path, or a governed admin-correction
+        // flow carrying an explicit resolver role. A shared SERVICE_SECRET is
+        // NOT sufficient: gateway-style callers must not be able to close a
+        // business condition on a user's behalf. The cf-worker header is
+        // injected by Cloudflare service bindings and cannot be forged
+        // off-platform.
+        if (body?.mode === "resolve") {
+          const SIGNAL_RESOLVER_SERVICES = new Set([
+            "integratewise-signals",
+            "integratewise-signals-prod",
+            "integratewise-pipeline",
+            "pipeline-prod",
+          ]);
+          const resolverRole = request.headers.get("x-signal-resolver-role");
+          const callerIsTrustedService =
+            !!cfWorkerHeader && SIGNAL_RESOLVER_SERVICES.has(cfWorkerHeader);
+          const callerIsGovernedFlow =
+            resolverRole === "reconciliation" || resolverRole === "admin_correction";
+          if (!callerIsTrustedService && !callerIsGovernedFlow) {
+            return json(
+              {
+                error:
+                  "Signal resolution is restricted to the trusted evaluator, a controlled reconciliation path, or a governed admin-correction flow",
+              },
+              { status: 403 }
+            );
+          }
+          const target = body?.resolve;
+          if (!target?.signal_id) {
+            return json({ error: "resolve.signal_id required" }, { status: 400 });
+          }
+          const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+          const writer = new SignalCanonicalWriter(neonSql as any, env.CANONICAL_SPINE_DB);
+          const res = await writer.resolve(
+            target.signal_id,
+            tenantId,
+            target.reason,
+            target.resolved_by ?? cfWorkerHeader ?? resolverRole ?? "trusted_resolver"
+          );
+          if (res.error) {
+            return json({ success: false, error: res.error }, { status: 500 });
+          }
+          return json({ success: true, resolved: res.resolved, signal_id: target.signal_id });
+        }
+
         const signal = body?.signal;
         if (!signal || !signal.signal_id || !signal.signal_type || !signal.severity) {
           return json(
@@ -2027,7 +2084,63 @@ export default {
           return json({ success: false, error: result.error }, { status: 500 });
         }
 
+        // KPI-derived signals carry their source KPI — record the chain link
+        // idempotently (tenant_id + signal_id is unique; a re-emitted signal
+        // refreshes updated_at without regressing chain_state).
+        if (signal.source_kpi_id) {
+          try {
+            const chainWriter = new KPISignalChainWriter(neonSql as any);
+            await chainWriter.linkKpiToSignal(
+              tenantId,
+              signal.source_kpi_id,
+              signal.source_kpi_id, // metric_key fallback — dedupe-keyed KPI ids
+              signal.signal_id,
+              signal.signal_type
+            );
+          } catch (chainErr: any) {
+            // Link failure must not lose the signal write — log and report.
+            console.error("[Pipeline] kpi_signal_links upsert failed:", chainErr.message);
+          }
+        }
+
         return json({ success: true, signal_id: result.record_id, via: "signal-canonical-writer" });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
+    // ── SIGNAL → WORK CHAIN READ (G-19/20) ──
+    // Tenant-scoped read of the kpi_signal_links chain for a signal, joined to
+    // the current Signal and linked Work state. Used by the signal→Work policy
+    // consumer to decide honestly whether linked Work already exists (never
+    // assume, never duplicate).
+    if (url.pathname === "/v1/spine/signal/chain" && request.method === "GET") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
+      if (!env.DATABASE_URL) {
+        return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
+      }
+      const signalId = url.searchParams.get("signal_id");
+      if (!signalId) return json({ error: "signal_id required" }, { status: 400 });
+
+      try {
+        const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+        const rows = await neonSql`
+          SELECT l.signal_id, l.kpi_id, l.work_id, l.chain_state,
+                 s.severity AS signal_severity, s.status AS signal_status,
+                 w.status AS work_status, w.priority AS work_priority,
+                 w.owner_id AS work_owner_id, w.next_action AS work_next_action
+            FROM spine.kpi_signal_links l
+            LEFT JOIN spine.signal_records s
+              ON s.signal_id = l.signal_id AND s.tenant_id = l.tenant_id
+            LEFT JOIN spine.work_records w
+              ON w.work_id = l.work_id AND w.tenant_id = l.tenant_id
+           WHERE l.tenant_id = ${tenantId}
+             AND l.signal_id = ${signalId}
+           ORDER BY l.updated_at DESC
+           LIMIT 5
+        `;
+        return json({ links: rows });
       } catch (err: any) {
         return json({ error: err.message }, { status: 500 });
       }
@@ -2141,7 +2254,7 @@ export default {
 
         const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
         const service = new WorkSignalChainService(neonSql as any);
-        await service.verifyWorkForSignal(body.source_signal_id);
+        await service.verifyWorkForSignal(tenantId, body.source_signal_id);
 
         return json({ success: true, source_signal_id: body.source_signal_id, chain_state: "verified" });
       } catch (err: any) {

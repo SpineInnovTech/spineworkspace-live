@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@integratewise/spine-schema": "workspace:*",
     "@integratewise/types": "workspace:*"
   },
   "devDependencies": {

@@ -1338,6 +1338,23 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
     trace_id: msg.metadata.trace_id,
   });
 
+  // KPI evaluation trigger — a canonical write may have changed a KPI
+  // condition. Bounded and idempotent: the signals worker resolves the
+  // affected KPIs from the declared requirements, and signal identity is the
+  // stable condition key (tenant:entity:kpi:definitionVersion), so repeated
+  // evaluation upserts rather than duplicates. (KPIEvaluationRequested)
+  if (env.SIGNAL_QUEUE) {
+    await env.SIGNAL_QUEUE.send({
+      event_type: "kpi_evaluation_requested",
+      eventId: `kpi-eval:${msg.tenant_id}:${spineId}:${msg.metadata.trace_id}`,
+      tenantId: msg.tenant_id,
+      trigger: "sync_completed",
+      entityRefs: [`${entityType}:${spineId}`],
+      correlationId: msg.metadata.trace_id,
+      occurredAt: new Date().toISOString(),
+    });
+  }
+
   if (env.METRICS) {
     await env.METRICS.put("last_pipeline", String(Date.now()), { expirationTtl: 86400 });
   }

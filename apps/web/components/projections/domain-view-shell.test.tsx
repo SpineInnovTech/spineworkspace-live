@@ -40,7 +40,7 @@ function profile(overrides: Partial<ResolvedProjectionProfile> = {}): ResolvedPr
       activeWorkId: null,
       policySnapshotId: "policy-1",
     },
-    navigation: { common: [], work: [view], platform: [] },
+    navigation: { common: [], work: [view], ecosystem: [], platform: [] },
     selectedView: view,
     fieldVisibility: [],
     contextLimits: {
@@ -427,7 +427,7 @@ describe("DomainViewShell", () => {
     };
     const dashboardProfile = profile({
       selectedView: dashboard,
-      navigation: { common: [], work: [dashboard], platform: [] },
+      navigation: { common: [], work: [dashboard], ecosystem: [], platform: [] },
     });
     render(
       <DomainViewShell

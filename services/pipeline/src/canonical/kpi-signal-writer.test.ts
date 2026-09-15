@@ -136,11 +136,52 @@ describe("KPISignalChainWriter", () => {
 
   it("links Signal to Work", async () => {
     const writer = new KPISignalChainWriter(makeNeonSql());
-    await writer.linkSignalToWork("sig-renewal-risk-001", "work-001", "renewal_review");
+    await writer.linkSignalToWork("tenant-abc", "sig-renewal-risk-001", "work-001", "renewal_review");
   });
 
   it("marks chain as verified", async () => {
     const writer = new KPISignalChainWriter(makeNeonSql());
-    await writer.markChainVerified("sig-renewal-risk-001");
+    await writer.markChainVerified("tenant-abc", "sig-renewal-risk-001");
+  });
+});
+
+describe("SignalCanonicalWriter.resolve", () => {
+  it("resolves an existing active signal (update-only, RETURNING a row)", async () => {
+    const writer = new SignalCanonicalWriter(
+      (() => Promise.resolve([{ signal_id: "sig-1" }])) as any
+    );
+    const res = await writer.resolve("sig-1", "tenant-abc", "condition recovered");
+    expect(res.resolved).toBe(true);
+    expect(res.error).toBeUndefined();
+  });
+
+  it("does not create a phantom row when no active signal exists", async () => {
+    const writer = new SignalCanonicalWriter(makeNeonSql());
+    const res = await writer.resolve("sig-nonexistent", "tenant-abc", "condition recovered");
+    expect(res.resolved).toBe(false);
+    expect(res.error).toBeUndefined();
+  });
+
+  it("is tenant-scoped and update-only in the emitted SQL", async () => {
+    const calls: unknown[][] = [];
+    const fake = ((_strings: TemplateStringsArray, ...values: unknown[]) => {
+      calls.push(values);
+      return Promise.resolve([]);
+    }) as any;
+    const writer = new SignalCanonicalWriter(fake);
+    await writer.resolve("sig-1", "tenant-abc", "recovered", "kpi-evaluator");
+    const params = calls[0];
+    expect(params).toContain("tenant-abc");
+    expect(params).toContain("sig-1");
+  });
+
+  it("reports DB errors without fabricating a resolution", async () => {
+    const failSql = (() => {
+      throw new Error("DB connection failed");
+    }) as any;
+    const writer = new SignalCanonicalWriter(failSql);
+    const res = await writer.resolve("sig-1", "tenant-abc", "recovered");
+    expect(res.resolved).toBe(false);
+    expect(res.error).toBe("DB connection failed");
   });
 });

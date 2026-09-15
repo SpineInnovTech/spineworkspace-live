@@ -17,6 +17,8 @@
   },
   "dependencies": {
     "@integratewise/context-contracts": "workspace:*",
+    "@integratewise/contracts": "workspace:*",
+    "@integratewise/projection-engine": "workspace:*",
     "@integratewise/omni-router": "workspace:*",
     "@integratewise/workbench-config": "workspace:*",
     "@integratewise/workbenches": "workspace:*",

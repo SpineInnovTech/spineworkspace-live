@@ -58,9 +58,11 @@ describe("WorkSignalChainService (G-20)", () => {
     );
     expect(workInsert).toBeDefined();
     expect(chainUpdate).toBeDefined();
-    // linkSignalToWork binds work_id, work_type ('Work'), then the WHERE signal_id.
+    // linkSignalToWork binds work_id, work_type ('Work'), tenant_id, then the
+    // WHERE signal_id — the chain advance is tenant-scoped.
     expect(chainUpdate!.values).toContain("work-sig-001");
     expect(chainUpdate!.values).toContain("Work");
+    expect(chainUpdate!.values).toContain("tenant-abc");
     expect(chainUpdate!.values).toContain("sig-nrr-001");
   });
 
@@ -91,12 +93,13 @@ describe("WorkSignalChainService (G-20)", () => {
     const { sql, queries } = makeCapturingNeonSql();
     const service = new WorkSignalChainService(sql);
 
-    await service.verifyWorkForSignal("sig-nrr-001");
+    await service.verifyWorkForSignal("tenant-abc", "sig-nrr-001");
 
     const verifyUpdate = queries.find(
       (q) => q.sql.includes("UPDATE spine.kpi_signal_links") && q.sql.includes("'verified'")
     );
     expect(verifyUpdate).toBeDefined();
+    expect(verifyUpdate!.values).toContain("tenant-abc");
     expect(verifyUpdate!.values).toContain("sig-nrr-001");
   });
 });

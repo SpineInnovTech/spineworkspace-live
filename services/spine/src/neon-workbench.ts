@@ -453,6 +453,112 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
     }
   });
 
+  /**
+   * Account attention DTO — the full Business Context → KPI → Signal → Work
+   * chain for one Account in a single projection payload.
+   *
+   * The Workbench renders: what condition exists, why, what evidence supports
+   * it, how current/complete the evidence is, the signal lifecycle, the linked
+   * Work (owner, status, next action), and verification state. A bare score is
+   * never projected — every signal carries its evidence and coverage facts.
+   */
+  app.get("/api/v1/spine/accounts/:id/attention", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      const id = c.req.param("id");
+
+      const accountRows = await sql`
+        SELECT canonical_id, entity_type, name, domain, status, health_score, arr_usd,
+               open_deals_count, open_deals_pipeline_usd, pending_invoices_count,
+               pending_invoices_due_usd, open_tasks_count, last_interaction_at
+        FROM spine.v_entity360
+        WHERE tenant_id = ${tenantId} AND (canonical_id = ${id} OR id::text = ${id})
+        LIMIT 1
+      `;
+
+      // Canonical KPI signals for this account, joined through the chain to
+      // their linked Work. signal_records.metadata carries explanation,
+      // coverage, quality, confidence and freshness from the evaluator.
+      const signalRows = await sql`
+        SELECT s.signal_id, s.signal_type, s.severity, s.priority, s.status,
+               s.current_value, s.baseline_value, s.delta, s.delta_percent,
+               s.evidence, s.recommended_work, s.source_kpi_id,
+               s.resolution, s.resolved_at, s.resolved_by,
+               s.first_seen_at, s.last_seen_at, s.updated_at, s.metadata,
+               l.chain_state, l.work_id AS linked_work_id,
+               w.title AS work_title, w.status AS work_status,
+               w.priority AS work_priority, w.owner_id AS work_owner_id,
+               w.next_action AS work_next_action, w.due_at AS work_due_at,
+               w.verification_state AS work_verification_state,
+               w.reconciliation_state AS work_reconciliation_state
+        FROM spine.signal_records s
+        LEFT JOIN spine.kpi_signal_links l
+          ON l.signal_id = s.signal_id AND l.tenant_id = s.tenant_id
+        LEFT JOIN spine.work_records w
+          ON w.work_id = l.work_id AND w.tenant_id = s.tenant_id
+        WHERE s.tenant_id = ${tenantId}
+          AND (s.entity_id = ${id} OR s.entity_id = ${accountRows[0]?.canonical_id ?? id})
+        ORDER BY s.last_seen_at DESC NULLS LAST
+        LIMIT 50
+      `;
+
+      const signals = signalRows.map((s: any) => {
+        const meta = (s.metadata ?? {}) as Record<string, unknown>;
+        return {
+          signal_id: s.signal_id,
+          kpi_id: s.source_kpi_id,
+          kpi_definition_version: meta.kpi_definition_version ?? null,
+          condition: s.signal_type,
+          severity: s.severity,
+          lifecycle: s.status,
+          observed_value: s.current_value,
+          baseline_value: s.baseline_value,
+          delta: s.delta,
+          delta_percent: s.delta_percent,
+          explanation: meta.explanation ?? null,
+          confidence: meta.confidence ?? null,
+          coverage: meta.coverage ?? null,
+          quality: meta.quality ?? null,
+          source_freshness: meta.source_freshness ?? null,
+          valid_until: meta.valid_until ?? null,
+          dedupe_key: meta.dedupe_key ?? s.signal_id,
+          evidence: s.evidence ?? [],
+          recommended_work: s.recommended_work ?? null,
+          first_seen_at: s.first_seen_at,
+          last_seen_at: s.last_seen_at,
+          resolved_at: s.resolved_at,
+          resolution: s.resolution,
+          work: s.linked_work_id
+            ? {
+                work_id: s.linked_work_id,
+                chain_state: s.chain_state,
+                title: s.work_title,
+                status: s.work_status,
+                priority: s.work_priority,
+                owner_id: s.work_owner_id,
+                next_action: s.work_next_action,
+                due_at: s.work_due_at,
+                verification_state: s.work_verification_state,
+                reconciliation_state: s.work_reconciliation_state,
+              }
+            : null,
+        };
+      });
+
+      return c.json({
+        tenant_id: tenantId,
+        account: accountRows[0] ?? null,
+        account_found: accountRows.length > 0,
+        signals,
+        generated_at: new Date().toISOString(),
+      });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status as any);
+    }
+  });
+
   app.get("/api/v1/spine/knowledge", async (c) => {
     try {
       const tenantId = requireTenant(c.req.raw);

@@ -12,6 +12,7 @@ function isProfile(value: unknown): value is ResolvedProjectionProfile {
     !!candidate.navigation &&
     Array.isArray(candidate.navigation.common) &&
     Array.isArray(candidate.navigation.work) &&
+    Array.isArray(candidate.navigation.ecosystem) &&
     Array.isArray(candidate.navigation.platform)
   );
 }

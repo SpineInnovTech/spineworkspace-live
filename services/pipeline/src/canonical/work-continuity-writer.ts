@@ -202,6 +202,9 @@ export class WorkCanonicalWriter {
           verification_state = EXCLUDED.verification_state,
           reconciliation_state = EXCLUDED.reconciliation_state,
           outcome_refs = EXCLUDED.outcome_refs,
+          next_action = EXCLUDED.next_action,
+          evidence_refs = EXCLUDED.evidence_refs,
+          metadata = EXCLUDED.metadata,
           updated_at = EXCLUDED.updated_at
       `;
 

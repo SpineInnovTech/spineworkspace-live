@@ -23,6 +23,10 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
       () => import("./account-success/views/account-health-view"),
       "AccountHealthView"
     ),
+    "account-360": load(
+      () => import("./account-success/views/account-360-view"),
+      "Account360DomainView"
+    ),
     "account-team": load(
       () => import("./account-success/views/account-team-view"),
       "AccountTeamView"

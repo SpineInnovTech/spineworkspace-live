@@ -19,6 +19,7 @@ import {
   type ProjectionRecord,
 } from "@/components/projections/projection-surfaces";
 import { CanvasSurface } from "@/components/projections/canvas-surface";
+import { AccountAttentionPanel } from "@/components/projections/account-attention-panel";
 import { useLiveProjection } from "@/hooks/use-live-projection";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -169,6 +170,12 @@ export function EntityProjectionView({ destination }: { destination: ProjectionD
         </div>
       ) : (
         <>
+          {/* KPI → Signal → Work chain for a selected Account — evidence,
+              coverage, lifecycle, linked Work, verification. Never a bare
+              score. */}
+          {selected && /account/i.test(`${selected.type} ${destination.entity}`) && (
+            <AccountAttentionPanel accountId={selected.id} />
+          )}
           {projection === "table" && (
             <TableSurface records={records} selected={selected} onSelect={selectRecord} />
           )}

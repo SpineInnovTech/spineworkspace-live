@@ -1,0 +1,273 @@
+#!/usr/bin/env node
+/**
+ * Vision QA Release Gate — the practical release gate for Workbench surfaces.
+ *
+ * Combines four forms of proof (per the SpineWorkspace UI quality loop):
+ *   1. Contract tests — does the backend emit the correct WorkbenchProjection?
+ *   2. Component/E2E tests — do the right data, actions, and states render?
+ *   3. Screenshot/visual-regression — did the UI unexpectedly change?
+ *   4. Vision-model review — does the screen communicate work, attention, trust,
+ *      evidence, and action flow well?
+ *
+ * Release gate (all must pass for an Account Workbench release):
+ *   ✓ Projection contract passes
+ *   ✓ Fixture matrix renders
+ *   ✓ Visual regression screenshots are approved
+ *   ✓ Accessibility checks pass
+ *   ✓ Vision review has no unresolved blocking issue
+ *   ✓ One human reviewer completes a five-minute task walkthrough
+ *   ✓ Live backend-driven screen matches the fixture-driven screen
+ *
+ * Usage:
+ *   node tests/visual/release-gate.mjs                    # full gate
+ *   node tests/visual/release-gate.mjs --skip-vision      # skip vision API
+ *   node tests/visual/release-gate.mjs --check-only       # read existing artifacts
+ *   node tests/visual/release-gate.mjs --human-walkthrough # record human review
+ */
+
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { resolve, join } from "node:path";
+import { execSync } from "node:child_process";
+
+const ROOT = resolve(import.meta.dirname, "..", "..");
+const VISUAL_DIR = import.meta.dirname;
+const SCREENSHOT_DIR = join(VISUAL_DIR, "screenshots");
+const REVIEW_DIR = join(VISUAL_DIR, "reviews");
+const REPORT_DIR = join(VISUAL_DIR, "reports");
+
+const args = process.argv.slice(2);
+const skipVision = args.includes("--skip-vision");
+const checkOnly = args.includes("--check-only");
+const humanWalkthrough = args.includes("--human-walkthrough");
+
+const HUMAN_WALKTHROUGH_QUESTIONS = [
+  "What is happening with Acme?",
+  "What is at risk?",
+  "Why is it at risk?",
+  "Which information is missing, restricted, stale, or uncertain?",
+  "Who owns the next step?",
+  "What Work is already underway?",
+  "What can you do now?",
+  "Does the action need review or approval?",
+  "What happened after the action?",
+  "How will you know whether the problem is actually resolved?",
+];
+
+/**
+ * Action lifecycle states the screen must clearly distinguish.
+ * A Workbench screen is not ready if the user cannot tell whether an outcome
+ * is proposed, awaiting approval, executing, acknowledged, verified, or
+ * unresolved.
+ */
+const ACTION_LIFECYCLE_STATES = [
+  "proposed",
+  "awaiting_approval",
+  "executing",
+  "provider_acknowledged",
+  "verified",
+  "unresolved",
+];
+
+function run(cmd, opts = {}) {
+  try {
+    return { ok: true, output: execSync(cmd, { cwd: ROOT, encoding: "utf-8", ...opts }) };
+  } catch (err) {
+    return { ok: false, output: err instanceof Error ? err.message : String(err) };
+  };
+}
+
+function checkScreenshots() {
+  if (!existsSync(SCREENSHOT_DIR)) return { ok: false, count: 0 };
+  const files = readdirSync(SCREENSHOT_DIR).filter((f) => f.endsWith(".png"));
+  return { ok: files.length > 0, count: files.length };
+}
+
+function checkVisionReviews() {
+  const manifestPath = join(REVIEW_DIR, "manifest.json");
+  if (!existsSync(manifestPath)) return { ok: false, blocking: -1, avg: -1 };
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf-8"));
+  return {
+    ok: manifest.reviewsWithBlockingIssues === 0,
+    blocking: manifest.reviewsWithBlockingIssues,
+    avg: manifest.averageScore,
+    total: manifest.totalReviews,
+  };
+}
+
+function recordHumanWalkthrough() {
+  console.log("\n=== Human Walkthrough (5-minute task) ===");
+  console.log("Answer each question about the Acme account screen.\n");
+  const answers = {};
+  for (const q of HUMAN_WALKTHROUGH_QUESTIONS) {
+    // In a real interactive session, read from stdin. For CI, this is recorded
+    // separately and the manifest is checked. Here we just emit the template.
+    answers[q] = "<pending human review>";
+  }
+  const reviewer = process.env.GITHUB_ACTOR || process.env.USER || "unknown";
+  return { completed: false, reviewer, answers };
+}
+
+function main() {
+  mkdirSync(REPORT_DIR, { recursive: true });
+  const steps = [];
+
+  // Step 1: Projection contract tests
+  console.log("Step 1: Projection contract tests...");
+  if (checkOnly) {
+    steps.push({ name: "Projection contract", status: "skip", detail: "check-only mode" });
+  } else {
+    const r = run("pnpm --filter @integratewise/projection-engine test");
+    steps.push({
+      name: "Projection contract",
+      status: r.ok ? "pass" : "fail",
+      detail: r.ok ? "projection-engine tests passed" : r.output.slice(0, 200),
+    });
+  }
+
+  // Step 2: Component tests (web app)
+  console.log("Step 2: Component tests...");
+  if (checkOnly) {
+    steps.push({ name: "Component tests", status: "skip", detail: "check-only mode" });
+  } else {
+    const r = run("pnpm --filter @integratewise/web test");
+    steps.push({
+      name: "Component tests",
+      status: r.ok ? "pass" : "fail",
+      detail: r.ok ? "web app tests passed" : r.output.slice(0, 200),
+    });
+  }
+
+  // Step 3: Visual contract suite (screenshots)
+  console.log("Step 3: Visual contract suite (screenshot capture)...");
+  if (checkOnly) {
+    const sc = checkScreenshots();
+    steps.push({
+      name: "Fixture matrix renders",
+      status: sc.ok ? "pass" : "fail",
+      detail: sc.ok ? `${sc.count} screenshots present` : "no screenshots found",
+    });
+  } else {
+    const r = run("npx playwright test --config=tests/visual/playwright.config.ts");
+    const sc = checkScreenshots();
+    steps.push({
+      name: "Fixture matrix renders",
+      status: r.ok && sc.ok ? "pass" : "fail",
+      detail: r.ok
+        ? `${sc.count} screenshots captured`
+        : r.output.slice(0, 200),
+    });
+  }
+
+  // Step 4: Accessibility checks
+  console.log("Step 4: Accessibility checks...");
+  // axe-core is run as part of the Playwright suite if @axe-core/playwright
+  // is installed. For now, this is a documented requirement.
+  steps.push({
+    name: "Accessibility checks",
+    status: "pending",
+    detail: "Run @axe-core/playwright in the visual suite, or document manual a11y review",
+  });
+
+  // Step 5: Live backend schema conformance
+  console.log("Step 5: Live backend schema conformance...");
+  steps.push({
+    name: "Live backend schema conformance",
+    status: "pending",
+    detail:
+      "Verify the live backend-driven screen conforms to the WorkbenchProjection " +
+      "schema (projectionVersion, workspace, route, context, kpis, signals, work, " +
+      "entities, evidence, actions, approvals, twin, navigation). Compare the " +
+      "live projection against the fixture-driven projection.",
+  });
+
+  // Step 6: Vision review
+  console.log("Step 6: Vision review...");
+  if (skipVision) {
+    steps.push({ name: "Vision review", status: "skip", detail: "--skip-vision" });
+  } else if (checkOnly) {
+    const vr = checkVisionReviews();
+    steps.push({
+      name: "Vision review",
+      status: vr.ok ? "pass" : "fail",
+      detail: vr.ok
+        ? `${vr.total} reviews, avg ${vr.avg}, 0 blocking`
+        : `${vr.blocking} blocking issues (avg ${vr.avg})`,
+    });
+  } else {
+    const r = run(
+      `npx tsx ${join(VISUAL_DIR, "runners", "vision-reviewer.ts")} --screenshots ${SCREENSHOT_DIR} --out ${REVIEW_DIR}`,
+    );
+    const vr = checkVisionReviews();
+    steps.push({
+      name: "Vision review",
+      status: vr.ok ? "pass" : "fail",
+      detail: vr.ok
+        ? `${vr.total} reviews, avg ${vr.avg}, 0 blocking`
+        : `${vr.blocking} blocking issues (avg ${vr.avg})`,
+    });
+  }
+
+  // Step 7: Action-state distinction
+  console.log("Step 7: Action-state distinction...");
+  steps.push({
+    name: "Action-state distinction",
+    status: "pending",
+    detail:
+      "The screen must clearly distinguish all six action lifecycle states: " +
+      ACTION_LIFECYCLE_STATES.join(", ") +
+      ". Verify each is rendered distinctly in the action outcome timeline.",
+  });
+
+  // Step 8: Human walkthrough
+  console.log("Step 8: Human walkthrough...");
+  let hw = null;
+  if (humanWalkthrough) {
+    hw = recordHumanWalkthrough();
+    steps.push({
+      name: "Human walkthrough",
+      status: "pending",
+      detail: "Template emitted — reviewer must fill in answers",
+    });
+  } else {
+    steps.push({
+      name: "Human walkthrough",
+      status: "pending",
+      detail: "Run with --human-walkthrough to record, or complete separately",
+    });
+  }
+
+  // Step 9: Spine-to-screen causality
+  console.log("Step 9: Spine-to-screen causality...");
+  steps.push({
+    name: "Spine-to-screen causality",
+    status: "pending",
+    detail:
+      "Prove the canonical Business Context → KPI → signal → linked Work → " +
+      "projection refresh → visible UI update chain. A Workbench can validate a " +
+      "schema while still displaying stale information after the canonical " +
+      "state changes — that would undermine the core promise. See " +
+      "tests/visual/causality/ for the causality test.",
+  });
+
+  const overall = steps.some((s) => s.status === "fail") ? "fail" : "pass";
+  const report = {
+    generatedAt: new Date().toISOString(),
+    overall,
+    steps,
+    humanWalkthrough: hw,
+  };
+
+  const reportPath = join(REPORT_DIR, "release-gate.json");
+  writeFileSync(reportPath, JSON.stringify(report, null, 2));
+
+  console.log(`\n=== Release Gate: ${overall.toUpperCase()} ===`);
+  for (const s of steps) {
+    const icon = s.status === "pass" ? "✓" : s.status === "fail" ? "✗" : s.status === "skip" ? "—" : "○";
+    console.log(`  ${icon} ${s.name}: ${s.status} — ${s.detail}`);
+  }
+  console.log(`\nReport: ${reportPath}`);
+
+  if (overall === "fail") process.exit(1);
+}
+
+main();

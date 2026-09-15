@@ -1,0 +1,7 @@
+# Visual QA artifacts — generated, not committed.
+# Screenshots are captured by the Playwright suite; reviews by the vision runner;
+# reports by the release gate. Regenerate locally before each release.
+screenshots/
+reviews/
+reports/
+test-results/

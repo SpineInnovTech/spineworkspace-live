@@ -430,7 +430,7 @@ const PLATFORM_GROUP: ProjectionGroup = {
     ),
     shell(
       "connector-marketplace",
-      "Connector Marketplace",
+      "Connected Ecosystem",
       Store,
       "connector",
       "table",

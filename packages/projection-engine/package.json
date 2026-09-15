@@ -20,6 +20,7 @@
   "dependencies": {
     "@integratewise/types": "workspace:*",
     "@integratewise/workbench-config": "workspace:*",
+    "@integratewise/contracts": "workspace:*",
     "@integratewise/capability": "workspace:*"
   },
   "devDependencies": {

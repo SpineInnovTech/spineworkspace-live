@@ -12,6 +12,7 @@ export const domainRouteManifest: Record<string, string[]> = {
     "cs-today",
     "cs-accounts-hub",
     "cs-account-detail",
+    "account-360",
     "cs-contacts",
     "cs-meetings",
     "intelligence-center",

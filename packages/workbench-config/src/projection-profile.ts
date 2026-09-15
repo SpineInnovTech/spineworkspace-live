@@ -44,7 +44,7 @@ export function createEmptyProjectionProfile(
     status,
     projectionId,
     dimensions,
-    navigation: { common: [], work: [], platform: [] },
+    navigation: { common: [], work: [], ecosystem: [], platform: [] },
     selectedView: null,
     fieldVisibility: [],
     contextLimits,

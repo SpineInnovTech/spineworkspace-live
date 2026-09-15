@@ -52,6 +52,14 @@ const accountSuccessViews: DomainViewEntry[] = [
     component: load(() => import("./account-success/views/csm-accounts-hub"), "CSMAccountsHub"),
   },
   {
+    id: "account-360",
+    label: "Account 360",
+    component: load(
+      () => import("./account-success/views/account-360-view"),
+      "Account360DomainView"
+    ),
+  },
+  {
     id: "intelligence-center",
     label: "Intelligence Center",
     component: load(

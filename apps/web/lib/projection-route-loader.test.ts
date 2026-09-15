@@ -65,6 +65,7 @@ function configuredProfile(
           description: "Tickets",
         },
       ],
+      ecosystem: [],
       platform: [],
     },
     selectedView: {

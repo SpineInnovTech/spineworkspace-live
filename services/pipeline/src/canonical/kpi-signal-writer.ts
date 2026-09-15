@@ -281,6 +281,41 @@ export class SignalCanonicalWriter {
       };
     }
   }
+
+  /**
+   * Resolve an existing signal — update-only. A resolution must never create
+   * a row: if no active signal exists at this id, nothing happened and the
+   * caller is told so (no phantom "resolved" record for a condition that was
+   * never flagged). Idempotent: re-resolving an already-terminal signal is a
+   * no-op.
+   */
+  async resolve(
+    signalId: string,
+    tenantId: string,
+    reason: string,
+    resolvedBy = "kpi-evaluator"
+  ): Promise<{ resolved: boolean; error?: string }> {
+    const now = new Date().toISOString();
+    try {
+      const rows = await this.neonSql`
+        UPDATE spine.signal_records
+           SET status = 'resolved',
+               resolution = ${reason},
+               resolved_at = ${now},
+               resolved_by = ${resolvedBy},
+               last_seen_at = ${now},
+               updated_at = ${now},
+               version = spine.signal_records.version + 1
+         WHERE signal_id = ${signalId}
+           AND tenant_id = ${tenantId}
+           AND status NOT IN ('resolved', 'expired', 'invalidated')
+         RETURNING signal_id
+      `;
+      return { resolved: Array.isArray(rows) && rows.length > 0 };
+    } catch (err: any) {
+      return { resolved: false, error: err.message };
+    }
+  }
 }
 
 // ─── KPI → Signal Chain Writer ──────────────────────────────────────────────
@@ -313,14 +348,17 @@ export class KPISignalChainWriter {
         ${signalId}, ${signalType},
         'signal_created', ${now}, ${now}
       )
-      ON CONFLICT (id) DO NOTHING
+      ON CONFLICT (tenant_id, signal_id) DO UPDATE SET
+        updated_at = EXCLUDED.updated_at
     `;
   }
 
   /**
    * Update chain state when Work is created for a Signal.
+   * Tenant-scoped: a chain link may only be advanced inside its own tenant.
    */
   async linkSignalToWork(
+    tenantId: string,
     signalId: string,
     workId: string,
     workType: string
@@ -334,13 +372,15 @@ export class KPISignalChainWriter {
           chain_state = 'work_created',
           updated_at = ${now}
       WHERE signal_id = ${signalId}
+        AND tenant_id = ${tenantId}
     `;
   }
 
   /**
    * Mark chain as verified (Work completed and outcome confirmed).
+   * Tenant-scoped: a chain link may only be advanced inside its own tenant.
    */
-  async markChainVerified(signalId: string): Promise<void> {
+  async markChainVerified(tenantId: string, signalId: string): Promise<void> {
     const now = new Date().toISOString();
 
     await this.neonSql`
@@ -348,6 +388,7 @@ export class KPISignalChainWriter {
       SET chain_state = 'verified',
           updated_at = ${now}
       WHERE signal_id = ${signalId}
+        AND tenant_id = ${tenantId}
     `;
   }
 }

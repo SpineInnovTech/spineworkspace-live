@@ -22,6 +22,10 @@ export type {
   EntityObjectiveChain,
   SelectedEntityChainInput,
 } from "./resolvers/objective-chain-resolver";
+export {
+  mapToWorkbenchProjection,
+  type MapWorkbenchProjectionOptions,
+} from "./mappers/workbench-projection-mapper";
 export type {
   BusinessObjective,
   BusinessGoal,
