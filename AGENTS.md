@@ -191,6 +191,28 @@ direction live in `docs/canonical/UI-DOCTRINE.md`. "Fixed" = fixed navigation
 grammar, not universal visibility — visibility is permission- and
 entitlement-aware.
 
+### Temporary rule — generated artifacts vs spreadsheet importer drift
+
+The spreadsheet importer (`tools/scripts/spreadsheet-importer`) is currently
+unable to reproduce the committed generated artifacts safely. The committed
+generated files (e.g. `packages/workbench-config/src/generated/navigation.ts`)
+are the **active operational input** — the consumed, tested working truth —
+but they are NOT the canonical source. The intended canonical source remains
+the spreadsheet/importer system; it is currently drifted.
+`check:generated-spreadsheets` is red and is a known tooling integrity gap
+(tracked in `docs/TRACEABILITY.md`).
+
+Until importer reconciliation is complete:
+
+1. Do not run full generated-artifact regeneration on the working branch.
+2. Do not use `git checkout HEAD -- <generated-file>` while unrelated WIP exists.
+3. Treat generated navigation changes as L2 changes: preserve a patch or
+   commit before mutation, run narrow tests, and record importer drift
+   explicitly.
+4. Reconcile importer and all affected generated artifacts in a dedicated
+   branch — source data, importer logic, output artifacts, and tests in one
+   atomic change.
+
 ---
 
 ## Commit convention — every commit must prove it

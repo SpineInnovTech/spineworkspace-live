@@ -70,6 +70,26 @@ governed action → reconciliation → KPI re-evaluation → refreshed Workbench
    only. Remaining: confirm normalizers emit account edges, and run a live
    cross-tenant probe. Blocks "Proven" for account-wide assembly.
 
+## Known tooling integrity gaps
+
+These are repository-toolchain gaps, not product-path failures. They do not
+block the Customer Zero go-live path unless the affected artifacts are on it.
+
+1. **Generated artifacts cannot be reproduced from the declared source** —
+   `pnpm run check:generated-spreadsheets` is red on all four generated
+   artifacts (`workbench-config/src/generated/{navigation,roles}.ts`,
+   `spine-schema/src/generated/workbench-schema.ts`,
+   `spine-entities/src/generated/role-entity-coverage.ts`). The committed
+   generated files are the **active operational input** — consumed and tested —
+   but they are not the canonical source. The intended canonical source remains
+   the spreadsheet/importer system, which is currently drifted and cannot
+   safely regenerate them. **Status: Blocked (importer reconciliation
+   required).** Until reconciled in a dedicated branch (source data + importer
+   logic + output artifacts + tests in one atomic change), do not run full
+   regeneration and do not `git checkout HEAD` generated files while unrelated
+   WIP exists — see the temporary rule in `AGENTS.md`.
+   Evidence: `docs/evidence/2026-09-15/navigation-importer-drift.md`.
+
 ## Boundary — changelog ≠ observability
 
 Git history records intent and implementation proof. Runtime systems

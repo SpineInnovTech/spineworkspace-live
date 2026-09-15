@@ -43,6 +43,22 @@ architecture decisions
   - Evidence: `docs/evidence/2026-09-15/fixed-sidebar-canonical-order.md`
 
 
+- **[SPINE-DOC → SPINE-UI]** Recorded canonical navigation grouping in the
+  spreadsheet importer source (`workbenchGroupsSection`) so a future
+  reconciliation emits the locked structure. Also recorded the
+  generated-artifact ↔ importer drift as a known tooling integrity gap:
+  committed generated files are the active operational input but not the
+  canonical source; `check:generated-spreadsheets` is red on all four
+  artifacts. Temporary guard rules added to `AGENTS.md`; gap row added to
+  `docs/TRACEABILITY.md`.
+  - Proof: importer typecheck clean; importer tests 5/5;
+    `check:generated-spreadsheets` fails (pre-existing, all 4 artifacts).
+  - Boundary: importer still cannot reproduce committed generated artifacts;
+    full reconciliation belongs on a dedicated branch. Intent-only change —
+    no runtime behavior.
+  - Evidence: `docs/evidence/2026-09-15/navigation-importer-drift.md`
+
+
 - **[SPINE-PROJ → SPINE-UI]** Workbench visual proof runs green. Fixed the
   pre-existing dev-server blockers (dead Clerk `[[...sign-in]]`/`[[...sign-up]]`
   catch-alls vs canonical redirect pages) and the `/home` → legacy `/work`
