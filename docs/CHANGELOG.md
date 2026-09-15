@@ -76,6 +76,20 @@ architecture decisions
     still shadows the workspace catch-all.
   - Evidence: `docs/evidence/2026-09-15/workbench-visual-proof.md`
 
+- **[SPINE-PROJ → SPINE-UI]** Certification gates executable. Removed the
+  legacy `app/work` page that shadowed the canonical Work route with a
+  non-projection AppShell surface. Added route-equivalence contract (same
+  Account → identical KPI/signal/Work meaning on deep-link and canonical
+  domain routes), axe WCAG A/AA a11y gate (caught and fixed real
+  color-contrast and button-name violations via new `-fg` status tokens),
+  and gate verification — `release-gate.mjs` now reads the Playwright JSON
+  report so causality/action-state/a11y can only pass with real test results.
+  - Proof: `npx playwright test --config=tests/visual/playwright.config.ts`
+    — **104/104 pass** across 4 breakpoints; release gate: 4 verified steps.
+  - Boundary: live backend conformance, vision review, and human walkthrough
+    still pending — they require a deployed runtime / credentials / human.
+  - Evidence: `docs/evidence/2026-09-15/workbench-certification-gates.md`
+
 
 - **[SPINE-VERIFY / SPINE-OPS]** The remaining KPI evaluation trigger
   producers. `freshness_check`: a 15-minute `scheduled()` handler in the

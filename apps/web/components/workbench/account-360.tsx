@@ -47,6 +47,15 @@ const kpiStatusColor: Record<KPIViewModel["status"], string> = {
   unknown: "var(--muted-foreground)",
 };
 
+/* Text on card surfaces needs AA contrast — the accent tokens are for the
+   status dot/borders; these foreground variants clear 4.5:1. */
+const kpiStatusTextColor: Record<KPIViewModel["status"], string> = {
+  healthy: "var(--iw-success-fg)",
+  at_risk: "var(--iw-warning-fg)",
+  critical: "var(--iw-danger-fg)",
+  unknown: "var(--muted-foreground)",
+};
+
 const kpiStatusLabel: Record<KPIViewModel["status"], string> = {
   healthy: "Healthy",
   at_risk: "Needs attention",
@@ -161,10 +170,10 @@ export function Account360View({ projection }: { projection: WorkbenchProjection
                 style={{ backgroundColor: kpiStatusColor[kpi.status] }}
               />
             </div>
-            <p className="text-sm font-semibold" style={{ color: kpiStatusColor[kpi.status] }}>
+            <p className="text-sm font-semibold" style={{ color: kpiStatusTextColor[kpi.status] }}>
               {String(kpi.value)}
             </p>
-            <p className="text-[11px] font-medium mt-0.5" style={{ color: kpiStatusColor[kpi.status] }}>
+            <p className="text-[11px] font-medium mt-0.5" style={{ color: kpiStatusTextColor[kpi.status] }}>
               {kpiStatusLabel[kpi.status]}
             </p>
             {kpi.explanation && (

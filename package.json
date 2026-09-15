@@ -62,6 +62,7 @@
     "verify:intelligence-govern": "node scripts/verify-intelligence-govern.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
     "@cloudflare/workers-types": "^4.20260317.1",
     "@eslint/js": "^9.0.0",
     "@playwright/test": "^1.58.2",

@@ -16,6 +16,9 @@ export default defineConfig({
   testMatch: /.*\.ui\.ts$/,
   timeout: 60_000,
   retries: 0,
+  // The release gate (release-gate.mjs) reads last-run.json to verify which
+  // checks actually passed rather than treating them as pending.
+  reporter: [["list"], ["json", { outputFile: "./reports/last-run.json" }]],
   expect: {
     // Visual regression threshold (pixel diff). Tightened for release gates.
     toHaveScreenshot: { maxDiffPixelRatio: 0.01 },

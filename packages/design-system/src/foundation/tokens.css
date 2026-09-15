@@ -43,6 +43,10 @@
   --iw-warning-soft: rgba(217, 119, 6, 0.1);
   --iw-danger: #dc2626;
   --iw-danger-soft: rgba(220, 38, 38, 0.1);
+  /* Foreground variants — AA contrast (≥4.5:1) for status text on card bg. */
+  --iw-success-fg: #15803d;
+  --iw-warning-fg: #b45309;
+  --iw-danger-fg: #b91c1c;
   --iw-info: #0284c7;
   --iw-info-soft: rgba(2, 132, 199, 0.1);
 
@@ -124,6 +128,9 @@
   --iw-warning-soft: rgba(245, 158, 11, 0.14);
   --iw-danger: #ef4444;
   --iw-danger-soft: rgba(239, 68, 68, 0.14);
+  --iw-success-fg: #4ade80;
+  --iw-warning-fg: #fbbf24;
+  --iw-danger-fg: #f87171;
   --iw-info: #38bdf8;
   --iw-info-soft: rgba(56, 189, 248, 0.14);
 

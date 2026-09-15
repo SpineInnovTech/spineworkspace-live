@@ -69,6 +69,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
             size="icon"
             data-testid="mobile-nav-toggle"
             className="md:hidden h-8 w-8"
+            aria-label={isMobileOpen ? "Close navigation" : "Open navigation"}
             onClick={() => setIsMobileOpen(!isMobileOpen)}
           >
             {isMobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -79,6 +80,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
             size="icon"
             className="hidden md:inline-flex h-8 w-8"
             onClick={() => setIsCollapsed(!isCollapsed)}
+            aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {isCollapsed ? "→" : "←"}

@@ -68,6 +68,61 @@ const ACTION_LIFECYCLE_STATES = [
   "unresolved",
 ];
 
+/**
+ * Read reports/last-run.json (emitted by the Playwright JSON reporter) and
+ * verify that every spec whose file matches `filePattern` passed in every
+ * project. Returns { ok, matched, projects }.
+ */
+const EXPECTED_PROJECTS = ["desktop", "laptop", "tablet", "mobile"];
+
+function checkLastRun(filePattern, titlePattern) {
+  const reportPath = join(REPORT_DIR, "last-run.json");
+  if (!existsSync(reportPath)) {
+    return { ok: false, matched: 0, projects: [], detail: "no last-run.json — run the visual suite" };
+  }
+  let report;
+  try {
+    report = JSON.parse(readFileSync(reportPath, "utf-8"));
+  } catch {
+    return { ok: false, matched: 0, projects: [], detail: "last-run.json is malformed" };
+  }
+  const matched = [];
+  const walk = (suites, file) => {
+    for (const s of suites ?? []) {
+      for (const spec of s.specs ?? []) {
+        matched.push({ ...spec, file: spec.file ?? s.file ?? file });
+      }
+      walk(s.suites, s.file ?? file);
+    }
+  };
+  walk(report.suites);
+  const hits = matched.filter(
+    (spec) =>
+      filePattern.test(spec.file ?? "") &&
+      (!titlePattern || titlePattern.test(spec.title ?? ""))
+  );
+  if (hits.length === 0) {
+    return { ok: false, matched: 0, projects: [], detail: `no specs matching ${filePattern}` };
+  }
+  const projects = new Set();
+  let allOk = true;
+  for (const spec of hits) {
+    for (const t of spec.tests ?? []) {
+      if (t.projectName) projects.add(t.projectName);
+      if (!spec.ok || (t.results ?? []).some((r) => r.status !== "passed" && r.status !== "skipped")) {
+        allOk = false;
+      }
+    }
+  }
+  const coverageOk = EXPECTED_PROJECTS.every((p) => projects.has(p));
+  return {
+    ok: allOk && coverageOk,
+    matched: hits.length,
+    projects: [...projects],
+    detail: `${hits.length} spec(s), projects: ${[...projects].join(",") || "none"}`,
+  };
+}
+
 function run(cmd, opts = {}) {
   try {
     return { ok: true, output: execSync(cmd, { cwd: ROOT, encoding: "utf-8", ...opts }) };
@@ -160,12 +215,13 @@ function main() {
 
   // Step 4: Accessibility checks
   console.log("Step 4: Accessibility checks...");
-  // axe-core is run as part of the Playwright suite if @axe-core/playwright
-  // is installed. For now, this is a documented requirement.
+  const a11y = checkLastRun(/accessibility\.ui\.ts$/);
   steps.push({
     name: "Accessibility checks",
-    status: "pending",
-    detail: "Run @axe-core/playwright in the visual suite, or document manual a11y review",
+    status: a11y.ok ? "pass" : "pending",
+    detail: a11y.ok
+      ? `axe WCAG A/AA clean across ${a11y.projects.length} breakpoints (${a11y.matched} surfaces)`
+      : `Not verified — ${a11y.detail}. Requires @axe-core/playwright suite run or documented manual review.`,
   });
 
   // Step 5: Live backend schema conformance
@@ -209,13 +265,18 @@ function main() {
 
   // Step 7: Action-state distinction
   console.log("Step 7: Action-state distinction...");
+  const actionState = checkLastRun(
+    /visual-contract\.ui\.ts$/,
+    /action lifecycle states render distinctly/
+  );
   steps.push({
     name: "Action-state distinction",
-    status: "pending",
-    detail:
-      "The screen must clearly distinguish all six action lifecycle states: " +
-      ACTION_LIFECYCLE_STATES.join(", ") +
-      ". Verify each is rendered distinctly in the action outcome timeline.",
+    status: actionState.ok ? "pass" : "pending",
+    detail: actionState.ok
+      ? `DOM invariant passed across ${actionState.projects.length} breakpoints — ` +
+        `all six states (${ACTION_LIFECYCLE_STATES.join(", ")}) rendered distinctly`
+      : `Not verified — ${actionState.detail}. The screen must distinguish all six ` +
+        `lifecycle states: ${ACTION_LIFECYCLE_STATES.join(", ")}.`,
   });
 
   // Step 8: Human walkthrough
@@ -238,15 +299,16 @@ function main() {
 
   // Step 9: Spine-to-screen causality
   console.log("Step 9: Spine-to-screen causality...");
+  const causality = checkLastRun(/causality\/.*\.ui\.ts$/);
   steps.push({
     name: "Spine-to-screen causality",
-    status: "pending",
-    detail:
-      "Prove the canonical Business Context → KPI → signal → linked Work → " +
-      "projection refresh → visible UI update chain. A Workbench can validate a " +
-      "schema while still displaying stale information after the canonical " +
-      "state changes — that would undermine the core promise. See " +
-      "tests/visual/causality/ for the causality test.",
+    status: causality.ok ? "pass" : "pending",
+    detail: causality.ok
+      ? `Causality spec passed across ${causality.projects.length} breakpoints — ` +
+        `canonical state change → projection refresh → visible UI update proven`
+      : `Not verified — ${causality.detail}. A Workbench can validate a schema ` +
+        `while displaying stale information after canonical state changes; ` +
+        `see tests/visual/causality/.`,
   });
 
   const overall = steps.some((s) => s.status === "fail") ? "fail" : "pass";

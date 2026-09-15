@@ -36,5 +36,5 @@ export default async function WorkViewPage({
     requestHeaders: incomingHeaders,
   });
 
-  return <ProjectionRouteRuntime result={result} />;
+  return <ProjectionRouteRuntime result={result} requestedViewPath={viewPath} />;
 }
