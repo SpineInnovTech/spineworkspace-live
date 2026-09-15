@@ -106,7 +106,20 @@ block the Customer Zero go-live path unless the affected artifacts are on it.
    Evidence: `docs/evidence/2026-09-15/workbench-certification-gates.md`
    (Tooling anomaly section).
 
-3. **Historical commit atomicity note** — `47dc4aaa` contains sidebar
+3. **Signals legacy lint debt** — `services/signals/src/index.ts` carries 10
+   pre-existing `no-explicit-any`/`no-unused-vars` errors (July-era code,
+   predates lint enforcement). Requires a dedicated behavior-preserving
+   cleanup with regression tests around signal evaluation — not an
+   opportunistic fix inside feature commits. **Status: Pending.**
+
+4. **TypeScript 6/7 migration diagnostics** — `rootDir` common-directory and
+   `baseUrl` deprecation warnings in `packages/contracts` and
+   `services/pipeline/src/normalizer` tsconfigs. Repo pins TypeScript 5.9.3
+   and `tsc -b` is clean; the fixes require syntax unavailable in 5.9 or
+   emit-layout changes that would break `dist/` consumers. Belongs to a
+   dedicated TS-upgrade workstream. **Status: Pending.**
+
+5. **Historical commit atomicity note** — `47dc4aaa` contains sidebar
    rendering that relies on the navigation group type expansion landed in
    `616cf440`. The branch tip is typechecked and tested; the intermediate
    commit may not independently typecheck. This is historical sequencing

@@ -1,7 +1,7 @@
 # IntegrateWise / SpineWorkspace — Agent Operating Guide
 
-**Last updated:** 2026-09-05
-**Purpose:** Give every coding agent immediate context about the project, architecture, and current state.
+**Last updated:** 2026-09-15
+**Purpose:** Give every coding agent immediate context about the project, architecture, and current state. This file is the runtime orientation and safety contract for every implementation agent — not generic coding instructions.
 
 ---
 
@@ -16,6 +16,58 @@ Three things, precisely:
 > **Spine Fabric:** the living, adaptive data fabric at the base of the stack — the single source of truth for business context and connection state — through which every tool, host, human, and agent connects once and continues forever.
 
 **Core thesis:** Business Context is the core Spine — the authoritative model of what exists, what happened, and what matters. KPIs are first-class Business Context — the decision layer that turns the model into attention. Signals turn KPI movement into attention; Work turns attention into accountable action; Capabilities make approved action possible; Verification turns action into trusted outcomes; Continuity preserves the story. Account is the commercial/customer anchor — the first core slice. Business data, events, and actions reach Spine through authorized capabilities — not through IW-owned connectors. Discovery is subordinate to Business Context and KPIs: it answers which permitted sources can supply the context this work needs. See Capability-First Connectivity Canon below.
+
+---
+
+## Required reading order
+
+Before proposing or implementing anything that touches product behavior,
+schemas, projections, connectors, memory, governance, or execution:
+
+1. `docs/canon/README.md` — the agent-ready operating pack index
+2. `docs/canon/ECOSYSTEM_MAP.md` — what exists, what each layer owns
+3. `docs/canon/RUNTIME_FLOWS.md` — product loop, missing-context flow, dev-agent flow
+4. `docs/canon/ACCESS_AND_PROFILES.md` — four profiles, environments, One Access claims
+5. `docs/canon/SERVICE_AND_CAPABILITY_CATALOG.md` — service ownership, boundaries, real status
+6. `docs/agent-context/AGENT-OPERATING-CONTRACT.md` — binding behavioral rules
+7. `docs/canonical/` — 00 canon, 01 operating model, 18 glossary, ADRs, 17 gap register
+8. Repository-local README, contracts, and tests for the area being changed
+
+### Source-of-truth order
+
+When sources conflict, higher wins:
+
+```text
+Founder Canon / founder decisions
+> docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md + ADRs
+> docs/canonical/01 operating model + downstream canonical specs
+> docs/canon/ operating pack + frozen contracts / Book of Record
+> repository docs and ADRs
+> implementation code
+> generated audits / reports / inventories
+```
+
+Generated reports are evidence, never architecture authority. The superseded
+`docs/architecture/SPINEWORKSPACE_CANONICAL_PRODUCT_MANUAL.md` is lineage
+only — do not cite it as canon.
+
+---
+
+## Access profiles and environments
+
+Every actor — human or agent — resolves through One Access to one of four
+profiles. Full matrix: `docs/canon/ACCESS_AND_PROFILES.md`.
+
+| Profile | Environments | Rule of thumb |
+| --- | --- | --- |
+| Base / Platform Owner | local, dev, test, prod | Platform administration, not customer content |
+| Development Environment | local, dev, test | Bounded changes + evidence; never production data |
+| Customer Zero | customer-zero env | Full product loop inside one tenant boundary |
+| External Customer | production | Tenant-scoped, entitlement-scoped product loop |
+
+If the active profile cannot be determined, assume the narrowest and ask.
+Tenant scoping (R20) is mandatory on every query. Deployment status is always
+reported separately from code status.
 
 ---
 
@@ -234,6 +286,36 @@ Until importer reconciliation is complete:
 - A flake is not fixed merely because an isolated rerun passes. Record its
   trigger, evidence, current disposition, and planned mitigation (see
   "Known test-runtime risk" in `tests/visual/README.md`).
+
+### Autonomous Editing Policy
+
+Only one autonomous code-writing agent may have repository write access
+during a bounded Development Work session.
+
+Before editing:
+
+1. Read the assigned Development Work record.
+2. Confirm branch, allowed paths, and required validation commands.
+3. Record the baseline Git status and commit SHA.
+4. Do not modify files outside approved scope.
+
+After editing:
+
+1. Run the required lint, typecheck, test, and/or release-gate commands.
+2. Run `git diff --check`.
+3. Report every changed file.
+4. Record validation evidence and unresolved risks.
+5. Write a Continuity Bridge checkpoint.
+
+IDE diagnostics are not automatically repository defects.
+Repository validation commands and frozen contracts are authoritative.
+
+Do not use `as any` to bypass uncertain payload shapes.
+Validate or narrow unknown data at the boundary.
+
+Do not apply unrelated lint cleanup, TypeScript migration work, code
+formatting, dependency updates, or deployment changes in a focused task
+unless explicitly authorized.
 
 ### Temporary rule — external file-mutation guard
 
@@ -554,6 +636,70 @@ Business Need / Signal / Work / Twin / Host
 8. **Provider implementation details must not leak into Work, Twin, Spine, or Business Context contracts.**
 9. **All consequential execution remains subject to governance, authority, evidence, and reconciliation.**
 10. **Source applications remain authoritative for the operational domains they own; Spine maintains the shared Business Context and continuity across them.**
+
+---
+
+## Agent session protocol
+
+### Start protocol — before writing any code
+
+1. Identify repository, branch, environment, and assigned Work ID.
+2. Read this file and follow the Required reading order above.
+3. Read the relevant catalog entries and contracts for the services touched
+   (`docs/canon/SERVICE_AND_CAPABILITY_CATALOG.md`).
+4. Determine the active profile (platform owner | development | customer
+   zero | external customer) and permitted environment (local | development
+   | test | production).
+5. Verify actual service status and bindings — a deployed Worker with zero
+   bindings is a stub that fails at runtime, not an available service.
+6. State the smallest safe change and the ownership boundary it stays inside.
+7. Implement only within that boundary.
+8. Run the contract and behavior verification the change requires.
+9. Record evidence under `docs/evidence/YYYY-MM-DD/` (redaction-first).
+10. Do not claim completion without the proof burden for the change's
+    blast-radius level (see Commit convention).
+
+### End protocol — before reporting done
+
+1. State files changed.
+2. State the ownership boundary preserved.
+3. State contracts affected.
+4. State validations actually run and their real result (including
+   pre-existing failures — never hide the baseline).
+5. State unresolved blockers.
+6. State deployment status separately from code status.
+7. Attach trace/evidence references.
+8. Write the next-agent handoff (Continuity Bridge checkpoint where the
+   path exists; otherwise a `docs/` note linked from the commit).
+
+---
+
+## Planned and stub files — the three-state rule
+
+Every file/service in this platform is in exactly one of three states:
+**Implemented** (code + contract + tests + status + proof path),
+**Planned** (explicit stub manifest), or **Deprecated** (deprecation notice +
+replacement + "do not extend" instruction).
+
+An empty file is a defect, not a neutral placeholder — it manufactures
+hallucinated architecture. Never create one; if you find one, either
+implement it, give it a Planned manifest, or mark it Deprecated. Manifest
+template and known zero-binding Workers:
+`docs/canon/SERVICE_AND_CAPABILITY_CATALOG.md` § File/service state law.
+
+---
+
+## Known incomplete infrastructure
+
+Before assuming a capability exists, check
+`docs/canonical/PHASE-1-RUNTIME-INVENTORY-EVIDENCE-2026-09-11.md` and the
+`17-` gap register. Material implementation exists but runtime conformance is
+unproven: of 49 tracked Wrangler configs only 24 have a valid root
+entrypoint, several deployed Workers (incl. MCP Pool and MCP Connector)
+declare zero bindings, the audited Intelligence Twin path bypasses the
+Twin→Governance→Hermes boundary (P0 — do not extend it), and no surface is
+Runtime verified or Production certified. Current posture: **Customer Zero /
+Controlled Beta**.
 
 ---
 
