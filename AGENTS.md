@@ -15,13 +15,13 @@ Three things, precisely:
 >
 > **Spine Fabric:** the living, adaptive data fabric at the base of the stack — the single source of truth for business context and connection state — through which every tool, host, human, and agent connects once and continues forever.
 
-**Core thesis:** Account is the commercial/customer anchor. Everything meaningful in revenue, sales, CS, and support flows resolves to `account_id`. Then classified by Domain. Business data, events, and actions reach Spine through authorized capabilities — not through IW-owned connectors. See Capability-First Connectivity Canon below.
+**Core thesis:** Business Context is the core Spine — the authoritative model of what exists, what happened, and what matters. KPIs are first-class Business Context — the decision layer that turns the model into attention. Signals turn KPI movement into attention; Work turns attention into accountable action; Capabilities make approved action possible; Verification turns action into trusted outcomes; Continuity preserves the story. Account is the commercial/customer anchor — the first core slice. Business data, events, and actions reach Spine through authorized capabilities — not through IW-owned connectors. Discovery is subordinate to Business Context and KPIs: it answers which permitted sources can supply the context this work needs. See Capability-First Connectivity Canon below.
 
 ---
 
 ## Repository structure
 
-```
+```text
 integratewise-live/
 ├── apps/                    # Frontend applications
 │   ├── web/                 # Main Next.js app (workbench, projections, views)
@@ -68,12 +68,15 @@ integratewise-live/
 
 ## Two databases, two purposes
 
-### Neon Postgres (canonical Spine)
-The real database. Account-centric. All department tables reference `spine.account(account_id)`.
+**Storage authority:** The Business Context Spine is the canonical **logical** authority — physical placement is an implementation/deployment decision, not product semantics (Founder Canon §5.3; see `docs/canonical/adr/ADR-2026-09-15-01-physical-storage-authority.md` for the current record-to-store map). No single database "is" the Spine.
+
+### Neon Postgres (Business Context Spine — department tables)
+
+Account-centric operational spine. All department tables reference `spine.account(account_id)`. Tenant-scoped access is mandatory on every query (architecture rule R20).
 
 Key migration: `sql-migrations/055_adaptive_spine_12x11_full.sql`
 
-```
+```text
 spine.account (ROOT ANCHOR)
   ├── spine.contact, spine.goal, spine.metric, spine.signal
   ├── sales.deal, sales.opportunity
@@ -89,12 +92,13 @@ spine.account (ROOT ANCHOR)
   └── industry_saas.*, industry_ps.*, industry_hc.*, industry_edu.*, industry_mfg.*
 ```
 
-### D1/SQLite (edge cache + operational)
-Edge cache for fast reads. Generic entity store with JSONB payload.
+### D1/SQLite (edge entity store + operational state)
+
+Edge-resident entity store (generic records with JSONB payload), promoted organizational memory, personal memory, AI continuity stores, connector catalog, sync/jobs/webhooks state, and tenant config. True rebuildable cache lives in KV namespaces — do not treat these D1 planes as disposable cache.
 
 Key migration: `sql-migrations/080_canonical_spine_entities.sql`
 
-```
+```text
 spine_entities, spine_relationships, spine_timeline
 spine_entity_resolution, spine_tenant_config, spine_root_concepts
 connections, connectors, sync-jobs, webhooks, schemas, capabilities
@@ -107,16 +111,18 @@ connections, connectors, sync-jobs, webhooks, schemas, capabilities
 This is the TypeScript schema layer. Key files:
 
 ### Core architecture
+
 | File | What it is |
-|------|-----------|
+| --- | --- |
 | `spine-database-schema.ts` | Maps 1:1 to actual Neon + D1 tables (60+ interfaces) |
 | `account-anchor.ts` | Universal Account Anchor, BridgeKeys, ActivityCounters, Connector governance |
 | `universal-envelope.ts` | Universal Spine Record Envelope (26 fields) |
 | `entities.ts` | Root concepts (Organization, Person, Team, etc.) |
 
 ### Domain schemas
+
 | File | Domains covered |
-|------|----------------|
+| --- | --- |
 | `account-intelligence.ts` | Account Intelligence (14 tables, 233 fields) |
 | `domain-schemas/account-success-domain.ts` | Account Success + Technical Account Success |
 | `domain-schemas/revenue-domain.ts` | Sales + Marketing + Content |
@@ -125,16 +131,18 @@ This is the TypeScript schema layer. Key files:
 | `domain-schemas/internal-domain.ts` | Personal + HR + Legal + Founder Ops |
 
 ### KPI and signal layer
+
 | File | What it is |
-|------|-----------|
+| --- | --- |
 | `kpi.ts` | 71 KPIs with 12 business context fields each |
 | `kpi-families.ts` | 13 KPI families with signal→work chains |
 | `signal.ts` | Signal contract (26 fields) + createSignalFromKPI |
 | `work.ts` | Work contract (32 fields) |
 
 ### Business context
+
 | File | What it is |
-|------|-----------|
+| --- | --- |
 | `business-context.ts` | 10 Universal Field Groups + 13 Domain Context interfaces |
 | `business-domain-coverage.ts` | 13 domain coverage registrations |
 | `canonical-object-inventory.ts` | Full field definitions for 32 canonical objects |
@@ -151,39 +159,153 @@ This is the TypeScript schema layer. Key files:
 6. **Progressive data maturation.** Stage1 (visibility) → Stage2 (diagnosis) → Stage3 (optimization).
 7. **Traceability first, context second.** Bridge keys on Day 1. Rich fields grow with adoption.
 
+### The fixed sidebar — frozen rule
+
+> **The SpineWorkspace sidebar is fixed.**
+>
+> Home, My Work, Communications, and Personal are common workspace surfaces
+> across every role, department, industry, and subdomain.
+>
+> **Work is the only dynamically projected primary area.** Work is rendered by
+> `apps/web/components/l1` through the authorized projection pipeline. It
+> resolves Role × Department × Industry × Workspace Policy × current
+> Work/entity context into the complete domain operating environment required
+> for a person to perform their job in the agentic era.
+>
+> Platform capabilities are provided by `apps/platform` and are shared across
+> all Work projections. Platform is not the primary user Workbench.
+>
+> Personal belongs to the user's separate personal-context and continuity
+> boundary. It must not silently become Business Context.
+>
+> The browser renders only authorized projections. It never owns Business
+> Context, provider credentials, raw connections, KPI computation, signal
+> generation, governance decisions, or external execution authority.
+
+Canonical sidebar, ownership, and the `l1/` ↔ `apps/platform` dependency
+direction live in `docs/canonical/UI-DOCTRINE.md`. "Fixed" = fixed navigation
+grammar, not universal visibility — visibility is permission- and
+entitlement-aware.
+
+---
+
+## Commit convention — every commit must prove it
+
+This repo's standard: **a commit message is not a claim, it is evidence.** Every
+commit must carry proof, and every meaningful commit must produce or update a
+`docs/CHANGELOG.md` entry stating what changed, why it matters, what proves it,
+what remains unproven, and which product path it advances.
+
+Footer format (block or inline `Proof:` lines both accepted):
+
+```text
+feat(signals): wire KPI evaluation trigger to canonical write
+
+<why the change exists — the "why", not the "what">
+
+Proof: pnpm --filter ./services/signals exec tsc --noEmit — clean
+Proof: vitest src/kpi-evaluator.test.ts — 23/23 pass
+Proof: node scripts/check-architecture-boundaries.mjs — 22/22 pass
+
+Boundary: work instantiation consumer pending; no deployment performed.
+Trace: SPINE-KPI → SPINE-SIG
+Evidence: docs/evidence/2026-09-15/kpi-signal-foundation.md
+```
+
+Proof burden scales with blast radius:
+
+| Level | Examples | Required |
+| --- | --- | --- |
+| L0 Mechanical | Typo, formatting, comment, docs-only | `Proof: n/a — <reason>`; Boundary/Trace recommended |
+| L1 Local behavior | Pure function, schema type, mapper, UI component, test fix | Real `Proof` + `Boundary` + `Trace` |
+| L2 Product/runtime | DB write, auth, queue/event, signal, Work, UI projection, external action | L1 + changelog entry + evidence artifact |
+| L3 Release/security | Deploy, auth change, migration, provider, data change, policy | L2 + release evidence + rollout/rollback notes |
+
+Rules:
+
+- Each `Proof` names a check actually run, with its real result. Do not claim
+  "tests pass" you did not run. Pre-existing failures are honest proof too:
+  `0 new errors (N pre-existing)` is valid; hiding the baseline is not.
+- `Proof: n/a` is accepted only for L0 mechanical/docs-only changes — the
+  checker enforces this.
+- Emergency exception: an L2/L3 incident/rollback/hotfix may ship with
+  `Evidence: n/a — incident reference: INC-<id>`. The incident ID is required
+  (enforced). This creates a **pending evidence obligation**: the associated
+  traceability row stays `In progress`/`Blocked`, a follow-up evidence commit
+  is required, and the row may not reach `Release-ready` until the evidence
+  is attached.
+- `Boundary:` states what the change does NOT prove. `Trace:` names the product
+  path (`SPINE-CTX`, `SPINE-KPI`, `SPINE-SIG`, `SPINE-WORK`, `SPINE-PROJ`,
+  `SPINE-UI`, `SPINE-TWIN`, `SPINE-ECO`, `SPINE-CAP`, `SPINE-GOV`,
+  `SPINE-EXEC`, `SPINE-VERIFY`, `SPINE-AUTH`, `SPINE-MEM`, `SPINE-OPS`,
+  `SPINE-SEC`, `SPINE-DOC` — see `docs/CHANGELOG.md` header). `Evidence:` links
+  the artifact under `docs/evidence/YYYY-MM-DD/`.
+- Docs-only commits still carry proof — `Proof: docs-only change; no runtime
+  behavior affected`.
+- Evidence is redaction-first: no tokens, customer identifiers, unredacted
+  screenshots, or raw infra config — see `docs/evidence/README.md`.
+- Enforcement: `scripts/check-commit-proof.mjs` validates HEAD or any ref
+  (`node scripts/check-commit-proof.mjs <ref>`). A `commit-msg` hook ships in
+  `.githooks/` — enable once per clone with
+  `git config core.hooksPath .githooks`.
+- History: `scripts/audit-commit-proof.mjs` audits previous commits for the
+  evidence they actually carry and writes a ledger to `docs/canonical/`.
+  Previous commits are classified, not rewritten — a commit cannot
+  retroactively claim checks that were never recorded.
+- The release decision lives in `docs/TRACEABILITY.md`: a release is declared
+  when the trace map shows the required user journey proven end to end —
+  not by commit count or passing builds. Status vocabulary is strict
+  (Proven / Proven locally / Integrated / Demonstrated / Release-ready /
+  In progress / Pending / Blocked / Historical / Superseded) — never "done"
+  or "live" without one of these.
+- CI validation: `scripts/check-evidence.mjs` scans `docs/evidence/` for
+  forbidden secret patterns, enforces the traceability status vocabulary, and
+  verifies referenced evidence files exist.
+- Boundary: Git records intent and implementation proof. Runtime observability
+  (execution traces, tenant audit events, provider outcomes, metrics, deploy
+  logs) records what the deployed system actually did — the changelog never
+  replaces it.
+
 ---
 
 ## Key services and what they do
 
 ### `services/spine/` — The Canonical Spine
+
 - `schema.sql.ts` — D1 schema (connections, connectors, sync-jobs, webhooks)
 - `canonical-store.ts` — Entity CRUD, relationships, timeline, entity resolution
 - `entity-store.ts` — Generic entity store backed by D1
 - `neon-workbench.ts` — Neon Postgres routes for discovery, activities, entities, knowledge, memories
 
 ### `services/connector/` — Connector Service
+
 - Routes to loader, MCP, store via service bindings
 - OAuth via Nango
 - Capability dispatch through governed path
 
 ### `services/pipeline/` — Normalization Pipeline
+
 - `normalizer/normalize.ts` — Validation, dedup, trust scoring, version management
 - `canonical/canonical-writer.ts` — Canonical promotion
 - `memory-promoter.ts` — Memory promotion through triage→governance→publish
 
 ### `services/gateway/` — API Gateway
+
 - Auth, routing, tenant resolution
 - Public API surface
 
 ### `services/hermes/` — Execution Runtime
+
 - Orchestrates approved execution
 - Retries, tool coordination, outcome collection
 
 ### `services/govern/` — Governance Runtime
+
 - Authority, risk, approval evaluation
 - Policy enforcement
 
 ### `services/twin-orchestrator/` — Twin Runtime
+
 - Reasoning, proposals, proactive monitoring
 - OODA loop (Observe, Orient, Decide, Act)
 
@@ -194,7 +316,7 @@ This is the TypeScript schema layer. Key files:
 All migrations live in `sql-migrations/`. Key ones:
 
 | Migration | What it does |
-|-----------|-------------|
+| --- | --- |
 | `055_adaptive_spine_12x11_full.sql` | Complete Neon schema: 12 departments × 11 industries |
 | `080_canonical_spine_entities.sql` | D1 entity store, relationships, timeline, resolution |
 | `033_spine_accounts_intelligence.sql` | Account intelligence tables |
@@ -208,10 +330,12 @@ All migrations live in `sql-migrations/`. Key ones:
 ## What was built in the last session (2026-09-05)
 
 ### Commits:
+
 - `cbe82d8c` — Canonical object inventory, 13-domain coverage, role workbooks, KPI enrichment
 - `7d8cc4fb` — Account-centric architecture, domain schemas, real DB schema mapping
 
 ### What was added:
+
 1. **`spine-database-schema.ts`** — 60+ interfaces mapping 1:1 to actual database tables
 2. **`account-anchor.ts`** — Universal Account Anchor, BridgeKeys, ActivityCounters, Connector governance, CrossDomainTrace, DomainMaturation
 3. **`domain-schemas/`** (5 files) — All 15 domains with 77 interfaces and 1,373 fields
@@ -226,6 +350,7 @@ All migrations live in `sql-migrations/`. Key ones:
 ## What the next agent should know
 
 ### The schema is now comprehensive but not yet wired
+
 The TypeScript types exist but they're not yet connected to:
 - The actual Neon Postgres queries in `neon-workbench.ts`
 - The projection engine
@@ -233,21 +358,25 @@ The TypeScript types exist but they're not yet connected to:
 - The normalizer's entity type resolution
 
 ### The connective tissue is defined but not enforced
+
 `BridgeKeys` (20 foreign keys) and `AccountActivityCounters` (45 counters) are defined in `account-anchor.ts` but not yet:
 - Populated by the normalizer
 - Queried by the projection engine
 - Displayed in the workbench
 
 ### The connector governance model is defined but not implemented
+
 `ConnectorConnection` with `connected_by_host` and `is_primary_for_category` is defined but the actual duplicate-connection-blocking logic needs to be implemented in the connector service.
 
 ### The KPI enrichment is complete but not surfaced
+
 71 KPIs have `business_question`, `decision_impact`, `data_sources`, `good_looks_like`, `bad_looks_like` etc. but these aren't yet:
 - Used by the Twin for context assembly
 - Shown in the workbench
 - Used for signal generation
 
 ### Priority next steps
+
 1. Wire `spine-database-schema.ts` types to actual Neon queries
 2. Wire Capability Resolver into connector service dispatch path
 3. Populate `AccountActivityCounters` from real event data
@@ -309,7 +438,7 @@ Source applications remain operational systems of record for the domains they ow
 
 #### Canonical execution path
 
-```
+```text
 Business Need / Signal / Work / Twin / Host
                   |
                   v
@@ -372,6 +501,9 @@ Business Need / Signal / Work / Twin / Host
 7. **Follow the existing patterns.** Look at `canonical-store.ts`, `neon-workbench.ts`, `normalize.ts` for patterns.
 8. **Test everything.** Run `vitest` before committing.
 9. **Don't break the spine.** The spine is the source of truth. Everything else is a projection.
+10. **Visual inspection is a release gate.** Vision models are a formal part of the UI QA workflow. Every important Workbench surface must pass the visual quality loop before release: projection contract → UI implementation → render real and fixture states → capture screenshots at target breakpoints → vision-model critique → fix issues → accessibility + visual regression checks → human review → release. Run `node tests/visual/release-gate.mjs`. See `tests/visual/README.md` and `packages/contracts/src/projections/visual-contract.ts` for the Workbench Visual Contract.
+11. **Generated state is not source.** Tool caches, hook/session state, baselines, build output, coverage, and exports must not be committed unless required for a reproducible build, test fixture, deployment, or canonical doc. Verify regeneration, add the ignore rule, keep inputs not outputs. (`.mimosa/` was accidentally tracked — removed 2026-09-15; see `.gitignore` "Agent/Local Tool Caches".)
+12. **Respect the fixed sidebar.** The sidebar is fixed: Home, My Work, Communications, Personal are common; `Work` is the only dynamic area and renders through `apps/web/components/l1` via the authorized projection pipeline (`loadProjectionRoute` → `DomainViewShell`). Platform capabilities come from `apps/platform`; Personal stays inside the user's personal-context boundary. Do not add new surfaces that bypass the routed projection path or make direct table/component API calls. The browser renders only authorized projections — never raw tables, credentials, or ungoverned data.
 
 ---
 
@@ -379,7 +511,7 @@ Business Need / Signal / Work / Twin / Host
 
 1. `packages/spine-schema/src/spine-database-schema.ts` — The real schema
 2. `packages/spine-schema/src/account-anchor.ts` — The connective tissue
-3. `sql-migrations/055_adaptive_spine_12x11_full.sql` — The real database
+3. `sql-migrations/055_adaptive_spine_12x11_full.sql` — The Neon department-schema migration
 4. `services/spine/src/neon-workbench.ts` — How the spine serves data
 5. `services/pipeline/src/normalizer/normalize.ts` — How data enters the spine
 6. `packages/spine-schema/src/kpi.ts` — The KPI catalog with business context

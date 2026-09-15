@@ -1,0 +1,148 @@
+# Changelog
+
+All notable changes to SpineWorkspace and the IntegrateWise Platform
+are recorded here.
+
+This changelog is evidence-oriented: each entry states what changed,
+why it matters, what proves it, and what remains unproven.
+
+Entries are categorized by product path, not implementation folder:
+
+`SPINE-CTX` Business Context · `SPINE-KPI` KPI requirements and evaluation ·
+`SPINE-SIG` Signals and lifecycle · `SPINE-WORK` Work and accountability ·
+`SPINE-PROJ` Projection contracts and context assembly · `SPINE-UI` Human
+Workbench experience · `SPINE-TWIN` Twin and AI Workbench behavior ·
+`SPINE-ECO` Connected Ecosystem discovery/access · `SPINE-CAP` Capability
+resolution · `SPINE-GOV` Governance, approvals, policy · `SPINE-EXEC` External
+execution · `SPINE-VERIFY` Reconciliation and verified outcomes ·
+`SPINE-AUTH` One Access and tenant authorization · `SPINE-MEM`
+Personal/AI/organizational continuity · `SPINE-OPS` Reliability, observability,
+deployment · `SPINE-SEC` Security and isolation · `SPINE-DOC` Canon, ADRs,
+architecture decisions
+
+## [Unreleased]
+
+### Added
+
+- **[SPINE-CTX → SPINE-KPI]** Account-wide Business Context assembly for KPI
+  evaluation. `assembleAccountContext`
+  (`packages/spine-schema/src/account-context-assembly.ts`) derives declared
+  KPI inputs from the account record plus account-linked related records —
+  renewals/opportunities, tickets, invoices, commitments, ops metrics — with
+  per-domain coverage, quality, freshness, and evidence refs. The signals
+  consumer's `assembleEntityKpiContext` now resolves related records through
+  tenant-scoped Pipeline reads; `link_data` is a candidate-id hint layer only
+  (it carries no tenant column). Zero-open-cases is reported as a real answer
+  so evidence-proven recovery can resolve a signal.
+  - Proof: `vitest run` 164/164 spine-schema, 62/62 pipeline canonical, signals
+    typecheck clean.
+  - Boundary: account linkage depends on normalizers emitting account
+    references; related-type list is bounded; not deployed.
+  - Evidence: `docs/evidence/2026-09-15/account-context-assembly.md`
+
+## [2026-09-15] — KPI Signal Foundation
+
+### Added
+
+- **[SPINE-KPI]** Canonical KPI requirement, context coverage, data-quality,
+  and canonical signal contracts in `packages/spine-schema/src/kpi-requirements.ts`.
+  `ACCOUNT_KPI_REQUIREMENTS` declares the first five Account KPIs (renewal
+  timing, usage trend, escalation exposure, payment risk, commitment completion).
+- **[SPINE-KPI → SPINE-SIG]** Deterministic evaluator
+  `packages/spine-schema/src/kpi-evaluator.ts`: coverage × quality gate,
+  `evaluateKPI`, `buildDedupeKey`, `nextSignalLifecycle`.
+- **[SPINE-SIG]** `SignalLifecycle` on `CanonicalKPISignal`:
+  detected → active → acknowledged → in_progress → suppressed → resolved →
+  expired → invalidated.
+- **[SPINE-SIG → SPINE-WORK]** `SignalWorkLink` contract and
+  `decideSignalWorkAction` policy in `kpi-requirements.ts`; signal→work
+  decision is derived, never assumed.
+- **[SPINE-SIG]** `KPIEvaluationRequested` trigger contract; Pipeline emits it
+  post-canonical-write onto `SIGNAL_QUEUE`; signals worker consumes it for
+  Account entities.
+- **[SPINE-SIG → SPINE-WORK]** `applySignalWorkPolicy` in the signals worker —
+  reads the chain before persisting, derives the honest transition
+  (new/escalated/resolved/unchanged), writes Work via `POST /v1/spine/work`
+  with deterministic `signal-work:{tenant}:{signal}:{template}` ids.
+- **[SPINE-VERIFY]** `GET /v1/spine/signal/chain` — tenant-scoped chain read
+  joining `kpi_signal_links` to current signal and linked Work state.
+- **[SPINE-PROJ → SPINE-UI]** Account attention projection:
+  `GET /api/v1/spine/accounts/:id/attention` DTO, web proxy route, and
+  `AccountAttentionPanel` rendering condition → evidence → coverage/quality →
+  lifecycle → linked Work → verification state.
+- **[SPINE-DOC]** Physical-storage-authority ADR
+  (`docs/canonical/adr/ADR-2026-09-15-01-physical-storage-authority.md`):
+  the Business Context Spine is the canonical logical authority; physical
+  placement is a deployment decision.
+- **[SPINE-DOC]** Commit proof convention (`scripts/check-commit-proof.mjs`,
+  `.githooks/commit-msg`) and retroactive audit
+  (`scripts/audit-commit-proof.mjs`); founder origin story recorded at
+  `docs/canonical/FOUNDER-ORIGIN-STORY-2026-09-15.md`.
+
+### Fixed
+
+- **[SPINE-SIG]** KPI signal identity is deterministic:
+  `tenantId:entityRef:kpiId:definitionVersion`. Transient evaluation state was
+  removed from the dedupe key; `signalId` defaults to the dedupe key so the
+  Pipeline `ON CONFLICT (signal_id)` upsert is idempotent by construction.
+- **[SPINE-SIG]** Resolution is update-only (`SignalCanonicalWriter.resolve`
+  with `RETURNING`): a recovered condition cannot create a phantom "resolved"
+  row, and re-resolving is a no-op.
+- **[SPINE-SIG]** Resolution is caller-guarded: `mode: "resolve"` requires a
+  trusted service-binding identity or an explicit
+  `x-signal-resolver-role: reconciliation|admin_correction`; a shared service
+  secret alone is insufficient.
+- **[SPINE-SEC]** `linkSignalToWork` and `markChainVerified` are now
+  tenant-scoped (`WHERE signal_id AND tenant_id`); chain updates can no longer
+  cross tenants.
+- **[SPINE-WORK]** Work upsert now persists `next_action`, `evidence_refs`,
+  `metadata` on conflict so policy annotations (review-closure, basis-refresh)
+  survive updates.
+- **[SPINE-SIG]** `spine.kpi_signal_links` gains a tenant-first unique index
+  `(tenant_id, signal_id)` — migration `096`.
+
+### Why this matters
+
+- A KPI signal now represents a continuing business condition, not an
+  evaluation event — repeated evaluation updates one enduring record instead
+  of duplicating alerts and Work.
+- A user completing a task cannot falsely resolve the underlying KPI
+  condition; only re-evaluated current evidence resolves it.
+- Stale or unassessable evidence cannot be used to prove recovery.
+- The Workbench shows the causal chain — condition, evidence, freshness,
+  lifecycle, linked Work, verification — never a bare score.
+
+### Proof
+
+- `pnpm --filter @integratewise/spine-schema exec vitest run src/kpi-evaluator.test.ts` — 23/23 pass (gate matrix, dedupe stability, missing-input blocking, lifecycle transitions, work policy).
+- `pnpm --filter ./services/pipeline exec vitest run src/canonical/` — 62/62 pass (writer upsert, update-only resolve, tenant-scoped chain).
+- `pnpm --filter ./services/signals exec tsc --noEmit` — clean.
+- `pnpm --filter ./apps/web exec tsc --noEmit` — clean.
+- `node scripts/check-architecture-boundaries.mjs --strict` — 22/22 pass.
+- Negative coverage: stale "healthy" evidence does not resolve a signal;
+  nonexistent signal id resolves nothing and inserts nothing; completing
+  related Work does not close the condition.
+- Commit-proof audit of 1965-commit history:
+  `docs/canonical/commit-proof-audit-2026-09-15.{json,md}`.
+
+### Boundary
+
+- Context assembly is record-scoped: `assembleEntityKpiContext` reads only the
+  Account's canonical record; related-entity assembly (cases, invoices, usage,
+  commitments) is not yet wired — coverage is honestly narrower than a full
+  Account health view.
+- `freshness_check` and `reconciliation_completed` trigger producers are not
+  yet emitting; the contract accepts them.
+- The Account attention panel is live-wired to the DTO but not yet visually
+  reviewed against the doctrine's render matrix.
+- No deployment performed; runtime loop unproven in production.
+
+### Related
+
+- `docs/canonical/adr/ADR-2026-09-15-01-physical-storage-authority.md`
+- `sql-migrations/096_kpi_signal_links_tenant_signal_unique.sql`
+- `docs/canonical/commit-proof-audit-2026-09-15.md`
+
+**Path:** `SPINE-CTX → SPINE-KPI → SPINE-SIG → SPINE-WORK → SPINE-UI`
+
+**Status:** Implemented and tested; not yet exercised by live runtime traffic.

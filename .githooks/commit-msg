@@ -1,0 +1,4 @@
+#!/bin/sh
+# commit-msg hook — every commit must carry a Proof block.
+# Enable once per clone:  git config core.hooksPath .githooks
+exec node "$(git rev-parse --show-toplevel)/scripts/check-commit-proof.mjs" --file "$1"

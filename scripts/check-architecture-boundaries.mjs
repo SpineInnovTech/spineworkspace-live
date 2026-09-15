@@ -516,6 +516,152 @@ check("R17", "No hardcoded tenant identifiers in production source", () => {
   return violations;
 });
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Founder-Canon contract invariants (ADR-2026-09-15-01)
+// These enforce product semantics independent of physical storage placement.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// Rule 19: memory-scope separation — organizational memory (org_memory) is the
+// governed truth lane; nothing outside the Pipeline may write it directly.
+// conversational_memory / agent_memory / personal_memory are the AI-Continuity
+// and Personal-Contextual scopes — legitimately writable working stores; the
+// boundary is crossed only when content is promoted into org_memory, which must
+// go through the governed promotion path (Pipeline or a 'staging' proposal row).
+check("R19", "Organizational memory writes are confined to governed promotion", () => {
+  const violations = [];
+  const pattern = /INSERT\s+INTO\s+org_memory/i;
+  for (const root of ["services", "packages", "apps"]) {
+    scan(join(ROOT, root), /\.(ts|tsx)$/, (file) => {
+      const rel = relative(ROOT, file);
+      if (/\.(test|spec)\.tsx?$/.test(rel)) return;
+      // The Pipeline is the governed promotion writer and EdgeSync replicator.
+      if (rel.startsWith("services/pipeline/")) return;
+      const content = readFileSync(file, "utf-8");
+      content.split("\n").forEach((line, index) => {
+        if (pattern.test(line)) {
+          // A direct insert is only legitimate if it lands in the staging lane
+          // (a proposal pending governed review), not published truth.
+          const stmtWindow = content.slice(
+            content.split("\n").slice(0, index).join("\n").length,
+            content.split("\n").slice(0, index).join("\n").length + 600
+          );
+          if (/governance_state['"`]?\s*[,=]?\s*['"`]?(staging|pending_review)['"`]?/i.test(stmtWindow) ||
+              /['"`](staging|pending_review)['"`]/.test(stmtWindow)) {
+            return; // staging lane — a proposal, not published truth
+          }
+          violations.push(
+            `${rel}:${index + 1}: direct org_memory insert outside governed promotion: ${line.trim().slice(0, 90)}`
+          );
+        }
+      });
+    });
+  }
+  return violations;
+});
+
+// Rule 20: every Neon/Postgres operational query is tenant-scoped. A department
+// or spine table read/write without a tenant predicate in the same statement is
+// a cross-tenant leak waiting for a deployment. We scan files that open a
+// neon() connection, strip comments, and require each `FROM <dept_schema>.` /
+// UPDATE / INSERT statement to carry a tenant predicate (tenant_id, tenantId,
+// or a parameterized tenant bind).
+check("R20", "Neon operational queries are tenant-scoped", () => {
+  const violations = [];
+  const deptSchemas = "(spine|sales|cs|support|marketing|product|finance|legal|hr|revops|industry_\\w+)";
+  const fromPattern = new RegExp(`(FROM|INTO|UPDATE|JOIN)\\s+${deptSchemas}\\.`, "i");
+  const tenantPattern = /tenant_id|tenantId|tenant\b/i;
+  for (const root of ["services", "packages"]) {
+    scan(join(ROOT, root), /\.ts$/, (file) => {
+      const rel = relative(ROOT, file);
+      if (/\.(test|spec)\.tsx?$/.test(rel)) return;
+      let content = readFileSync(file, "utf-8");
+      // Only audit files that actually open a Neon/Postgres connection.
+      if (!/neon\s*\(|DATABASE_URL|FORTRESS_DATABASE_URL/.test(content)) return;
+      // Strip block and line comments so prose like "update Spine." can't match.
+      content = content
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/\/\/[^\n]*/g, "");
+      // Split into statement-ish blocks on sql` boundaries.
+      const blocks = content.split(/sql`/);
+      for (const block of blocks) {
+        if (fromPattern.test(block)) {
+          const stmt = block.slice(0, block.indexOf("`") === -1 ? 400 : block.indexOf("`"));
+          if (!tenantPattern.test(stmt)) {
+            const line = content.slice(0, content.indexOf(block)).split("\n").length;
+            violations.push(`${rel}~line ${line}: dept-schema query lacks tenant predicate`);
+          }
+        }
+      }
+    });
+  }
+  return violations;
+});
+
+// Rule 21: the public MCP write surface delegates to Governance, never executes
+// directly. prepare_action must call prepareGovernedAction, approve_action must
+// call approveGovernedAction AND canApprove, store_in_spine must go through
+// proposeMemory. Rewiring any of these to a direct write would break the
+// governed-action contract (Canon §15, §26).
+check("R21", "Public MCP write tools delegate to Governance", () => {
+  const violations = [];
+  const file = join(ROOT, "services/mcp-connector/src/continuity-bridge.ts");
+  try {
+    const content = readFileSync(file, "utf-8");
+    const checks = [
+      { tool: "prepare_action", need: ["prepareGovernedAction"], label: "prepares an immutable plan via Governance" },
+      { tool: "approve_action", need: ["approveGovernedAction", "canApprove"], label: "issues approval via Governance with an authority check" },
+      { tool: "store_in_spine", need: ["proposeMemory"], label: "routes to governed promotion, not a direct write" },
+    ];
+    for (const { tool, need, label } of checks) {
+      const caseIdx = content.indexOf(`case "${tool}"`);
+      if (caseIdx === -1) {
+        violations.push(`continuity-bridge.ts: public tool "${tool}" has no dispatch case`);
+        continue;
+      }
+      // Inspect the code for this case (up to the next case or a large window).
+      const window = content.slice(caseIdx, caseIdx + 4000);
+      for (const needle of need) {
+        if (!window.includes(needle)) {
+          violations.push(`continuity-bridge.ts: "${tool}" does not ${label} (missing ${needle})`);
+        }
+      }
+    }
+  } catch {
+    violations.push("services/mcp-connector/src/continuity-bridge.ts: missing");
+  }
+  return violations;
+});
+
+// Rule 22: provider acknowledgement is not verified completion. The connector
+// dispatch path must record provider acceptance as `acknowledged` (or an
+// equivalent intermediate state), never `verified`/`completed` — verification
+// requires re-ingestion and reconciliation (Canon §21). A dispatch result that
+// stores a terminal success status fabricates closure.
+check("R22", "Provider acknowledgement is not recorded as verified completion", () => {
+  const violations = [];
+  const files = [
+    "services/connector/src/routes/capability.ts",
+    "services/hermes/src/execution-engine.ts",
+    "services/hermes/src/connector-adapter.ts",
+  ];
+  for (const f of files) {
+    try {
+      const content = readFileSync(join(ROOT, f), "utf-8");
+      content.split("\n").forEach((line, index) => {
+        const code = line.trim();
+        if (code.startsWith("*") || code.startsWith("//")) return;
+        // Flag a dispatch/result literal claiming verified or completed.
+        if (/\b(status|state)\s*:\s*["'`](verified|completed)["'`]/.test(line)) {
+          violations.push(`${f}:${index + 1}: records ${code.slice(0, 60)} as a terminal state — ack is not verified closure`);
+        }
+      });
+    } catch {
+      violations.push(`${f}: missing`);
+    }
+  }
+  return violations;
+});
+
 // Rule 18: retired canon terminology must not re-enter user-facing surfaces.
 // Founder Canon drift watch: the product brand is "SpineWorkspace" (one word),
 // never "Spine Workspace"; the Coworker concept is retired and absorbed into
@@ -528,9 +674,14 @@ check("R18", "No retired canon terminology in user-facing surfaces", () => {
       const rel = relative(ROOT, file);
       if (rel.includes("_archive") || rel.includes("node_modules")) return;
       const content = readFileSync(file, "utf-8");
-      if (content.includes("Spine Workspace")) {
+      content.split("\n").forEach((line) => {
+        if (!line.includes("Spine Workspace")) return;
+        // A drift-disclaimer line that NAMES the forbidden form in order to
+        // forbid it ("the two-word form \"Spine Workspace\" is forbidden") is
+        // meta-documentation, not brand misuse. Everything else is a violation.
+        if (/is forbidden|retired terminology|predates the .*canon/i.test(line)) return;
         violations.push(`${rel}: uses "Spine Workspace" — brand is SpineWorkspace (one word)`);
-      }
+      });
     });
   }
   // Retired Coworker concept in production source (tests exempt).
