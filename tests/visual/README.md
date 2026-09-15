@@ -184,7 +184,27 @@ The vision reviewer is model-agnostic via an OpenAI-compatible endpoint:
 | `VISION_API_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible base URL |
 | `VISION_API_KEY` | (none) | API key; dry-run if unset |
 | `VISION_MODEL` | `gpt-4.1` | Model name |
-| `VISION_MAX_IMAGES` | `4` | Max images per request |
 
 Use the strongest available multimodal model for final design review; run
 cheaper models for frequent CI feedback.
+
+## Known test-runtime risk — cold-server parallel-load flake
+
+The visual suite can transiently fail when five parallel workers start
+against a cold dev server and route/module compilation races test execution.
+
+- **Observed (2026-09-15):** two causality specs failed during a full
+  parallel run on a cold server; all four causality projects passed in
+  isolation; a subsequent complete matrix passed 104/104.
+- **Disposition:** non-blocking while the full matrix passes, but tracked as
+  a test-infrastructure reliability risk — a flake is not "fixed" because an
+  isolated rerun passes.
+
+**Mitigations to evaluate:**
+
+- Explicit dev-server readiness + warmup phase before worker fan-out
+- Pre-hit the critical visual routes (shell surfaces, `/accounts/:id`,
+  `/account-success/account-360`) to precompile before the matrix begins
+- Limit parallelism during cold start, then restore configured concurrency
+- Retry only clearly classified transient startup failures — never assertion
+  failures

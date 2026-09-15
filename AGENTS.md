@@ -217,6 +217,36 @@ Until importer reconciliation is complete:
    and must not sit beside signal, Work, Account UI, or governed-execution
    changes.
 
+### Visual QA gate rules
+
+- Use the repository's ESLint and TypeScript commands as the authoritative
+  validation; IDE diagnostics are not automatically repository defects
+  (e.g. TS 6/7 forward-migration warnings against the repo's pinned TS).
+- Do not use `as any` to access QA browser globals. Add or update the typed
+  declarations in `tests/visual/qa-window.d.ts`.
+- A visual/vision gate must validate both that the current runner completed
+  successfully AND that the current review passed. Never accept stale
+  artifacts, cached review JSON, or prior-run evidence as proof of the
+  current run.
+- Classify a test failure before modifying product code: assertion failure,
+  environment failure, startup race, stale artifact, dependency failure, or
+  parallelization flake.
+- A flake is not fixed merely because an isolated rerun passes. Record its
+  trigger, evidence, current disposition, and planned mitigation (see
+  "Known test-runtime risk" in `tests/visual/README.md`).
+
+### Temporary rule — external file-mutation guard
+
+A parallel AI agent with a root-scoped filesystem MCP writer was observed
+mutating source files mid-session on 2026-09-15 (stray tokens prepended to
+first-line imports). Until it is eliminated or rescoped:
+
+1. Run `git diff --check` before staging.
+2. Scan first lines of modified source files for injected tokens
+   (`.githooks/pre-commit` does this when `core.hooksPath` is set).
+3. Verify the diff matches intent — never commit a line you did not write.
+   Tracked in `docs/TRACEABILITY.md` (tooling integrity, item 2).
+
 ---
 
 ## Commit convention — every commit must prove it
