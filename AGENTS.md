@@ -159,28 +159,32 @@ This is the TypeScript schema layer. Key files:
 6. **Progressive data maturation.** Stage1 (visibility) → Stage2 (diagnosis) → Stage3 (optimization).
 7. **Traceability first, context second.** Bridge keys on Day 1. Rich fields grow with adoption.
 
-### The fixed sidebar — frozen rule
+### The fixed sidebar — locked statement
 
 > **The SpineWorkspace sidebar is fixed.**
 >
 > Home, My Work, Communications, and Personal are common workspace surfaces
-> across every role, department, industry, and subdomain.
+> for every authorized user.
 >
-> **Work is the only dynamically projected primary area.** Work is rendered by
-> `apps/web/components/l1` through the authorized projection pipeline. It
-> resolves Role × Department × Industry × Workspace Policy × current
-> Work/entity context into the complete domain operating environment required
-> for a person to perform their job in the agentic era.
+> Work is the sole dynamic primary area. It is rendered through
+> `apps/web/components/l1` as an authorized, Spine-derived domain projection
+> resolved by Role × Department × Industry × Workspace Policy and current
+> work/entity context.
 >
-> Platform capabilities are provided by `apps/platform` and are shared across
-> all Work projections. Platform is not the primary user Workbench.
+> Platform is a shared capability layer supplied by `apps/platform`.
+> Connected Ecosystem is a Platform subsection.
 >
-> Personal belongs to the user's separate personal-context and continuity
-> boundary. It must not silently become Business Context.
+> Administration is permission-aware organization and workspace control.
+> Plan & Usage is an Administration subsection.
 >
-> The browser renders only authorized projections. It never owns Business
-> Context, provider credentials, raw connections, KPI computation, signal
-> generation, governance decisions, or external execution authority.
+> The sidebar does not change its primary structure by domain. Only the Work
+> projection changes.
+
+Personal belongs to the user's separate personal-context and continuity
+boundary. It must not silently become Business Context. The browser renders
+only authorized projections — never Business Context, credentials, raw
+connections, KPI computation, signal generation, governance decisions, or
+external execution authority.
 
 Canonical sidebar, ownership, and the `l1/` ↔ `apps/platform` dependency
 direction live in `docs/canonical/UI-DOCTRINE.md`. "Fixed" = fixed navigation

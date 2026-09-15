@@ -34,6 +34,7 @@ export type {
   ProjectionProfileAuthority,
   ProjectionDimensions,
   CommonNavigationItem,
+  EcosystemNavigationItem,
   PlatformNavigationItem,
   NavigationGroup,
   WorkbenchNavigationGroup,
@@ -50,8 +51,10 @@ export { SHARED_HOSTS, normalizeWorkbenchHostname, resolveWorkbenchHost } from "
 
 export {
   COMMON_NAVIGATION,
+  ECOSYSTEM_NAVIGATION,
   PLATFORM_NAVIGATION,
   resolveCommonNavigation,
+  resolveEcosystemNavigation,
   resolvePlatformNavigation,
 } from "./navigation";
 

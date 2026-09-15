@@ -24,6 +24,25 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-UI → SPINE-PROJ → SPINE-ECO → SPINE-AUTH]** Fixed sidebar now
+  renders the locked canonical section hierarchy. The live sidebar
+  (`ia-sidebar.tsx`) splits the combined "Platform & Administration" umbrella
+  into top-level **Platform** and **Administration** sections, nests
+  **Connected Ecosystem** as a subsection under Platform, and nests
+  **Plan & Usage** (commercial) under Administration. The generated
+  `WORKBENCH_NAVIGATION_GROUPS` is updated to the same structure. The
+  `profile.navigation` resolver contract (`common`/`work`/`ecosystem`/
+  `platform`) is unchanged — internal navigation resolution ≠ visible
+  sidebar grouping.
+  - Proof: web + workbench-config typecheck clean; workbench-config nav
+    tests 10/10; projection-profile-resolver 21/21; web nav/sidebar tests
+    30/30; generated groups verified to carry no top-level
+    `connected-ecosystem`/`commercial`.
+  - Boundary: does not reconcile the spreadsheet importer (see tooling gap);
+    does not change Work route resolution or L1 domain projections.
+  - Evidence: `docs/evidence/2026-09-15/fixed-sidebar-canonical-order.md`
+
+
 - **[SPINE-PROJ → SPINE-UI]** Workbench visual proof runs green. Fixed the
   pre-existing dev-server blockers (dead Clerk `[[...sign-in]]`/`[[...sign-up]]`
   catch-alls vs canonical redirect pages) and the `/home` → legacy `/work`

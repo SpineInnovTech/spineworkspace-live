@@ -67,28 +67,33 @@ verification and continuity model. The subdomain determines the initial lens.
 Business Context, policy, entitlement, and current Work determine what the user
 can actually see and do.
 
-## Fixed sidebar — frozen rule
+## Fixed sidebar — locked statement
 
 > **The SpineWorkspace sidebar is fixed.**
 >
 > Home, My Work, Communications, and Personal are common workspace surfaces
-> across every role, department, industry, and subdomain.
+> for every authorized user.
 >
-> **Work is the only dynamically projected primary area.** Work is rendered by
-> `apps/web/components/l1` through the authorized projection pipeline. It
-> resolves Role × Department × Industry × Workspace Policy × current
-> Work/entity context into the complete domain operating environment required
-> for a person to perform their job in the agentic era.
+> Work is the sole dynamic primary area. It is rendered through
+> `apps/web/components/l1` as an authorized, Spine-derived domain projection
+> resolved by Role × Department × Industry × Workspace Policy and current
+> work/entity context.
 >
-> Platform capabilities are provided by `apps/platform` and are shared across
-> all Work projections. Platform is not the primary user Workbench.
+> Platform is a shared capability layer supplied by `apps/platform`.
+> Connected Ecosystem is a Platform subsection.
 >
-> Personal belongs to the user's separate personal-context and continuity
-> boundary. It must not silently become Business Context.
+> Administration is permission-aware organization and workspace control.
+> Plan & Usage is an Administration subsection.
 >
-> The browser renders only authorized projections. It never owns Business
-> Context, provider credentials, raw connections, KPI computation, signal
-> generation, governance decisions, or external execution authority.
+> The sidebar does not change its primary structure by domain. Only the Work
+> projection changes.
+
+Personal belongs to the user's separate personal-context and continuity
+boundary. It must not silently become Business Context.
+
+The browser renders only authorized projections. It never owns Business
+Context, provider credentials, raw connections, KPI computation, signal
+generation, governance decisions, or external execution authority.
 
 "Fixed" means the navigation grammar is fixed — not that every item is visible
 to every person. It is:
@@ -141,6 +146,12 @@ SPINEWORKSPACE
 ├── Platform
 │   ├── Integration Manager
 │   ├── Connected Ecosystem
+│   │   ├── Available information
+│   │   ├── Available actions
+│   │   ├── Access and permissions
+│   │   ├── Connection health
+│   │   ├── Request access
+│   │   └── Add a tool
 │   ├── Activation Hub
 │   ├── Capability Manager
 │   ├── MCP Pool
@@ -162,7 +173,6 @@ SPINEWORKSPACE
     ├── Deployments
     ├── API Keys
     ├── Security
-    ├── Admin
     └── Plan & Usage
 ```
 

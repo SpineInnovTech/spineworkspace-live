@@ -15,6 +15,7 @@
 
 import type {
   CommonNavigationItem,
+  EcosystemNavigationItem,
   PlatformNavigationItem,
   WorkbenchNavigationGroup,
 } from "../types";
@@ -100,7 +101,7 @@ export const COMMON_NAVIGATION: readonly CommonNavigationItem[] = [
   },
   {
     id: "activity-feed",
-    label: "Activity Feed",
+    label: "Activity",
     href: "/communications/activity",
     requiredPermission: "common:read",
     group: "communications",
@@ -148,7 +149,7 @@ export const COMMON_NAVIGATION: readonly CommonNavigationItem[] = [
   },
   {
     id: "documents-shared",
-    label: "Documents Shared",
+    label: "Shared Documents",
     href: "/communications/documents",
     requiredPermission: "common:read",
     group: "communications",
@@ -164,7 +165,7 @@ export const COMMON_NAVIGATION: readonly CommonNavigationItem[] = [
   },
   {
     id: "knowledge-base",
-    label: "Knowledge Base",
+    label: "Knowledge",
     href: "/personal/knowledge",
     requiredPermission: "common:read",
     group: "personal",
@@ -172,7 +173,7 @@ export const COMMON_NAVIGATION: readonly CommonNavigationItem[] = [
   },
   {
     id: "brainstorming-sessions",
-    label: "Brainstorming Sessions",
+    label: "Brainstorming",
     href: "/personal/brainstorming",
     requiredPermission: "common:read",
     group: "personal",
@@ -188,29 +189,290 @@ export const COMMON_NAVIGATION: readonly CommonNavigationItem[] = [
   },
 ];
 /**
- * Platform navigation — System Path surface.
- * Links to the separately owned Platform Control Plane.
+ * Connected Ecosystem navigation — a top-level stable nav entry.
  *
- * Source: apps/docs/architecture/CANONICAL_ARCHITECTURE_SPEC.mdx §17
+ * Shows what approved tools, information, and actions are available within the
+ * workspace — not a catalog the workspace claims to own. "Marketplace" remains
+ * for the external distribution surface; this is the in-workspace view.
+ *
+ * Source: SPINEWORKSPACE_CANONICAL_PRODUCT_MANUAL — Information Architecture
+ */
+export const ECOSYSTEM_NAVIGATION: readonly EcosystemNavigationItem[] = [
+  {
+    id: "ecosystem-information",
+    label: "Available information",
+    href: "/ecosystem/information",
+    requiredPermission: "ecosystem:read",
+    group: "ecosystem",
+    description: "What the connected ecosystem can supply",
+  },
+  {
+    id: "ecosystem-actions",
+    label: "Available actions",
+    href: "/ecosystem/actions",
+    requiredPermission: "ecosystem:read",
+    group: "ecosystem",
+    description: "Governed actions the ecosystem can perform",
+  },
+  {
+    id: "ecosystem-health",
+    label: "Connection health",
+    href: "/ecosystem/health",
+    requiredPermission: "ecosystem:read",
+    group: "ecosystem",
+    description: "Coverage, freshness, and health of connected sources",
+  },
+  {
+    id: "ecosystem-request-access",
+    label: "Request access",
+    href: "/ecosystem/request-access",
+    requiredPermission: "ecosystem:read",
+    group: "ecosystem",
+    description: "Request a new information source or action",
+  },
+  {
+    id: "ecosystem-add-tool",
+    label: "Add a tool",
+    href: "/ecosystem/add-tool",
+    requiredPermission: "ecosystem:write",
+    group: "ecosystem",
+    description: "Activate a SpineWorkspace package, plugin, or host integration",
+  },
+];
+/**
+ * Platform & Administration navigation — System Path surface.
+ *
+ * A single flat list grouped at render time by `group` into the three
+ * "Platform & Administration" subgroups: Platform (control-plane capabilities),
+ * Administration (in-workspace administration), Commercial (plan & usage).
+ * Items are permission-scoped so ordinary users do not see control-plane
+ * surfaces in their daily sidebar.
+ *
+ * Source: SPINEWORKSPACE_CANONICAL_PRODUCT_MANUAL — Information Architecture
  */
 export const PLATFORM_NAVIGATION: readonly PlatformNavigationItem[] = [
+  // ━━━ PLATFORM (control plane) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   {
-    id: "platform",
-    label: "Platform",
-    href: "https://platform.spineworkspace.com/",
+    id: "integration-manager",
+    label: "Connected Tools",
+    href: "/platform/integrations",
     owner: "apps/platform",
     requiredPermission: "platform:read",
     group: "platform",
-    description: "Shared platform capabilities",
+    external: false,
+    description: "Connector lifecycle management",
   },
   {
-    id: "administration",
-    label: "Administration",
-    href: "https://platform.spineworkspace.com/admin",
+    id: "activation-hub",
+    label: "Workspace Setup",
+    href: "/platform/activation",
     owner: "apps/platform",
+    requiredPermission: "platform:read",
+    group: "platform",
+    external: false,
+    description: "Workspace onboarding",
+  },
+  {
+    id: "capability-manager",
+    label: "Available Actions",
+    href: "/platform/capabilities",
+    owner: "apps/platform",
+    requiredPermission: "platform:read",
+    group: "platform",
+    external: false,
+    description: "Capability fabric",
+  },
+  {
+    id: "mcp-pool",
+    label: "Developer Tools",
+    href: "/platform/mcp",
+    owner: "apps/platform",
+    requiredPermission: "platform:read",
+    group: "platform",
+    external: false,
+    description: "Unified MCP runtime",
+  },
+  {
+    id: "ai-models",
+    label: "AI Settings",
+    href: "/platform/models",
+    owner: "apps/platform",
+    requiredPermission: "platform:read",
+    group: "platform",
+    external: false,
+    description: "Model management",
+  },
+  {
+    id: "knowledge-infra",
+    label: "Knowledge",
+    href: "/platform/knowledge",
+    owner: "apps/platform",
+    requiredPermission: "platform:read",
+    group: "platform",
+    external: false,
+    description: "Knowledge infrastructure",
+  },
+  {
+    id: "memory-continuity",
+    label: "Memory & History",
+    href: "/platform/memory",
+    owner: "apps/platform",
+    requiredPermission: "platform:read",
+    group: "platform",
+    external: false,
+    description: "Continuity infrastructure",
+  },
+  {
+    id: "automation",
+    label: "Automations",
+    href: "/platform/automation",
+    owner: "apps/platform",
+    requiredPermission: "platform:read",
+    group: "platform",
+    external: false,
+    description: "Automation runtime",
+  },
+  {
+    id: "pipelines",
+    label: "Data Updates",
+    href: "/platform/pipelines",
+    owner: "apps/platform",
+    requiredPermission: "platform:read",
+    group: "platform",
+    external: false,
+    description: "Operational data pipelines",
+  },
+  {
+    id: "governance",
+    label: "Approvals & Policies",
+    href: "/platform/governance",
+    owner: "apps/platform",
+    requiredPermission: "platform:read",
+    group: "platform",
+    external: false,
+    description: "Operational governance",
+  },
+  {
+    id: "observability",
+    label: "System Health",
+    href: "/platform/observability",
+    owner: "apps/platform",
+    requiredPermission: "platform:read",
+    group: "platform",
+    external: false,
+    description: "Platform intelligence",
+  },
+  // ━━━ ADMINISTRATION (in-workspace) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  {
+    id: "organizations",
+    label: "Organization",
+    href: "/administration/organizations",
+    owner: "apps/web",
     requiredPermission: "admin:read",
     group: "administration",
-    description: "Permission-scoped workspace administration",
+    external: false,
+    description: "Workspace and tenant management",
+  },
+  {
+    id: "users",
+    label: "Users",
+    href: "/administration/users",
+    owner: "apps/web",
+    requiredPermission: "admin:read",
+    group: "administration",
+    external: false,
+    description: "Members, invitations, sessions",
+  },
+  {
+    id: "roles-permissions",
+    label: "Roles & Permissions",
+    href: "/administration/roles",
+    owner: "apps/web",
+    requiredPermission: "admin:read",
+    group: "administration",
+    external: false,
+    description: "Role definitions, assignments, and access control",
+  },
+  {
+    id: "audit",
+    label: "Audit",
+    href: "/administration/audit",
+    owner: "apps/web",
+    requiredPermission: "admin:read",
+    group: "administration",
+    external: false,
+    description: "Immutable audit trail",
+  },
+  {
+    id: "billing",
+    label: "Billing",
+    href: "/administration/billing",
+    owner: "apps/web",
+    requiredPermission: "admin:read",
+    group: "administration",
+    external: false,
+    description: "Plans, usage, invoices",
+  },
+  {
+    id: "deployments",
+    label: "Deployment Settings",
+    href: "/administration/deployments",
+    owner: "apps/web",
+    requiredPermission: "admin:read",
+    group: "administration",
+    external: false,
+    description: "Release management",
+  },
+  {
+    id: "api-keys",
+    label: "API Keys",
+    href: "/administration/api-keys",
+    owner: "apps/web",
+    requiredPermission: "admin:read",
+    group: "administration",
+    external: false,
+    description: "API key lifecycle",
+  },
+  {
+    id: "security",
+    label: "Security",
+    href: "/administration/security",
+    owner: "apps/web",
+    requiredPermission: "admin:read",
+    group: "administration",
+    external: false,
+    description: "Security policies, SSO, MFA",
+  },
+  // ━━━ COMMERCIAL (plan & usage) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  {
+    id: "plan-usage",
+    label: "Plan & Usage",
+    href: "/commercial/plan-usage",
+    owner: "apps/web",
+    requiredPermission: "admin:read",
+    group: "commercial",
+    external: false,
+    description: "Current plan and consumption",
+  },
+  {
+    id: "subscription",
+    label: "Subscription",
+    href: "/commercial/subscription",
+    owner: "apps/web",
+    requiredPermission: "admin:read",
+    group: "commercial",
+    external: false,
+    description: "Subscription management",
+  },
+  {
+    id: "upgrade",
+    label: "Upgrade",
+    href: "/commercial/upgrade",
+    owner: "apps/web",
+    requiredPermission: "admin:read",
+    group: "commercial",
+    external: false,
+    description: "Change plan or add capacity",
   },
 ];
 /**
@@ -291,7 +553,7 @@ export const WORKBENCH_NAVIGATION_GROUPS: readonly WorkbenchNavigationGroup[] = 
     items: [
       {
         id: "activity-feed",
-        label: "Activity Feed",
+        label: "Activity",
         href: "/communications/activity",
         requiredPermission: "common:read",
       },
@@ -327,7 +589,7 @@ export const WORKBENCH_NAVIGATION_GROUPS: readonly WorkbenchNavigationGroup[] = 
       },
       {
         id: "shared-documents",
-        label: "Documents Shared",
+        label: "Shared Documents",
         href: "/communications/documents",
         requiredPermission: "common:read",
       },
@@ -345,13 +607,13 @@ export const WORKBENCH_NAVIGATION_GROUPS: readonly WorkbenchNavigationGroup[] = 
       },
       {
         id: "knowledge-base",
-        label: "Knowledge Base",
+        label: "Knowledge",
         href: "/personal/knowledge",
         requiredPermission: "knowledge:read",
       },
       {
         id: "brainstorming",
-        label: "Brainstorming Sessions",
+        label: "Brainstorming",
         href: "/personal/brainstorming",
         requiredPermission: "knowledge:read",
       },
@@ -404,7 +666,7 @@ export const WORKBENCH_NAVIGATION_GROUPS: readonly WorkbenchNavigationGroup[] = 
     ],
   },
 
-  // ━━━ SYSTEM PATH ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // ━━━ SYSTEM PATH — PLATFORM & ADMINISTRATION ━━━━━━━━━━━━━━━━━━━━━━━━━━━
   {
     id: "platform",
     label: "Platform",
@@ -412,89 +674,92 @@ export const WORKBENCH_NAVIGATION_GROUPS: readonly WorkbenchNavigationGroup[] = 
     items: [
       {
         id: "integration-manager",
-        label: "Integration Manager",
-        href: "https://platform.spineworkspace.com/integrations",
+        label: "Connected Tools",
+        href: "/platform/integrations",
         owner: "apps/platform",
-        requiredPermission: "platform:integrations:read",
-      },
-      {
-        id: "connector-marketplace",
-        label: "Connector Marketplace",
-        href: "https://platform.spineworkspace.com/marketplace",
-        owner: "apps/platform",
-        requiredPermission: "platform:marketplace:read",
+        requiredPermission: "platform:read",
       },
       {
         id: "activation-hub",
-        label: "Activation Hub",
-        href: "https://platform.spineworkspace.com/activation",
+        label: "Workspace Setup",
+        href: "/platform/activation",
         owner: "apps/platform",
-        requiredPermission: "platform:activation:read",
+        requiredPermission: "platform:read",
       },
       {
         id: "capability-manager",
-        label: "Capability Manager",
-        href: "https://platform.spineworkspace.com/capabilities",
+        label: "Available Actions",
+        href: "/platform/capabilities",
         owner: "apps/platform",
-        requiredPermission: "platform:capabilities:read",
+        requiredPermission: "platform:read",
       },
       {
         id: "mcp-pool",
-        label: "MCP Pool",
-        href: "https://platform.spineworkspace.com/mcp",
+        label: "Developer Tools",
+        href: "/platform/mcp",
         owner: "apps/platform",
-        requiredPermission: "platform:mcp:read",
+        requiredPermission: "platform:read",
       },
       {
         id: "ai-models",
-        label: "AI Models",
-        href: "https://platform.spineworkspace.com/models",
+        label: "AI Settings",
+        href: "/platform/models",
         owner: "apps/platform",
-        requiredPermission: "platform:models:read",
+        requiredPermission: "platform:read",
       },
       {
         id: "knowledge",
         label: "Knowledge",
-        href: "https://platform.spineworkspace.com/knowledge",
+        href: "/platform/knowledge",
         owner: "apps/platform",
-        requiredPermission: "platform:knowledge:read",
+        requiredPermission: "platform:read",
       },
       {
         id: "memory-continuity",
-        label: "Memory & Continuity",
-        href: "https://platform.spineworkspace.com/memory",
+        label: "Memory & History",
+        href: "/platform/memory",
         owner: "apps/platform",
-        requiredPermission: "platform:memory:read",
+        requiredPermission: "platform:read",
       },
       {
         id: "automation",
-        label: "Automation",
-        href: "https://platform.spineworkspace.com/automation",
+        label: "Automations",
+        href: "/platform/automation",
         owner: "apps/platform",
-        requiredPermission: "platform:automation:read",
+        requiredPermission: "platform:read",
       },
       {
         id: "pipelines",
-        label: "Pipelines",
-        href: "https://platform.spineworkspace.com/pipelines",
+        label: "Data Updates",
+        href: "/platform/pipelines",
         owner: "apps/platform",
-        requiredPermission: "platform:pipelines:read",
+        requiredPermission: "platform:read",
       },
       {
         id: "governance",
-        label: "Governance",
-        href: "https://platform.spineworkspace.com/governance",
+        label: "Approvals & Policies",
+        href: "/platform/governance",
         owner: "apps/platform",
-        requiredPermission: "platform:governance:read",
+        requiredPermission: "platform:read",
       },
       {
         id: "observability",
-        label: "Observability",
-        href: "https://platform.spineworkspace.com/observability",
+        label: "System Health",
+        href: "/platform/observability",
         owner: "apps/platform",
-        requiredPermission: "platform:observability:read",
+        requiredPermission: "platform:read",
       },
-    ],
+      // Connected Ecosystem — nested under Platform per the frozen canonical sidebar.
+      // Cast to CommonNavigationItem so the mixed platform+ecosystem list satisfies
+      // the homogeneous NavigationGroup<CommonNavigationItem> union member.
+      ...(ECOSYSTEM_NAVIGATION.map((item) => ({
+        id: item.id,
+        label: item.label,
+        href: item.href,
+        requiredPermission: item.requiredPermission,
+        group: item.group,
+      })) as CommonNavigationItem[]),
+    ] as CommonNavigationItem[],
   },
   {
     id: "administration",
@@ -502,7 +767,7 @@ export const WORKBENCH_NAVIGATION_GROUPS: readonly WorkbenchNavigationGroup[] = 
     items: [
       {
         id: "organizations",
-        label: "Organizations",
+        label: "Organization",
         href: "/administration/organizations",
         requiredPermission: "admin:read",
       },
@@ -513,15 +778,9 @@ export const WORKBENCH_NAVIGATION_GROUPS: readonly WorkbenchNavigationGroup[] = 
         requiredPermission: "admin:read",
       },
       {
-        id: "roles",
-        label: "Roles",
+        id: "roles-permissions",
+        label: "Roles & Permissions",
         href: "/administration/roles",
-        requiredPermission: "admin:read",
-      },
-      {
-        id: "permissions",
-        label: "Permissions",
-        href: "/administration/permissions",
         requiredPermission: "admin:read",
       },
       {
@@ -538,7 +797,7 @@ export const WORKBENCH_NAVIGATION_GROUPS: readonly WorkbenchNavigationGroup[] = 
       },
       {
         id: "deployments",
-        label: "Deployments",
+        label: "Deployment Settings",
         href: "/administration/deployments",
         requiredPermission: "admin:read",
       },
@@ -553,6 +812,29 @@ export const WORKBENCH_NAVIGATION_GROUPS: readonly WorkbenchNavigationGroup[] = 
         label: "Security",
         href: "/administration/security",
         requiredPermission: "admin:read",
+      },
+      // Plan & Usage (commercial) — nested under Administration per the frozen
+      // canonical sidebar.
+      {
+        id: "plan-usage",
+        label: "Plan & Usage",
+        href: "/commercial/plan-usage",
+        requiredPermission: "admin:read",
+        group: "commercial",
+      },
+      {
+        id: "subscription",
+        label: "Subscription",
+        href: "/commercial/subscription",
+        requiredPermission: "admin:read",
+        group: "commercial",
+      },
+      {
+        id: "upgrade",
+        label: "Upgrade",
+        href: "/commercial/upgrade",
+        requiredPermission: "admin:read",
+        group: "commercial",
       },
     ],
   },
@@ -1753,6 +2035,15 @@ export function resolvePlatformNavigation(
   );
 }
 
+/** Resolve connected-ecosystem navigation items filtered by permissions. */
+export function resolveEcosystemNavigation(
+  permissions: readonly string[]
+): EcosystemNavigationItem[] {
+  return ECOSYSTEM_NAVIGATION.filter((item) => permits(permissions, item.requiredPermission)).map(
+    (item) => ({ ...item })
+  );
+}
+
 /** Resolve workbench navigation groups filtered by permissions. */
 export function resolveWorkbenchNavigationGroups(
   permissions: readonly string[]
@@ -1779,6 +2070,7 @@ function permits(grants: readonly string[], required: string): boolean {
     grants.includes("*") ||
     grants.includes(required) ||
     grants.some((g) => g.startsWith("platform:") && required === "platform:read") ||
-    grants.some((g) => g.startsWith("admin:") && required === "admin:read")
+    grants.some((g) => g.startsWith("admin:") && required === "admin:read") ||
+    grants.some((g) => g.startsWith("ecosystem:") && required === "ecosystem:read")
   );
 }

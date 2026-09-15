@@ -445,8 +445,10 @@ export type NavigationGroupId =
   | "my-work"
   | "communications"
   | "personal"
+  | "ecosystem"
   | "platform"
-  | "administration";
+  | "administration"
+  | "commercial";
 
 export interface CommonNavigationItem {
   id: string;
@@ -458,9 +460,24 @@ export interface CommonNavigationItem {
   owner?: string;
 }
 
+/**
+ * Connected Ecosystem navigation item — the in-workspace view of what approved
+ * tools, information, and actions are available. A top-level stable nav entry,
+ * kept separate from the Platform & Administration system path.
+ */
+export interface EcosystemNavigationItem extends CommonNavigationItem {
+  group: "ecosystem";
+}
+
+/**
+ * System-path navigation item. The flat list is grouped at render time by
+ * `group` into the three "Platform & Administration" subgroups:
+ * Platform (external control plane), Administration (in-workspace), Commercial.
+ */
 export interface PlatformNavigationItem extends CommonNavigationItem {
-  owner: "apps/platform";
-  group: "platform" | "administration";
+  owner: string;
+  group: "platform" | "administration" | "commercial";
+  external?: boolean;
 }
 
 /**
@@ -478,7 +495,8 @@ export interface NavigationGroup<T extends CommonNavigationItem = CommonNavigati
 
 export type WorkbenchNavigationGroup =
   | NavigationGroup<CommonNavigationItem>
-  | NavigationGroup<PlatformNavigationItem>;
+  | NavigationGroup<PlatformNavigationItem>
+  | NavigationGroup<EcosystemNavigationItem>;
 
 export interface ResolvedWorkView {
   id: string;
@@ -530,6 +548,7 @@ export interface ResolvedProjectionProfile {
   navigation: {
     common: CommonNavigationItem[];
     work: ResolvedWorkView[];
+    ecosystem: EcosystemNavigationItem[];
     platform: PlatformNavigationItem[];
   };
   selectedView: ResolvedWorkView | null;

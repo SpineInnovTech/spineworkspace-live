@@ -53,6 +53,7 @@ const configuredProfile = {
         description: "Server-selected deals",
       },
     ],
+    ecosystem: [],
     platform: [
       {
         id: "server-governance",
