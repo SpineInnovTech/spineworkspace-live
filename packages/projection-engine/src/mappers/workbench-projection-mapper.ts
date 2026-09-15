@@ -123,16 +123,42 @@ function resolveKpiStatus(k: any): KPIViewModel["status"] {
 
 function mapSignals(wb: SharedWorkbench): SignalCard[] {
   const signals = wb.signals ?? [];
-  return signals.map((s: Signal) => ({
-    signalId: s.id,
-    severity: s.severity,
-    title: s.title,
-    description: s.description,
-    linkedKpi: s.metadata?.kpi_id ?? s.metadata?.kpiId,
-    linkedWorkRef: s.metadata?.work_id ?? s.metadata?.workId,
-    status: s.read ? "acknowledged" : "new",
-    generatedAt: s.timestamp,
-  }));
+  return signals.map((s: Signal) => {
+    const meta = s.metadata ?? {};
+    const work = meta.work as Record<string, any> | undefined;
+    return {
+      signalId: s.id,
+      severity: s.severity,
+      title: s.title,
+      description: s.description,
+      linkedKpi: meta.kpi_id ?? meta.kpiId,
+      linkedWorkRef: meta.work_id ?? meta.workId ?? work?.work_id,
+      status: s.read ? "acknowledged" : "new",
+      generatedAt: s.timestamp,
+      // Canonical KPI-condition fields — absent on legacy intelligence signals.
+      lifecycle: meta.lifecycle,
+      coverage: meta.coverage,
+      quality: meta.quality,
+      confidence: meta.confidence,
+      sourceFreshness: meta.source_freshness,
+      evidenceRefs: Array.isArray(meta.evidence) ? meta.evidence.map(String) : undefined,
+      validUntil: meta.valid_until,
+      linkedWork: work
+        ? {
+            workId: work.work_id,
+            title: work.title,
+            status: work.status,
+            priority: work.priority,
+            ownerId: work.owner_id,
+            nextAction: work.next_action,
+            dueAt: work.due_at,
+            chainState: work.chain_state,
+            verificationState: work.verification_state,
+            reconciliationState: work.reconciliation_state,
+          }
+        : undefined,
+    };
+  });
 }
 
 // ─── Work mapping ───────────────────────────────────────────────────────────

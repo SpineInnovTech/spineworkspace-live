@@ -208,12 +208,42 @@ export function Account360View({ projection }: { projection: WorkbenchProjection
                   >
                     <div className="flex items-center justify-between">
                       <p className="text-sm font-medium">{s.title}</p>
-                      <span className="text-[10px] uppercase font-semibold text-iw-red">
-                        {s.severity}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {s.lifecycle && (
+                          <span
+                            data-testid="signal-lifecycle"
+                            className="text-[10px] uppercase font-medium text-muted-foreground"
+                          >
+                            {s.lifecycle.replaceAll("_", " ")}
+                          </span>
+                        )}
+                        <span className="text-[10px] uppercase font-semibold text-iw-red">
+                          {s.severity}
+                        </span>
+                      </div>
                     </div>
                     {s.description && (
                       <p className="text-xs text-muted-foreground mt-1">{s.description}</p>
+                    )}
+                    {(s.coverage || s.quality) && (
+                      <p data-testid="signal-evidence-basis" className="text-[10px] text-muted-foreground mt-1">
+                        Evidence: {[s.coverage, s.quality].filter(Boolean).join(" · ")}
+                      </p>
+                    )}
+                    {s.linkedWork && (
+                      <div
+                        data-testid="signal-linked-work"
+                        className="mt-2 rounded border border-border/60 bg-muted/30 px-2 py-1.5"
+                      >
+                        <p className="text-xs font-medium">{s.linkedWork.title ?? "Linked work"}</p>
+                        <p className="text-[10px] text-muted-foreground">
+                          {s.linkedWork.ownerId ? `Owner: ${s.linkedWork.ownerId}` : "Unassigned"}
+                          {s.linkedWork.status ? ` · ${s.linkedWork.status}` : ""}
+                          {s.linkedWork.verificationState
+                            ? ` · ${s.linkedWork.verificationState.replaceAll("_", " ")}`
+                            : ""}
+                        </p>
+                      </div>
                     )}
                   </div>
                 ))}

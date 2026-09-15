@@ -134,6 +134,34 @@ export interface SignalCard {
   linkedWorkRef?: string;
   status: "new" | "acknowledged" | "actioned" | "dismissed";
   generatedAt: string;
+
+  // ── Canonical KPI condition detail (present on canonical signals) ──────
+  /** Canonical signal lifecycle — never collapsed into Work status. */
+  lifecycle?: string;
+  /** Coverage of the evidence basis (met / partially_met / unmet / …). */
+  coverage?: string;
+  /** Quality of the evidence basis (current / stale / …). */
+  quality?: string;
+  confidence?: number;
+  /** Per-domain/provider freshness of the evidence basis. */
+  sourceFreshness?: Record<string, string>;
+  /** Evidence references backing the condition. */
+  evidenceRefs?: string[];
+  /** When this evaluation's evidence basis expires. */
+  validUntil?: string;
+  /** The linked canonical Work, when one exists. */
+  linkedWork?: {
+    workId: string;
+    title?: string;
+    status?: string;
+    priority?: string;
+    ownerId?: string;
+    nextAction?: string;
+    dueAt?: string;
+    chainState?: string;
+    verificationState?: string;
+    reconciliationState?: string;
+  };
 }
 
 export interface WorkViewModel {

@@ -24,6 +24,23 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-SIG → SPINE-PROJ → SPINE-UI]** Canonical KPI signals now compose
+  into the authorized WorkbenchProjection. `POST /api/v1/spine/signals`
+  (services/spine, tenant-scoped, signal + linked-Work join) feeds
+  `SignalEnricher.enrichCanonical` (env.SPINE binding); canonical signals land
+  in `SharedWorkbench.signals`, linked Work lands in `wb.tasks`, and
+  `SignalCard` gains lifecycle / coverage / quality / confidence / freshness /
+  evidence / `linkedWork` fields. Account360View renders lifecycle, evidence
+  basis, and linked-Work owner/status/verification on each signal card. No
+  component-level fetch added — the Account page still renders only the
+  compiled projection.
+  - Proof: 76/76 projection-engine tests; typechecks clean (contracts,
+    projection-engine, spine, web).
+  - Boundary: `SPINE` binding optional and unbound in dev config — canonical
+    lane unexercised in any deployed environment; visual verification not run.
+  - Evidence: `docs/evidence/2026-09-15/canonical-signal-projection.md`
+
+
 - **[SPINE-CTX → SPINE-KPI]** Account-wide Business Context assembly for KPI
   evaluation. `assembleAccountContext`
   (`packages/spine-schema/src/account-context-assembly.ts`) derives declared

@@ -300,6 +300,55 @@ describe("mapToWorkbenchProjection — internal model → browser DTO", () => {
     expect(p.twin.preparedWorkRef).toBe("task-1");
   });
 
+  it("maps canonical KPI signal metadata — lifecycle, coverage, linked Work", () => {
+    const wb = makeWorkbench();
+    wb.signals = [
+      {
+        id: "tenant-acme:account:acme-corp:acct.escalation_exposure:1.0.0",
+        entity_id: "acme-corp",
+        entity_type: "account",
+        category: "kpi_condition",
+        severity: "critical",
+        title: "Open escalation exposure",
+        description: "2 open case(s) meet the escalation threshold.",
+        source: "canonical-kpi",
+        timestamp: "2026-09-15T11:00:00Z",
+        read: false,
+        metadata: {
+          kpi_id: "acct.escalation_exposure",
+          lifecycle: "active",
+          coverage: "met",
+          quality: "current",
+          confidence: 0.9,
+          source_freshness: { support: "2026-09-15T08:00:00Z" },
+          evidence: ["ticket_1"],
+          valid_until: "2026-09-16T12:00:00Z",
+          work: {
+            work_id: "signal-work:tenant-acme:sig:assign_escalation_owner",
+            title: "Assign escalation owner",
+            status: "active",
+            priority: "critical",
+            owner_id: "priya",
+            verification_state: "pending",
+            reconciliation_state: "pending",
+            chain_state: "work_created",
+          },
+        },
+      },
+    ];
+    const p = mapToWorkbenchProjection(wb);
+    const card = p.signals[0];
+    expect(card.lifecycle).toBe("active");
+    expect(card.coverage).toBe("met");
+    expect(card.quality).toBe("current");
+    expect(card.confidence).toBe(0.9);
+    expect(card.linkedKpi).toBe("acct.escalation_exposure");
+    expect(card.evidenceRefs).toEqual(["ticket_1"]);
+    expect(card.linkedWork?.workId).toBe("signal-work:tenant-acme:sig:assign_escalation_owner");
+    expect(card.linkedWork?.ownerId).toBe("priya");
+    expect(card.linkedWork?.verificationState).toBe("pending");
+  });
+
   it("is deterministic — same input produces identical output", () => {
     const wb = makeWorkbench();
     const a = mapToWorkbenchProjection(wb);

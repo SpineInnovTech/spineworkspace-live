@@ -559,6 +559,102 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
     }
   });
 
+  /**
+   * Canonical KPI signals for a set of entities — the Projection Engine's
+   * read path for the Signal → Work chain. Same join as the Account
+   * attention DTO, generalized: each signal carries its metadata
+   * (explanation, coverage, quality, confidence, freshness) and its linked
+   * Work state inline, so the composed SharedWorkbench can project the full
+   * evidence-to-action chain without a second query.
+   *
+   * Tenant-scoped; internal service boundary only (called by the Gateway /
+   * Projection Engine via service binding, never the browser directly).
+   */
+  app.post("/api/v1/spine/signals", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      const body = (await c.req.json().catch(() => ({}))) as {
+        entity_ids?: string[];
+        limit?: number;
+      };
+      const entityIds = (body.entity_ids ?? []).filter(Boolean).slice(0, 50);
+      if (entityIds.length === 0) return c.json({ signals: [] });
+      const limit = Math.min(body.limit ?? 100, 200);
+
+      const signalRows = await sql`
+        SELECT s.signal_id, s.entity_id, s.entity_type, s.signal_type, s.severity,
+               s.priority, s.status, s.current_value, s.baseline_value, s.delta,
+               s.delta_percent, s.evidence, s.recommended_work, s.source_kpi_id,
+               s.resolution, s.resolved_at, s.resolved_by,
+               s.first_seen_at, s.last_seen_at, s.updated_at, s.metadata,
+               l.chain_state, l.work_id AS linked_work_id,
+               w.title AS work_title, w.status AS work_status,
+               w.priority AS work_priority, w.owner_id AS work_owner_id,
+               w.next_action AS work_next_action, w.due_at AS work_due_at,
+               w.verification_state AS work_verification_state,
+               w.reconciliation_state AS work_reconciliation_state
+        FROM spine.signal_records s
+        LEFT JOIN spine.kpi_signal_links l
+          ON l.signal_id = s.signal_id AND l.tenant_id = s.tenant_id
+        LEFT JOIN spine.work_records w
+          ON w.work_id = l.work_id AND w.tenant_id = s.tenant_id
+        WHERE s.tenant_id = ${tenantId}
+          AND s.entity_id = ANY(${entityIds})
+        ORDER BY s.last_seen_at DESC NULLS LAST
+        LIMIT ${limit}
+      `;
+
+      const signals = signalRows.map((s: any) => {
+        const meta = (s.metadata ?? {}) as Record<string, unknown>;
+        return {
+          signal_id: s.signal_id,
+          entity_id: s.entity_id,
+          entity_type: s.entity_type,
+          kpi_id: s.source_kpi_id,
+          condition: s.signal_type,
+          severity: s.severity,
+          lifecycle: s.status,
+          observed_value: s.current_value,
+          baseline_value: s.baseline_value,
+          delta: s.delta,
+          delta_percent: s.delta_percent,
+          explanation: meta.explanation ?? null,
+          confidence: meta.confidence ?? null,
+          coverage: meta.coverage ?? null,
+          quality: meta.quality ?? null,
+          source_freshness: meta.source_freshness ?? null,
+          valid_until: meta.valid_until ?? null,
+          evidence: s.evidence ?? [],
+          recommended_work: s.recommended_work ?? null,
+          first_seen_at: s.first_seen_at,
+          last_seen_at: s.last_seen_at,
+          resolved_at: s.resolved_at,
+          resolution: s.resolution,
+          work: s.linked_work_id
+            ? {
+                work_id: s.linked_work_id,
+                chain_state: s.chain_state,
+                title: s.work_title,
+                status: s.work_status,
+                priority: s.work_priority,
+                owner_id: s.work_owner_id,
+                next_action: s.work_next_action,
+                due_at: s.work_due_at,
+                verification_state: s.work_verification_state,
+                reconciliation_state: s.work_reconciliation_state,
+              }
+            : null,
+        };
+      });
+
+      return c.json({ signals });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status as any);
+    }
+  });
+
   app.get("/api/v1/spine/knowledge", async (c) => {
     try {
       const tenantId = requireTenant(c.req.raw);

@@ -51,7 +51,7 @@ governed action → reconciliation → KPI re-evaluation → refreshed Workbench
 | Provider acknowledgement is not completion | Chain states; `/v1/spine/work/verify`; promotion route | Chain-service tests | Verification state in panel | Reconciliation trace | Pending |
 | Actions do not bypass governance | Capability/Govern path | Negative authorization tests | Approval state UI | Controlled action trace | In progress |
 | Tenant isolation on every durable op | Tenant-scoped SQL; migration 096 | Chain-writer tests | — | Cross-tenant probe | Proven locally |
-| Workbench renders live projection | Attention DTO + proxy + panel | Component/typecheck | Screenshot matrix | Live backend schema match | Pending |
+| Workbench renders live projection | `/api/v1/spine/signals` → `enrichCanonical` → `SignalCard` lifecycle/linkedWork → Account360View | 76/76 engine tests; mapper contract test | Screenshot matrix | Live backend schema match | Integrated |
 
 ## Stop-ship items for the Customer Zero loop
 

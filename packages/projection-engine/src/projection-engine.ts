@@ -147,7 +147,15 @@ export class ProjectionEngine {
         entities,
         dataRequest
       );
-      const signals = await this.signalEnricher.enrich(entities, dataRequest);
+      const [canonicalSignals, legacySignals] = await Promise.all([
+        this.signalEnricher.enrichCanonical(entities, dataRequest),
+        this.signalEnricher.enrich(entities, dataRequest),
+      ]);
+      const canonicalIds = new Set(canonicalSignals.signals.map((s) => s.id));
+      const signals = [
+        ...canonicalSignals.signals,
+        ...legacySignals.filter((s) => !canonicalIds.has(s.id)),
+      ];
       const resolvedCapabilities = await this.capabilityResolver.resolve(dataRequest);
       const governanceDecisions = await this.governanceEvaluator.evaluate(
         resolvedCapabilities,
@@ -220,8 +228,12 @@ export class ProjectionEngine {
       // 8. TIMELINE — Build only from policy-filtered Spine entities
       const timeline = this.buildTimeline(governedData.entities);
 
-      // 8.5 WORK/TASKS — Extract work items from entities
-      const tasks = this.extractWorkFromEntities(governedData.entities);
+      // 8.5 WORK/TASKS — Entity-derived work plus canonical signal-linked
+      // Work (the accountable item a KPI condition created).
+      const tasks = [
+        ...this.extractWorkFromEntities(governedData.entities),
+        ...canonicalSignals.work,
+      ];
 
       // 9. TWIN CONTEXT — Compose from the same bounded data as the Workbench
       const twinContext = this.composeTwinContext({
@@ -266,7 +278,7 @@ export class ProjectionEngine {
         entities: this.groupEntitiesByType(governedData.entities),
         relationships: governedData.relationships,
         timeline,
-        tasks: this.extractWorkFromEntities(governedData.entities),
+        tasks,
 
         // Business Context (Semantic Foundation)
         business_objectives: businessContext.objectives,
