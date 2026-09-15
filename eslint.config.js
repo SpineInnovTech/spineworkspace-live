@@ -4,8 +4,11 @@ import eslintConfigPrettier from "eslint-config-prettier";
 
 /** @type {import('eslint').Linter.FlatConfig[]} */
 export default [
-  ...tseslint.configs.recommended,
   js.configs.recommended,
+  // tseslint must come AFTER the base config — it disables no-undef for TS
+  // files (the compiler resolves type names; the base rule false-positives
+  // on Workers types like Fetcher/AnalyticsEngine).
+  ...tseslint.configs.recommended,
   eslintConfigPrettier,
   {
     rules: {
@@ -23,6 +26,14 @@ export default [
       ],
     },
     languageOptions: {
+      parserOptions: {
+        // Anchors tsconfig resolution at the repo root so the IDE's
+        // typescript-eslint projectService stops reporting
+        // "multiple candidate TSConfigRootDirs" on files that live under
+        // several package tsconfigs. No effect on the CLI lint run, which
+        // uses non-type-aware rules.
+        tsconfigRootDir: import.meta.dirname,
+      },
       globals: {
         // Workers / Cloudflare runtime globals
         fetch: "readonly",

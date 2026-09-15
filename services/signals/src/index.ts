@@ -28,7 +28,7 @@ import {
 export interface Env {
   SIGNALS_DB: D1Database;
   SIGNAL_QUEUE: Queue<SignalMessage>;
-  SIGNALS_ANALYTICS: AnalyticsEngine;
+  SIGNALS_ANALYTICS?: AnalyticsEngine;
   PIPELINE: Fetcher; // MANDATORY: All canonical signal writes go through Pipeline (Spine Fabric contract)
 }
 
@@ -135,6 +135,9 @@ async function persistEvaluationResult(
   }
 
   const s = result.signal;
+  const variance = s.variance as
+    | { variance?: number; variance_percent?: number }
+    | undefined;
   const canonicalSignal: CanonicalSignalRecordInput = {
     signal_id: s.signalId,
     tenant_id: s.tenantId,
@@ -147,12 +150,10 @@ async function persistEvaluationResult(
     baseline_value: typeof s.priorValue === "number" ? s.priorValue : undefined,
     current_value: typeof s.observedValue === "number" ? s.observedValue : undefined,
     delta:
-      s.variance && typeof (s.variance as any).variance === "number"
-        ? (s.variance as any).variance
-        : undefined,
+      typeof variance?.variance === "number" ? variance.variance : undefined,
     delta_percent:
-      s.variance && typeof (s.variance as any).variance_percent === "number"
-        ? (s.variance as any).variance_percent
+      typeof variance?.variance_percent === "number"
+        ? variance.variance_percent
         : undefined,
     evidence: s.evidenceRefs.map((r) => ({
       source: "kpi_evaluation",
@@ -756,7 +757,7 @@ router.post("/signals", async (request, env) => {
 
       await env.SIGNAL_QUEUE.send(signal);
 
-      env.SIGNALS_ANALYTICS.writeDataPoint({
+      env.SIGNALS_ANALYTICS?.writeDataPoint({
         indexes: [signal.tenant_id, signal.signal_type],
         blobs: [signal.source_service || "unknown"],
         doubles: [1],
@@ -809,7 +810,7 @@ router.post("/signals", async (request, env) => {
     await env.SIGNAL_QUEUE.send(signal);
 
     // Track in analytics
-    env.SIGNALS_ANALYTICS.writeDataPoint({
+    env.SIGNALS_ANALYTICS?.writeDataPoint({
       indexes: [signal.tenant_id, signal.signal_type],
       blobs: [signal.source_service || "unknown"],
       doubles: [1],
@@ -953,7 +954,7 @@ router.get("/health", () => {
 // Queue handler for processing subscriptions
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext) {
-    return router.handle(request, env);
+    return router.fetch(request, env);
   },
 
   async queue(batch: MessageBatch<SignalMessage>, env: Env, ctx: ExecutionContext) {
