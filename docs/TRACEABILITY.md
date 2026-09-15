@@ -90,6 +90,14 @@ block the Customer Zero go-live path unless the affected artifacts are on it.
    WIP exists — see the temporary rule in `AGENTS.md`.
    Evidence: `docs/evidence/2026-09-15/navigation-importer-drift.md`.
 
+2. **Historical commit atomicity note** — `47dc4aaa` contains sidebar
+   rendering that relies on the navigation group type expansion landed in
+   `616cf440`. The branch tip is typechecked and tested; the intermediate
+   commit may not independently typecheck. This is historical sequencing
+   debt, not a current runtime defect. Future commits affecting both a type
+   contract and a consumer must land atomically or in dependency-first order
+   (frozen rule in `AGENTS.md` — consumer never lands before its contract).
+
 ## Boundary — changelog ≠ observability
 
 Git history records intent and implementation proof. Runtime systems

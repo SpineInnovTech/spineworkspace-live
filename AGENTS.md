@@ -212,6 +212,10 @@ Until importer reconciliation is complete:
 4. Reconcile importer and all affected generated artifacts in a dedicated
    branch — source data, importer logic, output artifacts, and tests in one
    atomic change.
+5. Do not mix importer reconciliation with Customer Zero runtime work —
+   generation reconciliation produces large noisy diffs across four artifacts
+   and must not sit beside signal, Work, Account UI, or governed-execution
+   changes.
 
 ---
 
@@ -278,6 +282,13 @@ Rules:
   evidence they actually carry and writes a ledger to `docs/canonical/`.
   Previous commits are classified, not rewritten — a commit cannot
   retroactively claim checks that were never recorded.
+- **Dependency-order rule (frozen): a consumer must not land before the
+  contract/type it requires.** Required order: (1) shared type or contract,
+  (2) shared resolver/configuration, (3) consumer/UI, (4) tests and evidence.
+  For a multi-commit series, each commit should either be independently valid
+  or be clearly marked as part of a protected, non-bisectable stack — prefer
+  independent validity. Do not rewrite published history to repair older
+  intermediate commits; record the sequencing debt in `docs/TRACEABILITY.md`.
 - The release decision lives in `docs/TRACEABILITY.md`: a release is declared
   when the trace map shows the required user journey proven end to end —
   not by commit count or passing builds. Status vocabulary is strict
