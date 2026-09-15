@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start --port 3004",
     "lint": "next lint",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "typecheck": "pnpm run type-check"
   },
   "dependencies": {
     "@integratewise/design-system": "workspace:*",
