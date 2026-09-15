@@ -1,7 +1,10 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { motion } from "framer-motion";
+import { MARKETING_POSITIONING } from "@/lib/marketing-positioning";
 
 export function FinalCTA() {
   return (
@@ -18,20 +21,20 @@ export function FinalCTA() {
             See your work with <span className="text-primary">context.</span>
           </h2>
           <div className="mt-10 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
-            <Button
-              size="lg"
-              className="h-[42px] rounded-xl px-6 text-[15px] font-semibold tracking-[-0.3px]"
+            <Link
+              href={MARKETING_POSITIONING.access.href}
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "h-[42px] rounded-xl px-6 text-[15px] font-semibold tracking-[-0.3px]",
+              )}
               style={{
                 background: "var(--gradient-primary)",
                 border: "2px solid rgba(248,248,250,0.12)",
                 boxShadow: "var(--shadow-button)",
               }}
-              asChild
             >
-              <Link href={MARKETING_POSITIONING.access.href}>
-                {MARKETING_POSITIONING.access.label}
-              </Link>
-            </Button>
+              {MARKETING_POSITIONING.access.label}
+            </Link>
           </div>
         </motion.div>
       </div>

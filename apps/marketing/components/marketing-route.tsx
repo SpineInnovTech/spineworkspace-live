@@ -389,6 +389,8 @@ const solutions: Record<
     description:
       "Every account's health, usage, risk, and renewal timeline assembled in one success workspace.",
     points: ["Account health signals", "Twin-assembled QBRs", "Governed escalation queues"],
+    integrations: "CRM · Support · Product usage · Communications",
+    metrics: "Account health context · Renewal visibility · Governed escalations",
   },
   "technical-account-success": {
     name: "Technical Account Success",
