@@ -28,8 +28,8 @@ test.describe("Spine-to-screen causality", () => {
     // 1. Load Acme Account screen in at-risk state.
     const atRisk = getProjectionFixture("account-at-risk")!;
     await page.addInitScript((projection) => {
-      (window as any).__WORKBENCH_PROJECTION__ = projection;
-      (window as any).__WORKBENCH_QA_MODE__ = true;
+      window.__WORKBENCH_PROJECTION__ = projection;
+      window.__WORKBENCH_QA_MODE__ = true;
     }, atRisk.projection as unknown as Record<string, unknown>);
 
     await page.goto("/accounts/acme-corp");
@@ -46,8 +46,8 @@ test.describe("Spine-to-screen causality", () => {
     //    projection-refresh event — the same event live mode listens for.
     const verified = getProjectionFixture("account-verified-outcome")!;
     await page.evaluate((p: WorkbenchProjection) => {
-      (window as any).__WORKBENCH_PROJECTION__ = p;
-      window.dispatchEvent(new CustomEvent("workbench:projection-refresh"));
+      window.__WORKBENCH_PROJECTION__ = p;
+      window.dispatchEvent(new window.CustomEvent("workbench:projection-refresh"));
     }, verified.projection);
 
     // 4–7. The page must re-render from the refreshed projection — the

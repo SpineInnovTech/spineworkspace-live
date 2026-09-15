@@ -8,7 +8,6 @@
  *   VISION_API_BASE_URL  — OpenAI-compatible base URL (default: https://api.openai.com/v1)
  *   VISION_API_KEY        — API key for the vision model
  *   VISION_MODEL          — model name (default: gpt-4.1)
- *   VISION_MAX_IMAGES     — max images per request (default: 4)
  *
  * Usage:
  *   npx tsx tests/visual/runners/vision-reviewer.ts \
@@ -26,7 +25,6 @@ import { join, basename, resolve, extname } from "node:path";
 const API_BASE_URL = process.env.VISION_API_BASE_URL || "https://api.openai.com/v1";
 const API_KEY = process.env.VISION_API_KEY || "";
 const MODEL = process.env.VISION_MODEL || "gpt-4.1";
-const MAX_IMAGES = parseInt(process.env.VISION_MAX_IMAGES || "4", 10);
 
 interface CliArgs {
   screenshotsDir: string;

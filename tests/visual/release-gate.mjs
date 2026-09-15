@@ -256,10 +256,14 @@ function main() {
     const vr = checkVisionReviews();
     steps.push({
       name: "Vision review",
-      status: vr.ok ? "pass" : "fail",
-      detail: vr.ok
-        ? `${vr.total} reviews, avg ${vr.avg}, 0 blocking`
-        : `${vr.blocking} blocking issues (avg ${vr.avg})`,
+      // The runner must succeed AND produce non-blocking reviews — a crashed
+      // runner must not pass on stale review JSONs from an earlier run.
+      status: r.ok && vr.ok ? "pass" : "fail",
+      detail: !r.ok
+        ? `vision runner failed: ${r.output.slice(0, 160)}`
+        : vr.ok
+          ? `${vr.total} reviews, avg ${vr.avg}, 0 blocking`
+          : `${vr.blocking} blocking issues (avg ${vr.avg})`,
     });
   }
 

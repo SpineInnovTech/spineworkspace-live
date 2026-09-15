@@ -20,8 +20,8 @@ const DOMAIN_ROUTE = "/account-success/account-360";
 
 async function injectProjection(page: Page, projection: WorkbenchProjection) {
   await page.addInitScript((p) => {
-    (window as any).__WORKBENCH_PROJECTION__ = p;
-    (window as any).__WORKBENCH_QA_MODE__ = true;
+    window.__WORKBENCH_PROJECTION__ = p;
+    window.__WORKBENCH_QA_MODE__ = true;
   }, projection as unknown as Record<string, unknown>);
 }
 

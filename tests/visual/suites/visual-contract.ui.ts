@@ -98,8 +98,8 @@ test.describe("Account screenshot matrix", () => {
         // Inject the full WorkbenchProjection so the Account 360 route renders
         // only from the compiled projection — never from raw API calls.
         await page.addInitScript((projection) => {
-          (window as any).__WORKBENCH_PROJECTION__ = projection;
-          (window as any).__WORKBENCH_QA_MODE__ = true;
+          window.__WORKBENCH_PROJECTION__ = projection;
+          window.__WORKBENCH_QA_MODE__ = true;
         }, fixture.projection as unknown as Record<string, unknown>);
 
         await page.goto("/accounts/acme-corp");
@@ -123,8 +123,8 @@ test.describe("Workbench Visual Contract — DOM invariants", () => {
   test("account-360 exposes KPI strip and work surface testids", async ({ page }) => {
     const fixture = getProjectionFixture("account-at-risk");
     await page.addInitScript((projection) => {
-      (window as any).__WORKBENCH_PROJECTION__ = projection;
-      (window as any).__WORKBENCH_QA_MODE__ = true;
+      window.__WORKBENCH_PROJECTION__ = projection;
+      window.__WORKBENCH_QA_MODE__ = true;
     }, fixture!.projection as unknown as Record<string, unknown>);
 
     await page.goto("/accounts/acme-corp");
@@ -140,8 +140,8 @@ test.describe("Workbench Visual Contract — DOM invariants", () => {
   test("freshness indicator is visible", async ({ page }) => {
     const fixture = getProjectionFixture("account-stale-context");
     await page.addInitScript((projection) => {
-      (window as any).__WORKBENCH_PROJECTION__ = projection;
-      (window as any).__WORKBENCH_QA_MODE__ = true;
+      window.__WORKBENCH_PROJECTION__ = projection;
+      window.__WORKBENCH_QA_MODE__ = true;
     }, fixture!.projection as unknown as Record<string, unknown>);
 
     await page.goto("/accounts/acme-corp");
@@ -154,8 +154,8 @@ test.describe("Workbench Visual Contract — DOM invariants", () => {
   test("action lifecycle states render distinctly, not color-only", async ({ page }) => {
     const fixture = getProjectionFixture("account-awaiting-approval");
     await page.addInitScript((projection) => {
-      (window as any).__WORKBENCH_PROJECTION__ = projection;
-      (window as any).__WORKBENCH_QA_MODE__ = true;
+      window.__WORKBENCH_PROJECTION__ = projection;
+      window.__WORKBENCH_QA_MODE__ = true;
     }, fixture!.projection as unknown as Record<string, unknown>);
 
     await page.goto("/accounts/acme-corp");
