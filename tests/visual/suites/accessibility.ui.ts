@@ -27,7 +27,10 @@ const ROUTES: Array<{ name: string; route: string; fixture?: string }> = [
 ];
 
 async function runAxe(page: Page, name: string) {
-  const results = await new AxeBuilder({ page })
+  // @axe-core/playwright types against playwright-core 1.62 while the repo
+  // pins @playwright/test 1.58 (disk-constrained browser cache). The runtime
+  // API is identical; the cast resolves the Page-type skew only.
+  const results = await new AxeBuilder({ page: page as never })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
 
