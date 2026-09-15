@@ -59,6 +59,59 @@ export function DepartmentProvider({
   useEffect(() => {
     let current = true;
     setProfile(null);
+
+    // Visual-QA mode: the injected WorkbenchProjection carries navigation;
+    // synthesize the profile from it so the shell renders its stable
+    // structure rather than a degraded "Workbench unavailable" state.
+    if (typeof window !== "undefined" && (window as any).__WORKBENCH_QA_MODE__) {
+      const nav =
+        ((window as any).__WORKBENCH_PROJECTION__?.navigation as
+          | Array<{ id: string; label: string; route: string; kind: string }>
+          | undefined) ?? [];
+      const common = nav
+        .filter((i) => i.kind === "stable")
+        .map((i) => ({
+          id: i.id,
+          label: i.label,
+          href: i.route,
+          requiredPermission: "read",
+          group: i.id as any,
+        }));
+      const work = nav
+        .filter((i) => i.kind === "work")
+        .map((i) => ({
+          id: i.id,
+          label: i.label,
+          path: i.route.replace(/^\//, ""),
+          kind: "dashboard" as const,
+          entity: "account",
+          description: i.label,
+        }));
+      setProfile({
+        status: "configured",
+        projectionId: "account-success" as any,
+        dimensions: {} as any,
+        navigation: { common, work, ecosystem: [], platform: [] },
+        selectedView: work[0] ?? null,
+        fieldVisibility: [],
+        contextLimits: {} as any,
+        capabilities: [],
+        skills: [],
+        agents: [],
+        workflows: [],
+        pipelines: [],
+        interactionPolicy: {
+          placement: "contextual",
+          globalSticky: false,
+          twinState: "silent",
+          controls: [],
+        },
+      });
+      return () => {
+        current = false;
+      };
+    }
+
     if (!departmentSlug)
       return () => {
         current = false;

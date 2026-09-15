@@ -24,6 +24,24 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-PROJ → SPINE-UI]** Workbench visual proof runs green. Fixed the
+  pre-existing dev-server blockers (dead Clerk `[[...sign-in]]`/`[[...sign-up]]`
+  catch-alls vs canonical redirect pages) and the `/home` → legacy `/work`
+  shadowing redirect. QA-mode profile synthesis renders the fixed sidebar
+  nav grammar under fixtures; `ia-sidebar`/`mobile-nav-toggle` testids added;
+  `workbench:projection-refresh` event lands a refreshed projection in QA
+  and live modes; spine-to-screen causality now hard-asserts a canonical
+  update produces a visible UI change.
+  - Proof: `npx playwright test --config=tests/visual/playwright.config.ts`
+    — **76/76 pass** across 4 breakpoints (4 shell surfaces, 11 Account
+    states, DOM invariants, causality); 60 screenshots captured; web
+    typecheck clean.
+  - Boundary: fixture-driven — live backend schema match, vision review,
+    axe a11y run, and human walkthrough still pending; legacy `/work` route
+    still shadows the workspace catch-all.
+  - Evidence: `docs/evidence/2026-09-15/workbench-visual-proof.md`
+
+
 - **[SPINE-VERIFY / SPINE-OPS]** The remaining KPI evaluation trigger
   producers. `freshness_check`: a 15-minute `scheduled()` handler in the
   signals worker enumerates non-terminal signal holders via

@@ -67,6 +67,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
           <Button
             variant="ghost"
             size="icon"
+            data-testid="mobile-nav-toggle"
             className="md:hidden h-8 w-8"
             onClick={() => setIsMobileOpen(!isMobileOpen)}
           >

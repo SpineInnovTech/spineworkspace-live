@@ -177,7 +177,24 @@ export const ACCOUNT_PROJECTION_FIXTURES: AccountProjectionFixture[] = [
       kpi("payment_risk", "Payment Risk", "unknown", { value: "Permission needed", coverageOrLimitation: "restricted" }),
     ],
     signals: [
-      signal("sig-1", "high", "Health score dropped 8 points in 30 days", { linkedKpi: "renewal_readiness", linkedWorkRef: "work-1", description: "Engagement frequency fell below cadence." }),
+      signal("sig-1", "high", "Health score dropped 8 points in 30 days", {
+        linkedKpi: "renewal_readiness",
+        linkedWorkRef: "work-1",
+        description: "Engagement frequency fell below cadence.",
+        lifecycle: "active",
+        coverage: "met",
+        quality: "current",
+        confidence: 0.9,
+        evidenceRefs: ["ev-1"],
+        linkedWork: {
+          workId: "work-1",
+          title: "Renewal recovery plan",
+          status: "in_progress",
+          ownerId: "Priya Patel",
+          nextAction: "Confirm sponsor meeting",
+          verificationState: "pending",
+        },
+      }),
     ],
     work: [
       workItem("work-1", "Renewal recovery plan", "Priya Patel", { status: "In Progress", relatedSignalRef: "sig-1", dueDate: "2026-09-19", approvalState: "pending" }),

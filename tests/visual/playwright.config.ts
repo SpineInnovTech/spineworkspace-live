@@ -12,7 +12,8 @@ import { defineConfig, devices } from "@playwright/test";
  *   npx playwright test --config=tests/visual/playwright.config.ts
  */
 export default defineConfig({
-  testDir: "./suites",
+  testDir: ".",
+  testMatch: /.*\.ui\.ts$/,
   timeout: 60_000,
   retries: 0,
   expect: {

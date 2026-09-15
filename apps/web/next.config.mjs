@@ -19,7 +19,8 @@ const nextConfig = {
       { source: "/workbench", destination: "/work", permanent: true },
       { source: "/workbenches", destination: "/work", permanent: true },
       { source: "/workspace", destination: "/work", permanent: true },
-      { source: "/home", destination: "/work", permanent: true },
+      // NOTE: /home is served by the canonical (workspace) group — do not
+      // redirect it to the legacy /work surface.
 
       // Domain-as-Route normalization (§8.5, §11.5) — Redirect hardcoded department paths to projection lenses
       { source: "/sales", destination: "/projections/sales", permanent: true },

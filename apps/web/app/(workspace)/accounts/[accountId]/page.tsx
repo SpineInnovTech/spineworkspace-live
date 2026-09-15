@@ -43,30 +43,43 @@ function useAccountProjection(accountId: string): {
     if (typeof window !== "undefined" && window.__WORKBENCH_PROJECTION__) {
       setProjection(window.__WORKBENCH_PROJECTION__);
       setLoading(false);
-      return;
+      // Model the live projection-refresh path: when the canonical state
+      // changes, a refresh event lands a new compiled projection. QA mode
+      // re-reads the injected fixture; live mode re-fetches from the API.
+      const onRefresh = () => {
+        if (window.__WORKBENCH_PROJECTION__) {
+          setProjection(window.__WORKBENCH_PROJECTION__);
+        }
+      };
+      window.addEventListener("workbench:projection-refresh", onRefresh);
+      return () => window.removeEventListener("workbench:projection-refresh", onRefresh);
     }
 
     // Live mode: fetch the compiled WorkbenchProjection from the projection API.
     let cancelled = false;
-    fetch(`/api/workbench-projection?account=${encodeURIComponent(accountId)}`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`Projection fetch failed: ${res.status}`);
-        return (await res.json()) as WorkbenchProjection;
-      })
-      .then((p) => {
-        if (!cancelled) {
-          setProjection(p);
-          setLoading(false);
-        }
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : String(err));
-          setLoading(false);
-        }
-      });
+    const load = () =>
+      fetch(`/api/workbench-projection?account=${encodeURIComponent(accountId)}`)
+        .then(async (res) => {
+          if (!res.ok) throw new Error(`Projection fetch failed: ${res.status}`);
+          return (await res.json()) as WorkbenchProjection;
+        })
+        .then((p) => {
+          if (!cancelled) {
+            setProjection(p);
+            setLoading(false);
+          }
+        })
+        .catch((err) => {
+          if (!cancelled) {
+            setError(err instanceof Error ? err.message : String(err));
+            setLoading(false);
+          }
+        });
+    load();
+    window.addEventListener("workbench:projection-refresh", load);
     return () => {
       cancelled = true;
+      window.removeEventListener("workbench:projection-refresh", load);
     };
   }, [accountId]);
 

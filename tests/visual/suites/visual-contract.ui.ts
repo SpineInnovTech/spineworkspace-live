@@ -34,9 +34,16 @@ const SCREENSHOT_DIR = "tests/visual/screenshots";
  * Assert the stable shell invariants that every Workbench surface must satisfy.
  * The left navigation must be present and stable; the central content adapts.
  */
-async function assertShellContract(page: Page) {
+async function assertShellContract(page: Page, breakpoint?: string) {
   // The stable left navigation must be present on every Workbench surface.
+  // On mobile viewports the sidebar correctly collapses behind a nav toggle —
+  // the contract there is that the affordance exists and the nav is in the DOM.
   const sidebar = page.locator("[data-testid=ia-sidebar], nav[data-testid=ia-sidebar], [data-testid=shell-sidebar]").first();
+  if (breakpoint === "mobile") {
+    await expect(page.locator("[data-testid=mobile-nav-toggle]")).toBeVisible({ timeout: 10_000 });
+    await expect(sidebar).toBeAttached({ timeout: 10_000 });
+    return;
+  }
   await expect(sidebar).toBeVisible({ timeout: 10_000 });
 }
 
@@ -68,7 +75,7 @@ for (const { surface, route } of SHELL_SURFACES) {
   test.describe(`${surface} — visual contract`, () => {
     test("stable shell renders and screenshot captured", async ({ page }, testInfo) => {
       await page.goto(route);
-      await assertShellContract(page);
+      await assertShellContract(page, testInfo.project.name);
       await captureScreenshot(page, surface, testInfo.project.name);
     });
   });
@@ -99,7 +106,7 @@ test.describe("Account screenshot matrix", () => {
         await page.waitForLoadState("networkidle");
 
         // The shell must be stable even in fixture mode.
-        await assertShellContract(page);
+        await assertShellContract(page, testInfo.project.name);
         await captureScreenshot(page, state, testInfo.project.name);
       });
     });
