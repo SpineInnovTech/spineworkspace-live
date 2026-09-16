@@ -7,8 +7,11 @@
  * a memory candidate, and nothing recorded the loss).
  *
  * Lifecycle:
- *   pending   — D1 cache write committed, canonical Neon write not yet
- *               confirmed. Never sent from this state.
+ *   pending   — written in the SAME D1 batch as the entity mutation
+ *               (all-or-nothing: no crash window can leave an entity
+ *               without its promotion intent, or an intent without its
+ *               entity). Canonical Neon write not yet confirmed. Never
+ *               sent from this state.
  *   ready     — canonical write confirmed (or D1 is the only substrate).
  *               Sendable by the inline attempt or a later drain.
  *   sent      — delivered to the promotion queue.
@@ -27,20 +30,33 @@ import type { SpineWriteEvent } from "../memory-promoter";
 const ORPHAN_AFTER_MS = 120_000;
 const DRAIN_LIMIT = 50;
 
-/** Record the promotion intent. Call after the D1 entity write commits. */
-export async function recordOutboxEvent(
+/**
+ * Build the promotion-intent insert as a prepared statement so the caller can
+ * join it to the entity mutation in one `db.batch` — the atomic boundary
+ * (G-39 seam closure). The statement is not executed here.
+ */
+export function buildOutboxEventStatement(
   db: D1Database,
-  event: SpineWriteEvent
-): Promise<string> {
-  const id = crypto.randomUUID();
-  await db
+  event: SpineWriteEvent,
+  id: string = crypto.randomUUID()
+): { id: string; statement: D1PreparedStatement } {
+  const statement = db
     .prepare(
       `INSERT INTO pipeline_outbox_events
          (id, tenant_id, event_type, payload, status, attempts, created_at)
        VALUES (?, ?, 'spine.written', ?, 'pending', 0, ?)`
     )
-    .bind(id, event.tenant_id, JSON.stringify(event), new Date().toISOString())
-    .run();
+    .bind(id, event.tenant_id, JSON.stringify(event), new Date().toISOString());
+  return { id, statement };
+}
+
+/** Record the promotion intent standalone (non-batched callers/tests). */
+export async function recordOutboxEvent(
+  db: D1Database,
+  event: SpineWriteEvent
+): Promise<string> {
+  const { id, statement } = buildOutboxEventStatement(db, event);
+  await statement.run();
   return id;
 }
 

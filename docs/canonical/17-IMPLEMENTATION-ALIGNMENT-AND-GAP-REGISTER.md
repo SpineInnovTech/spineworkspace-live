@@ -303,10 +303,14 @@ older than 120s become `orphaned` with `canonical_write_unconfirmed` — the res
 crash-between-D1-and-Neon window is now audited, not silent; and a queue failure leaves the row
 `ready` with `attempts+1`/`last_error` for the next drain. `services/pipeline/src/canonical/
 promotion-outbox.ts`; tested against real SQLite (`promotion-outbox.test.ts`, 4/4: pending
-durability, ready-only delivery, retry-after-queue-failure, stale→orphaned). **Residual
-(bounded):** the outbox insert sits immediately after — not inside — the `writeToEntityCache`
-batch, so a crash in that narrow seam still loses intent without an orphan record; closing it
-needs the insert folded into the domain-table batch.
+durability, ready-only delivery, retry-after-queue-failure, stale→orphaned). **Residual — closed
+2026-09-16 (atomicity seam):** the outbox insert now joins the entity mutation in a single
+`db.batch` inside `writeToEntityCache` — all-or-nothing. A crash between entity write and
+intent insert can no longer lose the promotion event silently, and a forced outbox-insert
+failure rolls back the entity mutation (proven by real-SQL negative tests in
+`promotion-outbox.test.ts`: entity-absent-on-outbox-failure, no-intent-on-entity-failure).
+`buildOutboxEventStatement` produces the intent statement pre-write; environments require
+migration `100` (`pipeline_outbox_events`) or spine writes fail closed — intended.
 
 ## G-40 · Three organizational-memory stores compete for one canonical lifecycle — **HIGH · CLOSED 2026-09-16 by authority decision** *(new, 2026-09-16)*
 

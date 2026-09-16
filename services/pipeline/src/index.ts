@@ -42,9 +42,9 @@ import {
   type SpineWriteEvent,
 } from "./memory-promoter";
 import {
+  buildOutboxEventStatement,
   drainPromotionOutbox,
   markOutboxReady,
-  recordOutboxEvent,
 } from "./canonical/promotion-outbox";
 import {
   promoteExecutionOutcome,
@@ -786,7 +786,8 @@ export function getKnownColumnsForDomain(domain: string): string[] {
 export async function writeToEntityCache(
   db: D1Database,
   kv: KVNamespace,
-  record: NormalizedRecord
+  record: NormalizedRecord,
+  atomicStatements?: D1PreparedStatement[]
 ): Promise<void> {
   const now = new Date().toISOString();
   const createdAt = record.created_at || now;
@@ -855,11 +856,17 @@ export async function writeToEntityCache(
   `;
 
   try {
-    // 1. Write to domain table in D1
-    await db
-      .prepare(query)
-      .bind(...allVals)
-      .run();
+    // 1. Write to domain table in D1. When atomicStatements are supplied
+    //    (G-39: the promotion-outbox intent), the entity mutation and the
+    //    intent commit in ONE batch — all-or-nothing. A failure in any
+    //    statement rolls the whole write back; a crash between entity write
+    //    and intent insert can no longer lose the promotion event silently.
+    const entityStmt = db.prepare(query).bind(...allVals);
+    if (atomicStatements?.length) {
+      await db.batch([entityStmt, ...atomicStatements]);
+    } else {
+      await entityStmt.run();
+    }
 
     // 2. Cache in KV namespace with TTL 300 seconds
     const kvKey = `entity:${record.tenant_id}:${record.type}:${record.id}`;
@@ -2677,31 +2684,33 @@ export default {
         for (const rec of normalizedRecords) {
           let outboxId: string | null = null;
           try {
-            await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
-            written.push(rec.id);
-
-            // G-39: persist the promotion intent before any queue send. A
-            // crash or queue rejection can then never silently lose the
-            // spine.written event — it stays 'pending' until the canonical
-            // write confirms, then 'ready' until a send succeeds.
+            // G-39: build the promotion intent BEFORE the write so it joins
+            // the entity mutation in a single D1 batch — all-or-nothing.
+            // There is no crash window in which the entity persists without
+            // its spine.written intent, or an intent persists for an entity
+            // that never landed.
+            let outboxStmt: D1PreparedStatement | undefined;
             if (env.MEMORY_PROMOTE) {
-              try {
-                outboxId = await recordOutboxEvent(env.CACHE_DB, {
-                  event: "spine.written",
-                  tenant_id: rec.tenant_id,
-                  entity_id: rec.id,
-                  entity_type: rec.type,
-                  name: (rec.data?.name as string) || rec.source_id || rec.id,
-                  source: rec.source || "unknown",
-                  data: rec.data || {},
-                  written_at: new Date().toISOString(),
-                });
-              } catch (outboxErr: any) {
-                console.warn(
-                  `[pipeline] outbox record failed (non-fatal): ${outboxErr?.message || outboxErr}`
-                );
-              }
+              const built = buildOutboxEventStatement(env.CACHE_DB, {
+                event: "spine.written",
+                tenant_id: rec.tenant_id,
+                entity_id: rec.id,
+                entity_type: rec.type,
+                name: (rec.data?.name as string) || rec.source_id || rec.id,
+                source: rec.source || "unknown",
+                data: rec.data || {},
+                written_at: new Date().toISOString(),
+              });
+              outboxId = built.id;
+              outboxStmt = built.statement;
             }
+            await writeToEntityCache(
+              env.CACHE_DB,
+              env.CACHE,
+              rec as any,
+              outboxStmt ? [outboxStmt] : undefined
+            );
+            written.push(rec.id);
           } catch (err: any) {
             // GATE-11 / F-V05: report the failed entity rather than claiming success.
             failed.push({ id: rec.id, error: err?.message || String(err) });

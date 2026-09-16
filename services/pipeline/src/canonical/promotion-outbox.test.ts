@@ -8,10 +8,12 @@
  */
 import { describe, it, expect, beforeEach } from "vitest";
 import {
+  buildOutboxEventStatement,
   drainPromotionOutbox,
   markOutboxReady,
   recordOutboxEvent,
 } from "./promotion-outbox";
+import { writeToEntityCache } from "../index";
 import type { SpineWriteEvent } from "../memory-promoter";
 
 let DatabaseSync: any = null;
@@ -47,6 +49,20 @@ function makeD1(db: any): D1Database {
       };
       return api;
     },
+    // D1 batch semantics: all statements in one transaction — any failure
+    // rolls the whole batch back (mirrors D1's implicit transaction).
+    async batch(stmts: any[]) {
+      db.exec("BEGIN");
+      try {
+        const results = [];
+        for (const s of stmts) results.push(await s.run());
+        db.exec("COMMIT");
+        return results;
+      } catch (err) {
+        db.exec("ROLLBACK");
+        throw err;
+      }
+    },
   } as unknown as D1Database;
 }
 
@@ -59,9 +75,38 @@ function setupDb(): any {
       attempts INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL,
       ready_at TEXT, sent_at TEXT, last_error TEXT
     );
+    CREATE TABLE cross_data (
+      id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, type TEXT, name TEXT,
+      status TEXT, data TEXT, source_tool TEXT, source_id TEXT,
+      created_at TEXT, updated_at TEXT,
+      priority TEXT, source_surface TEXT, routed_to TEXT, severity TEXT,
+      domain TEXT, primary_surface TEXT, confidence REAL, category TEXT
+    );
   `);
   return db;
 }
+
+const kvStub = { async put() {} } as unknown as KVNamespace;
+
+const entityRec = {
+  id: "ent-atomic-1",
+  tenant_id: "t1",
+  type: "note",
+  source: "salesforce",
+  source_id: "sf-1",
+  data: { name: "Atomic note", priority: "high" },
+} as const;
+
+const outboxEvent: SpineWriteEvent = {
+  event: "spine.written",
+  tenant_id: "t1",
+  entity_id: "ent-atomic-1",
+  entity_type: "note",
+  name: "Atomic note",
+  source: "salesforce",
+  data: { name: "Atomic note" },
+  written_at: "2026-09-16T00:00:00Z",
+};
 
 function makeQueue(fail = false): { queue: Queue; sent: unknown[] } {
   const sent: unknown[] = [];
@@ -163,5 +208,63 @@ maybeDescribe("promotion outbox (G-39)", () => {
       .get(id);
     expect(row.status).toBe("orphaned");
     expect(row.last_error).toBe("canonical_write_unconfirmed");
+  });
+});
+
+maybeDescribe("atomic entity write + outbox intent (G-39 seam)", () => {
+  let db: any;
+  beforeEach(() => {
+    db = setupDb();
+  });
+
+  it("batch success: entity and pending intent persist together", async () => {
+    const d1 = makeD1(db);
+    const built = buildOutboxEventStatement(d1, outboxEvent);
+    await writeToEntityCache(d1, kvStub, entityRec as any, [built.statement]);
+
+    const entity = db.prepare(`SELECT id, type FROM cross_data WHERE id = ?`).get("ent-atomic-1");
+    expect(entity).toBeTruthy();
+    const outbox = db
+      .prepare(`SELECT status, payload FROM pipeline_outbox_events WHERE id = ?`)
+      .get(built.id);
+    expect(outbox.status).toBe("pending");
+    expect(JSON.parse(outbox.payload).entity_id).toBe("ent-atomic-1");
+
+    // canonical confirmation → ready → drainable
+    await markOutboxReady(d1, built.id);
+    const { queue, sent } = makeQueue();
+    const r = await drainPromotionOutbox(d1, queue);
+    expect(r.sent).toBe(1);
+    expect(sent).toHaveLength(1);
+  });
+
+  it("outbox insert failure rolls back the entity mutation — nothing persists", async () => {
+    const d1 = makeD1(db);
+    // Force the outbox insert to fail: drop the payload column.
+    db.exec(`ALTER TABLE pipeline_outbox_events DROP COLUMN payload`);
+    const built = buildOutboxEventStatement(d1, outboxEvent);
+
+    await expect(
+      writeToEntityCache(d1, kvStub, entityRec as any, [built.statement])
+    ).rejects.toThrow();
+
+    // The entity mutation must NOT exist — under the old implementation the
+    // entity would have committed before the intent insert was attempted.
+    const entities = db.prepare(`SELECT COUNT(*) AS n FROM cross_data`).get();
+    expect(entities.n).toBe(0);
+  });
+
+  it("entity write failure creates no outbox row — symmetric atomicity", async () => {
+    const d1 = makeD1(db);
+    // Force the entity insert to fail: drop a column the writer targets.
+    db.exec(`ALTER TABLE cross_data DROP COLUMN confidence`);
+    const built = buildOutboxEventStatement(d1, outboxEvent);
+
+    await expect(
+      writeToEntityCache(d1, kvStub, entityRec as any, [built.statement])
+    ).rejects.toThrow();
+
+    const outboxRows = db.prepare(`SELECT COUNT(*) AS n FROM pipeline_outbox_events`).get();
+    expect(outboxRows.n).toBe(0);
   });
 });
