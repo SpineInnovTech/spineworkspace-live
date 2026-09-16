@@ -365,6 +365,8 @@ export class ContinuityRunCanonicalWriter {
 
   /**
    * Append a stage transition to the continuity run's stage_history.
+   * Returns false when no run matches runId — advancing a non-existent run
+   * must fail closed, never report a silent success.
    */
   async appendStage(
     runId: string,
@@ -372,10 +374,10 @@ export class ContinuityRunCanonicalWriter {
     actor: string,
     outcome?: string,
     metadata?: Record<string, unknown>
-  ): Promise<void> {
+  ): Promise<boolean> {
     const now = new Date().toISOString();
 
-    await this.neonSql`
+    const rows = await this.neonSql`
       UPDATE spine.continuity_runs
       SET current_stage = ${stage},
           stage_history = stage_history || ${JSON.stringify([{
@@ -387,6 +389,8 @@ export class ContinuityRunCanonicalWriter {
           }])}::jsonb,
           updated_at = ${now}
       WHERE run_id = ${runId}
+      RETURNING run_id
     `;
+    return rows.length > 0;
   }
 }

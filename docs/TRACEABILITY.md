@@ -77,6 +77,18 @@ governed action → reconciliation → KPI re-evaluation → refreshed Workbench
    only. Remaining: confirm normalizers emit account edges, and run a live
    cross-tenant probe. Blocks "Proven" for account-wide assembly.
 
+**Post-cert hardening (2026-09-16, `pipeline-test` version `ab26c4e7`)** —
+the continuity-run gaps recorded in the cert run report are closed and
+verified live: `POST /v1/spine/continuity-run` now creates runs canonically
+(requires `actor`, verifies tenant-owned Work, seeds `stage_history` with the
+created event), and `/v1/spine/continuity-run/advance` fails closed with 404
+on a missing `run_id` instead of a silent no-op. The fixture-integrity gap is
+also closed — `wrk-renewal-review-001` now has a canonical `work_records` row
+created through `POST /v1/spine/work` and linked to its source signal.
+Still open: real vision review (`VISION_API_KEY` unset) and the IW
+MCP/Continuity Bridge handoff path (servers unavailable; file fallback in
+use). Evidence: `run-report.md` "Hardening — 2026-09-16".
+
 ## Known tooling integrity gaps
 
 These are repository-toolchain gaps, not product-path failures. They do not

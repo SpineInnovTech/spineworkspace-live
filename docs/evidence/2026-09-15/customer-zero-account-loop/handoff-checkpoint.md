@@ -1,7 +1,8 @@
 # Continuity Bridge Checkpoint — Customer Zero Account Loop
 
-**Date:** 2026-09-15 · **Branch:** `capability-metadata-authority`
+**Date:** 2026-09-15 (hardened 2026-09-16) · **Branch:** `capability-metadata-authority`
 **Commits:** `14e691e9` (cert core, 40 files) + `3e31806e` (ecosystem/canon, 60 files)
++ post-cert hardening commit (continuity-run create/fail-closed, fixture repair)
 
 ## What is proven
 
@@ -19,18 +20,25 @@
   axe 0 violations / 33 passes / 1 incomplete (sidebar collapse contrast —
   manual check).
 
+## Hardened 2026-09-16 (pipeline-test version `ab26c4e7`)
+
+- `POST /v1/spine/continuity-run` exists — creates runs canonically;
+  requires `actor`; verifies tenant-owned Work (404 on dangling work_id);
+  seeds `stage_history` with the created event. Verified: `run-cz-renewal-003`.
+- `/advance` fails closed: missing `run_id` → 404, no silent success.
+- `wrk-renewal-review-001` now has a canonical `work_records` row
+  (`status=proposed`, owner `user-cz-cert-operator`), created via
+  `POST /v1/spine/work` and chain-linked to the renewal-timing signal.
+- Sidebar-collapse contrast measured for all states —
+  `a11y-contrast-manual-check.md`.
+- `_probe{2,3,4}.ts` deleted.
+
 ## Known gaps (do not re-discover — see run-report.md)
 
-- No HTTP endpoint creates a continuity run — runs are seeded directly;
-  only `/v1/spine/continuity-run/advance` exists.
-- `appendStage` silent no-op on missing `run_id` (returns success).
-- `wrk-renewal-review-001` has no `spine.work_records` row (seed gap).
 - Vision review ran dry-run — `VISION_API_KEY` unset.
 - `usage_trend` KPI ungated needs an `ops_metric` seed.
 - `accelerator-trigger-test` throws `Unknown stage: undefined` on
   `spine_write` messages (pre-existing).
-- `_probe{2,3,4}.ts` in `services/signals/src/` are throwaway debug
-  probes — deliberately uncommitted; delete when convenient.
 
 ## Runtime state to know
 
@@ -46,7 +54,8 @@
 ## Next work
 
 - Real vision-model review once `VISION_API_KEY` is configured.
-- Continuity-run creation endpoint (or document seed-only contract).
+- Restore IW MCP / Continuity Bridge; migrate this file checkpoint into the
+  canonical governed record.
 - `ops_metric` seed → full 5-KPI coverage demo.
 - Importer reconciliation for generated navigation artifacts
   (dedicated branch — see AGENTS.md temporary rule).

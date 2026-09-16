@@ -86,20 +86,29 @@ Schema note: `spine.continuity_runs` was reconciled from the 084 shape to
 the writer's 091 contract via `sql-migrations/098_continuity_runs_schema_reconcile.sql`
 (additive; the live table was empty).
 
+## Hardening — 2026-09-16
+
+Post-certification gap closure, verified live on `pipeline-test`
+(version `ab26c4e7`):
+
+| Gap | Resolution | Live evidence |
+|---|---|---|
+| No continuity-run creation endpoint | `POST /v1/spine/continuity-run` added; requires `run` envelope (`run_id`, `work_id`, `intent_source`, `intent_description`) + `actor`; derives `trace_id`/`correlation_id` when absent; seeds `stage_history` with the created event | `run-cz-renewal-003` created 200 → `intent` stage, `trace-cz-renewal-003`, history carries actor `user-cz-cert-operator` |
+| `appendStage` silent no-op on missing `run_id` | `appendStage` now returns match result (`RETURNING run_id`); `/advance` returns **404** when no run matches | `run-does-not-exist-999` → 404 `Continuity run not found` |
+| Run creation against dangling `work_id` | Create endpoint verifies `work_id` exists in `spine.work_records` for the request tenant before writing | `wrk-nonexistent` → 404 `Work not found for tenant` |
+| `wrk-renewal-review-001` missing canonical row | Created via canonical `POST /v1/spine/work` with `source_signal_id` → `kpi_signal_links` row `chain_state=work_created` | Row exists: `status=proposed`, `owner_id=user-cz-cert-operator` |
+| Axe `incomplete` contrast item | Manual contrast measured for all states of the sidebar collapse button | `a11y-contrast-manual-check.md` |
+| Untracked `_probe{2,3,4}.ts` debug files | Deleted from `services/signals/src/` | `git status` clean |
+
+Test runs `run-cz-renewal-002`/`003` remain in the test tenant as endpoint
+evidence. `run-cz-renewal-002` predates the stage_history seeding (created
+event absent on that row only).
+
 ## Known remaining gaps (honest boundary)
 
 - `spine.kpi_records` has 0 rows — KPI evaluation does not persist a kpi_record
   per run; `source_kpi_id` on signals carries the linkage. Whether a
   registration-time KPI row should exist is a separate design question.
-- **No HTTP endpoint creates a continuity run.** Only
-  `/v1/spine/continuity-run/advance` exists; the cert run was seeded
-  directly. Orchestrators are expected to seed internally — the creation
-  path is undocumented/unexposed.
-- `appendStage` on a non-existent `run_id` returns success without writing —
-  silent no-op; no rowcount check (observed 2026-09-15).
-- `wrk-renewal-review-001` (seeded active-work focus) has no
-  `spine.work_records` row — seeding gap; projection Work comes from the
-  four signal-derived records.
 - `accelerator-trigger-test` consumer throws `Unknown stage: undefined` on
   sectorize's `spine_write` trigger messages (pre-existing shape mismatch).
 - D1 missing `pipeline_log`, `spine_schema_registry`, `spine_expected_fields`
@@ -107,5 +116,6 @@ the writer's 091 contract via `sql-migrations/098_continuity_runs_schema_reconci
 - `usage_trend` KPI needs an `ops_metric` record to evaluate — seedable for a
   fuller coverage demo.
 - Vision review ran in dry-run mode (`VISION_API_KEY` unset) — real
-  vision-model review still pending; axe has one `incomplete`
-  color-contrast item (sidebar collapse button) needing manual check.
+  vision-model review still pending.
+- IW MCP / Continuity Bridge servers unavailable — governed handoff path is
+  the `handoff-checkpoint.md` file fallback.

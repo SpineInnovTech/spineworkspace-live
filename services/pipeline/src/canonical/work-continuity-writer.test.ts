@@ -192,4 +192,17 @@ describe("ContinuityRunCanonicalWriter", () => {
     // Should not throw
     await writer.appendStage("run-001", "governance", "governance-engine", "allowed");
   });
+
+  it("returns false when the run_id does not exist (fail-closed)", async () => {
+    const writer = new ContinuityRunCanonicalWriter(makeNeonSql());
+    const advanced = await writer.appendStage("run-missing", "governance", "governance-engine", "allowed");
+    expect(advanced).toBe(false);
+  });
+
+  it("returns true when a run row matched", async () => {
+    const hitSql = (() => Promise.resolve([{ run_id: "run-001" }])) as any;
+    const writer = new ContinuityRunCanonicalWriter(hitSql);
+    const advanced = await writer.appendStage("run-001", "governance", "governance-engine", "allowed");
+    expect(advanced).toBe(true);
+  });
 });

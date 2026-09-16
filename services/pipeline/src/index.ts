@@ -29,7 +29,11 @@ import {
   type CanonicalSignalRecord,
 } from "./canonical/kpi-signal-writer";
 import { ContinuityRunCanonicalWriter } from "./canonical/work-continuity-writer";
-import type { CanonicalWorkRecord } from "./canonical/work-continuity-writer";
+import type {
+  CanonicalContinuityRun,
+  CanonicalWorkRecord,
+} from "./canonical/work-continuity-writer";
+import type { ContinuityRunStage } from "@integratewise/spine-schema";
 import { WorkSignalChainService } from "./canonical/work-signal-chain-service";
 import { indexOrgMemoryBulk } from "./memory-indexer";
 import { handleMemoryPromoteBatch, type SpineWriteEvent } from "./memory-promoter";
@@ -38,6 +42,20 @@ import {
   type PromotionEnv,
   type PromotionEnvelopeInput,
 } from "./promotion/execution-outcome";
+
+// Canonical ContinuityRun stage vocabulary (Canon 6.1 §19 — mirrors
+// packages/spine-schema/src/work.ts ContinuityRunStage).
+const CONTINUITY_RUN_STAGES: ReadonlySet<string> = new Set<ContinuityRunStage>([
+  "intent",
+  "context_assembly",
+  "capability_selection",
+  "governance",
+  "execution",
+  "outcome",
+  "verification",
+  "reconciliation",
+  "canonical_refresh",
+]);
 
 export interface Env {
   // Legacy Supabase credentials — optional per desupabase mapping:
@@ -2233,10 +2251,16 @@ export default {
         if (!body?.run_id || !body?.stage) {
           return json({ error: "run_id and stage required" }, { status: 400 });
         }
+        if (!CONTINUITY_RUN_STAGES.has(body.stage)) {
+          return json(
+            { error: `Unknown continuity stage: ${body.stage}`, allowed: [...CONTINUITY_RUN_STAGES] },
+            { status: 400 }
+          );
+        }
 
         const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
         const writer = new ContinuityRunCanonicalWriter(neonSql as any);
-        await writer.appendStage(
+        const advanced = await writer.appendStage(
           body.run_id,
           body.stage,
           body.actor ?? "handoff_state_machine",
@@ -2244,7 +2268,99 @@ export default {
           body.metadata
         );
 
+        if (!advanced) {
+          // Fail closed: advancing a run that does not exist is an error,
+          // never a silent success.
+          console.warn(
+            `[pipeline] continuity-run advance denied — no run ${body.run_id} (tenant ${tenantId}, stage ${body.stage})`
+          );
+          return json(
+            { error: "Continuity run not found", run_id: body.run_id },
+            { status: 404 }
+          );
+        }
+
         return json({ success: true, run_id: body.run_id, stage: body.stage });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
+    // ── CONTINUITY RUN CREATION (G-20 / FEAT-004) ──
+    // Canonical creation path for a ContinuityRun. Execution orchestrators and
+    // operators open a run here before advancing stages through /advance —
+    // the run row carries the trace identity every later stage joins.
+    if (url.pathname === "/v1/spine/continuity-run" && request.method === "POST") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!tenantId) return json({ error: "Missing tenant context" }, { status: 400 });
+      if (!env.DATABASE_URL) {
+        return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
+      }
+
+      try {
+        const body = (await request.json()) as {
+          run?: CanonicalContinuityRun;
+          actor?: string;
+        };
+        const run = body?.run;
+        if (!run || !run.run_id || !run.work_id || !run.intent_source || !run.intent_description) {
+          return json(
+            { error: "run with run_id, work_id, intent_source and intent_description required" },
+            { status: 400 }
+          );
+        }
+        if (!body.actor) {
+          return json({ error: "actor (initiating actor) required" }, { status: 400 });
+        }
+        // Tenant isolation — the header is authoritative.
+        run.tenant_id = tenantId;
+        run.trace_id = run.trace_id || `trace-${run.run_id}`;
+        run.correlation_id = run.correlation_id || `corr-${run.run_id}`;
+        // Record the created event: the table has no actor column — the
+        // initiating actor lives in the initial stage_history entry.
+        if (!run.stage_history || run.stage_history.length === 0) {
+          run.stage_history = [
+            {
+              stage: run.current_stage ?? "intent",
+              entered_at: new Date().toISOString(),
+              actor: body.actor,
+              outcome: "run created",
+            },
+          ];
+        }
+
+        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
+        // Fail closed: a run may only be opened against a canonical Work
+        // row owned by this tenant — never a dangling work_id reference.
+        const workRows = await neonSql`
+          SELECT work_id FROM spine.work_records
+          WHERE work_id = ${run.work_id} AND tenant_id = ${tenantId}
+          LIMIT 1
+        `;
+        if (workRows.length === 0) {
+          console.warn(
+            `[pipeline] continuity-run create denied — no work ${run.work_id} for tenant ${tenantId}`
+          );
+          return json(
+            { error: "Work not found for tenant", work_id: run.work_id },
+            { status: 404 }
+          );
+        }
+
+        const writer = new ContinuityRunCanonicalWriter(neonSql as any);
+        const result = await writer.write(run);
+
+        if (!result.success) {
+          return json({ success: false, error: result.error }, { status: 500 });
+        }
+
+        return json({
+          success: true,
+          run_id: result.record_id,
+          current_stage: run.current_stage ?? "intent",
+          trace_id: run.trace_id,
+          correlation_id: run.correlation_id,
+        });
       } catch (err: any) {
         return json({ error: err.message }, { status: 500 });
       }
