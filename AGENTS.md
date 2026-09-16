@@ -51,6 +51,25 @@ Generated reports are evidence, never architecture authority. The superseded
 `docs/architecture/SPINEWORKSPACE_CANONICAL_PRODUCT_MANUAL.md` is lineage
 only — do not cite it as canon.
 
+### Founder Platform Write-up use
+
+Read `docs/canonical/FOUNDER-PLATFORM-WRITEUP-2026-09-16.md` before
+working across services or making architecture-level changes.
+
+It provides the product and ecosystem orientation for: SpineWorkspace,
+IntegrateWise Platform, Human Workbench, AI Workbench, Spine, Work,
+One Access, connectors, MCP, governance, execution, verification,
+continuity, and evidence.
+
+It is explanatory founder canon, not a replacement for frozen contracts.
+
+If it conflicts with a binding canonical contract or ADR:
+
+1. stop;
+2. identify the exact conflict;
+3. follow the stated precedence rule;
+4. update the gap/decision record before implementing a reinterpretation.
+
 ---
 
 ## Access profiles and environments

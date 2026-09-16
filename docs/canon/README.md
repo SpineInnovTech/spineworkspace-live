@@ -24,10 +24,24 @@ glossary). Nothing here redefines canon; where this pack and canon disagree,
 canon wins and the disagreement is a defect in this pack — file it, do not
 "fix" canon by editing these files.
 
-For the full narrative before the operating map, read
+## Founder Platform Write-up use
+
+Read
 [`docs/canonical/FOUNDER-PLATFORM-WRITEUP-2026-09-16.md`](../canonical/FOUNDER-PLATFORM-WRITEUP-2026-09-16.md)
-— the founder's total explanation of the product, platform, runtime, and
-ecosystem in one document.
+before working across services or making architecture-level changes. It is
+the founder's total explanation of the product, platform, runtime, and
+ecosystem — the orientation layer for SpineWorkspace, IntegrateWise
+Platform, Human Workbench, AI Workbench, Spine, Work, One Access,
+connectors, MCP, governance, execution, verification, continuity, and
+evidence.
+
+It is explanatory founder canon, not a replacement for frozen contracts. If
+it conflicts with a binding canonical contract or ADR:
+
+1. stop;
+2. identify the exact conflict;
+3. follow the stated precedence rule;
+4. update the gap/decision record before implementing a reinterpretation.
 
 ## Required reading order
 
