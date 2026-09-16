@@ -261,16 +261,20 @@ redesign:
 >   `sql-migrations/099_memory_promotion_schema_reconcile.sql`.
 >
 > **New gaps: G-39 through G-43** — all exposed by measuring the write-up's §10/§19/§20 promises
-> against the live path. `spine_relationships` edge emission is implemented in the normalizer
-> and canonical writer but **live account-edge verification is still pending** (recorded here as
-> Not verified rather than inferred). The G-23 residual is updated: the D1-edge promoter path is
-> now live-proven; the Neon `spine.memory_*` family remains unwired — see G-40.
+> against the live path. G-39, G-41, G-42, G-43 were **closed the same day** (outbox,
+> first-class review endpoints, execution_memory translation, tenant-policy columns); **G-40
+> stays OPEN — it is an authority decision** (which of the three memory stores is canonical),
+> not an implementation defect. `spine_relationships` edge emission is implemented in the
+> normalizer and canonical writer but **live account-edge verification is still pending**
+> (recorded here as Not verified rather than inferred). The G-23 residual is updated: the
+> D1-edge promoter path is now live-proven; the Neon `spine.memory_*` family remains unwired —
+> see G-40.
 
 Ranked by structural consequence, not by effort.
 
 ---
 
-## G-39 · Canonical writes emit `spine.written` inline post-commit, not through a durable transactional outbox — **MEDIUM** *(new, 2026-09-16)*
+## G-39 · Canonical writes emit `spine.written` inline post-commit, not through a durable transactional outbox — **MEDIUM · CLOSED 2026-09-16** *(new, 2026-09-16)*
 
 **Canon:** write-up §10's pattern is command → mutate canonical state → **write domain
 event/outbox record** → queue downstream processing, so a crash between commit and emit cannot
@@ -288,6 +292,20 @@ that the loss happened. The same pattern applies to other post-write emissions.
 **Required fix:** persist a domain-event/outbox row inside the canonical write transaction (or
 the closest D1/Neon atomic boundary), and drive queue emission from a consumer/relay — matching
 the §10 pattern — rather than inline `send`. **OPEN.**
+
+**Fix 2026-09-16 — CLOSED.** `pipeline_outbox_events` (migration
+`100_pipeline_outbox_and_tenant_promotion_policy.sql`) persists every `spine.written` intent the
+moment the D1 entity write commits (`pending`), marks it `ready` only after the canonical Neon
+write confirms (or immediately in D1-only environments), and drains `ready` rows to the queue on
+every canonical write request plus a `scheduled` handler for cron attachment. `pending` rows
+older than 120s become `orphaned` with `canonical_write_unconfirmed` — the residual
+crash-between-D1-and-Neon window is now audited, not silent; and a queue failure leaves the row
+`ready` with `attempts+1`/`last_error` for the next drain. `services/pipeline/src/canonical/
+promotion-outbox.ts`; tested against real SQLite (`promotion-outbox.test.ts`, 4/4: pending
+durability, ready-only delivery, retry-after-queue-failure, stale→orphaned). **Residual
+(bounded):** the outbox insert sits immediately after — not inside — the `writeToEntityCache`
+batch, so a crash in that narrow seam still loses intent without an orphan record; closing it
+needs the insert folded into the domain-table batch.
 
 ## G-40 · Three organizational-memory stores compete for one canonical lifecycle — **HIGH** *(new, 2026-09-16)*
 
@@ -313,7 +331,7 @@ environment (D1 edge vs Neon family), reconcile or retire `consolidated_memories
 store, and update the surface contracts to point at the live authority — resolving the **G-23**
 residual rather than layering a fourth store. **OPEN.**
 
-## G-41 · Organizational-memory review has no first-class endpoint — approval rides the generic governed write boundary — **MEDIUM** *(new, 2026-09-16)*
+## G-41 · Organizational-memory review has no first-class endpoint — approval rides the generic governed write boundary — **MEDIUM · CLOSED 2026-09-16** *(new, 2026-09-16)*
 
 **Canon:** write-up §20 separates *action authorization* from *memory publication* as two
 distinct governance decisions; §8/§21 require the decision to carry reviewer identity, policy,
@@ -336,7 +354,19 @@ reject with reviewer identity, reason, and policy ref), enforce reviewer ≠ req
 required, and keep `/v1/memory/write` for canonical writes only. Binds to the Workbench
 Approvals surface when it exists. **OPEN.**
 
-## G-42 · `execution_memory` events from outcome ingestion do not match the promoter's `SpineWriteEvent` — outcome-derived candidates never promote — **MEDIUM** *(new, 2026-09-16)*
+**Fix 2026-09-16 — CLOSED.** `GET /v1/memory/promotion/pending` lists a tenant's
+`governance_state='staging'` candidates; `POST /v1/memory/promotion/decision` takes
+`{memory_id, decision: approve|reject, reviewer_id, reason}` — requires reviewer identity,
+returns 404 for missing/cross-tenant ids (no existence leak), 409 when the candidate is not
+awaiting review, stamps `approved_by`/`approved_at` (or `rejected`), and writes a
+`memory_promotion_audit` row with `decided_by = reviewer_id` and the reason in the rationale.
+Both sit behind the strict tenant guard (`x-tenant-id` required). Live-verified end-to-end via
+local dev against real D1: pending list scoped to tenant, approve → 200 + audit row, replay →
+409, cross-tenant → 404, missing reviewer → 400. **Residual:** reviewer ≠ requester is
+conventional, not structural — `org_memory` does not record who requested promotion; enforcing
+it needs a `requested_by` provenance column on staged candidates.
+
+## G-42 · `execution_memory` events from outcome ingestion do not match the promoter's `SpineWriteEvent` — outcome-derived candidates never promote — **MEDIUM · CLOSED 2026-09-16** *(new, 2026-09-16)*
 
 **Canon:** write-up §20 routes *outcomes* into the same governed promotion path as source
 writes — an execution outcome should be able to become a memory candidate.
@@ -356,7 +386,18 @@ verified-outcome interpretations — while appearing wired end to end.
 typed `execution_memory` branch to the promoter that constructs the candidate from handoff
 context), with a test asserting an outcome event yields a staging-state candidate. **OPEN.**
 
-## G-43 · `tenant_spine_config` lacks `memory_categories` / `governance_defaults` — promoter silently falls back to `DEFAULT_SCHEMA` — **LOW** *(new, 2026-09-16)*
+**Fix 2026-09-16 — CLOSED.** `translatePromotionMessage` (`memory-promoter.ts`) accepts both
+shapes at the queue boundary: `execution_memory` proposals become `execution_outcome`
+candidates carrying `handoff_id`/`proposal_id`/`outcome_status`/`evidence` in `data`; an
+unattributed source falls back to `agent:execution` so it can never auto-approve. Scoring
+treats a verified outcome as decision-grade evidence (`important` + `decision`) and a failed
+one as an exception (`outcome_status` feeds the exception-status check). Messages matching
+neither shape are poison — retried to the queue's DLQ path instead of scoring an undefined
+entity. Tested: unit (`memory-promoter.test.ts` — translation, staging assertion, source
+honoring, null-guard) and real-SQL integration (`memory-promoter.integration.test.ts` —
+`execution_memory` → `org_memory` row in `staging`).
+
+## G-43 · `tenant_spine_config` lacks `memory_categories` / `governance_defaults` — promoter silently falls back to `DEFAULT_SCHEMA` — **LOW · CLOSED 2026-09-16** *(new, 2026-09-16)*
 
 **Canon:** write-up §20/§12 make promotion policy tenant-governed — categories and governance
 defaults are tenant policy, not platform constants.
@@ -372,6 +413,13 @@ silent — indistinguishable from an intentionally default tenant.
 
 **Required fix:** add the columns (additive migration) and make the fallback observable — log or
 audit-record when a tenant resolves to `DEFAULT_SCHEMA`. **OPEN.**
+
+**Fix 2026-09-16 — CLOSED.** Migration `100` adds `memory_categories` and
+`governance_defaults` to `tenant_spine_config` (applied to `integratewise-spine-test`).
+`loadPromotionSchema` now reports why it fell back (`no_row` / `columns_unset` /
+`query_failed`) and `promote()` emits a structured `memory_promotion_schema_fallback` warning
+with tenant and entity identity on every non-tenant resolution — silent defaulting is gone;
+per-tenant policy is now expressible.
 
 ---
 

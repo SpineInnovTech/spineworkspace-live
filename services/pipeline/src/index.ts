@@ -36,7 +36,16 @@ import type {
 import type { ContinuityRunStage } from "@integratewise/spine-schema";
 import { WorkSignalChainService } from "./canonical/work-signal-chain-service";
 import { indexOrgMemoryBulk } from "./memory-indexer";
-import { handleMemoryPromoteBatch, type SpineWriteEvent } from "./memory-promoter";
+import {
+  handleMemoryPromoteBatch,
+  type ExecutionMemoryEvent,
+  type SpineWriteEvent,
+} from "./memory-promoter";
+import {
+  drainPromotionOutbox,
+  markOutboxReady,
+  recordOutboxEvent,
+} from "./canonical/promotion-outbox";
 import {
   promoteExecutionOutcome,
   type PromotionEnv,
@@ -2019,6 +2028,134 @@ export default {
       }
     }
 
+    // ── MEMORY PROMOTION REVIEW (G-41) ──
+    // First-class governed review surface for staged organizational-memory
+    // candidates: the "memory publication is a separate governance decision"
+    // rule gets its own endpoint instead of riding the generic write boundary.
+    // Tenant boundary: x-tenant-id is enforced by the guard above and the row's
+    // tenant_id must match — a cross-tenant id returns 404, not 403.
+    if (url.pathname === "/v1/memory/promotion/pending" && request.method === "GET") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!env.CACHE_DB) {
+        return json({ error: "D1 binding (CACHE_DB) unavailable" }, { status: 503 });
+      }
+      const rows = await env.CACHE_DB.prepare(
+        `SELECT id, topic, category, content, confidence, lineage_ref, metadata, created_at, updated_at
+           FROM org_memory
+          WHERE tenant_id = ? AND governance_state = 'staging'
+          ORDER BY created_at DESC LIMIT 200`
+      )
+        .bind(tenantId)
+        .all();
+      return json({
+        success: true,
+        data: rows.results || [],
+        count: rows.results?.length || 0,
+      });
+    }
+
+    if (url.pathname === "/v1/memory/promotion/decision" && request.method === "POST") {
+      const tenantId = request.headers.get("x-tenant-id") || "";
+      if (!env.CACHE_DB) {
+        return json({ error: "D1 binding (CACHE_DB) unavailable" }, { status: 503 });
+      }
+      try {
+        const body = (await request.json()) as {
+          memory_id?: string;
+          decision?: string;
+          reviewer_id?: string;
+          reason?: string;
+        };
+        if (!body.memory_id || !body.decision || !body.reviewer_id) {
+          return json(
+            { error: "memory_id, decision and reviewer_id are required" },
+            { status: 400 }
+          );
+        }
+        const decision = body.decision.toLowerCase();
+        if (decision !== "approve" && decision !== "reject") {
+          return json({ error: "decision must be 'approve' or 'reject'" }, { status: 400 });
+        }
+
+        const row = await env.CACHE_DB.prepare(
+          `SELECT id, tenant_id, governance_state, lineage_ref, category FROM org_memory WHERE id = ? LIMIT 1`
+        )
+          .bind(body.memory_id)
+          .first<{
+            id: string;
+            tenant_id: string;
+            governance_state: string | null;
+            lineage_ref: string | null;
+            category: string | null;
+          }>();
+        // Cross-tenant ids are indistinguishable from missing ones.
+        if (!row || row.tenant_id !== tenantId) {
+          return json({ error: "memory candidate not found", memory_id: body.memory_id }, { status: 404 });
+        }
+        if (row.governance_state !== "staging") {
+          return json(
+            {
+              error: "candidate is not awaiting review",
+              memory_id: row.id,
+              governance_state: row.governance_state,
+            },
+            { status: 409 }
+          );
+        }
+
+        // Reviewer-vs-requester separation cannot be enforced structurally:
+        // org_memory does not record who requested promotion. Reviewer
+        // identity and reason are required and audited instead.
+        const now = new Date().toISOString();
+        const newState = decision === "approve" ? "approved" : "rejected";
+        if (decision === "approve") {
+          await env.CACHE_DB.prepare(
+            `UPDATE org_memory
+               SET governance_state = 'approved', approved_by = ?, approved_at = ?, updated_at = ?
+             WHERE id = ?`
+          )
+            .bind(body.reviewer_id, now, now, row.id)
+            .run();
+        } else {
+          await env.CACHE_DB.prepare(
+            `UPDATE org_memory
+               SET governance_state = 'rejected', updated_at = ?
+             WHERE id = ?`
+          )
+            .bind(now, row.id)
+            .run();
+        }
+
+        await env.CACHE_DB.prepare(
+          `INSERT INTO memory_promotion_audit
+             (id, tenant_id, entity_id, signals, score, category, promoted, governance_state, rationale, decided_by, created_at)
+           VALUES (?, ?, ?, '[]', 0, ?, ?, ?, ?, ?, ?)`
+        )
+          .bind(
+            crypto.randomUUID(),
+            tenantId,
+            row.lineage_ref || row.id,
+            row.category,
+            decision === "approve" ? 1 : 0,
+            newState,
+            `manual review: ${decision}${body.reason ? ` — ${body.reason}` : ""}`,
+            body.reviewer_id,
+            now
+          )
+          .run();
+
+        return json({
+          success: true,
+          memory_id: row.id,
+          governance_state: newState,
+          reviewed_by: body.reviewer_id,
+          reviewed_at: now,
+        });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
+
     // ── FIRST-CLASS CANONICAL KPI WRITE (G-19) ──
     // Persists a governed KPI to spine.kpi_records and, when it breaches a
     // threshold, AUTO-GENERATES a canonical Signal (spine.signal_records) and
@@ -2538,9 +2675,33 @@ export default {
         }));
 
         for (const rec of normalizedRecords) {
+          let outboxId: string | null = null;
           try {
             await writeToEntityCache(env.CACHE_DB, env.CACHE, rec as any);
             written.push(rec.id);
+
+            // G-39: persist the promotion intent before any queue send. A
+            // crash or queue rejection can then never silently lose the
+            // spine.written event — it stays 'pending' until the canonical
+            // write confirms, then 'ready' until a send succeeds.
+            if (env.MEMORY_PROMOTE) {
+              try {
+                outboxId = await recordOutboxEvent(env.CACHE_DB, {
+                  event: "spine.written",
+                  tenant_id: rec.tenant_id,
+                  entity_id: rec.id,
+                  entity_type: rec.type,
+                  name: (rec.data?.name as string) || rec.source_id || rec.id,
+                  source: rec.source || "unknown",
+                  data: rec.data || {},
+                  written_at: new Date().toISOString(),
+                });
+              } catch (outboxErr: any) {
+                console.warn(
+                  `[pipeline] outbox record failed (non-fatal): ${outboxErr?.message || outboxErr}`
+                );
+              }
+            }
           } catch (err: any) {
             // GATE-11 / F-V05: report the failed entity rather than claiming success.
             failed.push({ id: rec.id, error: err?.message || String(err) });
@@ -2561,27 +2722,27 @@ export default {
             }
           }
 
-          // Spine grows → emit spine.written for governed Memory Promotion
-          // (Phase 5). The canonical write path is the governed boundary — the
-          // promotion candidate must originate here. Best-effort: a queue
-          // hiccup never fails the canonical write.
-          if (env.MEMORY_PROMOTE) {
+          // Canonical write confirmed (or D1 is the only substrate) → the
+          // intent becomes sendable. A pending row that never reaches ready
+          // is audited 'orphaned' by the drain — visible, never silent.
+          if (outboxId) {
             try {
-              await env.MEMORY_PROMOTE.send({
-                event: "spine.written",
-                tenant_id: rec.tenant_id,
-                entity_id: rec.id,
-                entity_type: rec.type,
-                name: (rec.data?.name as string) || rec.source_id || rec.id,
-                source: rec.source || "unknown",
-                data: rec.data || {},
-                written_at: new Date().toISOString(),
-              });
-            } catch (emitErr: any) {
-              console.warn(
-                `[pipeline] memory-promote emit skipped (non-fatal): ${emitErr?.message || emitErr}`
-              );
+              await markOutboxReady(env.CACHE_DB, outboxId);
+            } catch {
+              /* drain retries */
             }
+          }
+        }
+
+        // Deliver ready outbox rows for this tenant (including the ones just
+        // marked) and sweep stale pending rows to 'orphaned'.
+        if (env.MEMORY_PROMOTE) {
+          try {
+            await drainPromotionOutbox(env.CACHE_DB, env.MEMORY_PROMOTE, { tenantId });
+          } catch (drainErr: any) {
+            console.warn(
+              `[pipeline] outbox drain failed (non-fatal): ${drainErr?.message || drainErr}`
+            );
           }
         }
       }
@@ -2686,10 +2847,13 @@ export default {
 
     // Memory Promotion: spine.written events → score → governed Memory (Phase 5).
     if (queueName === "memory-promote") {
-      await handleMemoryPromoteBatch(batch as unknown as MessageBatch<SpineWriteEvent>, {
-        CACHE_DB: env.CACHE_DB,
-        AI_SEARCH: env.AI_SEARCH,
-      });
+      await handleMemoryPromoteBatch(
+        batch as unknown as MessageBatch<SpineWriteEvent | ExecutionMemoryEvent>,
+        {
+          CACHE_DB: env.CACHE_DB,
+          AI_SEARCH: env.AI_SEARCH,
+        }
+      );
       return;
     }
 
@@ -2745,5 +2909,23 @@ export default {
       batch as MessageBatch<PipelineQueueMessage>,
       normalizerEnv as any
     );
+  },
+
+  /**
+   * Scheduled handler — drains the promotion outbox (G-39) across all tenants
+   * when a cron trigger is attached. Harmless no-op otherwise.
+   */
+  async scheduled(_event: ScheduledEvent, env: Env): Promise<void> {
+    if (!env.CACHE_DB || !env.MEMORY_PROMOTE) return;
+    try {
+      const r = await drainPromotionOutbox(env.CACHE_DB, env.MEMORY_PROMOTE);
+      if (r.sent || r.failed || r.orphaned) {
+        console.log(
+          JSON.stringify({ event: "outbox_drain", ...r, ts: new Date().toISOString() })
+        );
+      }
+    } catch (err: any) {
+      console.error(`[pipeline] scheduled outbox drain failed: ${err?.message || err}`);
+    }
   },
 };

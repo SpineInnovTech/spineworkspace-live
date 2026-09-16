@@ -44,6 +44,72 @@ export interface PromotionSchema {
   governanceDefaults: { autoPromote: boolean; requiresApproval: string[] };
 }
 
+/**
+ * Execution-outcome memory proposal emitted by outcome ingestion
+ * (services/intelligence/src/handoff/outcome-ingestion.ts). Carries no
+ * entity_id/entity_type — it must be translated before scoring (G-42).
+ */
+export interface ExecutionMemoryEvent {
+  type: "execution_memory";
+  proposal_id?: string;
+  handoff_id?: string;
+  outcome_status?: string;
+  evidence?: unknown;
+  source?: string;
+  tenant_id: string;
+  occurred_at?: string;
+  emitted_at?: string;
+}
+
+function isExecutionMemoryEvent(body: unknown): body is ExecutionMemoryEvent {
+  const b = body as Record<string, unknown> | undefined;
+  return !!b && b.type === "execution_memory" && typeof b.tenant_id === "string";
+}
+
+/**
+ * Normalize any promotable queue message into a SpineWriteEvent. Returns null
+ * for shapes that carry no usable tenant/entity identity — the caller retries
+ * those (poison messages surface via the queue's DLQ rather than silently
+ * scoring an undefined entity).
+ *
+ * Execution outcomes (verified work results) become `execution_outcome`
+ * candidates. Source is honored when present; when absent it falls back to
+ * `agent:execution` so an unattributed outcome can never auto-approve — it
+ * lands in staging for human review (Flow C boundary).
+ */
+export function translatePromotionMessage(body: unknown): SpineWriteEvent | null {
+  const b = body as Record<string, unknown> | undefined;
+  if (!b || typeof b.tenant_id !== "string" || b.tenant_id.trim() === "") return null;
+
+  if (isExecutionMemoryEvent(body)) {
+    const handoffId = body.handoff_id || body.proposal_id || crypto.randomUUID();
+    const evidence = body.evidence;
+    const summary =
+      (evidence && typeof evidence === "object"
+        ? ((evidence as Record<string, unknown>).summary as string) ||
+          ((evidence as Record<string, unknown>).title as string)
+        : undefined) || `execution outcome ${handoffId}`;
+    return {
+      event: "execution_memory",
+      tenant_id: body.tenant_id,
+      entity_id: body.proposal_id || handoffId,
+      entity_type: "execution_outcome",
+      name: summary,
+      source: body.source || "agent:execution",
+      data: {
+        outcome_status: body.outcome_status,
+        handoff_id: body.handoff_id,
+        proposal_id: body.proposal_id,
+        evidence,
+      },
+      written_at: body.emitted_at || body.occurred_at,
+    };
+  }
+
+  if (typeof b.entity_id !== "string" || b.entity_id.trim() === "") return null;
+  return body as SpineWriteEvent;
+}
+
 export interface PromotionScore {
   entityId: string;
   signals: PromotionSignal[];
@@ -212,8 +278,16 @@ export function scoreForPromotion(event: SpineWriteEvent, schema: PromotionSchem
     fired.add("decision");
   }
 
+  // execution_outcome — a verified work result is decision-grade evidence
+  // (the record of an approved action completing); a failed one is an
+  // exception via the outcome_status check below (G-42).
+  if (type === "execution_outcome") {
+    fired.add("important");
+    if (String(data.outcome_status ?? "").toLowerCase() === "verified") fired.add("decision");
+  }
+
   // exception — risk / anomaly / breach / blocked / churn / overdue
-  const status = String(data.status ?? "").toLowerCase();
+  const status = String(data.status ?? data.outcome_status ?? "").toLowerCase();
   const exceptionStatus = ["at_risk", "blocked", "failed", "churned", "overdue", "escalated"];
   if (
     exceptionStatus.includes(status) ||
@@ -280,7 +354,12 @@ const DEFAULT_SCHEMA: PromotionSchema = {
   governanceDefaults: { autoPromote: true, requiresApproval: ["risk", "decision", "policy"] },
 };
 
-async function loadPromotionSchema(db: D1Database, tenantId: string): Promise<PromotionSchema> {
+type SchemaFallback = "tenant" | "no_row" | "columns_unset" | "query_failed";
+
+async function loadPromotionSchema(
+  db: D1Database,
+  tenantId: string
+): Promise<{ schema: PromotionSchema; fallback: SchemaFallback }> {
   try {
     const row = await db
       .prepare(
@@ -288,7 +367,7 @@ async function loadPromotionSchema(db: D1Database, tenantId: string): Promise<Pr
       )
       .bind(tenantId)
       .first<{ memory_categories: string | null; governance_defaults: string | null }>();
-    if (!row) return DEFAULT_SCHEMA;
+    if (!row) return { schema: DEFAULT_SCHEMA, fallback: "no_row" };
     const memoryCategories = safeParse<string[]>(
       row.memory_categories,
       DEFAULT_SCHEMA.memoryCategories
@@ -297,9 +376,13 @@ async function loadPromotionSchema(db: D1Database, tenantId: string): Promise<Pr
       row.governance_defaults,
       DEFAULT_SCHEMA.governanceDefaults
     );
-    return { memoryCategories, governanceDefaults };
+    const fallback: SchemaFallback =
+      row.memory_categories == null || row.governance_defaults == null
+        ? "columns_unset"
+        : "tenant";
+    return { schema: { memoryCategories, governanceDefaults }, fallback };
   } catch {
-    return DEFAULT_SCHEMA;
+    return { schema: DEFAULT_SCHEMA, fallback: "query_failed" };
   }
 }
 
@@ -321,7 +404,20 @@ function safeParse<T>(value: string | null, fallback: T): T {
  */
 export async function promote(event: SpineWriteEvent, env: PromoterEnv): Promise<boolean> {
   const db = env.CACHE_DB;
-  const schema = await loadPromotionSchema(db, event.tenant_id);
+  const { schema, fallback } = await loadPromotionSchema(db, event.tenant_id);
+  // G-43: a silent DEFAULT_SCHEMA fallback made "tenant never configured"
+  // indistinguishable from "tenant intentionally default". The fallback stays
+  // functional but is now observable per decision.
+  if (fallback !== "tenant") {
+    console.warn(
+      JSON.stringify({
+        event: "memory_promotion_schema_fallback",
+        tenant_id: event.tenant_id,
+        entity_id: event.entity_id,
+        fallback,
+      })
+    );
+  }
   const score = scoreForPromotion(event, schema);
   const now = new Date().toISOString();
   const auditId = crypto.randomUUID();
@@ -440,14 +536,31 @@ function buildMemoryContent(event: SpineWriteEvent, score: PromotionScore): stri
  * tenant's approved memory into AI Search once per batch (idempotent).
  */
 export async function handleMemoryPromoteBatch(
-  batch: MessageBatch<SpineWriteEvent>,
+  batch: MessageBatch<SpineWriteEvent | ExecutionMemoryEvent>,
   env: PromoterEnv
 ): Promise<void> {
   const approvedTenants = new Set<string>();
   for (const msg of batch.messages) {
+    const event = translatePromotionMessage(msg.body);
+    if (!event) {
+      // G-42: a message that is neither a SpineWriteEvent nor a translatable
+      // execution_memory proposal is poison — retry (queue config decides
+      // DLQ), never score an undefined entity.
+      const raw: unknown = msg.body;
+      console.error(
+        JSON.stringify({
+          event: "memory_promote_untranslatable",
+          body_type: typeof raw,
+          has_entity_id:
+            typeof raw === "object" && raw !== null && "entity_id" in raw,
+        })
+      );
+      msg.retry();
+      continue;
+    }
     try {
-      const wroteApproved = await promote(msg.body, env);
-      if (wroteApproved) approvedTenants.add(msg.body.tenant_id);
+      const wroteApproved = await promote(event, env);
+      if (wroteApproved) approvedTenants.add(event.tenant_id);
       msg.ack();
     } catch (err) {
       console.error("[memory-promoter] promote failed:", err instanceof Error ? err.message : err);

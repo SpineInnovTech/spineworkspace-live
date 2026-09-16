@@ -6,7 +6,12 @@
  * Run: NODE_OPTIONS=--experimental-sqlite npx vitest run src/memory-promoter.integration.test.ts
  */
 import { describe, it, expect, beforeEach } from "vitest";
-import { promote, type SpineWriteEvent } from "./memory-promoter";
+import {
+  promote,
+  translatePromotionMessage,
+  type ExecutionMemoryEvent,
+  type SpineWriteEvent,
+} from "./memory-promoter";
 
 let DatabaseSync: any = null;
 try {
@@ -139,5 +144,26 @@ maybeDescribe("promote() — real SQL integration", () => {
       .get() as any;
     expect(mem.category).toBe("risk");
     expect(mem.governance_state).toBe("staging");
+  });
+
+  it("G-42: an execution_memory event promotes to a staging org_memory candidate", async () => {
+    const outcome: ExecutionMemoryEvent = {
+      type: "execution_memory",
+      proposal_id: "prop-42",
+      handoff_id: "h-42",
+      outcome_status: "verified",
+      evidence: { summary: "Renewal review plan delivered" },
+      tenant_id: "t1",
+      emitted_at: "2026-09-16T00:00:00Z",
+    };
+    const event = translatePromotionMessage(outcome);
+    expect(event).not.toBeNull();
+    await promote(event!, { CACHE_DB: makeD1(db) });
+
+    const mem = db
+      .prepare("SELECT governance_state, lineage_ref FROM org_memory WHERE lineage_ref='prop-42'")
+      .get() as any;
+    expect(mem).toBeTruthy();
+    expect(mem.governance_state).toBe("staging"); // AI-origin — never auto-approves
   });
 });

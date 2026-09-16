@@ -3,7 +3,13 @@
  * (spine-hydration-lifecycle R6.1, R6.2). Pure scorer only (no I/O).
  */
 import { describe, it, expect } from "vitest";
-import { scoreForPromotion, type PromotionSchema, type SpineWriteEvent } from "./memory-promoter";
+import {
+  scoreForPromotion,
+  translatePromotionMessage,
+  type ExecutionMemoryEvent,
+  type PromotionSchema,
+  type SpineWriteEvent,
+} from "./memory-promoter";
 
 const schema: PromotionSchema = {
   memoryCategories: [
@@ -132,5 +138,54 @@ describe("scoreForPromotion — Flow C boundary (AI origin never auto-approves)"
     );
     expect(s.promote).toBe(true);
     expect(s.governanceState).toBe("staging");
+  });
+});
+
+describe("translatePromotionMessage — G-42 execution_memory events", () => {
+  const outcome: ExecutionMemoryEvent = {
+    type: "execution_memory",
+    proposal_id: "prop-1",
+    handoff_id: "h-1",
+    outcome_status: "verified",
+    evidence: { summary: "Renewal review plan delivered" },
+    source: undefined,
+    tenant_id: "t1",
+    emitted_at: "2026-09-16T00:00:00Z",
+  };
+
+  it("translates an execution_memory proposal into a well-formed SpineWriteEvent", () => {
+    const ev2 = translatePromotionMessage(outcome);
+    expect(ev2).not.toBeNull();
+    expect(ev2!.tenant_id).toBe("t1");
+    expect(ev2!.entity_id).toBe("prop-1");
+    expect(ev2!.entity_type).toBe("execution_outcome");
+    expect(ev2!.data?.handoff_id).toBe("h-1");
+    expect(ev2!.data?.outcome_status).toBe("verified");
+  });
+
+  it("lands an unattributed outcome candidate in staging (AI-origin boundary)", () => {
+    const translated = translatePromotionMessage(outcome)!;
+    const s = scoreForPromotion(translated, schema);
+    expect(s.promote).toBe(true);
+    expect(s.governanceState).toBe("staging");
+  });
+
+  it("honors a governed source when one is carried (no AI-origin forcing)", () => {
+    const translated = translatePromotionMessage({ ...outcome, source: "hermes" })!;
+    expect(translated.source).toBe("hermes");
+  });
+
+  it("returns null for a message with no usable tenant/entity identity", () => {
+    expect(translatePromotionMessage({})).toBeNull();
+    expect(translatePromotionMessage({ tenant_id: "t1" })).toBeNull();
+    expect(translatePromotionMessage({ entity_id: "e1" })).toBeNull();
+    expect(translatePromotionMessage(null)).toBeNull();
+  });
+
+  it("passes a well-formed spine.written event through unchanged", () => {
+    const w = ev({ entity_type: "account", entity_id: "a1", source: "salesforce" });
+    const t = translatePromotionMessage(w);
+    expect(t?.entity_id).toBe("a1");
+    expect(t?.entity_type).toBe("account");
   });
 });
