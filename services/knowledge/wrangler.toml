@@ -152,10 +152,10 @@ bindings = [
   { name = "CONSOLIDATOR", class_name = "MemoryConsolidator" }
 ]
 
-# [[env.test.secrets_store_secrets]]
-# binding = "OPENROUTER_API_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "OPENROUTER_API_KEY"
+[[env.test.secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
 
 [env.prod]
 name = "knowledge-prod"
