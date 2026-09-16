@@ -90,6 +90,19 @@ Still open: real vision review (`VISION_API_KEY` unset) and the IW
 MCP/Continuity Bridge handoff path (servers unavailable; file fallback in
 use). Evidence: `run-report.md` "Hardening — 2026-09-16".
 
+**Structural follow-ups registered (2026-09-16)** — the Loop 2 trace and
+write-up alignment measured five code-vs-canon gaps now recorded in
+`docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`:
+**G-39** (canonical writes emit `spine.written` inline post-commit — no
+transactional outbox), **G-40** (three organizational-memory stores compete
+for one lifecycle — `spine.memory_*` dark, `org_memory` live,
+`consolidated_memories` parallel), **G-41** (no first-class memory-review
+endpoint — approval rides the generic write boundary), **G-42**
+(`execution_memory` events don't match `SpineWriteEvent` — outcome-derived
+candidates never promote), **G-43** (`tenant_spine_config` lacks promotion
+policy columns — silent `DEFAULT_SCHEMA` fallback). G-23's residual updated:
+the D1-edge promoter lane is now live-proven; the Neon family stays dark.
+
 ## Known tooling integrity gaps
 
 These are repository-toolchain gaps, not product-path failures. They do not

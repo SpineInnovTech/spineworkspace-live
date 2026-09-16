@@ -221,7 +221,157 @@ redesign:
 > gap for these rules is at the MCP tool surface, recorded precisely as **G-37** rather than
 > re-opened here.
 
+> ## Aligned against the founder platform write-up — 2026-09-16 (live-runtime evidence)
+>
+> Measured at `9b014bc5` (branch `capability-metadata-authority`) against
+> [`FOUNDER-PLATFORM-WRITEUP-2026-09-16.md`](FOUNDER-PLATFORM-WRITEUP-2026-09-16.md), using the
+> Customer Zero Account Loop certification and the Loop 2 memory-promotion trace
+> (`docs/evidence/2026-09-15/customer-zero-account-loop/`). This pass upgrades the method for
+> the covered surfaces: claims rest on **live HTTP + database + queue evidence**, not file reads
+> alone. Scoped banner — the file-level **Describes commit** header is not restamped.
+>
+> **Newly demonstrated live (previously code-only or contracted-only):**
+>
+> - Write-up §19's core rule — *a continuity run must exist before it advances* — is now enforced
+>   and live-verified: `POST /v1/spine/continuity-run` requires an initiating actor, verifies the
+>   `work_id` resolves to a tenant-owned `spine.work_records` row (404 on dangling/cross-tenant),
+>   derives trace/correlation identity, and seeds `stage_history` with the creation event;
+>   `ContinuityRunCanonicalWriter.appendStage` returns whether a row matched and the advance
+>   endpoint returns 404 on a missing run (was a silent no-op). Strengthens **G-20**'s closure
+>   from code-verified to live-verified.
+> - Write-up §20's promotion path — *outcome/source → triage → candidate → governance → staging
+>   or approval → published organizational memory* — ran end to end on the live test tenant:
+>   governed Salesforce-source write auto-promoted `approved`; AI-origin (`triage:`) candidate
+>   landed `staging` and was invisible to `org-search` until a separate human approval with
+>   reviewer identity. `memory_promotion_audit` recorded every decision.
+> - Write-up §8's honesty invariant — *verification ≠ business condition resolved* — was
+>   demonstrated live: the reconciliation re-evaluation kept the renewal signal `detected` and
+>   re-proposed the Work while preserving the human owner.
+>
+> **Defects found and fixed inside this pass (closed, no gap entries needed):**
+>
+> - Queue-consumer dispatch matched exact queue names; env-suffixed bindings
+>   (`memory-promote-test`, `accelerator-trigger-test`) fell through to the normalizer —
+>   the cause of the pre-existing `Unknown stage: undefined` errors. Now suffix-normalized.
+> - `spine.written` emission lived in the unreachable legacy `writeToSpine` path; the active
+>   canonical write path (`writeToEntityCache` + `CanonicalSpineWriter`) never emitted, so
+>   memory promotion was dead code in production. Emit moved to the canonical boundary.
+> - D1 schema drift: `org_memory` lacked the promoter's insert columns and
+>   `memory_promotion_audit` did not exist — reconciled in
+>   `sql-migrations/099_memory_promotion_schema_reconcile.sql`.
+>
+> **New gaps: G-39 through G-43** — all exposed by measuring the write-up's §10/§19/§20 promises
+> against the live path. `spine_relationships` edge emission is implemented in the normalizer
+> and canonical writer but **live account-edge verification is still pending** (recorded here as
+> Not verified rather than inferred). The G-23 residual is updated: the D1-edge promoter path is
+> now live-proven; the Neon `spine.memory_*` family remains unwired — see G-40.
+
 Ranked by structural consequence, not by effort.
+
+---
+
+## G-39 · Canonical writes emit `spine.written` inline post-commit, not through a durable transactional outbox — **MEDIUM** *(new, 2026-09-16)*
+
+**Canon:** write-up §10's pattern is command → mutate canonical state → **write domain
+event/outbox record** → queue downstream processing, so a crash between commit and emit cannot
+silently lose the event. §10 lists the outbox as the reliability mechanism.
+
+**Code:** `services/pipeline/src/index.ts` emits `env.MEMORY_PROMOTE.send({event:"spine.written",…})`
+in a best-effort `try/catch` immediately after the D1 cache and Neon canonical writes succeed —
+the send is outside any transaction and a `catch` only `console.warn`s. There is no outbox table
+or relay in `sql-migrations/` or `services/pipeline/migrations/`.
+
+**Consequence:** a worker crash or queue rejection after canonical commit silently loses the
+memory-promotion event — the write is durable but never becomes a candidate, and nothing records
+that the loss happened. The same pattern applies to other post-write emissions.
+
+**Required fix:** persist a domain-event/outbox row inside the canonical write transaction (or
+the closest D1/Neon atomic boundary), and drive queue emission from a consumer/relay — matching
+the §10 pattern — rather than inline `send`. **OPEN.**
+
+## G-40 · Three organizational-memory stores compete for one canonical lifecycle — **HIGH** *(new, 2026-09-16)*
+
+**Canon:** write-up §20 defines one memory lifecycle: candidate → triage → governance →
+staging/approval → published organizational memory available to authorized Twin/Workbench
+context. One lifecycle implies one authoritative store per plane.
+
+**Code:** three stores coexist. (1) The Neon `spine.memory_items` / `memory_candidates` /
+`memory_promotions` family (084) — the surface contracts' `primaryTable` per **G-23** — is
+persisted but **not wired**: nothing reads or writes it at runtime. (2) The D1-edge `org_memory`
++ `memory_promotion_audit` — written by `services/pipeline/src/memory-promoter.ts` and read by
+`org-search` — is the live path (Loop 2 trace). (3) `consolidated_memories`, written by the
+knowledge service's memory consolidator from `immediate_consolidation` tasks — a second live
+write path with its own lifecycle and no shared governance join to `org_memory`.
+
+**Consequence:** "organizational memory" has no single authority: the contracted plane is dark,
+the live plane is an edge store, and the consolidator maintains a parallel store that the
+promotion governance of §20 does not govern. A reader cannot know which surface is authoritative,
+and approval in one does not propagate to the others.
+
+**Required fix:** designate the authoritative organizational-memory plane per profile/
+environment (D1 edge vs Neon family), reconcile or retire `consolidated_memories` as a distinct
+store, and update the surface contracts to point at the live authority — resolving the **G-23**
+residual rather than layering a fourth store. **OPEN.**
+
+## G-41 · Organizational-memory review has no first-class endpoint — approval rides the generic governed write boundary — **MEDIUM** *(new, 2026-09-16)*
+
+**Canon:** write-up §20 separates *action authorization* from *memory publication* as two
+distinct governance decisions; §8/§21 require the decision to carry reviewer identity, policy,
+and audit evidence as a first-class act.
+
+**Code:** staged → approved transition on `org_memory` is performed by `POST /v1/memory/write`
+on `pipeline-test` — the generic governed write route — with `governance_state:"approved"`,
+`approved_by`, `approved_at`, and a review reason in `data`. It works (live-verified) and the
+audit row is written, but there is no dedicated review surface: no `POST /v1/memory/review` or
+promotion-decision route, no enumeration of pending candidates for a reviewer, and nothing in
+the contract prevents a caller with write authority from self-approving — the separation of
+duties is conventional, not enforced.
+
+**Consequence:** the §20 "separate governance decision" is honored procedurally but not
+structurally; there is no review queue to bind an Approvals surface to, and the write boundary
+cannot distinguish "reviewer approving a candidate" from "writer updating a record."
+
+**Required fix:** add a first-class promotion-decision endpoint (list pending / approve /
+reject with reviewer identity, reason, and policy ref), enforce reviewer ≠ requester where
+required, and keep `/v1/memory/write` for canonical writes only. Binds to the Workbench
+Approvals surface when it exists. **OPEN.**
+
+## G-42 · `execution_memory` events from outcome ingestion do not match the promoter's `SpineWriteEvent` — outcome-derived candidates never promote — **MEDIUM** *(new, 2026-09-16)*
+
+**Canon:** write-up §20 routes *outcomes* into the same governed promotion path as source
+writes — an execution outcome should be able to become a memory candidate.
+
+**Code:** `services/intelligence/src/handoff/outcome-ingestion.ts:118-135` sends
+`{type:"execution_memory", proposal_id, handoff_id, outcome_status, evidence, source,
+tenant_id, occurred_at, emitted_at}` to `MEMORY_PROMOTE`. `handleMemoryPromoteBatch` consumes
+`SpineWriteEvent` (`tenant_id`, `entity_id`, `entity_type`, `name`, `source`, `data`,
+`written_at` — `services/pipeline/src/memory-promoter.ts:30-39`). The execution_memory payload
+carries no `entity_id`/`entity_type`/`data`, so it is processed as a malformed write event at
+best — scored against an undefined entity — and produces no faithful outcome-derived candidate.
+
+**Consequence:** the Loop 2 path silently drops the class of memory the write-up most wants —
+verified-outcome interpretations — while appearing wired end to end.
+
+**Required fix:** translate execution outcomes into a well-formed `SpineWriteEvent` (or add a
+typed `execution_memory` branch to the promoter that constructs the candidate from handoff
+context), with a test asserting an outcome event yields a staging-state candidate. **OPEN.**
+
+## G-43 · `tenant_spine_config` lacks `memory_categories` / `governance_defaults` — promoter silently falls back to `DEFAULT_SCHEMA` — **LOW** *(new, 2026-09-16)*
+
+**Canon:** write-up §20/§12 make promotion policy tenant-governed — categories and governance
+defaults are tenant policy, not platform constants.
+
+**Code:** `services/pipeline/src/memory-promoter.ts` reads tenant promotion config from
+`tenant_spine_config`, but the D1 table has no `memory_categories` / `governance_defaults`
+columns (measured in the Loop 2 trace), so every tenant silently resolves to the hardcoded
+`DEFAULT_SCHEMA`.
+
+**Consequence:** per-tenant promotion policy is inexpressible today; a tenant that needs stricter
+governance (e.g. approval required for all categories) cannot be configured, and the fallback is
+silent — indistinguishable from an intentionally default tenant.
+
+**Required fix:** add the columns (additive migration) and make the fallback observable — log or
+audit-record when a tenant resolves to `DEFAULT_SCHEMA`. **OPEN.**
 
 ---
 
@@ -1227,6 +1377,12 @@ creates the full seven-table family in the 081 Neon style (`spine.memory_items`,
 final-goal record and the ContinuityRun join refs. Still open: runtime wiring of
 `services/continuity` and the memory promoter onto these tables (they currently write
 `org_memory`/`memory_promotion_audit` on the D1 edge), and Neon migration application.
+
+**Cross-reference 2026-09-16 (see G-40).** The D1-edge `org_memory`/`memory_promotion_audit`
+lane is now **live-proven end to end** (Loop 2 trace: canonical write → `spine.written` →
+promotion scoring → governance state → org-search visibility → human approval). The Neon
+`spine.memory_*` family remains dark — the open question is no longer "is the runtime wired" but
+"which store is authoritative," folded into **G-40** with the `consolidated_memories` split.
 
 ---
 
