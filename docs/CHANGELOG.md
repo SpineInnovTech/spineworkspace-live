@@ -24,6 +24,32 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-DOC]** Agent-ready operating pack under `docs/canon/`:
+  `README.md` (pack index + precedence + final architecture principle),
+  `ECOSYSTEM_MAP.md` (six-layer + four-profile ecosystem, ownership table,
+  infrastructure-as-architecture, invariants), `RUNTIME_FLOWS.md` (primary
+  product loop, missing-context flow, development-agent flow, governed
+  execution path, memory/continuity flow), `ACCESS_AND_PROFILES.md` (four
+  access profiles, One Access claims, environment rules), and
+  `SERVICE_AND_CAPABILITY_CATALOG.md` (all `services/*` + key `packages/*`
+  ownership/boundary/status rows, three-state file law, stub manifest
+  template). `AGENTS.md` gained a required reading order, source-of-truth
+  precedence, access-profile matrix, agent start/end session protocol, the
+  planned/stub-file rule, and a known-incomplete-infrastructure section
+  pointing at the Phase-1 runtime inventory. Closes the gap where an agent
+  could read the code but not the operating model: the pack is explicitly
+  downstream of `docs/canonical/` and does not redefine canon.
+  - Proof: docs-only change; no runtime behavior affected. All referenced
+    paths verified to exist in-tree; status claims cite
+    `docs/canonical/PHASE-1-RUNTIME-INVENTORY-EVIDENCE-2026-09-11.md` and the
+    `17-` gap register.
+  - Boundary: catalog status reflects the 2026-09-11 inventory SHA
+    `d4203ef`; not re-measured. Stub-manifest sweep of empty files not
+    performed (proposed follow-up). Sibling-repo AGENTS.md files
+    (iw-mcppool-mcp-server, iw-continuity-bridge, iw-one-auth-ecosystem)
+    are outside this workspace.
+  - Evidence: this entry; pack at `docs/canon/`.
+
 - **[SPINE-UI → SPINE-PROJ → SPINE-ECO → SPINE-AUTH]** Fixed sidebar now
   renders the locked canonical section hierarchy. The live sidebar
   (`ia-sidebar.tsx`) splits the combined "Platform & Administration" umbrella

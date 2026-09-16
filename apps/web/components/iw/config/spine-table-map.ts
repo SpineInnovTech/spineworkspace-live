@@ -728,7 +728,7 @@ export const FRONTEND_BACKEND_TABLE_MAP: FrontendTableContract[] = [
   },
   {
     navId: "connector-marketplace",
-    navLabel: "Connector Marketplace",
+    navLabel: "Connected Ecosystem",
     surfaceType: "table",
     primaryTable: "spine_connector_catalog",
     supportingTables: ["spine_capabilities"],

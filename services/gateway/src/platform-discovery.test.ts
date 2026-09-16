@@ -56,7 +56,15 @@ describe("Workspace Discovery connected tools", () => {
         KNOWLEDGE: {
           fetch: vi.fn(async () => Response.json({ lastHydratedAt: "2026-08-06T00:00:00.000Z" })),
         },
-        SPINE: { fetch: vi.fn() },
+        SPINE: {
+          fetch: vi.fn(async () =>
+            Response.json({
+              success: true,
+              count: 12,
+              data: new Array(12).fill({ status: "available" }),
+            })
+          ),
+        },
         CONNECTOR: { fetch: vi.fn() },
       } as any
     );
@@ -71,11 +79,37 @@ describe("Workspace Discovery connected tools", () => {
         capabilityIds: ["slack.message.send"],
       },
     ]);
-    expect(body.data.connectors).toMatchObject({ connected: 1, degraded: 0 });
+    expect(body.data.connectors).toMatchObject({
+      available: 12,
+      connected: 1,
+      degraded: 0,
+    });
     expect(body.data.capabilities).toEqual([
       { id: "slack.message.send", title: "Slack Message Send", access: "operate" },
     ]);
     expect(JSON.stringify(body)).not.toContain("salesforce-private");
     expect(JSON.stringify(body)).not.toContain("slack-private");
+  });
+
+  it("reports the catalog count as unresolved when the registry is unavailable", async () => {
+    const response = await handleWorkspaceDiscovery(
+      new Request("https://gateway.integratewise.ai/api/v1/workspace/discovery", {
+        headers: { "x-tenant-id": "tenant-a", "x-user-id": "user-a" },
+      }),
+      {
+        DB: createDb(),
+        BFF: { fetch: vi.fn(async () => Response.json({ pending: 0, urgent: 0 })) },
+        KNOWLEDGE: {
+          fetch: vi.fn(async () => Response.json({ lastHydratedAt: "2026-08-06T00:00:00.000Z" })),
+        },
+        SPINE: { fetch: vi.fn(async () => new Response("down", { status: 503 })) },
+        CONNECTOR: { fetch: vi.fn() },
+      } as any
+    );
+    const body = (await response.json()) as any;
+
+    expect(response.status).toBe(200);
+    expect(body.state).toBe("degraded");
+    expect(body.errors.connectors).toMatch(/unresolved/);
   });
 });

@@ -187,7 +187,7 @@ function ConnectorMarketplaceView() {
   return (
     <>
       <PageHeader
-        title="Connector Marketplace"
+        title="Connected Ecosystem"
         description="Certified connectors plus local inventory contracts that can be routed into any projection workbench."
       />
       <StatRow>

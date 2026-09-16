@@ -11,7 +11,7 @@ The Last Auth for Endless Continuity
 → Single EcosystemConnection (L0)
 → One trust boundary for the entire workspace
 → OAuth, API Key, MCP, LLM Call, Direct Connector
-→ Connector Marketplace with pre-built adapters
+→ Connected Ecosystem with discovered capabilities
 → Capability Discovery runs automatically
 → Admin reviews and approves capabilities
 → Connected in minutes. Not weeks.
@@ -118,7 +118,7 @@ What the user experiences: They get exactly the features their role needs. A sal
 
 ---
 
-6. Connector Marketplace
+6. Connected Ecosystem
 
 Instant Scale for the Ecosystem
 
@@ -352,7 +352,7 @@ The Complete Feature Map
 3 Single Source of Truth Platform Core
 4 Human Workbench Experience Core
 5 Feature Composition Experience Core
-6 Connector Marketplace Platform Core
+6 Connected Ecosystem Platform Core
 7 Digital Twin (AI) Intelligence Core
 8 Organizational Memory Platform Core
 9 Governance Platform Core

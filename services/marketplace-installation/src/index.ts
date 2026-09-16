@@ -13,7 +13,8 @@
  *   POST /api/v1/marketplace/installations/:id/identity  — provide identity
  *   POST /api/v1/marketplace/installations/:id/workspace — provide workspace
  *   POST /api/v1/marketplace/installations/:id/consent   — provide consent
- *   POST /api/v1/marketplace/installations/:id/activate  — activate installation
+ *   POST /api/v1/marketplace/installations/:id/activate  — binding → hydrating
+ *   POST /api/v1/marketplace/installations/:id/hydration-complete — hydrating → active
  *
  * Persistence: Cloudflare D1 (per-tenant rows keyed by installation_id).
  * Tenant isolation: x-tenant-id header (injected by Gateway).
@@ -42,6 +43,8 @@ type InstallationStatus =
 
 interface Bindings {
   DB: D1Database;
+  /** Loader service binding — owns the initial hydration (creamy) extract. */
+  LOADER?: Fetcher;
 }
 
 interface D1InstallationRow {
@@ -58,6 +61,7 @@ interface D1InstallationRow {
   connector_binding_id: string | null;
   spine_connection_id: string | null;
   credential_ref: string | null;
+  hydration_ref: string | null;
   granted_scopes: string;
   requested_scopes: string;
   consent_payload: string;
@@ -113,6 +117,19 @@ const ActivateSchema = z.object({
   connectorBindingId: z.string().trim().min(1).max(512),
   spineConnectionId: z.string().trim().min(1).max(512),
   credentialRef: z.string().trim().max(512).optional(),
+  // Initial hydration descriptor — which connector and entity slice to extract.
+  // Optional for channels whose owning service hydrates separately.
+  hydration: z
+    .object({
+      connector: z.string().trim().min(1).max(256),
+      entityTypes: z.array(z.string().trim().min(1).max(128)).min(1).max(64),
+      limit: z.number().int().min(1).max(10_000).optional(),
+    })
+    .optional(),
+});
+
+const HydrationCompleteSchema = z.object({
+  hydrationRef: z.string().trim().min(1).max(512),
 });
 
 // ---------------------------------------------------------------------------
@@ -152,6 +169,7 @@ function rowToInstallation(row: D1InstallationRow) {
     connectorBindingId: row.connector_binding_id ?? undefined,
     spineConnectionId: row.spine_connection_id ?? undefined,
     credentialRef: row.credential_ref ?? undefined,
+    hydrationRef: row.hydration_ref ?? undefined,
     grantedScopes: JSON.parse(row.granted_scopes) as string[],
     requestedScopes: JSON.parse(row.requested_scopes) as string[],
     consentPayload: JSON.parse(row.consent_payload) as Record<string, unknown>,
@@ -509,7 +527,12 @@ app.post("/api/v1/marketplace/installations/:id/consent", async (c) => {
 
 // ---------------------------------------------------------------------------
 // POST /api/v1/marketplace/installations/:id/activate — activate
-// Advances: binding → hydrating → active
+// Advances: binding → hydrating
+//
+// Activation is not a status flip. The initial Spine slice must actually
+// hydrate before the installation may be marked `active` — Canon §21:
+// provider acceptance is not completion; only verified closure is.
+// The install lands in `hydrating`; `hydration-complete` confirms it.
 // ---------------------------------------------------------------------------
 app.post("/api/v1/marketplace/installations/:id/activate", async (c) => {
   try {
@@ -539,25 +562,102 @@ app.post("/api/v1/marketplace/installations/:id/activate", async (c) => {
       return c.json({ error: "invalid_request", details: parsed.error.flatten() }, 400);
     }
 
-    const { connectorBindingId, spineConnectionId, credentialRef } = parsed.data;
+    const { connectorBindingId, spineConnectionId, credentialRef, hydration } = parsed.data;
 
-    // Transition: binding → hydrating
+    // Transition: binding → hydrating. Lineage identifiers are recorded now;
+    // the install does not become active until hydration is confirmed.
     await updateInstallationStatus(c.env.DB, tenantId, installationId, "hydrating", {
       connector_binding_id: connectorBindingId ?? null,
       spine_connection_id: spineConnectionId ?? null,
       credential_ref: credentialRef ?? null,
     });
 
-    // Both lineage identifiers are mandatory. Their owning services must
-    // verify binding and hydration before calling this transition; this state
-    // machine records the evidence references but does not validate them.
+    // Dispatch initial hydration to the Loader (creamy — bounded first extract)
+    // when a hydration descriptor is supplied and the binding is configured.
+    // "unavailable" is reported, not hidden — an undispatched hydration is a
+    // real state the caller must see, not a silent pass to `active`.
+    let hydrationDispatch: "dispatched" | "unavailable" | "not_requested" = "not_requested";
+    if (hydration) {
+      if (c.env.LOADER) {
+        try {
+          const res = await c.env.LOADER.fetch(
+            new Request("http://loader/internal/creamy", {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                "x-tenant-id": tenantId,
+              },
+              body: JSON.stringify({
+                connector: hydration.connector,
+                entityTypes: hydration.entityTypes,
+                options: { limit: hydration.limit ?? 100 },
+              }),
+            })
+          );
+          hydrationDispatch = res.ok ? "dispatched" : "unavailable";
+        } catch {
+          hydrationDispatch = "unavailable";
+        }
+      } else {
+        hydrationDispatch = "unavailable";
+      }
+    }
+
+    const updated = await getInstallation(c.env.DB, tenantId, installationId);
+    return c.json({ data: rowToInstallation(updated!), hydrationDispatch });
+  } catch (error) {
+    if (error instanceof Error && error.message === "tenant_required") {
+      return c.json({ error: "tenant_required" }, 400);
+    }
+    console.error("[marketplace-installation] activate failed", error);
+    return c.json({ error: "internal_error" }, 500);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// POST /api/v1/marketplace/installations/:id/hydration-complete
+// Advances: hydrating → active
+//
+// Called by the hydration owner once the initial Spine slice is confirmed
+// (e.g., the loader's creamy job completes and the first records land). The
+// caller must name the evidence — an opaque hydration reference (job id,
+// batch id, or sync cursor) that can be traced back to the actual extract.
+// ---------------------------------------------------------------------------
+app.post("/api/v1/marketplace/installations/:id/hydration-complete", async (c) => {
+  try {
+    const tenantId = requireTenant(c.req.raw);
+    const installationId = c.req.param("id");
+    if (!installationId) {
+      return c.json({ error: "installation_id_required" }, 400);
+    }
+
+    const row = await getInstallation(c.env.DB, tenantId, installationId);
+    if (!row) {
+      return c.json({ error: "installation_not_found" }, 404);
+    }
+    if (row.status !== "hydrating") {
+      return c.json(
+        {
+          error: "invalid_state",
+          message: `Expected status 'hydrating', got '${row.status}'`,
+        },
+        409
+      );
+    }
+
+    const body = await c.req.json();
+    const parsed = HydrationCompleteSchema.safeParse(body);
+    if (!parsed.success) {
+      return c.json({ error: "invalid_request", details: parsed.error.flatten() }, 400);
+    }
+
     const ts = now();
     await c.env.DB.prepare(
       `UPDATE marketplace_installations
-         SET status = 'active', activated_at = ?, updated_at = ?
+         SET status = 'active', activated_at = ?, updated_at = ?, hydration_ref = ?
          WHERE installation_id = ? AND tenant_id = ?`
     )
-      .bind(ts, ts, installationId, tenantId)
+      .bind(ts, ts, parsed.data.hydrationRef, installationId, tenantId)
       .run();
 
     const updated = await getInstallation(c.env.DB, tenantId, installationId);
@@ -566,7 +666,7 @@ app.post("/api/v1/marketplace/installations/:id/activate", async (c) => {
     if (error instanceof Error && error.message === "tenant_required") {
       return c.json({ error: "tenant_required" }, 400);
     }
-    console.error("[marketplace-installation] activate failed", error);
+    console.error("[marketplace-installation] hydration-complete failed", error);
     return c.json({ error: "internal_error" }, 500);
   }
 });
@@ -595,6 +695,7 @@ async function ensureSchema(db: D1Database): Promise<void> {
       connector_binding_id TEXT,
       spine_connection_id TEXT,
       credential_ref TEXT,
+      hydration_ref TEXT,
       granted_scopes TEXT NOT NULL DEFAULT '[]',
       requested_scopes TEXT NOT NULL DEFAULT '[]',
       consent_payload TEXT NOT NULL DEFAULT '{}',
@@ -618,6 +719,14 @@ async function ensureSchema(db: D1Database): Promise<void> {
     CREATE INDEX IF NOT EXISTS idx_installations_attempt
       ON marketplace_installations(installation_attempt_id);
   `);
+
+  // Additive column for pre-existing tables — CREATE TABLE IF NOT EXISTS does
+  // not retro-fit columns onto an existing table.
+  try {
+    await db.exec("ALTER TABLE marketplace_installations ADD COLUMN hydration_ref TEXT");
+  } catch {
+    // hydration_ref already present
+  }
 
   bootstrapped = true;
 }

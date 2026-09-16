@@ -1213,7 +1213,7 @@ STAGE 3: IDENTITY + AUTH
 ▼
 STAGE 4: CONNECT
 │
-│ Connector Marketplace opens
+│ Connected Ecosystem opens
 │ User selects tools:
 │ → "Connect Salesforce" → OAuth flow → Connected
 │ → "Connect Slack" → OAuth flow → Connected

@@ -256,6 +256,9 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
   let connectedTools: WorkspaceDiscoveryResponse["connectedTools"] = [];
   let capabilities: WorkspaceDiscoveryResponse["capabilities"] = [];
   let connectedToolsAvailable = false;
+  let catalogAvailable = 0;
+  let catalogResolved = false;
+  let degradedCount = 0;
 
   if (bff) {
     try {
@@ -306,9 +309,38 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
         access: "operate",
       }))
       .sort((left, right) => left.title.localeCompare(right.title));
+    // "connected" but not "active" is the degraded lane — the integration is
+    // bound but its last evidence did not confirm a live provider session.
+    degradedCount = evidence.integrations.filter(
+      (integration) => integration.health !== "active"
+    ).length;
     connectedToolsAvailable = true;
   } catch {
     // Discovery fails closed: unavailable activation evidence exposes no tools.
+  }
+
+  // The available-connector count comes from the Spine connector registry,
+  // not a constant. Absence of the SPINE binding is reported as unresolved,
+  // not as zero — "0 available" would falsely claim the catalog is empty.
+  if (env.SPINE) {
+    try {
+      const registryRes = await env.SPINE.fetch(
+        new Request("http://spine/api/v1/spine/connector_registry", {
+          headers: { "x-tenant-id": tenantId },
+        })
+      );
+      if (registryRes.ok) {
+        const registry = (await registryRes.json()) as { count?: number; data?: unknown[] };
+        catalogAvailable = Number.isFinite(registry?.count)
+          ? Number(registry.count)
+          : Array.isArray(registry?.data)
+            ? registry.data.length
+            : 0;
+        catalogResolved = true;
+      }
+    } catch {
+      catalogResolved = false;
+    }
   }
 
   const payload: WorkspaceDiscoveryResponse = {
@@ -321,9 +353,9 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
       { id: "knowledge", route: "/knowledge", state: "partial" },
     ],
     connectors: {
-      available: 0,
+      available: catalogAvailable,
       connected: connectedTools.length,
-      degraded: 0,
+      degraded: degradedCount,
       syncRunning: 0,
     },
     connectedTools,
@@ -357,6 +389,10 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
   }
   if (!connectedToolsAvailable) {
     errors.connectedTools = "Activated connected tools are temporarily unavailable.";
+  }
+  if (!catalogResolved) {
+    errors.connectors =
+      "Connector catalog count is unresolved; 'available' is not authoritative.";
   }
   if (payload.capabilities.length === 0) {
     errors.capabilities =

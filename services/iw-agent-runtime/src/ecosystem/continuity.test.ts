@@ -28,7 +28,7 @@ function bundle(): ContinuityBundle {
 test("Twin grounding includes governed business context even before memory accumulates", () => {
   const context = continuityContext(bundle());
 
-  assert.match(context, /Business context \(governed dimensions\):/);
+  assert.match(context, /Tenant Business Context \(governed dimensions\):/);
   assert.match(context, /domains: customer_success, revenue/);
   assert.match(context, /industry: saas/);
   assert.match(context, /market_position: leader/);

@@ -99,7 +99,7 @@ const PLANS = [
 const FAQ = [
   {
     q: "What does 'connected application' mean?",
-    a: "A connected application is any tool you link through the connector marketplace — CRM, email, calendar, support, finance, development tools, and more. Existing eligible connections are reused across Workbench, Twin, and automation capabilities.",
+    a: "A connected application is any tool your team already has access to — CRM, email, calendar, support, finance, development tools, and more. SpineWorkspace discovers the information and actions available across those approved tools; it does not take ownership of your connections. Existing eligible connections are reused across Workbench, Twin, and automation capabilities.",
   },
   {
     q: "Can I upgrade or downgrade at any time?",

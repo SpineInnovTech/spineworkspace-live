@@ -527,7 +527,7 @@ Governance Workbench
 Twin / AI Workbench
 Platform Admin UI   ← HERE
 Developer UI
-Connector Marketplace UI
+Connected Ecosystem UI
 
              │
              ▼

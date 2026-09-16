@@ -70,7 +70,7 @@ const NAVIGATION: NavSection[] = [
     label: "Platform",
     items: [
       { id: "integration-manager", label: "Integration Manager" },
-      { id: "connector-marketplace", label: "Connector Marketplace" },
+      { id: "connector-marketplace", label: "Connected Ecosystem" },
       { id: "activation-hub", label: "Activation Hub" },
       { id: "capability-manager", label: "Capability Manager" },
       { id: "mcp-pool", label: "MCP Pool" },

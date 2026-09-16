@@ -22,6 +22,11 @@ binding = "DB"
 database_name = "marketplace_installation_dev"
 database_id = "2982a5ef-9083-4ec4-8f65-6030f4b59c66"
 
+# Loader owns the initial hydration (creamy) extract that activate dispatches.
+[[env.dev.services]]
+binding = "LOADER"
+service = "integratewise-loader-staging"
+
 [env.test]
 name = "integratewise-marketplace-installation-test"
 vars = { ENVIRONMENT = "test" }
@@ -31,6 +36,10 @@ binding = "DB"
 database_name = "marketplace_installation_test"
 database_id = "cb6ca3e7-b708-4272-a171-bc1d7e56886a"
 
+[[env.test.services]]
+binding = "LOADER"
+service = "integratewise-loader-staging"
+
 [env.prod]
 name = "integratewise-marketplace-installation-prod"
 vars = { ENVIRONMENT = "production" }
@@ -39,3 +48,7 @@ vars = { ENVIRONMENT = "production" }
 binding = "DB"
 database_name = "marketplace_installation_prod"
 database_id = "6086c9ff-83a1-4bba-9f02-ea1c6f541b31"
+
+[[env.prod.services]]
+binding = "LOADER"
+service = "integratewise-loader"

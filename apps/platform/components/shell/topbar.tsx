@@ -98,7 +98,7 @@ export function Topbar({ discovery, onMenuClick, onTwinClick, scrolled }: Topbar
                       action: "/platform/integration-manager",
                     },
                     {
-                      label: "Connector Marketplace",
+                      label: "Connected Ecosystem",
                       shortcut: "G C",
                       action: "/platform/connector-marketplace",
                     },

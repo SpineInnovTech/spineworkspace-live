@@ -15,7 +15,7 @@ const steps = [
     icon: Plug,
     title: "Connect your applications",
     description:
-      "Connect the systems you already use through the IntegrateWise Connector Marketplace. CRM, email, calendars, communication, support, finance, and development tools can all participate in the same workspace. Existing eligible connections are reused.",
+      "SpineWorkspace works with the systems your team already uses. It discovers the approved information and actions available across them — CRM, email, calendars, communication, support, finance, and development tools — and brings the right pieces together in one workspace. Your tools stay the source of truth.",
   },
   {
     number: "02",

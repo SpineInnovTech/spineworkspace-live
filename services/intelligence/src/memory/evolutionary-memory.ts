@@ -104,11 +104,15 @@ export async function uploadEvolutionaryMemory(
       ...event.metadata,
     };
 
+    // Governance contract: AI-synthesized lineage is not organizational truth.
+    // It lands in the staging lane; only governed promotion may publish it.
+    // (Founder Canon §26 — no AI-continuity inference becomes organizational
+    // memory without Triage/Governance/governed write.)
     await env.D1.prepare(
       `
       INSERT INTO org_memory (id, tenant_id, category, title, content, governance_state, metadata, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, 'published', ?, ?, ?)
-      ON CONFLICT(id) DO UPDATE SET 
+      VALUES (?, ?, ?, ?, ?, 'staging', ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET
         content = excluded.content,
         updated_at = excluded.updated_at,
         metadata = excluded.metadata

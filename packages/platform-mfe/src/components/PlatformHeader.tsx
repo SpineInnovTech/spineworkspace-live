@@ -36,7 +36,7 @@ const MODULE_LABELS: Record<string, string> = {
   "personal-activity": "Activity",
   "work-view": "Work View",
   "integration-manager": "Integration Manager",
-  "connector-marketplace": "Connector Marketplace",
+  "connector-marketplace": "Connected Ecosystem",
   "activation-hub": "Activation Hub",
   "capability-manager": "Capability Manager",
   "mcp-pool": "MCP Pool",

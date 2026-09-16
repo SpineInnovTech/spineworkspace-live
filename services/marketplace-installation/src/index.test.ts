@@ -2,12 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import worker from "./index";
 
-function installationRow() {
+function installationRow(status = "binding") {
   return {
     installation_id: "installation-a",
     installation_attempt_id: "attempt-a",
     channel: "chatgpt",
-    status: "binding" as string,
+    status: status as string,
     external_installation_id: "host-installation-a",
     external_account_id: "account-a",
     external_team_id: null,
@@ -17,6 +17,7 @@ function installationRow() {
     connector_binding_id: null as string | null,
     spine_connection_id: null as string | null,
     credential_ref: null as string | null,
+    hydration_ref: null as string | null,
     granted_scopes: "[]",
     requested_scopes: "[]",
     consent_payload: "{}",
@@ -32,8 +33,8 @@ function installationRow() {
   };
 }
 
-function createDb() {
-  const row = installationRow();
+function createDb(status = "binding") {
+  const row = installationRow(status);
   return {
     row,
     exec: vi.fn(async () => undefined),
@@ -52,6 +53,9 @@ function createDb() {
           if (sql.includes("SET status = 'active'")) {
             row.status = "active";
             row.activated_at = binds[0];
+            if (sql.includes("hydration_ref = ?")) {
+              row.hydration_ref = binds[2];
+            }
           }
           return { success: true };
         }),
@@ -60,10 +64,28 @@ function createDb() {
   };
 }
 
-async function activate(body: Record<string, unknown>, db: ReturnType<typeof createDb>) {
+function activate(body: Record<string, unknown>, db: ReturnType<typeof createDb>, loader?: Fetcher) {
   return worker.fetch!(
     new Request(
       "https://marketplace.internal/api/v1/marketplace/installations/installation-a/activate",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-tenant-id": "tenant-a" },
+        body: JSON.stringify(body),
+      }
+    ),
+    { DB: db as unknown as D1Database, LOADER: loader },
+    { waitUntil: vi.fn(), passThroughOnException: vi.fn() } as unknown as ExecutionContext
+  );
+}
+
+function hydrationComplete(
+  body: Record<string, unknown>,
+  db: ReturnType<typeof createDb>
+) {
+  return worker.fetch!(
+    new Request(
+      "https://marketplace.internal/api/v1/marketplace/installations/installation-a/hydration-complete",
       {
         method: "POST",
         headers: { "content-type": "application/json", "x-tenant-id": "tenant-a" },
@@ -92,7 +114,7 @@ describe("Marketplace activation evidence", () => {
     expect(db.row.status).toBe("binding");
   });
 
-  it("records both lineage references before activation", async () => {
+  it("lands in hydrating — activation is not a status flip", async () => {
     const db = createDb();
     const response = await activate(
       { connectorBindingId: "binding-a", spineConnectionId: "spine-connection-a" },
@@ -101,11 +123,84 @@ describe("Marketplace activation evidence", () => {
     const body = (await response.json()) as any;
 
     expect(response.status).toBe(200);
-    expect(db.row.status).toBe("active");
+    expect(db.row.status).toBe("hydrating");
     expect(body.data).toMatchObject({
-      status: "active",
+      status: "hydrating",
       connectorBindingId: "binding-a",
       spineConnectionId: "spine-connection-a",
     });
+    expect(body.hydrationDispatch).toBe("not_requested");
+  });
+
+  it("dispatches initial hydration to the Loader when a descriptor is supplied", async () => {
+    const db = createDb();
+    const loaderFetch = vi.fn(async (_input: Request) => new Response("{}", { status: 200 }));
+    const response = await activate(
+      {
+        connectorBindingId: "binding-a",
+        spineConnectionId: "spine-connection-a",
+        hydration: { connector: "salesforce", entityTypes: ["account", "contact"] },
+      },
+      db,
+      { fetch: loaderFetch } as unknown as Fetcher
+    );
+    const body = (await response.json()) as any;
+
+    expect(response.status).toBe(200);
+    expect(body.hydrationDispatch).toBe("dispatched");
+    expect(loaderFetch).toHaveBeenCalledOnce();
+    const dispatched = loaderFetch.mock.calls[0]?.[0] as Request;
+    expect(new URL(dispatched.url).pathname).toBe("/internal/creamy");
+    const dispatchedBody = (await dispatched.json()) as any;
+    expect(dispatchedBody).toMatchObject({
+      connector: "salesforce",
+      entityTypes: ["account", "contact"],
+    });
+  });
+
+  it("reports hydration as unavailable when LOADER is not bound", async () => {
+    const db = createDb();
+    const response = await activate(
+      {
+        connectorBindingId: "binding-a",
+        spineConnectionId: "spine-connection-a",
+        hydration: { connector: "salesforce", entityTypes: ["account"] },
+      },
+      db
+    );
+    const body = (await response.json()) as any;
+
+    expect(response.status).toBe(200);
+    expect(body.hydrationDispatch).toBe("unavailable");
+    expect(db.row.status).toBe("hydrating");
+  });
+
+  it("hydration-complete flips hydrating → active with an evidence reference", async () => {
+    const db = createDb("hydrating");
+    const response = await hydrationComplete({ hydrationRef: "creamy-job-123" }, db);
+    const body = (await response.json()) as any;
+
+    expect(response.status).toBe(200);
+    expect(db.row.status).toBe("active");
+    expect(body.data).toMatchObject({
+      status: "active",
+      hydrationRef: "creamy-job-123",
+    });
+  });
+
+  it("hydration-complete requires the evidence reference", async () => {
+    const db = createDb("hydrating");
+    const response = await hydrationComplete({}, db);
+
+    expect(response.status).toBe(400);
+    expect(db.row.status).toBe("hydrating");
+  });
+
+  it("hydration-complete rejects a non-hydrating install", async () => {
+    const db = createDb("binding");
+    const response = await hydrationComplete({ hydrationRef: "creamy-job-123" }, db);
+
+    expect(response.status).toBe(409);
+    expect(db.row.status).toBe("binding");
   });
 });

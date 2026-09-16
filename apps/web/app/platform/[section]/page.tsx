@@ -114,7 +114,7 @@ const PLATFORM_CONFIGS: Record<string, PlatformModuleConfig> = {
     ],
   },
   "connector-marketplace": {
-    title: "Connector Marketplace",
+    title: "Connected Ecosystem",
     category: "Discovery & Connectors",
     description:
       "Browse, certify, and install pre-built and community MCP connectors across 100+ tools.",

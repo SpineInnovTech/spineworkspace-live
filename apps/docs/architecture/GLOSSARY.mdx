@@ -233,7 +233,7 @@ Business need first, One View, One Twin, Agents are workers, Spine is contextual
 | Term | Association |
 |---|---|
 | **One Auth** | Single ecosystem entry for identity; host authority never duplicated. |
-| **One Access** | MFE for identity, tenant/workspace context, sessions, consent, scoped grants, connector marketplace. |
+| **One Access** | MFE for identity, tenant/workspace context, sessions, consent, scoped grants, connected ecosystem. |
 | **Tenant** | Isolated customer environment. Every durable record carries `tenant_id`. Per-tenant D1 routing. |
 | **TenantGate** | Gateway-enforced tenant boundary; every query binds `tenant_id` first. |
 | **Workspace** | Organizational subdivision within a tenant; role-specific projection surface. |
@@ -460,7 +460,7 @@ Business need first, One View, One Twin, Agents are workers, Spine is contextual
 |---|---|
 | **Plugin Marketplace** | External acquisition and embedded activation for AI hosts. |
 | **MCP Marketplace** | External acquisition and tool-first activation. |
-| **Connector Marketplace** | In-product capability activation and expansion. |
+| **Connected Ecosystem** | In-product discovery, authorization, and expansion of capabilities supplied by the customer's connected tools — IW holds governed references, not connection ownership. |
 | **Provider Marketplace** | Provider-native IW packages when provider OAuth/webhook semantics require it. |
 | **MarketplaceInstallation** | State machine: `initiated` → `identity_required` → `workspace_required` → `consent_required` → `binding` → `hydrating` → `active`. |
 | **Activation Hub** | Onboarding completion and intelligence activation. |

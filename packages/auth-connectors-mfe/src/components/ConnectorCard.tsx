@@ -134,7 +134,7 @@ export function ConnectorCard({ connector, installed }: ConnectorCardProps) {
                 color: cssVars.primary,
               }}
             >
-              Installed
+              Connected
             </span>
           )}
         </div>
@@ -218,7 +218,7 @@ export function ConnectorCard({ connector, installed }: ConnectorCardProps) {
             transition: "all 150ms ease",
           }}
         >
-          {installed ? "Installed" : "Install"}
+          {installed ? "Connected" : "Connect"}
         </button>
         <button
           type="button"

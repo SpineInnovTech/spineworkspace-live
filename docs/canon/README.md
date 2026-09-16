@@ -1,0 +1,73 @@
+# docs/canon — Agent-Ready Operating Pack
+
+**Status:** OPERATIONAL MAP — downstream of `docs/canonical/`
+**Authority:** Founder Canon > `docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` >
+ADRs > `docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md` > this pack > generated
+reports/audits.
+**Purpose:** Give any coding agent — Devin, Cursor, MiMo, CI agents — one short,
+executable explanation of the total ecosystem **before** it touches code.
+
+---
+
+## Why this pack exists
+
+Executable software (Workers, schemas, UIs, queues) makes the platform run.
+**Operational intelligence software** — this pack — makes humans and agents
+understand what to build, what not to break, which service owns a fact, where to
+route an action, which profile may use which capability, and how to prove the
+result. Without it, an agent sees a large collection of Workers, files, and
+endpoints and invents an architecture.
+
+This pack is the consolidation layer. The detailed doctrine remains in
+`docs/canonical/` (00 canon, 01 operating model, ADRs, 17 gap register, 18
+glossary). Nothing here redefines canon; where this pack and canon disagree,
+canon wins and the disagreement is a defect in this pack — file it, do not
+"fix" canon by editing these files.
+
+## Required reading order
+
+1. [`ECOSYSTEM_MAP.md`](ECOSYSTEM_MAP.md) — what exists, what each layer owns,
+   the authority chain.
+2. [`RUNTIME_FLOWS.md`](RUNTIME_FLOWS.md) — the product loop, the
+   missing-context flow, and the development-agent flow.
+3. [`ACCESS_AND_PROFILES.md`](ACCESS_AND_PROFILES.md) — the four access
+   profiles, environment matrix, and One Access claims.
+4. [`SERVICE_AND_CAPABILITY_CATALOG.md`](SERVICE_AND_CAPABILITY_CATALOG.md) —
+   every service/package: owner, boundary, dependencies, profile access, status.
+5. Then repository-local READMEs, ADRs, contracts, and tests for the area you
+   are changing.
+
+Then the mandatory behavioral contract:
+[`docs/agent-context/AGENT-OPERATING-CONTRACT.md`](../agent-context/AGENT-OPERATING-CONTRACT.md).
+
+## The final architecture principle
+
+```text
+SpineWorkspace is the product surface.
+Spine is the business-context and Work authority.
+One Access (OneAuth) is the identity and authorization authority.
+IW MCP Gateway is the controlled agent/tool entry point.
+IW MCP Pool is the capability discovery and routing fabric.
+IW Continuity Bridge is the Work/session continuity layer.
+Connector Marketplace is the discovery and activation surface.
+OmniRoute routes governed access to the connected ecosystem.
+Infrastructure makes those contracts operational.
+
+No individual service, connector, host, agent, or marketplace bypasses
+Spine context, One Access, capability governance, approval, audit, or
+reconciliation.
+```
+
+## Other files in this directory
+
+- [`01_CONTEXT_MEMORY_GOVERNANCE_EXECUTION_CONTRACT.md`](01_CONTEXT_MEMORY_GOVERNANCE_EXECUTION_CONTRACT.md)
+  — canon-adjacent contract: Spine Core vs Memory Fabric vs Agent Home vs
+  Fortress ownership, L1–L8 memory planes.
+
+## Maintenance rule
+
+These documents describe the **target operating model plus measured status**.
+Status cells cite the Phase-1 runtime inventory and the `17-` gap register —
+they are evidence, not aspirations. When reality changes, update the status
+cell with a pointer to the new evidence; do not silently edit ownership or
+authority claims (those require an ADR).

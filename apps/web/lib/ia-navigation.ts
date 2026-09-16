@@ -146,7 +146,7 @@ export const commonZone: NavigationGroup = {
       items: [
         {
           id: "activity-feed",
-          label: "Activity Feed",
+          label: "Activity",
           href: "/communications/activity",
           zone: "common",
           icon: "Zap",
@@ -212,7 +212,7 @@ export const commonZone: NavigationGroup = {
       items: [
         {
           id: "documents",
-          label: "Shared",
+          label: "Shared Documents",
           href: "/communications/documents",
           zone: "common",
           icon: "FileText",
@@ -238,7 +238,7 @@ export const commonZone: NavigationGroup = {
         },
         {
           id: "knowledge-base",
-          label: "Knowledge Base",
+          label: "Knowledge",
           href: "/personal/knowledge",
           zone: "common",
           icon: "Library",
@@ -303,7 +303,7 @@ export const platformZone: NavigationGroup = {
   items: [
     {
       id: "integration-manager",
-      label: "Integration Manager",
+      label: "Connected Tools",
       href: "/platform/integrations",
       zone: "platform",
       icon: "Plug",
@@ -313,7 +313,7 @@ export const platformZone: NavigationGroup = {
     },
     {
       id: "connector-marketplace",
-      label: "Connector Marketplace",
+      label: "Connected Ecosystem",
       href: "/platform/marketplace",
       zone: "platform",
       icon: "Store",
@@ -323,7 +323,7 @@ export const platformZone: NavigationGroup = {
     },
     {
       id: "activation-hub",
-      label: "Activation Hub",
+      label: "Workspace Setup",
       href: "/platform/activation",
       zone: "platform",
       icon: "Rocket",
@@ -334,7 +334,7 @@ export const platformZone: NavigationGroup = {
     },
     {
       id: "capability-manager",
-      label: "Capability Manager",
+      label: "Available Actions",
       href: "/platform/capabilities",
       zone: "platform",
       icon: "Zap",
@@ -344,7 +344,7 @@ export const platformZone: NavigationGroup = {
     },
     {
       id: "mcp-pool",
-      label: "MCP Pool",
+      label: "Developer Tools",
       href: "/platform/mcp",
       zone: "platform",
       icon: "Network",
@@ -354,7 +354,7 @@ export const platformZone: NavigationGroup = {
     },
     {
       id: "ai-models",
-      label: "AI Models",
+      label: "AI Settings",
       href: "/platform/models",
       zone: "platform",
       icon: "Brain",
@@ -374,7 +374,7 @@ export const platformZone: NavigationGroup = {
     },
     {
       id: "memory-continuity",
-      label: "Memory & Continuity",
+      label: "Memory & History",
       href: "/platform/memory",
       zone: "platform",
       icon: "Brain",
@@ -384,7 +384,7 @@ export const platformZone: NavigationGroup = {
     },
     {
       id: "automation",
-      label: "Automation",
+      label: "Automations",
       href: "/platform/automation",
       zone: "platform",
       icon: "Cog",
@@ -394,7 +394,7 @@ export const platformZone: NavigationGroup = {
     },
     {
       id: "pipelines",
-      label: "Pipelines",
+      label: "Data Updates",
       href: "/platform/pipelines",
       zone: "platform",
       icon: "Share2",
@@ -404,7 +404,7 @@ export const platformZone: NavigationGroup = {
     },
     {
       id: "governance",
-      label: "Governance",
+      label: "Approvals & Policies",
       href: "/platform/governance",
       zone: "platform",
       icon: "Lock",
@@ -414,7 +414,7 @@ export const platformZone: NavigationGroup = {
     },
     {
       id: "observability",
-      label: "Observability",
+      label: "System Health",
       href: "/platform/observability",
       zone: "platform",
       icon: "Eye",
@@ -450,21 +450,11 @@ export const platformZone: NavigationGroup = {
         },
         {
           id: "admin-roles",
-          label: "Roles",
+          label: "Roles & Permissions",
           href: "/admin/roles",
           zone: "platform",
           icon: "Shield",
-          description: "Role definitions and assignments",
-          spineDomains: ["Governance"],
-          requiresAuth: true,
-        },
-        {
-          id: "admin-permissions",
-          label: "Permissions",
-          href: "/admin/permissions",
-          zone: "platform",
-          icon: "Lock",
-          description: "Resource-level access control",
+          description: "Role definitions, assignments, and access control",
           spineDomains: ["Governance"],
           requiresAuth: true,
         },
@@ -516,26 +506,6 @@ export const platformZone: NavigationGroup = {
           icon: "Shield",
           description: "Security policies, SSO, MFA",
           spineDomains: ["Governance"],
-          requiresAuth: true,
-        },
-        {
-          id: "admin-admin",
-          label: "Admin",
-          href: "/admin/admin",
-          zone: "platform",
-          icon: "Cog",
-          description: "Platform-level administration",
-          spineDomains: ["Platform"],
-          requiresAuth: true,
-        },
-        {
-          id: "admin-paywall",
-          label: "Paywall",
-          href: "/admin/paywall",
-          zone: "platform",
-          icon: "Lock",
-          description: "Feature access control",
-          spineDomains: ["Platform"],
           requiresAuth: true,
         },
       ],

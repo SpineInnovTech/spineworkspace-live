@@ -6,9 +6,9 @@ import { ConnectorMarketplace } from "@/components/views/connector-marketplace";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Connector Marketplace | IW-Spine-Network",
+  title: "Connected Ecosystem | IW-Spine-Network",
   description:
-    "Connect your tools to the IW-Spine-Network. Every integration contributes its capability graph to Spine and becomes accessible to any connected AI runtime.",
+    "Discover what the tools your team already uses can provide. Connect what is missing; SpineWorkspace brings the available information and actions into the work.",
 };
 
 export default function PlatformConnectorsPage() {

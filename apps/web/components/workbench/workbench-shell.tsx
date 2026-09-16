@@ -112,14 +112,14 @@ export function WorkbenchShell({
                 <div className="flex items-center gap-3">
                   <span className="text-xs font-medium text-muted-foreground">Connectors</span>
                   <span className="text-sm">
-                    {workspace.connectors.length} installed
+                    {workspace.connectors.length} connected
                     {workspace.connectors.some((c) => c.onboarding?.hydrationState === "ready")
                       ? " · hydrated"
                       : ""}
                   </span>
                 </div>
               ) : (
-                <p className="text-xs text-muted-foreground">No connectors installed</p>
+                <p className="text-xs text-muted-foreground">No tools connected</p>
               )}
 
               <div className="flex items-center gap-3">

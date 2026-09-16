@@ -237,7 +237,7 @@ function RolesView() {
         <EntityCard
           icon={Layers}
           title="Integration Manager"
-          description="Custom role: INTEGRATION_CONNECT and INTEGRATION_USE for the connector marketplace."
+          description="Custom role: INTEGRATION_CONNECT and INTEGRATION_USE for the connected ecosystem."
           meta="2 members"
           status="Custom"
           tone="positive"

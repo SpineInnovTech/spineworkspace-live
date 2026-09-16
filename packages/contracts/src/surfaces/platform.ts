@@ -87,7 +87,7 @@ export const connectorMarketplaceSurface: SurfaceBackendContract = {
   contractVersion: "1.0.0",
   navId: "connector-marketplace",
   route: "/app/platform/connector-marketplace",
-  label: "Connector Marketplace",
+  label: "Connected Ecosystem",
   projectionId: "platform.connector-marketplace",
   projectionVersion: "1.0.0",
   primaryEntityType: "spine_connector_catalog",

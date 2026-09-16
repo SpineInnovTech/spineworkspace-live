@@ -142,7 +142,7 @@ const navigationGroups: NavGroup[] = [
       },
       {
         id: "connector-marketplace",
-        label: "Connector Marketplace",
+        label: "Connected Ecosystem",
         route: "/platform/connector-marketplace",
         mode: "read",
         kernel: "CAPABILITY",

@@ -313,10 +313,10 @@ export const CORE_SYSTEM_AGENTS: AgentDefinition[] = [
   {
     id: "discovery-agent",
     name: "Discovery Agent",
-    role: "Connector & Schema Discovery",
+    role: "Connected Ecosystem Discovery",
     category: "core",
     description:
-      "Proactively scans connected SaaS tools (Salesforce, Stripe, GitHub, Jira, BigQuery) to discover unmapped tables, fields, and events.",
+      "Discovers what the already-connected ecosystem (Salesforce, Stripe, GitHub, Jira, BigQuery) can safely provide — available information, actions, and unmapped schema — without taking ownership of the connections.",
     systemPrompt:
       "You are the Discovery Agent. You inspect connected third-party APIs and suggest entity mapping candidates.",
     status: "active",

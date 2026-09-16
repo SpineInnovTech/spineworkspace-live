@@ -528,7 +528,7 @@ interface Command {
 | State                  | Visual Treatment                                                                      | Action                         |
 | ---------------------- | ------------------------------------------------------------------------------------- | ------------------------------ |
 | **No entity selected** | Detail pane: centered illustration + "Select an entity to begin" + suggested entities | Show recent + popular entities |
-| **No connected tools** | Entity Explorer: "Connect your first tool" CTA + connector marketplace link           | Prompt to CONNECT step         |
+| **No connected tools** | Entity Explorer: "Connect your first tool" CTA + connected ecosystem link           | Prompt to CONNECT step         |
 | **No search results**  | Search: "No results for 'X'" + "Did you mean?" + create entity option                 | Offer fuzzy match + create     |
 | **No Twin insights**   | Twin bar: collapsed to 0px, no handle visible                                         | Silent — no UI for absence     |
 | **No memory**          | Memory panel: "No accumulated memory yet. Interactions will appear here."             | Inform + reassure              |
@@ -1648,7 +1648,7 @@ interface CapabilityDetailProps {
 
 | State                         | Visual Treatment                                                                          |
 | ----------------------------- | ----------------------------------------------------------------------------------------- |
-| **No connected tools**        | Center: "Connect your first tool to discover capabilities" + CTA to Connector Marketplace |
+| **No connected tools**        | Center: "Connect your first tool to discover capabilities" + CTA to Connected Ecosystem |
 | **No capabilities in filter** | "No capabilities match this filter. Try another."                                         |
 | **Search no results**         | "No capabilities found for 'X'. Search entities or knowledge instead?"                    |
 | **Connector error**           | Card: red border + "Connection error. Retry?"                                             |
@@ -1749,7 +1749,7 @@ Ingress is the **front door** of the platform. It covers every way a user or sys
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-#### 5.2.2 Connector Marketplace
+#### 5.2.2 Connected Ecosystem
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
