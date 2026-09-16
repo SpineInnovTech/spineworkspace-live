@@ -2560,6 +2560,29 @@ export default {
               throw new Error(`[Pipeline] Canonical spine write failed: ${result.error}`);
             }
           }
+
+          // Spine grows → emit spine.written for governed Memory Promotion
+          // (Phase 5). The canonical write path is the governed boundary — the
+          // promotion candidate must originate here. Best-effort: a queue
+          // hiccup never fails the canonical write.
+          if (env.MEMORY_PROMOTE) {
+            try {
+              await env.MEMORY_PROMOTE.send({
+                event: "spine.written",
+                tenant_id: rec.tenant_id,
+                entity_id: rec.id,
+                entity_type: rec.type,
+                name: (rec.data?.name as string) || rec.source_id || rec.id,
+                source: rec.source || "unknown",
+                data: rec.data || {},
+                written_at: new Date().toISOString(),
+              });
+            } catch (emitErr: any) {
+              console.warn(
+                `[pipeline] memory-promote emit skipped (non-fatal): ${emitErr?.message || emitErr}`
+              );
+            }
+          }
         }
       }
 
@@ -2657,7 +2680,9 @@ export default {
     batch: MessageBatch<PipelineQueueMessage | Record<string, unknown>>,
     env: Env
   ): Promise<void> {
-    const queueName = (batch as any).queue;
+    // Environment queues carry a suffix (memory-promote-test, -prod); strip it
+    // so the discriminator matches the logical queue in every environment.
+    const queueName = String((batch as any).queue ?? "").replace(/-(test|prod)$/, "");
 
     // Memory Promotion: spine.written events → score → governed Memory (Phase 5).
     if (queueName === "memory-promote") {

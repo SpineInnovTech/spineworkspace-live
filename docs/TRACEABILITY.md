@@ -52,6 +52,7 @@ governed action → reconciliation → KPI re-evaluation → refreshed Workbench
 | Actions do not bypass governance | Capability/Govern path | Negative authorization tests | Approval state UI | **Live:** 7-stage continuity trace `trace-cz-renewal-001` — governance `allowed` → execution → outcome → verification → reconciliation → canonical_refresh | Demonstrated |
 | Tenant isolation on every durable op | Tenant-scoped SQL; migration 096 | Chain-writer tests | — | Cross-tenant probe | Proven locally |
 | Workbench renders live projection | `/api/v1/spine/signals` → `enrichCanonical` → `SignalCard` lifecycle/linkedWork → Account360View | 76/76 engine tests; mapper contract test; 104/104 visual suite | Live screenshot `account-360-live.png`; axe 0 violations/33 passes | **Live:** `/accounts/acct_demo_001` rendered from real WorkbenchProjection (5 signals, 4 KPIs, 4 Work, honest coverage); release gate PASS; human walkthrough recorded | Demonstrated |
+| Memory promotion is governed (Loop 2) | `spine.written` → `MEMORY_PROMOTE` → `scoreForPromotion` → governance gate → `org_memory` + `memory_promotion_audit`; `org-search` reads approved-only | Promoter unit tests | — | **Live 2026-09-16:** source-governed write → `approved`; AI-origin candidate → `staging` (excluded from grounding) → human approval via governed write → Twin-visible. Two queue/schema defects fixed en route (`loop2-memory-promotion-trace.md`) | Demonstrated |
 
 ## Stop-ship items for the Customer Zero loop
 

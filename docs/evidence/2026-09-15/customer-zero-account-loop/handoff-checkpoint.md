@@ -33,12 +33,28 @@
   `a11y-contrast-manual-check.md`.
 - `_probe{2,3,4}.ts` deleted.
 
+## Loop 2 hardened 2026-09-16 (pipeline-test `019220fb`)
+
+- `spine.written` → `memory-promote-test` → `org_memory` loop is live:
+  governed-source write auto-approves; AI-origin candidate stages;
+  org-search serves approved-only; human approval via `/v1/memory/write`
+  publishes. Trace: `loop2-memory-promotion-trace.md`.
+- Fixed: env-suffix queue misroute (also cured the accelerator-trigger-test
+  "Unknown stage: undefined" errors); canonical path now emits
+  `spine.written`; D1 reconcile migration `099` applied.
+
 ## Known gaps (do not re-discover — see run-report.md)
 
 - Vision review ran dry-run — `VISION_API_KEY` unset.
 - `usage_trend` KPI ungated needs an `ops_metric` seed.
-- `accelerator-trigger-test` throws `Unknown stage: undefined` on
-  `spine_write` messages (pre-existing).
+- `accelerator-trigger-test` misroute FIXED (env-suffix bug) — verify no
+  residual DLQ backlog remains.
+- No dedicated org-memory review endpoint — approval is a governed
+  `/v1/memory/write`; a first-class review route is open hardening.
+- `consolidated_memories` (knowledge consolidator) and `org_memory`
+  (pipeline promoter) are two un-unified memory surfaces.
+- `intelligence` outcome-ingestion emits `execution_memory` events that
+  don't match the promoter's `SpineWriteEvent` shape (audit-only today).
 
 ## Runtime state to know
 

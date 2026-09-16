@@ -119,3 +119,13 @@ event absent on that row only).
   vision-model review still pending.
 - IW MCP / Continuity Bridge servers unavailable — governed handoff path is
   the `handoff-checkpoint.md` file fallback.
+
+### Loop 2 — memory promotion (2026-09-16)
+
+The second closed loop (governed outcome → memory candidate → separate
+review → published Organizational Memory → Twin grounding) is demonstrated
+live. Full trace: `loop2-memory-promotion-trace.md`. Three defects fixed en
+route: env-suffix queue misroute (`memory-promote-test` fell through to the
+normalizer — also explains the pre-existing accelerator-trigger errors), the
+canonical write path never emitting `spine.written`, and test-D1 schema drift
+(migration `099`).
