@@ -113,6 +113,12 @@ block the Customer Zero go-live path unless the affected artifacts are on it.
    Evidence: `docs/evidence/2026-09-15/workbench-certification-gates.md`
    (Tooling anomaly section).
 
+3a. **Projection-engine legacy lint debt** — 13 `no-explicit-any` errors in
+   `packages/projection-engine/src/{types.ts,enrichers/signal-enricher.ts}`
+   (pre-existing `Record<string, any>` metadata fields from `d3989b95`;
+   verified identical on clean HEAD). Same cleanup discipline as item 3 —
+   dedicated pass, not opportunistic. **Status: Pending.**
+
 3. **Signals legacy lint debt** — `services/signals/src/index.ts` carries 10
    pre-existing `no-explicit-any`/`no-unused-vars` errors (July-era code,
    predates lint enforcement). Requires a dedicated behavior-preserving
