@@ -20,7 +20,7 @@ import spineWorker, {
   extractTypedFields,
   type SpineTarget,
 } from "./spine/index";
-import { CanonicalSpineWriter } from "./canonical/canonical-writer";
+import { CanonicalSpineWriter, resolveDatabaseUrl } from "./canonical/canonical-writer";
 import { KpiSignalChainService } from "./canonical/kpi-signal-chain-service";
 import {
   SignalCanonicalWriter,
@@ -2027,7 +2027,7 @@ export default {
         // Enforce tenant isolation — the header is authoritative.
         kpi.tenant_id = tenantId;
 
-        const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
         const service = new KpiSignalChainService(neonSql as any, env.CANONICAL_SPINE_DB);
         const result = await service.writeKpiAndEvaluate(kpi, {
           signalId: body.signal_id,
@@ -2113,7 +2113,7 @@ export default {
           if (!target?.signal_id) {
             return json({ error: "resolve.signal_id required" }, { status: 400 });
           }
-          const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+          const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
           const writer = new SignalCanonicalWriter(neonSql as any, env.CANONICAL_SPINE_DB);
           const res = await writer.resolve(
             target.signal_id,
@@ -2137,7 +2137,7 @@ export default {
         // Enforce tenant isolation — the header is authoritative.
         signal.tenant_id = tenantId;
 
-        const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
         const writer = new SignalCanonicalWriter(neonSql as any, env.CANONICAL_SPINE_DB);
         const result = await writer.write(signal);
 
@@ -2185,7 +2185,7 @@ export default {
       if (!signalId) return json({ error: "signal_id required" }, { status: 400 });
 
       try {
-        const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
         const rows = await neonSql`
           SELECT l.signal_id, l.kpi_id, l.work_id, l.chain_state,
                  s.severity AS signal_severity, s.status AS signal_status,
@@ -2234,7 +2234,7 @@ export default {
           return json({ error: "run_id and stage required" }, { status: 400 });
         }
 
-        const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
         const writer = new ContinuityRunCanonicalWriter(neonSql as any);
         await writer.appendStage(
           body.run_id,
@@ -2276,7 +2276,7 @@ export default {
         // Enforce tenant isolation — the header is authoritative.
         work.tenant_id = tenantId;
 
-        const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
         const service = new WorkSignalChainService(neonSql as any);
         const result = await service.createWorkForSignal(work, body.source_signal_id);
 
@@ -2317,7 +2317,7 @@ export default {
         return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
       }
       try {
-        const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
         const rows = await neonSql`
           SELECT DISTINCT tenant_id, entity_id, entity_type
           FROM spine.signal_records
@@ -2347,7 +2347,7 @@ export default {
           return json({ error: "source_signal_id required" }, { status: 400 });
         }
 
-        const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
         const service = new WorkSignalChainService(neonSql as any);
         await service.verifyWorkForSignal(tenantId, body.source_signal_id);
 
@@ -2432,7 +2432,7 @@ export default {
           }
 
           if (env.DATABASE_URL) {
-            const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+            const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
             const result = await new CanonicalSpineWriter(neonSql, env.CANONICAL_SPINE_DB).write(
               rec as any,
               {
@@ -2473,7 +2473,7 @@ export default {
     if (!env.DATABASE_URL) {
       return json({ error: "DATABASE_URL not configured" }, { status: 503 });
     }
-    const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+    const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
     const { ConnectionBindingCanonicalStore } = await import("./canonical/connection-binding-store");
     const store = new ConnectionBindingCanonicalStore(neonSql as any);
     const capabilityId = url.searchParams.get("capabilityId") || undefined;
@@ -2495,7 +2495,7 @@ export default {
       if (!body.binding || !body.binding.id) {
         return json({ error: "binding with id required" }, { status: 400 });
       }
-      const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+      const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
       const { ConnectionBindingCanonicalStore } = await import("./canonical/connection-binding-store");
       const store = new ConnectionBindingCanonicalStore(neonSql as any);
       await store.upsert(body.binding);

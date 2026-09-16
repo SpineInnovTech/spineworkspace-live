@@ -1,4 +1,4 @@
--- 0015: Tenant scope and verification on link_data
+Enakku vilikku-- 0015: Tenant scope and verification on link_data
 --
 -- link_data carried no tenant_id — relationship rows could not be scoped,
 -- and the /api/v1/pipeline/links routes had no tenant guard. Per the

@@ -11,7 +11,7 @@ import { NextResponse } from "next/server";
  * SharedWorkbench. This is the live source for the /accounts/:accountId
  * reference surface.
  *
- * ?view=<viewPath>  — the resolved Work view (default: account-success/account-360)
+ * ?view=<viewPath>  — the resolved Work view (default: account-360)
  * ?account=<id>     — entity scope for the Account 360 (carried via the view path)
  */
 
@@ -19,7 +19,7 @@ import { loadProjectionRoute } from "@/lib/projection-route-loader";
 import { mapToWorkbenchProjection } from "@integratewise/projection-engine";
 import type { SharedWorkbench } from "@integratewise/projection-engine";
 
-const ACCOUNT_360_VIEW = "account-success/account-360";
+const ACCOUNT_360_VIEW = "account-360";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);

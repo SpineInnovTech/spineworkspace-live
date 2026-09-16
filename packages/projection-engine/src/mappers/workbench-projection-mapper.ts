@@ -141,7 +141,18 @@ function mapSignals(wb: SharedWorkbench): SignalCard[] {
       quality: meta.quality,
       confidence: meta.confidence,
       sourceFreshness: meta.source_freshness,
-      evidenceRefs: Array.isArray(meta.evidence) ? meta.evidence.map(String) : undefined,
+      evidenceRefs: Array.isArray(meta.evidence)
+        ? meta.evidence.map((e: unknown) =>
+            e && typeof e === "object"
+              ? [
+                  (e as Record<string, unknown>).source,
+                  (e as Record<string, unknown>).record_id,
+                ]
+                  .filter(Boolean)
+                  .join(":")
+              : String(e)
+          )
+        : undefined,
       validUntil: meta.valid_until,
       linkedWork: work
         ? {

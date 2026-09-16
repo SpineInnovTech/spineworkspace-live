@@ -313,6 +313,13 @@ export interface Signal {
   metadata?: Record<string, any>;
   actions?: SignalAction[];
   read?: boolean;
+  // Wire-contract fields required by the authorized projection envelope
+  // (apps/web/lib/projection-runtime-contract). Canonical KPI signals carry
+  // these alongside the internal fields above.
+  type?: string;
+  data?: Record<string, unknown>;
+  created_at?: string;
+  acknowledged?: boolean;
 }
 
 export interface SignalAction {

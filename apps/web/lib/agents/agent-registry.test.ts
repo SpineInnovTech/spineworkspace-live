@@ -117,8 +117,12 @@ describe("IntegrateWise Agent Registry & Activation", () => {
   });
 
   it("routes and executes tool calls through OmniRouter", async () => {
-    const { executeToolViaOmniRouter } = await import("./agent-registry");
-    const res = await executeToolViaOmniRouter(
+    // GATE-13: canonical surfaces call the ToolRuntimePort (`executeTool`);
+    // OmniRoute is the bound adapter behind it. Without connector
+    // credentials the port must fail closed with a typed refusal — which is
+    // also the proof that the call routed to the salesforce connector.
+    const { executeTool } = await import("./agent-registry");
+    const res = await executeTool(
       "salesforce.query",
       { soql: "SELECT Id, Name FROM Account LIMIT 5" },
       "sales-twin",
@@ -126,8 +130,8 @@ describe("IntegrateWise Agent Registry & Activation", () => {
       "tenant_customer_zero"
     );
     expect(res).toBeDefined();
-    expect(res.meta).toBeDefined();
-    expect(res.meta.provider).toBe("salesforce");
-    expect(res.meta.connectorId).toBe("salesforce");
+    expect(res.ok).toBe(false);
+    expect(res.error?.code).toBe("CREDENTIALS_MISSING");
+    expect(res.error?.message).toContain("salesforce");
   });
 });

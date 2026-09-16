@@ -29,7 +29,8 @@ export interface Env {
   SIGNALS_DB: D1Database;
   SIGNAL_QUEUE: Queue<SignalMessage>;
   SIGNALS_ANALYTICS?: AnalyticsEngine;
-  PIPELINE: Fetcher; // MANDATORY: All canonical signal writes go through Pipeline (Spine Fabric contract)
+  PIPELINE: Fetcher;
+  SERVICE_SECRET?: string; // MANDATORY: All canonical signal writes go through Pipeline (Spine Fabric contract)
 }
 
 export interface SignalMessage {
@@ -104,6 +105,17 @@ type KpiEvalResult = ReturnType<typeof evaluateKPI>;
  * - Gate refusal     → nothing is written; the gate's reason is returned.
  * Shared by the /signals/evaluate route and the queue-driven trigger consumer.
  */
+
+/** Service-binding fetch to Pipeline with the shared service secret attached.
+ *  cf-worker is not reliably injected on cross-worker binding fetches in this
+ *  estate (observed: 401 internal-only), so internal callers authenticate via
+ *  x-service-secret — the gate's sanctioned second factor. */
+function pipelineFetch(env: Env, req: Request): Promise<Response> {
+  const headers = new Headers(req.headers);
+  if (env.SERVICE_SECRET) headers.set("x-service-secret", env.SERVICE_SECRET);
+  return env.PIPELINE.fetch(new Request(req, { headers }));
+}
+
 async function persistEvaluationResult(
   result: KpiEvalResult,
   requirement: KpiRequirement,
@@ -112,7 +124,7 @@ async function persistEvaluationResult(
 ): Promise<{ emitted: boolean; resolved: boolean; error?: string }> {
   if (!result.signal) {
     if (!result.resolution) return { emitted: false, resolved: false };
-    const res = await env.PIPELINE.fetch(
+    const res = await pipelineFetch(env,
       new Request("http://pipeline/v1/spine/signal/canonical", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
@@ -183,7 +195,7 @@ async function persistEvaluationResult(
     },
   };
 
-  const canonicalRes = await env.PIPELINE.fetch(
+  const canonicalRes = await pipelineFetch(env,
     new Request("http://pipeline/v1/spine/signal/canonical", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
@@ -238,7 +250,7 @@ async function assembleEntityKpiContext(
   evidenceRefs: string[];
   sourceFreshness: Record<string, string>;
 }> {
-  const readRes = await env.PIPELINE.fetch(
+  const readRes = await pipelineFetch(env,
     new Request(
       `http://pipeline/api/v1/pipeline/entities?type=${encodeURIComponent(entityType)}&id=${encodeURIComponent(entityId)}&limit=5`,
       { headers: { "x-tenant-id": tenantId } }
@@ -273,6 +285,9 @@ async function assembleEntityKpiContext(
   const readBody = (await readRes.json()) as {
     entities?: Array<Record<string, any>>;
   };
+  console.log(
+    `[signals] entities read ${entityType}:${entityId} status=${readRes.status} count=${readBody.entities?.length ?? 0} ids=${(readBody.entities ?? []).map((e) => e.id).join(",")}`
+  );
   const record = (readBody.entities ?? []).find(
     (e) => e.id === entityId || e.entity_id === entityId || e.canonical_id === entityId
   ) ?? readBody.entities?.[0];
@@ -338,7 +353,7 @@ async function fetchTenantEntities(
   type: string
 ): Promise<AssembledRecord[] | null> {
   try {
-    const res = await env.PIPELINE.fetch(
+    const res = await pipelineFetch(env,
       new Request(
         `http://pipeline/api/v1/pipeline/entities?type=${encodeURIComponent(type)}&limit=50`,
         { headers: { "x-tenant-id": tenantId } }
@@ -382,7 +397,7 @@ async function readAccountLinkHints(
   try {
     await Promise.all(
       anchors.map(async (anchor) => {
-        const res = await env.PIPELINE.fetch(
+        const res = await pipelineFetch(env,
           new Request(
             `http://pipeline/api/v1/pipeline/relationships?entity_id=${encodeURIComponent(anchor)}&limit=100`,
             { headers: { "x-tenant-id": tenantId } }
@@ -407,7 +422,7 @@ async function readAccountLinkHints(
     await Promise.all(
       anchors.flatMap((anchor) =>
         ["source_id", "target_id"].map(async (param) => {
-          const res = await env.PIPELINE.fetch(
+          const res = await pipelineFetch(env,
             new Request(
               `http://pipeline/api/v1/pipeline/links?${param}=${encodeURIComponent(anchor)}&limit=50`,
               { headers: { "x-tenant-id": tenantId } }
@@ -489,7 +504,7 @@ async function readSignalChain(
   signalId: string
 ): Promise<SignalChainLink | null> {
   try {
-    const res = await env.PIPELINE.fetch(
+    const res = await pipelineFetch(env,
       new Request(
         `http://pipeline/v1/spine/signal/chain?signal_id=${encodeURIComponent(signalId)}`,
         { headers: { "x-tenant-id": tenantId } }
@@ -566,7 +581,7 @@ async function applySignalWorkPolicy(
         ? "Evidence basis is stale or unavailable — refresh required"
         : rec?.objective ?? requirement.name;
 
-  const workRes = await env.PIPELINE.fetch(
+  const workRes = await pipelineFetch(env,
     new Request("http://pipeline/v1/spine/work", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
@@ -738,7 +753,7 @@ router.post("/signals", async (request, env) => {
       // Enforce tenant on the payload from the authoritative message field.
       canonicalSignal.tenant_id = signal.tenant_id;
 
-      const canonicalRes = await env.PIPELINE.fetch(
+      const canonicalRes = await pipelineFetch(env,
         new Request("http://pipeline/v1/spine/signal/canonical", {
           method: "POST",
           headers: {
@@ -770,7 +785,7 @@ router.post("/signals", async (request, env) => {
     }
 
     // MANDATORY: Route through Pipeline for canonical Spine write
-    const pipelineRes = await env.PIPELINE.fetch(
+    const pipelineRes = await pipelineFetch(env,
       new Request("http://pipeline/v1/spine/signal", {
         method: "POST",
         headers: {
@@ -1019,6 +1034,14 @@ export default {
                   priorLink
                 );
               }
+              console.log(
+                `[signals] kpi_eval ${tenantId} ${entityRef} ${requirement.kpiId}: ` +
+                  `emitted=${persisted.emitted} resolved=${persisted.resolved}` +
+                  `${persisted.error ? ` error=${persisted.error}` : ""}` +
+                  `${result.signal ? ` signal=${result.signal.signalId}` : ""}` +
+                  `${result.resolution ? ` resolution=${result.resolution.dedupeKey}` : ""}` +
+                  `${result.gate?.reason ? ` gate="${result.gate.reason}"` : ""}`
+              );
             }
           }
           message.ack();
@@ -1048,7 +1071,7 @@ export default {
     ctx.waitUntil(
       (async () => {
         try {
-          const res = await env.PIPELINE.fetch(
+          const res = await pipelineFetch(env,
             new Request("http://pipeline/v1/spine/signal/due")
           );
           if (!res.ok) {

@@ -172,7 +172,14 @@ describe("projection data policy", () => {
       }
     );
 
-    expect(result.entities[0]).toEqual({ id: "e1", entity_type: "account", name: "Account One" });
+    // metadata is always present on the wire shape (required by the
+    // WorkbenchProjection contract), even when policy prunes it to empty.
+    expect(result.entities[0]).toEqual({
+      id: "e1",
+      entity_type: "account",
+      name: "Account One",
+      metadata: {},
+    });
   });
 
   it("filters actual capabilities to server-permitted capability references", () => {

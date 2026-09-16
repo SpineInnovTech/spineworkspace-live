@@ -646,3 +646,19 @@ export class CanonicalSpineWriter {
     }
   }
 }
+
+/**
+ * DATABASE_URL may arrive as a plain string (var) or as a Secrets Store
+ * binding object (exposes .get() -> Promise<string>). Resolve either shape.
+ */
+export async function resolveDatabaseUrl(env: {
+  DATABASE_URL?: unknown;
+}): Promise<string | undefined> {
+  const v = (env as any).DATABASE_URL;
+  if (!v) return undefined;
+  if (typeof v === "string") return v;
+  if (typeof v === "object" && typeof (v as any).get === "function") {
+    return (await (v as any).get()) as string;
+  }
+  return undefined;
+}

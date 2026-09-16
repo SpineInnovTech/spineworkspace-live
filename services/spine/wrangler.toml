@@ -30,13 +30,13 @@ database_name = "integratewise-spine-staging"
 database_id = "6a8b5b3c-18c7-4d0e-aa10-20d0b71a1abc"
 
 [env.test]
-name = "integratewise-live-test"
+name = "integratewise-spine-test"
 vars = { ENVIRONMENT = "test" }
 
 [[env.test.d1_databases]]
 binding = "DB"
-database_name = "integratewise-spine-staging"
-database_id = "6a8b5b3c-18c7-4d0e-aa10-20d0b71a1abc"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [env.prod]
 name = "integratewise-live-prod"

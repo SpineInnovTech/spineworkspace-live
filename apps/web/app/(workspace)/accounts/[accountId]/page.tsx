@@ -66,6 +66,7 @@ function useAccountProjection(accountId: string): {
         .then((p) => {
           if (!cancelled) {
             setProjection(p);
+            setError(null);
             setLoading(false);
           }
         })

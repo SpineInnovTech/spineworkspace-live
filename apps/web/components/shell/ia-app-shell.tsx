@@ -38,14 +38,15 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
   return (
     <div className="flex h-screen bg-background">
       {/* Desktop Sidebar */}
-      <div
+      <nav
+        aria-label="Workspace"
         className={cn(
           "hidden md:flex flex-col transition duration-300",
           isCollapsed ? "w-16" : "w-64"
         )}
       >
         <IASidebar compact={isCollapsed} />
-      </div>
+      </nav>
 
       {/* Mobile Sidebar */}
       <div
@@ -55,15 +56,15 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
         )}
       >
         <div className="absolute inset-0 bg-black/50" onClick={() => setIsMobileOpen(false)} />
-        <div className="absolute left-0 top-0 bottom-0 w-64 bg-background">
+        <nav aria-label="Workspace mobile" className="absolute left-0 top-0 bottom-0 w-64 bg-background">
           <IASidebar />
-        </div>
+        </nav>
       </div>
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top Bar */}
-        <div className="border-b border-border bg-card h-14 flex items-center px-4 gap-3">
+        <header className="border-b border-border bg-card h-14 flex items-center px-4 gap-3">
           <Button
             variant="ghost"
             size="icon"
@@ -110,13 +111,13 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
               </kbd>
             </button>
           </div>
-        </div>
+        </header>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-auto">{children}</div>
+        <main className="flex-1 overflow-auto">{children}</main>
 
         {/* Status Bar — Canonical System Health (User Path surface) */}
-        <div className="border-t border-border bg-card/80 backdrop-blur-sm px-4 py-1.5 flex items-center gap-4 text-[11px] text-muted-foreground">
+        <footer className="border-t border-border bg-card/80 backdrop-blur-sm px-4 py-1.5 flex items-center gap-4 text-[11px] text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             Spine Fabric: Synced
@@ -137,7 +138,7 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             Auth: Verified
           </span>
-        </div>
+        </footer>
       </div>
 
       {/* Teleport HUD Modal */}

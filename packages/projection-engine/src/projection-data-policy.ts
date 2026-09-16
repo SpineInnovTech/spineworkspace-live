@@ -103,6 +103,9 @@ function redactEntity(
   add("updated_at", entity.updated_at);
   add("provenance", entity.provenance);
   add("metadata", entity.metadata);
+  // The wire contract requires metadata to be a present record; redaction of an
+  // empty metadata object must not remove the key.
+  if (result.metadata === undefined) result.metadata = {};
   return result as unknown as SpineEntity;
 }
 

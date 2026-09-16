@@ -99,7 +99,7 @@ interface CanonicalSignalRow {
   entity_type?: string;
   kpi_id?: string;
   condition?: string;
-  severity?: "critical" | "high" | "medium" | "low";
+  severity?: string;
   lifecycle?: string;
   observed_value?: unknown;
   baseline_value?: unknown;
@@ -131,19 +131,42 @@ interface CanonicalSignalRow {
   } | null;
 }
 
+const SIGNAL_SEVERITIES = new Set(["critical", "high", "medium", "low"]);
+
 function toCanonicalSignal(row: CanonicalSignalRow, tenantId: string): Signal {
   const lifecycle = row.lifecycle ?? "detected";
+  const timestamp = row.last_seen_at ?? row.first_seen_at ?? new Date().toISOString();
+  const acknowledged =
+    lifecycle === "acknowledged" || lifecycle === "in_progress" || lifecycle === "resolved";
+  // The wire Signal severity enum has four levels; anything outside (e.g.
+  // "info" probe signals) projects as "low" with the raw value preserved.
+  const severity = (
+    row.severity && SIGNAL_SEVERITIES.has(row.severity) ? row.severity : "low"
+  ) as Signal["severity"];
   return {
     id: row.signal_id,
+    type: "kpi_condition",
     entity_id: row.entity_id,
     entity_type: row.entity_type ?? "account",
     category: "kpi_condition",
-    severity: row.severity ?? "medium",
+    severity,
     title: row.recommended_work?.objective ?? row.condition ?? "KPI condition",
     description: row.explanation ?? "",
     source: "canonical-kpi",
-    timestamp: row.last_seen_at ?? row.first_seen_at ?? new Date().toISOString(),
-    read: lifecycle === "acknowledged" || lifecycle === "in_progress" || lifecycle === "resolved",
+    timestamp,
+    read: acknowledged,
+    data: {
+      kpi_id: row.kpi_id,
+      lifecycle,
+      raw_severity: row.severity ?? null,
+      condition: row.condition ?? null,
+      observed_value: row.observed_value ?? null,
+      baseline_value: row.baseline_value ?? null,
+      delta: row.delta ?? null,
+      delta_percent: row.delta_percent ?? null,
+    },
+    created_at: row.first_seen_at ?? timestamp,
+    acknowledged,
     metadata: {
       kpi_id: row.kpi_id,
       work_id: row.work?.work_id,

@@ -41,7 +41,8 @@ pattern = "ingress.dev.integratewise.ai"
 custom_domain = true
 
 [env.test]
-name = "integratewise-webhook-ingress-test"
+# Deployed worker name matches the live estate + gateway WEBHOOK_INGRESS binding.
+name = "webhook-ingress-test"
 
 [env.test.vars]
 ENVIRONMENT = "test"

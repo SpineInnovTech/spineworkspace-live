@@ -46,7 +46,7 @@ import {
 } from "@integratewise/types";
 
 import type { QuarantineReasonCode, RecordIdentity } from "@integratewise/types";
-import { CanonicalSpineWriter, type NormalizedRecord } from "../canonical/canonical-writer";
+import { CanonicalSpineWriter, resolveDatabaseUrl, type NormalizedRecord } from "../canonical/canonical-writer";
 
 // NEW: Schema Accessor for S3, S5, S6 stages
 import {
@@ -76,8 +76,12 @@ export interface Env {
   OPENROUTER_API_KEY?: string;
   /** Canonical Spine D1 database (16 root concepts + relationship graph + timeline) */
   CANONICAL_SPINE_DB?: D1Database;
-  /** Neon PostgreSQL connection string (canonical Spine SSOT) */
-  DATABASE_URL?: string;
+  /** Domain entity store (grow_data, run_data, cross_data, decide_data…) */
+  CACHE_DB?: D1Database;
+  /** Entity cache KV */
+  CACHE?: KVNamespace;
+  /** Neon PostgreSQL connection string or Secrets Store binding (canonical Spine SSOT) */
+  DATABASE_URL?: string | { get(): Promise<string> };
 }
 
 type Stage =
@@ -1027,47 +1031,49 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
       entity_type: canonicalType,
       name: spinePayload.name || spinePayload.title || spinePayload.email || "Unnamed",
       source: msg.source,
-      source_id: spinePayload.id || spinePayload.source_id || crypto.randomUUID(),
+      source_id:
+        spinePayload.id ||
+        spinePayload.source_id ||
+        spinePayload.external_id ||
+        crypto.randomUUID(),
       data: spinePayload,
     },
   ];
 
-  // Write to Spine via the routed endpoint — entity_type determines schema.table
+  // Write to Spine — entity_type determines schema.table.
+  // In-process call to the same write path the /v1/spine/{type} route uses:
+  // a service-binding self-fetch cannot prove cf-worker (platform strips it),
+  // and the legacy MCP /invoke hop demands a Bearer token the normalizer does
+  // not hold (observed: 401 Bearer token required / 401 internal-only).
   const entityType = entities[0]?.entity_type || "activity";
 
-  let writeResponse;
-
-  if ((env as any).MCP) {
-    writeResponse = await (env as any).MCP.fetch("http://internal/invoke", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        tool: "spine.write",
-        arguments: {
-          tenant_id: msg.tenant_id,
-          entity_type: canonicalType,
-          entity_id: entities[0].source_id,
-          payload: entities,
-        },
-      }),
+  const spineEntityId = entities[0]?.source_id || crypto.randomUUID();
+  let writeOk = false;
+  let writeError = "";
+  try {
+    if (!env.CACHE_DB || !env.CACHE) {
+      throw new Error("CACHE_DB/CACHE bindings required for sectorize write");
+    }
+    const { writeToEntityCache } = await import("../index");
+    await writeToEntityCache(env.CACHE_DB, env.CACHE, {
+      id: spineEntityId,
+      tenant_id: msg.tenant_id,
+      type: entityType,
+      source_tool: msg.source,
+      source_id: entities[0].source_id,
+      data: spinePayload,
+      created_at: msg.metadata.extracted_at || new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      version: Number(msg.payload.version || 1),
     });
-  } else {
-    const spineUrl = `https://spine/v1/spine/${encodeURIComponent(entityType)}`;
-    writeResponse = await env.SPINE.fetch(
-      new Request(spineUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-tenant-id": msg.tenant_id,
-        },
-        body: JSON.stringify({
-          tenant_id: msg.tenant_id,
-          entities,
-          trace_id: msg.metadata.trace_id,
-        }),
-      })
-    );
+    writeOk = true;
+  } catch (err) {
+    writeError = err instanceof Error ? err.message : String(err);
   }
+
+  const writeResponse = writeOk
+    ? Response.json({ success: true, written: 1, via: "d1-primary", results: [{ id: spineEntityId }] })
+    : new Response(writeError, { status: 500 });
 
   if (!writeResponse.ok) {
     throw new Error(`Spine write failed: ${writeResponse.status} ${await writeResponse.text()}`);
@@ -1119,7 +1125,7 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   // D1 is the best-effort edge cache for fast reads — written but never fatal.
   if (env.DATABASE_URL) {
     try {
-      const neonSql = (await import("@neondatabase/serverless")).neon(env.DATABASE_URL);
+      const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
 
       const canonicalWriter = new CanonicalSpineWriter(neonSql, env.CANONICAL_SPINE_DB);
 
@@ -1129,7 +1135,7 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
         type: entityType,
         data: spinePayload,
         source_tool: msg.source,
-        source_id: spinePayload.id || spinePayload.source_id || spineId,
+        source_id: spinePayload.id || spinePayload.source_id || spinePayload.external_id || spineId,
         created_at: msg.metadata.extracted_at,
         updated_at: new Date().toISOString(),
         version: Number(msg.payload.version || 1),
@@ -1271,7 +1277,13 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
     };
 
     const signal = {
+      id: signalId,
       signal_id: signalId,
+      signal_type: analysis.requires_approval ? "risk_alert" : "entity_matured",
+      tenant_id: msg.tenant_id,
+      source_service: "pipeline-normalizer",
+      event_name: "entity_sectorized",
+      event_data: { spine_id: spineId, entity_type: entityType, hydration_bucket: hydrationBucket },
       spine_id: spineId,
       workspace_id: workspaceId,
       type: analysis.requires_approval ? "risk_alert" : "entity_matured",

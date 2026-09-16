@@ -1,3 +1,7 @@
+name = "integratewise-signals"
+main = "src/index.ts"
+compatibility_date = "2024-11-21"
+
 [observability]
 enabled = true
 [observability.logs]
@@ -7,20 +11,53 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-name = "integratewise-signals"
-main = "src/index.ts"
-compatibility_date = "2024-11-21"
 
 # freshness_check producer — re-evaluate non-terminal KPI conditions so
 # expired evidence degrades honestly rather than persisting silently.
-[triggers]
-crons = ["*/15 * * * *"]
-
+# Cron is scoped to production only: the account's Workers Free plan allows
+# 5 cron triggers total, so test/dev deployments must not register one.
 [env.production]
 name = "integratewise-signals-prod"
 routes = [
   { pattern = "signals.integratewise.com/*", zone_name = "integratewise.com" }
 ]
+
+[env.production.triggers]
+crons = ["*/15 * * * *"]
+
+# ─── TEST — Customer Zero account-loop certification ───
+# Consumes pipeline-test's SIGNAL_QUEUE (queue "signals-test") for
+# kpi_evaluation_requested events; canonical writes route through
+# the PIPELINE service binding (pipeline-test).
+[env.test]
+name = "integratewise-signals-test"
+compatibility_flags = ["nodejs_compat"]
+
+[env.test.vars]
+ENVIRONMENT = "test"
+
+[[env.test.d1_databases]]
+binding = "SIGNALS_DB"
+database_name = "integratewise-signals-test"
+database_id = "c5126c74-9318-405b-9dd7-bc75b039b137"
+
+[[env.test.queues.producers]]
+queue = "signals-test"
+binding = "SIGNAL_QUEUE"
+
+[[env.test.queues.consumers]]
+queue = "signals-test"
+max_batch_size = 100
+max_batch_timeout = 30
+max_retries = 3
+dead_letter_queue = "integratewise-signals-dlq-test"
+
+[[env.test.services]]
+binding = "PIPELINE"
+service = "pipeline-test"
+
+# SIGNALS_ANALYTICS intentionally unbound in test — Analytics Engine is not
+# enabled on this account; the binding is optional in code (writeDataPoint?.).
 
 [[d1_databases]]
 binding = "SIGNALS_DB"
@@ -28,6 +65,7 @@ database_name = "integratewise-signals"
 database_id = "signal-db-prod"
 
 [[queues.producers]]
+queue = "integratewise-signals"
 binding = "SIGNAL_QUEUE"
 
 [[queues.consumers]]
@@ -39,8 +77,4 @@ dead_letter_queue = "integratewise-signals-dlq"
 
 [[analytics_engine_datasets]]
 binding = "SIGNALS_ANALYTICS"
-
-[build]
-command = "npm run build"
-cwd = "."
 

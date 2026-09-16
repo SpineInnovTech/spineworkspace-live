@@ -400,6 +400,20 @@ service = "integratewise-task-management-test"
 binding = "VERCEL_MCP"
 service = "integratewise-vercel-mcp-test"
 
+# One Access — trusted claims producers for the projection boundary.
+# Named entrypoints on the same worker: POST /resolve → authority grant /
+# audience host respectively. Test env co-hosts them on the spine worker
+# because the account is at the Workers plan limit.
+[[env.test.services]]
+binding = "PROJECTION_AUTHORITY"
+service = "integratewise-spine-test"
+entrypoint = "AuthorityResolver"
+
+[[env.test.services]]
+binding = "PROJECTION_AUDIENCE"
+service = "integratewise-spine-test"
+entrypoint = "AudienceResolver"
+
 [[env.test.kv_namespaces]]
 binding = "RATE_LIMITS"
 id = "4a54bcf8dbf04afaaa49a860e7fa8908"

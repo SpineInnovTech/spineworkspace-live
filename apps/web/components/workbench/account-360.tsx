@@ -125,7 +125,12 @@ export function Account360View({ projection }: { projection: WorkbenchProjection
   const pendingApprovals = projection.approvals.filter((a) => a.status === "pending");
 
   return (
-    <div className="h-full overflow-y-auto p-6 space-y-6 max-w-7xl mx-auto">
+    <div
+      role="region"
+      aria-label="Account 360 workbench"
+      tabIndex={0}
+      className="h-full overflow-y-auto p-6 space-y-6 max-w-7xl mx-auto"
+    >
       {/* Context header */}
       <div data-testid="workbench-context-header" className="border-b border-border pb-4">
         <div className="flex items-start justify-between gap-4">

@@ -1,0 +1,33 @@
+# One Access — identity → trusted claims resolution.
+#
+# This worker is the server-side claims producer the Gateway's projection
+# boundary consumes (PROJECTION_AUTHORITY / PROJECTION_AUDIENCE). It is
+# reachable ONLY through service bindings — no public route is configured.
+#
+# Canon: One Access owns identity, session, tenant/workspace/role/profile
+# resolution and trusted claims (docs/canon/ECOSYSTEM_MAP.md). It never owns
+# business truth or tool execution.
+name = "one-access"
+main = "src/index.ts"
+compatibility_date = "2026-07-14"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+[observability.logs]
+enabled = true
+invocation_logs = true
+head_sampling_rate = 1
+
+[[d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
+
+[env.test]
+name = "one-access-test"
+
+[[env.test.d1_databases]]
+binding = "DB"
+database_name = "integratewise-spine-test"
+database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"

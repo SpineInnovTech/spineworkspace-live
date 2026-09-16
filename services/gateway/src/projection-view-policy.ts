@@ -125,6 +125,7 @@ export const EXPLICIT_VIEW_POLICY_REFERENCES = {
     expansion: "context_free",
     calendar: "context_free",
     "cs-accounts-hub": "active_entity",
+    "account-360": "active_entity",
     "cs-account-detail": "active_entity",
     "cs-contacts": "active_entity",
     "cs-meetings": "context_free",

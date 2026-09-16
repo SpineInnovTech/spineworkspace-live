@@ -41,29 +41,36 @@ governed action → reconciliation → KPI re-evaluation → refreshed Workbench
 
 | Requirement | Contract / code | Automated proof | UI proof | Live proof | Status |
 | --- | --- | --- | --- | --- | --- |
-| Account context can be assembled | `assembleAccountContext`; `assembleEntityKpiContext` (account-wide, related records) | 16/16 assembly tests; consumer wired | Attention panel renders DTO | Customer Zero trace | Proven locally |
-| KPI coverage/quality is enforced | `KPIRequirement`, `evaluateKPI`, `assessEvaluationGate` | 23/23 evaluator tests | Panel shows coverage/quality/limits | Live Account evaluation | Proven locally |
-| Signals are durable, idempotent conditions | `signalId = dedupeKey`; `ON CONFLICT (signal_id)` | Writer + dedupe tests | Lifecycle label in panel | Repeated source-change trace | Proven locally |
+| Account context can be assembled | `assembleAccountContext`; `assembleEntityKpiContext` (account-wide, related records) | 16/16 assembly tests; consumer wired | Attention panel renders DTO | **Live:** `entities read account:acct_demo_001 status=200 count=1` (signals tail 12:26) | Demonstrated |
+| KPI coverage/quality is enforced | `KPIRequirement`, `evaluateKPI`, `assessEvaluationGate` | 23/23 evaluator tests | Panel shows coverage/quality/limits | **Live:** 5 KPIs evaluated; 4 emitted "context met", `usage_trend` honestly gated "context missing" | Demonstrated |
+| Signals are durable, idempotent conditions | `signalId = dedupeKey`; `ON CONFLICT (signal_id)` | Writer + dedupe tests | Lifecycle label in panel | **Live:** 2 eval runs → same dedupe-keyed signal ids, upserted not duplicated (5 signal_records rows) | Demonstrated |
 | Signals resolve only on current evidence | `resolve()` update-only; resolver-role guard | Phantom-prevention + guard tests | Resolution display | Verified-recovery trace | Proven locally |
-| Signal links to Work safely, tenant-scoped | `decideSignalWorkAction`; `kpi_signal_links`; unique index | Policy tests; chain-service tests | Linked Work block | Live Work creation | Integrated |
+| Signal links to Work safely, tenant-scoped | `decideSignalWorkAction`; `kpi_signal_links`; unique index | Policy tests; chain-service tests | Linked Work block | **Live:** 4 work_records + 4 kpi_signal_links on `iw-customer-zero` | Demonstrated |
 | Work status never controls signal status | Update actions preserve `work_status` | Policy + lifecycle tests | Review-closure annotation | — | Proven locally |
-| Canonical writes only through Pipeline | G-19 canonical routes; service-binding auth | Arch gate; route tests | — | Pipeline write trace | In progress |
-| Provider acknowledgement is not completion | Chain states; `/v1/spine/work/verify`; promotion route | Chain-service tests | Verification state in panel | Reconciliation trace | Pending |
-| Actions do not bypass governance | Capability/Govern path | Negative authorization tests | Approval state UI | Controlled action trace | In progress |
+| Canonical writes only through Pipeline | G-19 canonical routes; service-binding auth | Arch gate; route tests | — | **Live:** `canonical_spine_write_success canon_3y9j5a neon_written=true`; canonical signal writes via `/v1/spine/signal/canonical` | Demonstrated |
+| Provider acknowledgement is not completion | Chain states; `/v1/spine/work/verify`; promotion route | Chain-service tests | Verification state in panel | **Live:** `run-cz-renewal-001` — verify → reconciliation trigger consumed → KPI re-evaluated (signal stays `detected`, honestly) | Demonstrated |
+| Actions do not bypass governance | Capability/Govern path | Negative authorization tests | Approval state UI | **Live:** 7-stage continuity trace `trace-cz-renewal-001` — governance `allowed` → execution → outcome → verification → reconciliation → canonical_refresh | Demonstrated |
 | Tenant isolation on every durable op | Tenant-scoped SQL; migration 096 | Chain-writer tests | — | Cross-tenant probe | Proven locally |
-| Workbench renders live projection | `/api/v1/spine/signals` → `enrichCanonical` → `SignalCard` lifecycle/linkedWork → Account360View | 76/76 engine tests; mapper contract test | Screenshot matrix — 76/76 across 4 breakpoints + causality | Live backend schema match; vision/a11y/human walkthrough | Proven locally |
+| Workbench renders live projection | `/api/v1/spine/signals` → `enrichCanonical` → `SignalCard` lifecycle/linkedWork → Account360View | 76/76 engine tests; mapper contract test; 104/104 visual suite | Live screenshot `account-360-live.png`; axe 0 violations/33 passes | **Live:** `/accounts/acct_demo_001` rendered from real WorkbenchProjection (5 signals, 4 KPIs, 4 Work, honest coverage); release gate PASS; human walkthrough recorded | Demonstrated |
 
 ## Stop-ship items for the Customer Zero loop
 
-1. **Trigger producers wired, unverified live** — `freshness_check` (15-min
-   cron over non-terminal signal holders) and `reconciliation_completed`
-   (post-verify emit) now exist. Remaining: no new-condition scan for
-   signal-free entities; provider-webhook reconciliation surfaces don't emit
-   yet; neither observed in a live environment.
-2. **Workbench visual verification** — panel is live-wired but has no
-   render-matrix/screenshot evidence. Blocks "UI-visible proof" claim.
-3. **Live Work creation trace** — the consumer is wired; no real
-   trigger → signal → Work run has been observed. Blocks "Demonstrated".
+1. **Trigger producers wired, partially verified live** —
+   `reconciliation_completed` (post-verify emit) was observed live on
+   2026-09-15: the signals worker consumed it and re-evaluated
+   `acct.renewal_timing` (`updated_at` advanced; signal stays `detected` —
+   honest). `freshness_check` cron remains unobserved. Remaining: no
+   new-condition scan for signal-free entities; provider-webhook
+   reconciliation surfaces don't emit yet.
+2. ~~**Workbench visual verification**~~ — **Resolved 2026-09-15**: 104/104
+   visual-suite pass across 4 breakpoints (contract, accessibility,
+   action-state, causality, route-equivalence); live render screenshotted;
+   release gate PASS; human walkthrough recorded
+   (`human-walkthrough.md`).
+3. ~~**Live Work creation trace**~~ — **Resolved 2026-09-15**: full
+   webhook → sectorize → `kpi_evaluation_requested` → eval → signal → Work
+   run observed on live test estate; canonical rows verified in Neon
+   (`run-report.md`).
 4. **Account-linkage verification** — `spine_relationships` is now the
    verified lane (tenant-scoped, normalized-written); `link_data` carries
    tenant scope + verification status post-migration-0015 and serves as hints

@@ -71,19 +71,25 @@ export class EntityAssembler {
     // Primary read path: Service binding to Pipeline worker for policy-normalized entities
     if (this.env?.PIPELINE) {
       try {
-        const typesParam = entityTypes.join(",");
         const res = await this.env.PIPELINE.fetch(
-          `http://internal/v1/spine/entities?type=${encodeURIComponent(typesParam)}&limit=${limit}`,
+          "http://internal/api/v1/pipeline/entities/batch",
           {
+            method: "POST",
             headers: {
+              "Content-Type": "application/json",
               "x-tenant-id": tenant_id,
               "cf-worker": "projection-engine",
             },
+            body: JSON.stringify({ types: entityTypes, limit }),
           }
         );
         if (res.ok) {
           const body: any = await res.json();
-          const list = Array.isArray(body) ? body : body.entities || body.data || [];
+          const list = Array.isArray(body)
+            ? body
+            : body.entities ||
+              body.data ||
+              (body.results ? Object.values(body.results).flat() : []);
           if (list.length > 0) {
             // Check if response contains canonical Spine Fabric entities
             const firstItem = list[0];
@@ -101,10 +107,10 @@ export class EntityAssembler {
                 id: item.id,
                 entity_type: item.entity_type || item.type,
                 name: item.name,
-                status: item.status,
+                status: item.status ?? undefined,
                 metadata: meta,
-                source_tool: item.source_tool || item.source,
-                source_id: item.source_id,
+                source_tool: item.source_tool || item.source || undefined,
+                source_id: item.source_id ?? undefined,
                 tenant_id: item.tenant_id || tenant_id,
                 created_at: item.created_at,
                 updated_at: item.updated_at,
