@@ -876,11 +876,13 @@ app.get("/v1/knowledge/topics", async (c) => {
             LIMIT 50
         `.catch(() => []);
 
-    // Fallback: aggregate from consolidated_memories if no file topics
+    // Fallback: aggregate consolidation rows from org_memory (authoritative
+    // organizational-memory plane — ADR-2026-09-16-01)
     const memoryTopics = await sql`
             SELECT topic as name, COUNT(*) as document_count
-            FROM consolidated_memories
+            FROM org_memory
             WHERE tenant_id = ${tenantId} AND topic IS NOT NULL
+              AND json_extract(metadata, '$.consolidation_type') IS NOT NULL
             GROUP BY topic
             ORDER BY document_count DESC
             LIMIT 20
@@ -930,24 +932,26 @@ app.get("/v1/knowledge/memories", async (c) => {
     let memories;
     if (q) {
       memories = await sql`
-                SELECT id, consolidation_type as type, summary as content,
-                       key_insights as tags, created_at,
-                       CASE WHEN consolidation_type = 'pattern' THEN 'active' ELSE 'active' END as status,
-                       session_count as confidence
-                FROM consolidated_memories
+                SELECT id, category as type, content,
+                       json_extract(metadata, '$.key_insights') as tags, created_at,
+                       'active' as status,
+                       confidence
+                FROM org_memory
                 WHERE tenant_id = ${tenantId}
-                AND (summary ILIKE ${"%" + q + "%"} OR topic ILIKE ${"%" + q + "%"})
+                AND json_extract(metadata, '$.consolidation_type') IS NOT NULL
+                AND (content ILIKE ${"%" + q + "%"} OR topic ILIKE ${"%" + q + "%"})
                 ORDER BY created_at DESC
                 LIMIT 50
             `;
     } else {
       memories = await sql`
-                SELECT id, consolidation_type as type, summary as content,
-                       key_insights as tags, created_at,
+                SELECT id, category as type, content,
+                       json_extract(metadata, '$.key_insights') as tags, created_at,
                        'active' as status,
-                       session_count as confidence
-                FROM consolidated_memories
+                       confidence
+                FROM org_memory
                 WHERE tenant_id = ${tenantId}
+                AND json_extract(metadata, '$.consolidation_type') IS NOT NULL
                 ORDER BY created_at DESC
                 LIMIT 50
             `;
@@ -1035,11 +1039,12 @@ app.get("/v1/memories", async (c) => {
 
   try {
     const memories = await sql`
-      SELECT id, consolidation_type as memory_type, summary as content,
-             session_count as confidence_raw, created_at, topic as source
-      FROM consolidated_memories
+      SELECT id, category as memory_type, content,
+             confidence as confidence_raw, created_at, topic as source
+      FROM org_memory
       WHERE tenant_id = ${tenantId}
-        AND (entity_id = ${entityId} OR metadata->>'entity_id' = ${entityId} OR ${!entityId})
+        AND governance_state = 'approved'
+        AND (entity_id = ${entityId} OR json_extract(metadata, '$.entity_id') = ${entityId} OR json_extract(metadata, '$.account_id') = ${entityId} OR ${!entityId})
       ORDER BY created_at DESC
       LIMIT ${limit}
     `;
@@ -1079,10 +1084,11 @@ app.post("/v1/knowledge/topics", async (c) => {
   }
 
   const id = generateUUID();
+  const now = new Date().toISOString();
   try {
     await sql`
-            INSERT INTO consolidated_memories (id, tenant_id, consolidation_type, summary, topic, session_count)
-            VALUES (${id}, ${tenantId}, 'topic', ${body.name || body.summary || ""}, ${body.name || ""}, 0)
+            INSERT INTO org_memory (id, tenant_id, category, content, topic, confidence, governance_state, metadata, created_at, updated_at)
+            VALUES (${id}, ${tenantId}, 'topic', ${body.name || body.summary || ""}, ${body.name || ""}, 0, 'approved', ${'{"consolidation_type":"topic","source":"knowledge_topics_api"}'}, ${now}, ${now})
         `;
     return c.json({
       success: true,
@@ -1111,8 +1117,8 @@ app.put("/v1/knowledge/topics/:id", async (c) => {
 
   try {
     await sql`
-            UPDATE consolidated_memories
-            SET summary = ${body.name || body.summary || ""}, topic = ${body.name || ""}
+            UPDATE org_memory
+            SET content = ${body.name || body.summary || ""}, topic = ${body.name || ""}, updated_at = ${new Date().toISOString()}
             WHERE id = ${topicId} AND tenant_id = ${tenantId}
         `;
     return c.json({
@@ -1135,7 +1141,7 @@ app.delete("/v1/knowledge/topics/:id", async (c) => {
   const sql = neon(c.env);
 
   try {
-    await sql`DELETE FROM consolidated_memories WHERE id = ${topicId} AND tenant_id = ${tenantId}`;
+    await sql`DELETE FROM org_memory WHERE id = ${topicId} AND tenant_id = ${tenantId}`;
     return c.json({ success: true, correlation_id: correlationId });
   } catch (error: any) {
     return errorResponse(c, correlationId, "DELETE_ERROR", error.message, 500);
@@ -1207,10 +1213,10 @@ app.get("/v1/triage/status", async (c) => {
       sql`SELECT COUNT(*) as cnt FROM ai_sessions WHERE tenant_id = ${tenantId}`.catch(() => [
         { cnt: 0 },
       ]),
-      sql`SELECT COUNT(*) as cnt FROM consolidated_memories WHERE tenant_id = ${tenantId}`.catch(
+      sql`SELECT COUNT(*) as cnt FROM org_memory WHERE tenant_id = ${tenantId} AND json_extract(metadata, '$.consolidation_type') IS NOT NULL`.catch(
         () => [{ cnt: 0 }]
       ),
-      sql`SELECT COUNT(*) as cnt FROM consolidated_memories WHERE tenant_id = ${tenantId} AND created_at > NOW() - INTERVAL '24 hours'`.catch(
+      sql`SELECT COUNT(*) as cnt FROM org_memory WHERE tenant_id = ${tenantId} AND json_extract(metadata, '$.consolidation_type') IS NOT NULL AND created_at > NOW() - INTERVAL '24 hours'`.catch(
         () => [{ cnt: 0 }]
       ),
     ]);
@@ -1375,14 +1381,25 @@ Respond with ONLY a JSON object:
       recurringThemes = [...new Set(items.map((i: any) => i.category))];
     }
 
-    // 5. Write consolidated memory to D1 (DECISION 22: Cloudflare-only)
+    // 5. Write consolidated memory to org_memory — the authoritative
+    // organizational-memory plane (ADR-2026-09-16-01). Inputs are approved
+    // triage items, so the consolidation lands governance_state='approved'.
     const memoryId = crypto.randomUUID();
     const consolidationType = type === "weekly" ? "pattern" : type === "daily" ? "user" : "topic";
 
     try {
       await sql`
-        INSERT INTO consolidated_memories (id, tenant_id, consolidation_type, topic, summary, key_insights, recurring_themes, action_patterns, session_count, time_range_start, time_range_end, created_at)
-        VALUES (${memoryId}, ${tenantId}, ${consolidationType}, ${category}, ${summary}, ${JSON.stringify(keyInsights)}, ${JSON.stringify(recurringThemes)}, ${JSON.stringify([])}, ${items.length}, ${startTime.toISOString()}, ${now.toISOString()}, ${now.toISOString()})
+        INSERT INTO org_memory (id, tenant_id, topic, category, content, governance_state, confidence, metadata, created_at, updated_at)
+        VALUES (${memoryId}, ${tenantId}, ${category}, ${consolidationType}, ${summary}, 'approved', ${items.length}, ${JSON.stringify({
+          consolidation_type: consolidationType,
+          key_insights: keyInsights,
+          recurring_themes: recurringThemes,
+          action_patterns: [],
+          session_count: items.length,
+          time_range_start: startTime.toISOString(),
+          time_range_end: now.toISOString(),
+          source: "knowledge_consolidate_api",
+        })}, ${now.toISOString()}, ${now.toISOString()})
       `;
       consolidatedCount++;
     } catch (storeErr: any) {

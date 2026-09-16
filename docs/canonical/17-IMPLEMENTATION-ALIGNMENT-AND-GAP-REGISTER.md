@@ -261,10 +261,11 @@ redesign:
 >   `sql-migrations/099_memory_promotion_schema_reconcile.sql`.
 >
 > **New gaps: G-39 through G-43** — all exposed by measuring the write-up's §10/§19/§20 promises
-> against the live path. G-39, G-41, G-42, G-43 were **closed the same day** (outbox,
-> first-class review endpoints, execution_memory translation, tenant-policy columns); **G-40
-> stays OPEN — it is an authority decision** (which of the three memory stores is canonical),
-> not an implementation defect. `spine_relationships` edge emission is implemented in the
+> against the live path. **All five closed the same day:** G-39 (outbox), G-41 (first-class
+> review endpoints), G-42 (execution_memory translation), G-43 (tenant-policy columns), and
+> G-40 — resolved by founder authority decision designating `org_memory` (D1 edge) the
+> authoritative organizational-memory plane ([ADR-2026-09-16-01](./adr/ADR-2026-09-16-01-org-memory-authority.md)).
+> `spine_relationships` edge emission is implemented in the
 > normalizer and canonical writer but **live account-edge verification is still pending**
 > (recorded here as Not verified rather than inferred). The G-23 residual is updated: the
 > D1-edge promoter path is now live-proven; the Neon `spine.memory_*` family remains unwired —
@@ -307,7 +308,7 @@ durability, ready-only delivery, retry-after-queue-failure, stale→orphaned). *
 batch, so a crash in that narrow seam still loses intent without an orphan record; closing it
 needs the insert folded into the domain-table batch.
 
-## G-40 · Three organizational-memory stores compete for one canonical lifecycle — **HIGH** *(new, 2026-09-16)*
+## G-40 · Three organizational-memory stores compete for one canonical lifecycle — **HIGH · CLOSED 2026-09-16 by authority decision** *(new, 2026-09-16)*
 
 **Canon:** write-up §20 defines one memory lifecycle: candidate → triage → governance →
 staging/approval → published organizational memory available to authorized Twin/Workbench
@@ -330,6 +331,21 @@ and approval in one does not propagate to the others.
 environment (D1 edge vs Neon family), reconcile or retire `consolidated_memories` as a distinct
 store, and update the surface contracts to point at the live authority — resolving the **G-23**
 residual rather than layering a fourth store. **OPEN.**
+
+**Decision 2026-09-16 — CLOSED (authority decision).** Founder designated **`org_memory`
+(D1 edge)** the single authoritative organizational-memory plane —
+[ADR-2026-09-16-01](./adr/ADR-2026-09-16-01-org-memory-authority.md). Implemented: the memory
+consolidator now writes `org_memory` under the governed lifecycle (consolidations of approved
+triage items land `approved`; consolidations of raw sessions land `staging` and enter
+`/v1/memory/promotion/*` review); knowledge-service endpoints query `org_memory` directly
+(consolidation rows identified via `metadata.consolidation_type`); Entity 360 memory reads are
+`approved`-scoped and match `metadata.account_id`; the unwired Neon `continuity.memories`
+helper was removed; `db-shim` retains a `consolidated_memories → org_memory` rewrite as a
+safety net. `spine.memory_*` (Neon) is the reserved future prod-tier family — dark, not
+authoritative; provisioning it requires a superseding ADR. Residual: pre-existing
+`consolidated_memories` rows are not backfilled (table held no production-critical data);
+`memory_entries`, `personal_memory`, and AI-continuity stores are separate planes, out of scope
+of this decision.
 
 ## G-41 · Organizational-memory review has no first-class endpoint — approval rides the generic governed write boundary — **MEDIUM · CLOSED 2026-09-16** *(new, 2026-09-16)*
 

@@ -99,10 +99,14 @@ drain per write + `scheduled` hook), G-41 (`GET /v1/memory/promotion/pending`
 cross-tenant, 409 non-staging, audit row), G-42 (`translatePromotionMessage`
 — `execution_memory` → `execution_outcome` staging candidate; verified
 outcomes score as decision-grade), G-43 (`tenant_spine_config` policy
-columns + observable `memory_promotion_schema_fallback` log). **Still open:**
-G-40 — three org-memory stores compete for one lifecycle; resolving it is an
-authority decision, not a code fix. G-23's residual updated: the D1-edge
-promoter lane is live-proven; the Neon family stays dark.
+columns + observable `memory_promotion_schema_fallback` log). **G-40 closed by authority decision (2026-09-16):** founder designated
+`org_memory` (D1 edge) the authoritative organizational-memory plane —
+`docs/canonical/adr/ADR-2026-09-16-01-org-memory-authority.md`. The
+consolidator now writes `org_memory` under the governed lifecycle (approved
+inputs → `approved`; raw sessions → `staging` review), knowledge endpoints
+query `org_memory` directly, and the unwired Neon `continuity.memories`
+helper was removed. `spine.memory_*` (Neon) is the reserved future prod-tier
+family — dark; provisioning requires a superseding ADR.
 
 ## Known tooling integrity gaps
 

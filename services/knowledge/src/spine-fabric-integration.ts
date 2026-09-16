@@ -419,54 +419,7 @@ export async function writeKnowledgeEmbeddings(
   return spineEmbeddings;
 }
 
-/**
- * Write memory to Spine Fabric.
- * 
- * This replaces the legacy `consolidated_memories` and `org_memory` table writes.
- */
-export async function writeMemory(
-  sql: any,
-  params: {
-    tenant_id: string;
-    entity_id: string;
-    content: Record<string, unknown>;
-    state: "captured" | "triaged" | "promoted" | "archived";
-    confidence: number;
-    relevance: number;
-  }
-): Promise<void> {
-  const { tenant_id, entity_id, content, state, confidence, relevance } = params;
-  const now = new Date().toISOString();
-  
-  // Write to continuity.memories (canonical schema)
-  await sql`
-    INSERT INTO continuity.memories (
-      tenant_id,
-      entity_id,
-      content,
-      state,
-      confidence,
-      relevance,
-      scope,
-      evidence_ids,
-      related_canonical_ids,
-      metadata
-    ) VALUES (
-      ${tenant_id}::uuid,
-      ${entity_id}::uuid,
-      ${JSON.stringify(content)}::jsonb,
-      ${state},
-      ${confidence},
-      ${relevance},
-      'organization',
-      '[]'::jsonb,
-      '[]'::jsonb,
-      ${JSON.stringify({
-        created_at: now,
-        updated_at: now,
-        created_by: "knowledge_service",
-      })}
-    )
-    ON CONFLICT DO NOTHING
-  `;
-}
+// NOTE: organizational memory writes live in D1 `org_memory` — the authoritative
+// organizational-memory plane (ADR-2026-09-16-01). The former `writeMemory`
+// helper targeting Neon `continuity.memories` was removed: it was never wired
+// into the service and represented a competing memory store.

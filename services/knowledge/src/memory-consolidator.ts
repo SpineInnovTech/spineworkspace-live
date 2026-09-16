@@ -58,6 +58,7 @@ interface SessionMemory {
   entities_mentioned: string[];
   sentiment: number;
   created_at: string;
+  source_approved?: boolean;
 }
 
 interface ConsolidatedMemory {
@@ -75,6 +76,7 @@ interface ConsolidatedMemory {
   time_range_start: string;
   time_range_end: string;
   created_at: string;
+  governance_state?: string;
 }
 
 // =============================================================================
@@ -348,20 +350,24 @@ async function processHourlyConsolidation(env: Env, task: ConsolidationTask): Pr
     const summary = await generateTopicSummary(env, task.tenant_id, topic, topicSessions);
 
     // Store consolidated memory
-    await storeConsolidatedMemory(env, {
-      id: crypto.randomUUID(),
-      tenant_id: task.tenant_id,
-      consolidation_type: "topic",
-      topic,
-      summary: summary.summary,
-      key_insights: summary.insights,
-      recurring_themes: summary.themes,
-      action_patterns: summary.actions,
-      session_count: topicSessions.length,
-      time_range_start: task.start_time,
-      time_range_end: task.end_time,
-      created_at: new Date().toISOString(),
-    });
+    await storeConsolidatedMemory(
+      env,
+      {
+        id: crypto.randomUUID(),
+        tenant_id: task.tenant_id,
+        consolidation_type: "topic",
+        topic,
+        summary: summary.summary,
+        key_insights: summary.insights,
+        recurring_themes: summary.themes,
+        action_patterns: summary.actions,
+        session_count: topicSessions.length,
+        time_range_start: task.start_time,
+        time_range_end: task.end_time,
+        created_at: new Date().toISOString(),
+      },
+      topicSessions.every((s) => s.source_approved)
+    );
   }
 }
 
@@ -389,20 +395,24 @@ async function processDailyConsolidation(env: Env, task: ConsolidationTask): Pro
 
     const summary = await generateUserSummary(env, task.tenant_id, userId, userSessions);
 
-    await storeConsolidatedMemory(env, {
-      id: crypto.randomUUID(),
-      tenant_id: task.tenant_id,
-      consolidation_type: "user",
-      user_id: userId,
-      summary: summary.summary,
-      key_insights: summary.insights,
-      recurring_themes: summary.themes,
-      action_patterns: summary.actions,
-      session_count: userSessions.length,
-      time_range_start: task.start_time,
-      time_range_end: task.end_time,
-      created_at: new Date().toISOString(),
-    });
+    await storeConsolidatedMemory(
+      env,
+      {
+        id: crypto.randomUUID(),
+        tenant_id: task.tenant_id,
+        consolidation_type: "user",
+        user_id: userId,
+        summary: summary.summary,
+        key_insights: summary.insights,
+        recurring_themes: summary.themes,
+        action_patterns: summary.actions,
+        session_count: userSessions.length,
+        time_range_start: task.start_time,
+        time_range_end: task.end_time,
+        created_at: new Date().toISOString(),
+      },
+      userSessions.every((s) => s.source_approved)
+    );
   }
 
   // 2. Account-level consolidation
@@ -413,20 +423,24 @@ async function processDailyConsolidation(env: Env, task: ConsolidationTask): Pro
 
     const summary = await generateAccountSummary(env, task.tenant_id, accountId, accountSessions);
 
-    await storeConsolidatedMemory(env, {
-      id: crypto.randomUUID(),
-      tenant_id: task.tenant_id,
-      consolidation_type: "account",
-      account_id: accountId,
-      summary: summary.summary,
-      key_insights: summary.insights,
-      recurring_themes: summary.themes,
-      action_patterns: summary.actions,
-      session_count: accountSessions.length,
-      time_range_start: task.start_time,
-      time_range_end: task.end_time,
-      created_at: new Date().toISOString(),
-    });
+    await storeConsolidatedMemory(
+      env,
+      {
+        id: crypto.randomUUID(),
+        tenant_id: task.tenant_id,
+        consolidation_type: "account",
+        account_id: accountId,
+        summary: summary.summary,
+        key_insights: summary.insights,
+        recurring_themes: summary.themes,
+        action_patterns: summary.actions,
+        session_count: accountSessions.length,
+        time_range_start: task.start_time,
+        time_range_end: task.end_time,
+        created_at: new Date().toISOString(),
+      },
+      accountSessions.every((s) => s.source_approved)
+    );
 
     // Send account health signal to Think service
     if (summary.risk_level && summary.risk_level !== "normal") {
@@ -463,19 +477,23 @@ async function processWeeklyConsolidation(env: Env, task: ConsolidationTask): Pr
   // Extract cross-cutting patterns
   const patterns = await extractCrossAccountPatterns(env, task.tenant_id, memories);
 
-  await storeConsolidatedMemory(env, {
-    id: crypto.randomUUID(),
-    tenant_id: task.tenant_id,
-    consolidation_type: "pattern",
-    summary: patterns.summary,
-    key_insights: patterns.insights,
-    recurring_themes: patterns.themes,
-    action_patterns: patterns.best_practices,
-    session_count: memories.length,
-    time_range_start: task.start_time,
-    time_range_end: task.end_time,
-    created_at: new Date().toISOString(),
-  });
+  await storeConsolidatedMemory(
+    env,
+    {
+      id: crypto.randomUUID(),
+      tenant_id: task.tenant_id,
+      consolidation_type: "pattern",
+      summary: patterns.summary,
+      key_insights: patterns.insights,
+      recurring_themes: patterns.themes,
+      action_patterns: patterns.best_practices,
+      session_count: memories.length,
+      time_range_start: task.start_time,
+      time_range_end: task.end_time,
+      created_at: new Date().toISOString(),
+    },
+    memories.every((m) => m.governance_state === "approved")
+  );
 
   // Update knowledge base with extracted patterns
   await updateKnowledgeBase(env, task.tenant_id, patterns);
@@ -562,7 +580,7 @@ async function fetchRecentSessions(
   endTime: string
 ): Promise<SessionMemory[]> {
   const approved = await fetchApprovedTriageItems(env, tenantId, startTime, endTime);
-  if (approved.length > 0) return approved;
+  if (approved.length > 0) return approved.map((s) => ({ ...s, source_approved: true }));
 
   try {
     const url = new URL("http://internal/iq/sessions");
@@ -580,7 +598,7 @@ async function fetchRecentSessions(
     if (!response.ok) return [];
 
     const data = (await response.json()) as { items: SessionMemory[] };
-    return data.items || [];
+    return (data.items || []).map((s) => ({ ...s, source_approved: false }));
   } catch (error) {
     console.error("Error fetching sessions:", error);
     return [];
@@ -594,41 +612,39 @@ async function fetchWeeklyConsolidatedMemories(
   endTime: string
 ): Promise<ConsolidatedMemory[]> {
   try {
-    // DECISION 22: D1 is canonical store
+    // G-40: org_memory is the authoritative plane; consolidation payload fields
+    // round-trip through `metadata` (see storeConsolidatedMemory).
     const { results } = await env.DB.prepare(
-      `SELECT * FROM consolidated_memories
+      `SELECT * FROM org_memory
        WHERE tenant_id = ? AND created_at >= ? AND created_at <= ?
-         AND consolidation_type IN ('topic', 'user', 'account')
+         AND category IN ('topic', 'user', 'account')
+         AND json_extract(metadata, '$.consolidation_type') IS NOT NULL
        ORDER BY created_at DESC`
     )
       .bind(tenantId, startTime, endTime)
       .all();
 
-    return (results || []).map((row: any) => ({
-      id: row.id,
-      tenant_id: row.tenant_id,
-      consolidation_type: row.consolidation_type,
-      topic: row.topic,
-      user_id: row.user_id,
-      account_id: row.account_id,
-      summary: row.summary,
-      key_insights:
-        typeof row.key_insights === "string"
-          ? JSON.parse(row.key_insights)
-          : row.key_insights || [],
-      recurring_themes:
-        typeof row.recurring_themes === "string"
-          ? JSON.parse(row.recurring_themes)
-          : row.recurring_themes || [],
-      action_patterns:
-        typeof row.action_patterns === "string"
-          ? JSON.parse(row.action_patterns)
-          : row.action_patterns || [],
-      session_count: row.session_count,
-      time_range_start: row.time_range_start,
-      time_range_end: row.time_range_end,
-      created_at: row.created_at,
-    }));
+    return (results || []).map((row: any) => {
+      const meta =
+        typeof row.metadata === "string" ? JSON.parse(row.metadata || "{}") : row.metadata || {};
+      return {
+        id: row.id,
+        tenant_id: row.tenant_id,
+        consolidation_type: row.category,
+        topic: row.topic,
+        user_id: meta.user_id,
+        account_id: meta.account_id,
+        summary: row.content,
+        key_insights: meta.key_insights || [],
+        recurring_themes: meta.recurring_themes || [],
+        action_patterns: meta.action_patterns || [],
+        session_count: meta.session_count ?? row.confidence ?? 0,
+        time_range_start: meta.time_range_start,
+        time_range_end: meta.time_range_end,
+        created_at: row.created_at,
+        governance_state: row.governance_state,
+      };
+    });
   } catch (error) {
     console.error("Error fetching weekly memories:", error);
     return [];
@@ -858,31 +874,51 @@ function createFallbackSummary(sessions: SessionMemory[]): SummaryResult {
 // STORAGE & SIGNALS
 // =============================================================================
 
-async function storeConsolidatedMemory(env: Env, memory: ConsolidatedMemory): Promise<void> {
+/**
+ * Write a consolidation into org_memory — the authoritative organizational-memory
+ * plane (ADR-2026-09-16-01). Consolidation payload fields that have no org_memory
+ * column are preserved in `metadata`; `consolidation_type` maps to `category` and
+ * `session_count` is stored in `confidence` (the established read convention:
+ * entity-memories divides by 10 and clamps to 1). Consolidations of approved
+ * triage items land `approved`; consolidations of raw/unapproved sessions land
+ * `staging` so they enter the governed review path instead of bypassing it.
+ */
+async function storeConsolidatedMemory(
+  env: Env,
+  memory: ConsolidatedMemory,
+  inputsApproved: boolean
+): Promise<void> {
+  const now = new Date().toISOString();
   try {
-    // DECISION 22: D1 is canonical store
+    // G-40: org_memory is the authoritative organizational-memory plane.
     await env.DB.prepare(
-      `INSERT INTO consolidated_memories
-         (id, tenant_id, consolidation_type, topic, user_id, account_id, summary,
-          key_insights, recurring_themes, action_patterns, session_count,
-          time_range_start, time_range_end, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO org_memory
+         (id, tenant_id, topic, category, content, governance_state, confidence,
+          metadata, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
       .bind(
         memory.id,
         memory.tenant_id,
+        memory.topic || memory.consolidation_type,
         memory.consolidation_type,
-        memory.topic || null,
-        memory.user_id || null,
-        memory.account_id || null,
         memory.summary,
-        JSON.stringify(memory.key_insights),
-        JSON.stringify(memory.recurring_themes),
-        JSON.stringify(memory.action_patterns),
+        inputsApproved ? "approved" : "staging",
         memory.session_count,
-        memory.time_range_start,
-        memory.time_range_end,
-        memory.created_at
+        JSON.stringify({
+          consolidation_type: memory.consolidation_type,
+          user_id: memory.user_id || null,
+          account_id: memory.account_id || null,
+          key_insights: memory.key_insights,
+          recurring_themes: memory.recurring_themes,
+          action_patterns: memory.action_patterns,
+          session_count: memory.session_count,
+          time_range_start: memory.time_range_start,
+          time_range_end: memory.time_range_end,
+          source: "memory_consolidator",
+        }),
+        memory.created_at,
+        now
       )
       .run();
   } catch (error) {
@@ -948,8 +984,12 @@ async function cleanupOldMemories(env: Env, tenantId: string): Promise<void> {
   cutoffDate.setDate(cutoffDate.getDate() - retentionDays);
 
   try {
-    // DECISION 22: D1 is canonical store
-    await env.DB.prepare(`DELETE FROM consolidated_memories WHERE tenant_id = ? AND created_at < ?`)
+    // G-40: org_memory is the authoritative plane — restrict the sweep to
+    // consolidation-derived rows so retention never deletes governed memory.
+    await env.DB.prepare(
+      `DELETE FROM org_memory WHERE tenant_id = ? AND created_at < ?
+         AND json_extract(metadata, '$.consolidation_type') IS NOT NULL`
+    )
       .bind(tenantId, cutoffDate.toISOString())
       .run();
   } catch (error) {

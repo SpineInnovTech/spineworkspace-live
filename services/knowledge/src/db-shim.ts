@@ -32,7 +32,9 @@ export function neonShim(env: any) {
       .replace(/NOW\(\) - INTERVAL '24 hours'/g, "datetime('now', '-24 hours')")
       .replace(/NOW\(\)/g, "datetime('now')");
 
-    // Map consolidated_memories to org_memory
+    // Safety net: org_memory is the authoritative organizational-memory plane
+    // (ADR-2026-09-16-01). Any legacy consolidated_memories literal still
+    // routed through this shim resolves onto org_memory.
     if (sql.includes("consolidated_memories")) {
       sql = sql.replace(/consolidated_memories/g, "org_memory");
       sql = sql

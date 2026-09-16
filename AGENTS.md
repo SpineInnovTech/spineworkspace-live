@@ -165,7 +165,7 @@ spine.account (ROOT ANCHOR)
 
 ### D1/SQLite (edge entity store + operational state)
 
-Edge-resident entity store (generic records with JSONB payload), promoted organizational memory, personal memory, AI continuity stores, connector catalog, sync/jobs/webhooks state, and tenant config. True rebuildable cache lives in KV namespaces — do not treat these D1 planes as disposable cache.
+Edge-resident entity store (generic records with JSONB payload), promoted organizational memory, personal memory, AI continuity stores, connector catalog, sync/jobs/webhooks state, and tenant config. `org_memory` is the **authoritative organizational-memory plane** (ADR-2026-09-16-01): all org-memory writes land under its governed lifecycle (`staging`/`approved`), including consolidator output; the Neon `spine.memory_*` family is a reserved future placement, not a live authority. True rebuildable cache lives in KV namespaces — do not treat these D1 planes as disposable cache.
 
 Key migration: `sql-migrations/080_canonical_spine_entities.sql`
 
