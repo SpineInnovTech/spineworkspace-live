@@ -465,12 +465,23 @@ export async function promote(event: SpineWriteEvent, env: PromoterEnv): Promise
       .bind(content, newConfidence, score.governanceState, now, existing.id)
       .run();
   } else {
+    // G-41: requester provenance enables server-side separation of duties —
+    // a reviewer may not approve a candidate they themselves requested.
+    const d = event.data || {};
+    const requestedBy =
+      (d.requested_by as string) ||
+      (d.user_id as string) ||
+      (d.actor_id as string) ||
+      (d.actor as string) ||
+      event.source ||
+      null;
     await db
       .prepare(
         `INSERT INTO org_memory
            (id, tenant_id, topic, category, content, source_session_id, governance_state, confidence,
-            embedding, metadata, created_at, updated_at, related_entity_ids, related_departments, access_scope, lineage_ref, tier)
-         VALUES (?, ?, ?, ?, ?, NULL, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)`
+            embedding, metadata, created_at, updated_at, related_entity_ids, related_departments, access_scope, lineage_ref, tier,
+            requested_by, requested_at, request_source, request_reason)
+         VALUES (?, ?, ?, ?, ?, NULL, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .bind(
         crypto.randomUUID(),
@@ -491,7 +502,11 @@ export async function promote(event: SpineWriteEvent, env: PromoterEnv): Promise
         JSON.stringify(event.domain ? [event.domain] : []),
         "org",
         event.entity_id,
-        "standard"
+        "standard",
+        requestedBy,
+        event.written_at || now,
+        event.event || "spine.written",
+        score.rationale
       )
       .run();
   }

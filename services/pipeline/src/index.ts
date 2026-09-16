@@ -296,8 +296,9 @@ async function syncDbProxyWriteToEdge(
           .prepare(
             `INSERT INTO org_memory (
             id, tenant_id, topic, category, content, source_session_id, governance_state, confidence, embedding, metadata, created_at, updated_at,
-            related_entity_ids, related_departments, access_scope, lineage_ref, tier
-          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)
+            related_entity_ids, related_departments, access_scope, lineage_ref, tier,
+            requested_by, requested_at, request_source, request_reason
+          ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21)
           ON CONFLICT(id) DO UPDATE SET
             tenant_id = excluded.tenant_id,
             topic = excluded.topic,
@@ -314,7 +315,11 @@ async function syncDbProxyWriteToEdge(
             related_departments = excluded.related_departments,
             access_scope = excluded.access_scope,
             lineage_ref = excluded.lineage_ref,
-            tier = excluded.tier`
+            tier = excluded.tier,
+            requested_by = COALESCE(excluded.requested_by, org_memory.requested_by),
+            requested_at = COALESCE(excluded.requested_at, org_memory.requested_at),
+            request_source = COALESCE(excluded.request_source, org_memory.request_source),
+            request_reason = COALESCE(excluded.request_reason, org_memory.request_reason)`
           )
           .bind(
             row.id,
@@ -333,7 +338,11 @@ async function syncDbProxyWriteToEdge(
             serialize(row.related_departments),
             row.access_scope || "org",
             row.lineage_ref || null,
-            row.tier || "standard"
+            row.tier || "standard",
+            row.requested_by || null,
+            row.requested_at || null,
+            row.request_source || "memory.write",
+            row.request_reason || null
           )
           .run();
       } else if (targetTable === "personal_memory") {
@@ -2047,7 +2056,8 @@ export default {
         return json({ error: "D1 binding (CACHE_DB) unavailable" }, { status: 503 });
       }
       const rows = await env.CACHE_DB.prepare(
-        `SELECT id, topic, category, content, confidence, lineage_ref, metadata, created_at, updated_at
+        `SELECT id, topic, category, content, confidence, lineage_ref, metadata, created_at, updated_at,
+                requested_by, requested_at, request_source, request_reason
            FROM org_memory
           WHERE tenant_id = ? AND governance_state = 'staging'
           ORDER BY created_at DESC LIMIT 200`
@@ -2085,7 +2095,7 @@ export default {
         }
 
         const row = await env.CACHE_DB.prepare(
-          `SELECT id, tenant_id, governance_state, lineage_ref, category FROM org_memory WHERE id = ? LIMIT 1`
+          `SELECT id, tenant_id, governance_state, lineage_ref, category, requested_by FROM org_memory WHERE id = ? LIMIT 1`
         )
           .bind(body.memory_id)
           .first<{
@@ -2094,6 +2104,7 @@ export default {
             governance_state: string | null;
             lineage_ref: string | null;
             category: string | null;
+            requested_by: string | null;
           }>();
         // Cross-tenant ids are indistinguishable from missing ones.
         if (!row || row.tenant_id !== tenantId) {
@@ -2110,9 +2121,49 @@ export default {
           );
         }
 
-        // Reviewer-vs-requester separation cannot be enforced structurally:
-        // org_memory does not record who requested promotion. Reviewer
-        // identity and reason are required and audited instead.
+        // G-41 separation of duties — enforced server-side, not by UI
+        // convention: a reviewer may never decide a candidate they
+        // themselves requested. Tenant policy may additionally require
+        // provenance on every candidate
+        // (governance_defaults.memory_review.require_requester_provenance).
+        if (row.requested_by && row.requested_by === body.reviewer_id) {
+          return json(
+            {
+              error: "separation_of_duties_violation",
+              message:
+                "Reviewer cannot decide a promotion they requested. Another authorized reviewer is required.",
+              memory_id: row.id,
+              requested_by: row.requested_by,
+            },
+            { status: 403 }
+          );
+        }
+        const tenantPolicy = await env.CACHE_DB.prepare(
+          `SELECT governance_defaults FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`
+        )
+          .bind(tenantId)
+          .first<{ governance_defaults: string | null }>()
+          .catch(() => null);
+        const policy = (() => {
+          try {
+            return tenantPolicy?.governance_defaults
+              ? (JSON.parse(tenantPolicy.governance_defaults) as Record<string, any>)
+              : {};
+          } catch {
+            return {} as Record<string, any>;
+          }
+        })();
+        if (policy?.memory_review?.require_requester_provenance === true && !row.requested_by) {
+          return json(
+            {
+              error: "requester_provenance_required",
+              message:
+                "Tenant policy requires requester provenance on staged candidates; this candidate has none.",
+              memory_id: row.id,
+            },
+            { status: 409 }
+          );
+        }
         const now = new Date().toISOString();
         const newState = decision === "approve" ? "approved" : "rejected";
         if (decision === "approve") {

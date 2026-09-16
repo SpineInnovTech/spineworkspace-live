@@ -62,7 +62,8 @@ function setupDb(): any {
       id TEXT PRIMARY KEY, tenant_id TEXT, topic TEXT, category TEXT, content TEXT,
       source_session_id TEXT, governance_state TEXT, confidence REAL, embedding TEXT,
       metadata TEXT, created_at TEXT, updated_at TEXT, related_entity_ids TEXT,
-      related_departments TEXT, access_scope TEXT, lineage_ref TEXT, tier TEXT
+      related_departments TEXT, access_scope TEXT, lineage_ref TEXT, tier TEXT,
+      requested_by TEXT, requested_at TEXT, request_source TEXT, request_reason TEXT
     );
     CREATE TABLE memory_promotion_audit (
       id TEXT PRIMARY KEY, tenant_id TEXT, entity_id TEXT, signals TEXT, score REAL,
@@ -144,6 +145,29 @@ maybeDescribe("promote() — real SQL integration", () => {
       .get() as any;
     expect(mem.category).toBe("risk");
     expect(mem.governance_state).toBe("staging");
+  });
+
+  it("G-41: staged candidates carry requester provenance for separation of duties", async () => {
+    await promote(
+      {
+        tenant_id: "t1",
+        entity_id: "tic-7",
+        entity_type: "ticket",
+        source: "support",
+        data: { status: "at_risk", requested_by: "agent:triage-bot" },
+        written_at: "2026-09-16T01:00:00Z",
+      },
+      { CACHE_DB: makeD1(db) }
+    );
+    const mem = db
+      .prepare(
+        "SELECT requested_by, requested_at, request_source, request_reason FROM org_memory WHERE lineage_ref='tic-7'"
+      )
+      .get() as any;
+    expect(mem.requested_by).toBe("agent:triage-bot"); // explicit originator wins
+    expect(mem.requested_at).toBe("2026-09-16T01:00:00Z"); // source-event time
+    expect(mem.request_source).toBe("spine.written");
+    expect(mem.request_reason).toBeTruthy(); // the promotion rationale
   });
 
   it("G-42: an execution_memory event promotes to a staging org_memory candidate", async () => {

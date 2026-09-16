@@ -382,9 +382,17 @@ awaiting review, stamps `approved_by`/`approved_at` (or `rejected`), and writes 
 `memory_promotion_audit` row with `decided_by = reviewer_id` and the reason in the rationale.
 Both sit behind the strict tenant guard (`x-tenant-id` required). Live-verified end-to-end via
 local dev against real D1: pending list scoped to tenant, approve → 200 + audit row, replay →
-409, cross-tenant → 404, missing reviewer → 400. **Residual:** reviewer ≠ requester is
-conventional, not structural — `org_memory` does not record who requested promotion; enforcing
-it needs a `requested_by` provenance column on staged candidates.
+409, cross-tenant → 404, missing reviewer → 400. **Residual — closed
+2026-09-16 (separation of duties):** migration `101` adds `requested_by`, `requested_at`,
+`request_source`, `request_reason` to `org_memory`; the promoter stamps provenance on every
+candidate (originator from `data.requested_by|user_id|actor*` → `event.source`), and
+`/v1/memory/write` carries the columns through upsert (COALESCE preserves first-requester
+provenance on update). The decision endpoint now rejects `reviewer_id === requested_by` with
+403 `separation_of_duties_violation` — enforced server-side, not by UI convention — and tenant
+policy `governance_defaults.memory_review.require_requester_provenance` additionally blocks
+unprovenanced candidates (409). Proven by route-level real-SQL tests in `pipeline.test.ts`
+(403/200/409 paths + pending-list provenance) and a provenance assertion in the promoter
+integration test.
 
 ## G-42 · `execution_memory` events from outcome ingestion do not match the promoter's `SpineWriteEvent` — outcome-derived candidates never promote — **MEDIUM · CLOSED 2026-09-16** *(new, 2026-09-16)*
 
