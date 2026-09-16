@@ -133,6 +133,15 @@ The host federation boundary it draws is frozen in
 [`ADR-2026-09-11-01`](adr/ADR-2026-09-11-01-host-federation-boundary.md); the measured delta between
 this target and the code is evidence-only in the `17-` register.
 
+### The founder platform write-up (2026-09-16)
+
+[`FOUNDER-PLATFORM-WRITEUP-2026-09-16.md`](FOUNDER-PLATFORM-WRITEUP-2026-09-16.md) is the
+founder's single **total explanation** of the product and platform — what SpineWorkspace is,
+what IntegrateWise is, how the ecosystem works, and why a webhook is only one input route into
+a much larger governed runtime. It is the narrative layer intended for agents, developers,
+investors, partners, and future implementation work. Its class is *founder explanation*: it
+restates and connects canon but does not redefine it; conflicts resolve to `00` plus ADRs.
+
 ### Numbering note
 
 An earlier draft of this tree used a 00–25 scheme with alignment split across `23-` and `24-`.

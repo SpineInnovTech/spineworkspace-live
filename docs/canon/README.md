@@ -24,6 +24,11 @@ glossary). Nothing here redefines canon; where this pack and canon disagree,
 canon wins and the disagreement is a defect in this pack — file it, do not
 "fix" canon by editing these files.
 
+For the full narrative before the operating map, read
+[`docs/canonical/FOUNDER-PLATFORM-WRITEUP-2026-09-16.md`](../canonical/FOUNDER-PLATFORM-WRITEUP-2026-09-16.md)
+— the founder's total explanation of the product, platform, runtime, and
+ecosystem in one document.
+
 ## Required reading order
 
 1. [`ECOSYSTEM_MAP.md`](ECOSYSTEM_MAP.md) — what exists, what each layer owns,
