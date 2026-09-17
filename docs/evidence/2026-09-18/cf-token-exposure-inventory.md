@@ -59,3 +59,43 @@ For **each** credential, one at a time:
 - The configured `cloudflare-api` MCP credential returns `9109 Unauthorized` on `/user/tokens` and `/accounts/{id}/tokens` — no token-management authority. This is the intended least-privilege posture; do not widen it to automate rotation.
 - No token values were written to this file, to git, or to any artifact produced by this session.
 - Rotation cannot be verified from this session (no permitted token-management path); verification steps above are owner-performed.
+
+---
+
+## Incident status and closure criteria (2026-09-18 addendum)
+
+```text
+HEAD scrubbed        ≠ incident closed
+credentials rotated  = incident contained
+consumers verified   = incident operationally closed
+```
+
+**Deployment freeze:** credential-dependent deployment changes are frozen until rotation completes. **Tranche 11 (`projects + documents` view adapters) is held** under the single-writer lock and resumes only after live rotations and consumer verification are done.
+
+**Git history:** not rewriting at this time — rotation neutralizes the literals; a rewrite is disruptive and does not substitute for rotation. Revisit only if the repo is broadly cloned/shared or compliance requires it.
+
+### Rotation ledger
+
+Four fields per credential — no secret values, no distinguishing prefixes beyond the label needed to tell credentials apart.
+
+| credential_id / label | Consumer locations | Rotation timestamp | Post-rotation verification |
+| --------------------- | ------------------ | ------------------ | -------------------------- |
+| `cfut` — deploy script token (was hardcoded in `deploy-mcp-gateway.sh`) | local env `CLOUDFLARE_API_TOKEN`; GitHub secret `CLOUDFLARE_API_TOKEN` (4 workflows) | _pending_ | `wrangler whoami` + `wrangler deployments list` |
+| `cfut` — "read all resources" (session JSON) | unknown — verify before rotate | _pending_ | `GET /user/tokens/verify` on new literal |
+| `cfut` — Workers AI (session JSON) | Workers AI callers; `CLOUDFLARE_WORKERS_AI_TOKEN` env | _pending_ | `POST …/ai/v1/chat/completions` 200 |
+| `cfut` — zone DNS edit (session JSON) | unknown — likely deploy scripts | _pending_ | DNS read on `spineworkspace.com` zone |
+| `cfut` — Workers edit #1 (session JSON) | wrangler deploys | _pending_ | `wrangler deployments list` |
+| `cfut` — Workers edit #2 (session JSON) | wrangler deploys | _pending_ | `wrangler deployments list` |
+| `cfut` — Tunnel + D1 (session JSON) | cloudflared config; D1 deploys | _pending_ | tunnel `cloudflared tunnel list`; `wrangler d1 list` |
+| `cfat` — account token (session JSON) | unknown | _pending_ | `GET /accounts/{id}/tokens/verify` on new literal |
+| `cfut` — kimi (arch doc + chat) | Workers AI callers; gateway runtime | _pending_ | `POST …/ai/v1/chat/completions` 200 |
+| `cfut` — gateway (chat only) | IW gateway runtime / agent callers | _pending_ | gateway Worker health 200 |
+| `cfat` — account token (chat only) | unknown | _pending_ | `GET /accounts/{id}/tokens/verify` on new literal |
+| R2 S3 keypair (chat only) | any S3 client using `*.r2.cloudflarestorage.com`; possibly backup/loader scripts | _pending_ | list-buckets call with new keypair; old keypair revoked at R2 → Manage R2 API Tokens |
+
+### Remaining owner actions after rotations
+
+1. `wrangler secret list` on every deployed Worker — the API surface for secret enumeration was not verified from this session.
+2. Update GitHub Actions `CLOUDFLARE_API_TOKEN` and re-run a deploy workflow to confirm authentication.
+3. Purge residual copies: Windsurf `~/.codeium/database/.../embedding_database.sqlite`; `~/.local/share/devin/cli/summaries/history_5981*.md` and `history_e7d3*.md`; any exported env files or notes.
+4. Migrate the surviving secret set into AWS Secrets Manager/SSM as part of the AWS dev move (GitHub Actions → AWS OIDC; Actions stops holding the Cloudflare token unless a deploy step requires it).

@@ -184,6 +184,20 @@ block the Customer Zero go-live path unless the affected artifacts are on it.
    infrastructure actions outside the repo).**
    Evidence: `docs/evidence/2026-09-18/dns-subdomain-inventory.md`.
 
+7. **Cloudflare credential exposure (open incident)** — Nine `cfut_`/`cfat_`
+   token literals were committed to the repo (deploy script, architecture
+   doc, session-archive JSON) and additional literals plus an R2 S3 keypair
+   passed through chat transcripts. HEAD was scrubbed 2026-09-18
+   (`ba5a3d6e`), but literals remain in git history → every credential is
+   treated as compromised pending owner-performed manual rotation. The MCP
+   credential lacks token-management scope (`9109`) — correct posture;
+   rotation is not automated. Closure criteria: HEAD scrubbed ≠ closed;
+   rotated = contained; consumers verified = closed. Credential-dependent
+   deployment changes are frozen and tranche 11 (`projects + documents`)
+   is held until rotation + consumer verification complete.
+   **Status: Open — rotation ledger in evidence doc.**
+   Evidence: `docs/evidence/2026-09-18/cf-token-exposure-inventory.md`.
+
 5. **Historical commit atomicity note** — `47dc4aaa` contains sidebar
    rendering that relies on the navigation group type expansion landed in
    `616cf440`. The branch tip is typechecked and tested; the intermediate
