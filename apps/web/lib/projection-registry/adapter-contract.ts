@@ -2,6 +2,8 @@ export const DONOR_RUNTIME_ADAPTER_IDS = [
   "sales.pipeline",
   "sales.deals",
   "sales.contacts",
+  "sales.activities",
+  "sales.sequences",
   "support.tickets",
   "account-success.at-risk",
   "account-success.renewals",

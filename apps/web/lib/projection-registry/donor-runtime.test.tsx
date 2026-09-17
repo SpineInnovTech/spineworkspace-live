@@ -10,6 +10,8 @@ import { DONOR_ADAPTER_COMPONENTS } from "@/components/domain-views/domain-view-
 import { SalesPipelineAdapter } from "@/components/domain-views/sales/pipeline-adapter";
 import { SalesDealsAdapter } from "@/components/domain-views/sales/deals-adapter";
 import { SalesContactsAdapter } from "@/components/domain-views/sales/contacts-adapter";
+import { SalesActivitiesAdapter } from "@/components/domain-views/sales/activities-adapter";
+import { SalesSequencesAdapter } from "@/components/domain-views/sales/sequences-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -167,6 +169,22 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "sales.contacts",
       })
     );
+    expect(compiled.get("sales/activities")).toEqual(
+      expect.objectContaining({
+        host: "sales.spineworkspace.com",
+        viewKind: "feed",
+        viewEntity: "activity",
+        receivingAdapter: "sales.activities",
+      })
+    );
+    expect(compiled.get("sales/sequences")).toEqual(
+      expect.objectContaining({
+        host: "sales.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "sequence",
+        receivingAdapter: "sales.sequences",
+      })
+    );
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -238,6 +256,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/shared.tsx",
       "components/domain-views/sales/deals-adapter.tsx",
       "components/domain-views/sales/contacts-adapter.tsx",
+      "components/domain-views/sales/activities-adapter.tsx",
+      "components/domain-views/sales/sequences-adapter.tsx",
       "components/domain-views/sales/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -4446,5 +4466,207 @@ describe("TaskManagerAdapter", () => {
     const onSelect = renderManager();
     await user.click(screen.getByRole("button", { name: "Select Schedule QBR" }));
     expect(onSelect).toHaveBeenCalledWith("t-2");
+  });
+});
+
+// ─── Sales Ops S2 — activities + sequences ───────────────────────────────────
+//
+// activities (feed/activity): chronological evidence — frequency is never
+// engagement health, type is never outcome, recent is never momentum,
+// undated records are disclosed and sorted last.
+// sequences (table/sequence): verbatim execution evidence — enrollment is
+// never success, replies are never qualified pipeline, metrics render as
+// supplied numbers only and are never recomputed.
+
+describe("SalesActivitiesAdapter", () => {
+  const fixture = [
+    salesEntity("act-1", "activity", "Follow-up call", {
+      type: "call",
+      owner: "Priya Nair",
+      account_name: "Acme Corp",
+      occurred_at: "2026-08-08",
+      outcome: "connected",
+      source: "dialer",
+    }),
+    salesEntity("act-2", "activity", "Pricing email", {
+      type: "email",
+      owner: "Sam Ortiz",
+      deal_name: "Globex Renewal",
+      occurred_at: "2026-08-05",
+    }),
+    salesEntity("act-3", "activity", "Undated note", { type: "note" }),
+  ];
+
+  function renderActivities(
+    entities = fixture,
+    onSelect = vi.fn(),
+    selectedId: string | null = null
+  ) {
+    render(
+      <SalesActivitiesAdapter
+        entities={entities}
+        signals={[]}
+        provenance={provenance}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        now={SALES_NOW}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim type, subject, owner, linkage, outcome, source, and timestamp", () => {
+    renderActivities();
+    expect(screen.getByText("call")).toBeTruthy();
+    expect(screen.getByText("Follow-up call")).toBeTruthy();
+    expect(screen.getByText("Priya Nair")).toBeTruthy();
+    expect(screen.getByText("Acme Corp")).toBeTruthy();
+    expect(screen.getByText("connected")).toBeTruthy();
+    expect(screen.getByText("via dialer")).toBeTruthy();
+    expect(screen.getByText("Aug 8, 2026")).toBeTruthy();
+  });
+
+  it("orders by authorized timestamp and sorts undated records last, disclosed", () => {
+    renderActivities();
+    expect(screen.getByText(/without a timestamp/)).toBeTruthy();
+    const items = screen.getAllByRole("button", { name: /^Select / });
+    const names = items.map((el) => el.getAttribute("aria-label"));
+    expect(names[names.length - 1]).toBe("Select Undated note");
+  });
+
+  it("never promotes frequency or recency into engagement health or momentum", () => {
+    renderActivities([
+      salesEntity("act-x", "activity", "Busy week", {
+        type: "email",
+        occurred_at: "2026-08-09",
+        weekly_volume: 42,
+        touch_streak: 12,
+      }),
+    ]);
+    expect(
+      screen.queryByText(/engaged|healthy|momentum|streak|accelerat|hot/i)
+    ).toBeNull();
+  });
+
+  it("discloses missing outcome rather than calling it unsuccessful", () => {
+    renderActivities([salesEntity("act-y", "activity", "No outcome", { type: "call" })]);
+    expect(screen.getByText(/without an outcome/)).toBeTruthy();
+    expect(screen.queryByText(/unsuccessful|failed|no answer/i)).toBeNull();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderActivities([salesEntity("deal-1", "deal", "Wrong kind", {})]);
+    expect(screen.getByRole("status", { name: "Activities unavailable" })).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderActivities([]);
+    expect(screen.getByRole("status", { name: "Empty activities" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderActivities();
+    await user.click(screen.getByRole("button", { name: "Select Follow-up call" }));
+    expect(onSelect).toHaveBeenCalledWith("act-1");
+  });
+});
+
+describe("SalesSequencesAdapter", () => {
+  const fixture = [
+    salesEntity("seq-1", "sequence", "Q3 Outbound", {
+      status: "active",
+      owner: "Priya Nair",
+      channel: "email",
+      steps: 5,
+      enrolled: 120,
+      replied: 18,
+      converted: 4,
+      avg_open: 62,
+    }),
+    salesEntity("seq-2", "sequence", "Renewal Nurture", {
+      status: "paused",
+      steps: 3,
+    }),
+    salesEntity("seq-3", "sequence", "Bare Sequence", {}),
+  ];
+
+  function renderSequences(
+    entities = fixture,
+    onSelect = vi.fn(),
+    selectedId: string | null = null
+  ) {
+    render(
+      <SalesSequencesAdapter
+        entities={entities}
+        signals={[]}
+        provenance={provenance}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        now={SALES_NOW}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim status, steps, enrolled, replied, converted, and avg open", () => {
+    renderSequences();
+    expect(screen.getByText("active")).toBeTruthy();
+    expect(screen.getByText("paused")).toBeTruthy();
+    expect(screen.getByText("5")).toBeTruthy();
+    expect(screen.getByText("120")).toBeTruthy();
+    expect(screen.getByText("18")).toBeTruthy();
+    expect(screen.getByText("4")).toBeTruthy();
+    expect(screen.getByText("62%")).toBeTruthy();
+    expect(screen.getByText(/Priya Nair · email/)).toBeTruthy();
+  });
+
+  it("never recomputes reply rate, conversion, effectiveness, or ROI", () => {
+    renderSequences([
+      salesEntity("seq-x", "sequence", "Metrics Bait", {
+        status: "active",
+        enrolled: 100,
+        replied: 40,
+        converted: 20,
+      }),
+    ]);
+    // 40/100 replied and 20/100 converted must never appear as computed rates.
+    expect(screen.queryByText(/40%|20%|response rate|reply rate|conversion|effectiveness|roi/i)).toBeNull();
+    expect(screen.getByText("100")).toBeTruthy();
+    expect(screen.getByText("40")).toBeTruthy();
+  });
+
+  it("discloses missing metrics rather than zeroing them", () => {
+    renderSequences([salesEntity("seq-y", "sequence", "No metrics", { status: "active" })]);
+    expect(screen.getByText(/without authorized metrics/)).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/^0$/)).toBeNull();
+  });
+
+  it("never treats sequence status as deal status or enrollment as success", () => {
+    renderSequences([
+      salesEntity("seq-z", "sequence", "Big list", {
+        status: "active",
+        enrolled: 9000,
+      }),
+    ]);
+    expect(screen.queryByText(/successful|winning|performing|healthy/i)).toBeNull();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderSequences([salesEntity("act-1", "activity", "Wrong kind", {})]);
+    expect(screen.getByRole("status", { name: "Sequences unavailable" })).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderSequences([]);
+    expect(screen.getByRole("status", { name: "Empty sequences" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderSequences();
+    await user.click(screen.getByRole("button", { name: "Select Q3 Outbound" }));
+    expect(onSelect).toHaveBeenCalledWith("seq-1");
   });
 });

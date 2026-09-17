@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { SalesPipelineAdapter } from "@/components/domain-views/sales/pipeline-adapter";
 import { SalesDealsAdapter } from "@/components/domain-views/sales/deals-adapter";
 import { SalesContactsAdapter } from "@/components/domain-views/sales/contacts-adapter";
+import { SalesActivitiesAdapter } from "@/components/domain-views/sales/activities-adapter";
+import { SalesSequencesAdapter } from "@/components/domain-views/sales/sequences-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -83,6 +85,26 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "sales.contacts": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <SalesContactsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "sales.activities": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SalesActivitiesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "sales.sequences": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SalesSequencesAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

@@ -58,7 +58,13 @@ export interface ExpectedDonorRuntimeBinding {
 /**
  * Explicit acceptance lists for reviewed views.
  */
-export const REVIEWED_SALES_VIEW_IDS = ["pipeline", "deals", "contacts"] as const;
+export const REVIEWED_SALES_VIEW_IDS = [
+  "pipeline",
+  "deals",
+  "contacts",
+  "activities",
+  "sequences",
+] as const;
 export const REVIEWED_SUPPORT_VIEW_IDS = ["tickets"] as const;
 export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "at-risk",
@@ -281,6 +287,54 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     canvasBlockIds: ["sales.contacts.table", "sales.contacts.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "sales.contacts.authorized-table",
+  },
+  {
+    projectionId: "sales",
+    host: "sales.spineworkspace.com",
+    viewId: "activities",
+    viewKind: "feed",
+    viewEntity: "activity",
+    entityKinds: ["activity"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/salesops/salesops-views.tsx",
+      sourceExport: "ActivitiesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor activity timeline into a chronological evidence feed: type, subject, owner, account/deal/contact linkage, timestamp, source, and explicit outcome render verbatim. Frequency is never engagement health, type is never business outcome, and recent activity is never deal momentum; undated records are disclosed and sorted last rather than assigned a timestamp, and the donor's weekly volume chart is not inherited.",
+    receivingAdapter: "sales.activities",
+    readQuery: "projection.sales.activities",
+    governedCommands: ["sales.activity.propose-log"],
+    capabilityIds: ["sales.activities.read", "sales.activity.log.propose"],
+    canvasBlockIds: ["sales.activities.feed", "sales.activities.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "sales.activities.authorized-feed",
+  },
+  {
+    projectionId: "sales",
+    host: "sales.spineworkspace.com",
+    viewId: "sequences",
+    viewKind: "table",
+    viewEntity: "sequence",
+    entityKinds: ["sequence"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/salesops/salesops-views.tsx",
+      sourceExport: "SequencesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor sequences board into authorized execution evidence: name, owner, verbatim status, steps, enrolled, replied, converted, and avg-open render as supplied numbers only. The donor's computed avg reply-rate KPI is not inherited — no conversion, response rate, effectiveness, or ROI is recomputed; enrollment is never success and missing metrics disclose rather than zero.",
+    receivingAdapter: "sales.sequences",
+    readQuery: "projection.sales.sequences",
+    governedCommands: ["sales.sequence.propose-update"],
+    capabilityIds: ["sales.sequences.read", "sales.sequence.update.propose"],
+    canvasBlockIds: ["sales.sequences.table", "sales.sequences.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "sales.sequences.authorized-table",
   },
 ] as const;
 
