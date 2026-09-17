@@ -9,6 +9,8 @@ import { AccountHealthAdapter } from "@/components/domain-views/account-success/
 import { SuccessPlansAdapter } from "@/components/domain-views/account-success/success-plans-adapter";
 import { RiskRegisterAdapter } from "@/components/domain-views/account-success/risk-register-adapter";
 import { EngagementLogAdapter } from "@/components/domain-views/account-success/engagement-log-adapter";
+import { MeetingsAdapter } from "@/components/domain-views/account-success/meetings-adapter";
+import { CalendarAdapter } from "@/components/domain-views/account-success/calendar-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -145,6 +147,26 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
     now,
   }) => (
     <EngagementLogAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.meetings": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <MeetingsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.calendar": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CalendarAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

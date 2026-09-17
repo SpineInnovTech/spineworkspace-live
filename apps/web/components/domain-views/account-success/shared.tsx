@@ -44,6 +44,15 @@ export function metadataList(entity: AuthorizedSpineEntity, ...keys: string[]): 
   return null;
 }
 
+export function metadataCount(entity: AuthorizedSpineEntity, ...keys: string[]): number | null {
+  for (const key of keys) {
+    const value = entity.metadata[key];
+    if (Array.isArray(value)) return value.length;
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+  }
+  return null;
+}
+
 export function metadataDate(entity: AuthorizedSpineEntity, ...keys: string[]): Date | null {
   const raw = metadataText(entity, ...keys);
   if (!raw) return null;

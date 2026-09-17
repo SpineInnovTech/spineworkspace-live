@@ -14,6 +14,8 @@ import { AccountHealthAdapter } from "@/components/domain-views/account-success/
 import { SuccessPlansAdapter } from "@/components/domain-views/account-success/success-plans-adapter";
 import { RiskRegisterAdapter } from "@/components/domain-views/account-success/risk-register-adapter";
 import { EngagementLogAdapter } from "@/components/domain-views/account-success/engagement-log-adapter";
+import { MeetingsAdapter } from "@/components/domain-views/account-success/meetings-adapter";
+import { CalendarAdapter } from "@/components/domain-views/account-success/calendar-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -162,6 +164,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/success-plans-adapter.tsx",
       "components/domain-views/account-success/risk-register-adapter.tsx",
       "components/domain-views/account-success/engagement-log-adapter.tsx",
+      "components/domain-views/account-success/meetings-adapter.tsx",
+      "components/domain-views/account-success/calendar-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -228,6 +232,22 @@ describe("explicit donor runtime bindings", () => {
         viewKind: "feed",
         viewEntity: "engagement",
         receivingAdapter: "account-success.engagement-log",
+      })
+    );
+    expect(compiled.get("account-success/meetings")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "meeting",
+        receivingAdapter: "account-success.meetings",
+      })
+    );
+    expect(compiled.get("account-success/calendar")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "calendar",
+        viewEntity: "event",
+        receivingAdapter: "account-success.calendar",
       })
     );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
@@ -903,5 +923,210 @@ describe("EngagementLogAdapter", () => {
     ]);
     await user.click(screen.getByRole("button", { name: "Select QBR" }));
     expect(onSelect).toHaveBeenCalledWith("e-1");
+  });
+});
+
+describe("MeetingsAdapter", () => {
+  function meeting(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>,
+    status?: string
+  ): AuthorizedSpineEntity {
+    return { ...entity(id, name, metadata), entity_type: "meeting", status };
+  }
+
+  function renderMeetings(
+    records: AuthorizedSpineEntity[],
+    signals: AuthorizedSignal[] = [],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <MeetingsAdapter
+        entities={records}
+        signals={signals}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("sorts chronologically, counts upcoming, and discloses unscheduled meetings", () => {
+    renderMeetings([
+      meeting("m-1", "Later", { start_time: "2026-08-20T14:00:00.000Z" }),
+      meeting("m-2", "Sooner", { start_time: "2026-08-10T09:00:00.000Z" }),
+      meeting("m-3", "Past", { start_time: "2026-08-01T09:00:00.000Z" }),
+      meeting("m-4", "Undated", {}),
+    ]);
+    const rows = screen.getAllByRole("button", { name: /^Select / });
+    expect(rows[0]!.getAttribute("aria-label")).toBe("Select Past");
+    expect(rows[1]!.getAttribute("aria-label")).toBe("Select Sooner");
+    expect(rows[2]!.getAttribute("aria-label")).toBe("Select Later");
+    expect(rows[3]!.getAttribute("aria-label")).toBe("Select Undated");
+    expect(
+      screen.getByText(
+        (_, element) => element?.tagName === "P" && /2 upcoming/.test(element.textContent ?? "")
+      )
+    ).toBeTruthy();
+    expect(screen.getByText(/1 without a start time/)).toBeTruthy();
+  });
+
+  it("renders participants, duration, and artifacts only from authorized metadata", () => {
+    renderMeetings([
+      meeting("m-1", "Full meeting", {
+        start_time: "2026-08-10T09:00:00.000Z",
+        type: "qbr",
+        duration: 60,
+        account_name: "Acme",
+        participants: [{ name: "A" }, { name: "B" }, { name: "C" }],
+        has_notes: true,
+        follow_up_tasks: ["x", "y"],
+      }),
+      meeting("m-2", "Bare meeting", { start_time: "2026-08-11T09:00:00.000Z" }),
+    ]);
+    expect(screen.getByText("qbr")).toBeTruthy();
+    expect(screen.getByText("60min")).toBeTruthy();
+    expect(screen.getByText("3")).toBeTruthy();
+    expect(screen.getByText(/Notes · 2 follow-ups/)).toBeTruthy();
+    const bare = screen.getByRole("button", { name: "Select Bare meeting" }).closest("tr")!;
+    expect(within(bare).getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("reports empty and degraded entity-kind states honestly", () => {
+    const { rerender } = render(
+      <MeetingsAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Empty Meetings" })).toBeTruthy();
+    rerender(
+      <MeetingsAdapter
+        entities={[{ ...entity("acct-x", "Wrong kind", {}), entity_type: "account" }]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Meetings unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderMeetings([
+      meeting("m-1", "Sooner", { start_time: "2026-08-10T09:00:00.000Z" }),
+    ]);
+    await user.click(screen.getByRole("button", { name: "Select Sooner" }));
+    expect(onSelect).toHaveBeenCalledWith("m-1");
+  });
+});
+
+describe("CalendarAdapter", () => {
+  function calEvent(id: string, name: string, metadata: Record<string, unknown>) {
+    return { ...entity(id, name, metadata), entity_type: "event" };
+  }
+
+  function renderCalendar(
+    records: AuthorizedSpineEntity[],
+    signals: AuthorizedSignal[] = [],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CalendarAdapter
+        entities={records}
+        signals={signals}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("groups events by scheduled day and discloses unscheduled events", () => {
+    renderCalendar([
+      calEvent("ev-1", "Mon AM", { date: "2026-08-10T09:00:00.000Z" }),
+      calEvent("ev-2", "Mon PM", { date: "2026-08-10T14:00:00.000Z" }),
+      calEvent("ev-3", "Tue", { date: "2026-08-11" }),
+      calEvent("ev-4", "Floating", {}),
+    ]);
+    expect(screen.getByRole("region", { name: /Mon, Aug 10, 2026/ })).toBeTruthy();
+    expect(screen.getByRole("region", { name: /Tue, Aug 11, 2026/ })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Unscheduled" })).toBeTruthy();
+    expect(screen.getByText(/1 without a date/)).toBeTruthy();
+    const monday = screen.getByRole("region", { name: /Mon, Aug 10/ });
+    expect(within(monday).getAllByRole("article").length).toBe(2);
+  });
+
+  it("marks today relative to now and shows clock time only with time precision", () => {
+    renderCalendar([
+      calEvent("ev-1", "Today timed", { date: "2026-08-09T10:30:00.000Z" }),
+      calEvent("ev-2", "Today all-day", { date: "2026-08-09" }),
+    ]);
+    expect(screen.getByRole("region", { name: "Today" })).toBeTruthy();
+    const timed = screen.getByRole("button", { name: "Select Today timed" }).closest("article")!;
+    expect(within(timed).queryByText(/\d{1,2}:\d{2}/)).toBeTruthy();
+    const allDay = screen.getByRole("button", { name: "Select Today all-day" }).closest("article")!;
+    expect(within(allDay).queryByText(/\d{1,2}:\d{2}/)).toBeNull();
+  });
+
+  it("renders type pill, duration, account, and attendees from authorized metadata", () => {
+    renderCalendar([
+      calEvent("ev-1", "Renewal checkpoint", {
+        date: "2026-08-10T09:00:00.000Z",
+        type: "renewal",
+        duration: 30,
+        account_name: "Acme",
+        attendees: ["A", "B"],
+      }),
+    ]);
+    expect(screen.getByText("renewal")).toBeTruthy();
+    expect(screen.getByText("30min")).toBeTruthy();
+    expect(screen.getByText("Acme")).toBeTruthy();
+    expect(screen.getByText("2 attendees")).toBeTruthy();
+  });
+
+  it("reports empty and degraded entity-kind states honestly", () => {
+    const { rerender } = render(
+      <CalendarAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Empty CSM Calendar" })).toBeTruthy();
+    rerender(
+      <CalendarAdapter
+        entities={[{ ...entity("acct-x", "Wrong kind", {}), entity_type: "account" }]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "CSM Calendar unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderCalendar([
+      calEvent("ev-1", "Renewal checkpoint", { date: "2026-08-10" }),
+    ]);
+    await user.click(screen.getByRole("button", { name: "Select Renewal checkpoint" }));
+    expect(onSelect).toHaveBeenCalledWith("ev-1");
   });
 });

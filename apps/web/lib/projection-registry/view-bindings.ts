@@ -55,6 +55,8 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "success-plans",
   "risk-register",
   "engagement-log",
+  "meetings",
+  "calendar",
 ] as const;
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
@@ -259,6 +261,54 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     canvasBlockIds: ["cs.engagement-log.feed", "cs.engagement-log.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.engagement-log.authorized-feed",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "meetings",
+    viewKind: "table",
+    viewEntity: "meeting",
+    entityKinds: ["meeting"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/meetings-view.tsx",
+      sourceExport: "MeetingsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor meetings surface into a chronological table over authorized Spine meeting records; meetings without a start time sort last under a disclosed count, and participant counts and artifact flags render only when authorized metadata carries them.",
+    receivingAdapter: "account-success.meetings",
+    readQuery: "projection.account-success.meetings",
+    governedCommands: ["cs.meeting.propose-schedule"],
+    capabilityIds: ["cs.meetings.read", "cs.meeting.schedule.propose"],
+    canvasBlockIds: ["cs.meetings.table", "cs.meetings.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.meetings.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "calendar",
+    viewKind: "calendar",
+    viewEntity: "event",
+    entityKinds: ["event"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/csm-calendar.tsx",
+      sourceExport: "CSMCalendarView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor CSM calendar into a day-grouped agenda over authorized Spine event records; events without a scheduled date group under a disclosed Unscheduled section, and clock time renders only when the authorized value carries time precision.",
+    receivingAdapter: "account-success.calendar",
+    readQuery: "projection.account-success.calendar",
+    governedCommands: ["cs.event.propose-schedule"],
+    capabilityIds: ["cs.calendar.read", "cs.event.schedule.propose"],
+    canvasBlockIds: ["cs.calendar.agenda", "cs.calendar.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.calendar.authorized-agenda",
   },
 ] as const;
 
