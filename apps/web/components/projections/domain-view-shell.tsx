@@ -561,6 +561,9 @@ export function DomainViewShell({
                 view={view}
                 entities={entities}
                 signals={payload.workbench.signals}
+                readiness={payload.workbench.readiness}
+                provenance={payload.metadata}
+                now={now}
                 selectedId={selectedId}
                 onSelect={setSelectedId}
               />

@@ -7,33 +7,82 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
-  ExternalLink,
   Layers,
   Search,
   Tag,
+  Zap,
 } from "lucide-react";
 import type {
+  AuthorizedProjectionPayload,
   AuthorizedSignal,
   AuthorizedSpineEntity,
+  AuthorizedWorkbenchProvenance,
 } from "@/components/projections/domain-view-shell";
 import type { ResolvedDomainView } from "@/components/projections/domain-view-shell";
+
+type WorkbenchReadiness = AuthorizedProjectionPayload["workbench"]["readiness"];
+
+const STALE_SOURCE_MS = 60 * 60 * 1000;
+const SEVERITY_RANK: Record<AuthorizedSignal["severity"], number> = {
+  critical: 4,
+  high: 3,
+  medium: 2,
+  low: 1,
+};
+
+// Metadata keys already rendered by dedicated slots or too verbose for columns.
+const DERIVED_COLUMN_EXCLUDE = new Set([
+  "description",
+  "notes",
+  "priority",
+  "stage",
+  "amount",
+  "objective",
+  "risk",
+]);
 
 export interface CanonicalOperationalViewProps {
   view: ResolvedDomainView;
   entities: AuthorizedSpineEntity[];
   signals: AuthorizedSignal[];
+  readiness?: WorkbenchReadiness;
+  provenance?: AuthorizedWorkbenchProvenance;
+  now?: Date;
   selectedId: string | null;
   onSelect: (id: string) => void;
+}
+
+interface SharedViewProps {
+  view: ResolvedDomainView;
+  entities: AuthorizedSpineEntity[];
+  signalsByEntity: Map<string, AuthorizedSignal[]>;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  now: Date;
 }
 
 export function CanonicalOperationalView({
   view,
   entities,
   signals,
+  readiness,
+  provenance,
+  now = new Date(),
   selectedId,
   onSelect,
 }: CanonicalOperationalViewProps) {
   const [searchQuery, setSearchQuery] = useState("");
+
+  const signalsByEntity = useMemo(() => {
+    const map = new Map<string, AuthorizedSignal[]>();
+    for (const signal of signals) {
+      if (!signal.entity_id) continue;
+      const bucket = map.get(signal.entity_id);
+      if (bucket) bucket.push(signal);
+      else map.set(signal.entity_id, [signal]);
+    }
+    return map;
+  }, [signals]);
 
   const filteredEntities = useMemo(() => {
     if (!searchQuery.trim()) return entities;
@@ -47,78 +96,173 @@ export function CanonicalOperationalView({
     );
   }, [entities, searchQuery]);
 
-  switch (view.kind) {
-    case "board":
-      return (
-        <BoardView
-          view={view}
-          entities={filteredEntities}
-          selectedId={selectedId}
-          onSelect={onSelect}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-        />
-      );
-    case "dashboard":
-      return (
-        <DashboardView
-          view={view}
-          entities={filteredEntities}
-          signals={signals}
-          selectedId={selectedId}
-          onSelect={onSelect}
-        />
-      );
-    case "feed":
-      return (
-        <FeedView
-          view={view}
-          entities={filteredEntities}
-          selectedId={selectedId}
-          onSelect={onSelect}
-        />
-      );
-    case "calendar":
-      return (
-        <CalendarView
-          view={view}
-          entities={filteredEntities}
-          selectedId={selectedId}
-          onSelect={onSelect}
-        />
-      );
-    case "table":
-    default:
-      return (
-        <TableView
-          view={view}
-          entities={filteredEntities}
-          selectedId={selectedId}
-          onSelect={onSelect}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-        />
-      );
-  }
+  const shared: SharedViewProps = {
+    view,
+    entities: filteredEntities,
+    signalsByEntity,
+    selectedId,
+    onSelect,
+    now,
+  };
+
+  const body = (() => {
+    switch (view.kind) {
+      case "board":
+        return (
+          <BoardView {...shared} searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+        );
+      case "dashboard":
+        return <DashboardView {...shared} signals={signals} readiness={readiness} />;
+      case "feed":
+        return <FeedView {...shared} />;
+      case "calendar":
+        return <CalendarView {...shared} />;
+      case "table":
+      default:
+        return (
+          <TableView {...shared} searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
+        );
+    }
+  })();
+
+  return (
+    <div className="space-y-4">
+      <FreshnessStrip provenance={provenance} now={now} />
+      {body}
+    </div>
+  );
+}
+
+// ─── Freshness Strip ─────────────────────────────────────────────────────────
+
+function FreshnessStrip({
+  provenance,
+  now,
+}: {
+  provenance?: AuthorizedWorkbenchProvenance;
+  now: Date;
+}) {
+  if (!provenance) return null;
+  const sources: Array<{ label: string; readAt: string }> = [
+    { label: "Spine", readAt: provenance.spine_read_at },
+    { label: "Knowledge", readAt: provenance.knowledge_read_at },
+    { label: "Signals", readAt: provenance.signals_read_at },
+  ];
+  const staleSources = sources.filter(({ readAt }) => {
+    const parsed = Date.parse(readAt);
+    return !Number.isFinite(parsed) || now.getTime() - parsed > STALE_SOURCE_MS;
+  });
+  const stale = staleSources.length > 0;
+
+  return (
+    <div
+      role="status"
+      aria-label="Source freshness"
+      className={`flex flex-wrap items-center gap-x-4 gap-y-1 rounded-md border px-3 py-1.5 text-[11px] ${
+        stale
+          ? "border-amber-500/40 bg-amber-500/5 text-amber-700 dark:text-amber-400"
+          : "border-border/60 bg-muted/20 text-muted-foreground"
+      }`}
+    >
+      {stale && (
+        <span className="inline-flex items-center gap-1 font-semibold">
+          <AlertTriangle className="h-3 w-3" /> Stale sources
+        </span>
+      )}
+      {sources.map(({ label, readAt }) => {
+        const parsed = Date.parse(readAt);
+        const age = Number.isFinite(parsed) ? now.getTime() - parsed : NaN;
+        const isStale = !Number.isFinite(age) || age > STALE_SOURCE_MS;
+        return (
+          <span key={label} className="inline-flex items-center gap-1 font-mono">
+            <Clock className="h-3 w-3" />
+            {label}:{" "}
+            {Number.isFinite(age) ? formatAge(age) : "unreported"}
+            {isStale && " (stale)"}
+          </span>
+        );
+      })}
+      <span className="ml-auto font-mono">
+        composed {formatAge(now.getTime() - Date.parse(provenance.composed_at))}
+      </span>
+    </div>
+  );
+}
+
+function formatAge(ms: number): string {
+  if (!Number.isFinite(ms) || ms < 0) return "—";
+  const minutes = Math.floor(ms / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
+
+// ─── Signal Badge ─────────────────────────────────────────────────────────────
+
+function SignalBadge({ signals }: { signals: AuthorizedSignal[] | undefined }) {
+  if (!signals || signals.length === 0) return null;
+  const worst = signals.reduce((a, b) =>
+    SEVERITY_RANK[b.severity] > SEVERITY_RANK[a.severity] ? b : a
+  );
+  const color =
+    worst.severity === "critical" || worst.severity === "high"
+      ? "bg-red-500/10 text-red-600 border-red-500/30 dark:text-red-400"
+      : worst.severity === "medium"
+        ? "bg-amber-500/10 text-amber-600 border-amber-500/30 dark:text-amber-400"
+        : "bg-muted text-muted-foreground border-border";
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-full border font-semibold uppercase tracking-wider text-[9px] px-1.5 py-0.5 ${color}`}
+      title={signals.map((s) => s.title).join("; ")}
+      aria-label={`${signals.length} signal${signals.length === 1 ? "" : "s"}, worst ${worst.severity}`}
+    >
+      <Zap className="h-2.5 w-2.5" />
+      {signals.length}
+    </span>
+  );
 }
 
 // ─── Table View ─────────────────────────────────────────────────────────────
 
+function deriveMetadataColumns(entities: AuthorizedSpineEntity[]): string[] {
+  const counts = new Map<string, number>();
+  for (const entity of entities) {
+    for (const [key, value] of Object.entries(entity.metadata ?? {})) {
+      if (DERIVED_COLUMN_EXCLUDE.has(key)) continue;
+      if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean")
+        continue;
+      if (typeof value === "string" && (value.length === 0 || value.length > 60)) continue;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 3)
+    .map(([key]) => key);
+}
+
+function columnLabel(key: string): string {
+  return key
+    .replace(/[_-]+/g, " ")
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 function TableView({
   view,
   entities,
+  signalsByEntity,
   selectedId,
   onSelect,
   searchQuery,
   setSearchQuery,
-}: {
-  view: ResolvedDomainView;
-  entities: AuthorizedSpineEntity[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
+}: SharedViewProps & {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
 }) {
+  const derivedColumns = useMemo(() => deriveMetadataColumns(entities), [entities]);
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
@@ -144,6 +288,12 @@ function TableView({
               <th className="px-4 py-3">Name / Label</th>
               <th className="px-4 py-3">Type</th>
               <th className="px-4 py-3">Status</th>
+              {derivedColumns.map((key) => (
+                <th key={key} className="px-4 py-3">
+                  {columnLabel(key)}
+                </th>
+              ))}
+              <th className="px-4 py-3">Signals</th>
               <th className="px-4 py-3">Source</th>
               <th className="px-4 py-3">Last Updated</th>
               <th className="px-4 py-3 text-right">Action</th>
@@ -186,8 +336,25 @@ function TableView({
                   <td className="px-4 py-3">
                     <StatusBadge status={entity.status} />
                   </td>
+                  {derivedColumns.map((key) => (
+                    <td key={key} className="px-4 py-3 text-xs text-muted-foreground">
+                      {formatMetadataValue(entity.metadata?.[key])}
+                    </td>
+                  ))}
+                  <td className="px-4 py-3">
+                    <SignalBadge signals={signalsByEntity.get(entity.id)} />
+                  </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground font-mono">
-                    {entity.source_tool || entity.provenance?.source_tool_name || "canonical-spine"}
+                    <span>
+                      {entity.source_tool ||
+                        entity.provenance?.source_tool_name ||
+                        "canonical-spine"}
+                    </span>
+                    {typeof entity.provenance?.confidence === "number" && (
+                      <span className="block text-[10px] text-muted-foreground/70">
+                        {Math.round(entity.provenance.confidence * 100)}% conf
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-xs text-muted-foreground">
                     {formatDate(entity.updated_at)}
@@ -214,58 +381,89 @@ function TableView({
   );
 }
 
+function formatMetadataValue(value: unknown): string {
+  if (value === null || value === undefined) return "—";
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "number") return value.toLocaleString();
+  return String(value);
+}
+
 // ─── Board / Kanban View ────────────────────────────────────────────────────
+
+const CANONICAL_STAGE_ORDER = [
+  "open",
+  "triage",
+  "backlog",
+  "in_progress",
+  "active",
+  "review",
+  "evaluating",
+  "pending",
+  "resolved",
+  "completed",
+  "done",
+  "closed",
+  "closed-won",
+  "closed-lost",
+];
+
+function entityStage(entity: AuthorizedSpineEntity): string {
+  return ((entity.metadata?.stage as string) || entity.status || "open")
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
+}
 
 function BoardView({
   view,
   entities,
+  signalsByEntity,
   selectedId,
   onSelect,
   searchQuery,
   setSearchQuery,
-}: {
-  view: ResolvedDomainView;
-  entities: AuthorizedSpineEntity[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
+}: SharedViewProps & {
   searchQuery: string;
   setSearchQuery: (query: string) => void;
 }) {
   const columns = useMemo(() => {
-    const defaultStages = ["open", "in_progress", "review", "completed"];
-    const groups: Record<string, AuthorizedSpineEntity[]> = {
-      open: [],
-      in_progress: [],
-      review: [],
-      completed: [],
-    };
-
+    const grouped = new Map<string, AuthorizedSpineEntity[]>();
     for (const entity of entities) {
-      const stage = (
-        (entity.metadata?.stage as string) ||
-        entity.status ||
-        "open"
-      ).toLowerCase();
-      if (groups[stage]) {
-        groups[stage].push(entity);
-      } else if (stage.includes("prog") || stage.includes("active") || stage.includes("qual")) {
-        groups.in_progress.push(entity);
-      } else if (stage.includes("review") || stage.includes("eval") || stage.includes("pend")) {
-        groups.review.push(entity);
-      } else if (stage.includes("done") || stage.includes("close") || stage.includes("won")) {
-        groups.completed.push(entity);
-      } else {
-        groups.open.push(entity);
-      }
+      const stage = entityStage(entity);
+      const bucket = grouped.get(stage);
+      if (bucket) bucket.push(entity);
+      else grouped.set(stage, [entity]);
     }
-
-    return [
-      { id: "open", label: "Triage / Backlog", items: groups.open },
-      { id: "in_progress", label: "In Progress / Active", items: groups.in_progress },
-      { id: "review", label: "Review / Evaluating", items: groups.review },
-      { id: "completed", label: "Resolved / Complete", items: groups.completed },
-    ];
+    const orderedStages = [...grouped.keys()].sort((a, b) => {
+      const ai = CANONICAL_STAGE_ORDER.indexOf(a);
+      const bi = CANONICAL_STAGE_ORDER.indexOf(b);
+      if (ai !== -1 || bi !== -1) {
+        if (ai === -1) return 1;
+        if (bi === -1) return -1;
+        return ai - bi;
+      }
+      return a.localeCompare(b);
+    });
+    const shown = orderedStages.slice(0, 6);
+    const overflow = orderedStages.slice(6);
+    const cols = shown.map((stage) => ({
+      id: stage,
+      label: columnLabel(stage),
+      items: grouped.get(stage) ?? [],
+    }));
+    if (overflow.length > 0) {
+      cols.push({
+        id: "__other",
+        label: "Other",
+        items: overflow.flatMap((stage) => grouped.get(stage) ?? []),
+      });
+    }
+    return cols;
   }, [entities]);
+
+  const gridClass =
+    columns.length <= 3
+      ? "grid grid-cols-1 md:grid-cols-3 gap-4 items-start"
+      : "grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 items-start";
 
   return (
     <div className="space-y-4">
@@ -281,11 +479,11 @@ function BoardView({
           />
         </div>
         <div className="text-xs text-muted-foreground font-mono">
-          {entities.length} cards across 4 stages
+          {entities.length} cards across {columns.length} stages
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
+      <div className={gridClass}>
         {columns.map((col) => (
           <div
             key={col.id}
@@ -322,7 +520,10 @@ function BoardView({
                         <span className="font-medium text-sm text-foreground line-clamp-2">
                           {entity.name}
                         </span>
-                        <StatusBadge status={entity.status} compact />
+                        <span className="flex items-center gap-1">
+                          <SignalBadge signals={signalsByEntity.get(entity.id)} />
+                          <StatusBadge status={entity.status} compact />
+                        </span>
                       </div>
 
                       {entity.metadata?.amount && (
@@ -349,21 +550,34 @@ function BoardView({
 
 // ─── Dashboard View ─────────────────────────────────────────────────────────
 
+const READINESS_LABEL: Record<WorkbenchReadiness["overall_state"], string> = {
+  off: "Off",
+  adding: "Adding",
+  seeded: "Seeded",
+  live: "Live",
+};
+
 function DashboardView({
   view,
   entities,
   signals,
+  signalsByEntity,
+  readiness,
   selectedId,
   onSelect,
-}: {
-  view: ResolvedDomainView;
-  entities: AuthorizedSpineEntity[];
+}: SharedViewProps & {
   signals: AuthorizedSignal[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
+  readiness?: WorkbenchReadiness;
 }) {
   const activeCount = entities.filter((e) => e.status === "active" || e.status === "open").length;
   const criticalSignals = signals.filter((s) => s.severity === "critical" || s.severity === "high");
+  const entityTypeCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const entity of entities) {
+      counts.set(entity.entity_type, (counts.get(entity.entity_type) ?? 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 4);
+  }, [entities]);
 
   return (
     <div className="space-y-6">
@@ -432,12 +646,29 @@ function DashboardView({
           <div className="text-xs text-muted-foreground font-medium uppercase tracking-wider">
             Readiness Index
           </div>
-          <div className="text-2xl font-bold mt-1 text-primary">100%</div>
+          <div className="text-2xl font-bold mt-1 text-primary">
+            {readiness ? `${Math.round(readiness.overall_score)}%` : "—"}
+          </div>
           <div className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1">
-            <Clock className="h-3 w-3" /> Real-time projection
+            <Clock className="h-3 w-3" />{" "}
+            {readiness ? READINESS_LABEL[readiness.overall_state] : "Not reported"}
           </div>
         </div>
       </div>
+
+      {entityTypeCounts.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2">
+          {entityTypeCounts.map(([type, count]) => (
+            <span
+              key={type}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-muted/30 px-2.5 py-1 text-[11px] font-mono text-muted-foreground"
+            >
+              <Tag className="h-3 w-3" />
+              {type} · {count}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* Entity Focus Grid */}
       <div className="space-y-3">
@@ -457,7 +688,10 @@ function DashboardView({
               >
                 <div className="flex items-start justify-between gap-2">
                   <span className="font-semibold text-sm line-clamp-1">{entity.name}</span>
-                  <StatusBadge status={entity.status} compact />
+                  <span className="flex items-center gap-1">
+                    <SignalBadge signals={signalsByEntity.get(entity.id)} />
+                    <StatusBadge status={entity.status} compact />
+                  </span>
                 </div>
                 <div className="mt-2 text-xs text-muted-foreground line-clamp-2">
                   {entity.metadata?.description
@@ -479,17 +713,7 @@ function DashboardView({
 
 // ─── Feed / Timeline View ───────────────────────────────────────────────────
 
-function FeedView({
-  view,
-  entities,
-  selectedId,
-  onSelect,
-}: {
-  view: ResolvedDomainView;
-  entities: AuthorizedSpineEntity[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
-}) {
+function FeedView({ entities, signalsByEntity, selectedId, onSelect }: SharedViewProps) {
   const sorted = [...entities].sort(
     (a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()
   );
@@ -519,14 +743,24 @@ function FeedView({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-sm text-foreground">{entity.name}</span>
-                  <span className="text-xs text-muted-foreground font-mono">
-                    {formatDate(entity.updated_at)}
+                  <span className="flex items-center gap-2">
+                    <SignalBadge signals={signalsByEntity.get(entity.id)} />
+                    <span className="text-xs text-muted-foreground font-mono">
+                      {formatDate(entity.updated_at)}
+                    </span>
                   </span>
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground">
                   Type: <span className="font-mono text-foreground">{entity.entity_type}</span> • Status:{" "}
                   <span className="font-medium text-foreground">{entity.status}</span>
                 </div>
+                {entity.provenance?.source_tool_name && (
+                  <div className="mt-1 text-[11px] text-muted-foreground/80 font-mono">
+                    via {entity.provenance.source_tool_name}
+                    {typeof entity.provenance.confidence === "number" &&
+                      ` · ${Math.round(entity.provenance.confidence * 100)}% conf`}
+                  </div>
+                )}
                 {entity.metadata?.notes && (
                   <p className="mt-2 text-xs bg-muted/30 p-2 rounded text-muted-foreground border border-border/50">
                     {String(entity.metadata.notes)}
@@ -543,17 +777,7 @@ function FeedView({
 
 // ─── Calendar View ──────────────────────────────────────────────────────────
 
-function CalendarView({
-  view,
-  entities,
-  selectedId,
-  onSelect,
-}: {
-  view: ResolvedDomainView;
-  entities: AuthorizedSpineEntity[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
-}) {
+function CalendarView({ entities, signalsByEntity, selectedId, onSelect }: SharedViewProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -580,7 +804,10 @@ function CalendarView({
               <div className="font-semibold text-sm mt-2 text-foreground">{entity.name}</div>
               <div className="mt-1 text-xs text-muted-foreground font-mono">{entity.entity_type}</div>
               <div className="mt-3 pt-2 border-t border-border/50 flex items-center justify-between text-xs">
-                <StatusBadge status={entity.status} compact />
+                <span className="flex items-center gap-1">
+                  <StatusBadge status={entity.status} compact />
+                  <SignalBadge signals={signalsByEntity.get(entity.id)} />
+                </span>
                 <span className="text-muted-foreground font-mono text-[10px]">{entity.id}</span>
               </div>
             </div>

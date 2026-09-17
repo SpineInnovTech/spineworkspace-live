@@ -1,0 +1,230 @@
+// @vitest-environment jsdom
+
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import type { ResolvedWorkView } from "@integratewise/workbench-config";
+
+import { CanonicalOperationalView } from "./canonical-operational-view";
+import type {
+  AuthorizedSignal,
+  AuthorizedSpineEntity,
+  AuthorizedWorkbenchProvenance,
+} from "./domain-view-shell";
+
+const now = new Date("2026-09-16T12:00:00.000Z");
+const hourMs = 60 * 60 * 1000;
+
+function entity(overrides: Partial<AuthorizedSpineEntity> = {}): AuthorizedSpineEntity {
+  return {
+    id: "ent-1",
+    entity_type: "renewal",
+    name: "Acme Renewal",
+    status: "open",
+    metadata: {},
+    tenant_id: "tenant-1",
+    created_at: "2026-09-01T00:00:00.000Z",
+    updated_at: "2026-09-15T00:00:00.000Z",
+    ...overrides,
+  };
+}
+
+function signal(overrides: Partial<AuthorizedSignal> = {}): AuthorizedSignal {
+  return {
+    id: "sig-1",
+    type: "renewal_risk",
+    severity: "high",
+    entity_id: "ent-1",
+    entity_type: "renewal",
+    title: "Renewal at risk",
+    description: "Health declining",
+    data: {},
+    created_at: "2026-09-15T00:00:00.000Z",
+    acknowledged: false,
+    ...overrides,
+  };
+}
+
+function provenance(overrides: Partial<AuthorizedWorkbenchProvenance> = {}): AuthorizedWorkbenchProvenance {
+  return {
+    spine_read_at: new Date(now.getTime() - 5 * 60_000).toISOString(),
+    knowledge_read_at: new Date(now.getTime() - 5 * 60_000).toISOString(),
+    signals_read_at: new Date(now.getTime() - 5 * 60_000).toISOString(),
+    composed_at: new Date(now.getTime() - 60_000).toISOString(),
+    projection_version: "1",
+    source_tenants: ["tenant-1"],
+    entity_counts: { renewal: 1 },
+    signal_counts: { renewal_risk: 1 },
+    knowledge_topics: 0,
+    compose_duration_ms: 42,
+    cache_hits: [],
+    cache_misses: [],
+    ...overrides,
+  };
+}
+
+const readiness = {
+  department: "account-success",
+  overall_score: 62.4,
+  overall_state: "seeded" as const,
+  buckets: [],
+  calculated_at: "2026-09-16T11:55:00.000Z",
+};
+
+const tableView: ResolvedWorkView = {
+  id: "renewals",
+  label: "Renewals",
+  path: "renewals",
+  kind: "table",
+  entity: "renewal",
+  description: "Renewal pipeline",
+};
+
+afterEach(cleanup);
+
+describe("CanonicalOperationalView", () => {
+  it("renders the real readiness score and state — never a fabricated 100%", () => {
+    render(
+      <CanonicalOperationalView
+        view={{ ...tableView, kind: "dashboard" }}
+        entities={[entity()]}
+        signals={[]}
+        readiness={readiness}
+        provenance={provenance()}
+        now={now}
+        selectedId={null}
+        onSelect={() => {}}
+      />
+    );
+    expect(screen.getByText("62%")).toBeTruthy();
+    expect(screen.getByText("Seeded")).toBeTruthy();
+    expect(screen.queryByText("100%")).toBeNull();
+  });
+
+  it("reports readiness as not-reported when the payload omits it", () => {
+    render(
+      <CanonicalOperationalView
+        view={{ ...tableView, kind: "dashboard" }}
+        entities={[]}
+        signals={[]}
+        now={now}
+        selectedId={null}
+        onSelect={() => {}}
+      />
+    );
+    expect(screen.getByText("Not reported")).toBeTruthy();
+  });
+
+  it("flags stale source reads in the freshness strip", () => {
+    render(
+      <CanonicalOperationalView
+        view={tableView}
+        entities={[entity()]}
+        signals={[]}
+        provenance={provenance({ spine_read_at: new Date(now.getTime() - 3 * hourMs).toISOString() })}
+        now={now}
+        selectedId={null}
+        onSelect={() => {}}
+      />
+    );
+    const strip = screen.getByRole("status", { name: "Source freshness" });
+    expect(strip.textContent).toContain("Stale sources");
+    expect(strip.textContent).toContain("Spine: 3h ago (stale)");
+  });
+
+  it("shows per-entity signal badges in the table kind", () => {
+    render(
+      <CanonicalOperationalView
+        view={tableView}
+        entities={[entity(), entity({ id: "ent-2", name: "Beta Renewal" })]}
+        signals={[signal(), signal({ id: "sig-2", severity: "medium" })]}
+        provenance={provenance()}
+        now={now}
+        selectedId={null}
+        onSelect={() => {}}
+      />
+    );
+    const badge = screen.getByLabelText("2 signals, worst high");
+    expect(badge).toBeTruthy();
+  });
+
+  it("shows per-entity signal badges in non-table kinds (feed)", () => {
+    render(
+      <CanonicalOperationalView
+        view={{ ...tableView, kind: "feed" }}
+        entities={[entity()]}
+        signals={[signal()]}
+        provenance={provenance()}
+        now={now}
+        selectedId={null}
+        onSelect={() => {}}
+      />
+    );
+    expect(screen.getByLabelText("1 signal, worst high")).toBeTruthy();
+  });
+
+  it("renders provenance source and confidence in the source column", () => {
+    render(
+      <CanonicalOperationalView
+        view={tableView}
+        entities={[
+          entity({
+            provenance: {
+              source_tool_id: "sf",
+              source_tool_name: "Salesforce",
+              raw_id: "001ABC",
+              synced_at: "2026-09-15T00:00:00.000Z",
+              confidence: 0.87,
+            },
+          }),
+        ]}
+        signals={[]}
+        provenance={provenance()}
+        now={now}
+        selectedId={null}
+        onSelect={() => {}}
+      />
+    );
+    expect(screen.getByText("Salesforce")).toBeTruthy();
+    expect(screen.getByText("87% conf")).toBeTruthy();
+  });
+
+  it("derives extra table columns from dominant primitive metadata keys", () => {
+    render(
+      <CanonicalOperationalView
+        view={tableView}
+        entities={[
+          entity({ metadata: { arr: 120000, region: "EMEA" } }),
+          entity({ id: "ent-2", name: "Beta", metadata: { arr: 80000, region: "NA" } }),
+        ]}
+        signals={[]}
+        provenance={provenance()}
+        now={now}
+        selectedId={null}
+        onSelect={() => {}}
+      />
+    );
+    expect(screen.getByText("Arr")).toBeTruthy();
+    expect(screen.getByText("Region")).toBeTruthy();
+    expect(screen.getByText("120,000")).toBeTruthy();
+    expect(screen.getByText("EMEA")).toBeTruthy();
+  });
+
+  it("groups board columns by observed entity stages", () => {
+    render(
+      <CanonicalOperationalView
+        view={{ ...tableView, kind: "board" }}
+        entities={[
+          entity({ metadata: { stage: "negotiation" } }),
+          entity({ id: "ent-2", name: "Beta", metadata: { stage: "closed-won" } }),
+        ]}
+        signals={[]}
+        provenance={provenance()}
+        now={now}
+        selectedId={null}
+        onSelect={() => {}}
+      />
+    );
+    expect(screen.getByText("Negotiation")).toBeTruthy();
+    expect(screen.getByText("Closed Won")).toBeTruthy();
+  });
+});
