@@ -10,6 +10,7 @@ import {
   ContinuityRail,
   NOT_AVAILABLE,
   SignalPill,
+  formatEntityCurrency,
   metadataNumber,
   metadataText,
   signalsForEntity,
@@ -49,21 +50,6 @@ function riskTier(entity: AuthorizedSpineEntity): RiskTier | null {
   }
   if (explicit === "low" || trend === "declining" || trend === "decline") return "low";
   return null;
-}
-
-function formatCurrencyAmount(entity: AuthorizedSpineEntity): string {
-  const value = metadataNumber(entity, "arr", "arr_amount", "mrr", "value");
-  if (value === null) return NOT_AVAILABLE;
-  const currency = metadataText(entity, "currency", "currencyCode")?.toUpperCase() ?? "USD";
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(value);
-  } catch {
-    return NOT_AVAILABLE;
-  }
 }
 
 export function AtRiskAdapter(props: AtRiskAdapterProps) {
@@ -153,7 +139,9 @@ export function AtRiskAdapter(props: AtRiskAdapterProps) {
                   <td className="p-3 font-mono">
                     {metadataNumber(entity, "health_score", "healthScore") ?? NOT_AVAILABLE}
                   </td>
-                  <td className="p-3 font-mono">{formatCurrencyAmount(entity)}</td>
+                  <td className="p-3 font-mono">
+                    {formatEntityCurrency(entity, "arr", "arr_amount", "mrr", "value")}
+                  </td>
                   <td className="p-3">
                     <SignalPill signals={signalsForEntity(entity, props.signals)} />
                   </td>

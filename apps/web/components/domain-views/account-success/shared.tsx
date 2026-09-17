@@ -33,6 +33,46 @@ export function metadataNumber(entity: AuthorizedSpineEntity, ...keys: string[])
   return null;
 }
 
+export function metadataList(entity: AuthorizedSpineEntity, ...keys: string[]): string[] | null {
+  for (const key of keys) {
+    const value = entity.metadata[key];
+    if (Array.isArray(value)) {
+      const items = value.filter((item): item is string => typeof item === "string");
+      if (items.length > 0) return items;
+    }
+  }
+  return null;
+}
+
+export function metadataDate(entity: AuthorizedSpineEntity, ...keys: string[]): Date | null {
+  const raw = metadataText(entity, ...keys);
+  if (!raw) return null;
+  const parsed = new Date(raw);
+  return Number.isFinite(parsed.getTime()) ? parsed : null;
+}
+
+export function formatShortDate(date: Date): string {
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+export function formatEntityCurrency(
+  entity: AuthorizedSpineEntity,
+  ...keys: string[]
+): string {
+  const value = metadataNumber(entity, ...keys);
+  if (value === null) return NOT_AVAILABLE;
+  const currency = metadataText(entity, "currency", "currencyCode")?.toUpperCase() ?? "USD";
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(value);
+  } catch {
+    return NOT_AVAILABLE;
+  }
+}
+
 export function signalsForEntity(
   entity: AuthorizedSpineEntity,
   signals: AuthorizedSignal[]

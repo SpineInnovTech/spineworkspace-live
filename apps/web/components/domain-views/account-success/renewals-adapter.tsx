@@ -10,6 +10,9 @@ import {
   ContinuityRail,
   NOT_AVAILABLE,
   SignalPill,
+  formatEntityCurrency,
+  formatShortDate,
+  metadataDate,
   metadataNumber,
   metadataText,
   signalsForEntity,
@@ -25,10 +28,7 @@ export interface RenewalsAdapterProps {
 }
 
 function renewalDate(entity: AuthorizedSpineEntity): Date | null {
-  const raw = metadataText(entity, "renewal_date", "renewalDate", "renews_at", "renewsAt");
-  if (!raw) return null;
-  const parsed = new Date(raw);
-  return Number.isFinite(parsed.getTime()) ? parsed : null;
+  return metadataDate(entity, "renewal_date", "renewalDate", "renews_at", "renewsAt");
 }
 
 function daysUntilRenewal(entity: AuthorizedSpineEntity, now: Date): number | null {
@@ -44,21 +44,6 @@ function formatDays(days: number | null): string {
   if (days < 0) return `${Math.abs(days)}d overdue`;
   if (days === 0) return "Today";
   return `${days}d`;
-}
-
-function formatValue(entity: AuthorizedSpineEntity): string {
-  const value = metadataNumber(entity, "arr", "arr_amount", "amount", "value", "mrr");
-  if (value === null) return NOT_AVAILABLE;
-  const currency = metadataText(entity, "currency", "currencyCode")?.toUpperCase() ?? "USD";
-  try {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(value);
-  } catch {
-    return NOT_AVAILABLE;
-  }
 }
 
 export function RenewalsAdapter(props: RenewalsAdapterProps) {
@@ -132,11 +117,10 @@ export function RenewalsAdapter(props: RenewalsAdapterProps) {
                       {entity.name}
                     </button>
                     <p className="text-xs text-muted-foreground">
-                      {renewalDate(entity)?.toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      }) ?? NOT_AVAILABLE}
+                      {(() => {
+                        const date = renewalDate(entity);
+                        return date ? formatShortDate(date) : NOT_AVAILABLE;
+                      })()}
                     </p>
                   </td>
                   <td className="p-3 text-muted-foreground">
@@ -149,7 +133,9 @@ export function RenewalsAdapter(props: RenewalsAdapterProps) {
                   >
                     {formatDays(days)}
                   </td>
-                  <td className="p-3 font-mono">{formatValue(entity)}</td>
+                  <td className="p-3 font-mono">
+                    {formatEntityCurrency(entity, "arr", "arr_amount", "amount", "value", "mrr")}
+                  </td>
                   <td className="p-3 text-xs capitalize">{entity.status ?? NOT_AVAILABLE}</td>
                   <td className="p-3">
                     <SignalPill signals={signalsForEntity(entity, props.signals)} />

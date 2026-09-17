@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { SalesPipelineAdapter } from "@/components/domain-views/sales/pipeline-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
+import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
+import { SuccessPlansAdapter } from "@/components/domain-views/account-success/success-plans-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -73,6 +75,40 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "account-success.renewals": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <RenewalsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.account-health": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
+    <AccountHealthAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.success-plans": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
+    <SuccessPlansAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

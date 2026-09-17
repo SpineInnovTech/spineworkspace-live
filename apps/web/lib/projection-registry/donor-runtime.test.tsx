@@ -10,6 +10,8 @@ import { DONOR_ADAPTER_COMPONENTS } from "@/components/domain-views/domain-view-
 import { SalesPipelineAdapter } from "@/components/domain-views/sales/pipeline-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
+import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
+import { SuccessPlansAdapter } from "@/components/domain-views/account-success/success-plans-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -154,6 +156,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/sales/pipeline-adapter.tsx",
       "components/domain-views/account-success/at-risk-adapter.tsx",
       "components/domain-views/account-success/renewals-adapter.tsx",
+      "components/domain-views/account-success/account-health-adapter.tsx",
+      "components/domain-views/account-success/success-plans-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -188,6 +192,22 @@ describe("explicit donor runtime bindings", () => {
         viewKind: "table",
         viewEntity: "renewal",
         receivingAdapter: "account-success.renewals",
+      })
+    );
+    expect(compiled.get("account-success/account-health")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "health_score",
+        receivingAdapter: "account-success.account-health",
+      })
+    );
+    expect(compiled.get("account-success/success-plans")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "canvas",
+        viewEntity: "success_plan",
+        receivingAdapter: "account-success.success-plans",
       })
     );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
@@ -472,5 +492,192 @@ describe("RenewalsAdapter", () => {
       />
     );
     expect(screen.getByRole("status", { name: "Renewals unavailable" })).toBeTruthy();
+  });
+});
+
+describe("AccountHealthAdapter", () => {
+  function healthRecord(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return { ...entity(id, name, metadata), entity_type: "health_score" };
+  }
+
+  function renderHealth(
+    records: AuthorizedSpineEntity[],
+    signals: AuthorizedSignal[] = [],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <AccountHealthAdapter
+        entities={records}
+        signals={signals}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("bands scored records, sorts lowest first, and discloses unscored records", () => {
+    renderHealth([
+      healthRecord("hs-1", "Acme", { account_name: "Acme", score: 92 }),
+      healthRecord("hs-2", "Beta", { account_name: "Beta", score: 45 }),
+      healthRecord("hs-3", "Calm", { account_name: "Calm", score: 68 }),
+      healthRecord("hs-4", "Mystery", {}),
+    ]);
+    const rows = screen.getAllByRole("button", { name: /^Select / });
+    expect(rows[0]!.getAttribute("aria-label")).toBe("Select Beta");
+    expect(rows[3]!.getAttribute("aria-label")).toBe("Select Mystery");
+    expect(screen.getByText("at-risk", { selector: "span" })).toBeTruthy();
+    expect(screen.getByText("critical", { selector: "span" })).toBeTruthy();
+    expect(screen.getByText("healthy", { selector: "span" })).toBeTruthy();
+    expect(screen.getByText(/1 without a score/)).toBeTruthy();
+  });
+
+  it("computes the average only over scored records", () => {
+    renderHealth([
+      healthRecord("hs-1", "A", { score: 60 }),
+      healthRecord("hs-2", "B", { score: 80 }),
+      healthRecord("hs-3", "C", {}),
+    ]);
+    expect(screen.getByText("70")).toBeTruthy();
+  });
+
+  it("reports empty and degraded entity-kind states honestly", () => {
+    const { rerender } = render(
+      <AccountHealthAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Empty Account Health" })).toBeTruthy();
+    rerender(
+      <AccountHealthAdapter
+        entities={[{ ...entity("acct-x", "Wrong kind", {}), entity_type: "account" }]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Account Health unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderHealth([healthRecord("hs-1", "Acme", { score: 90 })]);
+    await user.click(screen.getByRole("button", { name: "Select Acme" }));
+    expect(onSelect).toHaveBeenCalledWith("hs-1");
+  });
+});
+
+describe("SuccessPlansAdapter", () => {
+  function plan(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>,
+    status?: string
+  ): AuthorizedSpineEntity {
+    return {
+      ...entity(id, name, metadata),
+      entity_type: "success_plan",
+      status,
+    };
+  }
+
+  function renderPlans(
+    records: AuthorizedSpineEntity[],
+    signals: AuthorizedSignal[] = [],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <SuccessPlansAdapter
+        entities={records}
+        signals={signals}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("groups plans by observed status and discloses unspecified plans", () => {
+    renderPlans([
+      plan("sp-1", "Acme plan", { plan_status: "Active" }),
+      plan("sp-2", "Beta plan", { plan_status: "Draft" }),
+      plan("sp-3", "Calm plan", {}),
+      plan("sp-4", "Delta plan", { plan_status: "Active" }),
+    ]);
+    expect(screen.getByRole("region", { name: "Active plans" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Draft plans" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Unspecified plans" })).toBeTruthy();
+    expect(screen.getByText(/1 without a status/)).toBeTruthy();
+    const active = screen.getByRole("region", { name: "Active plans" });
+    expect(within(active).getAllByRole("article").length).toBe(2);
+  });
+
+  it("renders initiative, risk, objective counts and progress only from authorized metadata", () => {
+    renderPlans([
+      plan("sp-1", "Acme plan", {
+        plan_status: "Active",
+        account_name: "Acme",
+        key_initiatives: ["Onboard", "Adopt"],
+        top3Risks: ["Champion left"],
+        strategicObjectivesCount: 3,
+        progress: 40,
+        next_qbr_date: "2026-10-01T00:00:00.000Z",
+      }),
+      plan("sp-2", "Bare plan", { plan_status: "Active" }),
+    ]);
+    expect(screen.getByText("2 initiatives")).toBeTruthy();
+    expect(screen.getByText("1 risk")).toBeTruthy();
+    expect(screen.getByText("3 objectives")).toBeTruthy();
+    expect(screen.getByText("40% complete")).toBeTruthy();
+    expect(screen.getByText(/QBR Oct 1, 2026/)).toBeTruthy();
+    const bare = screen.getByRole("button", { name: "Select Bare plan" }).closest("article");
+    expect(bare && within(bare).queryByText(/complete/)).toBeNull();
+  });
+
+  it("reports empty and degraded entity-kind states honestly", () => {
+    const { rerender } = render(
+      <SuccessPlansAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Empty Success Plans" })).toBeTruthy();
+    rerender(
+      <SuccessPlansAdapter
+        entities={[{ ...entity("acct-x", "Wrong kind", {}), entity_type: "account" }]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Success Plans unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderPlans([plan("sp-1", "Acme plan", { plan_status: "Active" })]);
+    await user.click(screen.getByRole("button", { name: "Select Acme plan" }));
+    expect(onSelect).toHaveBeenCalledWith("sp-1");
   });
 });

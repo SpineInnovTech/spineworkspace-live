@@ -48,7 +48,12 @@ export interface ExpectedDonorRuntimeBinding {
  */
 export const REVIEWED_SALES_VIEW_IDS = ["pipeline"] as const;
 export const REVIEWED_SUPPORT_VIEW_IDS = ["tickets"] as const;
-export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = ["at-risk", "renewals"] as const;
+export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
+  "at-risk",
+  "renewals",
+  "account-health",
+  "success-plans",
+] as const;
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
@@ -152,6 +157,58 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     canvasBlockIds: ["cs.renewals.table", "cs.renewals.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.renewals.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "account-health",
+    viewKind: "dashboard",
+    viewEntity: "health_score",
+    entityKinds: ["health_score"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/account-health-view.tsx",
+      sourceExport: "AccountHealthView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor health dashboard into an evidence-aware health-score table over authorized Spine health_score records only; band distribution and average are computed only from scored records, and unscored records are disclosed by count, never assigned a fabricated score.",
+    receivingAdapter: "account-success.account-health",
+    readQuery: "projection.account-success.account-health",
+    governedCommands: ["cs.account.propose-health-review"],
+    capabilityIds: ["cs.account-health.read", "cs.account.health-review.propose"],
+    canvasBlockIds: [
+      "cs.account-health.summary",
+      "cs.account-health.table",
+      "cs.account-health.continuity",
+    ],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.account-health.authorized-dashboard",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "success-plans",
+    viewKind: "canvas",
+    viewEntity: "success_plan",
+    entityKinds: ["success_plan"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/success-plans-view.tsx",
+      sourceExport: "SuccessPlansView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor success-plan tracker into a status-grouped canvas over authorized Spine success_plan records only; plans without a status are grouped under a disclosed Unspecified column, and initiative/risk/objective counts render only when the authorized metadata carries them.",
+    receivingAdapter: "account-success.success-plans",
+    readQuery: "projection.account-success.success-plans",
+    governedCommands: ["cs.success-plan.propose-update"],
+    capabilityIds: ["cs.success-plans.read", "cs.success-plan.update.propose"],
+    canvasBlockIds: ["cs.success-plans.board", "cs.success-plans.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.success-plans.authorized-canvas",
   },
 ] as const;
 
