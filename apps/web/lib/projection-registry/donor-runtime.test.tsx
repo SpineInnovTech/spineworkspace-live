@@ -38,6 +38,9 @@ import { BusinessContextAdapter } from "@/components/domain-views/account-succes
 import { StrategicAccountSuccessAdapter } from "@/components/domain-views/account-success/strategic-account-success-adapter";
 import { CompanyGrowthAdapter } from "@/components/domain-views/account-success/company-growth-adapter";
 import { ValueStreamsAdapter } from "@/components/domain-views/account-success/value-streams-adapter";
+import { CsAccountsHubAdapter } from "@/components/domain-views/account-success/cs-accounts-hub-adapter";
+import { CsAccountDetailAdapter } from "@/components/domain-views/account-success/cs-account-detail-adapter";
+import { TaskManagerAdapter } from "@/components/domain-views/account-success/task-manager-adapter";
 import { synthesisEntitiesForView } from "@/components/projections/domain-view-shell";
 import type {
   AuthorizedSignal,
@@ -229,6 +232,9 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/strategic-account-success-adapter.tsx",
       "components/domain-views/account-success/company-growth-adapter.tsx",
       "components/domain-views/account-success/value-streams-adapter.tsx",
+      "components/domain-views/account-success/cs-accounts-hub-adapter.tsx",
+      "components/domain-views/account-success/cs-account-detail-adapter.tsx",
+      "components/domain-views/account-success/task-manager-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
       "components/domain-views/sales/deals-adapter.tsx",
       "components/domain-views/sales/contacts-adapter.tsx",
@@ -487,6 +493,46 @@ describe("explicit donor runtime bindings", () => {
         viewKind: "dashboard",
         viewEntity: "value_stream",
         receivingAdapter: "account-success.value-streams",
+      })
+    );
+    expect(compiled.get("account-success/cs-accounts-hub")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "account",
+        receivingAdapter: "account-success.cs-accounts-hub",
+      })
+    );
+    expect(compiled.get("account-success/cs-account-detail")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "account",
+        receivingAdapter: "account-success.cs-account-detail",
+      })
+    );
+    expect(compiled.get("account-success/cs-contacts")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "contact",
+        receivingAdapter: "account-success.contacts",
+      })
+    );
+    expect(compiled.get("account-success/cs-meetings")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "meeting",
+        receivingAdapter: "account-success.meetings",
+      })
+    );
+    expect(compiled.get("account-success/task-manager")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "task",
+        receivingAdapter: "account-success.task-manager",
       })
     );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
@@ -4109,5 +4155,296 @@ describe("SalesContactsAdapter", () => {
     const onSelect = renderContacts();
     await user.click(screen.getByRole("button", { name: "Select Dana Reyes" }));
     expect(onSelect).toHaveBeenCalledWith("ct-1");
+  });
+});
+
+describe("CsAccountsHubAdapter", () => {
+  function account(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>,
+    status?: string
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "account",
+      name,
+      status,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderHub(
+    records: AuthorizedSpineEntity[] = [
+      account(
+        "acct-1",
+        "DataFlow Inc",
+        {
+          segment: "Enterprise",
+          csm: "Sarah Kim",
+          arr: 320000,
+          health_score: 9.1,
+          renewal_date: "2026-09-15T00:00:00.000Z",
+          last_touch: "2026-08-05T00:00:00.000Z",
+        },
+        "healthy"
+      ),
+      account(
+        "acct-2",
+        "StartupXYZ",
+        { segment: "SMB", csm: "Mike Lee", arr: 85000, renewal_date: "2027-06-01T00:00:00.000Z" },
+        "at-risk"
+      ),
+      account("acct-3", "Quiet Corp", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CsAccountsHubAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim donor vocabulary with coverage-disclosed rollups", () => {
+    renderHub();
+    expect(screen.getByText("Accounts hub")).toBeTruthy();
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("authorized accounts")
+    );
+    expect(header.textContent).toContain("1 explicitly at-risk");
+    const row = screen.getByRole("row", { name: /DataFlow Inc/ });
+    expect(within(row).getByText("$320,000")).toBeTruthy();
+    expect(within(row).getByText("9.1")).toBeTruthy();
+    expect(within(row).getByText("Sep 15, 2026")).toBeTruthy();
+    expect(within(row).getByText("Aug 5, 2026")).toBeTruthy();
+    expect(screen.getByText("across 2 of 3")).toBeTruthy();
+    expect(screen.getByLabelText("Accounts hub continuity")).toBeTruthy();
+  });
+
+  it("counts only authorized future renewals inside the 90-day window", () => {
+    renderHub();
+    // acct-1 renews 37 days out — inside; acct-2 renews ~10 months out —
+    // outside; acct-3 has no date — outside.
+    expect(screen.getByText("authorized dates only")).toBeTruthy();
+    const dd = screen.getByText("Renewals ≤ 90 days").parentElement!;
+    expect(within(dd).getByText("1")).toBeTruthy();
+  });
+
+  it("never infers risk or engagement state for statusless records", () => {
+    renderHub();
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("authorized accounts")
+    );
+    expect(header.textContent).toContain("1 without a status");
+    const disclosure = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("without a last-touch record")
+    );
+    expect(disclosure.textContent).toContain("2 of 3");
+    const quiet = screen.getByRole("row", { name: /Quiet Corp/ });
+    expect(within(quiet).getAllByText("Not available").length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("renders an honest empty state", () => {
+    renderHub([]);
+    expect(screen.getByRole("status", { name: "Empty accounts hub" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderHub([
+      {
+        ...account("x", "Wrong", {}),
+        entity_type: "contact",
+      },
+    ]);
+    expect(screen.getByRole("status", { name: "Accounts hub unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderHub();
+    await user.click(screen.getByRole("button", { name: "Select StartupXYZ" }));
+    expect(onSelect).toHaveBeenCalledWith("acct-2");
+  });
+});
+
+describe("CsAccountDetailAdapter", () => {
+  function account(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "account",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  it("renders per-account detail panels from authorized metadata only", () => {
+    const onSelect = vi.fn();
+    render(
+      <CsAccountDetailAdapter
+        entities={[
+          account("acct-1", "DataFlow Inc", {
+            status: "healthy",
+            segment: "Enterprise",
+            csm: "Sarah Kim",
+            arr: 320000,
+            health_score: 9.1,
+            renewal_date: "2026-09-15T00:00:00.000Z",
+          }),
+          account("acct-2", "Bare Corp", {}),
+        ]}
+        signals={[]}
+        provenance={provenance}
+        selectedId="acct-1"
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    const panel = screen.getByLabelText("Account detail DataFlow Inc");
+    expect(within(panel).getByText("Enterprise")).toBeTruthy();
+    expect(within(panel).getByText("$320,000")).toBeTruthy();
+    expect(within(panel).getByText("9.1")).toBeTruthy();
+    const bare = screen.getByLabelText("Account detail Bare Corp");
+    expect(within(bare).getByText("No authorized status")).toBeTruthy();
+    expect(within(bare).getAllByText("Not available").length).toBeGreaterThanOrEqual(7);
+    expect(screen.getByLabelText("Account detail continuity")).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    render(
+      <CsAccountDetailAdapter
+        entities={[{ ...account("x", "Wrong", {}), entity_type: "risk" }]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Account detail unavailable" })).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    render(
+      <CsAccountDetailAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Empty account detail" })).toBeTruthy();
+  });
+});
+
+describe("TaskManagerAdapter", () => {
+  function task(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "task",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderManager(
+    records: AuthorizedSpineEntity[] = [
+      task("t-1", "Escalate renewal risk", {
+        status: "Open",
+        priority: "Critical",
+        owner: "Sarah Kim",
+        account: "DataFlow Inc",
+        due_date: "2026-08-12T00:00:00.000Z",
+        linked_risk: "risk-77",
+        linked_initiative: "init-3",
+        source: "jira",
+        external_task_id: "CS-412",
+      }),
+      task("t-2", "Schedule QBR", {
+        status: "In Progress",
+        priority: "Low",
+        account: "Nexlify",
+      }),
+      task("t-3", "Untriaged item", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <TaskManagerAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim linkage and ranks the authorized priority ladder", () => {
+    renderManager();
+    expect(screen.getByText("Task manager")).toBeTruthy();
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("authorized tasks")
+    );
+    expect(header.textContent).toContain("1 critical");
+    expect(header.textContent).toContain("1 with linkage");
+    const rows = screen.getAllByRole("row");
+    // Critical first, Low second, unprioritized last.
+    expect(rows[1].textContent).toContain("Escalate renewal risk");
+    expect(rows[2].textContent).toContain("Schedule QBR");
+    expect(rows[3].textContent).toContain("Untriaged item");
+    const linked = screen.getByRole("row", { name: /Escalate renewal risk/ });
+    expect(within(linked).getByText(/risk-77 · init-3/)).toBeTruthy();
+    expect(within(linked).getByText("jira")).toBeTruthy();
+    expect(screen.getByLabelText("Task manager continuity")).toBeTruthy();
+  });
+
+  it("discloses missing status and priority rather than inferring them", () => {
+    renderManager();
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("authorized tasks")
+    );
+    expect(header.textContent).toContain("1 without a status");
+    expect(header.textContent).toContain("1 unprioritized");
+    const bare = screen.getByRole("row", { name: /Untriaged item/ });
+    expect(within(bare).getAllByText("Not available").length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("renders an honest empty state", () => {
+    renderManager([]);
+    expect(screen.getByRole("status", { name: "Empty task manager" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderManager([{ ...task("x", "Wrong", {}), entity_type: "account" }]);
+    expect(screen.getByRole("status", { name: "Task manager unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderManager();
+    await user.click(screen.getByRole("button", { name: "Select Schedule QBR" }));
+    expect(onSelect).toHaveBeenCalledWith("t-2");
   });
 });

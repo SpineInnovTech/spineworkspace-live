@@ -89,6 +89,11 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "strategic-account-success",
   "company-growth",
   "value-streams",
+  "cs-accounts-hub",
+  "cs-account-detail",
+  "cs-contacts",
+  "cs-meetings",
+  "task-manager",
 ] as const;
 
 /**
@@ -154,36 +159,6 @@ export const ACCOUNT_SUCCESS_VIEW_DISPOSITIONS: readonly AccountSuccessDispositi
       disposition: "defer",
       rationale:
         "No donor source exists in the registry to verify. Requires canonical contract verification before any binding decision.",
-    },
-    {
-      viewId: "cs-accounts-hub",
-      disposition: "defer",
-      rationale:
-        "No donor source; duplicates the bound accounts surface. Canonical keep/redirect/retire decision required — same class as the cs alias drift.",
-    },
-    {
-      viewId: "cs-account-detail",
-      disposition: "defer",
-      rationale:
-        "No donor source; duplicates the preserved account-360 reference surface. Canonical keep/redirect/retire decision required.",
-    },
-    {
-      viewId: "cs-contacts",
-      disposition: "defer",
-      rationale:
-        "No donor source; duplicates the bound contacts surface. Canonical keep/redirect/retire decision required.",
-    },
-    {
-      viewId: "cs-meetings",
-      disposition: "defer",
-      rationale:
-        "No donor source; duplicates the bound meetings surface. Canonical keep/redirect/retire decision required.",
-    },
-    {
-      viewId: "task-manager",
-      disposition: "defer",
-      rationale:
-        "Same entity as the bound tasks view; its distinct value is risk/initiative/system linkage that belongs as enrichment of the tasks adapter — not a parallel bound surface.",
     },
   ];
 
@@ -1042,6 +1017,126 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     canvasBlockIds: ["cs.value-streams.table", "cs.value-streams.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.value-streams.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "cs-accounts-hub",
+    viewKind: "table",
+    viewEntity: "account",
+    entityKinds: ["account"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/cs-accounts-view.tsx",
+      sourceExport: "CSAccountsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the donor CS accounts hub into an authorized portfolio table over Spine account records; segment, CSM, ARR, health score, verbatim status, renewal date, and last-touch render only from authorized metadata, the at-risk KPI counts explicit authorized statuses only, and renewals inside 90 days require authorized future dates — health banding and engagement recency are never inferred.",
+    receivingAdapter: "account-success.cs-accounts-hub",
+    readQuery: "projection.account-success.cs-accounts-hub",
+    governedCommands: ["cs.account.propose-update"],
+    capabilityIds: ["cs.accounts-hub.read", "cs.account.update.propose"],
+    canvasBlockIds: ["cs.accounts-hub.records", "cs.accounts-hub.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.cs-accounts-hub.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "cs-account-detail",
+    viewKind: "dashboard",
+    viewEntity: "account",
+    entityKinds: ["account"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/cs-account-detail-view.tsx",
+      sourceExport: "CSAccountDetailView",
+    },
+    decision: "Adapt",
+    rationale:
+      "The pinned donor is a placeholder stub with no vocabulary to preserve; the adapter therefore renders canonical account evidence only — identity, commercial, health-score, renewal, and last-touch fields verbatim per record — and never synthesizes a 360 composite (that role stays with the preserved account-360 reference surface).",
+    receivingAdapter: "account-success.cs-account-detail",
+    readQuery: "projection.account-success.cs-account-detail",
+    governedCommands: ["cs.account.propose-update"],
+    capabilityIds: ["cs.account-detail.read", "cs.account.update.propose"],
+    canvasBlockIds: ["cs.account-detail.records", "cs.account-detail.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.cs-account-detail.authorized-dashboard",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "cs-contacts",
+    viewKind: "table",
+    viewEntity: "contact",
+    entityKinds: ["contact"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/cs-contacts-view.tsx",
+      sourceExport: "CSContactsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "The pinned donor is a placeholder stub with no vocabulary to preserve; the canonical table/contact contract matches the reviewed contacts adapter exactly, so this view binds to that adapter rather than duplicating it — authorized contact evidence renders verbatim and missing fields disclose as unavailable.",
+    receivingAdapter: "account-success.contacts",
+    readQuery: "projection.account-success.cs-contacts",
+    governedCommands: ["cs.contact.propose-update"],
+    capabilityIds: ["cs.contacts.read", "cs.contact.update.propose"],
+    canvasBlockIds: ["cs.contacts.records", "cs.contacts.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.cs-contacts.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "cs-meetings",
+    viewKind: "table",
+    viewEntity: "meeting",
+    entityKinds: ["meeting"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/cs-meetings-view.tsx",
+      sourceExport: "CSMeetingsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "The pinned donor is a placeholder stub with no vocabulary to preserve; the canonical table/meeting contract matches the reviewed meetings adapter exactly, so this view binds to that adapter rather than duplicating it — authorized meeting evidence renders verbatim and missing fields disclose as unavailable.",
+    receivingAdapter: "account-success.meetings",
+    readQuery: "projection.account-success.cs-meetings",
+    governedCommands: ["cs.meeting.propose-update"],
+    capabilityIds: ["cs.meetings.read", "cs.meeting.update.propose"],
+    canvasBlockIds: ["cs.meetings.records", "cs.meetings.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.cs-meetings.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "task-manager",
+    viewKind: "table",
+    viewEntity: "task",
+    entityKinds: ["task"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/task-manager-view.tsx",
+      sourceExport: "TaskManagerView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the donor task manager into an authorized linkage table over Spine task records; status and priority render verbatim (priority ranks the authorized ladder only — never inferred from dates or status), linked risk/initiative/objective/metric and source/external-task references render as authorized metadata, and missing linkage or status is disclosed rather than treated as unlinked or open.",
+    receivingAdapter: "account-success.task-manager",
+    readQuery: "projection.account-success.task-manager",
+    governedCommands: ["cs.task.propose-update"],
+    capabilityIds: ["cs.task-manager.read", "cs.task.update.propose"],
+    canvasBlockIds: ["cs.task-manager.records", "cs.task-manager.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.task-manager.authorized-table",
   },
 ] as const;
 

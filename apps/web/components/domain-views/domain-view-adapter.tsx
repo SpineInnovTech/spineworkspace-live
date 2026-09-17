@@ -33,6 +33,9 @@ import { BusinessContextAdapter } from "@/components/domain-views/account-succes
 import { StrategicAccountSuccessAdapter } from "@/components/domain-views/account-success/strategic-account-success-adapter";
 import { CompanyGrowthAdapter } from "@/components/domain-views/account-success/company-growth-adapter";
 import { ValueStreamsAdapter } from "@/components/domain-views/account-success/value-streams-adapter";
+import { CsAccountsHubAdapter } from "@/components/domain-views/account-success/cs-accounts-hub-adapter";
+import { CsAccountDetailAdapter } from "@/components/domain-views/account-success/cs-account-detail-adapter";
+import { TaskManagerAdapter } from "@/components/domain-views/account-success/task-manager-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -517,6 +520,36 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "account-success.value-streams": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <ValueStreamsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.cs-accounts-hub": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CsAccountsHubAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.cs-account-detail": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CsAccountDetailAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.task-manager": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <TaskManagerAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}
