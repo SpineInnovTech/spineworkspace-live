@@ -21,6 +21,8 @@ import { ContactsAdapter } from "@/components/domain-views/account-success/conta
 import { TasksAdapter } from "@/components/domain-views/account-success/tasks-adapter";
 import { InitiativesAdapter } from "@/components/domain-views/account-success/initiatives-adapter";
 import { StrategicObjectivesAdapter } from "@/components/domain-views/account-success/strategic-objectives-adapter";
+import { StakeholderOutcomesAdapter } from "@/components/domain-views/account-success/stakeholder-outcomes-adapter";
+import { RiskMatrixAdapter } from "@/components/domain-views/account-success/risk-matrix-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -177,6 +179,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/tasks-adapter.tsx",
       "components/domain-views/account-success/initiatives-adapter.tsx",
       "components/domain-views/account-success/strategic-objectives-adapter.tsx",
+      "components/domain-views/account-success/stakeholder-outcomes-adapter.tsx",
+      "components/domain-views/account-success/risk-matrix-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -300,6 +304,22 @@ describe("explicit donor runtime bindings", () => {
         viewKind: "canvas",
         viewEntity: "objective",
         receivingAdapter: "account-success.strategic-objectives",
+      })
+    );
+    expect(compiled.get("account-success/stakeholder-outcomes")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "outcome",
+        receivingAdapter: "account-success.stakeholder-outcomes",
+      })
+    );
+    expect(compiled.get("account-success/risk-matrix")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "risk",
+        receivingAdapter: "account-success.risk-matrix",
       })
     );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
@@ -1706,5 +1726,224 @@ describe("StrategicObjectivesAdapter", () => {
     const onSelect = renderObjectives();
     await user.click(screen.getByRole("button", { name: "Select Cut onboarding time 40%" }));
     expect(onSelect).toHaveBeenCalledWith("obj-1");
+  });
+});
+
+describe("StakeholderOutcomesAdapter", () => {
+  function outcome(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "outcome",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderOutcomes(
+    records: AuthorizedSpineEntity[] = [
+      outcome("oc-1", "Adoption milestone", {
+        stakeholder_name: "Maya Chen",
+        stakeholder_type: "Champion",
+        owner: "Lee",
+        success_metric_name: "Weekly active teams",
+        baseline_value: 4,
+        target_value: 12,
+        current_value: 9,
+        unit: "teams",
+        status: "On Track",
+        target_date: "2026-10-01",
+      }),
+      outcome("oc-2", "Cost reduction", { stakeholder_name: "Raj", status: "At Risk" }),
+      outcome("oc-3", "Unmeasured outcome", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <StakeholderOutcomesAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders stakeholder, target, and actual as independent verbatim evidence", () => {
+    renderOutcomes();
+    expect(screen.getByText("Outcome truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Adoption milestone/ });
+    expect(within(row).getByText(/Maya Chen/)).toBeTruthy();
+    expect(within(row).getByText(/Champion/)).toBeTruthy();
+    expect(within(row).getByText("Lee")).toBeTruthy();
+    expect(within(row).getByText("Weekly active teams")).toBeTruthy();
+    expect(within(row).getByText("4 teams")).toBeTruthy();
+    expect(within(row).getByText("12 teams")).toBeTruthy();
+    expect(within(row).getByText("9 teams")).toBeTruthy();
+    expect(within(row).getByText("On Track")).toBeTruthy();
+    expect(within(row).getByText("Oct 1, 2026")).toBeTruthy();
+    expect(screen.getByLabelText("Stakeholder outcomes continuity")).toBeTruthy();
+  });
+
+  it("discloses missing outcome evidence instead of normalizing to zero", () => {
+    renderOutcomes();
+    const row = screen.getByRole("row", { name: /Unmeasured outcome/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(5);
+    expect(within(row).queryByText(/^0/)).toBeNull();
+    expect(screen.getByText(/1 without a status/)).toBeTruthy();
+    expect(screen.getByText(/2 without a current value/)).toBeTruthy();
+  });
+
+  it("never derives status or achievement from variance", () => {
+    renderOutcomes([
+      outcome("oc-x", "Under target", {
+        target_value: 100,
+        current_value: 10,
+        unit: "seats",
+      }),
+    ]);
+    const row = screen.getByRole("row", { name: /Under target/ });
+    // 10/100 authorized values but no authorized achievement or status —
+    // neither a computed 10% nor an inferred "At Risk" may appear.
+    expect(within(row).getByText("100 seats")).toBeTruthy();
+    expect(within(row).getByText("10 seats")).toBeTruthy();
+    expect(within(row).queryByText(/10%/)).toBeNull();
+    expect(within(row).queryByText(/at risk|behind|off track/i)).toBeNull();
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("renders an honest empty state", () => {
+    renderOutcomes([]);
+    expect(screen.getByRole("status", { name: "Empty stakeholder outcomes" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderOutcomes([{ ...outcome("o-x", "Wrong kind", {}), entity_type: "risk" }]);
+    expect(
+      screen.getByRole("status", { name: "Stakeholder outcomes unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderOutcomes();
+    await user.click(screen.getByRole("button", { name: "Select Adoption milestone" }));
+    expect(onSelect).toHaveBeenCalledWith("oc-1");
+  });
+});
+
+describe("RiskMatrixAdapter", () => {
+  function risk(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "risk",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderRisks(
+    records: AuthorizedSpineEntity[] = [
+      risk("r-1", "Champion departure", {
+        likelihood: "high",
+        impact: "high",
+        status: "active",
+        owner: "Maya",
+        account_name: "Acme Corp",
+        detected_at: "2026-07-20",
+        description: "Single-threaded relationship.",
+      }),
+      risk("r-2", "Adoption stall", { likelihood: "medium", impact: "low", status: "mitigating" }),
+      risk("r-3", "Uncoordinated exposure", { status: "active" }),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <RiskMatrixAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders the authorized distribution with independent verbatim coordinates", () => {
+    renderRisks();
+    expect(screen.getByText("Risk truth")).toBeTruthy();
+    const cell = screen.getByRole("status", { name: "high likelihood × high impact" });
+    expect(within(cell).getByText("1")).toBeTruthy();
+    expect(screen.getByRole("status", { name: "medium likelihood × low impact" })).toBeTruthy();
+    const card = screen.getByRole("button", { name: "Select Champion departure" });
+    expect(card).toBeTruthy();
+    const risks = screen.getByRole("region", { name: "Authorized risks" });
+    expect(within(risks).getByText(/Likelihood: high · Impact: high/)).toBeTruthy();
+    expect(within(risks).getByText("active")).toBeTruthy();
+    expect(within(risks).getByText(/Owner: Maya/)).toBeTruthy();
+    expect(within(risks).getByText(/Detected Jul 20, 2026/)).toBeTruthy();
+    expect(screen.getByLabelText("Risk matrix continuity")).toBeTruthy();
+  });
+
+  it("keeps risks lacking coordinates visible outside the matrix", () => {
+    renderRisks();
+    const outside = screen.getByRole("region", { name: "Risks outside the matrix" });
+    expect(within(outside).getByText("Uncoordinated exposure")).toBeTruthy();
+    expect(within(outside).getByText(/Likelihood: Not available · Impact: Not available/)).toBeTruthy();
+    expect(screen.getByText(/1 outside the matrix/)).toBeTruthy();
+  });
+
+  it("never derives severity from likelihood × impact", () => {
+    renderRisks();
+    // r-1 sits at high × high — the donor mapped that cell to "Critical".
+    // No authorized severity exists, so no severity label may appear.
+    const risks = screen.getByRole("region", { name: "Authorized risks" });
+    expect(within(risks).queryByText(/critical|severe/i)).toBeNull();
+    // An explicitly authorized severity field does render verbatim.
+    renderRisks([
+      risk("r-9", "Authorized severity", {
+        likelihood: "low",
+        impact: "low",
+        severity: "Critical",
+      }),
+    ]);
+    expect(screen.getByText("Critical")).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderRisks([]);
+    expect(screen.getByRole("status", { name: "Empty risk matrix" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderRisks([{ ...risk("r-x", "Wrong kind", {}), entity_type: "outcome" }]);
+    expect(screen.getByRole("status", { name: "Risk matrix unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderRisks();
+    await user.click(screen.getByRole("button", { name: "Select Champion departure" }));
+    expect(onSelect).toHaveBeenCalledWith("r-1");
   });
 });

@@ -62,6 +62,8 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "tasks",
   "initiatives",
   "strategic-objectives",
+  "stakeholder-outcomes",
+  "risk-matrix",
 ] as const;
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
@@ -434,6 +436,54 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     canvasBlockIds: ["cs.objectives.canvas", "cs.objectives.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.strategic-objectives.authorized-canvas",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "stakeholder-outcomes",
+    viewKind: "table",
+    viewEntity: "outcome",
+    entityKinds: ["outcome"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/stakeholder-outcomes-view.tsx",
+      sourceExport: "StakeholderOutcomesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor stakeholder-outcomes cards into an authorized outcome truth table over Spine outcome records; stakeholder, owner, metric, baseline, target, and actual stay independent verbatim evidence — status is never derived from variance and missing outcome evidence is disclosed, not normalized to zero.",
+    receivingAdapter: "account-success.stakeholder-outcomes",
+    readQuery: "projection.account-success.stakeholder-outcomes",
+    governedCommands: ["cs.outcome.propose-update"],
+    capabilityIds: ["cs.stakeholder-outcomes.read", "cs.outcome.update.propose"],
+    canvasBlockIds: ["cs.stakeholder-outcomes.table", "cs.stakeholder-outcomes.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.stakeholder-outcomes.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "risk-matrix",
+    viewKind: "dashboard",
+    viewEntity: "risk",
+    entityKinds: ["risk"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/risk-matrix-view.tsx",
+      sourceExport: "RiskMatrixView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor likelihood × impact matrix into an authorized risk distribution over Spine risk records; likelihood and impact remain independent verbatim evidence, severity renders only from an explicitly authorized severity field and is never derived from coordinates, and risks lacking authorized coordinates stay visible outside the matrix.",
+    receivingAdapter: "account-success.risk-matrix",
+    readQuery: "projection.account-success.risk-matrix",
+    governedCommands: ["cs.risk.propose-update"],
+    capabilityIds: ["cs.risk-matrix.read", "cs.risk.update.propose"],
+    canvasBlockIds: ["cs.risk-matrix.matrix", "cs.risk-matrix.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.risk-matrix.authorized-dashboard",
   },
 ] as const;
 
