@@ -1,0 +1,14 @@
+{
+  "branch": "capability-metadata-authority",
+  "owner": "devin-cli",
+  "scope": [
+    "apps/web/components/domain-views/account-success/**",
+    "apps/web/components/domain-views/domain-view-adapter.tsx",
+    "apps/web/components/projections/domain-view-shell.tsx",
+    "apps/web/components/projections/domain-view-shell.test.tsx",
+    "apps/web/lib/projection-registry/**",
+    "apps/web/**/donor-runtime.test.tsx"
+  ],
+  "started_at": "2026-09-18T00:30:00+05:30",
+  "note": "Procedural guard, not a runtime lock. Agents must check this file before modifying scoped paths; a second writer must use a separate branch/worktree and merge after review. ONE BRANCH = ONE ACTIVE WRITER."
+}
