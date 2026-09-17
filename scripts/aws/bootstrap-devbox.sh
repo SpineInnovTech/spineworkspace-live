@@ -6,7 +6,7 @@
 set -euo pipefail
 
 INSTANCE_ID="${1:-}"
-REGION="${AWS_REGION:-us-east-1}"
+REGION="${AWS_REGION:-ap-southeast-2}"
 
 if [ -z "$INSTANCE_ID" ]; then
   echo "Usage: $0 <instance-id>"

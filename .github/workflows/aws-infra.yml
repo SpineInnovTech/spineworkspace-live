@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 env:
-  AWS_REGION: us-east-1
+  AWS_REGION: ap-southeast-2
   TF_VERSION: "1.9.8"
 
 jobs:
@@ -33,7 +33,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/github-actions-terraform
-          aws-region: us-east-1
+          aws-region: ap-southeast-2
 
       - uses: hashicorp/setup-terraform@v3
         with:
@@ -46,14 +46,14 @@ jobs:
       - name: Terraform plan
         working-directory: infra/aws/terraform
         if: github.event.inputs.action == 'plan'
-        run: terraform plan -var="aws_region=us-east-1" -var="environment=dev"
+        run: terraform plan -var="aws_region=ap-southeast-2" -var="environment=dev"
 
       - name: Terraform apply
         working-directory: infra/aws/terraform
         if: github.event.inputs.action == 'apply'
-        run: terraform apply -auto-approve -var="aws_region=us-east-1" -var="environment=dev"
+        run: terraform apply -auto-approve -var="aws_region=ap-southeast-2" -var="environment=dev"
 
       - name: Terraform destroy
         working-directory: infra/aws/terraform
         if: github.event.inputs.action == 'destroy'
-        run: terraform destroy -auto-approve -var="aws_region=us-east-1" -var="environment=dev"
+        run: terraform destroy -auto-approve -var="aws_region=ap-southeast-2" -var="environment=dev"

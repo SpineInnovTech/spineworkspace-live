@@ -1,6 +1,6 @@
 variable "aws_region" {
   type    = string
-  default = "us-east-1"
+  default = "ap-southeast-2"
 }
 
 variable "environment" {
@@ -19,8 +19,8 @@ variable "domain_name" {
 }
 
 variable "allowed_ssh_cidr" {
-  type    = string
-  default = "0.0.0.0/0"
+  type        = string
+  default     = "0.0.0.0/0"
   description = "CIDR block allowed SSH access to the dev box. Restrict to VPN/trusted IP in production."
 }
 

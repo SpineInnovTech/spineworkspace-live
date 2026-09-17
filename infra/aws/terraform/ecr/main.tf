@@ -14,13 +14,13 @@ resource "aws_ecr_repository" "main" {
 }
 
 resource "aws_ecr_lifecycle_policy" "main" {
-  for_each = aws_ecr_repository.main
+  for_each   = aws_ecr_repository.main
   repository = each.value.name
 
   policy = jsonencode({
     rules = [{
-      rulePriority    = 1
-      description     = "Retain last ${var.image_retention_count} images"
+      rulePriority = 1
+      description  = "Retain last ${var.image_retention_count} images"
       action = {
         type = "expire"
       }

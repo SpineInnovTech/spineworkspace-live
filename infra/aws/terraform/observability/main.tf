@@ -1,10 +1,10 @@
 resource "aws_cloudwatch_log_group" "services" {
-  name             = "/${var.project_name}/${var.environment}/services"
+  name              = "/${var.project_name}/${var.environment}/services"
   retention_in_days = 14
 }
 
 resource "aws_cloudwatch_log_group" "devbox" {
-  name             = "/${var.project_name}/${var.environment}/devbox"
+  name              = "/${var.project_name}/${var.environment}/devbox"
   retention_in_days = 7
 }
 

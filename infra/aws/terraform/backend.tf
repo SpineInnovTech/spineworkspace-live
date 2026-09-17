@@ -4,7 +4,7 @@ terraform {
   backend "s3" {
     bucket       = "iw-terraform-state"
     key          = "integratewise-live/dev/terraform.tfstate"
-    region       = "us-east-1"
+    region       = "ap-southeast-2"
     encrypt      = true
     use_lockfile = true
   }

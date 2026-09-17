@@ -102,8 +102,8 @@ resource "aws_iam_role_policy" "task_runtime" {
         ]
       },
       {
-        Effect = "Allow"
-        Action = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Effect   = "Allow"
+        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
         Resource = "*"
       },
     ]
@@ -114,7 +114,7 @@ resource "aws_iam_role_policy" "task_runtime" {
 
 resource "aws_cloudwatch_log_group" "ecs" {
   name              = "/${var.project_name}/${var.environment}/ecs"
-  retention_in_days  = 14
+  retention_in_days = 14
 }
 
 # ─── web service (apps/web — the primary Next.js app) ────────────────────────
