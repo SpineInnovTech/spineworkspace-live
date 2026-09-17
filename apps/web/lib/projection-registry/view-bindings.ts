@@ -96,6 +96,14 @@ export const REVIEWED_LEGAL_VIEW_IDS = [
   "compliance",
   "regulatory",
 ] as const;
+
+export const REVIEWED_PRODUCT_VIEW_IDS = [
+  "dashboard",
+  "roadmap",
+  "features",
+  "releases",
+  "feedback",
+] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
   "dashboard",
   "campaigns",
@@ -2336,6 +2344,158 @@ export const LEGAL_CAPABILITY_DISPOSITIONS: readonly LegalDispositionRecord[] = 
     "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
 }));
 
+export const PRODUCT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "product",
+    host: "product.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "feature",
+    entityKinds: ["feature"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/product-engineering/product-views.tsx",
+      sourceExport: "ProductFeaturesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor feature vocabulary into an authorized product dashboard over Spine feature records; status, progress, owner, and team render verbatim — the donor's progress-threshold color tiers are never reproduced and no delivery-confidence verdict is inferred.",
+    receivingAdapter: "product.dashboard",
+    readQuery: "projection.product.dashboard",
+    governedCommands: ["product.feature.propose-update"],
+    capabilityIds: ["product.dashboard.read", "product.feature.update.propose"],
+    canvasBlockIds: ["product.dashboard.records", "product.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "product.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "product",
+    host: "product.spineworkspace.com",
+    viewId: "roadmap",
+    viewKind: "board",
+    viewEntity: "feature",
+    entityKinds: ["feature"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/product-engineering/product-views.tsx",
+      sourceExport: "ProductRoadmapView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor roadmap vocabulary into an authorized feature-status board over Spine feature records; quarter, theme, owner, priority, and effort render verbatim and statuses group records without inventing stages or predicting delivery.",
+    receivingAdapter: "product.roadmap",
+    readQuery: "projection.product.roadmap",
+    governedCommands: ["product.feature.propose-update"],
+    capabilityIds: ["product.roadmap.read", "product.feature.update.propose"],
+    canvasBlockIds: ["product.roadmap.board", "product.roadmap.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "product.roadmap.authorized-board",
+  },
+  {
+    projectionId: "product",
+    host: "product.spineworkspace.com",
+    viewId: "features",
+    viewKind: "table",
+    viewEntity: "feature",
+    entityKinds: ["feature"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/product-engineering/product-views.tsx",
+      sourceExport: "ProductFeaturesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor feature vocabulary into an authorized feature table over Spine feature records; status, progress, owner, and team render verbatim — progress is never derived from status and never becomes a health tier.",
+    receivingAdapter: "product.features",
+    readQuery: "projection.product.features",
+    governedCommands: ["product.feature.propose-update"],
+    capabilityIds: ["product.features.read", "product.feature.update.propose"],
+    canvasBlockIds: ["product.features.table", "product.features.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "product.features.authorized-table",
+  },
+  {
+    projectionId: "product",
+    host: "product.spineworkspace.com",
+    viewId: "releases",
+    viewKind: "table",
+    viewEntity: "release",
+    entityKinds: ["release"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/product-engineering/product-views.tsx",
+      sourceExport: "ProductReleasesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor release-train vocabulary into an authorized release table over Spine release records; version, status, release date, feature count, and fixes render verbatim — release readiness or rollout health is never derived from counts or dates.",
+    receivingAdapter: "product.releases",
+    readQuery: "projection.product.releases",
+    governedCommands: ["product.release.propose-update"],
+    capabilityIds: ["product.releases.read", "product.release.update.propose"],
+    canvasBlockIds: ["product.releases.table", "product.releases.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "product.releases.authorized-table",
+  },
+  {
+    projectionId: "product",
+    host: "product.spineworkspace.com",
+    viewId: "feedback",
+    viewKind: "table",
+    viewEntity: "feedback",
+    entityKinds: ["feedback"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/product-engineering/product-views.tsx",
+      sourceExport: "ProductFeedbackView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor feedback vocabulary into an authorized feedback table over Spine feedback records; title, category, type, author, and rating render verbatim — sentiment, demand severity, or prioritization are never inferred from rating or category.",
+    receivingAdapter: "product.feedback",
+    readQuery: "projection.product.feedback",
+    governedCommands: ["product.feedback.propose-update"],
+    capabilityIds: ["product.feedback.read", "product.feedback.update.propose"],
+    canvasBlockIds: ["product.feedback.table", "product.feedback.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "product.feedback.authorized-table",
+  },
+] as const;
+
+export interface ProductDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const PRODUCT_VIEW_DISPOSITIONS: readonly ProductDispositionRecord[] = [
+  {
+    viewId: "adoption",
+    disposition: "defer",
+    rationale:
+      "No donor source carries adoption-record vocabulary in components/l1 at a21b905 — the product-engineering donor pool exposes features, roadmap, releases, and feedback but no adoption surface, and no adoption-view file exists. Deferred until a canonical adoption contract or donor evidence exists; the view fails closed rather than fabricating adoption metrics from feature progress.",
+  },
+];
+
+/**
+ * Product manifest capability surfaces resolve through the governed
+ * capability layer by construction — recorded so the audit accounts for
+ * every manifest surface without pretending they are view bindings.
+ */
+export const PRODUCT_CAPABILITY_DISPOSITIONS: readonly ProductDispositionRecord[] = [
+  "roadmap-analysis",
+  "product-twin",
+  "release-checklist",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -3414,6 +3574,20 @@ const reviewedLegalViews = REVIEWED_LEGAL_VIEW_IDS.map((viewId) => {
   };
 });
 
+const productManifest = getProjection("product");
+const reviewedProductViews = REVIEWED_PRODUCT_VIEW_IDS.map((viewId) => {
+  const view = productManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(`Reviewed Product view is not in the canonical manifest: ${viewId}`);
+  return {
+    projectionId: "product" as const,
+    viewId,
+    host: `${productManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
@@ -3426,6 +3600,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...PERSONAL_DONOR_RUNTIME_BINDINGS,
     ...HUMANRESOURCES_DONOR_RUNTIME_BINDINGS,
     ...LEGAL_DONOR_RUNTIME_BINDINGS,
+    ...PRODUCT_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -3439,6 +3614,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedPersonalViews,
     ...reviewedHumanresourcesViews,
     ...reviewedLegalViews,
+    ...reviewedProductViews,
     ...reviewedAccountSuccessViews,
   ]
 );

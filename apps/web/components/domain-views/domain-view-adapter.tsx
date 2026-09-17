@@ -65,6 +65,11 @@ import { LegalDashboardAdapter } from "@/components/domain-views/legal/dashboard
 import { LegalContractsAdapter } from "@/components/domain-views/legal/contracts-adapter";
 import { LegalComplianceAdapter } from "@/components/domain-views/legal/compliance-adapter";
 import { LegalRegulatoryAdapter } from "@/components/domain-views/legal/regulatory-adapter";
+import { ProductDashboardAdapter } from "@/components/domain-views/product/dashboard-adapter";
+import { ProductRoadmapAdapter } from "@/components/domain-views/product/roadmap-adapter";
+import { ProductFeaturesAdapter } from "@/components/domain-views/product/features-adapter";
+import { ProductReleasesAdapter } from "@/components/domain-views/product/releases-adapter";
+import { ProductFeedbackAdapter } from "@/components/domain-views/product/feedback-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -743,6 +748,56 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "legal.regulatory": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <LegalRegulatoryAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "product.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <ProductDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "product.roadmap": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <ProductRoadmapAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "product.features": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <ProductFeaturesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "product.releases": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <ProductReleasesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "product.feedback": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <ProductFeedbackAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}
