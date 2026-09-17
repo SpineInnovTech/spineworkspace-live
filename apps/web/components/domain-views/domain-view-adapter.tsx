@@ -118,6 +118,9 @@ import { FounderStrategicPrioritiesAdapter } from "@/components/domain-views/fou
 import { FounderCommandCenterAdapter } from "@/components/domain-views/founder/command-center-adapter";
 import { FounderMetricsAdapter } from "@/components/domain-views/founder/metrics-adapter";
 import { BookOfRecordsProjectsAdapter } from "@/components/domain-views/book-of-records/projects-adapter";
+import { TasDashboardAdapter } from "@/components/domain-views/technical-account-success/dashboard-adapter";
+import { TasAccountsAdapter } from "@/components/domain-views/technical-account-success/accounts-adapter";
+import { TasTasksAdapter } from "@/components/domain-views/technical-account-success/tasks-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -1326,6 +1329,36 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "book-of-records.projects": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <BookOfRecordsProjectsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "technical-account-success.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <TasDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "technical-account-success.accounts": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <TasAccountsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "technical-account-success.tasks": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <TasTasksAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

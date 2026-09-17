@@ -123,6 +123,9 @@ import { FounderStrategicPrioritiesAdapter } from "@/components/domain-views/fou
 import { FounderCommandCenterAdapter } from "@/components/domain-views/founder/command-center-adapter";
 import { FounderMetricsAdapter } from "@/components/domain-views/founder/metrics-adapter";
 import { BookOfRecordsProjectsAdapter } from "@/components/domain-views/book-of-records/projects-adapter";
+import { TasDashboardAdapter } from "@/components/domain-views/technical-account-success/dashboard-adapter";
+import { TasAccountsAdapter } from "@/components/domain-views/technical-account-success/accounts-adapter";
+import { TasTasksAdapter } from "@/components/domain-views/technical-account-success/tasks-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -253,6 +256,10 @@ import {
   BOOK_OF_RECORDS_CAPABILITY_DISPOSITIONS,
   ORGMEMORY_VIEW_DISPOSITIONS,
   ORGMEMORY_CAPABILITY_DISPOSITIONS,
+  REVIEWED_TECHNICAL_ACCOUNT_SUCCESS_VIEW_IDS,
+  TECHNICAL_ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
+  TECHNICAL_ACCOUNT_SUCCESS_VIEW_DISPOSITIONS,
+  TECHNICAL_ACCOUNT_SUCCESS_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -1443,6 +1450,43 @@ describe("explicit donor runtime bindings", () => {
     for (const view of getProjection("orgmemory").views) {
       expect(getDonorRuntimeBinding("orgmemory", view.id)).toBeNull();
     }
+
+    const tasExpected = REVIEWED_TECHNICAL_ACCOUNT_SUCCESS_VIEW_IDS.map((viewId) => ({
+      projectionId: "technical-account-success" as const,
+      viewId,
+    }));
+    const tasCompiled = compileDonorRuntimeBindings(
+      TECHNICAL_ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
+      tasExpected
+    );
+    expect([...tasCompiled.keys()]).toEqual(tasExpected.map(donorRuntimeBindingKey));
+    expect(tasCompiled.get("technical-account-success/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "technical-account-success.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "account",
+        receivingAdapter: "technical-account-success.dashboard",
+      })
+    );
+    for (const viewId of [
+      "implementations",
+      "integration-health",
+      "api-portfolio",
+      "technical-reviews",
+      "escalations",
+      "connectors",
+      "inbox",
+      "memory",
+      "account-detail",
+      "implementation-health",
+      "risks",
+      "adoption",
+      "milestones",
+      "architecture",
+      "success-plan",
+    ]) {
+      expect(getDonorRuntimeBinding("technical-account-success", viewId)).toBeNull();
+    }
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -1646,6 +1690,10 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/founder/shared.tsx",
       "components/domain-views/book-of-records/projects-adapter.tsx",
       "components/domain-views/book-of-records/shared.tsx",
+      "components/domain-views/technical-account-success/dashboard-adapter.tsx",
+      "components/domain-views/technical-account-success/accounts-adapter.tsx",
+      "components/domain-views/technical-account-success/tasks-adapter.tsx",
+      "components/domain-views/technical-account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -15753,6 +15801,280 @@ describe("Orgmemory — duplicate-projection disposition audit", () => {
       expect(recorded.has(id)).toBe(true);
     }
     for (const record of ORGMEMORY_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+// ─── Technical Account Success — bound adapter suites ──────────────────────
+// Donor vocabulary (account-success pool @ a21b905): AccountSuccessDashboard,
+// AccountsView, and TasksView supply account/task vocabulary. Adapters render
+// authorized fields verbatim — health scores are never re-banded and overdue
+// is never re-derived from due dates.
+
+function tasEntity(entityType: string, id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+  return {
+    id,
+    entity_type: entityType,
+    name,
+    status,
+    metadata,
+    tenant_id: "tenant-1",
+    created_at: "2026-08-01T08:00:00.000Z",
+    updated_at: "2026-08-09T07:30:00.000Z",
+  } as AuthorizedSpineEntity;
+}
+
+describe("TasDashboardAdapter", () => {
+  function renderDashboard(
+    records = [
+      tasEntity("account", "a-1", "Acme Corp", { tier: "enterprise", healthScore: 72, arr: 240000, daysToRenewal: 45, currency: "USD" }, "active"),
+      tasEntity("account", "a-2", "Bare account", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <TasDashboardAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized account fields verbatim", () => {
+    renderDashboard();
+    const header = screen.getByText("Technical account evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized accounts");
+    expect(screen.getByRole("button", { name: "Select Acme Corp" })).toBeTruthy();
+    expect(screen.getByText("enterprise")).toBeTruthy();
+    expect(screen.getByText("72")).toBeTruthy();
+    expect(screen.getByText("$240,000")).toBeTruthy();
+    expect(screen.getByText("45")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never re-bands health scores into a verdict", () => {
+    renderDashboard();
+    expect(screen.queryByText(/healthy|at risk|at-risk|critical|churn/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(
+      screen.getByRole("status", { name: "Empty technical account dashboard" })
+    ).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDashboard([{ ...tasEntity("account", "x", "Wrong", {}), entity_type: "task" }]);
+    expect(
+      screen.getByRole("status", { name: "Technical account dashboard unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select Acme Corp" }));
+    expect(onSelect).toHaveBeenCalledWith("a-1");
+  });
+});
+
+describe("TasAccountsAdapter", () => {
+  function renderAccounts(
+    records = [
+      tasEntity("account", "a-1", "Globex", { tier: "mid-market", healthScore: 55, arr: 96000, currency: "USD" }, "active"),
+      tasEntity("account", "a-2", "Bare account", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <TasAccountsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized account fields verbatim", () => {
+    renderAccounts();
+    const header = screen.getByText("Account evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized accounts");
+    expect(screen.getByRole("button", { name: "Select Globex" })).toBeTruthy();
+    expect(screen.getByText("mid-market")).toBeTruthy();
+    expect(screen.getByText("55")).toBeTruthy();
+    expect(screen.getByText("$96,000")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never filters accounts into derived health buckets", () => {
+    renderAccounts();
+    expect(screen.queryByText(/healthy|at risk|at-risk|critical|portfolio health/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderAccounts([]);
+    expect(screen.getByRole("status", { name: "Empty technical accounts" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderAccounts([{ ...tasEntity("account", "x", "Wrong", {}), entity_type: "task" }]);
+    expect(
+      screen.getByRole("status", { name: "Technical accounts unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderAccounts();
+    await user.click(screen.getByRole("button", { name: "Select Globex" }));
+    expect(onSelect).toHaveBeenCalledWith("a-1");
+  });
+});
+
+describe("TasTasksAdapter", () => {
+  function renderTasks(
+    records = [
+      tasEntity("task", "t-1", "Review SSO rollout", { title: "Review SSO rollout", priority: "high", assignee: "Priya", account: "Acme Corp", due_date: "2026-08-12" }, "open"),
+      tasEntity("task", "t-2", "Bare task", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <TasTasksAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized task fields verbatim", () => {
+    renderTasks();
+    const header = screen.getByText("Task evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized tasks");
+    expect(screen.getByRole("button", { name: "Select Review SSO rollout" })).toBeTruthy();
+    expect(screen.getByText("high")).toBeTruthy();
+    expect(screen.getByText("Priya")).toBeTruthy();
+    expect(screen.getByText("Acme Corp")).toBeTruthy();
+    expect(screen.getByText("Aug 12, 2026")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never derives overdue from the due date", () => {
+    renderTasks([
+      tasEntity("task", "t-3", "Old task", { title: "Old task", due_date: "2020-01-01" }, "open"),
+    ]);
+    expect(screen.getByText("Jan 1, 2020")).toBeTruthy();
+    expect(screen.queryByText(/overdue|late|past due/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderTasks([]);
+    expect(screen.getByRole("status", { name: "Empty technical tasks" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderTasks([{ ...tasEntity("task", "x", "Wrong", {}), entity_type: "account" }]);
+    expect(
+      screen.getByRole("status", { name: "Technical tasks unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderTasks();
+    await user.click(screen.getByRole("button", { name: "Select Review SSO rollout" }));
+    expect(onSelect).toHaveBeenCalledWith("t-1");
+  });
+});
+
+// ─── Technical Account Success closure — disposition audit ─────────────────
+// Eight canonical views defer (no implementation, integration-health, API,
+// technical-review, escalation, connector, notification, or memory donor
+// vocabulary); seven catalog-appended ids defer as non-canonical; seven
+// capability surfaces are platform-linked.
+
+describe("Technical Account Success — remaining-view disposition audit", () => {
+  const manifest = getProjection("technical-account-success");
+  const bound = new Set<string>(REVIEWED_TECHNICAL_ACCOUNT_SUCCESS_VIEW_IDS);
+  const dispositions = new Map(
+    TECHNICAL_ACCOUNT_SUCCESS_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("defers the vocabulary-less canonical views explicitly", () => {
+    for (const viewId of [
+      "implementations",
+      "integration-health",
+      "api-portfolio",
+      "technical-reviews",
+      "escalations",
+      "connectors",
+      "inbox",
+      "memory",
+    ]) {
+      expect(dispositions.get(viewId)?.disposition).toBe("defer");
+      expect(getDonorRuntimeBinding("technical-account-success", viewId)).toBeNull();
+    }
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of TECHNICAL_ACCOUNT_SUCCESS_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...TECHNICAL_ACCOUNT_SUCCESS_VIEW_DISPOSITIONS,
+      ...TECHNICAL_ACCOUNT_SUCCESS_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      TECHNICAL_ACCOUNT_SUCCESS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of TECHNICAL_ACCOUNT_SUCCESS_VIEW_DISPOSITIONS) {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
   });

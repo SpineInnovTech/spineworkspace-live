@@ -168,6 +168,11 @@ export const REVIEWED_FOUNDER_VIEW_IDS = [
   "metrics",
 ] as const;
 export const REVIEWED_BOOK_OF_RECORDS_VIEW_IDS = ["projects"] as const;
+export const REVIEWED_TECHNICAL_ACCOUNT_SUCCESS_VIEW_IDS = [
+  "dashboard",
+  "accounts",
+  "tasks",
+] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
   "dashboard",
   "campaigns",
@@ -4227,6 +4232,136 @@ export const ORGMEMORY_CAPABILITY_DISPOSITIONS: readonly BookOfRecordsDispositio
     "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
 }));
 
+export const TECHNICAL_ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "technical-account-success",
+    host: "technical-account-success.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "account",
+    entityKinds: ["account"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/dashboard.tsx",
+      sourceExport: "AccountSuccessDashboard",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor account-overview vocabulary into an authorized technical-account table over Spine account records; tier, health score, ARR, and renewal window render verbatim — the donor's health-band derivation is deliberately not reproduced; a health score is never re-banded, averaged, or summed into a verdict.",
+    receivingAdapter: "technical-account-success.dashboard",
+    readQuery: "projection.technical-account-success.dashboard",
+    governedCommands: ["tas.account.propose-update"],
+    capabilityIds: ["tas.accounts.read", "tas.account.update.propose"],
+    canvasBlockIds: ["tas.dashboard.table", "tas.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "technical-account-success.dashboard.authorized-table",
+  },
+  {
+    projectionId: "technical-account-success",
+    host: "technical-account-success.spineworkspace.com",
+    viewId: "accounts",
+    viewKind: "table",
+    viewEntity: "account",
+    entityKinds: ["account"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/accounts-view.tsx",
+      sourceExport: "AccountsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor account-list vocabulary into an authorized account table over Spine account records; tier, status, health score, and ARR render verbatim — no account is re-banded into a derived health bucket or rolled into a portfolio verdict.",
+    receivingAdapter: "technical-account-success.accounts",
+    readQuery: "projection.technical-account-success.accounts",
+    governedCommands: ["tas.account.propose-update"],
+    capabilityIds: ["tas.accounts.read", "tas.account.update.propose"],
+    canvasBlockIds: ["tas.accounts.table", "tas.accounts.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "technical-account-success.accounts.authorized-table",
+  },
+  {
+    projectionId: "technical-account-success",
+    host: "technical-account-success.spineworkspace.com",
+    viewId: "tasks",
+    viewKind: "table",
+    viewEntity: "task",
+    entityKinds: ["task"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/tasks-view.tsx",
+      sourceExport: "TasksView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor task-list vocabulary into an authorized task table over Spine task records; title, status, priority, assignee, account, and due date render verbatim — overdue is never re-derived from the due date and no task is reprioritized.",
+    receivingAdapter: "technical-account-success.tasks",
+    readQuery: "projection.technical-account-success.tasks",
+    governedCommands: ["tas.task.propose-update"],
+    capabilityIds: ["tas.tasks.read", "tas.task.update.propose"],
+    canvasBlockIds: ["tas.tasks.table", "tas.tasks.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "technical-account-success.tasks.authorized-table",
+  },
+] as const;
+
+export interface TasDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const TECHNICAL_ACCOUNT_SUCCESS_VIEW_DISPOSITIONS: readonly TasDispositionRecord[] = [
+  ...(
+    [
+      ["implementations", "implementation"],
+      ["integration-health", "integration-health"],
+      ["api-portfolio", "API"],
+      ["technical-reviews", "technical-review"],
+      ["escalations", "escalation"],
+      ["connectors", "connector"],
+      ["inbox", "notification"],
+      ["memory", "memory"],
+    ] as const
+  ).map(([viewId, entityLabel]) => ({
+    viewId,
+    disposition: "defer" as const,
+    rationale: `No donor source carries ${entityLabel} vocabulary anywhere in components/l1 at a21b905 — the registered catalog pool (TAS_APP) is not vendored locally and no ${entityLabel} entity surface exists in the local donor pool. Deferred until a canonical ${entityLabel} contract or donor evidence exists; the view fails closed rather than fabricating ${entityLabel} records.`,
+  })),
+  ...[
+    "account-detail",
+    "implementation-health",
+    "risks",
+    "adoption",
+    "milestones",
+    "architecture",
+    "success-plan",
+  ].map((viewId) => ({
+    viewId,
+    disposition: "defer" as const,
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view — appended by the technical-account-success donor catalog but the canonical manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
+  })),
+];
+
+/**
+ * Technical-account-success manifest capability surfaces resolve through the
+ * governed capability layer by construction — recorded so the audit accounts
+ * for every manifest surface without pretending they are view bindings.
+ */
+export const TECHNICAL_ACCOUNT_SUCCESS_CAPABILITY_DISPOSITIONS: readonly TasDispositionRecord[] = [
+  "integration-audit",
+  "api-analysis",
+  "technical-twin",
+  "health-check",
+  "escalation-route",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -5445,6 +5580,25 @@ const reviewedBookOfRecordsViews = REVIEWED_BOOK_OF_RECORDS_VIEW_IDS.map((viewId
   };
 });
 
+const technicalAccountSuccessManifest = getProjection("technical-account-success");
+const reviewedTechnicalAccountSuccessViews =
+  REVIEWED_TECHNICAL_ACCOUNT_SUCCESS_VIEW_IDS.map((viewId) => {
+    const view = technicalAccountSuccessManifest.views.find(
+      (candidate) => candidate.id === viewId
+    );
+    if (!view)
+      throw new Error(
+        `Reviewed Technical-Account-Success view is not in the canonical manifest: ${viewId}`
+      );
+    return {
+      projectionId: "technical-account-success" as const,
+      viewId,
+      host: `${technicalAccountSuccessManifest.host}.spineworkspace.com`,
+      viewKind: view.kind,
+      viewEntity: view.entity,
+    };
+  });
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
@@ -5466,6 +5620,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...BRANDSTORE_DONOR_RUNTIME_BINDINGS,
     ...FOUNDER_DONOR_RUNTIME_BINDINGS,
     ...BOOK_OF_RECORDS_DONOR_RUNTIME_BINDINGS,
+    ...TECHNICAL_ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -5488,6 +5643,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedBrandstoreViews,
     ...reviewedFounderViews,
     ...reviewedBookOfRecordsViews,
+    ...reviewedTechnicalAccountSuccessViews,
     ...reviewedAccountSuccessViews,
   ]
 );
