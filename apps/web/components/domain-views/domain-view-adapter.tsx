@@ -70,6 +70,11 @@ import { ProductRoadmapAdapter } from "@/components/domain-views/product/roadmap
 import { ProductFeaturesAdapter } from "@/components/domain-views/product/features-adapter";
 import { ProductReleasesAdapter } from "@/components/domain-views/product/releases-adapter";
 import { ProductFeedbackAdapter } from "@/components/domain-views/product/feedback-adapter";
+import { OperationsDashboardAdapter } from "@/components/domain-views/operations/dashboard-adapter";
+import { OperationsProjectsAdapter } from "@/components/domain-views/operations/projects-adapter";
+import { OperationsSlaAdapter } from "@/components/domain-views/operations/sla-adapter";
+import { OperationsResourcesAdapter } from "@/components/domain-views/operations/resources-adapter";
+import { OperationsScheduleAdapter } from "@/components/domain-views/operations/schedule-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -798,6 +803,56 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "product.feedback": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <ProductFeedbackAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "operations.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OperationsDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "operations.projects": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OperationsProjectsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "operations.sla": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OperationsSlaAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "operations.resources": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OperationsResourcesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "operations.schedule": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OperationsScheduleAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

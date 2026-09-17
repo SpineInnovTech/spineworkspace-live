@@ -104,6 +104,14 @@ export const REVIEWED_PRODUCT_VIEW_IDS = [
   "releases",
   "feedback",
 ] as const;
+
+export const REVIEWED_OPERATIONS_VIEW_IDS = [
+  "dashboard",
+  "projects",
+  "sla",
+  "resources",
+  "schedule",
+] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
   "dashboard",
   "campaigns",
@@ -2496,6 +2504,213 @@ export const PRODUCT_CAPABILITY_DISPOSITIONS: readonly ProductDispositionRecord[
     "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
 }));
 
+export const OPERATIONS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "operations",
+    host: "operations.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "project",
+    entityKinds: ["project"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/operations-center-view.tsx",
+      sourceExport: "OperationsCenterView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor operations-center project vocabulary into an authorized operations dashboard over Spine project records; status, progress, owner, and dates render verbatim — the donor's active-project count and averaged utilization are never reproduced.",
+    receivingAdapter: "operations.dashboard",
+    readQuery: "projection.operations.dashboard",
+    governedCommands: ["operations.project.propose-update"],
+    capabilityIds: ["operations.dashboard.read", "operations.project.update.propose"],
+    canvasBlockIds: ["operations.dashboard.records", "operations.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "operations.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "operations",
+    host: "operations.spineworkspace.com",
+    viewId: "projects",
+    viewKind: "table",
+    viewEntity: "project",
+    entityKinds: ["project"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/operations-center-view.tsx",
+      sourceExport: "OperationsCenterView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor project vocabulary into an authorized project table over Spine project records; status, progress, owner, and due date render verbatim — no active/on-track/late classification is derived from status or dates.",
+    receivingAdapter: "operations.projects",
+    readQuery: "projection.operations.projects",
+    governedCommands: ["operations.project.propose-update"],
+    capabilityIds: ["operations.projects.read", "operations.project.update.propose"],
+    canvasBlockIds: ["operations.projects.table", "operations.projects.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "operations.projects.authorized-table",
+  },
+  {
+    projectionId: "operations",
+    host: "operations.spineworkspace.com",
+    viewId: "sla",
+    viewKind: "table",
+    viewEntity: "sla",
+    entityKinds: ["sla"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/service/sla-dashboard-view.tsx",
+      sourceExport: "ServiceSLADashboardView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor SLA-metric vocabulary into an authorized SLA table over Spine sla records; name, target, actual, and status render verbatim — breach is never re-derived by comparing target against actual; only the authorized status renders.",
+    receivingAdapter: "operations.sla",
+    readQuery: "projection.operations.sla",
+    governedCommands: ["operations.sla.propose-update"],
+    capabilityIds: ["operations.sla.read", "operations.sla.update.propose"],
+    canvasBlockIds: ["operations.sla.table", "operations.sla.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "operations.sla.authorized-table",
+  },
+  {
+    projectionId: "operations",
+    host: "operations.spineworkspace.com",
+    viewId: "resources",
+    viewKind: "table",
+    viewEntity: "resource",
+    entityKinds: ["resource"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/operations-center-view.tsx",
+      sourceExport: "OperationsCenterView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor resource-allocation vocabulary into an authorized resource table over Spine resource records; department/role, allocation, and utilization render verbatim — the donor's allocation color tiers and averaged utilization are never reproduced.",
+    receivingAdapter: "operations.resources",
+    readQuery: "projection.operations.resources",
+    governedCommands: ["operations.resource.propose-update"],
+    capabilityIds: ["operations.resources.read", "operations.resource.update.propose"],
+    canvasBlockIds: ["operations.resources.table", "operations.resources.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "operations.resources.authorized-table",
+  },
+  {
+    projectionId: "operations",
+    host: "operations.spineworkspace.com",
+    viewId: "schedule",
+    viewKind: "calendar",
+    viewEntity: "schedule",
+    entityKinds: ["schedule"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/calendar-view.tsx",
+      sourceExport: "CalendarView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor calendar-event vocabulary into an authorized schedule table over Spine schedule records; title, type, date, time, location, and account render verbatim — dates are formatted for display but never bucketed into upcoming/overdue or used to infer urgency.",
+    receivingAdapter: "operations.schedule",
+    readQuery: "projection.operations.schedule",
+    governedCommands: ["operations.schedule.propose-update"],
+    capabilityIds: ["operations.schedule.read", "operations.schedule.update.propose"],
+    canvasBlockIds: ["operations.schedule.table", "operations.schedule.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "operations.schedule.authorized-table",
+  },
+] as const;
+
+export interface OperationsDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const OPERATIONS_VIEW_DISPOSITIONS: readonly OperationsDispositionRecord[] = [
+  {
+    viewId: "utilization",
+    disposition: "defer",
+    rationale:
+      "No donor source carries utilization-record vocabulary in components/l1 at a21b905 — utilization appears only as a field on resource_allocation records and as a derived average in OperationsCenterView, not as a standalone utilization entity surface. Deferred until a canonical utilization contract or donor evidence exists; the view fails closed rather than promoting a resource field into a fabricated record type.",
+  },
+  {
+    viewId: "exceptions",
+    disposition: "defer",
+    rationale:
+      "No donor source carries exception-record vocabulary in components/l1 at a21b905 — no exception entity surface exists in the service or bizops donor pools. Deferred until a canonical exception contract or donor evidence exists; the view fails closed rather than fabricating an exception register.",
+  },
+  {
+    viewId: "velocity",
+    disposition: "defer",
+    rationale:
+      "No donor source carries velocity-record vocabulary in components/l1 at a21b905 — no velocity entity surface exists in the service or bizops donor pools. Deferred until a canonical velocity contract or donor evidence exists; the view fails closed rather than deriving throughput from project dates.",
+  },
+  {
+    viewId: "initiatives",
+    disposition: "defer",
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view — appended by the businessops donor catalog but the canonical Operations manifest declares no such surface (initiative vocabulary lives in the donor but the view identity is not canonical here). Deferred until the canonical manifest declares the view.",
+  },
+];
+
+/**
+ * Operations manifest capability surfaces resolve through the governed
+ * capability layer by construction — recorded so the audit accounts for
+ * every manifest surface without pretending they are view bindings.
+ */
+export const OPERATIONS_CAPABILITY_DISPOSITIONS: readonly OperationsDispositionRecord[] = [
+  "capacity-analysis",
+  "ops-twin",
+  "exception-alert",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
+/**
+ * `businessops` is the legacy alias projection — its host resolves to the
+ * canonical `operations` projection (HOST_TO_PROJECTION maps businessops →
+ * operations). Binding it would create a parallel registry for the same
+ * domain; every manifest view defers and its capability surfaces resolve
+ * through the governed capability layer exactly as operations' do.
+ */
+export const BUSINESSOPS_VIEW_DISPOSITIONS: readonly OperationsDispositionRecord[] = [
+  "dashboard",
+  "projects",
+  "utilization",
+  "sla",
+  "exceptions",
+  "velocity",
+  "resources",
+  "schedule",
+  "initiatives",
+].map((viewId) => ({
+  viewId,
+  disposition: "defer" as const,
+  rationale:
+    "Legacy alias projection — businessops resolves to the canonical operations projection through HOST_TO_PROJECTION. Binding it would create a parallel registry for the same domain; authorized traffic flows through operations bindings. Deferred rather than duplicated.",
+}));
+
+export const BUSINESSOPS_CAPABILITY_DISPOSITIONS: readonly OperationsDispositionRecord[] = [
+  "capacity-analysis",
+  "ops-twin",
+  "exception-alert",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -3588,6 +3803,20 @@ const reviewedProductViews = REVIEWED_PRODUCT_VIEW_IDS.map((viewId) => {
   };
 });
 
+const operationsManifest = getProjection("operations");
+const reviewedOperationsViews = REVIEWED_OPERATIONS_VIEW_IDS.map((viewId) => {
+  const view = operationsManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(`Reviewed Operations view is not in the canonical manifest: ${viewId}`);
+  return {
+    projectionId: "operations" as const,
+    viewId,
+    host: `${operationsManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
@@ -3601,6 +3830,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...HUMANRESOURCES_DONOR_RUNTIME_BINDINGS,
     ...LEGAL_DONOR_RUNTIME_BINDINGS,
     ...PRODUCT_DONOR_RUNTIME_BINDINGS,
+    ...OPERATIONS_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -3615,6 +3845,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedHumanresourcesViews,
     ...reviewedLegalViews,
     ...reviewedProductViews,
+    ...reviewedOperationsViews,
     ...reviewedAccountSuccessViews,
   ]
 );
