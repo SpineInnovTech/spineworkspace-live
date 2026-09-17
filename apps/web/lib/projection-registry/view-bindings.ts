@@ -64,6 +64,11 @@ export const REVIEWED_SALES_VIEW_IDS = [
   "contacts",
   "activities",
   "sequences",
+  "dashboard",
+  "accounts",
+  "clients",
+  "client-detail",
+  "analytics",
 ] as const;
 export const REVIEWED_SUPPORT_VIEW_IDS = ["tickets"] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
@@ -81,6 +86,9 @@ export const REVIEWED_MARKETING_VIEW_IDS = [
 export const REVIEWED_FINANCE_VIEW_IDS = [
   "dashboard",
   "revenue",
+  "expenses",
+  "invoices",
+  "invoice-approvals",
 ] as const;
 export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "at-risk",
@@ -415,7 +423,187 @@ export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "sales.sequences.authorized-table",
   },
+  {
+    projectionId: "sales",
+    host: "sales.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "pipeline_metric",
+    entityKinds: ["pipeline_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/salesops/dashboard.tsx",
+      sourceExport: "SalesOpsDashboard",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor sales dashboard into an authorized metric table over Spine pipeline_metric records; name, value, unit, period, and trend render verbatim as independent evidence, missing values disclose rather than zero, and the donor's computed win rate, stage roll-ups, and rep leaderboard are not inherited — no pipeline, forecast, or performance state is derived from unrelated metrics.",
+    receivingAdapter: "sales.dashboard",
+    readQuery: "projection.sales.dashboard",
+    governedCommands: ["sales.metric.propose-update"],
+    capabilityIds: ["sales.dashboard.read", "sales.metric.update.propose"],
+    canvasBlockIds: ["sales.dashboard.records", "sales.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "sales.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "sales",
+    host: "sales.spineworkspace.com",
+    viewId: "accounts",
+    viewKind: "table",
+    viewEntity: "account",
+    entityKinds: ["account"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/salesops/views/accounts-view.tsx",
+      sourceExport: "SalesopsAccountsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "The pinned donor is a placeholder stub with no vocabulary to preserve; the adapter therefore renders canonical account evidence only — status, owner, industry, segment, and ARR render verbatim per record — and never inherits the stub's mock KPIs, chart series, or activity sidebar. Missing status or owner discloses rather than defaults.",
+    receivingAdapter: "sales.accounts",
+    readQuery: "projection.sales.accounts",
+    governedCommands: ["sales.account.propose-update"],
+    capabilityIds: ["sales.accounts.read", "sales.account.update.propose"],
+    canvasBlockIds: ["sales.accounts.table", "sales.accounts.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "sales.accounts.authorized-table",
+  },
+  {
+    projectionId: "sales",
+    host: "sales.spineworkspace.com",
+    viewId: "clients",
+    viewKind: "table",
+    viewEntity: "account",
+    entityKinds: ["account"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/salesops/views/clients-view.tsx",
+      sourceExport: "ClientsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the donor client-management surface into an authorized account relationship table: company, industry, size, tier, status, health score, revenue, and primary-contact linkage render verbatim. The donor's computed aggregates (total revenue, average health) are not inherited — health renders as the authorized number, never a derived band, and missing tier, health, or revenue evidence discloses rather than defaults.",
+    receivingAdapter: "sales.clients",
+    readQuery: "projection.sales.clients",
+    governedCommands: ["sales.client.propose-update"],
+    capabilityIds: ["sales.clients.read", "sales.client.update.propose"],
+    canvasBlockIds: ["sales.clients.table", "sales.clients.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "sales.clients.authorized-table",
+  },
+  {
+    projectionId: "sales",
+    host: "sales.spineworkspace.com",
+    viewId: "client-detail",
+    viewKind: "canvas",
+    viewEntity: "account",
+    entityKinds: ["account"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/salesops/views/client-detail-view.tsx",
+      sourceExport: "ClientDetailView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the donor per-record client drill-down into an authorized account detail canvas: identity, tier, industry, size, health score, revenue, primary-contact linkage, owner, and lifecycle dates render verbatim per record. The donor's cross-table engagement/session/project aggregation is not synthesized — engagement counts render only when carried as authorized metadata, never fetched or inferred.",
+    receivingAdapter: "sales.client-detail",
+    readQuery: "projection.sales.client-detail",
+    governedCommands: ["sales.client-detail.propose-update"],
+    capabilityIds: ["sales.client-detail.read", "sales.client.update.propose"],
+    canvasBlockIds: ["sales.client-detail.records", "sales.client-detail.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "sales.client-detail.authorized-canvas",
+  },
+  {
+    projectionId: "sales",
+    host: "sales.spineworkspace.com",
+    viewId: "analytics",
+    viewKind: "dashboard",
+    viewEntity: "sales_metric",
+    entityKinds: ["sales_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/salesops/salesops-views.tsx",
+      sourceExport: "SalesAnalyticsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor sales analytics board into an authorized metric table over Spine sales_metric records; name, value, unit, signed trend, and period render verbatim as independent evidence — the donor's win rate, cycle averages, activity score, and pipeline velocity are never recomputed, a signed trend renders as the authorized figure rather than a performance verdict, and missing value or trend discloses rather than treating as flat or zero.",
+    receivingAdapter: "sales.analytics",
+    readQuery: "projection.sales.analytics",
+    governedCommands: ["sales.metric.propose-update"],
+    capabilityIds: ["sales.analytics.read", "sales.metric.update.propose"],
+    canvasBlockIds: ["sales.analytics.records", "sales.analytics.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "sales.analytics.authorized-dashboard",
+  },
 ] as const;
+
+/**
+ * Sales closure — remaining-view disposition audit.
+ *
+ * Every canonical Sales view carries a binding OR a disposition,
+ * same law as Account Success and Marketing.
+ */
+export type SalesDisposition = AccountSuccessDisposition;
+export interface SalesDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const SALES_VIEW_DISPOSITIONS: readonly SalesDispositionRecord[] = [
+  {
+    viewId: "leads",
+    disposition: "defer",
+    rationale:
+      "No donor source exists for a lead surface in components/l1/salesops at a21b905 — the donor inventory covers pipeline, deals, contacts, activities, sequences, analytics, sales-hub, clients, client-detail, and dashboard only. Deferred until a canonical lead contract or donor evidence exists; the view fails closed rather than rendering a fabricated lead list.",
+  },
+  {
+    viewId: "forecast",
+    disposition: "defer",
+    rationale:
+      "No forecast donor exists in components/l1/salesops at a21b905 — performance-view.tsx is a placeholder stub with mock stats, not forecast semantics. Deferred until a canonical forecast contract or donor evidence exists; the view fails closed rather than fabricating projections from deal data.",
+  },
+  {
+    viewId: "opportunities",
+    disposition: "defer",
+    rationale:
+      "Canonical manifest view that duplicates the bound pipeline surface: both are board/opportunity over the same PipelineKanban donor, and manifest enrichment already treats sales.opportunities as unmatched (no derived donor attribution). Binding would create a parallel registry entry for the same domain surface, so it defers to the canonical pipeline view and fails closed rather than rendering a duplicate.",
+  },
+  {
+    viewId: "sales-hub",
+    disposition: "defer",
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view: the appended entity ('Sales Context') is a display label, not a canonical entity kind, and the donor SalesHubView is a deal-CRUD hub duplicating the bound pipeline/deals surfaces. Deferred rather than fabricating a sales_context entity or double-binding the same domain surface.",
+  },
+];
+
+/**
+ * Sales manifest capability surfaces: skills, agents, workflows,
+ * contextAssembly, and aiModels resolve through the governed capability
+ * layer by construction — recorded so the audit accounts for every
+ * manifest surface without pretending they are view bindings.
+ */
+export const SALES_CAPABILITY_DISPOSITIONS: readonly SalesDispositionRecord[] = [
+  "deal-analysis",
+  "prospect-research",
+  "email-draft",
+  "sales-twin",
+  "pipeline-agent",
+  "deal-stage-update",
+  "pipeline-review",
+  "lead-routing",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
 
 export const SUPPORT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
@@ -735,6 +923,78 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     canvasBlockIds: ["finance.revenue.records", "finance.revenue.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "finance.revenue.authorized-dashboard",
+  },
+  {
+    projectionId: "finance",
+    host: "finance.spineworkspace.com",
+    viewId: "expenses",
+    viewKind: "table",
+    viewEntity: "expense",
+    entityKinds: ["expense"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/finance/finance-views.tsx",
+      sourceExport: "FinanceExpensesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor expense breakdown into authorized evidence over Spine expense records; vendor, category, amount, date, and share render verbatim — a share-of-total renders only when the record authorizes it, never recomputed from the row set, and no burn or runway figure is fabricated from partial records.",
+    receivingAdapter: "finance.expenses",
+    readQuery: "projection.finance.expenses",
+    governedCommands: ["finance.expenses.propose-update"],
+    capabilityIds: ["finance.expenses.read", "finance.expenses.update.propose"],
+    canvasBlockIds: ["finance.expenses.records", "finance.expenses.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "finance.expenses.authorized-table",
+  },
+  {
+    projectionId: "finance",
+    host: "finance.spineworkspace.com",
+    viewId: "invoices",
+    viewKind: "table",
+    viewEntity: "invoice",
+    entityKinds: ["invoice"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/finance/finance-views.tsx",
+      sourceExport: "FinanceInvoicesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor invoice list into authorized evidence over Spine invoice records; number, customer, amount, status, due date, and issue date render verbatim — status renders as authorized, never re-derived from due date vs today, and no aging or collections verdict is inferred.",
+    receivingAdapter: "finance.invoices",
+    readQuery: "projection.finance.invoices",
+    governedCommands: ["finance.invoices.propose-update"],
+    capabilityIds: ["finance.invoices.read", "finance.invoices.update.propose"],
+    canvasBlockIds: ["finance.invoices.records", "finance.invoices.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "finance.invoices.authorized-table",
+  },
+  {
+    projectionId: "finance",
+    host: "finance.spineworkspace.com",
+    viewId: "invoice-approvals",
+    viewKind: "table",
+    viewEntity: "invoice",
+    entityKinds: ["invoice"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/finance/invoice-approvals-view.tsx",
+      sourceExport: "InvoiceApprovalsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor approval queue into authorized evidence over Spine invoice records; vendor, amount, due date, submitter, and decision status render verbatim, grouped by the authorized status only — the donor's local approve/reject buttons are consequential execution and are not reproduced; decisions stay behind governed commands, and a missing status is disclosed, never assumed pending.",
+    receivingAdapter: "finance.invoice-approvals",
+    readQuery: "projection.finance.invoice-approvals",
+    governedCommands: ["finance.invoice-approvals.propose-decision"],
+    capabilityIds: ["finance.invoice-approvals.read", "finance.invoice-approvals.decision.propose"],
+    canvasBlockIds: ["finance.invoice-approvals.records", "finance.invoice-approvals.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "finance.invoice-approvals.authorized-table",
   },
 ] as const;
 

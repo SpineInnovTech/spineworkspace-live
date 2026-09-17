@@ -7,6 +7,11 @@ import { SalesDealsAdapter } from "@/components/domain-views/sales/deals-adapter
 import { SalesContactsAdapter } from "@/components/domain-views/sales/contacts-adapter";
 import { SalesActivitiesAdapter } from "@/components/domain-views/sales/activities-adapter";
 import { SalesSequencesAdapter } from "@/components/domain-views/sales/sequences-adapter";
+import { SalesDashboardAdapter } from "@/components/domain-views/sales/dashboard-adapter";
+import { SalesAccountsAdapter } from "@/components/domain-views/sales/accounts-adapter";
+import { SalesClientsAdapter } from "@/components/domain-views/sales/clients-adapter";
+import { SalesClientDetailAdapter } from "@/components/domain-views/sales/client-detail-adapter";
+import { SalesAnalyticsAdapter } from "@/components/domain-views/sales/analytics-adapter";
 import { MarketingDashboardAdapter } from "@/components/domain-views/marketing/dashboard-adapter";
 import { CampaignsAdapter } from "@/components/domain-views/marketing/campaigns-adapter";
 import { LeadsAdapter } from "@/components/domain-views/marketing/leads-adapter";
@@ -19,6 +24,9 @@ import { AttributionAdapter } from "@/components/domain-views/marketing/attribut
 import { AnalyticsAdapter } from "@/components/domain-views/marketing/analytics-adapter";
 import { FinanceDashboardAdapter } from "@/components/domain-views/finance/dashboard-adapter";
 import { RevenueAdapter } from "@/components/domain-views/finance/revenue-adapter";
+import { ExpensesAdapter } from "@/components/domain-views/finance/expenses-adapter";
+import { InvoicesAdapter } from "@/components/domain-views/finance/invoices-adapter";
+import { InvoiceApprovalsAdapter } from "@/components/domain-views/finance/invoice-approvals-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -117,6 +125,56 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "sales.sequences": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <SalesSequencesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "sales.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SalesDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "sales.accounts": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SalesAccountsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "sales.clients": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SalesClientsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "sales.client-detail": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SalesClientDetailAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "sales.analytics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SalesAnalyticsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}
@@ -237,6 +295,36 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "finance.revenue": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <RevenueAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "finance.expenses": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <ExpensesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "finance.invoices": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <InvoicesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "finance.invoice-approvals": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <InvoiceApprovalsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

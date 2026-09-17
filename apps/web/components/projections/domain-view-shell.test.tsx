@@ -417,24 +417,24 @@ describe("DomainViewShell", () => {
   });
 
   it("fails closed for an authorized but unreviewed donor view", () => {
-    const dashboard: ResolvedWorkView = {
-      id: "dashboard",
-      label: "Sales dashboard",
-      path: "dashboard",
+    const forecast: ResolvedWorkView = {
+      id: "forecast",
+      label: "Sales forecast",
+      path: "forecast",
       kind: "dashboard",
       entity: "pipeline_metric",
       description: "Not yet accepted",
     };
-    const dashboardProfile = profile({
-      selectedView: dashboard,
-      navigation: { common: [], work: [dashboard], ecosystem: [], platform: [] },
+    const forecastProfile = profile({
+      selectedView: forecast,
+      navigation: { common: [], work: [forecast], ecosystem: [], platform: [] },
     });
     render(
       <DomainViewShell
         status="ready"
-        requestedViewPath="dashboard"
-        view={dashboard}
-        authorizedPayload={payload({ profile: dashboardProfile, entities: {} })}
+        requestedViewPath="forecast"
+        view={forecast}
+        authorizedPayload={payload({ profile: forecastProfile, entities: {} })}
         activeContext={null}
         now={now}
       />

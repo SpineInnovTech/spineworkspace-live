@@ -12,6 +12,11 @@ import { SalesDealsAdapter } from "@/components/domain-views/sales/deals-adapter
 import { SalesContactsAdapter } from "@/components/domain-views/sales/contacts-adapter";
 import { SalesActivitiesAdapter } from "@/components/domain-views/sales/activities-adapter";
 import { SalesSequencesAdapter } from "@/components/domain-views/sales/sequences-adapter";
+import { SalesDashboardAdapter } from "@/components/domain-views/sales/dashboard-adapter";
+import { SalesAccountsAdapter } from "@/components/domain-views/sales/accounts-adapter";
+import { SalesClientsAdapter } from "@/components/domain-views/sales/clients-adapter";
+import { SalesClientDetailAdapter } from "@/components/domain-views/sales/client-detail-adapter";
+import { SalesAnalyticsAdapter } from "@/components/domain-views/sales/analytics-adapter";
 import { MarketingDashboardAdapter } from "@/components/domain-views/marketing/dashboard-adapter";
 import { CampaignsAdapter } from "@/components/domain-views/marketing/campaigns-adapter";
 import { LeadsAdapter } from "@/components/domain-views/marketing/leads-adapter";
@@ -24,6 +29,9 @@ import { AttributionAdapter } from "@/components/domain-views/marketing/attribut
 import { AnalyticsAdapter } from "@/components/domain-views/marketing/analytics-adapter";
 import { FinanceDashboardAdapter } from "@/components/domain-views/finance/dashboard-adapter";
 import { RevenueAdapter } from "@/components/domain-views/finance/revenue-adapter";
+import { ExpensesAdapter } from "@/components/domain-views/finance/expenses-adapter";
+import { InvoicesAdapter } from "@/components/domain-views/finance/invoices-adapter";
+import { InvoiceApprovalsAdapter } from "@/components/domain-views/finance/invoice-approvals-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -73,6 +81,8 @@ import {
   REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS,
   REVIEWED_SALES_VIEW_IDS,
   SALES_DONOR_RUNTIME_BINDINGS,
+  SALES_VIEW_DISPOSITIONS,
+  SALES_CAPABILITY_DISPOSITIONS,
   REVIEWED_MARKETING_VIEW_IDS,
   MARKETING_DONOR_RUNTIME_BINDINGS,
   MARKETING_VIEW_DISPOSITIONS,
@@ -203,6 +213,46 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "sales.sequences",
       })
     );
+    expect(compiled.get("sales/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "sales.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "pipeline_metric",
+        receivingAdapter: "sales.dashboard",
+      })
+    );
+    expect(compiled.get("sales/accounts")).toEqual(
+      expect.objectContaining({
+        host: "sales.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "account",
+        receivingAdapter: "sales.accounts",
+      })
+    );
+    expect(compiled.get("sales/clients")).toEqual(
+      expect.objectContaining({
+        host: "sales.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "account",
+        receivingAdapter: "sales.clients",
+      })
+    );
+    expect(compiled.get("sales/client-detail")).toEqual(
+      expect.objectContaining({
+        host: "sales.spineworkspace.com",
+        viewKind: "canvas",
+        viewEntity: "account",
+        receivingAdapter: "sales.client-detail",
+      })
+    );
+    expect(compiled.get("sales/analytics")).toEqual(
+      expect.objectContaining({
+        host: "sales.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "sales_metric",
+        receivingAdapter: "sales.analytics",
+      })
+    );
 
     const marketingExpected = REVIEWED_MARKETING_VIEW_IDS.map((viewId) => ({
       projectionId: "marketing" as const,
@@ -324,11 +374,35 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "finance.revenue",
       })
     );
-    expect(getDonorRuntimeBinding("finance", "expenses")).toBeNull();
+    expect(financeCompiled.get("finance/expenses")).toEqual(
+      expect.objectContaining({
+        host: "finance.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "expense",
+        receivingAdapter: "finance.expenses",
+      })
+    );
+    expect(financeCompiled.get("finance/invoices")).toEqual(
+      expect.objectContaining({
+        host: "finance.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "invoice",
+        receivingAdapter: "finance.invoices",
+      })
+    );
+    expect(financeCompiled.get("finance/invoice-approvals")).toEqual(
+      expect.objectContaining({
+        host: "finance.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "invoice",
+        receivingAdapter: "finance.invoice-approvals",
+      })
+    );
+    expect(getDonorRuntimeBinding("finance", "budgets")).toBeNull();
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
-    expect(getDonorRuntimeBinding("sales", "dashboard")).toBeNull();
+    expect(getDonorRuntimeBinding("sales", "forecast")).toBeNull();
     const binding = SALES_DONOR_RUNTIME_BINDINGS[0]!;
     const expected = [
       {
@@ -398,6 +472,11 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/sales/contacts-adapter.tsx",
       "components/domain-views/sales/activities-adapter.tsx",
       "components/domain-views/sales/sequences-adapter.tsx",
+      "components/domain-views/sales/dashboard-adapter.tsx",
+      "components/domain-views/sales/accounts-adapter.tsx",
+      "components/domain-views/sales/clients-adapter.tsx",
+      "components/domain-views/sales/client-detail-adapter.tsx",
+      "components/domain-views/sales/analytics-adapter.tsx",
       "components/domain-views/sales/shared.tsx",
       "components/domain-views/marketing/dashboard-adapter.tsx",
       "components/domain-views/marketing/campaigns-adapter.tsx",
@@ -412,6 +491,9 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/marketing/shared.tsx",
       "components/domain-views/finance/dashboard-adapter.tsx",
       "components/domain-views/finance/revenue-adapter.tsx",
+      "components/domain-views/finance/expenses-adapter.tsx",
+      "components/domain-views/finance/invoices-adapter.tsx",
+      "components/domain-views/finance/invoice-approvals-adapter.tsx",
       "components/domain-views/finance/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -4825,6 +4907,500 @@ describe("SalesSequencesAdapter", () => {
   });
 });
 
+// ─── Sales S3 — dashboard + accounts + clients + client-detail + analytics ────
+//
+// dashboard (dashboard/pipeline_metric): metric rows render verbatim —
+// value, unit, period, trend are independent authorized fields; the donor's
+// computed win rate, stage roll-ups, and leaderboard are never inherited.
+// accounts (table/account): verbatim account directory — status, owner,
+// industry, ARR; the stub donor's mock KPIs are never rendered.
+// clients (table/account): verbatim client relationship evidence — tier,
+// status, health, revenue, primary contact; aggregate roll-ups are never
+// computed.
+// client-detail (canvas/account): per-record account evidence canvas —
+// every field verbatim, engagement counts only when authorized.
+// analytics (dashboard/sales_metric): verbatim metric rows — signed trend
+// renders as the authorized figure, never a performance verdict.
+
+describe("SalesDashboardAdapter", () => {
+  const fixture = [
+    salesEntity("pm-1", "pipeline_metric", "Win rate", {
+      metric_name: "Win rate",
+      category: "pipeline",
+      value: 34,
+      unit: "%",
+      period: "Q3 2026",
+      trend: "up",
+    }),
+    salesEntity("pm-2", "pipeline_metric", "Open pipeline", {
+      metric_name: "Open pipeline value",
+      value: 1250000,
+      unit: "USD",
+      period: "Q3 2026",
+      trend: "flat",
+    }),
+    salesEntity("pm-3", "pipeline_metric", "Bare metric", {}),
+  ];
+
+  function renderDashboard(
+    entities = fixture,
+    onSelect = vi.fn(),
+    selectedId: string | null = null
+  ) {
+    render(
+      <SalesDashboardAdapter
+        entities={entities}
+        signals={[]}
+        provenance={provenance}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        now={SALES_NOW}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim metric name, value, unit, period, and trend", () => {
+    renderDashboard();
+    expect(screen.getByText("Sales truth")).toBeTruthy();
+    expect(screen.getByText("Win rate")).toBeTruthy();
+    expect(screen.getByText("34%")).toBeTruthy();
+    expect(screen.getByText("Open pipeline value")).toBeTruthy();
+    expect(screen.getByText("1,250,000")).toBeTruthy();
+    expect(screen.getByText("USD")).toBeTruthy();
+    expect(screen.getAllByText("Q3 2026").length).toBe(2);
+    expect(screen.getByText("up")).toBeTruthy();
+    expect(screen.getByText("flat")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never derives pipeline, forecast, or performance state from unrelated metrics", () => {
+    renderDashboard([
+      salesEntity("pm-x", "pipeline_metric", "Ratio", {
+        value: 2.4,
+        coverage_ratio: 2.4,
+        forecast: "commit",
+        win_rate: 62,
+      }),
+    ]);
+    expect(screen.queryByText(/win rate|forecast|commit|coverage/i)).toBeNull();
+    expect(screen.getByText("Ratio")).toBeTruthy();
+    expect(screen.getByText("2.4")).toBeTruthy();
+  });
+
+  it("discloses a missing value rather than zero-filling", () => {
+    renderDashboard([salesEntity("pm-y", "pipeline_metric", "Bare", {})]);
+    expect(screen.getByText(/without a value/)).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderDashboard([salesEntity("deal-1", "deal", "Wrong kind", {})]);
+    expect(screen.getByRole("status", { name: "Sales dashboard unavailable" })).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(screen.getByRole("status", { name: "Empty sales dashboard" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select Win rate" }));
+    expect(onSelect).toHaveBeenCalledWith("pm-1");
+  });
+});
+
+describe("SalesAccountsAdapter", () => {
+  const fixture = [
+    salesEntity("acct-1", "account", "Acme Corp", {
+      status: "active",
+      owner: "Priya Nair",
+      industry: "Technology",
+      segment: "enterprise",
+      arr: 240000,
+      currency: "USD",
+    }),
+    salesEntity("acct-2", "account", "Globex", {
+      status: "prospect",
+      owner: "Sam Ortiz",
+      industry: "Manufacturing",
+    }),
+    salesEntity("acct-3", "account", "Initech", {}),
+  ];
+
+  function renderAccounts(
+    entities = fixture,
+    onSelect = vi.fn(),
+    selectedId: string | null = null
+  ) {
+    render(
+      <SalesAccountsAdapter
+        entities={entities}
+        signals={[]}
+        provenance={provenance}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        now={SALES_NOW}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim status, owner, industry, and ARR", () => {
+    renderAccounts();
+    expect(screen.getByText("Account truth")).toBeTruthy();
+    expect(screen.getByText("active")).toBeTruthy();
+    expect(screen.getByText("Priya Nair")).toBeTruthy();
+    expect(screen.getByText("Technology")).toBeTruthy();
+    expect(screen.getByText("$240,000")).toBeTruthy();
+    expect(screen.getByText("enterprise")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("discloses missing status and owner rather than defaulting", () => {
+    renderAccounts([salesEntity("acct-y", "account", "Bare Account", {})]);
+    expect(screen.getByText(/without a status/)).toBeTruthy();
+    expect(screen.getByText(/without an owner/)).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderAccounts([salesEntity("deal-1", "deal", "Wrong kind", {})]);
+    expect(screen.getByRole("status", { name: "Accounts unavailable" })).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderAccounts([]);
+    expect(screen.getByRole("status", { name: "Empty accounts" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderAccounts();
+    await user.click(screen.getByRole("button", { name: "Select Acme Corp" }));
+    expect(onSelect).toHaveBeenCalledWith("acct-1");
+  });
+});
+
+describe("SalesClientsAdapter", () => {
+  const fixture = [
+    salesEntity("cl-1", "account", "TechCorp India", {
+      status: "active",
+      tier: "signature",
+      industry: "Technology",
+      health_score: 92,
+      total_revenue: 4500000,
+      currency: "USD",
+      primary_contact: "Ananya Rao",
+    }),
+    salesEntity("cl-2", "account", "Meridian Bank", {
+      status: "onboarding",
+      tier: "foundation",
+      health_score: 100,
+      total_revenue: 0,
+      primary_contact: "Dev Shah",
+    }),
+    salesEntity("cl-3", "account", "Bare Client", {}),
+  ];
+
+  function renderClients(
+    entities = fixture,
+    onSelect = vi.fn(),
+    selectedId: string | null = null
+  ) {
+    render(
+      <SalesClientsAdapter
+        entities={entities}
+        signals={[]}
+        provenance={provenance}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        now={SALES_NOW}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim tier, status, health, revenue, and primary contact", () => {
+    renderClients();
+    expect(screen.getByText("Client truth")).toBeTruthy();
+    expect(screen.getByText("signature")).toBeTruthy();
+    expect(screen.getByText("onboarding")).toBeTruthy();
+    expect(screen.getByText("92")).toBeTruthy();
+    expect(screen.getByText("$4,500,000")).toBeTruthy();
+    expect(screen.getByText("Ananya Rao")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never promotes health score into a band or computes aggregate roll-ups", () => {
+    renderClients([
+      salesEntity("cl-x", "account", "Metric Co", {
+        health_score: 97,
+        total_revenue: 8000000,
+        currency: "USD",
+        engagement_count: 42,
+      }),
+    ]);
+    expect(
+      screen.queryByText(/healthy|at.?risk|thriving|average|total revenue|aggregate/i)
+    ).toBeNull();
+    expect(screen.getByText("97")).toBeTruthy();
+    expect(screen.getByText("$8,000,000")).toBeTruthy();
+  });
+
+  it("discloses missing tier, health, and revenue evidence", () => {
+    renderClients([salesEntity("cl-y", "account", "Bare Client", {})]);
+    expect(screen.getByText(/without a tier/)).toBeTruthy();
+    expect(screen.getByText(/without a health score/)).toBeTruthy();
+    expect(screen.getByText(/without revenue evidence/)).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderClients([salesEntity("deal-1", "deal", "Wrong kind", {})]);
+    expect(screen.getByRole("status", { name: "Clients unavailable" })).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderClients([]);
+    expect(screen.getByRole("status", { name: "Empty clients" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderClients();
+    await user.click(screen.getByRole("button", { name: "Select TechCorp India" }));
+    expect(onSelect).toHaveBeenCalledWith("cl-1");
+  });
+});
+
+describe("SalesClientDetailAdapter", () => {
+  const fixture = [
+    salesEntity("cd-1", "account", "TechCorp India", {
+      status: "active",
+      tier: "signature",
+      industry: "Technology",
+      size: "enterprise",
+      health_score: 92,
+      total_revenue: 4500000,
+      currency: "USD",
+      primary_contact: "Ananya Rao",
+      owner: "Priya Nair",
+      onboarding_date: "2026-01-15",
+      last_touch: "2026-08-05",
+    }),
+    salesEntity("cd-2", "account", "Bare Client", {}),
+  ];
+
+  function renderDetail(
+    entities = fixture,
+    onSelect = vi.fn(),
+    selectedId: string | null = null
+  ) {
+    render(
+      <SalesClientDetailAdapter
+        entities={entities}
+        signals={[]}
+        provenance={provenance}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        now={SALES_NOW}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim per-record detail fields", () => {
+    renderDetail();
+    expect(screen.getByText("Client detail")).toBeTruthy();
+    const card = screen.getByLabelText("Client detail TechCorp India");
+    expect(within(card).getByText("signature")).toBeTruthy();
+    expect(within(card).getByText("Technology")).toBeTruthy();
+    expect(within(card).getByText("enterprise")).toBeTruthy();
+    expect(within(card).getByText("92")).toBeTruthy();
+    expect(within(card).getByText("$4,500,000")).toBeTruthy();
+    expect(within(card).getByText("Ananya Rao")).toBeTruthy();
+    expect(within(card).getByText("Priya Nair")).toBeTruthy();
+    expect(within(card).getByText("Jan 15, 2026")).toBeTruthy();
+    expect(within(card).getByText("Aug 5, 2026")).toBeTruthy();
+  });
+
+  it("discloses missing fields as Not available rather than synthesizing a 360 composite", () => {
+    renderDetail([salesEntity("cd-y", "account", "Sparse Client", {})]);
+    const card = screen.getByLabelText("Client detail Sparse Client");
+    expect(within(card).getAllByText("Not available").length).toBeGreaterThan(3);
+    expect(screen.queryByText(/engagements|sessions|projects|composite/i)).toBeNull();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderDetail([salesEntity("sess-1", "session", "Wrong kind", {})]);
+    expect(screen.getByRole("status", { name: "Client detail unavailable" })).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDetail([]);
+    expect(screen.getByRole("status", { name: "Empty client detail" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDetail();
+    await user.click(screen.getByRole("button", { name: "Select TechCorp India" }));
+    expect(onSelect).toHaveBeenCalledWith("cd-1");
+  });
+});
+
+describe("SalesAnalyticsAdapter", () => {
+  const fixture = [
+    salesEntity("sm-1", "sales_metric", "Win rate", {
+      value: 34,
+      unit: "%",
+      trend: 4,
+      period: "Q3 2026",
+      category: "pipeline",
+    }),
+    salesEntity("sm-2", "sales_metric", "Avg deal cycle", {
+      value: 21,
+      unit: "days",
+      trend: -3,
+      period: "Q3 2026",
+    }),
+    salesEntity("sm-3", "sales_metric", "Bare metric", {}),
+  ];
+
+  function renderAnalytics(
+    entities = fixture,
+    onSelect = vi.fn(),
+    selectedId: string | null = null
+  ) {
+    render(
+      <SalesAnalyticsAdapter
+        entities={entities}
+        signals={[]}
+        provenance={provenance}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        now={SALES_NOW}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim value, unit, signed trend, and period", () => {
+    renderAnalytics();
+    expect(screen.getByText("Analytics truth")).toBeTruthy();
+    expect(screen.getByText("34 %")).toBeTruthy();
+    expect(screen.getByText("21 days")).toBeTruthy();
+    expect(screen.getByText("+4%")).toBeTruthy();
+    expect(screen.getByText("-3%")).toBeTruthy();
+    expect(screen.getAllByText("Q3 2026").length).toBe(2);
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never recolors a signed trend into a performance verdict", () => {
+    renderAnalytics([
+      salesEntity("sm-x", "sales_metric", "Win rate", { value: 34, unit: "%", trend: -12 }),
+    ]);
+    expect(screen.queryByText(/declining|poor|strong|improving|failing/i)).toBeNull();
+    expect(screen.getByText("-12%")).toBeTruthy();
+  });
+
+  it("discloses missing value and trend evidence rather than flat or zero", () => {
+    renderAnalytics([salesEntity("sm-y", "sales_metric", "Bare", {})]);
+    expect(screen.getByText(/without a value/)).toBeTruthy();
+    expect(screen.getByText(/without trend evidence/)).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderAnalytics([salesEntity("pm-1", "pipeline_metric", "Wrong kind", {})]);
+    expect(screen.getByRole("status", { name: "Sales analytics unavailable" })).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderAnalytics([]);
+    expect(screen.getByRole("status", { name: "Empty sales analytics" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderAnalytics();
+    await user.click(screen.getByRole("button", { name: "Select Win rate" }));
+    expect(onSelect).toHaveBeenCalledWith("sm-1");
+  });
+});
+
+// ─── Sales closure — remaining-view disposition audit ───────────────────────
+// Same law as Account Success and Marketing: every canonical Sales view
+// carries a binding OR a disposition — never both, never neither.
+
+describe("Sales — remaining-view disposition audit", () => {
+  const manifest = getProjection("sales");
+  const bound = new Set<string>(REVIEWED_SALES_VIEW_IDS);
+  const dispositions = new Map(
+    SALES_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of SALES_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...SALES_VIEW_DISPOSITIONS,
+      ...SALES_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("declares requiredKinds containing the manifest entity on every synthesis disposition", () => {
+    for (const record of SALES_VIEW_DISPOSITIONS) {
+      if (record.disposition !== "synthesis") continue;
+      const view = manifest.views.find((entry) => entry.id === record.viewId);
+      expect(view).toBeTruthy();
+      expect(record.requiredKinds).toBeTruthy();
+      expect(record.requiredKinds).toContain(view!.entity);
+    }
+    for (const record of SALES_VIEW_DISPOSITIONS) {
+      if (record.disposition === "synthesis") continue;
+      expect(record.requiredKinds).toBeUndefined();
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      SALES_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of SALES_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
 // ─── Marketing M1 — dashboard + campaigns ────────────────────────────────────
 //
 // dashboard (dashboard/marketing_metric): metric rows render verbatim —
@@ -6030,5 +6606,281 @@ describe("RevenueAdapter", () => {
     const onSelect = renderRevenue();
     await user.click(screen.getByRole("button", { name: "Select Jul 2026" }));
     expect(onSelect).toHaveBeenCalledWith("v-1");
+  });
+});
+
+// ─── Finance F2 — expenses + invoices + invoice-approvals ───────────────────
+//
+// expenses: share-of-total verbatim only, never recomputed; no burn/runway.
+// invoices: status verbatim, never re-derived from due date vs today.
+// invoice-approvals: queue groups by authorized status; no UI-executed
+// approve/reject; missing status disclosed, never assumed pending.
+
+describe("ExpensesAdapter", () => {
+  function expense(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "expense",
+      name,
+      status,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderExpenses(
+    records = [
+      expense("e-1", "AWS August", {
+        vendor: "AWS Web Services",
+        category: "infrastructure",
+        amount: 45210,
+        share: 31.5,
+        date: "2026-08-05T00:00:00.000Z",
+        currency: "USD",
+      }, "posted"),
+      expense("e-2", "Bare expense", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <ExpensesAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim expense evidence including authorized share", () => {
+    renderExpenses();
+    expect(screen.getByText("Expense truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /AWS August/ });
+    expect(within(row).getByText("AWS Web Services")).toBeTruthy();
+    expect(within(row).getByText("infrastructure")).toBeTruthy();
+    expect(within(row).getByText("$45,210")).toBeTruthy();
+    expect(within(row).getByText("31.5%")).toBeTruthy();
+    expect(within(row).getByText("Aug 5, 2026")).toBeTruthy();
+    expect(within(row).getByText("posted")).toBeTruthy();
+    expect(screen.getByLabelText("Expenses continuity")).toBeTruthy();
+  });
+
+  it("never recomputes share-of-total or fabricates burn and runway", () => {
+    renderExpenses();
+    expect(screen.queryByText(/burn rate|runway|total expenses/i)).toBeNull();
+    const row = screen.getByRole("row", { name: /Bare expense/ });
+    expect(within(row).queryByText(/%/)).toBeNull();
+  });
+
+  it("discloses missing amount and category honestly", () => {
+    renderExpenses();
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("without an amount")
+    );
+    expect(header.textContent).toContain("1 without an amount");
+    expect(header.textContent).toContain("1 without a category");
+  });
+
+  it("renders an honest empty state", () => {
+    renderExpenses([]);
+    expect(screen.getByRole("status", { name: "Empty expenses" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderExpenses([{ ...expense("x", "Wrong", {}), entity_type: "invoice" }]);
+    expect(screen.getByRole("status", { name: "Expenses unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderExpenses();
+    await user.click(screen.getByRole("button", { name: "Select AWS August" }));
+    expect(onSelect).toHaveBeenCalledWith("e-1");
+  });
+});
+
+describe("InvoicesAdapter", () => {
+  function invoice(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "invoice",
+      name,
+      status,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderInvoices(
+    records = [
+      invoice("i-1", "INV-089", {
+        invoice_number: "INV-24-089",
+        customer_name: "Acme Corp",
+        amount: 45210,
+        due_date: "2026-08-09T00:00:00.000Z",
+        issue_date: "2026-07-25T00:00:00.000Z",
+        currency: "USD",
+      }, "sent"),
+      invoice("i-2", "Bare invoice", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <InvoicesAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim invoice evidence", () => {
+    renderInvoices();
+    expect(screen.getByText("Invoice truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /INV-24-089/ });
+    expect(within(row).getByText("Acme Corp")).toBeTruthy();
+    expect(within(row).getByText("$45,210")).toBeTruthy();
+    expect(within(row).getByText("sent")).toBeTruthy();
+    expect(within(row).getByText("Aug 9, 2026")).toBeTruthy();
+    expect(within(row).getByText("Jul 25, 2026")).toBeTruthy();
+    expect(screen.getByLabelText("Invoices continuity")).toBeTruthy();
+  });
+
+  it("never re-derives overdue status from due date vs today", () => {
+    // Due date is today — a naive adapter would flag "overdue"; authorized
+    // status stays "sent".
+    renderInvoices();
+    expect(screen.queryByText(/overdue|past due|aging/i)).toBeNull();
+  });
+
+  it("discloses missing status and due date honestly", () => {
+    renderInvoices();
+    const row = screen.getByRole("row", { name: /Bare invoice/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(4);
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("without a status")
+    );
+    expect(header.textContent).toContain("1 without a status");
+    expect(header.textContent).toContain("1 without a due date");
+  });
+
+  it("renders an honest empty state", () => {
+    renderInvoices([]);
+    expect(screen.getByRole("status", { name: "Empty invoices" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderInvoices([{ ...invoice("x", "Wrong", {}), entity_type: "expense" }]);
+    expect(screen.getByRole("status", { name: "Invoices unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderInvoices();
+    await user.click(screen.getByRole("button", { name: "Select INV-089" }));
+    expect(onSelect).toHaveBeenCalledWith("i-1");
+  });
+});
+
+describe("InvoiceApprovalsAdapter", () => {
+  function invoice(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "invoice",
+      name,
+      status,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderApprovals(
+    records = [
+      invoice("a-1", "INV-091", {
+        invoice_number: "INV-24-091",
+        vendor: "Salesforce",
+        amount: 12400,
+        due_date: "2026-08-12T00:00:00.000Z",
+        submitted_by: "J. Rivera",
+        currency: "USD",
+      }, "pending"),
+      invoice("a-2", "INV-092", {
+        invoice_number: "INV-24-092",
+        vendor: "WeWork",
+        amount: 28500,
+      }, "approved"),
+      invoice("a-3", "Bare invoice", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <InvoiceApprovalsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders queue evidence grouped by authorized status counts", () => {
+    renderApprovals();
+    expect(screen.getByText("Approval truth")).toBeTruthy();
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("pending")
+    );
+    expect(header.textContent).toContain("3 authorized invoices");
+    expect(header.textContent).toContain("1 pending");
+    expect(header.textContent).toContain("1 decided");
+    expect(header.textContent).toContain("1 without a status");
+    const row = screen.getByRole("row", { name: /INV-24-091/ });
+    expect(within(row).getByText("Salesforce")).toBeTruthy();
+    expect(within(row).getByText("$12,400")).toBeTruthy();
+    expect(within(row).getByText("J. Rivera")).toBeTruthy();
+    expect(screen.getByLabelText("Invoice approvals continuity")).toBeTruthy();
+  });
+
+  it("never exposes approve or reject execution controls", () => {
+    renderApprovals();
+    expect(screen.queryByRole("button", { name: /approve|reject/i })).toBeNull();
+  });
+
+  it("discloses a missing status rather than assuming pending", () => {
+    renderApprovals();
+    const row = screen.getByRole("row", { name: /Bare invoice/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("renders an honest empty state", () => {
+    renderApprovals([]);
+    expect(screen.getByRole("status", { name: "Empty invoice approvals" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderApprovals([{ ...invoice("x", "Wrong", {}), entity_type: "expense" }]);
+    expect(screen.getByRole("status", { name: "Invoice approvals unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderApprovals();
+    await user.click(screen.getByRole("button", { name: "Select INV-091" }));
+    expect(onSelect).toHaveBeenCalledWith("a-1");
   });
 });
