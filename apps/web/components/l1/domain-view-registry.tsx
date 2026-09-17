@@ -1,6 +1,11 @@
 "use client";
 
 /**
+ * @deprecated Use `PROJECTION_REGISTRY` from `@/lib/projection-registry/registry`
+ * instead. This registry duplicates the canonical projection registry with
+ * drift. Retained as a fallback only — do not extend. Actual deletion is a
+ * future tranche after full verification of PROJECTION_REGISTRY coverage.
+ *
  * Domain View Registry — single source of truth for route-based domain views.
  *
  * Maps every domain workspace (apps/web/src/components/l1/domains/<domain>)

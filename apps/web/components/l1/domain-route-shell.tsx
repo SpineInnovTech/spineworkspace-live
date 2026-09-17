@@ -1,6 +1,11 @@
 "use client";
 
 /**
+ * @deprecated Dead code — only consumed by the dead domain-view-registry.
+ * Use the canonical projection pipeline (loadProjectionRoute →
+ * ProjectionRouteRuntime → DomainViewShell) instead. Do not extend.
+ * Actual deletion is a future tranche.
+ *
  * DomainRouteShell — route-based domain workspace shell.
  *
  * Renders the domain sidebar + active view for /domains/[domain]/[view].

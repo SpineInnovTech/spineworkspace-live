@@ -1,5 +1,12 @@
 "use client";
 
+/**
+ * @deprecated Use `PROJECTION_REGISTRY` from `@/lib/projection-registry/registry`
+ * instead. This runtime registry duplicates the canonical projection registry
+ * and is retained only as a QA fallback. Do not extend. Actual deletion is a
+ * future tranche after full verification.
+ */
+
 import type { ComponentType } from "react";
 import dynamic from "next/dynamic";
 

@@ -1,4 +1,9 @@
 /**
+ * @deprecated Use `PROJECTION_REGISTRY` from `@/lib/projection-registry/registry`
+ * instead. This manifest duplicates the canonical projection registry's view
+ * counts and is retained only for server-side generateStaticParams. Do not
+ * extend. Actual deletion is a future tranche after full verification.
+ *
  * Domain Route Manifest — server-safe list of domain + view ids.
  *
  * Used by App Router pages (generateStaticParams / validation) which cannot
