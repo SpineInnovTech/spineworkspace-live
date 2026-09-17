@@ -32,6 +32,9 @@ import { RevenueAdapter } from "@/components/domain-views/finance/revenue-adapte
 import { ExpensesAdapter } from "@/components/domain-views/finance/expenses-adapter";
 import { InvoicesAdapter } from "@/components/domain-views/finance/invoices-adapter";
 import { InvoiceApprovalsAdapter } from "@/components/domain-views/finance/invoice-approvals-adapter";
+import { BudgetsAdapter } from "@/components/domain-views/finance/budgets-adapter";
+import { ForecastingAdapter } from "@/components/domain-views/finance/forecasting-adapter";
+import { ReportsAdapter } from "@/components/domain-views/finance/reports-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -398,7 +401,31 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "finance.invoice-approvals",
       })
     );
-    expect(getDonorRuntimeBinding("finance", "budgets")).toBeNull();
+    expect(financeCompiled.get("finance/budgets")).toEqual(
+      expect.objectContaining({
+        host: "finance.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "budget",
+        receivingAdapter: "finance.budgets",
+      })
+    );
+    expect(financeCompiled.get("finance/forecasting")).toEqual(
+      expect.objectContaining({
+        host: "finance.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "forecast",
+        receivingAdapter: "finance.forecasting",
+      })
+    );
+    expect(financeCompiled.get("finance/reports")).toEqual(
+      expect.objectContaining({
+        host: "finance.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "financial_report",
+        receivingAdapter: "finance.reports",
+      })
+    );
+    expect(getDonorRuntimeBinding("finance", "subscriptions")).toBeNull();
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -494,6 +521,9 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/finance/expenses-adapter.tsx",
       "components/domain-views/finance/invoices-adapter.tsx",
       "components/domain-views/finance/invoice-approvals-adapter.tsx",
+      "components/domain-views/finance/budgets-adapter.tsx",
+      "components/domain-views/finance/forecasting-adapter.tsx",
+      "components/domain-views/finance/reports-adapter.tsx",
       "components/domain-views/finance/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -6882,5 +6912,286 @@ describe("InvoiceApprovalsAdapter", () => {
     const onSelect = renderApprovals();
     await user.click(screen.getByRole("button", { name: "Select INV-091" }));
     expect(onSelect).toHaveBeenCalledWith("a-1");
+  });
+});
+
+// ─── Finance F3 — budgets + forecasting + reports ───────────────────────────
+//
+// budgets: remaining/utilization verbatim-only — never allocated−spent or
+// spent÷allocated. forecasting: variance verbatim-only, never actual−forecast.
+// reports: verbatim cards; no margin/collections roll-ups fabricated.
+
+describe("BudgetsAdapter", () => {
+  function budget(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "budget",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderBudgets(
+    records = [
+      budget("b-1", "Engineering Q3", {
+        team: "engineering",
+        allocated: 900000,
+        spent: 612000,
+        remaining: 288000,
+        utilization: 68,
+        period: "Q3 2026",
+        currency: "USD",
+      }),
+      budget("b-2", "Bare budget", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <BudgetsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim budget evidence including authorized remaining and utilization", () => {
+    renderBudgets();
+    expect(screen.getByText("Budget truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Engineering Q3/ });
+    expect(within(row).getByText("engineering")).toBeTruthy();
+    expect(within(row).getByText("$900,000")).toBeTruthy();
+    expect(within(row).getByText("$612,000")).toBeTruthy();
+    expect(within(row).getByText("$288,000")).toBeTruthy();
+    expect(within(row).getByText("68%")).toBeTruthy();
+    expect(within(row).getByText("Q3 2026")).toBeTruthy();
+    expect(screen.getByLabelText("Budgets continuity")).toBeTruthy();
+  });
+
+  it("never recomputes remaining or utilization", () => {
+    renderBudgets(
+      [
+        budget("b-9", "Partial", { allocated: 1000, spent: 400, currency: "USD" }),
+      ]
+    );
+    const row = screen.getByRole("row", { name: /Partial/ });
+    // 1000−400=600 and 40% must NOT appear — only authorized figures render.
+    expect(within(row).queryByText("$600")).toBeNull();
+    expect(within(row).queryByText(/40%/)).toBeNull();
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("discloses missing allocated and spent figures honestly", () => {
+    renderBudgets();
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("without an allocated")
+    );
+    expect(header.textContent).toContain("1 without an allocated figure");
+    expect(header.textContent).toContain("1 without a spent figure");
+  });
+
+  it("renders an honest empty state", () => {
+    renderBudgets([]);
+    expect(screen.getByRole("status", { name: "Empty budgets" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderBudgets([{ ...budget("x", "Wrong", {}), entity_type: "invoice" }]);
+    expect(screen.getByRole("status", { name: "Budgets unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderBudgets();
+    await user.click(screen.getByRole("button", { name: "Select Engineering Q3" }));
+    expect(onSelect).toHaveBeenCalledWith("b-1");
+  });
+});
+
+describe("ForecastingAdapter", () => {
+  function forecast(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "forecast",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderForecasting(
+    records = [
+      forecast("f-1", "Sep 2026", {
+        period: "Sep 2026",
+        scenario: "committed",
+        forecast_amount: 450000,
+        actual_amount: 447000,
+        variance: -3000,
+        currency: "USD",
+      }),
+      forecast("f-2", "Bare forecast", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <ForecastingAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim forecast rows including authorized variance", () => {
+    renderForecasting();
+    expect(screen.getByText("Forecast truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Sep 2026/ });
+    expect(within(row).getByText("committed")).toBeTruthy();
+    expect(within(row).getByText("$450,000")).toBeTruthy();
+    expect(within(row).getByText("$447,000")).toBeTruthy();
+    expect(within(row).getByText("-$3,000")).toBeTruthy();
+    expect(screen.getByLabelText("Forecasts continuity")).toBeTruthy();
+  });
+
+  it("never recomputes variance from forecast and actual", () => {
+    renderForecasting([
+      forecast("f-9", "Oct 2026", {
+        period: "Oct 2026",
+        forecast_amount: 500000,
+        actual_amount: 510000,
+        currency: "USD",
+      }),
+    ]);
+    const row = screen.getByRole("row", { name: /Oct 2026/ });
+    // 510000−500000=$10,000 must NOT appear — variance renders only when authorized.
+    expect(within(row).queryByText("$10,000")).toBeNull();
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("never fabricates plan-attainment or confidence verdicts", () => {
+    renderForecasting();
+    expect(screen.queryByText(/attainment|best case|conservative|confidence/i)).toBeNull();
+  });
+
+  it("discloses missing figures honestly", () => {
+    renderForecasting();
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("without a forecast")
+    );
+    expect(header.textContent).toContain("1 without a forecast figure");
+    expect(header.textContent).toContain("1 without an actual figure");
+  });
+
+  it("renders an honest empty state", () => {
+    renderForecasting([]);
+    expect(screen.getByRole("status", { name: "Empty forecasts" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderForecasting([{ ...forecast("x", "Wrong", {}), entity_type: "budget" }]);
+    expect(screen.getByRole("status", { name: "Forecasts unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderForecasting();
+    await user.click(screen.getByRole("button", { name: "Select Sep 2026" }));
+    expect(onSelect).toHaveBeenCalledWith("f-1");
+  });
+});
+
+describe("ReportsAdapter", () => {
+  function report(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "financial_report",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderReports(
+    records = [
+      report("r-1", "Q3 board pack", {
+        period: "Q3 2026",
+        type: "board",
+        summary: "Quarterly financial summary for the board.",
+        generated_at: "2026-08-05T00:00:00.000Z",
+      }),
+      report("r-2", "Bare report", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <ReportsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim report cards", () => {
+    renderReports();
+    expect(screen.getByText("Report truth")).toBeTruthy();
+    const card = screen.getByLabelText("Financial report Q3 board pack");
+    expect(within(card).getByText(/Q3 2026/)).toBeTruthy();
+    expect(within(card).getByText("board")).toBeTruthy();
+    expect(within(card).getByText(/Quarterly financial summary/)).toBeTruthy();
+    expect(within(card).getByText(/Aug 5, 2026/)).toBeTruthy();
+    expect(screen.getByLabelText("Reports continuity")).toBeTruthy();
+  });
+
+  it("never fabricates margin, collections, or cashflow roll-ups", () => {
+    renderReports();
+    expect(screen.queryByText(/gross margin|net margin|collections rate|operating cashflow/i)).toBeNull();
+  });
+
+  it("discloses missing period, generation date, and summary honestly", () => {
+    renderReports();
+    const card = screen.getByLabelText("Financial report Bare report");
+    expect(within(card).getAllByText(/Not available/).length).toBeGreaterThanOrEqual(3);
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("without a period")
+    );
+    expect(header.textContent).toContain("1 without a period");
+    expect(header.textContent).toContain("1 without a generation date");
+  });
+
+  it("renders an honest empty state", () => {
+    renderReports([]);
+    expect(screen.getByRole("status", { name: "Empty financial reports" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderReports([{ ...report("x", "Wrong", {}), entity_type: "forecast" }]);
+    expect(screen.getByRole("status", { name: "Financial reports unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderReports();
+    await user.click(screen.getByRole("button", { name: "Select Q3 board pack" }));
+    expect(onSelect).toHaveBeenCalledWith("r-1");
   });
 });

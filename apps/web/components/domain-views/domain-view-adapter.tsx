@@ -27,6 +27,9 @@ import { RevenueAdapter } from "@/components/domain-views/finance/revenue-adapte
 import { ExpensesAdapter } from "@/components/domain-views/finance/expenses-adapter";
 import { InvoicesAdapter } from "@/components/domain-views/finance/invoices-adapter";
 import { InvoiceApprovalsAdapter } from "@/components/domain-views/finance/invoice-approvals-adapter";
+import { BudgetsAdapter } from "@/components/domain-views/finance/budgets-adapter";
+import { ForecastingAdapter } from "@/components/domain-views/finance/forecasting-adapter";
+import { ReportsAdapter } from "@/components/domain-views/finance/reports-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -325,6 +328,36 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "finance.invoice-approvals": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <InvoiceApprovalsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "finance.budgets": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <BudgetsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "finance.forecasting": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <ForecastingAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "finance.reports": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <ReportsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}
