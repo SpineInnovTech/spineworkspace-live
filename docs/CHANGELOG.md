@@ -22,7 +22,65 @@ architecture decisions
 
 ## [Unreleased]
 
+### Fixed
+
+- **[SPINE-OPS / SPINE-DOC]** Empty-file sweep per the new three-state file
+  law. `scripts/doctrine-baseline.json` is now a deprecated stub recording
+  that the doctrine ratchet was intentionally removed in `2448e71b` and
+  accidentally resurrected empty in `9d644603`; its two remaining consumers
+  were retired (`tests/e2e/external-customer-surface.test.ts` Doctrine Guard
+  → `it.todo`, `scripts/pre-deploy-verify.sh` V10 → skipped). Three stray
+  zero-byte files received explicit state declarations:
+  `packages/ui/src/views/home-view.tsx` (Deprecated — canonical home
+  surfaces in `apps/web`), `services/intelligence/integratewise-spine-cache`
+  (defect notice, pending deletion), two `DONOR_MIGRATION_REGISTER.mdx`
+  archive placeholders (Deprecated).
+  - Proof: `bash -n scripts/pre-deploy-verify.sh` clean;
+    `doctrine-baseline.json` parses; `home-view.tsx` typechecks
+    (`export {}`); `git ls-files` empty-file sweep → zero remaining.
+  - Boundary: does not decide whether the doctrine gate should be
+    reinstated; the stray cache file is marked, not deleted (deletion
+    requires explicit confirmation). Four tracked `codex-sessions` empties
+    are imported session artifacts, left as lineage.
+  - Evidence: `docs/canon/SERVICE_AND_CAPABILITY_CATALOG.md` § Empty/stub
+    sweep 2026-09-17.
+
 ### Added
+
+- **[SPINE-OPS / SPINE-DOC]** DNS subdomain inventory reconciling live
+  Cloudflare zone exports (2026-09-17) against the canonical IA doc.
+  Confirms `spineworkspace.com` projections resolve through a Vercel
+  wildcard + middleware hints (no per-subdomain deploy step needed);
+  records that `auth`/`connector`/`mcp`/`marketplace`/`admin` and internal
+  labels have no explicit record and fall through to the web app, while
+  `platform`, `aigateway`, `omniroute` have distinct deploys;
+  `integratewise.ai` carries the tunnel-fronted ops plane and VPS
+  A-records. Flags `omniroute.integratewise.ai.spineworkspace.com` as a
+  probable zone error.
+  - Proof: docs-only change; inventory cites the zone exports and IA doc
+    §8 now reflects observed state.
+  - Boundary: DNS presence is deployment-declared, not runtime-verified —
+    no host was probed for correct app behavior. The zone anomaly is
+    flagged, not fixed.
+  - Evidence: `docs/evidence/2026-09-18/dns-subdomain-inventory.md`.
+
+- **[SPINE-DOC]** `docs/canon/HOST_DISTRIBUTION_MODEL.md` — records the
+  founder-stated distribution model: the product ships as a Plugin
+  Marketplace package deployed onto host-controlled environments
+  (ChatGPT / Claude / Perplexity), surfaces one UI over all host-connected
+  applications, resolves missing apps through Spine-mediated host/agent
+  routes, and splits ownership as operational memory/DB + agent memory in
+  `integratewise-live` vs platform concerns in the platform repo with
+  operational→canonical sync between them. Also records the doctrine
+  "builds successfully ≠ what is actually needed" against the maturity
+  ladder.
+  - Proof: docs-only change; no runtime behavior affected. Content
+    reconciled against `09-CAPABILITY-FABRIC-AND-ADK.md` and
+    ADR-2026-09-11-01 (host federation boundary) — no canon redefined.
+  - Boundary: distribution model is founder-stated target; no marketplace
+    packaging code or host deployment is proven. Subdomain IA doc +
+    middleware/resolver WIP remains uncommitted in-tree.
+  - Evidence: `docs/canon/HOST_DISTRIBUTION_MODEL.md`.
 
 - **[SPINE-DOC]** Agent-ready operating pack under `docs/canon/`:
   `README.md` (pack index + precedence + final architecture principle),

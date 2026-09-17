@@ -172,7 +172,24 @@ Implemented by `apps/web/middleware.ts`.
 
 ## 8. Deploy-time configuration
 
-Exposing `sales.spineworkspace.com` as a route is a deploy step
-(wrangler routes, host bindings, DNS). The app code (middleware +
-`lib/workspace/subdomain.ts`) handles resolution inside `apps/web`. The
-deploy is not in scope for this tranche.
+Observed DNS state (zone exports 2026-09-17; full reconciliation in
+`docs/evidence/2026-09-18/dns-subdomain-inventory.md`):
+
+- `*.spineworkspace.com → cname.vercel-dns.com` — a **Vercel wildcard**
+  covers every projection subdomain. New projections need no per-subdomain
+  deploy step; the middleware + `lib/workspace/subdomain.ts` resolution is
+  the operative mechanism. 15 projections also have explicit records.
+- Distinct platform deploys on this domain: `platform` (Vercel),
+  `aigateway` (Cloudflare AI Gateway), `omniroute` (Cloudflare Tunnel).
+- `auth`, `connector`, `mcp`, `marketplace`, `admin`, and the internal
+  labels currently have **no explicit record** — they fall through to the
+  web app and resolve as canonical hosts. `auth` lives on
+  `integratewise.ai` (→ gateway Worker); the other platform deploys are
+  either elsewhere or unprovisioned at DNS level.
+- `integratewise.ai` carries the ops plane: internal services behind one
+  Cloudflare Tunnel (`postgres`, `redis`, `couchdb`, `infisical`, …), a
+  single-VPS A-record set, Clerk/MS365/SES mail auth.
+- Anomaly: `omniroute.integratewise.ai.spineworkspace.com` is a nested
+  record that looks like a zone error — flagged for cleanup.
+
+A CNAME resolving is deployment-declared, not runtime-verified.
