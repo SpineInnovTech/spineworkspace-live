@@ -46,6 +46,9 @@ IntegrateWise Ecosystem
 │   └── Observability / health / usage
 │
 ├── Ecosystem Connection Layer
+│   ├── Plugin Marketplace (distribution: the product ships as a plugin
+│   │   deployed onto host-controlled environments — ChatGPT, Claude,
+│   │   Perplexity — see docs/canon/HOST_DISTRIBUTION_MODEL.md)
 │   ├── OmniRoute (vendored runtime fork — ADR-2026-09-06-02)
 │   ├── Host-controlled connectors / host MCP servers
 │   ├── Managed capability providers (Pipedream, Composio, …)

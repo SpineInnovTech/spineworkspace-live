@@ -53,7 +53,10 @@ it conflicts with a binding canonical contract or ADR:
    profiles, environment matrix, and One Access claims.
 4. [`SERVICE_AND_CAPABILITY_CATALOG.md`](SERVICE_AND_CAPABILITY_CATALOG.md) —
    every service/package: owner, boundary, dependencies, profile access, status.
-5. Then repository-local READMEs, ADRs, contracts, and tests for the area you
+5. [`HOST_DISTRIBUTION_MODEL.md`](HOST_DISTRIBUTION_MODEL.md) — how the
+   product ships (Plugin Marketplace), where it runs (on top of
+   host-controlled environments), and the repo ownership split.
+6. Then repository-local READMEs, ADRs, contracts, and tests for the area you
    are changing.
 
 Then the mandatory behavioral contract:
