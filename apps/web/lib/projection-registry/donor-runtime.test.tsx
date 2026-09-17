@@ -17,6 +17,8 @@ import { EngagementLogAdapter } from "@/components/domain-views/account-success/
 import { MeetingsAdapter } from "@/components/domain-views/account-success/meetings-adapter";
 import { CalendarAdapter } from "@/components/domain-views/account-success/calendar-adapter";
 import { CsTodayAdapter } from "@/components/domain-views/account-success/cs-today-adapter";
+import { ContactsAdapter } from "@/components/domain-views/account-success/contacts-adapter";
+import { TasksAdapter } from "@/components/domain-views/account-success/tasks-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -169,6 +171,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/meetings-adapter.tsx",
       "components/domain-views/account-success/calendar-adapter.tsx",
       "components/domain-views/account-success/cs-today-adapter.tsx",
+      "components/domain-views/account-success/contacts-adapter.tsx",
+      "components/domain-views/account-success/tasks-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -260,6 +264,22 @@ describe("explicit donor runtime bindings", () => {
         viewEntity: "account",
         donor: expect.objectContaining({ commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb" }),
         receivingAdapter: "account-success.cs-today",
+      })
+    );
+    expect(compiled.get("account-success/contacts")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "contact",
+        receivingAdapter: "account-success.contacts",
+      })
+    );
+    expect(compiled.get("account-success/tasks")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "task",
+        receivingAdapter: "account-success.tasks",
       })
     );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
@@ -1273,5 +1293,197 @@ describe("CsTodayAdapter (cs host alias surface)", () => {
       />
     );
     expect(screen.getByText("Stale")).toBeTruthy();
+  });
+});
+
+describe("ContactsAdapter", () => {
+  function contact(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "contact",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderContacts(
+    records: AuthorizedSpineEntity[] = [
+      contact("ct-1", "Zoe Adams", {
+        title: "VP Operations",
+        account_name: "Acme Corp",
+        role: "champion",
+        sentiment: "positive",
+        email: "zoe@acme.test",
+        last_contact_date: "2026-08-05",
+        email_count: 14,
+        meeting_count: 3,
+      }),
+      contact("ct-2", "Aaron Bell", { account_name: "Globex" }),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <ContactsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized relationship evidence verbatim and sorts by name", () => {
+    renderContacts();
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(within(rows[0]!).getByText("Aaron Bell")).toBeTruthy();
+    expect(within(rows[1]!).getByText("Zoe Adams")).toBeTruthy();
+    expect(screen.getByText("Relationship truth")).toBeTruthy();
+    expect(screen.getByText("champion")).toBeTruthy();
+    expect(screen.getByText("positive")).toBeTruthy();
+    expect(screen.getByText("VP Operations")).toBeTruthy();
+    expect(screen.getByText("zoe@acme.test")).toBeTruthy();
+    expect(screen.getByText("14 emails · 3 meetings")).toBeTruthy();
+    expect(screen.getByLabelText("Contacts continuity")).toBeTruthy();
+  });
+
+  it("never infers stakeholder importance — missing role and sentiment are disclosed", () => {
+    renderContacts([contact("ct-b", "Bare Person", {})]);
+    expect(screen.getByText("Bare Person")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThanOrEqual(5);
+    expect(screen.queryByText(/champion|decision-maker|executive/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderContacts([]);
+    expect(screen.getByRole("status", { name: "Empty contacts" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderContacts([{ ...contact("ct-x", "Wrong kind", {}), entity_type: "account" }]);
+    expect(screen.getByRole("status", { name: "Contacts unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderContacts();
+    await user.click(screen.getByRole("button", { name: "Select Zoe Adams" }));
+    expect(onSelect).toHaveBeenCalledWith("ct-1");
+  });
+});
+
+describe("TasksAdapter", () => {
+  function task(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "task",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderTasks(
+    records: AuthorizedSpineEntity[] = [
+      task("t-1", "Prepare QBR deck", {
+        status: "in-progress",
+        priority: "high",
+        assignee: { name: "Maya", initials: "MA" },
+        due_date: "2026-08-05",
+        account_name: "Acme Corp",
+      }),
+      task("t-2", "Send renewal brief", {
+        status: "todo",
+        due_date: "2026-08-20",
+        owner: "Lee",
+      }),
+      task("t-3", "Archive onboarding", { status: "done", due_date: "2026-08-01" }),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <TasksAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders execution evidence with open work first and authorized status verbatim", () => {
+    renderTasks();
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(within(rows[0]!).getByText("Prepare QBR deck")).toBeTruthy();
+    expect(within(rows[1]!).getByText("Send renewal brief")).toBeTruthy();
+    expect(within(rows[2]!).getByText("Archive onboarding")).toBeTruthy();
+    expect(screen.getByText("Execution truth")).toBeTruthy();
+    expect(screen.getByText("Maya")).toBeTruthy();
+    expect(screen.getByText("Lee")).toBeTruthy();
+    expect(screen.getByText("done")).toBeTruthy();
+    expect(screen.getByLabelText("Tasks continuity")).toBeTruthy();
+  });
+
+  it("marks overdue only from an authoritative past due date plus open status", () => {
+    renderTasks([
+      task("t-open", "Past due open", { status: "in-progress", due_date: "2026-08-01" }),
+      task("t-done", "Past due done", { status: "done", due_date: "2026-08-01" }),
+      task("t-nostatus", "Past due unknown", { due_date: "2026-08-01" }),
+      task("t-verbatim", "Marked by source", { status: "overdue" }),
+    ]);
+    const rows = screen.getAllByRole("row").slice(1);
+    const rowFor = (name: string) =>
+      rows.find((row) => within(row).queryByText(name) !== null)!;
+    // Open tasks sort before terminal; the derived Overdue badge appears only
+    // on the open past-due task — verbatim "overdue" renders as status, and a
+    // missing status never gets an inferred overdue or completion state.
+    const open = rowFor("Past due open");
+    expect(within(open).getByText("Overdue")).toBeTruthy();
+    const unknown = rowFor("Past due unknown");
+    expect(within(unknown).queryByText("Overdue")).toBeNull();
+    expect(within(unknown).getAllByText("Not available").length).toBeGreaterThanOrEqual(1);
+    const verbatim = rowFor("Marked by source");
+    expect(within(verbatim).getByText("overdue")).toBeTruthy();
+    expect(within(verbatim).queryByText("Overdue")).toBeNull();
+    const done = rowFor("Past due done");
+    expect(within(done).queryByText("Overdue")).toBeNull();
+    expect(rows[rows.length - 1]).toBe(done);
+  });
+
+  it("renders an honest empty state", () => {
+    renderTasks([]);
+    expect(screen.getByRole("status", { name: "Empty tasks" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderTasks([{ ...task("t-x", "Wrong kind", {}), entity_type: "contact" }]);
+    expect(screen.getByRole("status", { name: "Tasks unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderTasks();
+    await user.click(screen.getByRole("button", { name: "Select Prepare QBR deck" }));
+    expect(onSelect).toHaveBeenCalledWith("t-1");
   });
 });

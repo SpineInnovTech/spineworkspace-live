@@ -58,6 +58,8 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "meetings",
   "calendar",
   "cs-today",
+  "contacts",
+  "tasks",
 ] as const;
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
@@ -334,6 +336,54 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     canvasBlockIds: ["cs.cs-today.attention", "cs.cs-today.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.cs-today.authorized-dashboard",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "contacts",
+    viewKind: "table",
+    viewEntity: "contact",
+    entityKinds: ["contact"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/contacts-view.tsx",
+      sourceExport: "ContactsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor stakeholder grid into an authorized contact table over Spine contact records; account association, role, sentiment, and engagement counts render only from authorized metadata — stakeholder importance is never inferred or synthesized.",
+    receivingAdapter: "account-success.contacts",
+    readQuery: "projection.account-success.contacts",
+    governedCommands: ["cs.contact.propose-outreach"],
+    capabilityIds: ["cs.contacts.read", "cs.contact.outreach.propose"],
+    canvasBlockIds: ["cs.contacts.relationships", "cs.contacts.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.contacts.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "tasks",
+    viewKind: "table",
+    viewEntity: "task",
+    entityKinds: ["task"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/tasks-view.tsx",
+      sourceExport: "TasksView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor task board into an authorized execution table over Spine task records; overdue is asserted only when an authoritative due date has passed and the authorized status confirms the work remains open — completion state is never fabricated.",
+    receivingAdapter: "account-success.tasks",
+    readQuery: "projection.account-success.tasks",
+    governedCommands: ["cs.task.propose-update"],
+    capabilityIds: ["cs.tasks.read", "cs.task.update.propose"],
+    canvasBlockIds: ["cs.tasks.execution", "cs.tasks.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.tasks.authorized-table",
   },
 ] as const;
 

@@ -12,6 +12,8 @@ import { EngagementLogAdapter } from "@/components/domain-views/account-success/
 import { MeetingsAdapter } from "@/components/domain-views/account-success/meetings-adapter";
 import { CalendarAdapter } from "@/components/domain-views/account-success/calendar-adapter";
 import { CsTodayAdapter } from "@/components/domain-views/account-success/cs-today-adapter";
+import { ContactsAdapter } from "@/components/domain-views/account-success/contacts-adapter";
+import { TasksAdapter } from "@/components/domain-views/account-success/tasks-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -178,6 +180,26 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "account-success.cs-today": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <CsTodayAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.contacts": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <ContactsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.tasks": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <TasksAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}
