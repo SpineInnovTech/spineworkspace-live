@@ -99,3 +99,36 @@ Four fields per credential — no secret values, no distinguishing prefixes beyo
 2. Update GitHub Actions `CLOUDFLARE_API_TOKEN` and re-run a deploy workflow to confirm authentication.
 3. Purge residual copies: Windsurf `~/.codeium/database/.../embedding_database.sqlite`; `~/.local/share/devin/cli/summaries/history_5981*.md` and `history_e7d3*.md`; any exported env files or notes.
 4. Migrate the surviving secret set into AWS Secrets Manager/SSM as part of the AWS dev move (GitHub Actions → AWS OIDC; Actions stops holding the Cloudflare token unless a deploy step requires it).
+
+---
+
+## Secrets-store topology (2026-09-18 addendum)
+
+Infisical (app.infisical.com, IntegrateWise org `8c667de9-…`) is now the
+canonical store. Two projects, by design:
+
+| Project | workspaceId | Purpose |
+| ------- | ----------- | ------- |
+| `IW` | `dc298d2a-…` | IW service keys only — project-wide `iw-rules` validation enforces `iw_sk_(live\|test)_org_*` values. Holds `mcp`. Repo `.infisical.json` points here. |
+| `iw-providers` | `6b21acb7-…` (created 2026-09-18) | Provider credentials — all 24 `registry.yaml` entries + `CLOUDFLARE_WORKERS_AI_TOKEN` seeded in `dev` and `prod` as `PENDING_ROTATION` (account IDs filled; they are config, not secrets). |
+
+**Rotation update path (per ledger row):**
+
+```bash
+# from any dir whose .infisical.json points at iw-providers (e.g. a dedicated ops dir):
+infisical secrets set <KEY>=<new-value> --env prod
+# consumers pull at runtime — no literal touches files or chat:
+infisical run --env prod -- <command>
+# or sync into local env via scripts/sync-local-env.sh once it targets this project
+```
+
+**Consolidation note:** the eight ad-hoc tokens from the session JSON collapse
+into the declared entries — `CLOUDFLARE_API_TOKEN` (deploy/DNS/Workers/Tunnel
+ops), `CLOUDFLARE_WORKERS_AI_TOKEN` (model calls), `R2_ACCESS_KEY_ID` +
+`R2_SECRET_ACCESS_KEY` (object storage). Revoke the ad-hoc literals rather than
+recreating them one-for-one; recreate only what a real consumer needs.
+
+**Follow-up:** `scripts/sync-local-env.sh` / `secrets-manager.sh` currently
+resolve the `IW` project via repo `.infisical.json`; they need a second project
+context (or `--projectId 6b21acb7-…`) to pull provider secrets. Update when the
+first rotated value lands.
