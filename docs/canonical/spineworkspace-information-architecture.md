@@ -17,36 +17,60 @@ profiles).
 
 `apps/web` is the single common shell for every business subdomain.
 Platform destinations (`auth`, `connector`, `platform`, `mcp`,
-`admin`) are linked external applications with distinct deploys.
+`marketplace`, `admin`) are linked external applications with distinct
+deploys.
+
+**Routing law:** the business subdomains are not separate products — they
+are projections over the same SpineWorkspace runtime. For canonical
+business subdomains, the subdomain label **is** the projectionId:
+
+```
+hostname → host normalization → canonical projectionId
+  → tenant + workspace → role + department + industry
+  → projection manifest → authorized views → authorized Spine context
+  → allowed capabilities → Workbench
+```
+
+Canonical business projections (subdomain = projectionId):
 
 | Subdomain | Projection | Notes |
 |---|---|---|
+| `founder.spineworkspace.com` | `founder` | Founder workspace |
 | `sales.spineworkspace.com` | `sales` | Sales execution |
+| `marketing.spineworkspace.com` | `marketing` | Marketing operations |
+| `finance.spineworkspace.com` | `finance` | Finance operations |
+| `product.spineworkspace.com` | `product` | Product management |
 | `account-success.spineworkspace.com` | `account-success` | Customer success |
 | `technical-account-success.spineworkspace.com` | `technical-account-success` | TAS overlay |
-| `marketing.spineworkspace.com` | `marketing` | Marketing operations |
-| `content.spineworkspace.com` | `content` | Editorial & brand |
+| `business-intelligence.spineworkspace.com` | `business-intelligence` | BI analytics |
 | `campaigns.spineworkspace.com` | `campaigns` | Campaign management |
-| `finance.spineworkspace.com` | `finance` | Finance operations |
+| `knowledge-management.spineworkspace.com` | `knowledge-management` | Knowledge management |
 | `revops.spineworkspace.com` | `revops` | Revenue operations |
-| `founder.spineworkspace.com` | `founderops` | Founder operations |
-| `founderops.spineworkspace.com` | `founderops` | Founder operations (canonical) |
-| `businessops.spineworkspace.com` | `operations` | Business operations |
-| `operations.spineworkspace.com` | `operations` | Operations (canonical) |
-| `ops.spineworkspace.com` | `operations` | IT administration alias |
 | `support.spineworkspace.com` | `support` | Support operations |
-| `service.spineworkspace.com` | `support` | Service alias |
+| `brandstore.spineworkspace.com` | `brandstore` | Brand store |
+| `book-of-records.spineworkspace.com` | `book-of-records` | Book of records |
+| `ops.spineworkspace.com` | `ops` | IT/infra operations |
+
+Additional registered projections (routable, not in the canonical list):
+
+| Subdomain | Projection | Notes |
+|---|---|---|
+| `founderops.spineworkspace.com` | `founderops` | Founder operations (legacy) |
+| `operations.spineworkspace.com` | `operations` | Business operations |
 | `productengineering.spineworkspace.com` | `productengineering` | Product & engineering |
-| `engineering.spineworkspace.com` | `productengineering` | Engineering alias |
-| `product.spineworkspace.com` | `productengineering` | Product alias |
+| `content.spineworkspace.com` | `content` | Editorial & brand |
 | `humanresources.spineworkspace.com` | `humanresources` | People operations |
 | `legal.spineworkspace.com` | `legal` | Legal & compliance |
 | `personal.spineworkspace.com` | `personal` | Personal workspace |
-| `business-intelligence.spineworkspace.com` | `business-intelligence` | BI analytics |
-| `knowledge-management.spineworkspace.com` | `knowledge-management` | Knowledge management |
-| `brandstore.spineworkspace.com` | `brandstore` | Brand store |
-| `book-of-records.spineworkspace.com` | `book-of-records` | Book of records |
+
+Normalization aliases (legacy shorthand → canonical projectionId):
+
+| Subdomain | Projection | Notes |
+|---|---|---|
 | `cs.spineworkspace.com` | `account-success` | CS alias |
+| `businessops.spineworkspace.com` | `operations` | Business ops alias |
+| `service.spineworkspace.com` | `support` | Service alias |
+| `engineering.spineworkspace.com` | `productengineering` | Engineering alias |
 | `acme--sales.spineworkspace.com` | `sales` (tenant: `acme`) | Tenant-projection form |
 
 Reserved labels (never projection hints): `www`, `app`, `api`, `auth`,
