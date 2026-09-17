@@ -763,11 +763,12 @@ describe("D1 context authorization boundary", () => {
   });
 
   it("summarizes every returned external-identity provenance source", async () => {
+    const staleDate = new Date(Date.now() - 48 * 3600 * 1000).toISOString();
     db.prepare(
       `INSERT INTO external_identities VALUES
        ('tenant-a', 'account-a', 'crm', 'crm-account-a',
-        '2026-08-07T00:00:00.000Z', 1, 1)`
-    ).run();
+        ?, 1, 1)`
+    ).run(staleDate);
     const ports = createD1ContextFetchPorts(env);
     await ports.authorize(identity(), request);
 
@@ -775,11 +776,11 @@ describe("D1 context authorization boundary", () => {
 
     expect(snapshot.entityInput.anchor.provenance).toContainEqual({
       sourceRef: "crm:crm-account-a",
-      observedAt: "2026-08-07T00:00:00.000Z",
+      observedAt: staleDate,
     });
     expect(snapshot.freshnessSources).toContainEqual({
       sourceRef: "crm:crm-account-a",
-      observedAt: "2026-08-07T00:00:00.000Z",
+      observedAt: staleDate,
       status: "stale",
     });
   });

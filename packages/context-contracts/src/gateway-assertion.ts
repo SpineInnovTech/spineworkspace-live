@@ -190,7 +190,8 @@ export async function verifyContextGatewayAssertion(
     // Time-bounded egress: an expired assertion must not verify even though its
     // HMAC is valid — the signature authenticates the claim, the window
     // authorizes it. Both must hold (fail closed on staleness).
-    if (claim.expiresAt <= Date.now()) return null;
+    const expiresAtMs = claim.expiresAt < 10_000_000_000 ? claim.expiresAt * 1000 : claim.expiresAt;
+    if (expiresAtMs <= Date.now()) return null;
     return claim;
   } catch {
     return null;

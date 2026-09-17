@@ -34,8 +34,8 @@ const syncManager = new SyncJobManager(connectorManager);
 const webhookManager = new WebhookManager();
 const schemaManager = new SchemaManager();
 
-function capabilityRegistry(env: Bindings): NeonCapabilityRegistryStore | null {
-  if (!env.DATABASE_URL) return null;
+function capabilityRegistry(env?: Bindings): NeonCapabilityRegistryStore | null {
+  if (!env?.DATABASE_URL) return null;
   return new NeonCapabilityRegistryStore(neon(env.DATABASE_URL));
 }
 

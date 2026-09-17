@@ -90,7 +90,7 @@ integrationDescribe("ChatGPT host reference -> Brainstorming -> Triage -> MCP co
       CREATE TABLE canonical_versions (dedup_key TEXT PRIMARY KEY, version INTEGER NOT NULL, updated_at TEXT);
       CREATE TABLE grow_data (id TEXT PRIMARY KEY, tenant_id TEXT, type TEXT, name TEXT, status TEXT, data TEXT, source_tool TEXT, source_id TEXT, created_at TEXT, updated_at TEXT, health TEXT, health_score REAL, arr REAL, mrr REAL, arr_growth_pct REAL, industry TEXT, region TEXT, tier TEXT, csm TEXT, owner TEXT, stage TEXT, value REAL, probability REAL, close_date TEXT, renewal_date TEXT, renewal_days_remaining REAL, churn_risk TEXT, churn_probability REAL, severity TEXT, priority TEXT, score REAL, nps REAL, last_activity TEXT, last_qbr TEXT, champion_active INTEGER, open_tickets REAL, p1_tickets REAL);
       CREATE TABLE cross_data (id TEXT PRIMARY KEY, tenant_id TEXT, type TEXT, name TEXT, status TEXT, data TEXT, source_tool TEXT, source_id TEXT, created_at TEXT, updated_at TEXT, priority TEXT, source_surface TEXT, routed_to TEXT, severity TEXT, domain TEXT, primary_surface TEXT, confidence REAL, category TEXT);
-      CREATE TABLE governance_data (id TEXT PRIMARY KEY, type TEXT, proposal_type TEXT, proposal_data TEXT, status TEXT, proposed_by TEXT, proposed_at TEXT, urgency TEXT, score TEXT, score_breakdown TEXT, decided_by TEXT, decided_at TEXT, created_at TEXT, updated_at TEXT);
+      CREATE TABLE governance_data (id TEXT PRIMARY KEY, type TEXT, proposal_type TEXT, proposal_data TEXT, status TEXT, proposed_by TEXT, proposed_at TEXT, urgency TEXT, score TEXT, score_breakdown TEXT, decided_by TEXT, decided_at TEXT, tool_name TEXT, tool_type TEXT, connection_type TEXT, last_sync_at TEXT, records_synced INTEGER, errors INTEGER, created_at TEXT, updated_at TEXT);
       CREATE TABLE governance_audit_log (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, action_id TEXT, policy_id TEXT, user_id TEXT NOT NULL, decision TEXT NOT NULL, reason TEXT, action_type TEXT, metadata TEXT, correlation_id TEXT, signature TEXT NOT NULL, created_at TEXT NOT NULL);
       CREATE TABLE decisions (id TEXT PRIMARY KEY, tenant_id TEXT, action_id TEXT, user_id TEXT, decision TEXT, reason TEXT, action_type TEXT, signature TEXT, metadata TEXT, created_at TEXT);
       CREATE TABLE execution_packages (id TEXT PRIMARY KEY, tenant_id TEXT, title TEXT, status TEXT, proposal_id TEXT, approval_id TEXT, workflow_json TEXT, tools_json TEXT, context_json TEXT, completed_at TEXT, created_at TEXT, updated_at TEXT);
@@ -398,7 +398,10 @@ integrationDescribe("ChatGPT host reference -> Brainstorming -> Triage -> MCP co
 
     // 4. Hermes Execution Engine processes the approved task
     const correlationId = "corr-hermes-promoted-42";
-    const spineWriter = new CanonicalSpineWriter(d1 as any);
+    const mockNeonSql: any = (strings: TemplateStringsArray) => {
+      return Promise.resolve([] as Record<string, unknown>[]);
+    };
+    const spineWriter = new CanonicalSpineWriter(mockNeonSql, d1 as any);
     const writeResult = await spineWriter.write(
       {
         id: novel.candidate_id,
