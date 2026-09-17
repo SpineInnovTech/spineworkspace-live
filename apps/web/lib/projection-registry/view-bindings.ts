@@ -167,6 +167,7 @@ export const REVIEWED_FOUNDER_VIEW_IDS = [
   "command-center",
   "metrics",
 ] as const;
+export const REVIEWED_BOOK_OF_RECORDS_VIEW_IDS = ["projects"] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
   "dashboard",
   "campaigns",
@@ -4090,6 +4091,142 @@ export const FOUNDEROPS_CAPABILITY_DISPOSITIONS: readonly FounderDispositionReco
     "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
 }));
 
+export const BOOK_OF_RECORDS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "book-of-records",
+    host: "book-of-records.spineworkspace.com",
+    viewId: "projects",
+    viewKind: "table",
+    viewEntity: "project",
+    entityKinds: ["project"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/founder-ops-view.tsx",
+      sourceExport: "FounderOpsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor project-list vocabulary into an authorized project table over Spine project records; name, status, progress, and owner render verbatim — progress is never converted into an at-risk derivation and no project is ranked or scored.",
+    receivingAdapter: "book-of-records.projects",
+    readQuery: "projection.book-of-records.projects",
+    governedCommands: ["records.project.propose-update"],
+    capabilityIds: ["records.projects.read", "records.project.update.propose"],
+    canvasBlockIds: ["records.projects.table", "records.projects.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "book-of-records.projects.authorized-table",
+  },
+] as const;
+
+export interface BookOfRecordsDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const BOOK_OF_RECORDS_VIEW_DISPOSITIONS: readonly BookOfRecordsDispositionRecord[] = [
+  ...(
+    [
+      ["dashboard", "record-metric"],
+      ["entities", "spine-entity"],
+      ["episodes", "episode"],
+      ["decisions", "decision"],
+      ["learnings", "learning"],
+      ["audit-trail", "audit-event"],
+      ["lineage", "lineage"],
+      ["snapshots", "snapshot"],
+      ["reconciliation", "reconciliation"],
+      ["compliance", "compliance-metric"],
+    ] as const
+  ).map(([viewId, entityLabel]) => ({
+    viewId,
+    disposition: "defer" as const,
+    rationale: `No donor source carries ${entityLabel} vocabulary anywhere in components/l1 at a21b905 — the registered catalog pool (BOOK_APP) is not vendored locally and no ${entityLabel} entity surface exists in the local donor pool. Deferred until a canonical ${entityLabel} contract or donor evidence exists; the view fails closed rather than fabricating records-of-record.`,
+  })),
+  ...[
+    "overview",
+    "commitments",
+    "facts",
+    "doctrines",
+    "patterns",
+    "evolution",
+    "triage",
+    "entity-links",
+    "governance",
+  ].map((viewId) => ({
+    viewId,
+    disposition: "defer" as const,
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view — appended by the book-of-records donor catalog but the canonical manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
+  })),
+];
+
+/**
+ * Book-of-records manifest capability surfaces resolve through the governed
+ * capability layer by construction — recorded so the audit accounts for
+ * every manifest surface without pretending they are view bindings.
+ */
+export const BOOK_OF_RECORDS_CAPABILITY_DISPOSITIONS: readonly BookOfRecordsDispositionRecord[] = [
+  "entity-trace",
+  "decision-search",
+  "records-twin",
+  "reconciliation-run",
+  "snapshot-capture",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
+/**
+ * `orgmemory` is a duplicate registered projection carrying the identical
+ * manifest surface as canonical `book-of-records` (same host, same views,
+ * same capability surfaces). Binding it would create a parallel registry
+ * for the same domain — every view defers and authorized traffic flows
+ * through book-of-records bindings.
+ */
+export const ORGMEMORY_VIEW_DISPOSITIONS: readonly BookOfRecordsDispositionRecord[] = [
+  "dashboard",
+  "entities",
+  "projects",
+  "episodes",
+  "decisions",
+  "learnings",
+  "audit-trail",
+  "lineage",
+  "snapshots",
+  "reconciliation",
+  "compliance",
+  "overview",
+  "commitments",
+  "facts",
+  "doctrines",
+  "patterns",
+  "evolution",
+  "triage",
+  "entity-links",
+  "governance",
+].map((viewId) => ({
+  viewId,
+  disposition: "defer" as const,
+  rationale:
+    "Duplicate registered projection — orgmemory carries the identical manifest surface as canonical book-of-records (same host, same views). Binding it would create a parallel registry for the same domain; authorized traffic flows through book-of-records bindings. Deferred rather than duplicated.",
+}));
+
+export const ORGMEMORY_CAPABILITY_DISPOSITIONS: readonly BookOfRecordsDispositionRecord[] = [
+  "entity-trace",
+  "decision-search",
+  "records-twin",
+  "reconciliation-run",
+  "snapshot-capture",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -5292,6 +5429,22 @@ const reviewedFounderViews = REVIEWED_FOUNDER_VIEW_IDS.map((viewId) => {
   };
 });
 
+const bookOfRecordsManifest = getProjection("book-of-records");
+const reviewedBookOfRecordsViews = REVIEWED_BOOK_OF_RECORDS_VIEW_IDS.map((viewId) => {
+  const view = bookOfRecordsManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(
+      `Reviewed Book-of-Records view is not in the canonical manifest: ${viewId}`
+    );
+  return {
+    projectionId: "book-of-records" as const,
+    viewId,
+    host: `${bookOfRecordsManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
@@ -5312,6 +5465,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...OPS_DONOR_RUNTIME_BINDINGS,
     ...BRANDSTORE_DONOR_RUNTIME_BINDINGS,
     ...FOUNDER_DONOR_RUNTIME_BINDINGS,
+    ...BOOK_OF_RECORDS_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -5333,6 +5487,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedOpsViews,
     ...reviewedBrandstoreViews,
     ...reviewedFounderViews,
+    ...reviewedBookOfRecordsViews,
     ...reviewedAccountSuccessViews,
   ]
 );

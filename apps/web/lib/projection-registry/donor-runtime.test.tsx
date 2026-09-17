@@ -122,6 +122,7 @@ import { FounderStrategyLeadershipAdapter } from "@/components/domain-views/foun
 import { FounderStrategicPrioritiesAdapter } from "@/components/domain-views/founder/strategic-priorities-adapter";
 import { FounderCommandCenterAdapter } from "@/components/domain-views/founder/command-center-adapter";
 import { FounderMetricsAdapter } from "@/components/domain-views/founder/metrics-adapter";
+import { BookOfRecordsProjectsAdapter } from "@/components/domain-views/book-of-records/projects-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -246,6 +247,12 @@ import {
   FOUNDER_CAPABILITY_DISPOSITIONS,
   FOUNDEROPS_VIEW_DISPOSITIONS,
   FOUNDEROPS_CAPABILITY_DISPOSITIONS,
+  REVIEWED_BOOK_OF_RECORDS_VIEW_IDS,
+  BOOK_OF_RECORDS_DONOR_RUNTIME_BINDINGS,
+  BOOK_OF_RECORDS_VIEW_DISPOSITIONS,
+  BOOK_OF_RECORDS_CAPABILITY_DISPOSITIONS,
+  ORGMEMORY_VIEW_DISPOSITIONS,
+  ORGMEMORY_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -1390,6 +1397,52 @@ describe("explicit donor runtime bindings", () => {
     for (const view of getProjection("founderops").views) {
       expect(getDonorRuntimeBinding("founderops", view.id)).toBeNull();
     }
+
+    const bookOfRecordsExpected = REVIEWED_BOOK_OF_RECORDS_VIEW_IDS.map((viewId) => ({
+      projectionId: "book-of-records" as const,
+      viewId,
+    }));
+    const bookOfRecordsCompiled = compileDonorRuntimeBindings(
+      BOOK_OF_RECORDS_DONOR_RUNTIME_BINDINGS,
+      bookOfRecordsExpected
+    );
+    expect([...bookOfRecordsCompiled.keys()]).toEqual(
+      bookOfRecordsExpected.map(donorRuntimeBindingKey)
+    );
+    expect(bookOfRecordsCompiled.get("book-of-records/projects")).toEqual(
+      expect.objectContaining({
+        host: "book-of-records.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "project",
+        receivingAdapter: "book-of-records.projects",
+      })
+    );
+    for (const viewId of [
+      "dashboard",
+      "entities",
+      "episodes",
+      "decisions",
+      "learnings",
+      "audit-trail",
+      "lineage",
+      "snapshots",
+      "reconciliation",
+      "compliance",
+      "overview",
+      "commitments",
+      "facts",
+      "doctrines",
+      "patterns",
+      "evolution",
+      "triage",
+      "entity-links",
+      "governance",
+    ]) {
+      expect(getDonorRuntimeBinding("book-of-records", viewId)).toBeNull();
+    }
+    for (const view of getProjection("orgmemory").views) {
+      expect(getDonorRuntimeBinding("orgmemory", view.id)).toBeNull();
+    }
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -1591,6 +1644,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/founder/command-center-adapter.tsx",
       "components/domain-views/founder/metrics-adapter.tsx",
       "components/domain-views/founder/shared.tsx",
+      "components/domain-views/book-of-records/projects-adapter.tsx",
+      "components/domain-views/book-of-records/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -15488,6 +15543,216 @@ describe("Founderops — duplicate-projection disposition audit", () => {
       expect(recorded.has(id)).toBe(true);
     }
     for (const record of FOUNDEROPS_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+// ─── Book of Records — bound adapter suite ─────────────────────────────────
+// Donor vocabulary (bizops pool @ a21b905): FounderOpsView renders project
+// records (name, status, progress_percent). The adapter renders authorized
+// fields verbatim — progress never becomes an at-risk derivation.
+
+describe("BookOfRecordsProjectsAdapter", () => {
+  function renderProjects(
+    records = [
+      {
+        id: "p-1",
+        entity_type: "project",
+        name: "Spine migration",
+        status: "active",
+        metadata: { progress_percent: 64, owner: "Nirmal" },
+        tenant_id: "tenant-1",
+        created_at: "2026-08-01T08:00:00.000Z",
+        updated_at: "2026-08-09T07:30:00.000Z",
+      } as AuthorizedSpineEntity,
+      {
+        id: "p-2",
+        entity_type: "project",
+        name: "Bare project",
+        metadata: {},
+        tenant_id: "tenant-1",
+        created_at: "2026-08-01T08:00:00.000Z",
+        updated_at: "2026-08-09T07:30:00.000Z",
+      } as AuthorizedSpineEntity,
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <BookOfRecordsProjectsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized project fields verbatim", () => {
+    renderProjects();
+    const header = screen.getByText("Project evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized projects");
+    expect(screen.getByRole("button", { name: "Select Spine migration" })).toBeTruthy();
+    expect(screen.getByText("64%")).toBeTruthy();
+    expect(screen.getByText("active")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never converts progress into a derived risk state", () => {
+    renderProjects();
+    expect(screen.queryByText(/at risk|at-risk|behind|blocked|on track/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderProjects([]);
+    expect(screen.getByRole("status", { name: "Empty projects" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderProjects([
+      {
+        id: "x",
+        entity_type: "decision",
+        name: "Wrong",
+        metadata: {},
+        tenant_id: "tenant-1",
+        created_at: "2026-08-01T08:00:00.000Z",
+        updated_at: "2026-08-09T07:30:00.000Z",
+      } as AuthorizedSpineEntity,
+    ]);
+    expect(screen.getByRole("status", { name: "Projects unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderProjects();
+    await user.click(screen.getByRole("button", { name: "Select Spine migration" }));
+    expect(onSelect).toHaveBeenCalledWith("p-1");
+  });
+});
+
+// ─── Book-of-Records + orgmemory closure — disposition audits ──────────────
+// Ten canonical views defer (no record-metric, spine-entity, episode,
+// decision, learning, audit-event, lineage, snapshot, reconciliation, or
+// compliance-metric donor vocabulary); nine catalog-appended ids defer as
+// non-canonical; orgmemory defers its entire duplicate surface; fourteen
+// capability surfaces are platform-linked.
+
+describe("Book of Records — remaining-view disposition audit", () => {
+  const manifest = getProjection("book-of-records");
+  const bound = new Set<string>(REVIEWED_BOOK_OF_RECORDS_VIEW_IDS);
+  const dispositions = new Map(
+    BOOK_OF_RECORDS_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("defers the vocabulary-less canonical views explicitly", () => {
+    for (const viewId of [
+      "dashboard",
+      "entities",
+      "episodes",
+      "decisions",
+      "learnings",
+      "audit-trail",
+      "lineage",
+      "snapshots",
+      "reconciliation",
+      "compliance",
+    ]) {
+      expect(dispositions.get(viewId)?.disposition).toBe("defer");
+      expect(getDonorRuntimeBinding("book-of-records", viewId)).toBeNull();
+    }
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of BOOK_OF_RECORDS_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...BOOK_OF_RECORDS_VIEW_DISPOSITIONS,
+      ...BOOK_OF_RECORDS_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      BOOK_OF_RECORDS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of BOOK_OF_RECORDS_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+describe("Orgmemory — duplicate-projection disposition audit", () => {
+  const manifest = getProjection("orgmemory");
+  const dispositions = new Map(
+    ORGMEMORY_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("defers every manifest view — orgmemory is a duplicate of canonical book-of-records", () => {
+    const missing: string[] = [];
+    for (const view of manifest.views) {
+      if (!dispositions.has(view.id)) missing.push(view.id);
+      expect(getDonorRuntimeBinding("orgmemory", view.id)).toBeNull();
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...ORGMEMORY_VIEW_DISPOSITIONS,
+      ...ORGMEMORY_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      ORGMEMORY_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of ORGMEMORY_VIEW_DISPOSITIONS) {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
   });

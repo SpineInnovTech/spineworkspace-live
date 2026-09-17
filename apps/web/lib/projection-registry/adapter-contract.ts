@@ -114,6 +114,7 @@ export const DONOR_RUNTIME_ADAPTER_IDS = [
   "founder.strategic-priorities",
   "founder.command-center",
   "founder.metrics",
+  "book-of-records.projects",
   "account-success.at-risk",
   "account-success.renewals",
   "account-success.account-health",

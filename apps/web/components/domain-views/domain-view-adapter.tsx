@@ -117,6 +117,7 @@ import { FounderStrategyLeadershipAdapter } from "@/components/domain-views/foun
 import { FounderStrategicPrioritiesAdapter } from "@/components/domain-views/founder/strategic-priorities-adapter";
 import { FounderCommandCenterAdapter } from "@/components/domain-views/founder/command-center-adapter";
 import { FounderMetricsAdapter } from "@/components/domain-views/founder/metrics-adapter";
+import { BookOfRecordsProjectsAdapter } from "@/components/domain-views/book-of-records/projects-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -1315,6 +1316,16 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "founder.metrics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <FounderMetricsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "book-of-records.projects": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <BookOfRecordsProjectsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}
