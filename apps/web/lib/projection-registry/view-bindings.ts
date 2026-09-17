@@ -64,6 +64,8 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "strategic-objectives",
   "stakeholder-outcomes",
   "risk-matrix",
+  "insights",
+  "dashboard",
 ] as const;
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
@@ -484,6 +486,54 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     canvasBlockIds: ["cs.risk-matrix.matrix", "cs.risk-matrix.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.risk-matrix.authorized-dashboard",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "insights",
+    viewKind: "feed",
+    viewEntity: "insight",
+    entityKinds: ["insight"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/insights-view.tsx",
+      sourceExport: "InsightsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor AI-insights feed into an authorized insight stream over Spine insight records; insight type, status, generated timestamp, source, confidence, and linked evidence references render verbatim from authorized metadata — an insight is never converted into an action or canonical status, and missing provenance is disclosed rather than synthesized.",
+    receivingAdapter: "account-success.insights",
+    readQuery: "projection.account-success.insights",
+    governedCommands: ["cs.insight.propose-acknowledge"],
+    capabilityIds: ["cs.insights.read", "cs.insight.acknowledge.propose"],
+    canvasBlockIds: ["cs.insights.feed", "cs.insights.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.insights.authorized-feed",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "account",
+    entityKinds: ["account"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/dashboard.tsx",
+      sourceExport: "AccountSuccessDashboard",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor CSM home dashboard into an authorized account overview over Spine account records; aggregation only summarizes values already present in the authorized payload — health bands apply to authorized scores, ARR sums present values, renewal windows use authorized dates — and health, risk, or renewal state is never recomputed from unrelated records.",
+    receivingAdapter: "account-success.dashboard",
+    readQuery: "projection.account-success.dashboard",
+    governedCommands: ["cs.account.propose-update"],
+    capabilityIds: ["cs.dashboard.read", "cs.account.update.propose"],
+    canvasBlockIds: ["cs.dashboard.summary", "cs.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.dashboard.authorized-dashboard",
   },
 ] as const;
 

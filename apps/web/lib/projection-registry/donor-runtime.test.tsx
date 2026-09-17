@@ -23,6 +23,8 @@ import { InitiativesAdapter } from "@/components/domain-views/account-success/in
 import { StrategicObjectivesAdapter } from "@/components/domain-views/account-success/strategic-objectives-adapter";
 import { StakeholderOutcomesAdapter } from "@/components/domain-views/account-success/stakeholder-outcomes-adapter";
 import { RiskMatrixAdapter } from "@/components/domain-views/account-success/risk-matrix-adapter";
+import { InsightsAdapter } from "@/components/domain-views/account-success/insights-adapter";
+import { DashboardAdapter } from "@/components/domain-views/account-success/dashboard-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -181,6 +183,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/strategic-objectives-adapter.tsx",
       "components/domain-views/account-success/stakeholder-outcomes-adapter.tsx",
       "components/domain-views/account-success/risk-matrix-adapter.tsx",
+      "components/domain-views/account-success/insights-adapter.tsx",
+      "components/domain-views/account-success/dashboard-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -322,8 +326,24 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "account-success.risk-matrix",
       })
     );
+    expect(compiled.get("account-success/insights")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "feed",
+        viewEntity: "insight",
+        receivingAdapter: "account-success.insights",
+      })
+    );
+    expect(compiled.get("account-success/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "account",
+        receivingAdapter: "account-success.dashboard",
+      })
+    );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
-    expect(getDonorRuntimeBinding("account-success", "dashboard")).toBeNull();
+    expect(getDonorRuntimeBinding("account-success", "accounts")).toBeNull();
   });
 
   it("resolves the cs host alias to the canonical account-success projection without a parallel registry", () => {
@@ -1945,5 +1965,252 @@ describe("RiskMatrixAdapter", () => {
     const onSelect = renderRisks();
     await user.click(screen.getByRole("button", { name: "Select Champion departure" }));
     expect(onSelect).toHaveBeenCalledWith("r-1");
+  });
+});
+
+describe("InsightsAdapter", () => {
+  function insight(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "insight",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderInsights(
+    records: AuthorizedSpineEntity[] = [
+      insight("ins-1", "Expansion window detected", {
+        insight_type: "opportunity",
+        insight_text: "Usage crossed the expansion threshold",
+        status: "New",
+        date_generated: "2026-08-08",
+        account_name: "Acme Corp",
+        csm: "Maya",
+        source: "twin-synthesis",
+        confidence: 82,
+        recommended_action: "Review expansion proposal",
+        linked_metric: "Weekly active seats",
+        linked_initiative: "Seats expansion",
+      }),
+      insight("ins-2", "Champion silence", {
+        insight_type: "risk",
+        date_generated: "2026-08-05",
+        account_name: "Globex",
+        status: "Acknowledged",
+      }),
+      insight("ins-3", "Undated synthesis", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <InsightsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("preserves provenance verbatim: type, status, generated date, source, confidence, evidence", () => {
+    renderInsights();
+    expect(screen.getByText("Insight truth")).toBeTruthy();
+    const item = screen.getByRole("button", { name: "Select Expansion window detected" }).closest("li")!;
+    const scope = within(item);
+    expect(scope.getByText("opportunity")).toBeTruthy();
+    expect(scope.getByText("New")).toBeTruthy();
+    expect(scope.getByText(/Acme Corp/)).toBeTruthy();
+    expect(scope.getByText(/Maya/)).toBeTruthy();
+    expect(scope.getByText(/generated Aug 8, 2026/)).toBeTruthy();
+    expect(scope.getByText(/via twin-synthesis/)).toBeTruthy();
+    expect(scope.getByText(/confidence 82%/)).toBeTruthy();
+    expect(scope.getByText(/Recommended: Review expansion proposal/)).toBeTruthy();
+    expect(scope.getByText(/Evidence: Weekly active seats · Seats expansion/)).toBeTruthy();
+    expect(screen.getByLabelText("Insights continuity")).toBeTruthy();
+  });
+
+  it("discloses missing provenance instead of synthesizing it", () => {
+    renderInsights();
+    const item = screen.getByRole("button", { name: "Select Undated synthesis" }).closest("li")!;
+    const scope = within(item);
+    expect(scope.getByText(/generated date unavailable/)).toBeTruthy();
+    expect(scope.queryByText(/confidence/)).toBeNull();
+    expect(scope.queryByText(/via /)).toBeNull();
+    expect(scope.queryByText(/^New$|^Acknowledged$|^Actioned$|^Dismissed$/)).toBeNull();
+    expect(screen.getByText(/1 without a generated timestamp/)).toBeTruthy();
+  });
+
+  it("never converts an insight into an action or inferred status", () => {
+    renderInsights([
+      insight("ins-x", "Bare synthesis", {
+        recommended_action: "Call the champion",
+        insight_text: "Champion engagement dropped",
+      }),
+    ]);
+    const item = screen.getByRole("button", { name: "Select Bare synthesis" }).closest("li")!;
+    const scope = within(item);
+    // The recommendation is evidence text, never a control.
+    expect(scope.getByText(/Recommended: Call the champion/)).toBeTruthy();
+    expect(scope.queryByRole("button", { name: /call the champion/i })).toBeNull();
+    // No authorized status → no fabricated lifecycle chip.
+    expect(scope.queryByText(/^New$|^Acknowledged$|^Actioned$|^Dismissed$/)).toBeNull();
+    expect(scope.queryByText(/open|pending|todo/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderInsights([]);
+    expect(screen.getByRole("status", { name: "Empty insights" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderInsights([{ ...insight("i-x", "Wrong kind", {}), entity_type: "account" }]);
+    expect(screen.getByRole("status", { name: "Insights unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderInsights();
+    await user.click(screen.getByRole("button", { name: "Select Expansion window detected" }));
+    expect(onSelect).toHaveBeenCalledWith("ins-1");
+  });
+});
+
+describe("DashboardAdapter", () => {
+  function account(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "account",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderDashboard(
+    records: AuthorizedSpineEntity[] = [
+      account("a-1", "Acme Corp", {
+        health_score: 92,
+        arr: 120000,
+        renewal_date: "2026-08-25",
+      }),
+      account("a-2", "Globex", { health_score: 68, arr: 80000, renewal_date: "2026-12-01" }),
+      account("a-3", "Initech", { health_score: 41 }),
+      account("a-4", "Umbrella", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <DashboardAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("aggregates only values present in the authorized payload", () => {
+    renderDashboard();
+    expect(screen.getByText("Overview truth")).toBeTruthy();
+    // 4 accounts, 3 scored, avg = round((92+68+41)/3) = 67
+    expect(
+      screen.getByText(
+        (_content, el) =>
+          el?.textContent === "4 authorized accounts · 3 scored · 1 without a score"
+      )
+    ).toBeTruthy();
+    expect(screen.getByText("67")).toBeTruthy();
+    expect(screen.getByText("over 3 scored")).toBeTruthy();
+    // ARR sums only the two accounts carrying arr
+    expect(screen.getByText("$200,000")).toBeTruthy();
+    expect(screen.getByText(/across 2 of 4/)).toBeTruthy();
+    // Only Acme's renewal date falls inside 30d of now
+    expect(screen.getByText("authorized dates only")).toBeTruthy();
+    // Bands: 1 healthy, 1 at-risk, 1 critical, 1 unscored
+    const dist = screen.getByLabelText("Health distribution");
+    const rows = within(dist).getAllByRole("listitem");
+    expect(within(rows[0]).getByText("1")).toBeTruthy();
+    expect(within(rows[1]).getByText("1")).toBeTruthy();
+    expect(within(rows[2]).getByText("1")).toBeTruthy();
+    expect(within(rows[3]).getByText("1")).toBeTruthy();
+    expect(screen.getByLabelText("Dashboard continuity")).toBeTruthy();
+  });
+
+  it("never assigns a score or state to unscored records", () => {
+    renderDashboard([account("a-x", "Unmeasured Co", {})]);
+    expect(
+      screen.getByText(
+        (_content, el) =>
+          el?.textContent === "1 authorized account · 0 scored · 1 without a score"
+      )
+    ).toBeTruthy();
+    const dist = screen.getByLabelText("Health distribution");
+    const rows = within(dist).getAllByRole("listitem");
+    expect(within(rows[0]).getByText("0")).toBeTruthy();
+    expect(within(rows[3]).getByText("1")).toBeTruthy();
+    // No authorized scores → no average, no ARR sum, no lowest-scored list
+    expect(screen.getAllByText("Not available").length).toBeGreaterThanOrEqual(2);
+    expect(
+      screen.getByText("No authorized health scores were returned.")
+    ).toBeTruthy();
+  });
+
+  it("does not recompute health or renewal state from unrelated evidence", () => {
+    renderDashboard([
+      account("a-x", "Verbatim Co", {
+        health_score: 95,
+        renewal_date: "2026-09-01",
+        signal_count: 7,
+        open_risks: 3,
+      }),
+    ]);
+    // Authorized 95 is healthy — the summary must not demote it because of
+    // unrelated metadata fields the contract does not define.
+    const dist = screen.getByLabelText("Health distribution");
+    const rows = within(dist).getAllByRole("listitem");
+    expect(within(rows[2]).getByText("1")).toBeTruthy();
+    expect(within(rows[0]).getByText("0")).toBeTruthy();
+    const lowest = screen.getByLabelText("Lowest scored accounts");
+    expect(within(lowest).getByText("95")).toBeTruthy();
+    expect(screen.queryByText(/3 risk|7 signal/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(screen.getByRole("status", { name: "Empty dashboard" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderDashboard([{ ...account("a-x", "Wrong kind", {}), entity_type: "insight" }]);
+    expect(screen.getByRole("status", { name: "Dashboard unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select Initech" }));
+    expect(onSelect).toHaveBeenCalledWith("a-3");
   });
 });

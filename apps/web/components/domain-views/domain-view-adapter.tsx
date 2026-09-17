@@ -18,6 +18,8 @@ import { InitiativesAdapter } from "@/components/domain-views/account-success/in
 import { StrategicObjectivesAdapter } from "@/components/domain-views/account-success/strategic-objectives-adapter";
 import { StakeholderOutcomesAdapter } from "@/components/domain-views/account-success/stakeholder-outcomes-adapter";
 import { RiskMatrixAdapter } from "@/components/domain-views/account-success/risk-matrix-adapter";
+import { InsightsAdapter } from "@/components/domain-views/account-success/insights-adapter";
+import { DashboardAdapter } from "@/components/domain-views/account-success/dashboard-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -272,6 +274,40 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
     now,
   }) => (
     <RiskMatrixAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.insights": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
+    <InsightsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.dashboard": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
+    <DashboardAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}
