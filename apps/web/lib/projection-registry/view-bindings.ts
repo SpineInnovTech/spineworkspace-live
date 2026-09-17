@@ -112,6 +112,18 @@ export const REVIEWED_OPERATIONS_VIEW_IDS = [
   "resources",
   "schedule",
 ] as const;
+
+export const REVIEWED_CAMPAIGNS_VIEW_IDS = [
+  "dashboard",
+  "active-campaigns",
+  "campaign-builder",
+  "content-library",
+  "email",
+  "social",
+  "forms",
+  "attribution",
+  "performance",
+] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
   "dashboard",
   "campaigns",
@@ -2711,6 +2723,264 @@ export const BUSINESSOPS_CAPABILITY_DISPOSITIONS: readonly OperationsDisposition
     "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
 }));
 
+export const CAMPAIGNS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "campaigns",
+    host: "campaigns.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "campaign_metric",
+    entityKinds: ["campaign_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/marketing-views.tsx",
+      sourceExport: "MarketingAnalyticsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor metric-row vocabulary into an authorized campaigns dashboard over Spine campaign_metric records; value, unit, and trend render verbatim — trend is never recomputed and no campaign health verdict is inferred.",
+    receivingAdapter: "campaigns.dashboard",
+    readQuery: "projection.campaigns.dashboard",
+    governedCommands: ["campaigns.metric.propose-update"],
+    capabilityIds: ["campaigns.dashboard.read", "campaigns.metric.update.propose"],
+    canvasBlockIds: ["campaigns.dashboard.records", "campaigns.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "campaigns.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "campaigns",
+    host: "campaigns.spineworkspace.com",
+    viewId: "active-campaigns",
+    viewKind: "board",
+    viewEntity: "campaign",
+    entityKinds: ["campaign"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/marketing-views.tsx",
+      sourceExport: "MarketingCampaignsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor campaign vocabulary into an authorized campaign-status board over Spine campaign records; channel, budget, leads, and pipeline render verbatim and statuses group records without inventing stages or scoring performance.",
+    receivingAdapter: "campaigns.active-campaigns",
+    readQuery: "projection.campaigns.active-campaigns",
+    governedCommands: ["campaigns.campaign.propose-update"],
+    capabilityIds: ["campaigns.campaigns.read", "campaigns.campaign.update.propose"],
+    canvasBlockIds: ["campaigns.active-campaigns.board", "campaigns.active-campaigns.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "campaigns.active-campaigns.authorized-board",
+  },
+  {
+    projectionId: "campaigns",
+    host: "campaigns.spineworkspace.com",
+    viewId: "campaign-builder",
+    viewKind: "canvas",
+    viewEntity: "campaign",
+    entityKinds: ["campaign"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/marketing-views.tsx",
+      sourceExport: "MarketingCampaignsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor campaign vocabulary into an authorized campaign canvas over Spine campaign records; status, channel, budget, dates, and progress render verbatim — no campaign assembly, scheduling, or launch action is performed by this surface.",
+    receivingAdapter: "campaigns.campaign-builder",
+    readQuery: "projection.campaigns.campaign-builder",
+    governedCommands: ["campaigns.campaign.propose-update"],
+    capabilityIds: ["campaigns.builder.read", "campaigns.campaign.update.propose"],
+    canvasBlockIds: ["campaigns.campaign-builder.canvas", "campaigns.campaign-builder.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "campaigns.campaign-builder.authorized-canvas",
+  },
+  {
+    projectionId: "campaigns",
+    host: "campaigns.spineworkspace.com",
+    viewId: "content-library",
+    viewKind: "table",
+    viewEntity: "content_asset",
+    entityKinds: ["content_asset"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/views/content-view.tsx",
+      sourceExport: "ContentLibraryView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor content-library vocabulary into an authorized content-asset table over Spine content_asset records; type, platform, status, views, shares, and publish date render verbatim — engagement is never recomputed from shares over views.",
+    receivingAdapter: "campaigns.content-library",
+    readQuery: "projection.campaigns.content-library",
+    governedCommands: ["campaigns.content.propose-update"],
+    capabilityIds: ["campaigns.content.read", "campaigns.content.update.propose"],
+    canvasBlockIds: ["campaigns.content-library.table", "campaigns.content-library.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "campaigns.content-library.authorized-table",
+  },
+  {
+    projectionId: "campaigns",
+    host: "campaigns.spineworkspace.com",
+    viewId: "email",
+    viewKind: "table",
+    viewEntity: "email_campaign",
+    entityKinds: ["email_campaign"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/marketing-views.tsx",
+      sourceExport: "MarketingEmailView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor email-channel vocabulary into an authorized email-campaign table over Spine email_campaign records; impressions, clicks, CTR, conversions, and cost render verbatim — rates are never recomputed from counts and no performance verdict is inferred.",
+    receivingAdapter: "campaigns.email",
+    readQuery: "projection.campaigns.email",
+    governedCommands: ["campaigns.email.propose-update"],
+    capabilityIds: ["campaigns.email.read", "campaigns.email.update.propose"],
+    canvasBlockIds: ["campaigns.email.table", "campaigns.email.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "campaigns.email.authorized-table",
+  },
+  {
+    projectionId: "campaigns",
+    host: "campaigns.spineworkspace.com",
+    viewId: "social",
+    viewKind: "dashboard",
+    viewEntity: "social_metric",
+    entityKinds: ["social_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/marketing-views.tsx",
+      sourceExport: "MarketingSocialView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor social-channel vocabulary into an authorized social-metric dashboard over Spine social_metric records; value and engagement render verbatim — CTR is never recomputed from clicks over impressions and no channel verdict is inferred.",
+    receivingAdapter: "campaigns.social",
+    readQuery: "projection.campaigns.social",
+    governedCommands: ["campaigns.metric.propose-update"],
+    capabilityIds: ["campaigns.social.read", "campaigns.metric.update.propose"],
+    canvasBlockIds: ["campaigns.social.records", "campaigns.social.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "campaigns.social.authorized-dashboard",
+  },
+  {
+    projectionId: "campaigns",
+    host: "campaigns.spineworkspace.com",
+    viewId: "forms",
+    viewKind: "table",
+    viewEntity: "form",
+    entityKinds: ["form"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/marketing-views.tsx",
+      sourceExport: "MarketingFormsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor form vocabulary into an authorized form table over Spine form records; type, status, submissions, and conversion rate render verbatim — conversion is never recomputed from submissions and no form-effectiveness verdict is inferred.",
+    receivingAdapter: "campaigns.forms",
+    readQuery: "projection.campaigns.forms",
+    governedCommands: ["campaigns.form.propose-update"],
+    capabilityIds: ["campaigns.forms.read", "campaigns.form.update.propose"],
+    canvasBlockIds: ["campaigns.forms.table", "campaigns.forms.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "campaigns.forms.authorized-table",
+  },
+  {
+    projectionId: "campaigns",
+    host: "campaigns.spineworkspace.com",
+    viewId: "attribution",
+    viewKind: "dashboard",
+    viewEntity: "attribution_metric",
+    entityKinds: ["attribution_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/attribution-view.tsx",
+      sourceExport: "AttributionView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor attribution vocabulary into an authorized attribution dashboard over Spine attribution_metric records; channel, revenue, first-touch, last-touch, and ROI render verbatim — no model output is privileged, ROI is never recomputed, and missing columns are disclosed rather than zeroed.",
+    receivingAdapter: "campaigns.attribution",
+    readQuery: "projection.campaigns.attribution",
+    governedCommands: ["campaigns.metric.propose-update"],
+    capabilityIds: ["campaigns.attribution.read", "campaigns.metric.update.propose"],
+    canvasBlockIds: ["campaigns.attribution.records", "campaigns.attribution.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "campaigns.attribution.authorized-dashboard",
+  },
+  {
+    projectionId: "campaigns",
+    host: "campaigns.spineworkspace.com",
+    viewId: "performance",
+    viewKind: "dashboard",
+    viewEntity: "campaign_metric",
+    entityKinds: ["campaign_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/marketing-views.tsx",
+      sourceExport: "MarketingAnalyticsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor metric-row vocabulary into an authorized campaign-performance dashboard over Spine campaign_metric records; value, unit, trend, and channel render verbatim — performance is never scored or ranked and trend is disclosed only when authorized.",
+    receivingAdapter: "campaigns.performance",
+    readQuery: "projection.campaigns.performance",
+    governedCommands: ["campaigns.metric.propose-update"],
+    capabilityIds: ["campaigns.performance.read", "campaigns.metric.update.propose"],
+    canvasBlockIds: ["campaigns.performance.records", "campaigns.performance.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "campaigns.performance.authorized-dashboard",
+  },
+] as const;
+
+export interface CampaignsDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const CAMPAIGNS_VIEW_DISPOSITIONS: readonly CampaignsDispositionRecord[] = [
+  {
+    viewId: "audience",
+    disposition: "defer",
+    rationale:
+      "No donor source carries audience-record vocabulary in components/l1 at a21b905 — the same gap that deferred marketing.audiences applies here; no audience entity surface exists in the marketing donor pool. Deferred until a canonical audience contract or donor evidence exists; the view fails closed rather than fabricating segments from campaign or form records.",
+  },
+  ...["campaigns", "content", "audiences", "experiments", "analytics", "calendar", "assets", "approvals"].map(
+    (viewId) => ({
+      viewId,
+      disposition: "defer" as const,
+      rationale:
+        "Donor-catalog-appended id, not a canonical manifest view — appended by the marketing donor catalog but the canonical Campaigns manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
+    })
+  ),
+];
+
+/**
+ * Campaigns manifest capability surfaces resolve through the governed
+ * capability layer by construction — recorded so the audit accounts for
+ * every manifest surface without pretending they are view bindings.
+ */
+export const CAMPAIGNS_CAPABILITY_DISPOSITIONS: readonly CampaignsDispositionRecord[] = [
+  "campaign-optimize",
+  "content-brief",
+  "campaign-twin",
+  "campaign-approval",
+  "ab-test",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -3817,6 +4087,20 @@ const reviewedOperationsViews = REVIEWED_OPERATIONS_VIEW_IDS.map((viewId) => {
   };
 });
 
+const campaignsManifest = getProjection("campaigns");
+const reviewedCampaignsViews = REVIEWED_CAMPAIGNS_VIEW_IDS.map((viewId) => {
+  const view = campaignsManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(`Reviewed Campaigns view is not in the canonical manifest: ${viewId}`);
+  return {
+    projectionId: "campaigns" as const,
+    viewId,
+    host: `${campaignsManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
@@ -3831,6 +4115,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...LEGAL_DONOR_RUNTIME_BINDINGS,
     ...PRODUCT_DONOR_RUNTIME_BINDINGS,
     ...OPERATIONS_DONOR_RUNTIME_BINDINGS,
+    ...CAMPAIGNS_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -3846,6 +4131,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedLegalViews,
     ...reviewedProductViews,
     ...reviewedOperationsViews,
+    ...reviewedCampaignsViews,
     ...reviewedAccountSuccessViews,
   ]
 );

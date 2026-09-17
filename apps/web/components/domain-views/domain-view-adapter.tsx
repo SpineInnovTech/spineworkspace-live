@@ -75,6 +75,15 @@ import { OperationsProjectsAdapter } from "@/components/domain-views/operations/
 import { OperationsSlaAdapter } from "@/components/domain-views/operations/sla-adapter";
 import { OperationsResourcesAdapter } from "@/components/domain-views/operations/resources-adapter";
 import { OperationsScheduleAdapter } from "@/components/domain-views/operations/schedule-adapter";
+import { CampaignsDashboardAdapter } from "@/components/domain-views/campaigns/dashboard-adapter";
+import { CampaignsActiveAdapter } from "@/components/domain-views/campaigns/active-campaigns-adapter";
+import { CampaignsBuilderAdapter } from "@/components/domain-views/campaigns/campaign-builder-adapter";
+import { CampaignsContentAdapter } from "@/components/domain-views/campaigns/content-library-adapter";
+import { CampaignsEmailAdapter } from "@/components/domain-views/campaigns/email-adapter";
+import { CampaignsSocialAdapter } from "@/components/domain-views/campaigns/social-adapter";
+import { CampaignsFormsAdapter } from "@/components/domain-views/campaigns/forms-adapter";
+import { CampaignsAttributionAdapter } from "@/components/domain-views/campaigns/attribution-adapter";
+import { CampaignsPerformanceAdapter } from "@/components/domain-views/campaigns/performance-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -853,6 +862,96 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "operations.schedule": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <OperationsScheduleAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "campaigns.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CampaignsDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "campaigns.active-campaigns": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CampaignsActiveAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "campaigns.campaign-builder": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CampaignsBuilderAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "campaigns.content-library": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CampaignsContentAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "campaigns.email": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CampaignsEmailAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "campaigns.social": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CampaignsSocialAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "campaigns.forms": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CampaignsFormsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "campaigns.attribution": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CampaignsAttributionAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "campaigns.performance": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CampaignsPerformanceAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

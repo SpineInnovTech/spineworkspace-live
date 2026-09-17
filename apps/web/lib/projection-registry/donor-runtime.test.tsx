@@ -80,6 +80,15 @@ import { OperationsProjectsAdapter } from "@/components/domain-views/operations/
 import { OperationsSlaAdapter } from "@/components/domain-views/operations/sla-adapter";
 import { OperationsResourcesAdapter } from "@/components/domain-views/operations/resources-adapter";
 import { OperationsScheduleAdapter } from "@/components/domain-views/operations/schedule-adapter";
+import { CampaignsDashboardAdapter } from "@/components/domain-views/campaigns/dashboard-adapter";
+import { CampaignsActiveAdapter } from "@/components/domain-views/campaigns/active-campaigns-adapter";
+import { CampaignsBuilderAdapter } from "@/components/domain-views/campaigns/campaign-builder-adapter";
+import { CampaignsContentAdapter } from "@/components/domain-views/campaigns/content-library-adapter";
+import { CampaignsEmailAdapter } from "@/components/domain-views/campaigns/email-adapter";
+import { CampaignsSocialAdapter } from "@/components/domain-views/campaigns/social-adapter";
+import { CampaignsFormsAdapter } from "@/components/domain-views/campaigns/forms-adapter";
+import { CampaignsAttributionAdapter } from "@/components/domain-views/campaigns/attribution-adapter";
+import { CampaignsPerformanceAdapter } from "@/components/domain-views/campaigns/performance-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -178,6 +187,10 @@ import {
   OPERATIONS_CAPABILITY_DISPOSITIONS,
   BUSINESSOPS_VIEW_DISPOSITIONS,
   BUSINESSOPS_CAPABILITY_DISPOSITIONS,
+  REVIEWED_CAMPAIGNS_VIEW_IDS,
+  CAMPAIGNS_DONOR_RUNTIME_BINDINGS,
+  CAMPAIGNS_VIEW_DISPOSITIONS,
+  CAMPAIGNS_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -1005,6 +1018,63 @@ describe("explicit donor runtime bindings", () => {
     ]) {
       expect(getDonorRuntimeBinding("businessops", viewId)).toBeNull();
     }
+
+    const campaignsExpected = REVIEWED_CAMPAIGNS_VIEW_IDS.map((viewId) => ({
+      projectionId: "campaigns" as const,
+      viewId,
+    }));
+    const campaignsCompiled = compileDonorRuntimeBindings(
+      CAMPAIGNS_DONOR_RUNTIME_BINDINGS,
+      campaignsExpected
+    );
+    expect([...campaignsCompiled.keys()]).toEqual(
+      campaignsExpected.map(donorRuntimeBindingKey)
+    );
+    expect(campaignsCompiled.get("campaigns/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "campaigns.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "campaign_metric",
+        receivingAdapter: "campaigns.dashboard",
+      })
+    );
+    expect(campaignsCompiled.get("campaigns/active-campaigns")).toEqual(
+      expect.objectContaining({
+        host: "campaigns.spineworkspace.com",
+        viewKind: "board",
+        viewEntity: "campaign",
+        receivingAdapter: "campaigns.active-campaigns",
+      })
+    );
+    expect(campaignsCompiled.get("campaigns/campaign-builder")).toEqual(
+      expect.objectContaining({
+        host: "campaigns.spineworkspace.com",
+        viewKind: "canvas",
+        viewEntity: "campaign",
+        receivingAdapter: "campaigns.campaign-builder",
+      })
+    );
+    expect(campaignsCompiled.get("campaigns/attribution")).toEqual(
+      expect.objectContaining({
+        host: "campaigns.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "attribution_metric",
+        receivingAdapter: "campaigns.attribution",
+      })
+    );
+    expect(getDonorRuntimeBinding("campaigns", "audience")).toBeNull();
+    for (const viewId of [
+      "campaigns",
+      "content",
+      "audiences",
+      "experiments",
+      "analytics",
+      "calendar",
+      "assets",
+      "approvals",
+    ]) {
+      expect(getDonorRuntimeBinding("campaigns", viewId)).toBeNull();
+    }
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -1158,6 +1228,16 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/operations/resources-adapter.tsx",
       "components/domain-views/operations/schedule-adapter.tsx",
       "components/domain-views/operations/shared.tsx",
+      "components/domain-views/campaigns/dashboard-adapter.tsx",
+      "components/domain-views/campaigns/active-campaigns-adapter.tsx",
+      "components/domain-views/campaigns/campaign-builder-adapter.tsx",
+      "components/domain-views/campaigns/content-library-adapter.tsx",
+      "components/domain-views/campaigns/email-adapter.tsx",
+      "components/domain-views/campaigns/social-adapter.tsx",
+      "components/domain-views/campaigns/forms-adapter.tsx",
+      "components/domain-views/campaigns/attribution-adapter.tsx",
+      "components/domain-views/campaigns/performance-adapter.tsx",
+      "components/domain-views/campaigns/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -12200,5 +12280,753 @@ describe("BusinessOps — legacy alias disposition audit", () => {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
     void bound;
+  });
+});
+
+// ─── Campaigns — bound adapter suites ──────────────────────────────────────
+// Donor vocabulary (marketing pool @ a21b905): campaign_metric rows render
+// name/value/trend; campaigns render name/status/channel/budget/dates/leads/
+// pipeline; content_asset renders title/type/platform/status/views/shares;
+// email_campaign + social_metric render channel metrics (impressions/clicks/
+// ctr/conversions/engagement/cost); form renders type/status/submissions/
+// conversion_rate; attribution_metric renders channel/revenue/first_touch/
+// last_touch/roi. Adapters render these verbatim — never recomputed rates,
+// never derived verdicts.
+
+function campaignMetric(id: string, name: string, metadata: Record<string, unknown>) {
+  return {
+    id,
+    entity_type: "campaign_metric",
+    name,
+    metadata,
+    tenant_id: "tenant-1",
+    created_at: "2026-08-01T08:00:00.000Z",
+    updated_at: "2026-08-09T07:30:00.000Z",
+  } as AuthorizedSpineEntity;
+}
+
+function campaignRecord(
+  id: string,
+  name: string,
+  metadata: Record<string, unknown>,
+  status?: string
+) {
+  return {
+    id,
+    entity_type: "campaign",
+    name,
+    status,
+    metadata,
+    tenant_id: "tenant-1",
+    created_at: "2026-08-01T08:00:00.000Z",
+    updated_at: "2026-08-09T07:30:00.000Z",
+  } as AuthorizedSpineEntity;
+}
+
+describe("CampaignsDashboardAdapter", () => {
+  function renderDashboard(
+    records = [
+      campaignMetric("m-1", "MQLs", { value: 320, unit: "", trend: 8, period: "Q3" }),
+      campaignMetric("m-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CampaignsDashboardAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized campaign metrics verbatim", () => {
+    renderDashboard();
+    const header = screen.getByText("Campaign truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(header?.textContent).toContain("1 without a value");
+    expect(screen.getByRole("button", { name: "Select MQLs" })).toBeTruthy();
+    expect(screen.getByText("320")).toBeTruthy();
+    expect(screen.getByText("+8%")).toBeTruthy();
+    expect(screen.getByText("Q3")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never recomputes trend or scores campaign health", () => {
+    renderDashboard();
+    expect(
+      screen.queryByText(/performing|underperforming|healthy|score|roas/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(screen.getByRole("status", { name: "Empty campaigns dashboard" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDashboard([{ ...campaignMetric("x", "Wrong", {}), entity_type: "campaign" }]);
+    expect(
+      screen.getByRole("status", { name: "Campaigns dashboard unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select MQLs" }));
+    expect(onSelect).toHaveBeenCalledWith("m-1");
+  });
+});
+
+describe("CampaignsActiveAdapter", () => {
+  function renderCampaigns(
+    records = [
+      campaignRecord(
+        "c-1",
+        "Launch Blast",
+        { channel: "email", budget: 25000, currency: "USD", leads_generated: 120, pipeline_generated: 8 },
+        "active"
+      ),
+      campaignRecord("c-2", "Bare campaign", {}, undefined),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CampaignsActiveAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("groups campaigns by authorized status verbatim", () => {
+    renderCampaigns();
+    const header = screen.getByText("Campaign truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized campaigns");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("region", { name: "Status: active" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Status: unspecified" })).toBeTruthy();
+    const card = screen.getByRole("button", { name: "Select Launch Blast" }).closest("article");
+    expect(card?.textContent).toContain("email");
+    expect(card?.textContent).toContain("$25,000");
+    expect(card?.textContent).toContain("120 leads");
+    expect(card?.textContent).toContain("8 pipeline");
+  });
+
+  it("never scores or ranks campaign performance", () => {
+    renderCampaigns();
+    const section = screen.getByRole("region", { name: "Status: active" });
+    expect(
+      within(section).queryByText(/best|top performer|winning|roas|effective/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderCampaigns([]);
+    expect(screen.getByRole("status", { name: "Empty campaigns" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderCampaigns([{ ...campaignRecord("x", "Wrong", {}), entity_type: "form" }]);
+    expect(screen.getByRole("status", { name: "Campaigns unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderCampaigns();
+    await user.click(screen.getByRole("button", { name: "Select Launch Blast" }));
+    expect(onSelect).toHaveBeenCalledWith("c-1");
+  });
+});
+
+describe("CampaignsBuilderAdapter", () => {
+  function renderBuilder(
+    records = [
+      campaignRecord(
+        "c-1",
+        "Q4 Nurture",
+        { status: "draft", channel: "email", budget: 12000, currency: "USD", start_date: "2026-10-01", end_date: "2026-12-15", progress: 30 },
+        "draft"
+      ),
+      campaignRecord("c-2", "Bare campaign", {}, undefined),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CampaignsBuilderAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized campaign fields verbatim", () => {
+    renderBuilder();
+    const header = screen.getByText("Campaign canvas").parentElement;
+    expect(header?.textContent).toContain("2 authorized campaigns");
+    expect(header?.textContent).toContain("1 without a channel");
+    const card = screen.getByRole("button", { name: "Select Q4 Nurture" }).closest("article");
+    expect(card?.textContent).toContain("draft");
+    expect(card?.textContent).toContain("email");
+    expect(card?.textContent).toContain("$12,000");
+    expect(card?.textContent).toContain("Oct 1, 2026");
+    expect(card?.textContent).toContain("Dec 15, 2026");
+    expect(card?.textContent).toContain("30%");
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("performs no assembly, scheduling, or launch actions", () => {
+    renderBuilder();
+    expect(
+      screen.queryByRole("button", { name: /launch|publish|schedule|activate|deploy/i })
+    ).toBeNull();
+    expect(screen.queryByText(/ready to launch|schedule send/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderBuilder([]);
+    expect(screen.getByRole("status", { name: "Empty campaign builder" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderBuilder([{ ...campaignRecord("x", "Wrong", {}), entity_type: "form" }]);
+    expect(screen.getByRole("status", { name: "Campaign builder unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderBuilder();
+    await user.click(screen.getByRole("button", { name: "Select Q4 Nurture" }));
+    expect(onSelect).toHaveBeenCalledWith("c-1");
+  });
+});
+
+describe("CampaignsContentAdapter", () => {
+  function asset(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "content_asset",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderContent(
+    records = [
+      asset("a-1", "Launch Video", {
+        type: "video",
+        platform: "linkedin",
+        status: "published",
+        views: 5400,
+        shares: 210,
+        published_at: "2026-07-20",
+      }),
+      asset("a-2", "Bare asset", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CampaignsContentAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized content fields verbatim", () => {
+    renderContent();
+    const header = screen.getByText("Content evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized assets");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select Launch Video" })).toBeTruthy();
+    expect(screen.getByText("video")).toBeTruthy();
+    expect(screen.getByText("linkedin")).toBeTruthy();
+    expect(screen.getByText("published")).toBeTruthy();
+    expect(screen.getByText("5,400")).toBeTruthy();
+    expect(screen.getByText("210")).toBeTruthy();
+    expect(screen.getByText("Jul 20, 2026")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never recomputes engagement from shares over views", () => {
+    renderContent();
+    expect(
+      screen.queryByText(/engagement rate|viral|top content|best performing/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderContent([]);
+    expect(screen.getByRole("status", { name: "Empty content library" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderContent([{ ...asset("x", "Wrong", {}), entity_type: "campaign" }]);
+    expect(screen.getByRole("status", { name: "Content library unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderContent();
+    await user.click(screen.getByRole("button", { name: "Select Launch Video" }));
+    expect(onSelect).toHaveBeenCalledWith("a-1");
+  });
+});
+
+describe("CampaignsEmailAdapter", () => {
+  function email(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "email_campaign",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderEmail(
+    records = [
+      email("e-1", "Welcome Series", {
+        status: "active",
+        impressions: 12000,
+        clicks: 480,
+        ctr: 4,
+        conversions: 60,
+        cost: 900,
+        currency: "USD",
+      }),
+      email("e-2", "Bare campaign", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CampaignsEmailAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized email metrics verbatim", () => {
+    renderEmail();
+    const header = screen.getByText("Email evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized campaigns");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select Welcome Series" })).toBeTruthy();
+    expect(screen.getByText("12,000")).toBeTruthy();
+    expect(screen.getByText("480")).toBeTruthy();
+    expect(screen.getByText("4%")).toBeTruthy();
+    expect(screen.getByText("60")).toBeTruthy();
+    expect(screen.getByText("$900")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never recomputes CTR or judges deliverability", () => {
+    renderEmail();
+    expect(
+      screen.queryByText(/deliverability|bounce rate|spam|inbox placement|effective ctr/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderEmail([]);
+    expect(screen.getByRole("status", { name: "Empty email campaigns" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderEmail([{ ...email("x", "Wrong", {}), entity_type: "campaign" }]);
+    expect(screen.getByRole("status", { name: "Email campaigns unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderEmail();
+    await user.click(screen.getByRole("button", { name: "Select Welcome Series" }));
+    expect(onSelect).toHaveBeenCalledWith("e-1");
+  });
+});
+
+describe("CampaignsSocialAdapter", () => {
+  function social(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "social_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderSocial(
+    records = [
+      social("s-1", "LinkedIn Reach", { channel: "linkedin", value: 8400, engagement: 3.1 }),
+      social("s-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CampaignsSocialAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized social metrics verbatim", () => {
+    renderSocial();
+    const header = screen.getByText("Social evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(header?.textContent).toContain("1 without a value");
+    expect(screen.getByRole("button", { name: "Select LinkedIn Reach" })).toBeTruthy();
+    expect(screen.getByText("linkedin")).toBeTruthy();
+    expect(screen.getByText("8400")).toBeTruthy();
+    expect(screen.getByText("3.1%")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never derives channel verdicts or virality", () => {
+    renderSocial();
+    expect(
+      screen.queryByText(/viral|trending|best channel|winning|engagement rate vs/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderSocial([]);
+    expect(screen.getByRole("status", { name: "Empty social metrics" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderSocial([{ ...social("x", "Wrong", {}), entity_type: "campaign" }]);
+    expect(screen.getByRole("status", { name: "Social metrics unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderSocial();
+    await user.click(screen.getByRole("button", { name: "Select LinkedIn Reach" }));
+    expect(onSelect).toHaveBeenCalledWith("s-1");
+  });
+});
+
+describe("CampaignsFormsAdapter", () => {
+  function form(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "form",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderForms(
+    records = [
+      form("f-1", "Demo Request", {
+        type: "lead_capture",
+        status: "active",
+        submissions: 342,
+        conversion_rate: 12,
+      }),
+      form("f-2", "Bare form", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CampaignsFormsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized form fields verbatim", () => {
+    renderForms();
+    const header = screen.getByText("Form evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized forms");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select Demo Request" })).toBeTruthy();
+    expect(screen.getByText("lead capture")).toBeTruthy();
+    expect(screen.getByText("342")).toBeTruthy();
+    expect(screen.getByText("12%")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never recomputes conversion or ranks forms", () => {
+    renderForms();
+    expect(
+      screen.queryByText(/best converting|top form|conversion leader|underperforming/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderForms([]);
+    expect(screen.getByRole("status", { name: "Empty forms" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderForms([{ ...form("x", "Wrong", {}), entity_type: "campaign" }]);
+    expect(screen.getByRole("status", { name: "Forms unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderForms();
+    await user.click(screen.getByRole("button", { name: "Select Demo Request" }));
+    expect(onSelect).toHaveBeenCalledWith("f-1");
+  });
+});
+
+describe("CampaignsAttributionAdapter", () => {
+  function attribution(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "attribution_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderAttribution(
+    records = [
+      attribution("at-1", "Paid Search", {
+        channel: "paid_search",
+        revenue: 88000,
+        currency: "USD",
+        first_touch: 42000,
+        last_touch: 51000,
+        roi: 320,
+      }),
+      attribution("at-2", "Bare record", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CampaignsAttributionAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized attribution fields verbatim", () => {
+    renderAttribution();
+    const header = screen.getByText("Attribution evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized records");
+    expect(header?.textContent).toContain("1 without a channel");
+    expect(screen.getByRole("button", { name: "Select Paid Search" })).toBeTruthy();
+    expect(screen.getByText("paid search")).toBeTruthy();
+    expect(screen.getByText("$88,000")).toBeTruthy();
+    expect(screen.getByText("42,000")).toBeTruthy();
+    expect(screen.getByText("51,000")).toBeTruthy();
+    expect(screen.getByText("320%")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never privileges a model or recomputes ROI", () => {
+    renderAttribution();
+    expect(
+      screen.queryByText(/best model|recommended model|true attribution|winner/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderAttribution([]);
+    expect(screen.getByRole("status", { name: "Empty attribution" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderAttribution([{ ...attribution("x", "Wrong", {}), entity_type: "campaign" }]);
+    expect(screen.getByRole("status", { name: "Attribution unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderAttribution();
+    await user.click(screen.getByRole("button", { name: "Select Paid Search" }));
+    expect(onSelect).toHaveBeenCalledWith("at-1");
+  });
+});
+
+describe("CampaignsPerformanceAdapter", () => {
+  function renderPerformance(
+    records = [
+      campaignMetric("p-1", "Pipeline Generated", {
+        value: 240000,
+        unit: "",
+        trend: 14,
+        channel: "email",
+      }),
+      campaignMetric("p-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CampaignsPerformanceAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized performance metrics verbatim", () => {
+    renderPerformance();
+    const header = screen.getByText("Performance evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(header?.textContent).toContain("1 without trend evidence");
+    expect(screen.getByRole("button", { name: "Select Pipeline Generated" })).toBeTruthy();
+    expect(screen.getByText("240000")).toBeTruthy();
+    expect(screen.getByText("+14%")).toBeTruthy();
+    expect(screen.getByText("email")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never scores or ranks campaign performance", () => {
+    renderPerformance();
+    expect(
+      screen.queryByText(/top performer|best|winning|leaderboard|score/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderPerformance([]);
+    expect(screen.getByRole("status", { name: "Empty campaign performance" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderPerformance([{ ...campaignMetric("x", "Wrong", {}), entity_type: "campaign" }]);
+    expect(
+      screen.getByRole("status", { name: "Campaign performance unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderPerformance();
+    await user.click(screen.getByRole("button", { name: "Select Pipeline Generated" }));
+    expect(onSelect).toHaveBeenCalledWith("p-1");
+  });
+});
+
+// ─── Campaigns closure — disposition audit ─────────────────────────────────
+// `audience` defers (same no-donor gap as marketing.audiences); the eight
+// catalog-appended ids defer as non-canonical; seven capability surfaces are
+// platform-linked.
+
+describe("Campaigns — remaining-view disposition audit", () => {
+  const manifest = getProjection("campaigns");
+  const bound = new Set<string>(REVIEWED_CAMPAIGNS_VIEW_IDS);
+  const dispositions = new Map(
+    CAMPAIGNS_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("defers audience explicitly rather than fabricating segments", () => {
+    expect(dispositions.get("audience")?.disposition).toBe("defer");
+    expect(dispositions.get("audience")?.rationale).toMatch(/audience/i);
+    expect(getDonorRuntimeBinding("campaigns", "audience")).toBeNull();
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of CAMPAIGNS_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...CAMPAIGNS_VIEW_DISPOSITIONS,
+      ...CAMPAIGNS_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      CAMPAIGNS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of CAMPAIGNS_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
   });
 });
