@@ -58,7 +58,7 @@ export interface ExpectedDonorRuntimeBinding {
 /**
  * Explicit acceptance lists for reviewed views.
  */
-export const REVIEWED_SALES_VIEW_IDS = ["pipeline"] as const;
+export const REVIEWED_SALES_VIEW_IDS = ["pipeline", "deals", "contacts"] as const;
 export const REVIEWED_SUPPORT_VIEW_IDS = ["tickets"] as const;
 export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "at-risk",
@@ -88,6 +88,7 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "business-context",
   "strategic-account-success",
   "company-growth",
+  "value-streams",
 ] as const;
 
 /**
@@ -147,12 +148,6 @@ export const ACCOUNT_SUCCESS_VIEW_DISPOSITIONS: readonly AccountSuccessDispositi
       disposition: "platform-link",
       rationale:
         "integration_health is infrastructure state. Platform Observability lives in the shared platform layer every subdomain shares; the projection links to it rather than duplicating platform monitoring.",
-    },
-    {
-      viewId: "value-streams",
-      disposition: "bind",
-      rationale:
-        "Honest single-kind donor: ValueStreamsView renders first-class value_stream records (cycle time, value metrics, account linkage) verbatim. A bounded adapter preserves fidelity without losing evidence.",
     },
     {
       viewId: "expansion",
@@ -975,6 +970,30 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     canvasBlockIds: ["cs.company-growth.board", "cs.company-growth.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.company-growth.authorized-dashboard",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "value-streams",
+    viewKind: "dashboard",
+    viewEntity: "value_stream",
+    entityKinds: ["value_stream"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/value-streams-view.tsx",
+      sourceExport: "ValueStreamsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor value-streams surface into an authorized evidence table over Spine value_stream records; cycle-time baseline, current, and target stay independent verbatim columns and the reduction percentage renders only when authorized — never recomputed from hour fields; risk level and satisfaction impact render verbatim; linkage counts disclose presence only.",
+    receivingAdapter: "account-success.value-streams",
+    readQuery: "projection.account-success.value-streams",
+    governedCommands: ["cs.value-stream.propose-update"],
+    capabilityIds: ["cs.value-streams.read", "cs.value-stream.update.propose"],
+    canvasBlockIds: ["cs.value-streams.table", "cs.value-streams.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.value-streams.authorized-table",
   },
 ] as const;
 

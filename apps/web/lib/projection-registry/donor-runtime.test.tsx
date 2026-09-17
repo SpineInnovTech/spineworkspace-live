@@ -35,6 +35,7 @@ import { IntelligenceCenterAdapter } from "@/components/domain-views/account-suc
 import { BusinessContextAdapter } from "@/components/domain-views/account-success/business-context-adapter";
 import { StrategicAccountSuccessAdapter } from "@/components/domain-views/account-success/strategic-account-success-adapter";
 import { CompanyGrowthAdapter } from "@/components/domain-views/account-success/company-growth-adapter";
+import { ValueStreamsAdapter } from "@/components/domain-views/account-success/value-streams-adapter";
 import { synthesisEntitiesForView } from "@/components/projections/domain-view-shell";
 import type {
   AuthorizedSignal,
@@ -209,6 +210,7 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/business-context-adapter.tsx",
       "components/domain-views/account-success/strategic-account-success-adapter.tsx",
       "components/domain-views/account-success/company-growth-adapter.tsx",
+      "components/domain-views/account-success/value-streams-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -456,6 +458,14 @@ describe("explicit donor runtime bindings", () => {
         viewKind: "dashboard",
         viewEntity: "growth_metric",
         receivingAdapter: "account-success.company-growth",
+      })
+    );
+    expect(compiled.get("account-success/value-streams")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "value_stream",
+        receivingAdapter: "account-success.value-streams",
       })
     );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
@@ -3762,5 +3772,114 @@ describe("CompanyGrowthAdapter", () => {
     const onSelect = renderGrowth();
     await user.click(screen.getByRole("button", { name: "Select CS headcount" }));
     expect(onSelect).toHaveBeenCalledWith("gm-3");
+  });
+});
+
+describe("ValueStreamsAdapter", () => {
+  function stream(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "value_stream",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderStreams(
+    records: AuthorizedSpineEntity[] = [
+      stream("vs-1", "Order-to-cash", {
+        account: "Acme Corp",
+        business_process: "Billing",
+        process_owner: "RevOps",
+        cycle_time_baseline_hours: 120,
+        cycle_time_current_hours: 48,
+        cycle_time_target_hours: 24,
+        cycle_time_reduction_percent: 60,
+        total_business_value_usd: 450000,
+        operational_risk_level: "Medium",
+        linked_strategic_objectives: ["obj-1", "obj-2"],
+        enabled_capabilities: ["cap-1"],
+      }),
+      stream("vs-2", "Onboarding flow", {
+        account: "Globex",
+        cycle_time_baseline_hours: 80,
+        cycle_time_current_hours: 10,
+        total_business_value_usd: 120000,
+      }),
+      stream("vs-3", "Bare stream", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <ValueStreamsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders independent cycle-time columns and verbatim risk evidence", () => {
+    renderStreams();
+    expect(screen.getByText("Value stream truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Order-to-cash/ });
+    expect(within(row).getByText("120")).toBeTruthy();
+    expect(within(row).getByText("48")).toBeTruthy();
+    expect(within(row).getByText("24")).toBeTruthy();
+    expect(within(row).getByText("60%")).toBeTruthy();
+    expect(within(row).getByText("Medium")).toBeTruthy();
+    expect(within(row).getByText(/2 objectives · 1 capability/)).toBeTruthy();
+    expect(screen.getByText("$570,000")).toBeTruthy();
+    expect(screen.getByText("across 2 of 3")).toBeTruthy();
+    expect(screen.getByLabelText("Value streams continuity")).toBeTruthy();
+  });
+
+  it("never recomputes reduction from hour fields", () => {
+    renderStreams();
+    // vs-2 carries 80h baseline and 10h current (an 87.5% drop) but NO
+    // authorized reduction field — the adapter must not invent the percent.
+    const row = screen.getByRole("row", { name: /Onboarding flow/ });
+    expect(within(row).getByText("80")).toBeTruthy();
+    expect(within(row).getByText("10")).toBeTruthy();
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(1);
+    expect(within(row).queryByText(/87|88%/)).toBeNull();
+    // The average covers only the one record with an authorized reduction.
+    expect(screen.getByText("over 1 with authorized reduction")).toBeTruthy();
+  });
+
+  it("discloses missing evidence rather than fabricating values", () => {
+    renderStreams();
+    expect(screen.getByText(/2 without a risk rating/)).toBeTruthy();
+    const bare = screen.getByRole("row", { name: /Bare stream/ });
+    expect(within(bare).getAllByText("Not available").length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("renders an honest empty state", () => {
+    renderStreams([]);
+    expect(screen.getByRole("status", { name: "Empty value streams" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderStreams([{ ...stream("x", "Wrong", {}), entity_type: "account" }]);
+    expect(screen.getByRole("status", { name: "Value streams unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderStreams();
+    await user.click(screen.getByRole("button", { name: "Select Onboarding flow" }));
+    expect(onSelect).toHaveBeenCalledWith("vs-2");
   });
 });

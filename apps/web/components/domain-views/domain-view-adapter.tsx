@@ -30,6 +30,7 @@ import { IntelligenceCenterAdapter } from "@/components/domain-views/account-suc
 import { BusinessContextAdapter } from "@/components/domain-views/account-success/business-context-adapter";
 import { StrategicAccountSuccessAdapter } from "@/components/domain-views/account-success/strategic-account-success-adapter";
 import { CompanyGrowthAdapter } from "@/components/domain-views/account-success/company-growth-adapter";
+import { ValueStreamsAdapter } from "@/components/domain-views/account-success/value-streams-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -484,6 +485,16 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "account-success.company-growth": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <CompanyGrowthAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.value-streams": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <ValueStreamsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}
