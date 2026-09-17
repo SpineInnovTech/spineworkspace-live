@@ -17,6 +17,8 @@ import { SocialAdapter } from "@/components/domain-views/marketing/social-adapte
 import { WebsiteAdapter } from "@/components/domain-views/marketing/website-adapter";
 import { AttributionAdapter } from "@/components/domain-views/marketing/attribution-adapter";
 import { AnalyticsAdapter } from "@/components/domain-views/marketing/analytics-adapter";
+import { FinanceDashboardAdapter } from "@/components/domain-views/finance/dashboard-adapter";
+import { RevenueAdapter } from "@/components/domain-views/finance/revenue-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -215,6 +217,26 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "marketing.analytics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <AnalyticsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "finance.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <FinanceDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "finance.revenue": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <RevenueAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

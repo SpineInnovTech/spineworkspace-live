@@ -78,6 +78,10 @@ export const REVIEWED_MARKETING_VIEW_IDS = [
   "attribution",
   "analytics",
 ] as const;
+export const REVIEWED_FINANCE_VIEW_IDS = [
+  "dashboard",
+  "revenue",
+] as const;
 export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "at-risk",
   "renewals",
@@ -680,6 +684,57 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     canvasBlockIds: ["marketing.analytics.records", "marketing.analytics.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "marketing.analytics.authorized-dashboard",
+  },
+] as const;
+
+export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "finance",
+    host: "finance.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "revenue_metric",
+    entityKinds: ["revenue_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/finance/dashboard.tsx",
+      sourceExport: "FinanceDashboard",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor finance control surface into authorized evidence over Spine revenue_metric records; name, category, value, unit, period, and trend render verbatim, values render currency-aware only when the record authorizes a currency, missing values are disclosed, and no burn, runway, or growth state is derived from unrelated metrics.",
+    receivingAdapter: "finance.dashboard",
+    readQuery: "projection.finance.dashboard",
+    governedCommands: ["finance.dashboard.propose-update"],
+    capabilityIds: ["finance.dashboard.read", "finance.dashboard.update.propose"],
+    canvasBlockIds: ["finance.dashboard.records", "finance.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "finance.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "finance",
+    host: "finance.spineworkspace.com",
+    viewId: "revenue",
+    viewKind: "dashboard",
+    viewEntity: "revenue_metric",
+    entityKinds: ["revenue_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/finance/finance-views.tsx",
+      sourceExport: "FinanceRevenueView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor revenue breakdown into authorized evidence over Spine revenue_metric records; period, stream, amount, and change render verbatim — period-over-period change renders only when the record carries an authorized change figure, never recomputed from adjacent rows, and no MRR, ARR, or growth roll-up is fabricated from partial records.",
+    receivingAdapter: "finance.revenue",
+    readQuery: "projection.finance.revenue",
+    governedCommands: ["finance.revenue.propose-update"],
+    capabilityIds: ["finance.revenue.read", "finance.revenue.update.propose"],
+    canvasBlockIds: ["finance.revenue.records", "finance.revenue.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "finance.revenue.authorized-dashboard",
   },
 ] as const;
 
@@ -1646,6 +1701,19 @@ const reviewedMarketingViews = REVIEWED_MARKETING_VIEW_IDS.map((viewId) => {
   };
 });
 
+const financeManifest = getProjection("finance");
+const reviewedFinanceViews = REVIEWED_FINANCE_VIEW_IDS.map((viewId) => {
+  const view = financeManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view) throw new Error(`Reviewed Finance view is not in the canonical manifest: ${viewId}`);
+  return {
+    projectionId: "finance" as const,
+    viewId,
+    host: `${financeManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const accountSuccessManifest = getProjection("account-success");
 const reviewedAccountSuccessViews = REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS.map((viewId) => {
   const view = accountSuccessManifest.views.find((candidate) => candidate.id === viewId);
@@ -1665,12 +1733,14 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...SALES_DONOR_RUNTIME_BINDINGS,
     ...SUPPORT_DONOR_RUNTIME_BINDINGS,
     ...MARKETING_DONOR_RUNTIME_BINDINGS,
+    ...FINANCE_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
     ...reviewedSalesViews,
     ...reviewedSupportViews,
     ...reviewedMarketingViews,
+    ...reviewedFinanceViews,
     ...reviewedAccountSuccessViews,
   ]
 );

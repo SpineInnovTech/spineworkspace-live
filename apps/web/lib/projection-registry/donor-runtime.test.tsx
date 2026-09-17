@@ -22,6 +22,8 @@ import { SocialAdapter } from "@/components/domain-views/marketing/social-adapte
 import { WebsiteAdapter } from "@/components/domain-views/marketing/website-adapter";
 import { AttributionAdapter } from "@/components/domain-views/marketing/attribution-adapter";
 import { AnalyticsAdapter } from "@/components/domain-views/marketing/analytics-adapter";
+import { FinanceDashboardAdapter } from "@/components/domain-views/finance/dashboard-adapter";
+import { RevenueAdapter } from "@/components/domain-views/finance/revenue-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -74,6 +76,8 @@ import {
   REVIEWED_MARKETING_VIEW_IDS,
   MARKETING_DONOR_RUNTIME_BINDINGS,
   MARKETING_VIEW_DISPOSITIONS,
+  REVIEWED_FINANCE_VIEW_IDS,
+  FINANCE_DONOR_RUNTIME_BINDINGS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -292,6 +296,35 @@ describe("explicit donor runtime bindings", () => {
       })
     );
     expect(getDonorRuntimeBinding("marketing", "audiences")).toBeNull();
+
+    const financeExpected = REVIEWED_FINANCE_VIEW_IDS.map((viewId) => ({
+      projectionId: "finance" as const,
+      viewId,
+    }));
+    const financeCompiled = compileDonorRuntimeBindings(
+      FINANCE_DONOR_RUNTIME_BINDINGS,
+      financeExpected
+    );
+    expect([...financeCompiled.keys()]).toEqual(
+      financeExpected.map(donorRuntimeBindingKey)
+    );
+    expect(financeCompiled.get("finance/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "finance.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "revenue_metric",
+        receivingAdapter: "finance.dashboard",
+      })
+    );
+    expect(financeCompiled.get("finance/revenue")).toEqual(
+      expect.objectContaining({
+        host: "finance.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "revenue_metric",
+        receivingAdapter: "finance.revenue",
+      })
+    );
+    expect(getDonorRuntimeBinding("finance", "expenses")).toBeNull();
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -377,6 +410,9 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/marketing/attribution-adapter.tsx",
       "components/domain-views/marketing/analytics-adapter.tsx",
       "components/domain-views/marketing/shared.tsx",
+      "components/domain-views/finance/dashboard-adapter.tsx",
+      "components/domain-views/finance/revenue-adapter.tsx",
+      "components/domain-views/finance/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -5802,5 +5838,197 @@ describe("Marketing — remaining-view disposition audit", () => {
     for (const record of MARKETING_VIEW_DISPOSITIONS) {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
+  });
+});
+
+// ─── Finance F1 — dashboard + revenue ───────────────────────────────────────
+//
+// dashboard (dashboard/revenue_metric): verbatim metric rows — currency-aware
+// only when authorized; no burn/runway/growth derivation.
+// revenue (dashboard/revenue_metric): period-ordered rows — change renders
+// only when authorized, never recomputed from adjacent rows; no MRR/ARR
+// roll-up fabricated.
+
+describe("FinanceDashboardAdapter", () => {
+  function metric(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "revenue_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderDashboard(
+    records = [
+      metric("r-1", "ARR", {
+        metric_name: "Annual recurring revenue",
+        category: "revenue",
+        value: 4800000,
+        unit: "USD",
+        currency: "USD",
+        period: "Aug 2026",
+        trend: "up",
+      }),
+      metric("r-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <FinanceDashboardAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim metrics with currency-aware values", () => {
+    renderDashboard();
+    expect(screen.getByText("Finance truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Annual recurring revenue/ });
+    expect(within(row).getByText("revenue")).toBeTruthy();
+    expect(within(row).getByText("$4,800,000")).toBeTruthy();
+    expect(within(row).getByText("USD")).toBeTruthy();
+    expect(within(row).getByText("Aug 2026")).toBeTruthy();
+    expect(within(row).getByText("up")).toBeTruthy();
+    expect(screen.getByLabelText("Finance dashboard continuity")).toBeTruthy();
+  });
+
+  it("never derives burn, runway, or growth from unrelated metrics", () => {
+    renderDashboard();
+    expect(screen.queryByText(/burn rate|runway|months runway/i)).toBeNull();
+  });
+
+  it("discloses missing value and category honestly", () => {
+    renderDashboard();
+    const row = screen.getByRole("row", { name: /Bare metric/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(4);
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("without a value")
+    );
+    expect(header.textContent).toContain("1 without a value");
+    expect(header.textContent).toContain("1 without a category");
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(screen.getByRole("status", { name: "Empty finance dashboard" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDashboard([{ ...metric("x", "Wrong", {}), entity_type: "invoice" }]);
+    expect(screen.getByRole("status", { name: "Finance dashboard unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select ARR" }));
+    expect(onSelect).toHaveBeenCalledWith("r-1");
+  });
+});
+
+describe("RevenueAdapter", () => {
+  function metric(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "revenue_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderRevenue(
+    records = [
+      metric("v-1", "Jul 2026", {
+        period: "Jul 2026",
+        stream: "subscription",
+        amount: 412000,
+        change: 4.2,
+        currency: "USD",
+      }),
+      metric("v-2", "Aug 2026", {
+        period: "Aug 2026",
+        stream: "subscription",
+        amount: 429000,
+        currency: "USD",
+      }),
+      metric("v-3", "Bare record", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <RevenueAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders period rows with verbatim amount and authorized change", () => {
+    renderRevenue();
+    expect(screen.getByText("Revenue truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Jul 2026/ });
+    expect(within(row).getByText("subscription")).toBeTruthy();
+    expect(within(row).getByText("$412,000")).toBeTruthy();
+    expect(within(row).getByText("+4.2%")).toBeTruthy();
+    expect(screen.getByLabelText("Revenue continuity")).toBeTruthy();
+  });
+
+  it("never recomputes change from adjacent rows", () => {
+    renderRevenue();
+    const aug = screen.getByRole("row", { name: /Aug 2026/ });
+    // Aug (429k) vs Jul (412k) ≈ +4.1% — must NOT appear; no authorized change.
+    expect(within(aug).queryByText(/%/)).toBeNull();
+    expect(within(aug).getByText("Not available")).toBeTruthy();
+  });
+
+  it("never fabricates MRR, ARR, or growth roll-ups", () => {
+    renderRevenue();
+    expect(screen.queryByText(/MRR|ARR|total revenue|growth rate/i)).toBeNull();
+  });
+
+  it("discloses missing amount and period honestly", () => {
+    renderRevenue();
+    const row = screen.getByRole("row", { name: /Bare record/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(2);
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("without an amount")
+    );
+    expect(header.textContent).toContain("1 without an amount");
+    expect(header.textContent).toContain("1 without a period");
+  });
+
+  it("renders an honest empty state", () => {
+    renderRevenue([]);
+    expect(screen.getByRole("status", { name: "Empty revenue" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderRevenue([{ ...metric("x", "Wrong", {}), entity_type: "expense" }]);
+    expect(screen.getByRole("status", { name: "Revenue unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderRevenue();
+    await user.click(screen.getByRole("button", { name: "Select Jul 2026" }));
+    expect(onSelect).toHaveBeenCalledWith("v-1");
   });
 });
