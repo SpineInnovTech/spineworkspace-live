@@ -24,6 +24,8 @@ import { AccountsAdapter } from "@/components/domain-views/account-success/accou
 import { AccountMasterAdapter } from "@/components/domain-views/account-success/account-master-adapter";
 import { ProjectsAdapter } from "@/components/domain-views/account-success/projects-adapter";
 import { DocumentsAdapter } from "@/components/domain-views/account-success/documents-adapter";
+import { AccountTeamAdapter } from "@/components/domain-views/account-success/account-team-adapter";
+import { PeopleTeamAdapter } from "@/components/domain-views/account-success/people-team-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -390,6 +392,40 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
     now,
   }) => (
     <DocumentsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.account-team": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
+    <AccountTeamAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.people-team": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
+    <PeopleTeamAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

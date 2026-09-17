@@ -82,6 +82,8 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "account-master",
   "projects",
   "documents",
+  "account-team",
+  "people-team",
 ] as const;
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
@@ -668,6 +670,54 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     canvasBlockIds: ["cs.documents.table", "cs.documents.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.documents.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "account-team",
+    viewKind: "table",
+    viewEntity: "team_member",
+    entityKinds: ["team_member"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/account-team-view.tsx",
+      sourceExport: "AccountTeamView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor account-team surface into an authorized assignment table over Spine team_member records; role, side, title, account linkage, contact channels, and status render verbatim from authorized metadata — the donor's derived champion/engagement classifications are not inherited, and assignment is never inferred into accountability.",
+    receivingAdapter: "account-success.account-team",
+    readQuery: "projection.account-success.account-team",
+    governedCommands: ["cs.team-member.propose-assign"],
+    capabilityIds: ["cs.account-team.read", "cs.team-member.assign.propose"],
+    canvasBlockIds: ["cs.account-team.table", "cs.account-team.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.account-team.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "people-team",
+    viewKind: "table",
+    viewEntity: "team_member",
+    entityKinds: ["team_member"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/people-team-view.tsx",
+      sourceExport: "PeopleTeamView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor people-team workload surface into an authorized roster table over Spine team_member records; role, department, region, verbatim status, assigned accounts, ARR managed, and average health render only when the authorized record carries them — relationship activity is never converted into stakeholder importance and workload counts are per-record evidence, not recomputed aggregates.",
+    receivingAdapter: "account-success.people-team",
+    readQuery: "projection.account-success.people-team",
+    governedCommands: ["cs.team-member.propose-assign"],
+    capabilityIds: ["cs.people-team.read", "cs.team-member.assign.propose"],
+    canvasBlockIds: ["cs.people-team.table", "cs.people-team.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.people-team.authorized-table",
   },
 ] as const;
 

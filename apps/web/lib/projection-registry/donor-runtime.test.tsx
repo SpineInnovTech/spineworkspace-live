@@ -29,6 +29,8 @@ import { AccountsAdapter } from "@/components/domain-views/account-success/accou
 import { AccountMasterAdapter } from "@/components/domain-views/account-success/account-master-adapter";
 import { ProjectsAdapter } from "@/components/domain-views/account-success/projects-adapter";
 import { DocumentsAdapter } from "@/components/domain-views/account-success/documents-adapter";
+import { AccountTeamAdapter } from "@/components/domain-views/account-success/account-team-adapter";
+import { PeopleTeamAdapter } from "@/components/domain-views/account-success/people-team-adapter";
 import { synthesisEntitiesForView } from "@/components/projections/domain-view-shell";
 import type {
   AuthorizedSignal,
@@ -194,6 +196,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/account-master-adapter.tsx",
       "components/domain-views/account-success/projects-adapter.tsx",
       "components/domain-views/account-success/documents-adapter.tsx",
+      "components/domain-views/account-success/account-team-adapter.tsx",
+      "components/domain-views/account-success/people-team-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -385,6 +389,22 @@ describe("explicit donor runtime bindings", () => {
         viewKind: "table",
         viewEntity: "document",
         receivingAdapter: "account-success.documents",
+      })
+    );
+    expect(compiled.get("account-success/account-team")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "team_member",
+        receivingAdapter: "account-success.account-team",
+      })
+    );
+    expect(compiled.get("account-success/people-team")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "team_member",
+        receivingAdapter: "account-success.people-team",
       })
     );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
@@ -2883,5 +2903,221 @@ describe("DocumentsAdapter", () => {
     const onSelect = renderDocuments();
     await user.click(screen.getByRole("button", { name: "Select Q3 Success Plan.pdf" }));
     expect(onSelect).toHaveBeenCalledWith("d-1");
+  });
+});
+
+describe("AccountTeamAdapter", () => {
+  function member(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "team_member",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderTeam(
+    records: AuthorizedSpineEntity[] = [
+      member("tm-1", "Maya Chen", {
+        role: "CSM",
+        company: "Internal",
+        title: "Senior CSM",
+        account_name: "Acme Corp",
+        email: "maya@iw.test",
+        phone: "+1 555 0100",
+        status: "active",
+        last_contact: "2026-08-05",
+        key_responsibilities: ["Renewals", "Escalations"],
+      }),
+      member("tm-2", "Raj Patel", {
+        role: "AE",
+        company: "Internal",
+        account_name: "Globex",
+      }),
+      member("tm-3", "Client Stakeholder", { company: "Client", title: "VP Ops" }),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <AccountTeamAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders assignment evidence verbatim: role, side, title, account, contact, status", () => {
+    renderTeam();
+    expect(screen.getByText("Assignment truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Maya Chen/ });
+    expect(within(row).getByText("CSM")).toBeTruthy();
+    expect(within(row).getByText("Internal")).toBeTruthy();
+    expect(within(row).getByText("Senior CSM")).toBeTruthy();
+    expect(within(row).getByText("Acme Corp")).toBeTruthy();
+    expect(within(row).getByText(/maya@iw\.test/)).toBeTruthy();
+    expect(within(row).getByText("active")).toBeTruthy();
+    expect(within(row).getByText(/last Aug 5, 2026/)).toBeTruthy();
+    expect(within(row).getByText(/Renewals · Escalations/)).toBeTruthy();
+    expect(
+      screen.getByText(/1 without an account linkage · 2 without a status/)
+    ).toBeTruthy();
+    expect(screen.getByLabelText("Account team continuity")).toBeTruthy();
+  });
+
+  it("never infers accountability or engagement from assignment activity", () => {
+    renderTeam([
+      member("tm-x", "Busy Person", {
+        role: "CSM",
+        account_name: "Acme Corp",
+        meetings_last_week: 12,
+        email_count: 88,
+      }),
+    ]);
+    const row = screen.getByRole("row", { name: /Busy Person/ });
+    // High activity volume does not produce engagement or accountability labels.
+    expect(within(row).queryByText(/engaged|champion|accountable|primary owner/i)).toBeNull();
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("renders an honest empty state", () => {
+    renderTeam([]);
+    expect(screen.getByRole("status", { name: "Empty account team" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderTeam([{ ...member("tm-x", "Wrong kind", {}), entity_type: "contact" }]);
+    expect(screen.getByRole("status", { name: "Account team unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderTeam();
+    await user.click(screen.getByRole("button", { name: "Select Maya Chen" }));
+    expect(onSelect).toHaveBeenCalledWith("tm-1");
+  });
+});
+
+describe("PeopleTeamAdapter", () => {
+  function member(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "team_member",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderPeople(
+    records: AuthorizedSpineEntity[] = [
+      member("pt-1", "Maya Chen", {
+        role: "CSM",
+        department: "Customer Success",
+        region: "EMEA",
+        active_status: "Active",
+        email: "maya@iw.test",
+        accounts_assigned: ["Acme Corp", "Globex", "Initech"],
+        total_arr_managed: 450000,
+        avg_health_score: 71,
+        at_risk_account_count: 1,
+      }),
+      member("pt-2", "Raj Patel", {
+        role: "AE",
+        region: "NA",
+        account_count: 8,
+      }),
+      member("pt-3", "Unrostered", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <PeopleTeamAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders roster and workload evidence verbatim", () => {
+    renderPeople();
+    expect(screen.getByText("Roster truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Maya Chen/ });
+    expect(within(row).getByText("CSM")).toBeTruthy();
+    expect(within(row).getByText("Customer Success")).toBeTruthy();
+    expect(within(row).getByText("EMEA")).toBeTruthy();
+    expect(within(row).getByText("Active")).toBeTruthy();
+    expect(within(row).getByText("3")).toBeTruthy();
+    expect(within(row).getByText("$450,000")).toBeTruthy();
+    expect(within(row).getByText("71")).toBeTruthy();
+    expect(within(row).getByText(/1 at risk/)).toBeTruthy();
+    expect(
+      screen.getByText(/2 without a status · 1 without assigned accounts/)
+    ).toBeTruthy();
+    expect(screen.getByLabelText("People team continuity")).toBeTruthy();
+  });
+
+  it("never converts workload or activity into stakeholder importance", () => {
+    renderPeople([
+      member("pt-x", "Heavy Load", {
+        role: "CSM",
+        account_count: 24,
+        at_risk_account_count: 9,
+        interaction_score: 99,
+      }),
+    ]);
+    const row = screen.getByRole("row", { name: /Heavy Load/ });
+    expect(within(row).getByText("24")).toBeTruthy();
+    // Volume and risk counts do not synthesize importance or health verdicts.
+    expect(within(row).queryByText(/critical|overloaded|key person|champion/i)).toBeNull();
+    expect(screen.queryByText(/unhealthy|critical workload/i)).toBeNull();
+  });
+
+  it("discloses missing roster fields instead of defaulting them", () => {
+    renderPeople();
+    const row = screen.getByRole("row", { name: /Unrostered/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(5);
+    expect(within(row).queryByText(/^0|\$0|0 at risk/)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderPeople([]);
+    expect(screen.getByRole("status", { name: "Empty people team" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderPeople([{ ...member("pt-x", "Wrong kind", {}), entity_type: "account" }]);
+    expect(screen.getByRole("status", { name: "People team unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderPeople();
+    await user.click(screen.getByRole("button", { name: "Select Maya Chen" }));
+    expect(onSelect).toHaveBeenCalledWith("pt-1");
   });
 });
