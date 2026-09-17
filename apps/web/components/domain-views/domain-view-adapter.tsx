@@ -7,6 +7,8 @@ import { SalesDealsAdapter } from "@/components/domain-views/sales/deals-adapter
 import { SalesContactsAdapter } from "@/components/domain-views/sales/contacts-adapter";
 import { SalesActivitiesAdapter } from "@/components/domain-views/sales/activities-adapter";
 import { SalesSequencesAdapter } from "@/components/domain-views/sales/sequences-adapter";
+import { MarketingDashboardAdapter } from "@/components/domain-views/marketing/dashboard-adapter";
+import { CampaignsAdapter } from "@/components/domain-views/marketing/campaigns-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -105,6 +107,26 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "sales.sequences": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <SalesSequencesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "marketing.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <MarketingDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "marketing.campaigns": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CampaignsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

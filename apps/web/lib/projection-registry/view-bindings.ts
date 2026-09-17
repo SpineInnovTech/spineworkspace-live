@@ -66,6 +66,7 @@ export const REVIEWED_SALES_VIEW_IDS = [
   "sequences",
 ] as const;
 export const REVIEWED_SUPPORT_VIEW_IDS = ["tickets"] as const;
+export const REVIEWED_MARKETING_VIEW_IDS = ["dashboard", "campaigns"] as const;
 export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "at-risk",
   "renewals",
@@ -362,6 +363,57 @@ export const SUPPORT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     canvasBlockIds: ["support.tickets.table", "support.tickets.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "support.tickets.authorized-table",
+  },
+] as const;
+
+export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "marketing",
+    host: "marketing.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "marketing_metric",
+    entityKinds: ["marketing_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/dashboard.tsx",
+      sourceExport: "MarketingDashboard",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor marketing dashboard into an authorized metric table over Spine marketing_metric records; name, value, unit, period, and trend render verbatim as independent evidence, missing values disclose rather than zero, and no pipeline, conversion, or ROI state is derived from unrelated metrics.",
+    receivingAdapter: "marketing.dashboard",
+    readQuery: "projection.marketing.dashboard",
+    governedCommands: ["marketing.metric.propose-update"],
+    capabilityIds: ["marketing.dashboard.read", "marketing.metric.update.propose"],
+    canvasBlockIds: ["marketing.dashboard.records", "marketing.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "marketing.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "marketing",
+    host: "marketing.spineworkspace.com",
+    viewId: "campaigns",
+    viewKind: "board",
+    viewEntity: "campaign",
+    entityKinds: ["campaign"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/marketing-views.tsx",
+      sourceExport: "MarketingCampaignsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor campaigns board into status-grouped columns over Spine campaign records; channel, window dates, budget, leads_generated, pipeline_generated, and progress render verbatim as independent evidence — status buckets use authorized values only, progress is never derived from dates or spend, and pipeline value is never called revenue.",
+    receivingAdapter: "marketing.campaigns",
+    readQuery: "projection.marketing.campaigns",
+    governedCommands: ["marketing.campaign.propose-update"],
+    capabilityIds: ["marketing.campaigns.read", "marketing.campaign.update.propose"],
+    canvasBlockIds: ["marketing.campaigns.board", "marketing.campaigns.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "marketing.campaigns.authorized-board",
   },
 ] as const;
 
@@ -1315,6 +1367,19 @@ const reviewedSupportViews = REVIEWED_SUPPORT_VIEW_IDS.map((viewId) => {
   };
 });
 
+const marketingManifest = getProjection("marketing");
+const reviewedMarketingViews = REVIEWED_MARKETING_VIEW_IDS.map((viewId) => {
+  const view = marketingManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view) throw new Error(`Reviewed Marketing view is not in the canonical manifest: ${viewId}`);
+  return {
+    projectionId: "marketing" as const,
+    viewId,
+    host: `${marketingManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const accountSuccessManifest = getProjection("account-success");
 const reviewedAccountSuccessViews = REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS.map((viewId) => {
   const view = accountSuccessManifest.views.find((candidate) => candidate.id === viewId);
@@ -1333,9 +1398,15 @@ const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
     ...SUPPORT_DONOR_RUNTIME_BINDINGS,
+    ...MARKETING_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
-  [...reviewedSalesViews, ...reviewedSupportViews, ...reviewedAccountSuccessViews]
+  [
+    ...reviewedSalesViews,
+    ...reviewedSupportViews,
+    ...reviewedMarketingViews,
+    ...reviewedAccountSuccessViews,
+  ]
 );
 
 export function getDonorRuntimeBinding(

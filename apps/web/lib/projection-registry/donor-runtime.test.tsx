@@ -12,6 +12,8 @@ import { SalesDealsAdapter } from "@/components/domain-views/sales/deals-adapter
 import { SalesContactsAdapter } from "@/components/domain-views/sales/contacts-adapter";
 import { SalesActivitiesAdapter } from "@/components/domain-views/sales/activities-adapter";
 import { SalesSequencesAdapter } from "@/components/domain-views/sales/sequences-adapter";
+import { MarketingDashboardAdapter } from "@/components/domain-views/marketing/dashboard-adapter";
+import { CampaignsAdapter } from "@/components/domain-views/marketing/campaigns-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -61,6 +63,8 @@ import {
   REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS,
   REVIEWED_SALES_VIEW_IDS,
   SALES_DONOR_RUNTIME_BINDINGS,
+  REVIEWED_MARKETING_VIEW_IDS,
+  MARKETING_DONOR_RUNTIME_BINDINGS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
   getDonorRuntimeBinding,
@@ -185,6 +189,35 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "sales.sequences",
       })
     );
+
+    const marketingExpected = REVIEWED_MARKETING_VIEW_IDS.map((viewId) => ({
+      projectionId: "marketing" as const,
+      viewId,
+    }));
+    const marketingCompiled = compileDonorRuntimeBindings(
+      MARKETING_DONOR_RUNTIME_BINDINGS,
+      marketingExpected
+    );
+    expect([...marketingCompiled.keys()]).toEqual(
+      marketingExpected.map(donorRuntimeBindingKey)
+    );
+    expect(marketingCompiled.get("marketing/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "marketing.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "marketing_metric",
+        receivingAdapter: "marketing.dashboard",
+      })
+    );
+    expect(marketingCompiled.get("marketing/campaigns")).toEqual(
+      expect.objectContaining({
+        host: "marketing.spineworkspace.com",
+        viewKind: "board",
+        viewEntity: "campaign",
+        receivingAdapter: "marketing.campaigns",
+      })
+    );
+    expect(getDonorRuntimeBinding("marketing", "audiences")).toBeNull();
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -259,6 +292,9 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/sales/activities-adapter.tsx",
       "components/domain-views/sales/sequences-adapter.tsx",
       "components/domain-views/sales/shared.tsx",
+      "components/domain-views/marketing/dashboard-adapter.tsx",
+      "components/domain-views/marketing/campaigns-adapter.tsx",
+      "components/domain-views/marketing/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -4668,5 +4704,194 @@ describe("SalesSequencesAdapter", () => {
     const onSelect = renderSequences();
     await user.click(screen.getByRole("button", { name: "Select Q3 Outbound" }));
     expect(onSelect).toHaveBeenCalledWith("seq-1");
+  });
+});
+
+// ─── Marketing M1 — dashboard + campaigns ────────────────────────────────────
+//
+// dashboard (dashboard/marketing_metric): metric rows render verbatim —
+// value, unit, period, trend are independent authorized fields; no pipeline
+// or ROI state is derived from unrelated metrics.
+// campaigns (board/campaign): verbatim status groups; budget/leads/pipeline/
+// progress are independent authorized fields — progress is never derived
+// from dates or spend, and pipeline value is never called revenue.
+
+describe("MarketingDashboardAdapter", () => {
+  function metric(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "marketing_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderDashboard(
+    records = [
+      metric("m-1", "MQLs", { metric_name: "MQLs", value: 412, unit: "count", period: "August", trend: "up" }),
+      metric("m-2", "SQL conversion", { metric_name: "SQL conversion", value: 24, unit: "%", period: "August", trend: "flat" }),
+      metric("m-3", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <MarketingDashboardAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim metric rows with coverage disclosure", () => {
+    renderDashboard();
+    expect(screen.getByText("Marketing truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /MQLs/ });
+    expect(within(row).getByText("412")).toBeTruthy();
+    expect(within(row).getByText("count")).toBeTruthy();
+    expect(within(row).getByText("August")).toBeTruthy();
+    expect(within(row).getByText("up")).toBeTruthy();
+    const bare = screen.getByRole("row", { name: /Bare metric/ });
+    expect(within(bare).getAllByText("Not available").length).toBeGreaterThanOrEqual(4);
+    expect(screen.getByLabelText("Marketing dashboard continuity")).toBeTruthy();
+  });
+
+  it("never derives pipeline or ROI from unrelated metadata", () => {
+    renderDashboard([
+      metric("m-x", "Traffic", { value: 900, computed_roi: 4.2, inferred_pipeline: 88000 }),
+    ]);
+    const row = screen.getByRole("row", { name: /Traffic/ });
+    expect(within(row).getByText("900")).toBeTruthy();
+    expect(within(row).queryByText(/4\.2|88,000|ROI|pipeline/i)).toBeNull();
+  });
+
+  it("discloses missing values rather than zeroing", () => {
+    renderDashboard();
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("authorized metric")
+    );
+    expect(header.textContent).toContain("1 without a value");
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(screen.getByRole("status", { name: "Empty marketing dashboard" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDashboard([{ ...metric("x", "Wrong", {}), entity_type: "campaign" }]);
+    expect(screen.getByRole("status", { name: "Marketing dashboard unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select MQLs" }));
+    expect(onSelect).toHaveBeenCalledWith("m-1");
+  });
+});
+
+describe("CampaignsAdapter", () => {
+  function campaign(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "campaign",
+      name,
+      status,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderCampaigns(
+    records = [
+      campaign("c-1", "Q3 Outbound", {
+        channel: "email",
+        start_date: "2026-07-01T00:00:00.000Z",
+        end_date: "2026-09-30T00:00:00.000Z",
+        budget: 48000,
+        leads_generated: 312,
+        pipeline_generated: 620000,
+        progress: 65,
+      }, "active"),
+      campaign("c-2", "Webinar series", { channel: "webinar" }, "paused"),
+      campaign("c-3", "Bare campaign", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CampaignsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("groups by verbatim status and renders authorized fields per card", () => {
+    renderCampaigns();
+    expect(screen.getByText("Campaign truth")).toBeTruthy();
+    expect(screen.getByLabelText("Status: active")).toBeTruthy();
+    expect(screen.getByLabelText("Status: paused")).toBeTruthy();
+    expect(screen.getByLabelText("Status: unspecified")).toBeTruthy();
+    const card = screen.getByRole("button", { name: "Select Q3 Outbound" }).closest("article")!;
+    expect(within(card).getByText("email")).toBeTruthy();
+    expect(within(card).getByText("$48,000")).toBeTruthy();
+    expect(within(card).getByText("312")).toBeTruthy();
+    expect(within(card).getByText("$620,000")).toBeTruthy();
+    expect(within(card).getByText("65%")).toBeTruthy();
+    expect(screen.getByLabelText("Campaigns continuity")).toBeTruthy();
+  });
+
+  it("discloses missing status as its own bucket rather than assigning one", () => {
+    renderCampaigns();
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("authorized campaign")
+    );
+    expect(header.textContent).toContain("1 without a status");
+  });
+
+  it("never derives progress from dates or spend", () => {
+    renderCampaigns([
+      campaign("c-x", "Long runner", {
+        start_date: "2026-01-01T00:00:00.000Z",
+        end_date: "2026-12-31T00:00:00.000Z",
+        budget: 90000,
+        spend_to_date: 45000,
+      }, "active"),
+    ]);
+    const card = screen.getByRole("button", { name: "Select Long runner" }).closest("article")!;
+    expect(within(card).getByText("Progress").nextSibling?.textContent).toBe("Not available");
+    expect(within(card).queryByText(/50%|half/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderCampaigns([]);
+    expect(screen.getByRole("status", { name: "Empty campaigns" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderCampaigns([{ ...campaign("x", "Wrong", {}), entity_type: "lead" }]);
+    expect(screen.getByRole("status", { name: "Campaigns unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderCampaigns();
+    await user.click(screen.getByRole("button", { name: "Select Webinar series" }));
+    expect(onSelect).toHaveBeenCalledWith("c-2");
   });
 });
