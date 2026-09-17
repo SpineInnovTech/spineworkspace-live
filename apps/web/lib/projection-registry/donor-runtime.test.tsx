@@ -66,6 +66,10 @@ import { PersonalTasksAdapter } from "@/components/domain-views/personal/tasks-a
 import { HrDashboardAdapter } from "@/components/domain-views/humanresources/dashboard-adapter";
 import { HrEmployeesAdapter } from "@/components/domain-views/humanresources/employees-adapter";
 import { HrPositionsAdapter } from "@/components/domain-views/humanresources/positions-adapter";
+import { LegalDashboardAdapter } from "@/components/domain-views/legal/dashboard-adapter";
+import { LegalContractsAdapter } from "@/components/domain-views/legal/contracts-adapter";
+import { LegalComplianceAdapter } from "@/components/domain-views/legal/compliance-adapter";
+import { LegalRegulatoryAdapter } from "@/components/domain-views/legal/regulatory-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -150,6 +154,10 @@ import {
   HUMANRESOURCES_DONOR_RUNTIME_BINDINGS,
   HUMANRESOURCES_VIEW_DISPOSITIONS,
   HUMANRESOURCES_CAPABILITY_DISPOSITIONS,
+  REVIEWED_LEGAL_VIEW_IDS,
+  LEGAL_DONOR_RUNTIME_BINDINGS,
+  LEGAL_VIEW_DISPOSITIONS,
+  LEGAL_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -827,6 +835,54 @@ describe("explicit donor runtime bindings", () => {
     );
     expect(getDonorRuntimeBinding("humanresources", "benefits")).toBeNull();
     expect(getDonorRuntimeBinding("humanresources", "payroll")).toBeNull();
+
+    const legalExpected = REVIEWED_LEGAL_VIEW_IDS.map((viewId) => ({
+      projectionId: "legal" as const,
+      viewId,
+    }));
+    const legalCompiled = compileDonorRuntimeBindings(
+      LEGAL_DONOR_RUNTIME_BINDINGS,
+      legalExpected
+    );
+    expect([...legalCompiled.keys()]).toEqual(
+      legalExpected.map(donorRuntimeBindingKey)
+    );
+    expect(legalCompiled.get("legal/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "legal.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "contract",
+        receivingAdapter: "legal.dashboard",
+      })
+    );
+    expect(legalCompiled.get("legal/contracts")).toEqual(
+      expect.objectContaining({
+        host: "legal.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "contract",
+        receivingAdapter: "legal.contracts",
+      })
+    );
+    expect(legalCompiled.get("legal/compliance")).toEqual(
+      expect.objectContaining({
+        host: "legal.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "compliance",
+        receivingAdapter: "legal.compliance",
+      })
+    );
+    expect(legalCompiled.get("legal/regulatory")).toEqual(
+      expect.objectContaining({
+        host: "legal.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "regulation",
+        receivingAdapter: "legal.regulatory",
+      })
+    );
+    expect(getDonorRuntimeBinding("legal", "risk")).toBeNull();
+    expect(getDonorRuntimeBinding("legal", "ip-portfolio")).toBeNull();
+    expect(getDonorRuntimeBinding("legal", "disputes")).toBeNull();
+    expect(getDonorRuntimeBinding("legal", "audits")).toBeNull();
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -963,6 +1019,11 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/humanresources/employees-adapter.tsx",
       "components/domain-views/humanresources/positions-adapter.tsx",
       "components/domain-views/humanresources/shared.tsx",
+      "components/domain-views/legal/dashboard-adapter.tsx",
+      "components/domain-views/legal/contracts-adapter.tsx",
+      "components/domain-views/legal/compliance-adapter.tsx",
+      "components/domain-views/legal/regulatory-adapter.tsx",
+      "components/domain-views/legal/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -10652,6 +10713,395 @@ describe("Human Resources — remaining-view disposition audit", () => {
       expect(recorded.has(id)).toBe(true);
     }
     for (const record of HUMANRESOURCES_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+// ─── Legal — bound adapter suites ──────────────────────────────────────────
+// Donor vocabulary (legal-compliance-view.tsx @ a21b905): contracts render
+// name/counterparty/type/value/status/end_date; compliance renders
+// standard/issuing_body/scope/expiry_date/status; regulations render
+// name/jurisdiction/compliance_deadline/status. Adapters render these fields
+// verbatim — never the donor's "Expiring Soon" bucket, never a derived
+// compliance verdict, never deadline urgency.
+
+describe("LegalDashboardAdapter", () => {
+  function contract(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "contract",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderDashboard(
+    records = [
+      contract("c-1", "Acme MSA", {
+        counterparty: "Acme Corp",
+        type: "msa",
+        value: 120000,
+        currency: "USD",
+        status: "active",
+        end_date: "2026-12-31",
+      }),
+      contract("c-2", "Bare contract", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <LegalDashboardAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized contract fields verbatim", () => {
+    renderDashboard();
+    const header = screen.getByText("Legal truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized contracts");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select Acme MSA" })).toBeTruthy();
+    expect(screen.getByText("Acme Corp")).toBeTruthy();
+    expect(screen.getByText("msa")).toBeTruthy();
+    expect(screen.getByText("$120,000")).toBeTruthy();
+    expect(screen.getByText("Dec 31, 2026")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never derives expiry urgency, renewal likelihood, or contract health", () => {
+    renderDashboard();
+    expect(
+      screen.queryByText(/expiring soon|expires soon|renewal risk|healthy|unhealthy|exposure/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(screen.getByRole("status", { name: "Empty legal dashboard" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDashboard([{ ...contract("x", "Wrong", {}), entity_type: "regulation" }]);
+    expect(screen.getByRole("status", { name: "Legal dashboard unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select Acme MSA" }));
+    expect(onSelect).toHaveBeenCalledWith("c-1");
+  });
+});
+
+describe("LegalContractsAdapter", () => {
+  function contract(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "contract",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderContracts(
+    records = [
+      contract("c-1", "Globex NDA", {
+        counterparty: "Globex",
+        type: "nda",
+        value: 45000,
+        currency: "USD",
+        status: "active",
+        start_date: "2026-02-01",
+        end_date: "2027-02-01",
+      }),
+      contract("c-2", "Bare contract", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <LegalContractsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized contract fields verbatim", () => {
+    renderContracts();
+    const header = screen.getByText("Contract evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized contracts");
+    expect(header?.textContent).toContain("1 without a counterparty");
+    expect(screen.getByRole("button", { name: "Select Globex NDA" })).toBeTruthy();
+    expect(screen.getByText("Globex")).toBeTruthy();
+    expect(screen.getByText("nda")).toBeTruthy();
+    expect(screen.getByText("$45,000")).toBeTruthy();
+    expect(screen.getByText("Feb 1, 2026")).toBeTruthy();
+    expect(screen.getByText("Feb 1, 2027")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never buckets contracts into expiry or renewal categories", () => {
+    renderContracts();
+    expect(
+      screen.queryByText(/expiring soon|expired|renewal due|auto.?renew|active contracts/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderContracts([]);
+    expect(screen.getByRole("status", { name: "Empty contracts" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderContracts([{ ...contract("x", "Wrong", {}), entity_type: "compliance" }]);
+    expect(screen.getByRole("status", { name: "Contracts unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderContracts();
+    await user.click(screen.getByRole("button", { name: "Select Globex NDA" }));
+    expect(onSelect).toHaveBeenCalledWith("c-1");
+  });
+});
+
+describe("LegalComplianceAdapter", () => {
+  function compliance(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "compliance",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderCompliance(
+    records = [
+      compliance("k-1", "SOC 2 Type II", {
+        standard: "SOC 2",
+        issuing_body: "AICPA",
+        scope: "Platform",
+        expiry_date: "2027-03-31",
+        status: "compliant",
+      }),
+      compliance("k-2", "Bare record", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <LegalComplianceAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized compliance fields verbatim", () => {
+    renderCompliance();
+    const header = screen.getByText("Compliance evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized records");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select SOC 2 Type II" })).toBeTruthy();
+    expect(screen.getByText("SOC 2")).toBeTruthy();
+    expect(screen.getByText("AICPA")).toBeTruthy();
+    expect(screen.getByText("Platform")).toBeTruthy();
+    expect(screen.getByText("Mar 31, 2027")).toBeTruthy();
+    expect(screen.getByText("compliant")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never derives a compliance verdict from expiry or status", () => {
+    renderCompliance();
+    expect(
+      screen.queryByText(/overdue|expired|violation|non.?compliant|audit.?ready|gap/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderCompliance([]);
+    expect(screen.getByRole("status", { name: "Empty compliance records" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderCompliance([{ ...compliance("x", "Wrong", {}), entity_type: "contract" }]);
+    expect(
+      screen.getByRole("status", { name: "Compliance records unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderCompliance();
+    await user.click(screen.getByRole("button", { name: "Select SOC 2 Type II" }));
+    expect(onSelect).toHaveBeenCalledWith("k-1");
+  });
+});
+
+describe("LegalRegulatoryAdapter", () => {
+  function regulation(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "regulation",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderRegulations(
+    records = [
+      regulation("r-1", "GDPR Article 30", {
+        jurisdiction: "EU",
+        compliance_deadline: "2026-10-01",
+        status: "in_review",
+      }),
+      regulation("r-2", "Bare regulation", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <LegalRegulatoryAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized regulation fields verbatim", () => {
+    renderRegulations();
+    const header = screen.getByText("Regulatory evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized regulations");
+    expect(header?.textContent).toContain("1 without a deadline");
+    expect(screen.getByRole("button", { name: "Select GDPR Article 30" })).toBeTruthy();
+    expect(screen.getByText("EU")).toBeTruthy();
+    expect(screen.getByText("Oct 1, 2026")).toBeTruthy();
+    expect(screen.getByText("in review")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never derives deadline urgency or regulatory posture", () => {
+    renderRegulations();
+    expect(
+      screen.queryByText(/overdue|urgent|at risk|deadline missed|enforcement/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderRegulations([]);
+    expect(screen.getByRole("status", { name: "Empty regulatory records" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderRegulations([{ ...regulation("x", "Wrong", {}), entity_type: "contract" }]);
+    expect(
+      screen.getByRole("status", { name: "Regulatory records unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderRegulations();
+    await user.click(screen.getByRole("button", { name: "Select GDPR Article 30" }));
+    expect(onSelect).toHaveBeenCalledWith("r-1");
+  });
+});
+
+// ─── Legal closure — disposition audit ─────────────────────────────────────
+// Same law as the other closed projections: every manifest view carries a
+// binding OR a disposition — never both, never neither. `risk` is deferred:
+// no donor source carries canonical risk-record vocabulary; the donor's
+// `at_risk` status is a label on other records, not a risk entity.
+
+describe("Legal — remaining-view disposition audit", () => {
+  const manifest = getProjection("legal");
+  const bound = new Set<string>(REVIEWED_LEGAL_VIEW_IDS);
+  const dispositions = new Map(
+    LEGAL_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("defers risk explicitly rather than fabricating a risk register", () => {
+    expect(dispositions.get("risk")?.disposition).toBe("defer");
+    expect(dispositions.get("risk")?.rationale).toMatch(/risk/i);
+    expect(getDonorRuntimeBinding("legal", "risk")).toBeNull();
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of LEGAL_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...LEGAL_VIEW_DISPOSITIONS,
+      ...LEGAL_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      LEGAL_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of LEGAL_VIEW_DISPOSITIONS) {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
   });

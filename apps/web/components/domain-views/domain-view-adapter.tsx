@@ -61,6 +61,10 @@ import { PersonalTasksAdapter } from "@/components/domain-views/personal/tasks-a
 import { HrDashboardAdapter } from "@/components/domain-views/humanresources/dashboard-adapter";
 import { HrEmployeesAdapter } from "@/components/domain-views/humanresources/employees-adapter";
 import { HrPositionsAdapter } from "@/components/domain-views/humanresources/positions-adapter";
+import { LegalDashboardAdapter } from "@/components/domain-views/legal/dashboard-adapter";
+import { LegalContractsAdapter } from "@/components/domain-views/legal/contracts-adapter";
+import { LegalComplianceAdapter } from "@/components/domain-views/legal/compliance-adapter";
+import { LegalRegulatoryAdapter } from "@/components/domain-views/legal/regulatory-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -699,6 +703,46 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "humanresources.positions": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <HrPositionsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "legal.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <LegalDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "legal.contracts": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <LegalContractsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "legal.compliance": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <LegalComplianceAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "legal.regulatory": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <LegalRegulatoryAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

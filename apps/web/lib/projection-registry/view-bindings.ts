@@ -89,6 +89,13 @@ export const REVIEWED_HUMANRESOURCES_VIEW_IDS = [
   "employees",
   "positions",
 ] as const;
+
+export const REVIEWED_LEGAL_VIEW_IDS = [
+  "dashboard",
+  "contracts",
+  "compliance",
+  "regulatory",
+] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
   "dashboard",
   "campaigns",
@@ -2195,6 +2202,140 @@ export const HUMANRESOURCES_CAPABILITY_DISPOSITIONS: readonly HumanResourcesDisp
     "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
 }));
 
+export const LEGAL_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "legal",
+    host: "legal.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "contract",
+    entityKinds: ["contract"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/legal-compliance-view.tsx",
+      sourceExport: "LegalComplianceView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor legal-compliance contract vocabulary into an authorized contract dashboard over Spine contract records; counterparty, type, value, status, and end date render verbatim — the donor's 'Expiring Soon' date-arithmetic bucket is never reproduced.",
+    receivingAdapter: "legal.dashboard",
+    readQuery: "projection.legal.dashboard",
+    governedCommands: ["legal.contract.propose-update"],
+    capabilityIds: ["legal.dashboard.read", "legal.contract.update.propose"],
+    canvasBlockIds: ["legal.dashboard.records", "legal.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "legal.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "legal",
+    host: "legal.spineworkspace.com",
+    viewId: "contracts",
+    viewKind: "table",
+    viewEntity: "contract",
+    entityKinds: ["contract"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/legal-compliance-view.tsx",
+      sourceExport: "LegalComplianceView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor contract list into an authorized contract table over Spine contract records; counterparty, type, value, status, and start/end dates render verbatim — expiry urgency is never derived from dates and contract value never aggregates into exposure.",
+    receivingAdapter: "legal.contracts",
+    readQuery: "projection.legal.contracts",
+    governedCommands: ["legal.contract.propose-update"],
+    capabilityIds: ["legal.contracts.read", "legal.contract.update.propose"],
+    canvasBlockIds: ["legal.contracts.table", "legal.contracts.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "legal.contracts.authorized-table",
+  },
+  {
+    projectionId: "legal",
+    host: "legal.spineworkspace.com",
+    viewId: "compliance",
+    viewKind: "table",
+    viewEntity: "compliance",
+    entityKinds: ["compliance"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/legal-compliance-view.tsx",
+      sourceExport: "LegalComplianceView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor compliance-certificate vocabulary into an authorized compliance table over Spine compliance records; name/standard, issuing body, scope, expiry date, and status render verbatim — status is never re-derived from expiry dates and no compliance verdict is inferred.",
+    receivingAdapter: "legal.compliance",
+    readQuery: "projection.legal.compliance",
+    governedCommands: ["legal.compliance.propose-update"],
+    capabilityIds: ["legal.compliance.read", "legal.compliance.update.propose"],
+    canvasBlockIds: ["legal.compliance.table", "legal.compliance.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "legal.compliance.authorized-table",
+  },
+  {
+    projectionId: "legal",
+    host: "legal.spineworkspace.com",
+    viewId: "regulatory",
+    viewKind: "table",
+    viewEntity: "regulation",
+    entityKinds: ["regulation"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/legal-compliance-view.tsx",
+      sourceExport: "LegalComplianceView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor regulatory-requirement vocabulary into an authorized regulation table over Spine regulation records; name, jurisdiction, compliance deadline, and status render verbatim — deadline proximity is never turned into urgency and no regulatory posture is inferred.",
+    receivingAdapter: "legal.regulatory",
+    readQuery: "projection.legal.regulatory",
+    governedCommands: ["legal.regulation.propose-update"],
+    capabilityIds: ["legal.regulatory.read", "legal.regulation.update.propose"],
+    canvasBlockIds: ["legal.regulatory.table", "legal.regulatory.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "legal.regulatory.authorized-table",
+  },
+] as const;
+
+export interface LegalDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const LEGAL_VIEW_DISPOSITIONS: readonly LegalDispositionRecord[] = [
+  {
+    viewId: "risk",
+    disposition: "defer",
+    rationale:
+      "No donor source carries risk-record vocabulary in components/l1 at a21b905 — 'at_risk' appears only as a status string on contract/certificate/regulation records in legal-compliance-view, not as a standalone risk entity surface. Deferred until a canonical risk contract or donor evidence exists; the view fails closed rather than fabricating a risk register from status labels.",
+  },
+  ...["ip-portfolio", "disputes", "audits"].map((viewId) => ({
+    viewId,
+    disposition: "defer" as const,
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view — appended by the donor catalog but the canonical Legal manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
+  })),
+];
+
+/**
+ * Legal manifest capability surfaces resolve through the governed
+ * capability layer by construction — recorded so the audit accounts for
+ * every manifest surface without pretending they are view bindings.
+ */
+export const LEGAL_CAPABILITY_DISPOSITIONS: readonly LegalDispositionRecord[] = [
+  "contract-analysis",
+  "legal-twin",
+  "compliance-check",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -3259,6 +3400,20 @@ const reviewedHumanresourcesViews = REVIEWED_HUMANRESOURCES_VIEW_IDS.map((viewId
   };
 });
 
+const legalManifest = getProjection("legal");
+const reviewedLegalViews = REVIEWED_LEGAL_VIEW_IDS.map((viewId) => {
+  const view = legalManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(`Reviewed Legal view is not in the canonical manifest: ${viewId}`);
+  return {
+    projectionId: "legal" as const,
+    viewId,
+    host: `${legalManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
@@ -3270,6 +3425,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...CONTENT_DONOR_RUNTIME_BINDINGS,
     ...PERSONAL_DONOR_RUNTIME_BINDINGS,
     ...HUMANRESOURCES_DONOR_RUNTIME_BINDINGS,
+    ...LEGAL_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -3282,6 +3438,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedContentViews,
     ...reviewedPersonalViews,
     ...reviewedHumanresourcesViews,
+    ...reviewedLegalViews,
     ...reviewedAccountSuccessViews,
   ]
 );
