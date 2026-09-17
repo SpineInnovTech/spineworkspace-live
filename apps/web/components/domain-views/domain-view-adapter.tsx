@@ -11,6 +11,8 @@ import { MarketingDashboardAdapter } from "@/components/domain-views/marketing/d
 import { CampaignsAdapter } from "@/components/domain-views/marketing/campaigns-adapter";
 import { LeadsAdapter } from "@/components/domain-views/marketing/leads-adapter";
 import { FormsAdapter } from "@/components/domain-views/marketing/forms-adapter";
+import { EmailStudioAdapter } from "@/components/domain-views/marketing/email-studio-adapter";
+import { ContentAdapter } from "@/components/domain-views/marketing/content-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -149,6 +151,26 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "marketing.forms": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <FormsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "marketing.email-studio": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <EmailStudioAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "marketing.content": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <ContentAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

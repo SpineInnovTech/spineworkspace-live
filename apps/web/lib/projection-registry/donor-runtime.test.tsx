@@ -16,6 +16,8 @@ import { MarketingDashboardAdapter } from "@/components/domain-views/marketing/d
 import { CampaignsAdapter } from "@/components/domain-views/marketing/campaigns-adapter";
 import { LeadsAdapter } from "@/components/domain-views/marketing/leads-adapter";
 import { FormsAdapter } from "@/components/domain-views/marketing/forms-adapter";
+import { EmailStudioAdapter } from "@/components/domain-views/marketing/email-studio-adapter";
+import { ContentAdapter } from "@/components/domain-views/marketing/content-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -235,6 +237,22 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "marketing.forms",
       })
     );
+    expect(marketingCompiled.get("marketing/email-studio")).toEqual(
+      expect.objectContaining({
+        host: "marketing.spineworkspace.com",
+        viewKind: "canvas",
+        viewEntity: "email_campaign",
+        receivingAdapter: "marketing.email-studio",
+      })
+    );
+    expect(marketingCompiled.get("marketing/content")).toEqual(
+      expect.objectContaining({
+        host: "marketing.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "content_asset",
+        receivingAdapter: "marketing.content",
+      })
+    );
     expect(getDonorRuntimeBinding("marketing", "audiences")).toBeNull();
   });
 
@@ -314,6 +332,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/marketing/campaigns-adapter.tsx",
       "components/domain-views/marketing/leads-adapter.tsx",
       "components/domain-views/marketing/forms-adapter.tsx",
+      "components/domain-views/marketing/email-studio-adapter.tsx",
+      "components/domain-views/marketing/content-adapter.tsx",
       "components/domain-views/marketing/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -5102,5 +5122,197 @@ describe("FormsAdapter", () => {
     const onSelect = renderForms();
     await user.click(screen.getByRole("button", { name: "Select Newsletter" }));
     expect(onSelect).toHaveBeenCalledWith("f-2");
+  });
+});
+
+// ─── Marketing M3 — email-studio + content ──────────────────────────────────
+//
+// email-studio (canvas/email_campaign): per-campaign evidence cards — sent/
+// opens/clicks/bounces independent counts; rates never recomputed.
+// content (table/content_asset): type/platform/status/publish/metrics/tags
+// verbatim — engagement never recomputed from shares ÷ views.
+
+describe("EmailStudioAdapter", () => {
+  function campaign(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "email_campaign",
+      name,
+      status,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderStudio(
+    records = [
+      campaign("e-1", "August newsletter", {
+        type: "newsletter",
+        sent: 4200,
+        opens: 1810,
+        clicks: 260,
+        bounces: 38,
+        date: "2026-08-05T00:00:00.000Z",
+      }, "sent"),
+      campaign("e-2", "Bare campaign", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <EmailStudioAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders per-campaign evidence cards with verbatim counts", () => {
+    renderStudio();
+    expect(screen.getByText("Email studio truth")).toBeTruthy();
+    const card = screen.getByLabelText("Email campaign August newsletter");
+    expect(
+      within(card).getByText(
+        (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("newsletter · ")
+      )
+    ).toBeTruthy();
+    expect(within(card).getByText("sent")).toBeTruthy();
+    expect(within(card).getByText("4,200")).toBeTruthy();
+    expect(within(card).getByText("1,810")).toBeTruthy();
+    expect(within(card).getByText("260")).toBeTruthy();
+    expect(within(card).getByText("38")).toBeTruthy();
+    expect(within(card).getByText(/Aug 5, 2026/)).toBeTruthy();
+    expect(screen.getByLabelText("Email studio continuity")).toBeTruthy();
+  });
+
+  it("never recomputes open, click, or bounce rates from raw counts", () => {
+    renderStudio();
+    const card = screen.getByLabelText("Email campaign August newsletter");
+    expect(within(card).queryByText(/43%|6\.2%|0\.9%|rate/i)).toBeNull();
+  });
+
+  it("discloses missing counts rather than zeroing", () => {
+    renderStudio();
+    const bare = screen.getByLabelText("Email campaign Bare campaign");
+    expect(within(bare).getAllByText("Not available").length).toBeGreaterThanOrEqual(5);
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("authorized campaign")
+    );
+    expect(header.textContent).toContain("1 without a sent count");
+  });
+
+  it("renders an honest empty state", () => {
+    renderStudio([]);
+    expect(screen.getByRole("status", { name: "Empty email studio" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderStudio([{ ...campaign("x", "Wrong", {}), entity_type: "campaign" }]);
+    expect(screen.getByRole("status", { name: "Email studio unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderStudio();
+    await user.click(screen.getByRole("button", { name: "Select August newsletter" }));
+    expect(onSelect).toHaveBeenCalledWith("e-1");
+  });
+});
+
+describe("ContentAdapter", () => {
+  function asset(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "content_asset",
+      name,
+      status,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderContent(
+    records = [
+      asset("a-1", "Launch recap post", {
+        type: "blog",
+        platform: "website",
+        published_at: "2026-08-02T00:00:00.000Z",
+        views: 5400,
+        shares: 88,
+        engagement: 4.1,
+        tags: ["launch", "recap"],
+      }, "published"),
+      asset("a-2", "Draft thread", { type: "social", platform: "linkedin" }),
+      asset("a-3", "Bare asset", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <ContentAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim asset evidence including tags", () => {
+    renderContent();
+    expect(screen.getByText("Content truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Launch recap post/ });
+    expect(within(row).getByText("blog")).toBeTruthy();
+    expect(within(row).getByText("website")).toBeTruthy();
+    expect(within(row).getByText("published")).toBeTruthy();
+    expect(within(row).getByText("Aug 2, 2026")).toBeTruthy();
+    expect(within(row).getByText("5,400")).toBeTruthy();
+    expect(within(row).getByText("88")).toBeTruthy();
+    expect(within(row).getByText("4.1%")).toBeTruthy();
+    expect(within(row).getByText(/launch · recap/)).toBeTruthy();
+    expect(screen.getByLabelText("Content continuity")).toBeTruthy();
+  });
+
+  it("never recomputes engagement from shares ÷ views", () => {
+    renderContent();
+    const row = screen.getByRole("row", { name: /Draft thread/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(3);
+    expect(within(row).queryByText(/%/)).toBeNull();
+  });
+
+  it("discloses missing status and publish date honestly", () => {
+    renderContent();
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("authorized asset")
+    );
+    expect(header.textContent).toContain("2 without a status");
+    expect(header.textContent).toContain("2 without a publish date");
+  });
+
+  it("renders an honest empty state", () => {
+    renderContent([]);
+    expect(screen.getByRole("status", { name: "Empty content library" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderContent([{ ...asset("x", "Wrong", {}), entity_type: "lead" }]);
+    expect(screen.getByRole("status", { name: "Content library unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderContent();
+    await user.click(screen.getByRole("button", { name: "Select Draft thread" }));
+    expect(onSelect).toHaveBeenCalledWith("a-2");
   });
 });

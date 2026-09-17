@@ -71,6 +71,8 @@ export const REVIEWED_MARKETING_VIEW_IDS = [
   "campaigns",
   "leads",
   "forms",
+  "email-studio",
+  "content",
 ] as const;
 export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "at-risk",
@@ -467,6 +469,54 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     canvasBlockIds: ["marketing.forms.records", "marketing.forms.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "marketing.forms.authorized-table",
+  },
+  {
+    projectionId: "marketing",
+    host: "marketing.spineworkspace.com",
+    viewId: "email-studio",
+    viewKind: "canvas",
+    viewEntity: "email_campaign",
+    entityKinds: ["email_campaign"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/views/email-view.tsx",
+      sourceExport: "MarketingEmailView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the per-campaign donor table into an evidence card canvas over Spine email_campaign records; sent, opens, clicks, and bounces render as independent authorized counts — open/click/bounce rates are never recomputed from raw counts, and campaign performance is never summarized into a health verdict. Chosen over the hydrated ChannelView variant because the canonical entity is per-campaign, not channel aggregate.",
+    receivingAdapter: "marketing.email-studio",
+    readQuery: "projection.marketing.email-studio",
+    governedCommands: ["marketing.campaign.propose-update"],
+    capabilityIds: ["marketing.email-studio.read", "marketing.campaign.update.propose"],
+    canvasBlockIds: ["marketing.email-studio.canvas", "marketing.email-studio.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "marketing.email-studio.authorized-canvas",
+  },
+  {
+    projectionId: "marketing",
+    host: "marketing.spineworkspace.com",
+    viewId: "content",
+    viewKind: "table",
+    viewEntity: "content_asset",
+    entityKinds: ["content_asset"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/views/content-view.tsx",
+      sourceExport: "ContentLibraryView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor content library into authorized evidence over Spine content_asset records; type, platform, status, publish date, views, shares, engagement, and tags render verbatim — engagement renders only as the authorized figure, never recomputed from shares ÷ views, and a missing status is disclosed, never assumed draft. Chosen over the hydrated BlogView channel aggregate because the canonical entity is per-asset.",
+    receivingAdapter: "marketing.content",
+    readQuery: "projection.marketing.content",
+    governedCommands: ["marketing.content.propose-update"],
+    capabilityIds: ["marketing.content.read", "marketing.content.update.propose"],
+    canvasBlockIds: ["marketing.content.records", "marketing.content.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "marketing.content.authorized-table",
   },
 ] as const;
 

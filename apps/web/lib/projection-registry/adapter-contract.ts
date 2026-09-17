@@ -8,6 +8,8 @@ export const DONOR_RUNTIME_ADAPTER_IDS = [
   "marketing.campaigns",
   "marketing.leads",
   "marketing.forms",
+  "marketing.email-studio",
+  "marketing.content",
   "support.tickets",
   "account-success.at-risk",
   "account-success.renewals",
