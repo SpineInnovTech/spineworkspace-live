@@ -97,6 +97,14 @@ export const REVIEWED_FINANCE_VIEW_IDS = [
   "tax",
   "compliance",
 ] as const;
+export const REVIEWED_PRODUCT_ENGINEERING_VIEW_IDS = [
+  "dashboard",
+  "roadmap",
+  "features",
+  "sprints",
+  "deployments",
+  "code-reviews",
+] as const;
 export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "at-risk",
   "renewals",
@@ -1218,6 +1226,205 @@ export const FINANCE_CAPABILITY_DISPOSITIONS: readonly FinanceDispositionRecord[
     "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
 }));
 
+export const PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "productengineering",
+    host: "productengineering.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "engineering_metric",
+    entityKinds: ["engineering_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/product-engineering/dashboard.tsx",
+      sourceExport: "ProductDashboard",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the donor engineering dashboard into a verbatim metric board over authorized engineering_metric records — velocity, cycle time, and deployment frequency render only when authorized; the donor's derived summary aggregations are not reproduced and no delivery-health verdict is inferred.",
+    receivingAdapter: "productengineering.dashboard",
+    readQuery: "projection.productengineering.dashboard",
+    governedCommands: ["productengineering.metric.update.propose"],
+    capabilityIds: ["productengineering.dashboard.read", "productengineering.metric.update.propose"],
+    canvasBlockIds: ["productengineering.dashboard.metrics", "productengineering.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "productengineering.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "productengineering",
+    host: "productengineering.spineworkspace.com",
+    viewId: "roadmap",
+    viewKind: "board",
+    viewEntity: "feature",
+    entityKinds: ["feature"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/product-engineering/product-views.tsx",
+      sourceExport: "ProductRoadmapView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the donor roadmap board into authorized-status columns over feature records — planned/in_progress/shipped/deferred render only as authorized values; quarter, theme, owner, priority, and effort render verbatim and records without status land in an explicit unspecified column rather than being assigned one.",
+    receivingAdapter: "productengineering.roadmap",
+    readQuery: "projection.productengineering.roadmap",
+    governedCommands: ["productengineering.roadmap.update.propose"],
+    capabilityIds: ["productengineering.roadmap.read", "productengineering.roadmap.update.propose"],
+    canvasBlockIds: ["productengineering.roadmap.board", "productengineering.roadmap.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "productengineering.roadmap.authorized-board",
+  },
+  {
+    projectionId: "productengineering",
+    host: "productengineering.spineworkspace.com",
+    viewId: "features",
+    viewKind: "table",
+    viewEntity: "feature",
+    entityKinds: ["feature"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/product-engineering/product-views.tsx",
+      sourceExport: "ProductFeaturesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the donor features table into a verbatim feature ledger — status, progress, owner, and team are independent authorized fields; progress renders only when authorized and is never derived from status, and no delivery-confidence verdict is inferred.",
+    receivingAdapter: "productengineering.features",
+    readQuery: "projection.productengineering.features",
+    governedCommands: ["productengineering.feature.update.propose"],
+    capabilityIds: ["productengineering.features.read", "productengineering.feature.update.propose"],
+    canvasBlockIds: ["productengineering.features.table", "productengineering.features.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "productengineering.features.authorized-table",
+  },
+  {
+    projectionId: "productengineering",
+    host: "productengineering.spineworkspace.com",
+    viewId: "sprints",
+    viewKind: "board",
+    viewEntity: "sprint",
+    entityKinds: ["sprint"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/product-engineering/product-views.tsx",
+      sourceExport: "ProductSprintsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the donor sprint board into authorized-status columns — committed and completed points render as independent authorized fields; completion rate and velocity are never recomputed from them, the donor's averaged velocity trend is not reproduced, and no sprint-health verdict is inferred.",
+    receivingAdapter: "productengineering.sprints",
+    readQuery: "projection.productengineering.sprints",
+    governedCommands: ["productengineering.sprint.update.propose"],
+    capabilityIds: ["productengineering.sprints.read", "productengineering.sprint.update.propose"],
+    canvasBlockIds: ["productengineering.sprints.board", "productengineering.sprints.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "productengineering.sprints.authorized-board",
+  },
+  {
+    projectionId: "productengineering",
+    host: "productengineering.spineworkspace.com",
+    viewId: "deployments",
+    viewKind: "table",
+    viewEntity: "deployment",
+    entityKinds: ["deployment"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/product-engineering/releases-view.tsx",
+      sourceExport: "ReleasesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "The nearest real donor for the deployment surface is the releases changelog at a21b905 (deployed/in-testing/planned statuses over versioned release records). Adapted into a verbatim deployment ledger — version, environment, status, and deployed-at render independently; status is never re-derived from timestamps and no release-frequency verdict is inferred.",
+    receivingAdapter: "productengineering.deployments",
+    readQuery: "projection.productengineering.deployments",
+    governedCommands: ["productengineering.deployment.update.propose"],
+    capabilityIds: ["productengineering.deployments.read", "productengineering.deployment.update.propose"],
+    canvasBlockIds: ["productengineering.deployments.table", "productengineering.deployments.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "productengineering.deployments.authorized-table",
+  },
+  {
+    projectionId: "productengineering",
+    host: "productengineering.spineworkspace.com",
+    viewId: "code-reviews",
+    viewKind: "board",
+    viewEntity: "code_review",
+    entityKinds: ["code_review"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/product-engineering/views/code-reviews-view.tsx",
+      sourceExport: "ProductEngineeringCodeReviewsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "The donor code-reviews view at a21b905 is an auto-generated template carrying generic mock vocabulary, not review domain fields. Bound per the canonical contract — the adapter renders authorized code_review records with canonical field vocabulary (author, reviewer, branch, status, timestamps) grouped by authorized status; review latency and queue health are never inferred from dates or counts.",
+    receivingAdapter: "productengineering.code-reviews",
+    readQuery: "projection.productengineering.code-reviews",
+    governedCommands: ["productengineering.review.update.propose"],
+    capabilityIds: ["productengineering.reviews.read", "productengineering.review.update.propose"],
+    canvasBlockIds: ["productengineering.reviews.board", "productengineering.reviews.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "productengineering.code-reviews.authorized-board",
+  },
+] as const;
+
+/**
+ * Product Engineering closure — remaining-view disposition audit.
+ *
+ * Every canonical Product Engineering view carries a binding OR a
+ * disposition, same law as Account Success, Marketing, and Finance.
+ */
+export type ProductEngineeringDisposition = AccountSuccessDisposition;
+export interface ProductEngineeringDispositionRecord
+  extends AccountSuccessDispositionRecord {}
+
+export const PRODUCT_ENGINEERING_VIEW_DISPOSITIONS: readonly ProductEngineeringDispositionRecord[] =
+  [
+    {
+      viewId: "releases",
+      disposition: "defer",
+      rationale:
+        "Donor-catalog-appended id, not a canonical manifest view: 'releases' (table/'Release') overlaps the canonical deployments surface (table/deployment), which is bound to productengineering.deployments with the real releases-view donor. Deferred rather than double-binding the same release/deploy domain surface under a second id.",
+    },
+    {
+      viewId: "adoption",
+      disposition: "defer",
+      rationale:
+        "Donor-catalog-appended id, not a canonical manifest view: no canonical adoption contract exists in the Product Engineering manifest and no real adoption donor exists at a21b905 (only the auto-generated template). Deferred until a canonical adoption contract or donor evidence exists; the view fails closed rather than rendering fabricated usage metrics.",
+    },
+    {
+      viewId: "feedback",
+      disposition: "defer",
+      rationale:
+        "Donor-catalog-appended id, not a canonical manifest view: 'feedback' (table/'Feedback') has a donor export in product-views.tsx, but the canonical manifest declares no feedback surface for this projection. Deferred until the canonical manifest declares the surface — donor vocabulary alone does not create product surface identity.",
+    },
+  ];
+
+/**
+ * Product Engineering manifest capability surfaces: skills, agents,
+ * workflows, contextAssembly, and aiModels resolve through the governed
+ * capability layer by construction — recorded so the audit accounts for
+ * every manifest surface without pretending they are view bindings.
+ */
+export const PRODUCT_ENGINEERING_CAPABILITY_DISPOSITIONS: readonly ProductEngineeringDispositionRecord[] =
+  [
+    "roadmap-analysis",
+    "product-twin",
+    "release-checklist",
+    "domain-context",
+    "domain-assistant",
+  ].map((id) => ({
+    viewId: id,
+    disposition: "platform-link" as const,
+    rationale:
+      "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+  }));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -2208,12 +2415,29 @@ const reviewedAccountSuccessViews = REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS.map((viewI
   };
 });
 
+const productEngineeringManifest = getProjection("productengineering");
+const reviewedProductEngineeringViews = REVIEWED_PRODUCT_ENGINEERING_VIEW_IDS.map((viewId) => {
+  const view = productEngineeringManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(
+      `Reviewed Product Engineering view is not in the canonical manifest: ${viewId}`
+    );
+  return {
+    projectionId: "productengineering" as const,
+    viewId,
+    host: `${productEngineeringManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
     ...SUPPORT_DONOR_RUNTIME_BINDINGS,
     ...MARKETING_DONOR_RUNTIME_BINDINGS,
     ...FINANCE_DONOR_RUNTIME_BINDINGS,
+    ...PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -2221,6 +2445,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedSupportViews,
     ...reviewedMarketingViews,
     ...reviewedFinanceViews,
+    ...reviewedProductEngineeringViews,
     ...reviewedAccountSuccessViews,
   ]
 );

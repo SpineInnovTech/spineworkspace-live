@@ -39,6 +39,12 @@ import { PayrollAdapter } from "@/components/domain-views/finance/payroll-adapte
 import { BankingAdapter } from "@/components/domain-views/finance/banking-adapter";
 import { TaxAdapter } from "@/components/domain-views/finance/tax-adapter";
 import { ComplianceAdapter } from "@/components/domain-views/finance/compliance-adapter";
+import { EngineeringDashboardAdapter } from "@/components/domain-views/productengineering/dashboard-adapter";
+import { RoadmapAdapter } from "@/components/domain-views/productengineering/roadmap-adapter";
+import { FeaturesAdapter } from "@/components/domain-views/productengineering/features-adapter";
+import { SprintsAdapter } from "@/components/domain-views/productengineering/sprints-adapter";
+import { DeploymentsAdapter } from "@/components/domain-views/productengineering/deployments-adapter";
+import { CodeReviewsAdapter } from "@/components/domain-views/productengineering/code-reviews-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -97,6 +103,10 @@ import {
   FINANCE_DONOR_RUNTIME_BINDINGS,
   FINANCE_VIEW_DISPOSITIONS,
   FINANCE_CAPABILITY_DISPOSITIONS,
+  REVIEWED_PRODUCT_ENGINEERING_VIEW_IDS,
+  PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS,
+  PRODUCT_ENGINEERING_VIEW_DISPOSITIONS,
+  PRODUCT_ENGINEERING_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -464,6 +474,69 @@ describe("explicit donor runtime bindings", () => {
       })
     );
     expect(getDonorRuntimeBinding("finance", "subscriptions")).toBeNull();
+
+    const productEngineeringExpected = REVIEWED_PRODUCT_ENGINEERING_VIEW_IDS.map((viewId) => ({
+      projectionId: "productengineering" as const,
+      viewId,
+    }));
+    const productEngineeringCompiled = compileDonorRuntimeBindings(
+      PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS,
+      productEngineeringExpected
+    );
+    expect([...productEngineeringCompiled.keys()]).toEqual(
+      productEngineeringExpected.map(donorRuntimeBindingKey)
+    );
+    expect(productEngineeringCompiled.get("productengineering/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "productengineering.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "engineering_metric",
+        receivingAdapter: "productengineering.dashboard",
+      })
+    );
+    expect(productEngineeringCompiled.get("productengineering/roadmap")).toEqual(
+      expect.objectContaining({
+        host: "productengineering.spineworkspace.com",
+        viewKind: "board",
+        viewEntity: "feature",
+        receivingAdapter: "productengineering.roadmap",
+      })
+    );
+    expect(productEngineeringCompiled.get("productengineering/features")).toEqual(
+      expect.objectContaining({
+        host: "productengineering.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "feature",
+        receivingAdapter: "productengineering.features",
+      })
+    );
+    expect(productEngineeringCompiled.get("productengineering/sprints")).toEqual(
+      expect.objectContaining({
+        host: "productengineering.spineworkspace.com",
+        viewKind: "board",
+        viewEntity: "sprint",
+        receivingAdapter: "productengineering.sprints",
+      })
+    );
+    expect(productEngineeringCompiled.get("productengineering/deployments")).toEqual(
+      expect.objectContaining({
+        host: "productengineering.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "deployment",
+        receivingAdapter: "productengineering.deployments",
+      })
+    );
+    expect(productEngineeringCompiled.get("productengineering/code-reviews")).toEqual(
+      expect.objectContaining({
+        host: "productengineering.spineworkspace.com",
+        viewKind: "board",
+        viewEntity: "code_review",
+        receivingAdapter: "productengineering.code-reviews",
+      })
+    );
+    expect(getDonorRuntimeBinding("productengineering", "releases")).toBeNull();
+    expect(getDonorRuntimeBinding("productengineering", "adoption")).toBeNull();
+    expect(getDonorRuntimeBinding("productengineering", "feedback")).toBeNull();
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -567,6 +640,13 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/finance/tax-adapter.tsx",
       "components/domain-views/finance/compliance-adapter.tsx",
       "components/domain-views/finance/shared.tsx",
+      "components/domain-views/productengineering/dashboard-adapter.tsx",
+      "components/domain-views/productengineering/roadmap-adapter.tsx",
+      "components/domain-views/productengineering/features-adapter.tsx",
+      "components/domain-views/productengineering/sprints-adapter.tsx",
+      "components/domain-views/productengineering/deployments-adapter.tsx",
+      "components/domain-views/productengineering/code-reviews-adapter.tsx",
+      "components/domain-views/productengineering/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -7648,6 +7728,547 @@ describe("Finance — remaining-view disposition audit", () => {
       expect(recorded.has(id)).toBe(true);
     }
     for (const record of FINANCE_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+// ─── Product Engineering — dashboard + roadmap + features + sprints ─────────
+// ─── + deployments + code-reviews (closure tranche) ─────────────────────────
+//
+// Real donors: dashboard.tsx, releases-view.tsx, and product-views.tsx
+// (roadmap/features/sprints) at a21b905. code-reviews' only donor is an
+// auto-generated template — bound per canonical contract like finance F4.
+// releases/adoption/feedback are catalog-appended non-canonical ids → deferred.
+
+describe("EngineeringDashboardAdapter", () => {
+  function metric(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "engineering_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderDashboard(
+    records = [
+      metric("m-1", "Sprint velocity", {
+        metric_name: "Sprint velocity",
+        value: 34,
+        unit: "points",
+        trend: "up",
+        period: "Sprint 42",
+        category: "delivery",
+      }),
+      metric("m-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <EngineeringDashboardAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized engineering metrics verbatim", () => {
+    renderDashboard();
+    const header = screen.getByText("Engineering truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(header?.textContent).toContain("1 without a value");
+    expect(screen.getByRole("button", { name: "Select Sprint velocity" })).toBeTruthy();
+    expect(screen.getByText("34")).toBeTruthy();
+    expect(screen.getByText("points")).toBeTruthy();
+    expect(screen.getByText("up")).toBeTruthy();
+    expect(screen.getByText("Sprint 42")).toBeTruthy();
+    expect(screen.getByText("delivery")).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(screen.getByRole("status", { name: "Empty engineering metrics" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDashboard([{ ...metric("x", "Wrong", {}), entity_type: "sprint" }]);
+    expect(screen.getByRole("status", { name: "Engineering metrics unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select Sprint velocity" }));
+    expect(onSelect).toHaveBeenCalledWith("m-1");
+  });
+});
+
+describe("RoadmapAdapter", () => {
+  function item(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "feature",
+      name,
+      metadata,
+      status,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderRoadmap(
+    records = [
+      item("r-1", "Mobile sync", {
+        quarter: "Q3 2026",
+        theme: "Platform",
+        owner: "Priya",
+        priority: "high",
+        effort: "L",
+        description: "Offline-first sync engine",
+      }, "in_progress"),
+      item("r-2", "Bare item", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <RoadmapAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("groups roadmap items by authorized status and renders fields verbatim", () => {
+    renderRoadmap();
+    const header = screen.getByText("Roadmap truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized items");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select Mobile sync" })).toBeTruthy();
+    expect(screen.getByText("Priya")).toBeTruthy();
+    expect(screen.getByText(/Priority: high/)).toBeTruthy();
+    expect(screen.getByText(/Effort: L/)).toBeTruthy();
+    expect(screen.getByText("Offline-first sync engine")).toBeTruthy();
+    const column = screen.getByRole("region", { name: "Status: in_progress" });
+    expect(column.textContent).toContain("Mobile sync");
+    expect(column.textContent).toContain("Q3 2026");
+    expect(column.textContent).toContain("Platform");
+    expect(column.textContent).not.toContain("Bare item");
+  });
+
+  it("renders an honest empty state", () => {
+    renderRoadmap([]);
+    expect(screen.getByRole("status", { name: "Empty roadmap" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderRoadmap([{ ...item("x", "Wrong", {}), entity_type: "sprint" }]);
+    expect(screen.getByRole("status", { name: "Roadmap unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderRoadmap();
+    await user.click(screen.getByRole("button", { name: "Select Mobile sync" }));
+    expect(onSelect).toHaveBeenCalledWith("r-1");
+  });
+});
+
+describe("FeaturesAdapter", () => {
+  function feature(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "feature",
+      name,
+      metadata,
+      status,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderFeatures(
+    records = [
+      feature("f-1", "SSO enforcement", {
+        feature_id: "FEAT-112",
+        progress: 65,
+        owner: "Dana",
+        team: "Platform",
+      }, "in_progress"),
+      feature("f-2", "Bare feature", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <FeaturesAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized feature fields verbatim", () => {
+    renderFeatures();
+    const header = screen.getByText("Feature truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized features");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(header?.textContent).toContain("1 without an owner");
+    expect(screen.getByRole("button", { name: "Select SSO enforcement" })).toBeTruthy();
+    expect(screen.getByText("FEAT-112")).toBeTruthy();
+    expect(screen.getByText("65%")).toBeTruthy();
+    expect(screen.getByText("Dana")).toBeTruthy();
+    expect(screen.getByText("Platform")).toBeTruthy();
+    expect(screen.getByText("in progress")).toBeTruthy();
+  });
+
+  it("never derives progress from status", () => {
+    renderFeatures([feature("f-1", "Shipped feature", {}, "shipped")]);
+    expect(screen.getByText("shipped")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/100%|0%/)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderFeatures([]);
+    expect(screen.getByRole("status", { name: "Empty features" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderFeatures([{ ...feature("x", "Wrong", {}), entity_type: "deployment" }]);
+    expect(screen.getByRole("status", { name: "Features unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderFeatures();
+    await user.click(screen.getByRole("button", { name: "Select SSO enforcement" }));
+    expect(onSelect).toHaveBeenCalledWith("f-1");
+  });
+});
+
+describe("SprintsAdapter", () => {
+  function sprint(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "sprint",
+      name,
+      metadata,
+      status,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderSprints(
+    records = [
+      sprint("s-1", "Sprint 42", {
+        committed_points: 40,
+        completed_points: 34,
+        goal: "Ship sync beta",
+        start_date: "2026-08-03T00:00:00.000Z",
+        end_date: "2026-08-14T00:00:00.000Z",
+      }, "active"),
+      sprint("s-2", "Bare sprint", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <SprintsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders committed and completed points as independent authorized fields", () => {
+    renderSprints();
+    const header = screen.getByText("Sprint truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized sprints");
+    expect(screen.getByRole("button", { name: "Select Sprint 42" })).toBeTruthy();
+    const column = screen.getByRole("region", { name: "Status: active" });
+    expect(column.textContent).toContain("Sprint 42");
+    expect(column.textContent).toContain("Committed:");
+    expect(column.textContent).toContain("40");
+    expect(column.textContent).toContain("Completed:");
+    expect(column.textContent).toContain("34");
+    expect(column.textContent).toContain("Ship sync beta");
+    expect(column.textContent).not.toContain("85%");
+  });
+
+  it("never recomputes a completion rate", () => {
+    renderSprints([
+      sprint("s-1", "Points only", { committed_points: 50, completed_points: 25 }, "active"),
+    ]);
+    expect(screen.queryByText(/50%|25\/50|rate/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderSprints([]);
+    expect(screen.getByRole("status", { name: "Empty sprints" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderSprints([{ ...sprint("x", "Wrong", {}), entity_type: "feature" }]);
+    expect(screen.getByRole("status", { name: "Sprints unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderSprints();
+    await user.click(screen.getByRole("button", { name: "Select Sprint 42" }));
+    expect(onSelect).toHaveBeenCalledWith("s-1");
+  });
+});
+
+describe("DeploymentsAdapter", () => {
+  function deployment(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "deployment",
+      name,
+      metadata,
+      status,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderDeployments(
+    records = [
+      deployment("d-1", "API gateway rollout", {
+        version: "v2.14.0",
+        environment: "production",
+        deployed_at: "2026-08-08T16:00:00.000Z",
+      }, "deployed"),
+      deployment("d-2", "Bare deployment", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <DeploymentsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized deployment fields verbatim", () => {
+    renderDeployments();
+    const header = screen.getByText("Deployment truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized deployments");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(header?.textContent).toContain("1 without an environment");
+    expect(screen.getByRole("button", { name: "Select API gateway rollout" })).toBeTruthy();
+    expect(screen.getByText("v2.14.0")).toBeTruthy();
+    expect(screen.getByText("production")).toBeTruthy();
+    expect(screen.getByText("deployed")).toBeTruthy();
+    expect(screen.getByText("Aug 8, 2026")).toBeTruthy();
+  });
+
+  it("never derives a release-frequency verdict", () => {
+    renderDeployments([
+      deployment("d-1", "One", { deployed_at: "2026-08-01T00:00:00.000Z" }, "deployed"),
+      deployment("d-2", "Two", { deployed_at: "2026-08-02T00:00:00.000Z" }, "deployed"),
+    ]);
+    expect(screen.queryByText(/per week|frequency|cadence|\/w/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDeployments([]);
+    expect(screen.getByRole("status", { name: "Empty deployments" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDeployments([{ ...deployment("x", "Wrong", {}), entity_type: "feature" }]);
+    expect(screen.getByRole("status", { name: "Deployments unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDeployments();
+    await user.click(screen.getByRole("button", { name: "Select API gateway rollout" }));
+    expect(onSelect).toHaveBeenCalledWith("d-1");
+  });
+});
+
+describe("CodeReviewsAdapter", () => {
+  function review(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "code_review",
+      name,
+      metadata,
+      status,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderReviews(
+    records = [
+      review("cr-1", "Add retry policy", {
+        author: "Kai",
+        reviewer: "Mira",
+        branch: "feat/retry-policy",
+        updated_at: "2026-08-08T10:00:00.000Z",
+      }, "open"),
+      review("cr-2", "Bare review", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CodeReviewsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("groups reviews by authorized status and renders fields verbatim", () => {
+    renderReviews();
+    const header = screen.getByText("Code review truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized reviews");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select Add retry policy" })).toBeTruthy();
+    expect(screen.getByText("feat/retry-policy")).toBeTruthy();
+    const column = screen.getByRole("region", { name: "Status: open" });
+    expect(column.textContent).toContain("Kai");
+    expect(column.textContent).toContain("Mira");
+    expect(column.textContent).toContain("Aug 8, 2026");
+  });
+
+  it("never infers review latency or queue health", () => {
+    renderReviews([
+      review("cr-1", "Old review", { updated_at: "2025-01-01T00:00:00.000Z" }, "open"),
+    ]);
+    const column = screen.getByRole("region", { name: "Status: open" });
+    expect(within(column).queryByText(/stale|aging|overdue|slow|blocked/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderReviews([]);
+    expect(screen.getByRole("status", { name: "Empty code reviews" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderReviews([{ ...review("x", "Wrong", {}), entity_type: "sprint" }]);
+    expect(screen.getByRole("status", { name: "Code reviews unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderReviews();
+    await user.click(screen.getByRole("button", { name: "Select Add retry policy" }));
+    expect(onSelect).toHaveBeenCalledWith("cr-1");
+  });
+});
+
+// ─── Product Engineering closure — remaining-view disposition audit ────────
+// Same law as Account Success, Marketing, and Finance: every manifest view
+// carries a binding OR a disposition — never both, never neither.
+
+describe("Product Engineering — remaining-view disposition audit", () => {
+  const manifest = getProjection("productengineering");
+  const bound = new Set<string>(REVIEWED_PRODUCT_ENGINEERING_VIEW_IDS);
+  const dispositions = new Map(
+    PRODUCT_ENGINEERING_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of PRODUCT_ENGINEERING_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...PRODUCT_ENGINEERING_VIEW_DISPOSITIONS,
+      ...PRODUCT_ENGINEERING_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("declares requiredKinds containing the manifest entity on every synthesis disposition", () => {
+    for (const record of PRODUCT_ENGINEERING_VIEW_DISPOSITIONS) {
+      if (record.disposition !== "synthesis") continue;
+      const view = manifest.views.find((entry) => entry.id === record.viewId);
+      expect(view).toBeTruthy();
+      expect(record.requiredKinds).toBeTruthy();
+      expect(record.requiredKinds).toContain(view!.entity);
+    }
+    for (const record of PRODUCT_ENGINEERING_VIEW_DISPOSITIONS) {
+      if (record.disposition === "synthesis") continue;
+      expect(record.requiredKinds).toBeUndefined();
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      PRODUCT_ENGINEERING_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of PRODUCT_ENGINEERING_VIEW_DISPOSITIONS) {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
   });

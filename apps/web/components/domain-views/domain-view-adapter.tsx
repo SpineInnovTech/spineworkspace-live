@@ -34,6 +34,12 @@ import { PayrollAdapter } from "@/components/domain-views/finance/payroll-adapte
 import { BankingAdapter } from "@/components/domain-views/finance/banking-adapter";
 import { TaxAdapter } from "@/components/domain-views/finance/tax-adapter";
 import { ComplianceAdapter } from "@/components/domain-views/finance/compliance-adapter";
+import { EngineeringDashboardAdapter } from "@/components/domain-views/productengineering/dashboard-adapter";
+import { RoadmapAdapter } from "@/components/domain-views/productengineering/roadmap-adapter";
+import { FeaturesAdapter } from "@/components/domain-views/productengineering/features-adapter";
+import { SprintsAdapter } from "@/components/domain-views/productengineering/sprints-adapter";
+import { DeploymentsAdapter } from "@/components/domain-views/productengineering/deployments-adapter";
+import { CodeReviewsAdapter } from "@/components/domain-views/productengineering/code-reviews-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -402,6 +408,66 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "finance.compliance": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <ComplianceAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "productengineering.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <EngineeringDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "productengineering.roadmap": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <RoadmapAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "productengineering.features": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <FeaturesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "productengineering.sprints": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SprintsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "productengineering.deployments": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <DeploymentsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "productengineering.code-reviews": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CodeReviewsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}
