@@ -163,6 +163,22 @@ block the Customer Zero go-live path unless the affected artifacts are on it.
    emit-layout changes that would break `dist/` consumers. Belongs to a
    dedicated TS-upgrade workstream. **Status: Pending.**
 
+6. **DNS/deploy-surface anomalies (zone exports 2026-09-17)** —
+   `omniroute.integratewise.ai.spineworkspace.com` is a nested record inside
+   the `spineworkspace.com` zone pointing at the OmniRoute tunnel —
+   probable zone error requiring Cloudflare-side cleanup (outside this
+   repo). `auth`, `connector`, `mcp`, `marketplace`, `admin`, and internal
+   labels have no explicit `spineworkspace.com` record and fall through to
+   the Vercel wildcard → web app; `auth` is provisioned on
+   `integratewise.ai`, the rest are unprovisioned at DNS level. Deploy
+   scripts `deploy-rc1.sh` / `pre-deploy-verify.sh` referenced a
+   nonexistent `tests/doctrine/` directory (removed 2026-09-18); both
+   scripts also target D1 migration paths that predate the
+   PostgreSQL-canonical ruling — their steps need re-validation before use.
+   **Status: Pending (zone cleanup + platform-label provisioning are
+   infrastructure actions outside the repo).**
+   Evidence: `docs/evidence/2026-09-18/dns-subdomain-inventory.md`.
+
 5. **Historical commit atomicity note** — `47dc4aaa` contains sidebar
    rendering that relies on the navigation group type expansion landed in
    `616cf440`. The branch tip is typechecked and tested; the intermediate

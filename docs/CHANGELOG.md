@@ -24,6 +24,22 @@ architecture decisions
 
 ### Fixed
 
+- **[SPINE-OPS]** Deploy scripts no longer invoke a nonexistent
+  `tests/doctrine/` directory — `deploy-rc1.sh` and `pre-deploy-verify.sh`
+  failed at step 1 with "No test files found". Remaining paths verified
+  present (`tests/thesis/` plus three service test files). DNS/deploy
+  anomalies recorded as tooling gap 6 in `docs/TRACEABILITY.md`: the
+  nested `omniroute.integratewise.ai.spineworkspace.com` zone record
+  (Cloudflare-side cleanup), unprovisioned platform labels falling through
+  the Vercel wildcard, and stale D1-migration steps in `deploy-rc1.sh`
+  flagged for re-validation.
+  - Proof: `bash -n` clean on both scripts; all remaining vitest path
+    arguments exist on disk.
+  - Boundary: scripts' D1 migration steps not re-validated (predate the
+    PostgreSQL-canonical ruling); zone anomalies are infrastructure
+    actions outside the repo.
+  - Evidence: `docs/evidence/2026-09-18/dns-subdomain-inventory.md`.
+
 - **[SPINE-OPS / SPINE-DOC]** Empty-file sweep per the new three-state file
   law. `scripts/doctrine-baseline.json` is now a deprecated stub recording
   that the doctrine ratchet was intentionally removed in `2448e71b` and

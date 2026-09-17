@@ -19,7 +19,7 @@ echo ""
 
 # ─── Step 1: Verify tests pass ───
 echo "Step 1: Running unit tests..."
-npx vitest run tests/functional/ tests/edge/ tests/doctrine/ --reporter=dot
+npx vitest run tests/functional/ tests/edge/ --reporter=dot
 echo "✅ Unit tests passed"
 echo ""
 

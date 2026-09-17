@@ -15,7 +15,7 @@ echo ""
 
 # ─── 1. Unit + Functional + Edge + Doctrine Tests ───
 echo "1. Running core test suite..."
-npx vitest run tests/functional/ tests/edge/ tests/doctrine/ tests/thesis/ \
+npx vitest run tests/functional/ tests/edge/ tests/thesis/ \
   services/intelligence/src/dispatch.test.ts \
   services/intelligence/src/memory-writeback.test.ts \
   services/iw-agent-runtime/src/tenant-brain-do.test.ts \
