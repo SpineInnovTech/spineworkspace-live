@@ -18,9 +18,18 @@ const nextConfig = {
       // Single Surface Law (§11.2) — Collapse duplicate namespaces into canonical /work and /projections
       { source: "/workbench", destination: "/work", permanent: true },
       { source: "/workbenches", destination: "/work", permanent: true },
-      { source: "/workspace", destination: "/work", permanent: true },
+      { source: "/workspace", destination: "/home", permanent: true },
       // NOTE: /home is served by the canonical (workspace) group — do not
       // redirect it to the legacy /work surface.
+
+      // Tranche 4 — Legacy route consolidation. Redirect duplicate/legacy
+      // routes to their canonical equivalents. Legacy page files are NOT
+      // deleted — only redirected. Deletion is a separate future tranche.
+      { source: "/tenant-landing", destination: "/", permanent: true },
+      { source: "/login", destination: "/sign-in", permanent: true },
+      { source: "/auth/login", destination: "/sign-in", permanent: true },
+      { source: "/app/work/dashboard", destination: "/home", permanent: true },
+      { source: "/app/admin/connectors", destination: "/platform/integrations", permanent: true },
 
       // Domain-as-Route normalization (§8.5, §11.5) — Redirect hardcoded department paths to projection lenses
       { source: "/sales", destination: "/projections/sales", permanent: true },
