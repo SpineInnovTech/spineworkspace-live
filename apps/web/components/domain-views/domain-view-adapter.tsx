@@ -47,6 +47,13 @@ import { RevOpsQuotaAdapter } from "@/components/domain-views/revops/quota-adapt
 import { RevOpsHealthAdapter } from "@/components/domain-views/revops/health-adapter";
 import { RevOpsTerritoriesAdapter } from "@/components/domain-views/revops/territories-adapter";
 import { RevOpsAnalyticsAdapter } from "@/components/domain-views/revops/analytics-adapter";
+import { SupportDashboardAdapter } from "@/components/domain-views/support/dashboard-adapter";
+import { SupportTicketsAdapter } from "@/components/domain-views/support/tickets-adapter";
+import { SupportCustomersAdapter } from "@/components/domain-views/support/customers-adapter";
+import { SupportKnowledgeAdapter } from "@/components/domain-views/support/knowledge-adapter";
+import { SupportSlaTrackerAdapter } from "@/components/domain-views/support/sla-tracker-adapter";
+import { SupportSatisfactionAdapter } from "@/components/domain-views/support/satisfaction-adapter";
+import { SupportAnalyticsAdapter } from "@/components/domain-views/support/analytics-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -553,29 +560,75 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "support.tickets": ({ entities, selectedId, onSelect }) => (
-    <div className="space-y-2">
-      {entities.map((entity) => (
-        <div
-          key={entity.id}
-          className={`p-3 rounded-lg border cursor-pointer transition-colors ${
-            selectedId === entity.id
-              ? "border-primary bg-primary/5"
-              : "border-border hover:bg-muted/50"
-          }`}
-          onClick={() => onSelect(entity.id)}
-        >
-          <div className="flex items-center justify-between">
-            <span className="font-medium text-sm">{entity.name}</span>
-            {entity.status && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-                {entity.status}
-              </span>
-            )}
-          </div>
-        </div>
-      ))}
-    </div>
+  "support.tickets": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SupportTicketsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "support.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SupportDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "support.customers": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SupportCustomersAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "support.knowledge": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SupportKnowledgeAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "support.sla-tracker": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SupportSlaTrackerAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "support.satisfaction": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SupportSatisfactionAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "support.analytics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SupportAnalyticsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
   ),
   "account-success.at-risk": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <AtRiskAdapter

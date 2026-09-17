@@ -52,6 +52,13 @@ import { RevOpsQuotaAdapter } from "@/components/domain-views/revops/quota-adapt
 import { RevOpsHealthAdapter } from "@/components/domain-views/revops/health-adapter";
 import { RevOpsTerritoriesAdapter } from "@/components/domain-views/revops/territories-adapter";
 import { RevOpsAnalyticsAdapter } from "@/components/domain-views/revops/analytics-adapter";
+import { SupportDashboardAdapter } from "@/components/domain-views/support/dashboard-adapter";
+import { SupportTicketsAdapter } from "@/components/domain-views/support/tickets-adapter";
+import { SupportCustomersAdapter } from "@/components/domain-views/support/customers-adapter";
+import { SupportKnowledgeAdapter } from "@/components/domain-views/support/knowledge-adapter";
+import { SupportSlaTrackerAdapter } from "@/components/domain-views/support/sla-tracker-adapter";
+import { SupportSatisfactionAdapter } from "@/components/domain-views/support/satisfaction-adapter";
+import { SupportAnalyticsAdapter } from "@/components/domain-views/support/analytics-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -118,6 +125,12 @@ import {
   REVOPS_DONOR_RUNTIME_BINDINGS,
   REVOPS_VIEW_DISPOSITIONS,
   REVOPS_CAPABILITY_DISPOSITIONS,
+  REVIEWED_SUPPORT_VIEW_IDS,
+  SUPPORT_DONOR_RUNTIME_BINDINGS,
+  SUPPORT_VIEW_DISPOSITIONS,
+  SUPPORT_CAPABILITY_DISPOSITIONS,
+  SERVICE_VIEW_DISPOSITIONS,
+  SERVICE_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -618,6 +631,80 @@ describe("explicit donor runtime bindings", () => {
     );
     expect(getDonorRuntimeBinding("revops", "handoff")).toBeNull();
     expect(getDonorRuntimeBinding("revops", "attribution")).toBeNull();
+
+    const supportExpected = REVIEWED_SUPPORT_VIEW_IDS.map((viewId) => ({
+      projectionId: "support" as const,
+      viewId,
+    }));
+    const supportCompiled = compileDonorRuntimeBindings(
+      SUPPORT_DONOR_RUNTIME_BINDINGS,
+      supportExpected
+    );
+    expect([...supportCompiled.keys()]).toEqual(
+      supportExpected.map(donorRuntimeBindingKey)
+    );
+    expect(supportCompiled.get("support/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "support.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "support_metric",
+        receivingAdapter: "support.dashboard",
+      })
+    );
+    expect(supportCompiled.get("support/tickets")).toEqual(
+      expect.objectContaining({
+        host: "support.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "ticket",
+        receivingAdapter: "support.tickets",
+      })
+    );
+    expect(supportCompiled.get("support/customers")).toEqual(
+      expect.objectContaining({
+        host: "support.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "customer",
+        receivingAdapter: "support.customers",
+      })
+    );
+    expect(supportCompiled.get("support/knowledge")).toEqual(
+      expect.objectContaining({
+        host: "support.spineworkspace.com",
+        viewKind: "canvas",
+        viewEntity: "article",
+        receivingAdapter: "support.knowledge",
+      })
+    );
+    expect(supportCompiled.get("support/sla-tracker")).toEqual(
+      expect.objectContaining({
+        host: "support.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "sla_metric",
+        receivingAdapter: "support.sla-tracker",
+      })
+    );
+    expect(supportCompiled.get("support/satisfaction")).toEqual(
+      expect.objectContaining({
+        host: "support.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "csat_metric",
+        receivingAdapter: "support.satisfaction",
+      })
+    );
+    expect(supportCompiled.get("support/analytics")).toEqual(
+      expect.objectContaining({
+        host: "support.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "support_metric",
+        receivingAdapter: "support.analytics",
+      })
+    );
+    expect(getDonorRuntimeBinding("support", "escalations")).toBeNull();
+    expect(getDonorRuntimeBinding("support", "csat")).toBeNull();
+    expect(getDonorRuntimeBinding("support", "sla")).toBeNull();
+    expect(getDonorRuntimeBinding("support", "sessions")).toBeNull();
+    expect(getDonorRuntimeBinding("service", "dashboard")).toBeNull();
+    expect(getDonorRuntimeBinding("service", "tickets")).toBeNull();
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -736,6 +823,14 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/revops/territories-adapter.tsx",
       "components/domain-views/revops/analytics-adapter.tsx",
       "components/domain-views/revops/shared.tsx",
+      "components/domain-views/support/dashboard-adapter.tsx",
+      "components/domain-views/support/tickets-adapter.tsx",
+      "components/domain-views/support/customers-adapter.tsx",
+      "components/domain-views/support/knowledge-adapter.tsx",
+      "components/domain-views/support/sla-tracker-adapter.tsx",
+      "components/domain-views/support/satisfaction-adapter.tsx",
+      "components/domain-views/support/analytics-adapter.tsx",
+      "components/domain-views/support/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -9002,6 +9097,672 @@ describe("RevOps — remaining-view disposition audit", () => {
       expect(recorded.has(id)).toBe(true);
     }
     for (const record of REVOPS_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+// ─── Support — dashboard + tickets + customers + knowledge + sla-tracker + ──
+// ─── satisfaction + analytics (closure tranche) ─────────────────────────────
+//
+// Real donors: service/dashboard.tsx, service/customers-view.tsx,
+// service/knowledge-view.tsx, service/sla-dashboard-view.tsx,
+// service/satisfaction-view.tsx, service/analytics-view.tsx, and
+// service/service-views.tsx (ServiceTicketsView) at a21b905 — the service
+// donor directory backs the support projection per the donor catalog.
+// escalations has no donor view anywhere (only an escalationRate aggregate)
+// and csat/sla/sessions are catalog-appended non-canonical ids — all four
+// deferred (see disposition audit below). The legacy 'service' projection is
+// shadowed by 'support' via HOST_TO_PROJECTION and all its views defer.
+
+describe("SupportDashboardAdapter", () => {
+  function metric(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "support_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderDashboard(
+    records = [
+      metric("m-1", "Open tickets", {
+        value: 42,
+        unit: "tickets",
+        period: "today",
+        trend: "up",
+        recorded_at: "2026-08-09T00:00:00.000Z",
+      }),
+      metric("m-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <SupportDashboardAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized metric fields verbatim", () => {
+    renderDashboard();
+    const header = screen.getByText("Support truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(header?.textContent).toContain("1 without a value");
+    expect(screen.getByRole("button", { name: "Select Open tickets" })).toBeTruthy();
+    expect(screen.getByText("42")).toBeTruthy();
+    expect(screen.getByText("tickets")).toBeTruthy();
+    expect(screen.getByText("today")).toBeTruthy();
+    expect(screen.getByText("up")).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(screen.getByRole("status", { name: "Empty support dashboard" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDashboard([{ ...metric("x", "Wrong", {}), entity_type: "ticket" }]);
+    expect(
+      screen.getByRole("status", { name: "Support dashboard unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("never fabricates the donor's hardcoded change copy or health coloring", () => {
+    renderDashboard();
+    expect(screen.queryByText(/vs last week|improvement/i)).toBeNull();
+    expect(screen.queryByText(/healthy|critical|unhealthy|good|bad/i)).toBeNull();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select Open tickets" }));
+    expect(onSelect).toHaveBeenCalledWith("m-1");
+  });
+});
+
+describe("SupportTicketsAdapter", () => {
+  function ticket(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "ticket",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderTickets(
+    records = [
+      ticket("t-1", "Cannot sign in", {
+        ticket_id: "T-1042",
+        customer_name: "Acme Corp",
+        priority: "high",
+        status: "in_progress",
+        assignee: "Riya",
+        sla: "Gold 4h",
+        created_at: "2026-08-08T10:00:00.000Z",
+      }),
+      ticket("t-2", "Bare ticket", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <SupportTicketsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized ticket fields verbatim", () => {
+    renderTickets();
+    const header = screen.getByText("Ticket evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized tickets");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select Cannot sign in" })).toBeTruthy();
+    expect(screen.getByText("T-1042")).toBeTruthy();
+    expect(screen.getByText("Acme Corp")).toBeTruthy();
+    expect(screen.getByText("high")).toBeTruthy();
+    expect(screen.getByText("in progress")).toBeTruthy();
+    expect(screen.getByText("Riya")).toBeTruthy();
+    expect(screen.getByText("Gold 4h")).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderTickets([]);
+    expect(screen.getByRole("status", { name: "Empty support tickets" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderTickets([{ ...ticket("x", "Wrong", {}), entity_type: "customer" }]);
+    expect(
+      screen.getByRole("status", { name: "Support tickets unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderTickets();
+    await user.click(screen.getByRole("button", { name: "Select Cannot sign in" }));
+    expect(onSelect).toHaveBeenCalledWith("t-1");
+  });
+});
+
+describe("SupportCustomersAdapter", () => {
+  function customer(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "customer",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderCustomers(
+    records = [
+      customer("c-1", "Acme Corp", {
+        tier: "enterprise",
+        health_score: 82,
+        open_tickets: 3,
+        avg_resolution_time: "4h",
+      }),
+      customer("c-2", "Bare customer", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <SupportCustomersAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized customer fields verbatim", () => {
+    renderCustomers();
+    const header = screen.getByText("Customer evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized customers");
+    expect(header?.textContent).toContain("1 without a health score");
+    expect(screen.getByRole("button", { name: "Select Acme Corp" })).toBeTruthy();
+    expect(screen.getByText("enterprise")).toBeTruthy();
+    expect(screen.getByText("82")).toBeTruthy();
+    expect(screen.getByText("4h")).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderCustomers([]);
+    expect(
+      screen.getByRole("status", { name: "Empty support customers" })
+    ).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderCustomers([{ ...customer("x", "Wrong", {}), entity_type: "ticket" }]);
+    expect(
+      screen.getByRole("status", { name: "Support customers unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("never converts a health score into a health verdict", () => {
+    renderCustomers();
+    expect(screen.queryByText(/healthy|unhealthy|at risk|critical|good|poor/i)).toBeNull();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderCustomers();
+    await user.click(screen.getByRole("button", { name: "Select Acme Corp" }));
+    expect(onSelect).toHaveBeenCalledWith("c-1");
+  });
+});
+
+describe("SupportKnowledgeAdapter", () => {
+  function article(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "article",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderKnowledge(
+    records = [
+      article("a-1", "Reset your password", {
+        category: "Account",
+        excerpt: "Steps to reset a forgotten password.",
+        view_count: 1204,
+        helpfulness_rating: 91,
+        updated_at: "2026-08-05T00:00:00.000Z",
+      }),
+      article("a-2", "Bare article", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <SupportKnowledgeAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized article fields verbatim", () => {
+    renderKnowledge();
+    const header = screen.getByText("Knowledge evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized articles");
+    expect(screen.getByRole("button", { name: "Select Reset your password" })).toBeTruthy();
+    expect(screen.getByText("Account")).toBeTruthy();
+    expect(screen.getByText("Steps to reset a forgotten password.")).toBeTruthy();
+    const card = screen.getByRole("article", { name: "Reset your password" });
+    expect(card.textContent).toContain("1204");
+    expect(card.textContent).toContain("91%");
+  });
+
+  it("renders an honest empty state", () => {
+    renderKnowledge([]);
+    expect(
+      screen.getByRole("status", { name: "Empty support knowledge" })
+    ).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderKnowledge([{ ...article("x", "Wrong", {}), entity_type: "ticket" }]);
+    expect(
+      screen.getByRole("status", { name: "Support knowledge unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderKnowledge();
+    await user.click(
+      screen.getByRole("button", { name: "Select Reset your password" })
+    );
+    expect(onSelect).toHaveBeenCalledWith("a-1");
+  });
+});
+
+describe("SupportSlaTrackerAdapter", () => {
+  function sla(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "sla_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderSla(
+    records = [
+      sla("s-1", "First response", {
+        target: "4h",
+        actual: "3.2h",
+        status: "within_sla",
+      }),
+      sla("s-2", "Bare metric", { breached: true }),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <SupportSlaTrackerAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized SLA fields verbatim", () => {
+    renderSla();
+    const header = screen.getByText("SLA evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select First response" })).toBeTruthy();
+    expect(screen.getByText("4h")).toBeTruthy();
+    expect(screen.getByText("3.2h")).toBeTruthy();
+    expect(screen.getByText("within sla")).toBeTruthy();
+  });
+
+  it("never derives breach state from a breached flag or target-vs-actual math", () => {
+    renderSla();
+    // The bare metric carries `breached: true` but no authorized status —
+    // the adapter must disclose Not available, not derive a breach verdict.
+    const bareRow = screen
+      .getByRole("button", { name: "Select Bare metric" })
+      .closest("tr");
+    expect(bareRow?.textContent).toContain("Not available");
+    expect(bareRow?.textContent).not.toMatch(/breach|within sla/i);
+  });
+
+  it("renders an honest empty state", () => {
+    renderSla([]);
+    expect(screen.getByRole("status", { name: "Empty SLA tracker" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderSla([{ ...sla("x", "Wrong", {}), entity_type: "ticket" }]);
+    expect(screen.getByRole("status", { name: "SLA tracker unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderSla();
+    await user.click(screen.getByRole("button", { name: "Select First response" }));
+    expect(onSelect).toHaveBeenCalledWith("s-1");
+  });
+});
+
+describe("SupportSatisfactionAdapter", () => {
+  function csat(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "csat_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderSatisfaction(
+    records = [
+      csat("cs-1", "Overall CSAT", {
+        score: 87,
+        scale: "percent",
+        response_count: 342,
+        period: "Q3 2026",
+        recorded_at: "2026-08-01T00:00:00.000Z",
+      }),
+      csat("cs-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <SupportSatisfactionAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized satisfaction fields verbatim", () => {
+    renderSatisfaction();
+    const header = screen.getByText("Satisfaction evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(header?.textContent).toContain("1 without a score");
+    expect(screen.getByRole("button", { name: "Select Overall CSAT" })).toBeTruthy();
+    expect(screen.getByText("87")).toBeTruthy();
+    expect(screen.getByText("percent")).toBeTruthy();
+    expect(screen.getByText("342")).toBeTruthy();
+    expect(screen.getByText("Q3 2026")).toBeTruthy();
+  });
+
+  it("never recomputes a distribution or aggregate from partial records", () => {
+    renderSatisfaction();
+    expect(screen.queryByText(/distribution|1 star|2 star|5 star/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderSatisfaction([]);
+    expect(
+      screen.getByRole("status", { name: "Empty satisfaction view" })
+    ).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderSatisfaction([{ ...csat("x", "Wrong", {}), entity_type: "ticket" }]);
+    expect(
+      screen.getByRole("status", { name: "Satisfaction view unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderSatisfaction();
+    await user.click(screen.getByRole("button", { name: "Select Overall CSAT" }));
+    expect(onSelect).toHaveBeenCalledWith("cs-1");
+  });
+});
+
+describe("SupportAnalyticsAdapter", () => {
+  function metric(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "support_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderAnalytics(
+    records = [
+      metric("m-1", "SLA compliance", {
+        value: 96,
+        unit: "percent",
+        period: "30d",
+        trend: "flat",
+        recorded_at: "2026-08-09T00:00:00.000Z",
+      }),
+      metric("m-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <SupportAnalyticsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized metric fields verbatim", () => {
+    renderAnalytics();
+    const header = screen.getByText("Support analytics evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(screen.getByRole("button", { name: "Select SLA compliance" })).toBeTruthy();
+    const card = screen.getByRole("article", { name: "SLA compliance" });
+    expect(card.textContent).toContain("96");
+    expect(card.textContent).toContain("percent");
+    expect(card.textContent).toContain("30d");
+    expect(card.textContent).toContain("flat");
+  });
+
+  it("renders an honest empty state", () => {
+    renderAnalytics([]);
+    expect(
+      screen.getByRole("status", { name: "Empty support analytics" })
+    ).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderAnalytics([{ ...metric("x", "Wrong", {}), entity_type: "ticket" }]);
+    expect(
+      screen.getByRole("status", { name: "Support analytics unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderAnalytics();
+    await user.click(screen.getByRole("button", { name: "Select SLA compliance" }));
+    expect(onSelect).toHaveBeenCalledWith("m-1");
+  });
+});
+
+// ─── Support closure — remaining-view disposition audit ────────────────────
+// Same law as the other closed projections: every manifest view carries a
+// binding OR a disposition — never both, never neither.
+
+describe("Support — remaining-view disposition audit", () => {
+  const manifest = getProjection("support");
+  const bound = new Set<string>(REVIEWED_SUPPORT_VIEW_IDS);
+  const dispositions = new Map(
+    SUPPORT_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of SUPPORT_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...SUPPORT_VIEW_DISPOSITIONS,
+      ...SUPPORT_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("declares requiredKinds containing the manifest entity on every synthesis disposition", () => {
+    for (const record of SUPPORT_VIEW_DISPOSITIONS) {
+      if (record.disposition !== "synthesis") continue;
+      const view = manifest.views.find((entry) => entry.id === record.viewId);
+      expect(view).toBeTruthy();
+      expect(record.requiredKinds).toBeTruthy();
+      expect(record.requiredKinds).toContain(view!.entity);
+    }
+    for (const record of SUPPORT_VIEW_DISPOSITIONS) {
+      if (record.disposition === "synthesis") continue;
+      expect(record.requiredKinds).toBeUndefined();
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      SUPPORT_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of SUPPORT_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+// ─── Service (legacy alias) — disposition audit ────────────────────────────
+// The 'service' projection is shadowed by 'support' via HOST_TO_PROJECTION.
+// Every runtime view defers rather than binding a parallel service.*
+// identity; capability surfaces are platform-links.
+
+describe("Service — legacy-projection disposition audit", () => {
+  const manifest = getProjection("service");
+  const dispositions = new Map(
+    SERVICE_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view a disposition — no service view is bound", () => {
+    const missing: string[] = [];
+    for (const view of manifest.views) {
+      if (!dispositions.has(view.id)) missing.push(view.id);
+      expect(getDonorRuntimeBinding("service", view.id)).toBeNull();
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...SERVICE_VIEW_DISPOSITIONS,
+      ...SERVICE_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      SERVICE_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of SERVICE_VIEW_DISPOSITIONS) {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
   });

@@ -70,7 +70,15 @@ export const REVIEWED_SALES_VIEW_IDS = [
   "client-detail",
   "analytics",
 ] as const;
-export const REVIEWED_SUPPORT_VIEW_IDS = ["tickets"] as const;
+export const REVIEWED_SUPPORT_VIEW_IDS = [
+  "tickets",
+  "dashboard",
+  "customers",
+  "knowledge",
+  "sla-tracker",
+  "satisfaction",
+  "analytics",
+] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
   "dashboard",
   "campaigns",
@@ -641,7 +649,7 @@ export const SUPPORT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
       repository: "integratewise/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
       sourcePath: "components/l1/service/service-views.tsx",
-      sourceExport: "TicketsTable",
+      sourceExport: "ServiceTicketsView",
     },
     decision: "Adapt",
     rationale:
@@ -653,6 +661,150 @@ export const SUPPORT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     canvasBlockIds: ["support.tickets.table", "support.tickets.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "support.tickets.authorized-table",
+  },
+  {
+    projectionId: "support",
+    host: "support.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "support_metric",
+    entityKinds: ["support_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/service/dashboard.tsx",
+      sourceExport: "ServiceDashboard",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor service dashboard into an authorized metric table over Spine support_metric records; name, value, unit, period, and trend render verbatim as independent evidence — the donor's hardcoded change copy ('-7m vs last week') and threshold-based health coloring are never reproduced.",
+    receivingAdapter: "support.dashboard",
+    readQuery: "projection.support.dashboard",
+    governedCommands: ["support.metric.propose-update"],
+    capabilityIds: ["support.dashboard.read", "support.metric.update.propose"],
+    canvasBlockIds: ["support.dashboard.records", "support.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "support.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "support",
+    host: "support.spineworkspace.com",
+    viewId: "customers",
+    viewKind: "table",
+    viewEntity: "customer",
+    entityKinds: ["customer"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/service/customers-view.tsx",
+      sourceExport: "CustomersView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor customer view into an authorized customer table over Spine customer records; tier, health score, open ticket count, and average resolution time render verbatim as independent evidence — the donor's threshold-band health coloring is never reproduced, and a health verdict is never inferred from the score.",
+    receivingAdapter: "support.customers",
+    readQuery: "projection.support.customers",
+    governedCommands: ["support.customer.propose-update"],
+    capabilityIds: ["support.customers.read", "support.customer.update.propose"],
+    canvasBlockIds: ["support.customers.table", "support.customers.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "support.customers.authorized-table",
+  },
+  {
+    projectionId: "support",
+    host: "support.spineworkspace.com",
+    viewId: "knowledge",
+    viewKind: "canvas",
+    viewEntity: "article",
+    entityKinds: ["article"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/service/knowledge-view.tsx",
+      sourceExport: "KnowledgeView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor knowledge view into an authorized canvas of article cards over Spine article records; category, excerpt, view count, helpfulness rating, and updated date render verbatim as independent evidence — helpfulness is never recomputed and no coverage or deflection verdict is inferred from counts.",
+    receivingAdapter: "support.knowledge",
+    readQuery: "projection.support.knowledge",
+    governedCommands: ["support.article.propose-update"],
+    capabilityIds: ["support.knowledge.read", "support.article.update.propose"],
+    canvasBlockIds: ["support.knowledge.canvas", "support.knowledge.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "support.knowledge.authorized-canvas",
+  },
+  {
+    projectionId: "support",
+    host: "support.spineworkspace.com",
+    viewId: "sla-tracker",
+    viewKind: "dashboard",
+    viewEntity: "sla_metric",
+    entityKinds: ["sla_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/service/sla-dashboard-view.tsx",
+      sourceExport: "ServiceSLADashboardView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor SLA dashboard into an authorized metric table over Spine sla_metric records; name, target, actual, and status render verbatim as independent evidence — the donor derived status from a breached flag and this adapter never re-derives breach state from a target-vs-actual comparison.",
+    receivingAdapter: "support.sla-tracker",
+    readQuery: "projection.support.sla-tracker",
+    governedCommands: ["support.sla.propose-update"],
+    capabilityIds: ["support.sla-tracker.read", "support.sla.update.propose"],
+    canvasBlockIds: ["support.sla-tracker.records", "support.sla-tracker.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "support.sla-tracker.authorized-dashboard",
+  },
+  {
+    projectionId: "support",
+    host: "support.spineworkspace.com",
+    viewId: "satisfaction",
+    viewKind: "dashboard",
+    viewEntity: "csat_metric",
+    entityKinds: ["csat_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/service/satisfaction-view.tsx",
+      sourceExport: "SatisfactionView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor satisfaction view into an authorized metric table over Spine csat_metric records; score, scale, response count, and period render verbatim as independent evidence — the donor aggregated a star distribution from raw responses and this adapter never recomputes scores or distributions from partial records.",
+    receivingAdapter: "support.satisfaction",
+    readQuery: "projection.support.satisfaction",
+    governedCommands: ["support.csat.propose-update"],
+    capabilityIds: ["support.satisfaction.read", "support.csat.update.propose"],
+    canvasBlockIds: ["support.satisfaction.records", "support.satisfaction.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "support.satisfaction.authorized-dashboard",
+  },
+  {
+    projectionId: "support",
+    host: "support.spineworkspace.com",
+    viewId: "analytics",
+    viewKind: "dashboard",
+    viewEntity: "support_metric",
+    entityKinds: ["support_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/service/analytics-view.tsx",
+      sourceExport: "ServiceAnalyticsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor service analytics into authorized metric cards over Spine support_metric records; SLA compliance, escalation rate, resolution time, and first-contact resolution render only as authorized metric values — never recomputed from ticket records — and no support-wide roll-up is fabricated when metrics are absent.",
+    receivingAdapter: "support.analytics",
+    readQuery: "projection.support.analytics",
+    governedCommands: ["support.metric.propose-update"],
+    capabilityIds: ["support.analytics.read", "support.metric.update.propose"],
+    canvasBlockIds: ["support.analytics.records", "support.analytics.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "support.analytics.authorized-dashboard",
   },
 ] as const;
 
@@ -1646,6 +1798,93 @@ export const REVOPS_CAPABILITY_DISPOSITIONS: readonly RevOpsDispositionRecord[] 
   disposition: "platform-link" as const,
   rationale:
     "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
+export interface SupportDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const SUPPORT_VIEW_DISPOSITIONS: readonly SupportDispositionRecord[] = [
+  {
+    viewId: "escalations",
+    disposition: "defer",
+    rationale:
+      "No donor source exists for an escalation surface in components/l1/service at a21b905 — the donor inventory covers dashboard, tickets, customers, knowledge, SLA, satisfaction, analytics, sessions, and fabric-admin only; escalationRate is an aggregate field in the analytics donor, not an escalation record view. Deferred until a canonical escalation contract or donor evidence exists; the view fails closed rather than rendering a fabricated escalation list.",
+  },
+  {
+    viewId: "csat",
+    disposition: "defer",
+    rationale:
+      "Donor-catalog-appended id duplicating the bound canonical 'satisfaction' view (csat_metric) — binding it would create a parallel surface for the same domain, the anti-pattern the registry exists to prevent. Deferred; the canonical satisfaction binding covers the surface.",
+  },
+  {
+    viewId: "sla",
+    disposition: "defer",
+    rationale:
+      "Donor-catalog-appended id duplicating the bound canonical 'sla-tracker' view (sla_metric) — binding it would create a parallel surface for the same domain. Deferred; the canonical sla-tracker binding covers the surface.",
+  },
+  {
+    viewId: "sessions",
+    disposition: "defer",
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view: 'sessions' (feed/'Support Session') was appended by the donor catalog but the canonical Support manifest declares no sessions surface. Deferred until the canonical manifest declares the view — catalog vocabulary alone does not create product surface identity.",
+  },
+];
+
+/**
+ * Support manifest capability surfaces: skills, agents, workflows,
+ * contextAssembly, and aiModels resolve through the governed capability
+ * layer by construction — recorded so the audit accounts for every
+ * manifest surface without pretending they are view bindings.
+ */
+export const SUPPORT_CAPABILITY_DISPOSITIONS: readonly SupportDispositionRecord[] = [
+  "ticket-summary",
+  "resolution-suggest",
+  "support-twin",
+  "sla-breach",
+  "ticket-routing",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
+/**
+ * The 'service' projection is a legacy manifest shadowed by the 'support'
+ * projection: HOST_TO_PROJECTION resolves service.* hosts to 'support', so
+ * the service manifest is never the live render target. All of its views —
+ * canonical and donor-catalog-appended — are deferred rather than bound a
+ * second time under a parallel service.* identity; their canonical surfaces
+ * are covered by the support.* bindings above.
+ */
+export interface ServiceDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const SERVICE_VIEW_DISPOSITIONS: readonly ServiceDispositionRecord[] = [
+  "dashboard",
+  "tickets",
+  "customers",
+  "knowledge",
+  "csat",
+  "sla",
+  "escalations",
+  "agents",
+].map((viewId) => ({
+  viewId,
+  disposition: "defer" as const,
+  rationale:
+    "Legacy projection shadowed by the 'support' projection — HOST_TO_PROJECTION resolves service.* hosts to support, so the service manifest is never the live render target. Deferred rather than creating parallel service.* bindings duplicating the same domain; canonical surfaces live under the support.* bindings.",
+}));
+
+export const SERVICE_CAPABILITY_DISPOSITIONS: readonly ServiceDispositionRecord[] = [
+  "ticket-triage",
+  "service-twin",
+  "escalation-workflow",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows) on the legacy service projection — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
 }));
 
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
