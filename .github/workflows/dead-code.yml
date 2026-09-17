@@ -1,0 +1,107 @@
+name: Dead Code Report
+
+# Weekly dead-code scan (knip). Report-only — never blocks merges.
+# Publishes a step summary, uploads JSON + markdown artifacts, and maintains a
+# single rolling tracking issue with the latest findings.
+# Local: pnpm run check:dead-code
+
+on:
+  schedule:
+    - cron: "0 9 * * 1" # Mondays 09:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: dead-code-report
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "22"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  scan:
+    name: knip dead-code scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Scan — markdown report
+        run: |
+          pnpm exec knip --reporter markdown --no-config-hints > dead-code-report.md || true
+          wc -l dead-code-report.md
+
+      - name: Scan — JSON report
+        run: pnpm exec knip --reporter json --no-config-hints > dead-code-report.json || true
+
+      - name: Publish step summary
+        run: |
+          echo "## Dead Code Report ($(date -u +%Y-%m-%d))" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          cat dead-code-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dead-code-report-${{ github.run_id }}
+          path: |
+            dead-code-report.md
+            dead-code-report.json
+          retention-days: 90
+
+      - name: Update tracking issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = 'dead-code-report-tracking';
+            const title = 'Dead code report (knip)';
+            let body = fs.readFileSync('dead-code-report.md', 'utf8');
+            const limit = 65000;
+            if (body.length > limit) {
+              body = body.slice(0, limit) + '\n\n*…truncated — see workflow run artifacts for the full report.*';
+            }
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            body = `<!-- ${marker} -->\nLatest run: ${runUrl} (${new Date().toISOString().slice(0, 10)})\n\n${body}`;
+
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 100,
+            });
+            const existing = issues.find(i => i.body && i.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                title,
+                body,
+              });
+              core.info(`Updated tracking issue #${existing.number}`);
+            } else {
+              const { data: created } = await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+              });
+              core.info(`Created tracking issue #${created.number}`);
+            }
