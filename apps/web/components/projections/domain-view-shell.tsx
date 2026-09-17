@@ -15,6 +15,7 @@ import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
 import { DomainViewAdapter } from "@/components/domain-views/domain-view-adapter";
 import { CanonicalOperationalView } from "./canonical-operational-view";
 import { getDonorRuntimeBinding } from "@/lib/projection-registry/view-bindings";
+import { getProjectionOrNull } from "@/lib/projection-registry/registry";
 
 import {
   ContextActionSlot,
@@ -453,9 +454,19 @@ export function DomainViewShell({
   const payload = authorizedPayload;
   const profile = payload.workbench.profile;
   const runtimeBinding = getDonorRuntimeBinding(profile.projectionId ?? "", view.id);
+  // The binding pins the projection's canonical host. The request host may be a
+  // normalization alias (cs -> account-success), so the check accepts either the
+  // request hostname or the resolved projection's canonical host — the binding
+  // key already ties it to the authorized projectionId.
+  const canonicalProjectionHost = (() => {
+    const manifest = profile.projectionId ? getProjectionOrNull(profile.projectionId) : null;
+    return manifest ? `${manifest.host}.spineworkspace.com` : null;
+  })();
   const hasExactDonorBinding =
     Boolean(runtimeBinding) &&
-    runtimeBinding?.host === profile.dimensions.hostname &&
+    (runtimeBinding?.host === profile.dimensions.hostname ||
+      (canonicalProjectionHost !== null &&
+        runtimeBinding?.host === canonicalProjectionHost)) &&
     runtimeBinding?.viewKind === view.kind &&
     (runtimeBinding?.viewEntity === view.entity || runtimeBinding?.entityKinds.includes(view.entity));
 

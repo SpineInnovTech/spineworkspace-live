@@ -57,6 +57,7 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "engagement-log",
   "meetings",
   "calendar",
+  "cs-today",
 ] as const;
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
@@ -309,6 +310,30 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     canvasBlockIds: ["cs.calendar.agenda", "cs.calendar.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.calendar.authorized-agenda",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "cs-today",
+    viewKind: "dashboard",
+    viewEntity: "account",
+    entityKinds: ["account"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/cs-today-view.tsx",
+      sourceExport: "CSTodayView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor CS Today surface into an attention-ordered account dashboard over authorized Spine accounts; ordering is driven only by authorized signal severity, and accounts carry health, ARR, and renewal evidence when the metadata provides it — no fabricated priorities.",
+    receivingAdapter: "account-success.cs-today",
+    readQuery: "projection.account-success.cs-today",
+    governedCommands: ["cs.account.propose-engagement"],
+    capabilityIds: ["cs.cs-today.read", "cs.account.engagement.propose"],
+    canvasBlockIds: ["cs.cs-today.attention", "cs.cs-today.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.cs-today.authorized-dashboard",
   },
 ] as const;
 

@@ -686,3 +686,154 @@ describe("projection runtime shell", () => {
     expect(screen.queryByRole("button", { name: "Twin" })).toBeNull();
   });
 });
+
+describe("cs host alias resolution", () => {
+  afterEach(cleanup);
+
+  const atRiskView: ResolvedWorkView = {
+    id: "at-risk",
+    label: "At-Risk Accounts",
+    path: "at-risk",
+    kind: "table",
+    entity: "account",
+    description: "Accounts with churn or renewal risk",
+  };
+
+  const tasksView: ResolvedWorkView = {
+    id: "tasks",
+    label: "Tasks",
+    path: "tasks",
+    kind: "table",
+    entity: "task",
+    description: "Task management and assignments",
+  };
+
+  const accountEntity = {
+    id: "account-1",
+    entity_type: "account",
+    name: "Acme Corp",
+    status: "at_risk",
+    metadata: { health_score: 42, churn_risk: "high" },
+    source_tool: "hubspot",
+    source_id: "acct-1",
+    tenant_id: "tenant-1",
+    created_at: "2026-08-01T08:00:00.000Z",
+    updated_at: "2026-08-09T07:55:00.000Z",
+    provenance: {
+      source_tool_id: "hubspot",
+      source_tool_name: "HubSpot",
+      raw_id: "acct-1",
+      synced_at: "2026-08-09T07:55:00.000Z",
+      confidence: 0.9,
+    },
+  };
+
+  const accountSignal = {
+    id: "signal-acct-1",
+    type: "renewal_risk",
+    severity: "high" as const,
+    entity_id: "account-1",
+    entity_type: "account",
+    title: "Renewal risk elevated",
+    description: "Health declined.",
+    data: {},
+    created_at: "2026-08-09T07:56:00.000Z",
+    acknowledged: false,
+  };
+
+  function csProfile(view_: ResolvedWorkView): ResolvedProjectionProfile {
+    return profile({
+      projectionId: "account-success",
+      selectedView: view_,
+      navigation: { common: [], work: [view_], ecosystem: [], platform: [] },
+      dimensions: {
+        tenantId: "tenant-1",
+        workspaceId: "workspace-1",
+        principalId: "principal-1",
+        hostname: "cs.spineworkspace.com",
+        roleIds: ["cs"],
+        departmentIds: ["account-success"],
+        industryId: null,
+        activeEntityId: null,
+        activeWorkId: null,
+        policySnapshotId: "policy-1",
+      },
+    });
+  }
+
+  function csPayload(
+    view_: ResolvedWorkView,
+    entities: Record<string, (typeof accountEntity)[]>
+  ): AuthorizedProjectionPayload {
+    const body = payload({ profile: csProfile(view_), entities });
+    body.workbench.projection_id = "account-success";
+    body.workbench.signals = [accountSignal];
+    return body;
+  }
+
+  it("dispatches a bound adapter through the cs host alias to the canonical projection", () => {
+    render(
+      <DomainViewShell
+        status="ready"
+        requestedViewPath="at-risk"
+        view={atRiskView}
+        authorizedPayload={csPayload(atRiskView, { account: [accountEntity] })}
+        activeContext={null}
+        now={now}
+      />
+    );
+
+    expect(screen.getByText("Risk truth")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Select Acme Corp" })).toBeTruthy();
+  });
+
+  it("does not silently inherit: an unbound view under the cs alias renders the canonical fallback", () => {
+    const taskEntity = {
+      ...accountEntity,
+      id: "task-1",
+      entity_type: "task",
+      name: "Prepare QBR deck",
+      metadata: {},
+    };
+    render(
+      <DomainViewShell
+        status="ready"
+        requestedViewPath="tasks"
+        view={tasksView}
+        authorizedPayload={csPayload(tasksView, { task: [taskEntity] })}
+        activeContext={null}
+        now={now}
+      />
+    );
+
+    expect(screen.queryByText("Risk truth")).toBeNull();
+    expect(screen.getByRole("status", { name: "Source freshness" })).toBeTruthy();
+    expect(screen.getByText("Prepare QBR deck")).toBeTruthy();
+  });
+
+  it("fails closed for an unreviewed view under the cs alias", () => {
+    const unreviewed: ResolvedWorkView = {
+      id: "mystery",
+      label: "Mystery",
+      path: "mystery",
+      kind: "table",
+      entity: "account",
+      description: "Not yet accepted",
+    };
+    render(
+      <DomainViewShell
+        status="ready"
+        requestedViewPath="mystery"
+        view={unreviewed}
+        authorizedPayload={csPayload(unreviewed, { account: [accountEntity] })}
+        activeContext={null}
+        now={now}
+      />
+    );
+
+    expect(
+      screen.getByRole("status", { name: "Authorized donor adapter unavailable" })
+    ).toBeTruthy();
+    expect(screen.queryByText("Risk truth")).toBeNull();
+  });
+});

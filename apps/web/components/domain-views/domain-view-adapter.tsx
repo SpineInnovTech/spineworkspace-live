@@ -11,6 +11,7 @@ import { RiskRegisterAdapter } from "@/components/domain-views/account-success/r
 import { EngagementLogAdapter } from "@/components/domain-views/account-success/engagement-log-adapter";
 import { MeetingsAdapter } from "@/components/domain-views/account-success/meetings-adapter";
 import { CalendarAdapter } from "@/components/domain-views/account-success/calendar-adapter";
+import { CsTodayAdapter } from "@/components/domain-views/account-success/cs-today-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -167,6 +168,16 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "account-success.calendar": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <CalendarAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.cs-today": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CsTodayAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

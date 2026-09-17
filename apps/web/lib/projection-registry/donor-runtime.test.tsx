@@ -16,6 +16,7 @@ import { RiskRegisterAdapter } from "@/components/domain-views/account-success/r
 import { EngagementLogAdapter } from "@/components/domain-views/account-success/engagement-log-adapter";
 import { MeetingsAdapter } from "@/components/domain-views/account-success/meetings-adapter";
 import { CalendarAdapter } from "@/components/domain-views/account-success/calendar-adapter";
+import { CsTodayAdapter } from "@/components/domain-views/account-success/cs-today-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -24,6 +25,7 @@ import type {
 import { DONOR_RUNTIME_ADAPTER_IDS } from "@/lib/projection-registry/adapter-contract";
 import { projectionEntityPlural } from "@/lib/hooks/use-hydrate-projection";
 import { getProjection } from "@/lib/projection-registry/registry";
+import { resolveProjectionFromHost } from "@/lib/projection-registry/hosts";
 import {
   ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS,
@@ -166,6 +168,7 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/engagement-log-adapter.tsx",
       "components/domain-views/account-success/meetings-adapter.tsx",
       "components/domain-views/account-success/calendar-adapter.tsx",
+      "components/domain-views/account-success/cs-today-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -250,8 +253,34 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "account-success.calendar",
       })
     );
+    expect(compiled.get("account-success/cs-today")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "account",
+        donor: expect.objectContaining({ commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb" }),
+        receivingAdapter: "account-success.cs-today",
+      })
+    );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
     expect(getDonorRuntimeBinding("account-success", "dashboard")).toBeNull();
+  });
+
+  it("resolves the cs host alias to the canonical account-success projection without a parallel registry", () => {
+    expect(resolveProjectionFromHost("cs.spineworkspace.com")).toBe("account-success");
+    expect(resolveProjectionFromHost("cs.spineworkspace.com:443")).toBe("account-success");
+    expect(resolveProjectionFromHost("account-success.spineworkspace.com")).toBe(
+      "account-success"
+    );
+    // The alias carries no binding catalog of its own — lookups under the alias
+    // id fail closed; only the canonical projection id resolves a binding.
+    expect(getDonorRuntimeBinding("cs", "at-risk")).toBeNull();
+    expect(getDonorRuntimeBinding("account-success", "at-risk")?.host).toBe(
+      "account-success.spineworkspace.com"
+    );
+    // Donor-only view ids never invented for the alias: "health" is not a
+    // manifest view and must not resolve under either host.
+    expect(getDonorRuntimeBinding("account-success", "health")).toBeNull();
   });
 
   it("uses canonical irregular plurals for donor hydration compatibility", () => {
@@ -1128,5 +1157,121 @@ describe("CalendarAdapter", () => {
     ]);
     await user.click(screen.getByRole("button", { name: "Select Renewal checkpoint" }));
     expect(onSelect).toHaveBeenCalledWith("ev-1");
+  });
+});
+
+describe("CsTodayAdapter (cs host alias surface)", () => {
+  function account(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "account",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function accountSignal(
+    id: string,
+    entityId: string,
+    severity: AuthorizedSignal["severity"]
+  ): AuthorizedSignal {
+    return {
+      id,
+      type: "account_attention",
+      severity,
+      entity_id: entityId,
+      entity_type: "account",
+      title: `${severity} attention`,
+      description: "Signal",
+      data: {},
+      created_at: "2026-08-09T07:50:00.000Z",
+      acknowledged: false,
+    };
+  }
+
+  function renderToday(
+    records: AuthorizedSpineEntity[] = [
+      account("acct-1", "Acme Corp", {
+        health_score: 42,
+        arr: 120000,
+        csm: "Maya",
+        renewal_date: "2026-09-01",
+        status: "active",
+      }),
+      account("acct-2", "Globex", { health_score: 88, status: "active" }),
+    ],
+    signals: AuthorizedSignal[] = [
+      accountSignal("sig-1", "acct-2", "critical"),
+      accountSignal("sig-2", "acct-1", "low"),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CsTodayAdapter
+        entities={records}
+        signals={signals}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("orders accounts by worst authorized signal severity and renders evidence columns", () => {
+    renderToday();
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(within(rows[0]!).getByText("Globex")).toBeTruthy();
+    expect(within(rows[1]!).getByText("Acme Corp")).toBeTruthy();
+    expect(screen.getByText("Today truth")).toBeTruthy();
+    expect(screen.getByText("$120,000")).toBeTruthy();
+    expect(screen.getByText("Maya")).toBeTruthy();
+    expect(screen.getByLabelText("CS Today continuity")).toBeTruthy();
+  });
+
+  it("discloses missing evidence rather than fabricating values", () => {
+    renderToday([account("acct-b", "Bare Co", {})], []);
+    expect(screen.getAllByText("Not available").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByText("Bare Co")).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderToday([]);
+    expect(screen.getByRole("status", { name: "Empty CS Today" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderToday([{ ...account("acct-x", "Wrong kind", {}), entity_type: "opportunity" }]);
+    expect(screen.getByRole("status", { name: "CS Today unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderToday();
+    await user.click(screen.getByRole("button", { name: "Select Globex" }));
+    expect(onSelect).toHaveBeenCalledWith("acct-2");
+  });
+
+  it("flags stale spine reads in the continuity rail", () => {
+    render(
+      <CsTodayAdapter
+        entities={[account("acct-1", "Acme Corp", {})]}
+        signals={[]}
+        provenance={{ ...provenance, spine_read_at: "2026-08-09T05:00:00.000Z" }}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByText("Stale")).toBeTruthy();
   });
 });
