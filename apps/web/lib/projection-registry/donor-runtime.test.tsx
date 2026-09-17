@@ -33,6 +33,8 @@ import { AccountTeamAdapter } from "@/components/domain-views/account-success/ac
 import { PeopleTeamAdapter } from "@/components/domain-views/account-success/people-team-adapter";
 import { IntelligenceCenterAdapter } from "@/components/domain-views/account-success/intelligence-center-adapter";
 import { BusinessContextAdapter } from "@/components/domain-views/account-success/business-context-adapter";
+import { StrategicAccountSuccessAdapter } from "@/components/domain-views/account-success/strategic-account-success-adapter";
+import { CompanyGrowthAdapter } from "@/components/domain-views/account-success/company-growth-adapter";
 import { synthesisEntitiesForView } from "@/components/projections/domain-view-shell";
 import type {
   AuthorizedSignal,
@@ -44,7 +46,10 @@ import { projectionEntityPlural } from "@/lib/hooks/use-hydrate-projection";
 import { getProjection } from "@/lib/projection-registry/registry";
 import { resolveProjectionFromHost } from "@/lib/projection-registry/hosts";
 import {
+  ACCOUNT_SUCCESS_AUDIT_EXTRAS,
+  ACCOUNT_SUCCESS_CAPABILITY_DISPOSITIONS,
   ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
+  ACCOUNT_SUCCESS_VIEW_DISPOSITIONS,
   REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS,
   REVIEWED_SALES_VIEW_IDS,
   SALES_DONOR_RUNTIME_BINDINGS,
@@ -202,6 +207,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/people-team-adapter.tsx",
       "components/domain-views/account-success/intelligence-center-adapter.tsx",
       "components/domain-views/account-success/business-context-adapter.tsx",
+      "components/domain-views/account-success/strategic-account-success-adapter.tsx",
+      "components/domain-views/account-success/company-growth-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -429,6 +436,26 @@ describe("explicit donor runtime bindings", () => {
         viewKind: "canvas",
         viewEntity: "account",
         receivingAdapter: "account-success.business-context",
+      })
+    );
+    expect(compiled.get("account-success/strategic-account-success")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "canvas",
+        viewEntity: "account",
+        receivingAdapter: "account-success.strategic-account-success",
+        payloadContract: expect.objectContaining({
+          primaryKind: "account",
+          allowedKinds: expect.arrayContaining(["account", "objective", "initiative", "outcome"]),
+        }),
+      })
+    );
+    expect(compiled.get("account-success/company-growth")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "growth_metric",
+        receivingAdapter: "account-success.company-growth",
       })
     );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
@@ -3417,5 +3444,323 @@ describe("BusinessContextAdapter", () => {
     const onSelect = renderContext();
     await user.click(screen.getByRole("button", { name: "Select Acme Corp" }));
     expect(onSelect).toHaveBeenCalledWith("acct-1");
+  });
+});
+
+// ─── Tranche 13 — remaining-view disposition audit ────────────────────────────
+//
+// Every canonical Account Success view carries a binding OR a disposition.
+// A disposition records why an unbound view stays unbound (or what it would
+// require) — it is not an adapter, and the bound count is never the goal.
+
+describe("Account Success — remaining-view disposition audit", () => {
+  const manifest = getProjection("account-success");
+  const bound = new Set<string>(REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS);
+  const dispositions = new Map(
+    ACCOUNT_SUCCESS_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of ACCOUNT_SUCCESS_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...ACCOUNT_SUCCESS_VIEW_DISPOSITIONS,
+      ...ACCOUNT_SUCCESS_CAPABILITY_DISPOSITIONS,
+      ...ACCOUNT_SUCCESS_AUDIT_EXTRAS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("declares requiredKinds containing the manifest entity on every synthesis disposition", () => {
+    for (const record of ACCOUNT_SUCCESS_VIEW_DISPOSITIONS) {
+      if (record.disposition !== "synthesis") continue;
+      const view = manifest.views.find((entry) => entry.id === record.viewId);
+      expect(view).toBeTruthy();
+      expect(record.requiredKinds).toBeTruthy();
+      expect(record.requiredKinds).toContain(view!.entity);
+    }
+    // Non-synthesis views must not smuggle a synthesis contract.
+    for (const record of ACCOUNT_SUCCESS_VIEW_DISPOSITIONS) {
+      if (record.disposition === "synthesis") continue;
+      expect(record.requiredKinds).toBeUndefined();
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      ACCOUNT_SUCCESS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    // Capability surfaces must never appear in the view disposition table.
+    for (const record of ACCOUNT_SUCCESS_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("documents named audit candidates that are not manifest views", () => {
+    const manifestIds = new Set(manifest.views.map((view) => view.id));
+    for (const record of ACCOUNT_SUCCESS_AUDIT_EXTRAS) {
+      expect(manifestIds.has(record.viewId)).toBe(false);
+    }
+    const extraIds = ACCOUNT_SUCCESS_AUDIT_EXTRAS.map((record) => record.viewId);
+    expect(extraIds).toContain("qbrs");
+    expect(extraIds).toContain("bizops");
+  });
+});
+
+describe("StrategicAccountSuccessAdapter (multi-kind synthesis surface)", () => {
+  function record(
+    id: string,
+    type: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: type,
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderStrategic(
+    byKind: Record<string, AuthorizedSpineEntity[]> = {
+      account: [
+        record("acct-1", "account", "Acme Corp", {
+          health_score: 40,
+          arr: 120000,
+          renewal_date: "2026-09-01",
+          status: "active",
+          industry_vertical: "SaaS",
+        }),
+        record("acct-2", "account", "Globex", {
+          health_score: 90,
+          arr: 300000,
+          renewal_date: "2026-10-15",
+          status: "active",
+          industry_vertical: "Retail",
+        }),
+        record("acct-3", "account", "Initech", {
+          status: "churned",
+          industry_vertical: "SaaS",
+        }),
+      ],
+      initiative: [
+        record("init-1", "initiative", "Onboarding revamp", { status: "in_progress" }),
+        record("init-2", "initiative", "Stalled rollout", { status: "blocked" }),
+        record("init-3", "initiative", "Mystery effort", {}),
+      ],
+      objective: [record("obj-1", "objective", "Grow NRR", { status: "on_track" })],
+      outcome: [record("out-1", "outcome", "Adoption target", {})],
+    },
+    onSelect = vi.fn()
+  ) {
+    render(
+      <StrategicAccountSuccessAdapter
+        entitiesByKind={byKind}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized rollups with coverage disclosure", () => {
+    renderStrategic();
+    expect(screen.getByText("Strategic truth")).toBeTruthy();
+    expect(screen.getByText("65")).toBeTruthy(); // avg over 2 scored
+    expect(screen.getByText("over 2 scored")).toBeTruthy();
+    expect(screen.getByText("$420,000")).toBeTruthy();
+    expect(screen.getByText("across 2 of 3")).toBeTruthy();
+    expect(screen.getByLabelText("Strategic view continuity")).toBeTruthy();
+  });
+
+  it("counts verbatim statuses — never recomputes retention or posture", () => {
+    renderStrategic();
+    expect(screen.getByText("2 of 3")).toBeTruthy(); // 2 of 3 statused accounts carry "active"
+    const posture = screen.getByRole("region", { name: "Execution posture" });
+    expect(within(posture).getByText("Initiatives — active")).toBeTruthy();
+    expect(within(posture).getByText("Initiatives — blocked")).toBeTruthy();
+    expect(within(posture).getByText("Initiatives — no authorized status")).toBeTruthy();
+    // No retention rate or health state is derived.
+    expect(screen.queryByText(/retention|churn/i)).toBeNull();
+  });
+
+  it("groups industry mix verbatim with disclosed coverage", () => {
+    renderStrategic();
+    const mix = screen.getByRole("region", { name: "Industry mix" });
+    expect(within(mix).getByText("SaaS")).toBeTruthy();
+    expect(within(mix).getByText("Retail")).toBeTruthy();
+    expect(within(mix).getByText(/\$120,000/)).toBeTruthy();
+  });
+
+  it("renders renewals inside 90 days from authorized dates only", () => {
+    renderStrategic();
+    const section = screen.getByRole("region", { name: "Renewals inside 90 days" });
+    expect(within(section).getByText("Acme Corp")).toBeTruthy();
+    expect(within(section).getByText("Globex")).toBeTruthy();
+    // Initech has no authorized renewal date — not surfaced.
+    expect(within(section).queryByText("Initech")).toBeNull();
+  });
+
+  it("renders an honest partial state when declared kinds are missing", () => {
+    renderStrategic({ account: [record("acct-1", "account", "Acme Corp", {})] });
+    expect(
+      screen.getByText((_, element) =>
+        (element?.textContent ?? "").startsWith("1 authorized records across 1 kind")
+      )
+    ).toBeTruthy();
+    expect(screen.getByText("No authorized renewals due within 90 days.")).toBeTruthy();
+  });
+
+  it("fails closed on undeclared kinds or mislabeled records", () => {
+    renderStrategic({
+      account: [record("acct-1", "account", "Acme Corp", {})],
+      deal: [record("d-1", "deal", "Undeclared", {})],
+    });
+    expect(screen.getByRole("status", { name: "Strategic view unavailable" })).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderStrategic({});
+    expect(screen.getByRole("status", { name: "Empty strategic view" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderStrategic();
+    await user.click(screen.getByRole("button", { name: "Select Globex" }));
+    expect(onSelect).toHaveBeenCalledWith("acct-2");
+  });
+});
+
+describe("CompanyGrowthAdapter", () => {
+  function metric(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "growth_metric",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderGrowth(
+    records: AuthorizedSpineEntity[] = [
+      metric("gm-1", "Net revenue retention", {
+        category: "Revenue",
+        value: 118,
+        unit: "%",
+        trend: "improving",
+        delta: "+4 pts",
+        period: "Q3 2026",
+        source: "finance",
+      }),
+      metric("gm-2", "Logo churn", {
+        category: "Revenue",
+        value: 3,
+        unit: "%",
+        trend: "stable",
+      }),
+      metric("gm-3", "CS headcount", { category: "Team", value: 14 }),
+      metric("gm-4", "Unscoped metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <CompanyGrowthAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized metric evidence verbatim, grouped by verbatim category", () => {
+    renderGrowth();
+    expect(screen.getByText("Growth truth")).toBeTruthy();
+    const revenue = screen.getByRole("region", { name: "Metrics: Revenue" });
+    expect(within(revenue).getByText("Net revenue retention")).toBeTruthy();
+    expect(within(revenue).getByText("118")).toBeTruthy();
+    expect(within(revenue).getAllByText("%").length).toBeGreaterThanOrEqual(1);
+    expect(within(revenue).getByText(/trend improving/)).toBeTruthy();
+    expect(within(revenue).getByText("+4 pts")).toBeTruthy();
+    expect(within(revenue).getByText("Q3 2026")).toBeTruthy();
+    expect(within(revenue).getByText("via finance")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Metrics: Team" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Metrics: Uncategorized" })).toBeTruthy();
+    expect(screen.getByLabelText("Company growth continuity")).toBeTruthy();
+  });
+
+  it("discloses missing metric evidence rather than fabricating values", () => {
+    renderGrowth();
+    expect(screen.getByText(/1 without a value/)).toBeTruthy();
+    expect(screen.getByText(/1 without a category/)).toBeTruthy();
+    const card = screen.getByRole("button", { name: "Select Unscoped metric" }).closest("div")!;
+    expect(within(card).getAllByText("Not available").length).toBeGreaterThanOrEqual(1);
+    // A bare metric is never assigned a trend.
+    expect(within(card).queryByText(/improving|declining|stable/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderGrowth([]);
+    expect(screen.getByRole("status", { name: "Empty company growth" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderGrowth([{ ...metric("x", "Wrong", {}), entity_type: "account" }]);
+    expect(screen.getByRole("status", { name: "Company growth unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderGrowth();
+    await user.click(screen.getByRole("button", { name: "Select CS headcount" }));
+    expect(onSelect).toHaveBeenCalledWith("gm-3");
   });
 });

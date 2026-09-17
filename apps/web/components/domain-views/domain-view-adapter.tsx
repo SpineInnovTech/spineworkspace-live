@@ -28,6 +28,8 @@ import { AccountTeamAdapter } from "@/components/domain-views/account-success/ac
 import { PeopleTeamAdapter } from "@/components/domain-views/account-success/people-team-adapter";
 import { IntelligenceCenterAdapter } from "@/components/domain-views/account-success/intelligence-center-adapter";
 import { BusinessContextAdapter } from "@/components/domain-views/account-success/business-context-adapter";
+import { StrategicAccountSuccessAdapter } from "@/components/domain-views/account-success/strategic-account-success-adapter";
+import { CompanyGrowthAdapter } from "@/components/domain-views/account-success/company-growth-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -455,6 +457,33 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "account-success.business-context": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <BusinessContextAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.strategic-account-success": ({
+    entitiesByKind,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
+    <StrategicAccountSuccessAdapter
+      entitiesByKind={entitiesByKind ?? {}}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.company-growth": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <CompanyGrowthAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

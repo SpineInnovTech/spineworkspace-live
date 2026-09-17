@@ -86,7 +86,158 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "people-team",
   "intelligence-center",
   "business-context",
+  "strategic-account-success",
+  "company-growth",
 ] as const;
+
+/**
+ * Tranche 13 — remaining-view disposition audit.
+ *
+ * Every canonical Account Success view carries a binding OR a disposition.
+ * A disposition is not an adapter: it records *why* an unbound view stays
+ * unbound (or what it would require), so the bound-count never becomes the
+ * goal itself.
+ *
+ *   bind          → donor is lower-level operational UI worth adapting
+ *   preserve      → existing/reference surface has higher fidelity than donor
+ *   platform-link → capability belongs to shared Platform, not duplicated here
+ *   synthesis     → genuinely cross-kind surface; requires payloadContract
+ *   defer         → insufficient canonical contract or evidence
+ */
+export type AccountSuccessDisposition =
+  | "bind"
+  | "preserve"
+  | "platform-link"
+  | "synthesis"
+  | "defer";
+
+export interface AccountSuccessDispositionRecord {
+  readonly viewId: string;
+  readonly disposition: AccountSuccessDisposition;
+  /**
+   * Synthesis only: the entity kinds a future `payloadContract` would need.
+   * Must contain the manifest view entity as primaryKind.
+   */
+  readonly requiredKinds?: readonly string[];
+  readonly rationale: string;
+}
+
+export const ACCOUNT_SUCCESS_VIEW_DISPOSITIONS: readonly AccountSuccessDispositionRecord[] =
+  [
+    {
+      viewId: "account-360",
+      disposition: "preserve",
+      rationale:
+        "account-360-view is the reference WorkbenchProjection surface: it renders only the versioned, browser-safe projection contract. A normalized donor adapter would reduce canonical fidelity, so the existing surface remains the renderer.",
+    },
+    {
+      viewId: "csm-accounts-hub",
+      disposition: "defer",
+      rationale:
+        "Donor evidence domain (account + task + engagement + risk) is a subset of the cs-today multi-kind surface. Deferred unless the canonical contract distinguishes a separate role for this hub.",
+    },
+    {
+      viewId: "capabilities",
+      disposition: "platform-link",
+      rationale:
+        "capability records are platform configuration state, not business context. Capability Manager lives in the shared platform layer every subdomain shares (platform.spineworkspace.com); the projection links to it rather than duplicating it.",
+    },
+    {
+      viewId: "platform-health",
+      disposition: "platform-link",
+      rationale:
+        "integration_health is infrastructure state. Platform Observability lives in the shared platform layer every subdomain shares; the projection links to it rather than duplicating platform monitoring.",
+    },
+    {
+      viewId: "value-streams",
+      disposition: "bind",
+      rationale:
+        "Honest single-kind donor: ValueStreamsView renders first-class value_stream records (cycle time, value metrics, account linkage) verbatim. A bounded adapter preserves fidelity without losing evidence.",
+    },
+    {
+      viewId: "expansion",
+      disposition: "defer",
+      rationale:
+        "No donor source exists in the registry to verify. Requires canonical contract verification before any binding decision.",
+    },
+    {
+      viewId: "cs-accounts-hub",
+      disposition: "defer",
+      rationale:
+        "No donor source; duplicates the bound accounts surface. Canonical keep/redirect/retire decision required — same class as the cs alias drift.",
+    },
+    {
+      viewId: "cs-account-detail",
+      disposition: "defer",
+      rationale:
+        "No donor source; duplicates the preserved account-360 reference surface. Canonical keep/redirect/retire decision required.",
+    },
+    {
+      viewId: "cs-contacts",
+      disposition: "defer",
+      rationale:
+        "No donor source; duplicates the bound contacts surface. Canonical keep/redirect/retire decision required.",
+    },
+    {
+      viewId: "cs-meetings",
+      disposition: "defer",
+      rationale:
+        "No donor source; duplicates the bound meetings surface. Canonical keep/redirect/retire decision required.",
+    },
+    {
+      viewId: "task-manager",
+      disposition: "defer",
+      rationale:
+        "Same entity as the bound tasks view; its distinct value is risk/initiative/system linkage that belongs as enrichment of the tasks adapter — not a parallel bound surface.",
+    },
+  ];
+
+/**
+ * Manifest entries that are not views: skills, agents, workflows,
+ * contextAssembly, and aiModels. They resolve through the governed
+ * capability layer by construction — recorded here so the audit accounts
+ * for every manifest surface without pretending they are view bindings.
+ */
+export const ACCOUNT_SUCCESS_CAPABILITY_DISPOSITIONS: readonly AccountSuccessDispositionRecord[] =
+  [
+    "health-analysis",
+    "qbr-prep",
+    "account-review",
+    "expansion-analysis",
+    "account-twin",
+    "churn-agent",
+    "renewal-reminder",
+    "health-alert",
+    "expansion-signal",
+    "risk-escalation",
+    "domain-context",
+    "domain-assistant",
+  ].map((id) => ({
+    viewId: id,
+    disposition: "platform-link" as const,
+    rationale:
+      "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+  }));
+
+/**
+ * Named audit candidates that are NOT views in the Account Success manifest.
+ * Recorded so the audit answers the question without inventing manifest views.
+ */
+export const ACCOUNT_SUCCESS_AUDIT_EXTRAS: readonly AccountSuccessDispositionRecord[] =
+  [
+    {
+      viewId: "qbrs",
+      disposition: "defer",
+      rationale:
+        "No canonical manifest view named 'qbrs' exists in the Account Success projection. The closest surface is qbr-prep, a manifest skill classified platform-link. Deferred until a canonical view contract is declared.",
+    },
+    {
+      viewId: "bizops",
+      disposition: "defer",
+      rationale:
+        "bizops is a separate projection (bizops.spineworkspace.com) with its own donor catalog — outside the Account Success audit scope. Its views need their own disposition pass.",
+    },
+  ];
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
@@ -772,6 +923,58 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     canvasBlockIds: ["cs.business-context.canvas", "cs.business-context.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.business-context.authorized-canvas",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "strategic-account-success",
+    viewKind: "canvas",
+    viewEntity: "account",
+    entityKinds: ["account", "objective", "initiative", "outcome"],
+    payloadContract: {
+      primaryKind: "account",
+      allowedKinds: ["account", "objective", "initiative", "outcome"],
+    },
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/strategic-account-success.tsx",
+      sourceExport: "StrategicAccountSuccess",
+    },
+    decision: "Adapt",
+    rationale:
+      "Rebuild the donor executive view as a multi-kind synthesis surface: account stays primary while objectives, initiatives, and outcomes arrive as grouped authorized evidence. Rollups disclose coverage; the active-status bucket requires verbatim status (never a recomputed retention rate); industry mix is verbatim grouping; initiative posture counts authorized statuses only — no executive KPI is recomputed from raw fields.",
+    receivingAdapter: "account-success.strategic-account-success",
+    readQuery: "projection.account-success.strategic-account-success",
+    governedCommands: ["cs.account.propose-review"],
+    capabilityIds: ["cs.strategic-account-success.read", "cs.account.review.propose"],
+    canvasBlockIds: ["cs.strategic.overview", "cs.strategic.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.strategic-account-success.authorized-canvas",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "company-growth",
+    viewKind: "dashboard",
+    viewEntity: "growth_metric",
+    entityKinds: ["growth_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/company-growth-view.tsx",
+      sourceExport: "CompanyGrowthView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Bind the canonical growth_metric surface to authorized metric records only: the donor aggregates ten entity kinds, but the canonical entity is growth_metric, so the adapter renders verbatim metric value, unit, category, period, trend, delta, and source per record — trends are never inferred from values and categories are verbatim groups, never a normalized taxonomy.",
+    receivingAdapter: "account-success.company-growth",
+    readQuery: "projection.account-success.company-growth",
+    governedCommands: ["cs.metric.propose-review"],
+    capabilityIds: ["cs.company-growth.read", "cs.metric.review.propose"],
+    canvasBlockIds: ["cs.company-growth.board", "cs.company-growth.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.company-growth.authorized-dashboard",
   },
 ] as const;
 
