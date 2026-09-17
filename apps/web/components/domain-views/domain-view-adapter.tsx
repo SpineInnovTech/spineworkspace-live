@@ -109,6 +109,9 @@ import { OpsRequestsAdapter } from "@/components/domain-views/ops/requests-adapt
 import { OpsAuditsAdapter } from "@/components/domain-views/ops/audits-adapter";
 import { OpsDataFlowAdapter } from "@/components/domain-views/ops/data-flow-adapter";
 import { OpsAnalyticsAdapter } from "@/components/domain-views/ops/analytics-adapter";
+import { BrandstoreContentAdapter } from "@/components/domain-views/brandstore/content-library-adapter";
+import { BrandstoreAssetsAdapter } from "@/components/domain-views/brandstore/assets-adapter";
+import { BrandstoreCampaignsAdapter } from "@/components/domain-views/brandstore/campaigns-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -1227,6 +1230,36 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "ops.analytics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <OpsAnalyticsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "brandstore.content-library": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <BrandstoreContentAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "brandstore.assets": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <BrandstoreAssetsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "brandstore.campaigns": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <BrandstoreCampaignsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

@@ -155,6 +155,11 @@ export const REVIEWED_OPS_VIEW_IDS = [
   "data-flow",
   "analytics",
 ] as const;
+export const REVIEWED_BRANDSTORE_VIEW_IDS = [
+  "content-library",
+  "assets",
+  "campaigns",
+] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
   "dashboard",
   "campaigns",
@@ -3659,6 +3664,167 @@ export const OPS_CAPABILITY_DISPOSITIONS: readonly OpsDispositionRecord[] = [
     "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
 }));
 
+export const BRANDSTORE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "brandstore",
+    host: "brandstore.spineworkspace.com",
+    viewId: "content-library",
+    viewKind: "table",
+    viewEntity: "content_asset",
+    entityKinds: ["content_asset"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/views/content-view.tsx",
+      sourceExport: "ContentLibraryView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor content-library vocabulary into an authorized brand content table over Spine content_asset records; type, platform, status, and publish date render verbatim — engagement is never recomputed and no brand-consistency verdict is inferred.",
+    receivingAdapter: "brandstore.content-library",
+    readQuery: "projection.brandstore.content-library",
+    governedCommands: ["brandstore.content.propose-update"],
+    capabilityIds: [
+      "brandstore.content-library.read",
+      "brandstore.content.update.propose",
+    ],
+    canvasBlockIds: [
+      "brandstore.content-library.table",
+      "brandstore.content-library.continuity",
+    ],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "brandstore.content-library.authorized-table",
+  },
+  {
+    projectionId: "brandstore",
+    host: "brandstore.spineworkspace.com",
+    viewId: "assets",
+    viewKind: "table",
+    viewEntity: "asset",
+    entityKinds: ["asset"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/views/content-view.tsx",
+      sourceExport: "ContentLibraryView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor asset-library vocabulary into an authorized asset table over Spine asset records; type, format, status, and updated date render verbatim — no usage verdict or brand-compliance check is inferred by this surface.",
+    receivingAdapter: "brandstore.assets",
+    readQuery: "projection.brandstore.assets",
+    governedCommands: ["brandstore.asset.propose-update"],
+    capabilityIds: ["brandstore.assets.read", "brandstore.asset.update.propose"],
+    canvasBlockIds: ["brandstore.assets.table", "brandstore.assets.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "brandstore.assets.authorized-table",
+  },
+  {
+    projectionId: "brandstore",
+    host: "brandstore.spineworkspace.com",
+    viewId: "campaigns",
+    viewKind: "board",
+    viewEntity: "campaign",
+    entityKinds: ["campaign"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/marketing-views.tsx",
+      sourceExport: "MarketingCampaignsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor campaign vocabulary into an authorized brand-campaign board over Spine campaign records; channel, budget, leads, and status render verbatim — campaigns group by authorized status and no campaign is ranked or scored.",
+    receivingAdapter: "brandstore.campaigns",
+    readQuery: "projection.brandstore.campaigns",
+    governedCommands: ["brandstore.campaign.propose-update"],
+    capabilityIds: [
+      "brandstore.campaigns.read",
+      "brandstore.campaign.update.propose",
+    ],
+    canvasBlockIds: ["brandstore.campaigns.board", "brandstore.campaigns.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "brandstore.campaigns.authorized-board",
+  },
+] as const;
+
+export interface BrandstoreDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const BRANDSTORE_VIEW_DISPOSITIONS: readonly BrandstoreDispositionRecord[] = [
+  {
+    viewId: "dashboard",
+    disposition: "defer",
+    rationale:
+      "No donor source carries brand-metric vocabulary anywhere in components/l1 at a21b905 — the registered catalog pool (BRAND_APP) is not vendored locally and no brand_metric entity surface exists in the local donor pool. Deferred until a canonical brand-metric contract or donor evidence exists; the view fails closed rather than fabricating brand metrics.",
+  },
+  {
+    viewId: "guidelines",
+    disposition: "defer",
+    rationale:
+      "No donor source carries brand-guideline vocabulary anywhere in components/l1 at a21b905 — no guideline entity surface exists in the local donor pool. Deferred until a canonical guideline contract or donor evidence exists; the view fails closed rather than fabricating guideline records.",
+  },
+  {
+    viewId: "templates",
+    disposition: "defer",
+    rationale:
+      "No donor source carries brand-template vocabulary anywhere in components/l1 at a21b905 — no template entity surface exists in the local donor pool. Deferred until a canonical template contract or donor evidence exists; the view fails closed rather than fabricating template rows.",
+  },
+  {
+    viewId: "design-system",
+    disposition: "defer",
+    rationale:
+      "No donor source carries design-token vocabulary anywhere in components/l1 at a21b905 — no design_token entity surface exists in the local donor pool. Deferred until a canonical design-token contract or donor evidence exists; the view fails closed rather than fabricating a token canvas.",
+  },
+  {
+    viewId: "media",
+    disposition: "defer",
+    rationale:
+      "No donor source carries media-file vocabulary anywhere in components/l1 at a21b905 — donor asset vocabulary covers content assets, not media-file records (no format, size, or duration fields). Deferred until a canonical media contract or donor evidence exists; the view fails closed rather than re-labelling content assets as media.",
+  },
+  {
+    viewId: "reviews",
+    disposition: "defer",
+    rationale:
+      "No donor source carries brand-review vocabulary anywhere in components/l1 at a21b905 — no review entity surface exists in the local donor pool. Deferred until a canonical review contract or donor evidence exists; the view fails closed rather than fabricating approval queues.",
+  },
+  ...[
+    "brand-home",
+    "brand-system",
+    "logo-system",
+    "colors",
+    "typography",
+    "asset-library",
+    "requests",
+    "approvals",
+    "usage",
+  ].map((viewId) => ({
+    viewId,
+    disposition: "defer" as const,
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view — appended by the brandstore donor catalog but the canonical manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
+  })),
+];
+
+/**
+ * Brandstore manifest capability surfaces resolve through the governed
+ * capability layer by construction — recorded so the audit accounts for
+ * every manifest surface without pretending they are view bindings.
+ */
+export const BRANDSTORE_CAPABILITY_DISPOSITIONS: readonly BrandstoreDispositionRecord[] = [
+  "brand-check",
+  "asset-search",
+  "brand-twin",
+  "asset-approval",
+  "guideline-update",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -4833,6 +4999,20 @@ const reviewedOpsViews = REVIEWED_OPS_VIEW_IDS.map((viewId) => {
   };
 });
 
+const brandstoreManifest = getProjection("brandstore");
+const reviewedBrandstoreViews = REVIEWED_BRANDSTORE_VIEW_IDS.map((viewId) => {
+  const view = brandstoreManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(`Reviewed Brandstore view is not in the canonical manifest: ${viewId}`);
+  return {
+    projectionId: "brandstore" as const,
+    viewId,
+    host: `${brandstoreManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
@@ -4851,6 +5031,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS,
     ...BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS,
     ...OPS_DONOR_RUNTIME_BINDINGS,
+    ...BRANDSTORE_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -4870,6 +5051,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedKnowledgeManagementViews,
     ...reviewedBusinessIntelligenceViews,
     ...reviewedOpsViews,
+    ...reviewedBrandstoreViews,
     ...reviewedAccountSuccessViews,
   ]
 );

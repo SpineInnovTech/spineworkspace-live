@@ -114,6 +114,9 @@ import { OpsRequestsAdapter } from "@/components/domain-views/ops/requests-adapt
 import { OpsAuditsAdapter } from "@/components/domain-views/ops/audits-adapter";
 import { OpsDataFlowAdapter } from "@/components/domain-views/ops/data-flow-adapter";
 import { OpsAnalyticsAdapter } from "@/components/domain-views/ops/analytics-adapter";
+import { BrandstoreContentAdapter } from "@/components/domain-views/brandstore/content-library-adapter";
+import { BrandstoreAssetsAdapter } from "@/components/domain-views/brandstore/assets-adapter";
+import { BrandstoreCampaignsAdapter } from "@/components/domain-views/brandstore/campaigns-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -228,6 +231,10 @@ import {
   OPS_DONOR_RUNTIME_BINDINGS,
   OPS_VIEW_DISPOSITIONS,
   OPS_CAPABILITY_DISPOSITIONS,
+  REVIEWED_BRANDSTORE_VIEW_IDS,
+  BRANDSTORE_DONOR_RUNTIME_BINDINGS,
+  BRANDSTORE_VIEW_DISPOSITIONS,
+  BRANDSTORE_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -1272,6 +1279,57 @@ describe("explicit donor runtime bindings", () => {
     ]) {
       expect(getDonorRuntimeBinding("ops", viewId)).toBeNull();
     }
+
+    const brandstoreExpected = REVIEWED_BRANDSTORE_VIEW_IDS.map((viewId) => ({
+      projectionId: "brandstore" as const,
+      viewId,
+    }));
+    const brandstoreCompiled = compileDonorRuntimeBindings(
+      BRANDSTORE_DONOR_RUNTIME_BINDINGS,
+      brandstoreExpected
+    );
+    expect([...brandstoreCompiled.keys()]).toEqual(
+      brandstoreExpected.map(donorRuntimeBindingKey)
+    );
+    expect(brandstoreCompiled.get("brandstore/content-library")).toEqual(
+      expect.objectContaining({
+        host: "brandstore.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "content_asset",
+        receivingAdapter: "brandstore.content-library",
+      })
+    );
+    expect(brandstoreCompiled.get("brandstore/campaigns")).toEqual(
+      expect.objectContaining({
+        host: "brandstore.spineworkspace.com",
+        viewKind: "board",
+        viewEntity: "campaign",
+        receivingAdapter: "brandstore.campaigns",
+      })
+    );
+    for (const viewId of [
+      "dashboard",
+      "guidelines",
+      "templates",
+      "design-system",
+      "media",
+      "reviews",
+    ]) {
+      expect(getDonorRuntimeBinding("brandstore", viewId)).toBeNull();
+    }
+    for (const viewId of [
+      "brand-home",
+      "brand-system",
+      "logo-system",
+      "colors",
+      "typography",
+      "asset-library",
+      "requests",
+      "approvals",
+      "usage",
+    ]) {
+      expect(getDonorRuntimeBinding("brandstore", viewId)).toBeNull();
+    }
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -1463,6 +1521,10 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/ops/data-flow-adapter.tsx",
       "components/domain-views/ops/analytics-adapter.tsx",
       "components/domain-views/ops/shared.tsx",
+      "components/domain-views/brandstore/content-library-adapter.tsx",
+      "components/domain-views/brandstore/assets-adapter.tsx",
+      "components/domain-views/brandstore/campaigns-adapter.tsx",
+      "components/domain-views/brandstore/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -14658,6 +14720,270 @@ describe("Ops — remaining-view disposition audit", () => {
       expect(recorded.has(id)).toBe(true);
     }
     for (const record of OPS_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+// ─── Brandstore — bound adapter suites ─────────────────────────────────────
+// Donor vocabulary (marketing pool @ a21b905): ContentLibraryView supplies
+// asset/content vocabulary; MarketingCampaignsView supplies campaign
+// vocabulary. Adapters render authorized records verbatim — no brand
+// verdict is ever computed.
+
+function brandEntity(entityType: string, id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+  return {
+    id,
+    entity_type: entityType,
+    name,
+    status,
+    metadata,
+    tenant_id: "tenant-1",
+    created_at: "2026-08-01T08:00:00.000Z",
+    updated_at: "2026-08-09T07:30:00.000Z",
+  } as AuthorizedSpineEntity;
+}
+
+describe("BrandstoreContentAdapter", () => {
+  function renderContent(
+    records = [
+      brandEntity("content_asset", "b-1", "Launch Hero", { type: "image", platform: "web", published_at: "2026-07-01" }, "published"),
+      brandEntity("content_asset", "b-2", "Bare asset", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <BrandstoreContentAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized content fields verbatim", () => {
+    renderContent();
+    const header = screen.getByText("Brand content evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized assets");
+    expect(screen.getByRole("button", { name: "Select Launch Hero" })).toBeTruthy();
+    expect(screen.getByText("image")).toBeTruthy();
+    expect(screen.getByText("web")).toBeTruthy();
+    expect(screen.getByText("Jul 1, 2026")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never infers brand consistency", () => {
+    renderContent();
+    expect(screen.queryByText(/on-brand|off-brand|compliant|consistent/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderContent([]);
+    expect(screen.getByRole("status", { name: "Empty brand content library" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderContent([{ ...brandEntity("content_asset", "x", "Wrong", {}), entity_type: "campaign" }]);
+    expect(
+      screen.getByRole("status", { name: "Brand content library unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderContent();
+    await user.click(screen.getByRole("button", { name: "Select Launch Hero" }));
+    expect(onSelect).toHaveBeenCalledWith("b-1");
+  });
+});
+
+describe("BrandstoreAssetsAdapter", () => {
+  function renderAssets(
+    records = [
+      brandEntity("asset", "a-1", "Primary Logo", { type: "logo", format: "svg", updated_at: "2026-07-15" }, "approved"),
+      brandEntity("asset", "a-2", "Bare asset", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <BrandstoreAssetsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized asset fields verbatim", () => {
+    renderAssets();
+    const header = screen.getByText("Asset evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized assets");
+    expect(screen.getByRole("button", { name: "Select Primary Logo" })).toBeTruthy();
+    expect(screen.getByText("logo")).toBeTruthy();
+    expect(screen.getByText("svg")).toBeTruthy();
+    expect(screen.getByText("Jul 15, 2026")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never infers usage or compliance verdicts", () => {
+    renderAssets();
+    expect(screen.queryByText(/misuse|violation|unauthorized|deprecated/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderAssets([]);
+    expect(screen.getByRole("status", { name: "Empty brand assets" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderAssets([{ ...brandEntity("asset", "x", "Wrong", {}), entity_type: "campaign" }]);
+    expect(screen.getByRole("status", { name: "Brand assets unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderAssets();
+    await user.click(screen.getByRole("button", { name: "Select Primary Logo" }));
+    expect(onSelect).toHaveBeenCalledWith("a-1");
+  });
+});
+
+describe("BrandstoreCampaignsAdapter", () => {
+  function renderCampaigns(
+    records = [
+      brandEntity("campaign", "c-1", "Rebrand Push", { channel: "social", budget: 40000, currency: "USD", leads_generated: 65 }, "active"),
+      brandEntity("campaign", "c-2", "Bare campaign", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <BrandstoreCampaignsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("groups campaigns by authorized status verbatim", () => {
+    renderCampaigns();
+    const header = screen.getByText("Brand campaign truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized campaigns");
+    expect(screen.getByRole("region", { name: "Status: active" })).toBeTruthy();
+    const card = screen.getByRole("button", { name: "Select Rebrand Push" }).closest("article");
+    expect(card?.textContent).toContain("social");
+    expect(card?.textContent).toContain("$40,000");
+    expect(card?.textContent).toContain("65 leads");
+  });
+
+  it("never ranks or scores campaigns", () => {
+    renderCampaigns();
+    const section = screen.getByRole("region", { name: "Status: active" });
+    expect(within(section).queryByText(/best|top|winning|effective/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderCampaigns([]);
+    expect(screen.getByRole("status", { name: "Empty brand campaigns" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderCampaigns([{ ...brandEntity("campaign", "x", "Wrong", {}), entity_type: "asset" }]);
+    expect(
+      screen.getByRole("status", { name: "Brand campaigns unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderCampaigns();
+    await user.click(screen.getByRole("button", { name: "Select Rebrand Push" }));
+    expect(onSelect).toHaveBeenCalledWith("c-1");
+  });
+});
+
+// ─── Brandstore closure — disposition audit ────────────────────────────────
+// Six canonical views defer (no brand-metric, guideline, template,
+// design-token, media, or review donor vocabulary in components/l1); nine
+// catalog-appended ids defer as non-canonical; seven capability surfaces are
+// platform-linked.
+
+describe("Brandstore — remaining-view disposition audit", () => {
+  const manifest = getProjection("brandstore");
+  const bound = new Set<string>(REVIEWED_BRANDSTORE_VIEW_IDS);
+  const dispositions = new Map(
+    BRANDSTORE_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("defers the six vocabulary-less canonical views explicitly", () => {
+    for (const viewId of [
+      "dashboard",
+      "guidelines",
+      "templates",
+      "design-system",
+      "media",
+      "reviews",
+    ]) {
+      expect(dispositions.get(viewId)?.disposition).toBe("defer");
+      expect(getDonorRuntimeBinding("brandstore", viewId)).toBeNull();
+    }
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of BRANDSTORE_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...BRANDSTORE_VIEW_DISPOSITIONS,
+      ...BRANDSTORE_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      BRANDSTORE_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of BRANDSTORE_VIEW_DISPOSITIONS) {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
   });
