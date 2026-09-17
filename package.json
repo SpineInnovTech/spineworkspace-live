@@ -23,6 +23,7 @@
     "check:deployment-policy": "node scripts/check-deployment-policy.mjs",
     "check:architecture": "node scripts/check-architecture-boundaries.mjs --strict",
     "check:dead-code": "knip",
+    "fix:dead-code": "knip --fix --fix-type exports,types -F",
     "test:governed-chain": "pnpm exec turbo test --filter=@integratewise/capability --filter=@integratewise/govern --filter=@integratewise/hermes --filter=@integratewise/pipeline --filter=@integratewise/connector --filter=@integratewise/projection-engine --filter=@integratewise/mcp-connector",
     "test:deployment-policy": "node --test scripts/check-deployment-policy.test.mjs",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
