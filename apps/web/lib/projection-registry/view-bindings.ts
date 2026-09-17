@@ -160,6 +160,13 @@ export const REVIEWED_BRANDSTORE_VIEW_IDS = [
   "assets",
   "campaigns",
 ] as const;
+export const REVIEWED_FOUNDER_VIEW_IDS = [
+  "strategic-hub",
+  "strategy-leadership",
+  "strategic-priorities",
+  "command-center",
+  "metrics",
+] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
   "dashboard",
   "campaigns",
@@ -3825,6 +3832,264 @@ export const BRANDSTORE_CAPABILITY_DISPOSITIONS: readonly BrandstoreDispositionR
     "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
 }));
 
+export const FOUNDER_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "founder",
+    host: "founder.spineworkspace.com",
+    viewId: "strategic-hub",
+    viewKind: "canvas",
+    viewEntity: "strategic_objective",
+    entityKinds: ["strategic_objective"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/strategic-hub-view.tsx",
+      sourceExport: "StrategicHubView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor strategic-hub vocabulary into an authorized objective canvas over Spine strategic_objective records; statement, category, and status render verbatim — no objective is scored, ranked, or rolled into a strategic-health verdict.",
+    receivingAdapter: "founder.strategic-hub",
+    readQuery: "projection.founder.strategic-hub",
+    governedCommands: ["founder.objective.propose-update"],
+    capabilityIds: ["founder.objectives.read", "founder.objective.update.propose"],
+    canvasBlockIds: ["founder.strategic-hub.canvas", "founder.strategic-hub.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "founder.strategic-hub.authorized-canvas",
+  },
+  {
+    projectionId: "founder",
+    host: "founder.spineworkspace.com",
+    viewId: "strategy-leadership",
+    viewKind: "dashboard",
+    viewEntity: "strategic_objective",
+    entityKinds: ["strategic_objective"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/strategy-leadership-view.tsx",
+      sourceExport: "StrategyLeadershipView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor strategy-leadership vocabulary into an authorized objective table over Spine strategic_objective records; title, progress, owner, status, and target date render verbatim — the donor's progress-threshold at-risk coloring is deliberately not reproduced; progress is never converted into a derived risk state.",
+    receivingAdapter: "founder.strategy-leadership",
+    readQuery: "projection.founder.strategy-leadership",
+    governedCommands: ["founder.objective.propose-update"],
+    capabilityIds: ["founder.objectives.read", "founder.objective.update.propose"],
+    canvasBlockIds: [
+      "founder.strategy-leadership.table",
+      "founder.strategy-leadership.continuity",
+    ],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "founder.strategy-leadership.authorized-table",
+  },
+  {
+    projectionId: "founder",
+    host: "founder.spineworkspace.com",
+    viewId: "strategic-priorities",
+    viewKind: "canvas",
+    viewEntity: "strategic_objective",
+    entityKinds: ["strategic_objective"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/strategic-hub-view.tsx",
+      sourceExport: "StrategicHubView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor strategic-hub category vocabulary into an authorized priorities canvas over Spine strategic_objective records grouped by their authorized category field — grouping discloses an authorized field verbatim and never sequences or scores objectives into a derived priority order.",
+    receivingAdapter: "founder.strategic-priorities",
+    readQuery: "projection.founder.strategic-priorities",
+    governedCommands: ["founder.objective.propose-update"],
+    capabilityIds: ["founder.objectives.read", "founder.objective.update.propose"],
+    canvasBlockIds: [
+      "founder.strategic-priorities.canvas",
+      "founder.strategic-priorities.continuity",
+    ],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "founder.strategic-priorities.authorized-canvas",
+  },
+  {
+    projectionId: "founder",
+    host: "founder.spineworkspace.com",
+    viewId: "command-center",
+    viewKind: "dashboard",
+    viewEntity: "ops_metric",
+    entityKinds: ["ops_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/metrics-view.tsx",
+      sourceExport: "MetricsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor ops-metric vocabulary into an authorized command-center table over Spine ops_metric records; value, unit, change, direction, and source render verbatim — no metric is recomputed, aggregated, or scored.",
+    receivingAdapter: "founder.command-center",
+    readQuery: "projection.founder.command-center",
+    governedCommands: ["founder.metric.propose-annotate"],
+    capabilityIds: ["founder.ops-metrics.read", "founder.metric.annotate.propose"],
+    canvasBlockIds: ["founder.command-center.table", "founder.command-center.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "founder.command-center.authorized-table",
+  },
+  {
+    projectionId: "founder",
+    host: "founder.spineworkspace.com",
+    viewId: "metrics",
+    viewKind: "dashboard",
+    viewEntity: "kpi",
+    entityKinds: ["kpi"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/strategic-hub-view.tsx",
+      sourceExport: "StrategicHubView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor ROI-mapping vocabulary into an authorized KPI table over Spine kpi records; initiative, status, investment, revenue, ROI, and effort render verbatim — ROI is an authorized field on the record, never recomputed from investment and revenue, and no initiative is scored.",
+    receivingAdapter: "founder.metrics",
+    readQuery: "projection.founder.metrics",
+    governedCommands: ["founder.kpi.propose-annotate"],
+    capabilityIds: ["founder.kpis.read", "founder.kpi.annotate.propose"],
+    canvasBlockIds: ["founder.metrics.table", "founder.metrics.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "founder.metrics.authorized-table",
+  },
+] as const;
+
+export interface FounderDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const FOUNDER_VIEW_DISPOSITIONS: readonly FounderDispositionRecord[] = [
+  {
+    viewId: "company-overview",
+    disposition: "defer",
+    rationale:
+      "No donor source carries workspace-summary vocabulary anywhere in components/l1 at a21b905 — local donors hydrate typed operational records, not a workspace entity. Deferred until a canonical workspace contract or donor evidence exists; the view fails closed rather than fabricating a company overview.",
+  },
+  {
+    viewId: "founder-ops",
+    disposition: "defer",
+    rationale:
+      "The donor FounderOpsView batches fourteen bizops entity types — none of them workspace records; the canonical view entity is workspace. Binding it would relabel operational records as a workspace surface. Deferred until a canonical workspace contract or donor evidence exists; the view fails closed.",
+  },
+  {
+    viewId: "revenue",
+    disposition: "defer",
+    rationale:
+      "No donor source carries revenue-metric vocabulary anywhere in components/l1 at a21b905 — no revenue_metric entity surface exists in the local donor pool. Deferred until a canonical revenue-metric contract or donor evidence exists; the view fails closed rather than re-labelling finance or ops metrics.",
+  },
+  {
+    viewId: "pipeline-overview",
+    disposition: "defer",
+    rationale:
+      "No donor source carries pipeline-metric vocabulary anywhere in components/l1 at a21b905 — no pipeline_metric entity surface exists in the local donor pool. Deferred until a canonical pipeline-metric contract or donor evidence exists; the view fails closed rather than re-labelling sales pipeline records.",
+  },
+  {
+    viewId: "analytics",
+    disposition: "defer",
+    rationale:
+      "No donor source carries analytics-metric vocabulary anywhere in components/l1 at a21b905 — no analytics_metric entity surface exists in the local donor pool. Deferred until a canonical analytics contract or donor evidence exists; the view fails closed rather than re-labelling KPI or ops-metric rows.",
+  },
+  {
+    viewId: "agent-activity",
+    disposition: "defer",
+    rationale:
+      "No donor source carries agent-run vocabulary anywhere in components/l1 at a21b905 — no agent_run entity surface exists in the local donor pool. Deferred until a canonical agent-run contract or donor evidence exists; the view fails closed rather than fabricating an activity feed.",
+  },
+  ...[
+    "cockpit",
+    "business-intelligence",
+    "operations-center",
+    "company-health",
+    "decisions",
+    "commitments",
+    "risks",
+    "initiatives",
+  ].map((viewId) => ({
+    viewId,
+    disposition: "defer" as const,
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view — appended by the founder donor catalog but the canonical manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
+  })),
+];
+
+/**
+ * Founder manifest capability surfaces resolve through the governed
+ * capability layer by construction — recorded so the audit accounts for
+ * every manifest surface without pretending they are view bindings.
+ */
+export const FOUNDER_CAPABILITY_DISPOSITIONS: readonly FounderDispositionRecord[] = [
+  "executive-brief",
+  "board-report",
+  "strategy-twin",
+  "weekly-review",
+  "kpi-alert",
+  "executive-context",
+  "strategic-context",
+  "executive-summary",
+  "strategic-analysis",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
+/**
+ * `founderops` is a duplicate registered projection carrying the identical
+ * manifest surface as canonical `founder` (same host, same views, same
+ * capability surfaces). Binding it would create a parallel registry for the
+ * same domain — every view defers and authorized traffic flows through
+ * founder bindings.
+ */
+export const FOUNDEROPS_VIEW_DISPOSITIONS: readonly FounderDispositionRecord[] = [
+  "company-overview",
+  "founder-ops",
+  "strategic-hub",
+  "strategy-leadership",
+  "strategic-priorities",
+  "revenue",
+  "pipeline-overview",
+  "command-center",
+  "metrics",
+  "analytics",
+  "agent-activity",
+  "cockpit",
+  "business-intelligence",
+  "operations-center",
+  "company-health",
+  "decisions",
+  "commitments",
+  "risks",
+  "initiatives",
+].map((viewId) => ({
+  viewId,
+  disposition: "defer" as const,
+  rationale:
+    "Duplicate registered projection — founderops carries the identical manifest surface as canonical founder (same host, same views). Binding it would create a parallel registry for the same domain; authorized traffic flows through founder bindings. Deferred rather than duplicated.",
+}));
+
+export const FOUNDEROPS_CAPABILITY_DISPOSITIONS: readonly FounderDispositionRecord[] = [
+  "executive-brief",
+  "board-report",
+  "strategy-twin",
+  "weekly-review",
+  "kpi-alert",
+  "executive-context",
+  "strategic-context",
+  "executive-summary",
+  "strategic-analysis",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -5013,6 +5278,20 @@ const reviewedBrandstoreViews = REVIEWED_BRANDSTORE_VIEW_IDS.map((viewId) => {
   };
 });
 
+const founderManifest = getProjection("founder");
+const reviewedFounderViews = REVIEWED_FOUNDER_VIEW_IDS.map((viewId) => {
+  const view = founderManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(`Reviewed Founder view is not in the canonical manifest: ${viewId}`);
+  return {
+    projectionId: "founder" as const,
+    viewId,
+    host: `${founderManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
@@ -5032,6 +5311,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS,
     ...OPS_DONOR_RUNTIME_BINDINGS,
     ...BRANDSTORE_DONOR_RUNTIME_BINDINGS,
+    ...FOUNDER_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -5052,6 +5332,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedBusinessIntelligenceViews,
     ...reviewedOpsViews,
     ...reviewedBrandstoreViews,
+    ...reviewedFounderViews,
     ...reviewedAccountSuccessViews,
   ]
 );

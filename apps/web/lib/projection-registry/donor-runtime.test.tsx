@@ -117,6 +117,11 @@ import { OpsAnalyticsAdapter } from "@/components/domain-views/ops/analytics-ada
 import { BrandstoreContentAdapter } from "@/components/domain-views/brandstore/content-library-adapter";
 import { BrandstoreAssetsAdapter } from "@/components/domain-views/brandstore/assets-adapter";
 import { BrandstoreCampaignsAdapter } from "@/components/domain-views/brandstore/campaigns-adapter";
+import { FounderStrategicHubAdapter } from "@/components/domain-views/founder/strategic-hub-adapter";
+import { FounderStrategyLeadershipAdapter } from "@/components/domain-views/founder/strategy-leadership-adapter";
+import { FounderStrategicPrioritiesAdapter } from "@/components/domain-views/founder/strategic-priorities-adapter";
+import { FounderCommandCenterAdapter } from "@/components/domain-views/founder/command-center-adapter";
+import { FounderMetricsAdapter } from "@/components/domain-views/founder/metrics-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -235,6 +240,12 @@ import {
   BRANDSTORE_DONOR_RUNTIME_BINDINGS,
   BRANDSTORE_VIEW_DISPOSITIONS,
   BRANDSTORE_CAPABILITY_DISPOSITIONS,
+  REVIEWED_FOUNDER_VIEW_IDS,
+  FOUNDER_DONOR_RUNTIME_BINDINGS,
+  FOUNDER_VIEW_DISPOSITIONS,
+  FOUNDER_CAPABILITY_DISPOSITIONS,
+  FOUNDEROPS_VIEW_DISPOSITIONS,
+  FOUNDEROPS_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -1330,6 +1341,55 @@ describe("explicit donor runtime bindings", () => {
     ]) {
       expect(getDonorRuntimeBinding("brandstore", viewId)).toBeNull();
     }
+
+    const founderExpected = REVIEWED_FOUNDER_VIEW_IDS.map((viewId) => ({
+      projectionId: "founder" as const,
+      viewId,
+    }));
+    const founderCompiled = compileDonorRuntimeBindings(
+      FOUNDER_DONOR_RUNTIME_BINDINGS,
+      founderExpected
+    );
+    expect([...founderCompiled.keys()]).toEqual(
+      founderExpected.map(donorRuntimeBindingKey)
+    );
+    expect(founderCompiled.get("founder/strategic-hub")).toEqual(
+      expect.objectContaining({
+        host: "founder.spineworkspace.com",
+        viewKind: "canvas",
+        viewEntity: "strategic_objective",
+        receivingAdapter: "founder.strategic-hub",
+      })
+    );
+    expect(founderCompiled.get("founder/command-center")).toEqual(
+      expect.objectContaining({
+        host: "founder.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "ops_metric",
+        receivingAdapter: "founder.command-center",
+      })
+    );
+    for (const viewId of [
+      "company-overview",
+      "founder-ops",
+      "revenue",
+      "pipeline-overview",
+      "analytics",
+      "agent-activity",
+      "cockpit",
+      "business-intelligence",
+      "operations-center",
+      "company-health",
+      "decisions",
+      "commitments",
+      "risks",
+      "initiatives",
+    ]) {
+      expect(getDonorRuntimeBinding("founder", viewId)).toBeNull();
+    }
+    for (const view of getProjection("founderops").views) {
+      expect(getDonorRuntimeBinding("founderops", view.id)).toBeNull();
+    }
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -1525,6 +1585,12 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/brandstore/assets-adapter.tsx",
       "components/domain-views/brandstore/campaigns-adapter.tsx",
       "components/domain-views/brandstore/shared.tsx",
+      "components/domain-views/founder/strategic-hub-adapter.tsx",
+      "components/domain-views/founder/strategy-leadership-adapter.tsx",
+      "components/domain-views/founder/strategic-priorities-adapter.tsx",
+      "components/domain-views/founder/command-center-adapter.tsx",
+      "components/domain-views/founder/metrics-adapter.tsx",
+      "components/domain-views/founder/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -14984,6 +15050,444 @@ describe("Brandstore — remaining-view disposition audit", () => {
       expect(recorded.has(id)).toBe(true);
     }
     for (const record of BRANDSTORE_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+// ─── Founder — bound adapter suites ────────────────────────────────────────
+// Donor vocabulary (bizops pool @ a21b905): StrategicHubView supplies
+// strategic_objective + kpi ROI vocabulary; StrategyLeadershipView supplies
+// objective progress vocabulary; MetricsView supplies ops_metric vocabulary.
+// Adapters render authorized records verbatim — progress is never converted
+// into at-risk, ROI is never recomputed, change direction is never derived.
+
+function founderEntity(entityType: string, id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+  return {
+    id,
+    entity_type: entityType,
+    name,
+    status,
+    metadata,
+    tenant_id: "tenant-1",
+    created_at: "2026-08-01T08:00:00.000Z",
+    updated_at: "2026-08-09T07:30:00.000Z",
+  } as AuthorizedSpineEntity;
+}
+
+describe("FounderStrategicHubAdapter", () => {
+  function renderHub(
+    records = [
+      founderEntity("strategic_objective", "o-1", "Expand enterprise", { value: "Grow enterprise segment share", category: "growth" }, "active"),
+      founderEntity("strategic_objective", "o-2", "Bare objective", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <FounderStrategicHubAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized objective fields verbatim", () => {
+    renderHub();
+    const header = screen.getByText("Strategic-objective evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized objectives");
+    expect(screen.getByRole("button", { name: "Select Expand enterprise" })).toBeTruthy();
+    expect(screen.getByText("Grow enterprise segment share")).toBeTruthy();
+    expect(screen.getByText("growth")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never scores or ranks objectives", () => {
+    renderHub();
+    expect(screen.queryByText(/strategic health|top objective|priority score|on track|off track/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderHub([]);
+    expect(screen.getByRole("status", { name: "Empty strategic hub" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderHub([{ ...founderEntity("strategic_objective", "x", "Wrong", {}), entity_type: "kpi" }]);
+    expect(screen.getByRole("status", { name: "Strategic hub unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderHub();
+    await user.click(screen.getByRole("button", { name: "Select Expand enterprise" }));
+    expect(onSelect).toHaveBeenCalledWith("o-1");
+  });
+});
+
+describe("FounderStrategyLeadershipAdapter", () => {
+  function renderLeadership(
+    records = [
+      founderEntity("strategic_objective", "o-1", "North Star", {
+        title: "Reach profitability",
+        progress: 62,
+        owner: "Nirmal",
+        target_date: "2026-12-31",
+      }, "in_progress"),
+      founderEntity("strategic_objective", "o-2", "Bare objective", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <FounderStrategyLeadershipAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized objective fields verbatim", () => {
+    renderLeadership();
+    const header = screen.getByText("Strategic-objective evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized objectives");
+    expect(screen.getByRole("button", { name: "Select Reach profitability" })).toBeTruthy();
+    expect(screen.getByText("62%")).toBeTruthy();
+    expect(screen.getByText("Nirmal")).toBeTruthy();
+    expect(screen.getByText("Dec 31, 2026")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never converts progress into a derived risk state", () => {
+    renderLeadership();
+    expect(screen.queryByText(/at risk|at-risk|behind|ahead|off track|on track/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderLeadership([]);
+    expect(screen.getByRole("status", { name: "Empty strategy leadership" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderLeadership([{ ...founderEntity("strategic_objective", "x", "Wrong", {}), entity_type: "kpi" }]);
+    expect(
+      screen.getByRole("status", { name: "Strategy leadership unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderLeadership();
+    await user.click(screen.getByRole("button", { name: "Select Reach profitability" }));
+    expect(onSelect).toHaveBeenCalledWith("o-1");
+  });
+});
+
+describe("FounderStrategicPrioritiesAdapter", () => {
+  function renderPriorities(
+    records = [
+      founderEntity("strategic_objective", "o-1", "Platform bet", { category: "product", value: "Invest in platform" }, "active"),
+      founderEntity("strategic_objective", "o-2", "Hiring plan", { category: "people" }, "active"),
+      founderEntity("strategic_objective", "o-3", "Uncategorized", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <FounderStrategicPrioritiesAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("groups objectives by their authorized category verbatim", () => {
+    renderPriorities();
+    expect(screen.getByRole("region", { name: "Category: product" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Category: people" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: `Category: ${"Not available"}` })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Select Platform bet" })).toBeTruthy();
+  });
+
+  it("never sequences objectives into a derived priority order", () => {
+    renderPriorities();
+    expect(screen.queryByText(/priority order|ranked|p0|p1|top priority/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderPriorities([]);
+    expect(screen.getByRole("status", { name: "Empty strategic priorities" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderPriorities([{ ...founderEntity("strategic_objective", "x", "Wrong", {}), entity_type: "ops_metric" }]);
+    expect(
+      screen.getByRole("status", { name: "Strategic priorities unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderPriorities();
+    await user.click(screen.getByRole("button", { name: "Select Platform bet" }));
+    expect(onSelect).toHaveBeenCalledWith("o-1");
+  });
+});
+
+describe("FounderCommandCenterAdapter", () => {
+  function renderCommandCenter(
+    records = [
+      founderEntity("ops_metric", "m-1", "Weekly Active Users", { value: 4200, unit: "number", change: 8, changeDirection: "up", source: "warehouse" }),
+      founderEntity("ops_metric", "m-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <FounderCommandCenterAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized metric fields verbatim", () => {
+    renderCommandCenter();
+    const header = screen.getByText("Ops-metric evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(screen.getByRole("button", { name: "Select Weekly Active Users" })).toBeTruthy();
+    expect(screen.getByText("4,200")).toBeTruthy();
+    expect(screen.getByText("+8%")).toBeTruthy();
+    expect(screen.getByText("up")).toBeTruthy();
+    expect(screen.getByText("warehouse")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never derives change direction from values", () => {
+    renderCommandCenter([
+      founderEntity("ops_metric", "m-3", "Down metric", { value: 10, change: -5, changeDirection: "up" }),
+    ]);
+    expect(screen.getByText("up")).toBeTruthy();
+    expect(screen.queryByText("down")).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderCommandCenter([]);
+    expect(screen.getByRole("status", { name: "Empty command center" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderCommandCenter([{ ...founderEntity("ops_metric", "x", "Wrong", {}), entity_type: "kpi" }]);
+    expect(
+      screen.getByRole("status", { name: "Command center unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderCommandCenter();
+    await user.click(screen.getByRole("button", { name: "Select Weekly Active Users" }));
+    expect(onSelect).toHaveBeenCalledWith("m-1");
+  });
+});
+
+describe("FounderMetricsAdapter", () => {
+  function renderFounderMetrics(
+    records = [
+      founderEntity("kpi", "k-1", "Platform initiative", {
+        initiative: "Platform initiative",
+        status: "active",
+        investment: 120000,
+        revenue: 300000,
+        roi: 150,
+        effort: "high",
+        currency: "USD",
+      }),
+      founderEntity("kpi", "k-2", "Bare KPI", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <FounderMetricsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized KPI fields verbatim", () => {
+    renderFounderMetrics();
+    const header = screen.getByText("KPI evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized KPIs");
+    expect(screen.getByRole("button", { name: "Select Platform initiative" })).toBeTruthy();
+    expect(screen.getByText("$120,000")).toBeTruthy();
+    expect(screen.getByText("$300,000")).toBeTruthy();
+    expect(screen.getByText("150%")).toBeTruthy();
+    expect(screen.getByText("high")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never recomputes ROI from investment and revenue", () => {
+    renderFounderMetrics([
+      founderEntity("kpi", "k-3", "Odd ROI", { initiative: "Odd ROI", investment: 100, revenue: 999999, roi: 7 }),
+    ]);
+    expect(screen.getByText("7%")).toBeTruthy();
+    expect(screen.queryByText(/9999/)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderFounderMetrics([]);
+    expect(screen.getByRole("status", { name: "Empty founder metrics" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderFounderMetrics([{ ...founderEntity("kpi", "x", "Wrong", {}), entity_type: "ops_metric" }]);
+    expect(screen.getByRole("status", { name: "Founder metrics unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderFounderMetrics();
+    await user.click(screen.getByRole("button", { name: "Select Platform initiative" }));
+    expect(onSelect).toHaveBeenCalledWith("k-1");
+  });
+});
+
+// ─── Founder + founderops closure — disposition audits ─────────────────────
+// Six canonical founder views defer (no workspace, revenue-metric,
+// pipeline-metric, analytics-metric, or agent-run donor vocabulary); eight
+// catalog-appended ids defer as non-canonical; founderops defers its entire
+// duplicate surface; eighteen capability surfaces are platform-linked.
+
+describe("Founder — remaining-view disposition audit", () => {
+  const manifest = getProjection("founder");
+  const bound = new Set<string>(REVIEWED_FOUNDER_VIEW_IDS);
+  const dispositions = new Map(
+    FOUNDER_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("defers the vocabulary-less canonical views explicitly", () => {
+    for (const viewId of [
+      "company-overview",
+      "founder-ops",
+      "revenue",
+      "pipeline-overview",
+      "analytics",
+      "agent-activity",
+    ]) {
+      expect(dispositions.get(viewId)?.disposition).toBe("defer");
+      expect(getDonorRuntimeBinding("founder", viewId)).toBeNull();
+    }
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of FOUNDER_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...FOUNDER_VIEW_DISPOSITIONS,
+      ...FOUNDER_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      FOUNDER_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of FOUNDER_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+describe("Founderops — duplicate-projection disposition audit", () => {
+  const manifest = getProjection("founderops");
+  const dispositions = new Map(
+    FOUNDEROPS_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("defers every manifest view — founderops is a duplicate of canonical founder", () => {
+    const missing: string[] = [];
+    for (const view of manifest.views) {
+      if (!dispositions.has(view.id)) missing.push(view.id);
+      expect(getDonorRuntimeBinding("founderops", view.id)).toBeNull();
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...FOUNDEROPS_VIEW_DISPOSITIONS,
+      ...FOUNDEROPS_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      FOUNDEROPS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of FOUNDEROPS_VIEW_DISPOSITIONS) {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
   });

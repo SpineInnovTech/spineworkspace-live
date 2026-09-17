@@ -112,6 +112,11 @@ import { OpsAnalyticsAdapter } from "@/components/domain-views/ops/analytics-ada
 import { BrandstoreContentAdapter } from "@/components/domain-views/brandstore/content-library-adapter";
 import { BrandstoreAssetsAdapter } from "@/components/domain-views/brandstore/assets-adapter";
 import { BrandstoreCampaignsAdapter } from "@/components/domain-views/brandstore/campaigns-adapter";
+import { FounderStrategicHubAdapter } from "@/components/domain-views/founder/strategic-hub-adapter";
+import { FounderStrategyLeadershipAdapter } from "@/components/domain-views/founder/strategy-leadership-adapter";
+import { FounderStrategicPrioritiesAdapter } from "@/components/domain-views/founder/strategic-priorities-adapter";
+import { FounderCommandCenterAdapter } from "@/components/domain-views/founder/command-center-adapter";
+import { FounderMetricsAdapter } from "@/components/domain-views/founder/metrics-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -1260,6 +1265,56 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "brandstore.campaigns": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <BrandstoreCampaignsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "founder.strategic-hub": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <FounderStrategicHubAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "founder.strategy-leadership": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <FounderStrategyLeadershipAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "founder.strategic-priorities": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <FounderStrategicPrioritiesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "founder.command-center": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <FounderCommandCenterAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "founder.metrics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <FounderMetricsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}
