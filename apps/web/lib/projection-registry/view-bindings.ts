@@ -92,6 +92,10 @@ export const REVIEWED_FINANCE_VIEW_IDS = [
   "budgets",
   "forecasting",
   "reports",
+  "payroll",
+  "banking",
+  "tax",
+  "compliance",
 ] as const;
 export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "at-risk",
@@ -1071,7 +1075,148 @@ export const FINANCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "finance.reports.authorized-dashboard",
   },
+  {
+    projectionId: "finance",
+    host: "finance.spineworkspace.com",
+    viewId: "payroll",
+    viewKind: "table",
+    viewEntity: "payroll",
+    entityKinds: ["payroll"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/finance/views/payroll-view.tsx",
+      sourceExport: "FinancePayrollView",
+    },
+    decision: "Adapt",
+    rationale:
+      "The donor payroll view at a21b905 is an auto-generated template carrying generic mock vocabulary (id/name/status/owner/date), not payroll domain fields. Bound per the canonical contract — the adapter renders authorized payroll records with canonical field vocabulary (payee, period, gross, deductions, net, status, pay date); net is never recomputed as gross − deductions and no payroll-cost roll-up is fabricated.",
+    receivingAdapter: "finance.payroll",
+    readQuery: "projection.finance.payroll",
+    governedCommands: ["finance.payroll.propose-update"],
+    capabilityIds: ["finance.payroll.read", "finance.payroll.update.propose"],
+    canvasBlockIds: ["finance.payroll.records", "finance.payroll.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "finance.payroll.authorized-table",
+  },
+  {
+    projectionId: "finance",
+    host: "finance.spineworkspace.com",
+    viewId: "banking",
+    viewKind: "dashboard",
+    viewEntity: "bank_account",
+    entityKinds: ["bank_account"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/finance/views/banking-view.tsx",
+      sourceExport: "FinanceBankingView",
+    },
+    decision: "Adapt",
+    rationale:
+      "The donor banking view at a21b905 is an auto-generated template carrying generic mock vocabulary, not banking domain fields. Bound per the canonical contract — the adapter renders authorized bank_account records with canonical field vocabulary (institution, type, masked number, balance, as-of); no liquidity, runway, or cash-position verdict is inferred and balances are never summed into a fabricated total.",
+    receivingAdapter: "finance.banking",
+    readQuery: "projection.finance.banking",
+    governedCommands: ["finance.banking.propose-update"],
+    capabilityIds: ["finance.banking.read", "finance.banking.update.propose"],
+    canvasBlockIds: ["finance.banking.records", "finance.banking.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "finance.banking.authorized-dashboard",
+  },
+  {
+    projectionId: "finance",
+    host: "finance.spineworkspace.com",
+    viewId: "tax",
+    viewKind: "table",
+    viewEntity: "tax_record",
+    entityKinds: ["tax_record"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/finance/views/tax-view.tsx",
+      sourceExport: "FinanceTaxView",
+    },
+    decision: "Adapt",
+    rationale:
+      "The donor tax view at a21b905 is an auto-generated template carrying generic mock vocabulary, not tax domain fields. Bound per the canonical contract — the adapter renders authorized tax_record records with canonical field vocabulary (jurisdiction, type, period, amount, due, filed, status); status renders as authorized, never re-derived from due date, and no exposure or filing-risk verdict is inferred.",
+    receivingAdapter: "finance.tax",
+    readQuery: "projection.finance.tax",
+    governedCommands: ["finance.tax.propose-update"],
+    capabilityIds: ["finance.tax.read", "finance.tax.update.propose"],
+    canvasBlockIds: ["finance.tax.records", "finance.tax.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "finance.tax.authorized-table",
+  },
+  {
+    projectionId: "finance",
+    host: "finance.spineworkspace.com",
+    viewId: "compliance",
+    viewKind: "table",
+    viewEntity: "compliance_record",
+    entityKinds: ["compliance_record"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/finance/views/compliance-view.tsx",
+      sourceExport: "FinanceComplianceView",
+    },
+    decision: "Adapt",
+    rationale:
+      "The donor compliance view at a21b905 is an auto-generated template carrying generic mock vocabulary, not compliance domain fields. Bound per the canonical contract — the adapter renders authorized compliance_record records with canonical field vocabulary (framework, control, status, owner, reviewed, due, evidence); status renders as authorized, never re-derived from review recency, and no audit-readiness verdict is inferred.",
+    receivingAdapter: "finance.compliance",
+    readQuery: "projection.finance.compliance",
+    governedCommands: ["finance.compliance.propose-update"],
+    capabilityIds: ["finance.compliance.read", "finance.compliance.update.propose"],
+    canvasBlockIds: ["finance.compliance.records", "finance.compliance.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "finance.compliance.authorized-table",
+  },
 ] as const;
+
+/**
+ * Finance closure — remaining-view disposition audit.
+ *
+ * Every canonical Finance view carries a binding OR a disposition,
+ * same law as Account Success and Marketing.
+ */
+export type FinanceDisposition = AccountSuccessDisposition;
+export interface FinanceDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const FINANCE_VIEW_DISPOSITIONS: readonly FinanceDispositionRecord[] = [
+  {
+    viewId: "subscriptions",
+    disposition: "defer",
+    rationale:
+      "No donor source exists for a subscription surface in components/l1/finance at a21b905 — the donor catalog covers dashboard, revenue, expenses, invoices, invoice-approvals, reports, forecasting, and budget only, and the views/ alternates carry payroll, banking, tax, and compliance templates but no subscription file. Deferred until a canonical subscription contract or donor evidence exists; the view fails closed rather than rendering a fabricated subscription or churn list.",
+  },
+  {
+    viewId: "budget",
+    disposition: "defer",
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view: 'budget' (table/'Budget') duplicates the canonical budgets surface (table/budget), which is bound to finance.budgets. Binding this alias would create a parallel registry entry for the same domain surface, so it defers to the canonical view and fails closed rather than rendering a duplicate.",
+  },
+];
+
+/**
+ * Finance manifest capability surfaces: skills, agents, workflows,
+ * contextAssembly, and aiModels resolve through the governed capability
+ * layer by construction — recorded so the audit accounts for every
+ * manifest surface without pretending they are view bindings.
+ */
+export const FINANCE_CAPABILITY_DISPOSITIONS: readonly FinanceDispositionRecord[] = [
+  "revenue-analysis",
+  "forecast-model",
+  "finance-twin",
+  "month-close",
+  "invoice-overdue",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
 
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {

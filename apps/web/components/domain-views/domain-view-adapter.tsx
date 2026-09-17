@@ -30,6 +30,10 @@ import { InvoiceApprovalsAdapter } from "@/components/domain-views/finance/invoi
 import { BudgetsAdapter } from "@/components/domain-views/finance/budgets-adapter";
 import { ForecastingAdapter } from "@/components/domain-views/finance/forecasting-adapter";
 import { ReportsAdapter } from "@/components/domain-views/finance/reports-adapter";
+import { PayrollAdapter } from "@/components/domain-views/finance/payroll-adapter";
+import { BankingAdapter } from "@/components/domain-views/finance/banking-adapter";
+import { TaxAdapter } from "@/components/domain-views/finance/tax-adapter";
+import { ComplianceAdapter } from "@/components/domain-views/finance/compliance-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -358,6 +362,46 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "finance.reports": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <ReportsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "finance.payroll": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <PayrollAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "finance.banking": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <BankingAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "finance.tax": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <TaxAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "finance.compliance": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <ComplianceAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

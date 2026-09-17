@@ -35,6 +35,10 @@ import { InvoiceApprovalsAdapter } from "@/components/domain-views/finance/invoi
 import { BudgetsAdapter } from "@/components/domain-views/finance/budgets-adapter";
 import { ForecastingAdapter } from "@/components/domain-views/finance/forecasting-adapter";
 import { ReportsAdapter } from "@/components/domain-views/finance/reports-adapter";
+import { PayrollAdapter } from "@/components/domain-views/finance/payroll-adapter";
+import { BankingAdapter } from "@/components/domain-views/finance/banking-adapter";
+import { TaxAdapter } from "@/components/domain-views/finance/tax-adapter";
+import { ComplianceAdapter } from "@/components/domain-views/finance/compliance-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -91,6 +95,8 @@ import {
   MARKETING_VIEW_DISPOSITIONS,
   REVIEWED_FINANCE_VIEW_IDS,
   FINANCE_DONOR_RUNTIME_BINDINGS,
+  FINANCE_VIEW_DISPOSITIONS,
+  FINANCE_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -425,6 +431,38 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "finance.reports",
       })
     );
+    expect(financeCompiled.get("finance/payroll")).toEqual(
+      expect.objectContaining({
+        host: "finance.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "payroll",
+        receivingAdapter: "finance.payroll",
+      })
+    );
+    expect(financeCompiled.get("finance/banking")).toEqual(
+      expect.objectContaining({
+        host: "finance.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "bank_account",
+        receivingAdapter: "finance.banking",
+      })
+    );
+    expect(financeCompiled.get("finance/tax")).toEqual(
+      expect.objectContaining({
+        host: "finance.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "tax_record",
+        receivingAdapter: "finance.tax",
+      })
+    );
+    expect(financeCompiled.get("finance/compliance")).toEqual(
+      expect.objectContaining({
+        host: "finance.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "compliance_record",
+        receivingAdapter: "finance.compliance",
+      })
+    );
     expect(getDonorRuntimeBinding("finance", "subscriptions")).toBeNull();
   });
 
@@ -524,6 +562,10 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/finance/budgets-adapter.tsx",
       "components/domain-views/finance/forecasting-adapter.tsx",
       "components/domain-views/finance/reports-adapter.tsx",
+      "components/domain-views/finance/payroll-adapter.tsx",
+      "components/domain-views/finance/banking-adapter.tsx",
+      "components/domain-views/finance/tax-adapter.tsx",
+      "components/domain-views/finance/compliance-adapter.tsx",
       "components/domain-views/finance/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -7193,5 +7235,420 @@ describe("ReportsAdapter", () => {
     const onSelect = renderReports();
     await user.click(screen.getByRole("button", { name: "Select Q3 board pack" }));
     expect(onSelect).toHaveBeenCalledWith("r-1");
+  });
+});
+
+// ─── Finance F4 — payroll + banking + tax + compliance ──────────────────────
+//
+// All four donor views at a21b905 are auto-generated templates carrying
+// generic mock vocabulary only — bound per canonical contract with canonical
+// field vocabulary. subscriptions carries NO donor file at all → deferred
+// (see finance disposition audit below).
+
+describe("PayrollAdapter", () => {
+  function payroll(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "payroll",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderPayroll(
+    records = [
+      payroll("p-1", "Adele Vance", {
+        payee: "Adele Vance",
+        department: "Engineering",
+        period: "Aug 2026",
+        gross: 9200,
+        deductions: 2100,
+        net: 7100,
+        currency: "USD",
+        pay_date: "2026-08-31T00:00:00.000Z",
+      }),
+      payroll("p-2", "Bare record", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <PayrollAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized payroll fields verbatim", () => {
+    renderPayroll();
+    const header = screen.getByText("Payroll truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized records");
+    expect(header?.textContent).toContain("1 without a payee");
+    expect(header?.textContent).toContain("1 without a period");
+    expect(screen.getByRole("button", { name: "Select Adele Vance" })).toBeTruthy();
+    expect(screen.getByText("Engineering")).toBeTruthy();
+    expect(screen.getByText("Aug 2026")).toBeTruthy();
+    expect(screen.getByText("$9,200")).toBeTruthy();
+    expect(screen.getByText("$2,100")).toBeTruthy();
+    expect(screen.getByText("$7,100")).toBeTruthy();
+  });
+
+  it("never recomputes net from gross minus deductions", () => {
+    renderPayroll([
+      payroll("p-1", "Partial", { gross: 5000, deductions: 800, currency: "USD" }),
+    ]);
+    expect(screen.getByText("$5,000")).toBeTruthy();
+    expect(screen.getByText("$800")).toBeTruthy();
+    const cells = screen.getAllByText("Not available");
+    expect(cells.length).toBeGreaterThan(0);
+    expect(screen.queryByText("$4,200")).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderPayroll([]);
+    expect(screen.getByRole("status", { name: "Empty payroll" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderPayroll([{ ...payroll("x", "Wrong", {}), entity_type: "expense" }]);
+    expect(screen.getByRole("status", { name: "Payroll unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderPayroll();
+    await user.click(screen.getByRole("button", { name: "Select Adele Vance" }));
+    expect(onSelect).toHaveBeenCalledWith("p-1");
+  });
+});
+
+describe("BankingAdapter", () => {
+  function account(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "bank_account",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderBanking(
+    records = [
+      account("b-1", "Operating account", {
+        institution: "Mercury",
+        account_type: "checking",
+        masked_number: "••••4821",
+        balance: 812400,
+        currency: "USD",
+        as_of: "2026-08-08T00:00:00.000Z",
+      }),
+      account("b-2", "Bare account", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <BankingAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized account fields verbatim", () => {
+    renderBanking();
+    const header = screen.getByText("Banking truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized accounts");
+    expect(header?.textContent).toContain("1 without a balance");
+    expect(header?.textContent).toContain("1 without an as-of date");
+    expect(screen.getByRole("button", { name: "Select Operating account" })).toBeTruthy();
+    expect(screen.getByText("Mercury")).toBeTruthy();
+    expect(screen.getByText("checking")).toBeTruthy();
+    expect(screen.getByText("••••4821")).toBeTruthy();
+    expect(screen.getByText("$812,400")).toBeTruthy();
+  });
+
+  it("never sums balances into a fabricated cash position", () => {
+    renderBanking([
+      account("b-1", "A", { balance: 100, currency: "USD" }),
+      account("b-2", "B", { balance: 200, currency: "USD" }),
+    ]);
+    expect(screen.getByText("$100")).toBeTruthy();
+    expect(screen.getByText("$200")).toBeTruthy();
+    expect(screen.queryByText("$300")).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderBanking([]);
+    expect(screen.getByRole("status", { name: "Empty banking" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderBanking([{ ...account("x", "Wrong", {}), entity_type: "payroll" }]);
+    expect(screen.getByRole("status", { name: "Banking unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderBanking();
+    await user.click(screen.getByRole("button", { name: "Select Operating account" }));
+    expect(onSelect).toHaveBeenCalledWith("b-1");
+  });
+});
+
+describe("TaxAdapter", () => {
+  function taxRecord(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "tax_record",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderTax(
+    records = [
+      taxRecord("t-1", "Q2 federal estimate", {
+        jurisdiction: "US Federal",
+        tax_type: "income",
+        period: "Q2 2026",
+        amount: 48200,
+        currency: "USD",
+        due_date: "2026-09-15T00:00:00.000Z",
+        filed_at: "2026-09-10T00:00:00.000Z",
+        status: "filed",
+      }),
+      taxRecord("t-2", "Bare record", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <TaxAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized tax fields verbatim", () => {
+    renderTax();
+    const header = screen.getByText("Tax truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized tax records");
+    expect(header?.textContent).toContain("1 without a jurisdiction");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select Q2 federal estimate" })).toBeTruthy();
+    expect(screen.getByText("US Federal")).toBeTruthy();
+    expect(screen.getByText("income")).toBeTruthy();
+    expect(screen.getByText("Q2 2026")).toBeTruthy();
+    expect(screen.getByText("$48,200")).toBeTruthy();
+    expect(screen.getByText("filed")).toBeTruthy();
+  });
+
+  it("never derives filing status from the due date", () => {
+    renderTax([
+      taxRecord("t-1", "Unfiled record", {
+        due_date: "2026-01-15T00:00:00.000Z",
+      }),
+    ]);
+    const statuses = screen.getAllByText("Not available");
+    expect(statuses.length).toBeGreaterThan(0);
+    expect(screen.queryByText(/overdue|late|delinquent/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderTax([]);
+    expect(screen.getByRole("status", { name: "Empty tax records" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderTax([{ ...taxRecord("x", "Wrong", {}), entity_type: "invoice" }]);
+    expect(screen.getByRole("status", { name: "Tax records unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderTax();
+    await user.click(screen.getByRole("button", { name: "Select Q2 federal estimate" }));
+    expect(onSelect).toHaveBeenCalledWith("t-1");
+  });
+});
+
+describe("ComplianceAdapter", () => {
+  function compliance(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "compliance_record",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderCompliance(
+    records = [
+      compliance("c-1", "SOC 2 access control", {
+        control_id: "CC6.1",
+        framework: "SOC 2",
+        status: "implemented",
+        owner: "Security team",
+        reviewed_at: "2026-07-15T00:00:00.000Z",
+        due_date: "2026-10-01T00:00:00.000Z",
+        evidence_ref: "evidence/cc61-2026.pdf",
+      }),
+      compliance("c-2", "Bare record", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <ComplianceAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized compliance fields verbatim", () => {
+    renderCompliance();
+    const header = screen.getByText("Compliance truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized records");
+    expect(header?.textContent).toContain("1 without a framework");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select SOC 2 access control" })).toBeTruthy();
+    expect(screen.getByText("CC6.1")).toBeTruthy();
+    expect(screen.getByText("SOC 2")).toBeTruthy();
+    expect(screen.getByText("implemented")).toBeTruthy();
+    expect(screen.getByText("Security team")).toBeTruthy();
+    expect(screen.getByText("evidence/cc61-2026.pdf")).toBeTruthy();
+  });
+
+  it("never derives audit readiness from review recency", () => {
+    renderCompliance([
+      compliance("c-1", "Stale review", {
+        framework: "SOC 2",
+        reviewed_at: "2024-01-01T00:00:00.000Z",
+      }),
+    ]);
+    expect(screen.queryByText(/compliant|non-?compliant|audit.?ready|failing/i)).toBeNull();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("renders an honest empty state", () => {
+    renderCompliance([]);
+    expect(screen.getByRole("status", { name: "Empty compliance records" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderCompliance([{ ...compliance("x", "Wrong", {}), entity_type: "budget" }]);
+    expect(screen.getByRole("status", { name: "Compliance records unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderCompliance();
+    await user.click(screen.getByRole("button", { name: "Select SOC 2 access control" }));
+    expect(onSelect).toHaveBeenCalledWith("c-1");
+  });
+});
+
+// ─── Finance closure — remaining-view disposition audit ────────────────────
+// Same law as Account Success and Marketing: every canonical Finance view
+// carries a binding OR a disposition — never both, never neither.
+
+describe("Finance — remaining-view disposition audit", () => {
+  const manifest = getProjection("finance");
+  const bound = new Set<string>(REVIEWED_FINANCE_VIEW_IDS);
+  const dispositions = new Map(
+    FINANCE_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of FINANCE_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...FINANCE_VIEW_DISPOSITIONS,
+      ...FINANCE_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("declares requiredKinds containing the manifest entity on every synthesis disposition", () => {
+    for (const record of FINANCE_VIEW_DISPOSITIONS) {
+      if (record.disposition !== "synthesis") continue;
+      const view = manifest.views.find((entry) => entry.id === record.viewId);
+      expect(view).toBeTruthy();
+      expect(record.requiredKinds).toBeTruthy();
+      expect(record.requiredKinds).toContain(view!.entity);
+    }
+    for (const record of FINANCE_VIEW_DISPOSITIONS) {
+      if (record.disposition === "synthesis") continue;
+      expect(record.requiredKinds).toBeUndefined();
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      FINANCE_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of FINANCE_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
   });
 });
