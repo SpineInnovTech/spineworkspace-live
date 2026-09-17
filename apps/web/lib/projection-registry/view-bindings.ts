@@ -53,6 +53,8 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "renewals",
   "account-health",
   "success-plans",
+  "risk-register",
+  "engagement-log",
 ] as const;
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
@@ -209,6 +211,54 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     canvasBlockIds: ["cs.success-plans.board", "cs.success-plans.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.success-plans.authorized-canvas",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "risk-register",
+    viewKind: "table",
+    viewEntity: "risk",
+    entityKinds: ["risk"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/risk-register-view.tsx",
+      sourceExport: "RiskRegisterView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor risk register into an evidence-only risk table over authorized Spine risk records; level and score render only from authorized metadata and are never derived from each other, and unscored records are disclosed by count and sorted last.",
+    receivingAdapter: "account-success.risk-register",
+    readQuery: "projection.account-success.risk-register",
+    governedCommands: ["cs.risk.propose-mitigation"],
+    capabilityIds: ["cs.risk-register.read", "cs.risk.mitigation.propose"],
+    canvasBlockIds: ["cs.risk-register.table", "cs.risk-register.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.risk-register.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "engagement-log",
+    viewKind: "feed",
+    viewEntity: "engagement",
+    entityKinds: ["engagement"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/engagement-log-view.tsx",
+      sourceExport: "EngagementLogView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor engagement timeline into a chronological feed over authorized Spine engagement records; engagements without timestamps sort last under a disclosed count, and missing channel or source renders as unavailable rather than inferred.",
+    receivingAdapter: "account-success.engagement-log",
+    readQuery: "projection.account-success.engagement-log",
+    governedCommands: ["cs.engagement.propose-log"],
+    capabilityIds: ["cs.engagement-log.read", "cs.engagement.log.propose"],
+    canvasBlockIds: ["cs.engagement-log.feed", "cs.engagement-log.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.engagement-log.authorized-feed",
   },
 ] as const;
 

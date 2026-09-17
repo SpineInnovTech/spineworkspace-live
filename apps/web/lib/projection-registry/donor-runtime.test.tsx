@@ -12,6 +12,8 @@ import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
 import { SuccessPlansAdapter } from "@/components/domain-views/account-success/success-plans-adapter";
+import { RiskRegisterAdapter } from "@/components/domain-views/account-success/risk-register-adapter";
+import { EngagementLogAdapter } from "@/components/domain-views/account-success/engagement-log-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -158,6 +160,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/renewals-adapter.tsx",
       "components/domain-views/account-success/account-health-adapter.tsx",
       "components/domain-views/account-success/success-plans-adapter.tsx",
+      "components/domain-views/account-success/risk-register-adapter.tsx",
+      "components/domain-views/account-success/engagement-log-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -208,6 +212,22 @@ describe("explicit donor runtime bindings", () => {
         viewKind: "canvas",
         viewEntity: "success_plan",
         receivingAdapter: "account-success.success-plans",
+      })
+    );
+    expect(compiled.get("account-success/risk-register")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "risk",
+        receivingAdapter: "account-success.risk-register",
+      })
+    );
+    expect(compiled.get("account-success/engagement-log")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "feed",
+        viewEntity: "engagement",
+        receivingAdapter: "account-success.engagement-log",
       })
     );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
@@ -679,5 +699,209 @@ describe("SuccessPlansAdapter", () => {
     const onSelect = renderPlans([plan("sp-1", "Acme plan", { plan_status: "Active" })]);
     await user.click(screen.getByRole("button", { name: "Select Acme plan" }));
     expect(onSelect).toHaveBeenCalledWith("sp-1");
+  });
+});
+
+describe("RiskRegisterAdapter", () => {
+  function risk(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>,
+    status?: string
+  ): AuthorizedSpineEntity {
+    return { ...entity(id, name, metadata), entity_type: "risk", status };
+  }
+
+  function renderRisks(
+    records: AuthorizedSpineEntity[],
+    signals: AuthorizedSignal[] = [],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <RiskRegisterAdapter
+        entities={records}
+        signals={signals}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("sorts by risk score descending and discloses unscored records", () => {
+    renderRisks([
+      risk("r-1", "Low one", { risk_score: 12, risk_level: "Low" }),
+      risk("r-2", "Big one", { risk_score: 88, risk_level: "Critical" }),
+      risk("r-3", "Unknown one", { risk_level: "Medium" }),
+    ]);
+    const rows = screen.getAllByRole("button", { name: /^Select / });
+    expect(rows[0]!.getAttribute("aria-label")).toBe("Select Big one");
+    expect(rows[1]!.getAttribute("aria-label")).toBe("Select Low one");
+    expect(rows[2]!.getAttribute("aria-label")).toBe("Select Unknown one");
+    expect(screen.getByText(/1 without a risk score/)).toBeTruthy();
+  });
+
+  it("renders level and score as separate evidence and never derives one from the other", () => {
+    renderRisks([
+      risk("r-1", "Scored but unlabeled", { risk_score: 95 }),
+      risk("r-2", "Labeled but unscored", { risk_level: "Critical" }),
+    ]);
+    const row1 = screen.getByRole("button", { name: "Select Scored but unlabeled" }).closest("tr")!;
+    expect(within(row1).getAllByText("Not available").length).toBeGreaterThan(0);
+    expect(within(row1).queryByText("critical", { selector: "span" })).toBeNull();
+    const row2 = screen.getByRole("button", { name: "Select Labeled but unscored" }).closest("tr")!;
+    expect(within(row2).getByText("Critical")).toBeTruthy();
+  });
+
+  it("renders likelihood and impact scales only from authorized metadata", () => {
+    renderRisks([
+      risk("r-1", "Full", {
+        risk_score: 70,
+        probability: "High",
+        probabilityScore: 4,
+        impact: "Severe",
+        impactScore: 5,
+        mitigation_owner: "Pat",
+      }),
+    ]);
+    expect(screen.getByText("High (4/5)")).toBeTruthy();
+    expect(screen.getByText("Severe (5/5)")).toBeTruthy();
+    expect(screen.getByText("Pat")).toBeTruthy();
+  });
+
+  it("reports empty and degraded entity-kind states honestly", () => {
+    const { rerender } = render(
+      <RiskRegisterAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Empty Risk Register" })).toBeTruthy();
+    rerender(
+      <RiskRegisterAdapter
+        entities={[{ ...entity("acct-x", "Wrong kind", {}), entity_type: "account" }]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Risk Register unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderRisks([risk("r-1", "Big one", { risk_score: 88 })]);
+    await user.click(screen.getByRole("button", { name: "Select Big one" }));
+    expect(onSelect).toHaveBeenCalledWith("r-1");
+  });
+});
+
+describe("EngagementLogAdapter", () => {
+  function engagement(id: string, name: string, metadata: Record<string, unknown>) {
+    return { ...entity(id, name, metadata), entity_type: "engagement" };
+  }
+
+  function renderLog(
+    records: AuthorizedSpineEntity[],
+    signals: AuthorizedSignal[] = [],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <EngagementLogAdapter
+        entities={records}
+        signals={signals}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("orders engagements newest-first and discloses undated records", () => {
+    renderLog([
+      engagement("e-1", "Old call", { engagement_date: "2026-08-01T10:00:00.000Z" }),
+      engagement("e-2", "New QBR", { engagement_date: "2026-08-08T15:00:00.000Z" }),
+      engagement("e-3", "Mystery note", {}),
+    ]);
+    const buttons = screen.getAllByRole("button", { name: /^Select / });
+    expect(buttons[0]!.getAttribute("aria-label")).toBe("Select New QBR");
+    expect(buttons[1]!.getAttribute("aria-label")).toBe("Select Old call");
+    expect(buttons[2]!.getAttribute("aria-label")).toBe("Select Mystery note");
+    expect(screen.getByText(/1 without a timestamp/)).toBeTruthy();
+  });
+
+  it("renders missing channel and timestamp as unavailable, not inferred", () => {
+    renderLog([engagement("e-1", "Bare engagement", {})]);
+    const item = screen.getByRole("button", { name: "Select Bare engagement" }).closest("article")!;
+    expect(within(item).getAllByText("Not available").length).toBe(2);
+    expect(within(item).queryByText(/Team:/)).toBeNull();
+    expect(within(item).queryByText(/Customer:/)).toBeNull();
+  });
+
+  it("renders channel, timestamp, participants, topics, and action items from authorized metadata", () => {
+    renderLog([
+      engagement("e-1", "QBR", {
+        engagement_type: "Quarterly Business Review",
+        engagement_date: "2026-08-08T15:00:00.000Z",
+        account_name: "Acme",
+        sentiment: "Positive",
+        attendeesTeam: ["Sam"],
+        attendeesCustomer: ["Riley", "Jo"],
+        topicsDiscussed: ["Adoption", "Renewal"],
+        actionItems: ["Send recap", "Schedule follow-up"],
+        next_engagement_date: "2026-11-01T00:00:00.000Z",
+      }),
+    ]);
+    expect(screen.getByText("Quarterly Business Review")).toBeTruthy();
+    expect(screen.getByText("Positive")).toBeTruthy();
+    expect(screen.getByText(/Team: Sam/)).toBeTruthy();
+    expect(screen.getByText(/Customer: Riley, Jo/)).toBeTruthy();
+    expect(screen.getByText("Adoption")).toBeTruthy();
+    expect(screen.getByText("2 action items")).toBeTruthy();
+    expect(screen.getByText(/Next: Nov 1, 2026/)).toBeTruthy();
+  });
+
+  it("reports empty and degraded entity-kind states honestly", () => {
+    const { rerender } = render(
+      <EngagementLogAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Empty Engagement Log" })).toBeTruthy();
+    rerender(
+      <EngagementLogAdapter
+        entities={[{ ...entity("acct-x", "Wrong kind", {}), entity_type: "account" }]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Engagement Log unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderLog([
+      engagement("e-1", "QBR", { engagement_date: "2026-08-08T15:00:00.000Z" }),
+    ]);
+    await user.click(screen.getByRole("button", { name: "Select QBR" }));
+    expect(onSelect).toHaveBeenCalledWith("e-1");
   });
 });

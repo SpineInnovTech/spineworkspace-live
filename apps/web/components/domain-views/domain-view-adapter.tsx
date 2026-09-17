@@ -7,6 +7,8 @@ import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
 import { SuccessPlansAdapter } from "@/components/domain-views/account-success/success-plans-adapter";
+import { RiskRegisterAdapter } from "@/components/domain-views/account-success/risk-register-adapter";
+import { EngagementLogAdapter } from "@/components/domain-views/account-success/engagement-log-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -109,6 +111,40 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
     now,
   }) => (
     <SuccessPlansAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.risk-register": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
+    <RiskRegisterAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.engagement-log": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
+    <EngagementLogAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}
