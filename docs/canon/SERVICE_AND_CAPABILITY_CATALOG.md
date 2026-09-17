@@ -177,7 +177,7 @@ All tracked zero-byte files resolved to a declared state:
 |---|---|
 | `scripts/doctrine-baseline.json` | **Deprecated stub** — ratchet removed in `2448e71b`, file accidentally resurrected empty in `9d644603`; consumers retired (e2e test → `it.todo`, `pre-deploy-verify.sh` V10 → skip) |
 | `packages/ui/src/views/home-view.tsx` | **Deprecated** — never exported/imported; canonical home surfaces live in `apps/web` |
-| `services/intelligence/integratewise-spine-cache` | **Defect notice** — stray zero-byte artifact from `ab5a5e0f`; safe to delete with confirmation |
+| `services/intelligence/integratewise-spine-cache` | **Removed** `4e122f0a` — stray zero-byte artifact (a `touch`ed D1 database name); the actual D1 database is unaffected |
 | `apps/docs/_archive/**/DONOR_MIGRATION_REGISTER.mdx` (×2) | **Deprecated** — empty archive placeholders from `ca26542a` |
 
 Four tracked zero-byte files remain under `docs/codex-sessions/` —
