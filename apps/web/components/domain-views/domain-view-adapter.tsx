@@ -56,6 +56,11 @@ import { SupportSatisfactionAdapter } from "@/components/domain-views/support/sa
 import { SupportAnalyticsAdapter } from "@/components/domain-views/support/analytics-adapter";
 import { ContentDashboardAdapter } from "@/components/domain-views/content/dashboard-adapter";
 import { ContentArticlesAdapter } from "@/components/domain-views/content/articles-adapter";
+import { PersonalDashboardAdapter } from "@/components/domain-views/personal/dashboard-adapter";
+import { PersonalTasksAdapter } from "@/components/domain-views/personal/tasks-adapter";
+import { HrDashboardAdapter } from "@/components/domain-views/humanresources/dashboard-adapter";
+import { HrEmployeesAdapter } from "@/components/domain-views/humanresources/employees-adapter";
+import { HrPositionsAdapter } from "@/components/domain-views/humanresources/positions-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -644,6 +649,56 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "content.articles": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <ContentArticlesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "personal.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <PersonalDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "personal.tasks": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <PersonalTasksAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "humanresources.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <HrDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "humanresources.employees": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <HrEmployeesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "humanresources.positions": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <HrPositionsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

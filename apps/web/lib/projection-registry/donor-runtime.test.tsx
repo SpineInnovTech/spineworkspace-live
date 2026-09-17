@@ -61,6 +61,11 @@ import { SupportSatisfactionAdapter } from "@/components/domain-views/support/sa
 import { SupportAnalyticsAdapter } from "@/components/domain-views/support/analytics-adapter";
 import { ContentDashboardAdapter } from "@/components/domain-views/content/dashboard-adapter";
 import { ContentArticlesAdapter } from "@/components/domain-views/content/articles-adapter";
+import { PersonalDashboardAdapter } from "@/components/domain-views/personal/dashboard-adapter";
+import { PersonalTasksAdapter } from "@/components/domain-views/personal/tasks-adapter";
+import { HrDashboardAdapter } from "@/components/domain-views/humanresources/dashboard-adapter";
+import { HrEmployeesAdapter } from "@/components/domain-views/humanresources/employees-adapter";
+import { HrPositionsAdapter } from "@/components/domain-views/humanresources/positions-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -137,6 +142,14 @@ import {
   CONTENT_DONOR_RUNTIME_BINDINGS,
   CONTENT_VIEW_DISPOSITIONS,
   CONTENT_CAPABILITY_DISPOSITIONS,
+  REVIEWED_PERSONAL_VIEW_IDS,
+  PERSONAL_DONOR_RUNTIME_BINDINGS,
+  PERSONAL_VIEW_DISPOSITIONS,
+  PERSONAL_CAPABILITY_DISPOSITIONS,
+  REVIEWED_HUMANRESOURCES_VIEW_IDS,
+  HUMANRESOURCES_DONOR_RUNTIME_BINDINGS,
+  HUMANRESOURCES_VIEW_DISPOSITIONS,
+  HUMANRESOURCES_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -745,6 +758,75 @@ describe("explicit donor runtime bindings", () => {
     expect(getDonorRuntimeBinding("content", "assets")).toBeNull();
     expect(getDonorRuntimeBinding("content", "distribution")).toBeNull();
     expect(getDonorRuntimeBinding("content", "approvals")).toBeNull();
+
+    const personalExpected = REVIEWED_PERSONAL_VIEW_IDS.map((viewId) => ({
+      projectionId: "personal" as const,
+      viewId,
+    }));
+    const personalCompiled = compileDonorRuntimeBindings(
+      PERSONAL_DONOR_RUNTIME_BINDINGS,
+      personalExpected
+    );
+    expect([...personalCompiled.keys()]).toEqual(
+      personalExpected.map(donorRuntimeBindingKey)
+    );
+    expect(personalCompiled.get("personal/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "personal.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "personal_metric",
+        receivingAdapter: "personal.dashboard",
+      })
+    );
+    expect(personalCompiled.get("personal/tasks")).toEqual(
+      expect.objectContaining({
+        host: "personal.spineworkspace.com",
+        viewKind: "board",
+        viewEntity: "task",
+        receivingAdapter: "personal.tasks",
+      })
+    );
+    expect(getDonorRuntimeBinding("personal", "notes")).toBeNull();
+    expect(getDonorRuntimeBinding("personal", "calendar")).toBeNull();
+    expect(getDonorRuntimeBinding("personal", "focus")).toBeNull();
+
+    const humanresourcesExpected = REVIEWED_HUMANRESOURCES_VIEW_IDS.map((viewId) => ({
+      projectionId: "humanresources" as const,
+      viewId,
+    }));
+    const humanresourcesCompiled = compileDonorRuntimeBindings(
+      HUMANRESOURCES_DONOR_RUNTIME_BINDINGS,
+      humanresourcesExpected
+    );
+    expect([...humanresourcesCompiled.keys()]).toEqual(
+      humanresourcesExpected.map(donorRuntimeBindingKey)
+    );
+    expect(humanresourcesCompiled.get("humanresources/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "humanresources.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "hr_metric",
+        receivingAdapter: "humanresources.dashboard",
+      })
+    );
+    expect(humanresourcesCompiled.get("humanresources/employees")).toEqual(
+      expect.objectContaining({
+        host: "humanresources.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "employee",
+        receivingAdapter: "humanresources.employees",
+      })
+    );
+    expect(humanresourcesCompiled.get("humanresources/positions")).toEqual(
+      expect.objectContaining({
+        host: "humanresources.spineworkspace.com",
+        viewKind: "board",
+        viewEntity: "position",
+        receivingAdapter: "humanresources.positions",
+      })
+    );
+    expect(getDonorRuntimeBinding("humanresources", "benefits")).toBeNull();
+    expect(getDonorRuntimeBinding("humanresources", "payroll")).toBeNull();
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -874,6 +956,13 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/content/dashboard-adapter.tsx",
       "components/domain-views/content/articles-adapter.tsx",
       "components/domain-views/content/shared.tsx",
+      "components/domain-views/personal/dashboard-adapter.tsx",
+      "components/domain-views/personal/tasks-adapter.tsx",
+      "components/domain-views/personal/shared.tsx",
+      "components/domain-views/humanresources/dashboard-adapter.tsx",
+      "components/domain-views/humanresources/employees-adapter.tsx",
+      "components/domain-views/humanresources/positions-adapter.tsx",
+      "components/domain-views/humanresources/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -10053,6 +10142,516 @@ describe("Content — remaining-view disposition audit", () => {
       expect(recorded.has(id)).toBe(true);
     }
     for (const record of CONTENT_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+// ─── Personal — dashboard + tasks (closure tranche) ─────────────────────────
+//
+// Real donors: personal/dashboard.tsx (PersonalDashboard) and
+// bizops/tasks-view.tsx (TasksView) at a21b905. notes has no donor anywhere —
+// deferred. calendar/focus/goals/bookmarks/journal are catalog-appended
+// non-canonical ids — deferred (see disposition audit below).
+
+describe("PersonalDashboardAdapter", () => {
+  function metric(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "personal_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderDashboard(
+    records = [
+      metric("m-1", "Tasks completed", {
+        value: 7,
+        unit: "tasks",
+        period: "today",
+        trend: "flat",
+        recorded_at: "2026-08-09T00:00:00.000Z",
+      }),
+      metric("m-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <PersonalDashboardAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized metric fields verbatim", () => {
+    renderDashboard();
+    const header = screen.getByText("Personal truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(header?.textContent).toContain("1 without a value");
+    expect(screen.getByRole("button", { name: "Select Tasks completed" })).toBeTruthy();
+    expect(screen.getByText("7")).toBeTruthy();
+    expect(screen.getByText("tasks")).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(
+      screen.getByRole("status", { name: "Empty personal dashboard" })
+    ).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDashboard([{ ...metric("x", "Wrong", {}), entity_type: "task" }]);
+    expect(
+      screen.getByRole("status", { name: "Personal dashboard unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select Tasks completed" }));
+    expect(onSelect).toHaveBeenCalledWith("m-1");
+  });
+});
+
+describe("PersonalTasksAdapter", () => {
+  function task(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "task",
+      name,
+      status,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderTasks(
+    records = [
+      task(
+        "t-1",
+        "Write brief",
+        { priority: "high", assignee: "Nirmal", due_date: "2026-08-10T00:00:00.000Z" },
+        "todo"
+      ),
+      task(
+        "t-2",
+        "Review draft",
+        { priority: "medium", due_date: "2020-01-01T00:00:00.000Z" },
+        "in-progress"
+      ),
+      task("t-3", "Bare task", {}, undefined),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <PersonalTasksAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("groups tasks by authorized status verbatim", () => {
+    renderTasks();
+    const header = screen.getByText("Task evidence").parentElement;
+    expect(header?.textContent).toContain("3 authorized tasks");
+    expect(header?.textContent).toContain("3 statuses");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("region", { name: "Status: todo" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Status: in-progress" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Status: unspecified" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Select Write brief" })).toBeTruthy();
+    const card = screen
+      .getByRole("button", { name: "Select Write brief" })
+      .closest("article");
+    expect(card?.textContent).toContain("Nirmal");
+  });
+
+  it("never derives an overdue flag from due_date < now", () => {
+    renderTasks();
+    // The 2020 due date on 'Review draft' must not produce overdue/late text.
+    const section = screen.getByRole("region", { name: "Status: in-progress" });
+    expect(section.textContent).not.toMatch(/overdue|late|past due/i);
+  });
+
+  it("renders an honest empty state", () => {
+    renderTasks([]);
+    expect(screen.getByRole("status", { name: "Empty personal tasks" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderTasks([{ ...task("x", "Wrong", {}), entity_type: "personal_metric" }]);
+    expect(
+      screen.getByRole("status", { name: "Personal tasks unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderTasks();
+    await user.click(screen.getByRole("button", { name: "Select Write brief" }));
+    expect(onSelect).toHaveBeenCalledWith("t-1");
+  });
+});
+
+// ─── Human Resources — dashboard + employees + positions (closure tranche) ──
+//
+// Real donor: bizops/views/human-resources-view.tsx (HumanResourcesView) at
+// a21b905 — team-composition and hiring-pipeline vocabulary. benefits,
+// onboarding, performance, payroll, and compliance are catalog-appended
+// non-canonical ids — deferred (see disposition audit below).
+
+describe("HrDashboardAdapter", () => {
+  function metric(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "hr_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderDashboard(
+    records = [
+      metric("m-1", "Headcount", {
+        value: 148,
+        unit: "people",
+        period: "Q3 2026",
+        trend: "up",
+        recorded_at: "2026-08-09T00:00:00.000Z",
+      }),
+      metric("m-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <HrDashboardAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized metric fields verbatim", () => {
+    renderDashboard();
+    const header = screen.getByText("People truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(header?.textContent).toContain("1 without a value");
+    expect(screen.getByRole("button", { name: "Select Headcount" })).toBeTruthy();
+    expect(screen.getByText("148")).toBeTruthy();
+    expect(screen.getByText("people")).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(screen.getByRole("status", { name: "Empty HR dashboard" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDashboard([{ ...metric("x", "Wrong", {}), entity_type: "employee" }]);
+    expect(screen.getByRole("status", { name: "HR dashboard unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select Headcount" }));
+    expect(onSelect).toHaveBeenCalledWith("m-1");
+  });
+});
+
+describe("HrEmployeesAdapter", () => {
+  function employee(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "employee",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderEmployees(
+    records = [
+      employee("e-1", "Asha Rao", {
+        role: "Engineer",
+        department: "Product",
+        team: "Platform",
+        utilization: 85,
+        status: "active",
+      }),
+      employee("e-2", "Bare employee", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <HrEmployeesAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized employee fields verbatim", () => {
+    renderEmployees();
+    const header = screen.getByText("Employee evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized employees");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select Asha Rao" })).toBeTruthy();
+    expect(screen.getByText("Engineer")).toBeTruthy();
+    expect(screen.getByText("Product")).toBeTruthy();
+    expect(screen.getByText("Platform")).toBeTruthy();
+    expect(screen.getByText("85%")).toBeTruthy();
+    expect(screen.getByText("active")).toBeTruthy();
+  });
+
+  it("never turns utilization into a capacity verdict", () => {
+    renderEmployees();
+    expect(
+      screen.queryByText(/overallocated|underutilized|at capacity|bench/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderEmployees([]);
+    expect(screen.getByRole("status", { name: "Empty employees" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderEmployees([{ ...employee("x", "Wrong", {}), entity_type: "position" }]);
+    expect(screen.getByRole("status", { name: "Employees unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderEmployees();
+    await user.click(screen.getByRole("button", { name: "Select Asha Rao" }));
+    expect(onSelect).toHaveBeenCalledWith("e-1");
+  });
+});
+
+describe("HrPositionsAdapter", () => {
+  function position(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "position",
+      name,
+      status,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderPositions(
+    records = [
+      position(
+        "p-1",
+        "Senior Engineer",
+        { department: "Product", location: "Remote", type: "Full-time", applicants: 12, days_open: 21 },
+        "open"
+      ),
+      position("p-2", "Bare position", {}, undefined),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <HrPositionsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("groups positions by authorized status verbatim", () => {
+    renderPositions();
+    const header = screen.getByText("Position evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized positions");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("region", { name: "Status: open" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Status: unspecified" })).toBeTruthy();
+    const card = screen.getByRole("button", { name: "Select Senior Engineer" }).closest("article");
+    expect(card?.textContent).toContain("Product");
+    expect(card?.textContent).toContain("Remote");
+    expect(card?.textContent).toContain("12");
+    expect(card?.textContent).toContain("21");
+  });
+
+  it("never derives hiring velocity or pipeline health", () => {
+    renderPositions();
+    const section = screen.getByRole("region", { name: "Status: open" });
+    expect(
+      within(section).queryByText(/time to fill|velocity|stale|stuck|healthy pipeline/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderPositions([]);
+    expect(screen.getByRole("status", { name: "Empty positions" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderPositions([{ ...position("x", "Wrong", {}), entity_type: "employee" }]);
+    expect(screen.getByRole("status", { name: "Positions unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderPositions();
+    await user.click(screen.getByRole("button", { name: "Select Senior Engineer" }));
+    expect(onSelect).toHaveBeenCalledWith("p-1");
+  });
+});
+
+// ─── Personal + Human Resources closure — disposition audits ───────────────
+// Same law as the other closed projections: every manifest view carries a
+// binding OR a disposition — never both, never neither.
+
+describe("Personal — remaining-view disposition audit", () => {
+  const manifest = getProjection("personal");
+  const bound = new Set<string>(REVIEWED_PERSONAL_VIEW_IDS);
+  const dispositions = new Map(
+    PERSONAL_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of PERSONAL_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...PERSONAL_VIEW_DISPOSITIONS,
+      ...PERSONAL_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      PERSONAL_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of PERSONAL_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+describe("Human Resources — remaining-view disposition audit", () => {
+  const manifest = getProjection("humanresources");
+  const bound = new Set<string>(REVIEWED_HUMANRESOURCES_VIEW_IDS);
+  const dispositions = new Map(
+    HUMANRESOURCES_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of HUMANRESOURCES_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...HUMANRESOURCES_VIEW_DISPOSITIONS,
+      ...HUMANRESOURCES_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      HUMANRESOURCES_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of HUMANRESOURCES_VIEW_DISPOSITIONS) {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
   });

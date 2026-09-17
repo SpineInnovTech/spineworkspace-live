@@ -81,6 +81,14 @@ export const REVIEWED_SUPPORT_VIEW_IDS = [
 ] as const;
 
 export const REVIEWED_CONTENT_VIEW_IDS = ["dashboard", "articles"] as const;
+
+export const REVIEWED_PERSONAL_VIEW_IDS = ["dashboard", "tasks"] as const;
+
+export const REVIEWED_HUMANRESOURCES_VIEW_IDS = [
+  "dashboard",
+  "employees",
+  "positions",
+] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
   "dashboard",
   "campaigns",
@@ -1997,6 +2005,196 @@ export const CONTENT_CAPABILITY_DISPOSITIONS: readonly ContentDispositionRecord[
     "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
 }));
 
+export const PERSONAL_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "personal",
+    host: "personal.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "personal_metric",
+    entityKinds: ["personal_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/personal/dashboard.tsx",
+      sourceExport: "PersonalDashboard",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor personal dashboard into an authorized metric table over Spine personal_metric records; name, value, unit, period, and trend render verbatim as independent evidence — the donor's locally computed remaining-task counts and greeting states are never reproduced or derived from unrelated records.",
+    receivingAdapter: "personal.dashboard",
+    readQuery: "projection.personal.dashboard",
+    governedCommands: ["personal.metric.propose-update"],
+    capabilityIds: ["personal.dashboard.read", "personal.metric.update.propose"],
+    canvasBlockIds: ["personal.dashboard.records", "personal.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "personal.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "personal",
+    host: "personal.spineworkspace.com",
+    viewId: "tasks",
+    viewKind: "board",
+    viewEntity: "task",
+    entityKinds: ["task"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/tasks-view.tsx",
+      sourceExport: "TasksView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor task board into status-grouped columns over Spine task records; title, status, priority, assignee, and due date render verbatim as independent evidence — the donor's derived `overdue` flag (due_date < now) is never reproduced, and lateness or urgency is never inferred from dates.",
+    receivingAdapter: "personal.tasks",
+    readQuery: "projection.personal.tasks",
+    governedCommands: ["personal.task.propose-update"],
+    capabilityIds: ["personal.tasks.read", "personal.task.update.propose"],
+    canvasBlockIds: ["personal.tasks.board", "personal.tasks.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "personal.tasks.authorized-board",
+  },
+] as const;
+
+export interface PersonalDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const PERSONAL_VIEW_DISPOSITIONS: readonly PersonalDispositionRecord[] = [
+  {
+    viewId: "notes",
+    disposition: "defer",
+    rationale:
+      "No donor source exists for a notes surface in components/l1 at a21b905 — the personal donor covers dashboard, focus, knowledge, bookmarks, and hub views only, none carrying note-record vocabulary. Deferred until a canonical notes contract or donor evidence exists; the view fails closed rather than rendering a fabricated notes list.",
+  },
+  ...["calendar", "focus", "goals", "bookmarks", "journal"].map((viewId) => ({
+    viewId,
+    disposition: "defer" as const,
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view — appended by the donor catalog but the canonical Personal manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
+  })),
+];
+
+/**
+ * Personal manifest capability surfaces resolve through the governed
+ * capability layer by construction — recorded so the audit accounts for
+ * every manifest surface without pretending they are view bindings.
+ */
+export const PERSONAL_CAPABILITY_DISPOSITIONS: readonly PersonalDispositionRecord[] = [
+  "task-management",
+  "personal-twin",
+  "daily-planning",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
+export const HUMANRESOURCES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "humanresources",
+    host: "humanresources.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "hr_metric",
+    entityKinds: ["hr_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/human-resources-view.tsx",
+      sourceExport: "HumanResourcesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the donor HR view's team-composition vocabulary into an authorized metric table over Spine hr_metric records; name, value, unit, period, and trend render verbatim as independent evidence — no headcount, attrition, or engagement roll-up is fabricated from partial metrics.",
+    receivingAdapter: "humanresources.dashboard",
+    readQuery: "projection.humanresources.dashboard",
+    governedCommands: ["hr.metric.propose-update"],
+    capabilityIds: ["humanresources.dashboard.read", "hr.metric.update.propose"],
+    canvasBlockIds: ["humanresources.dashboard.records", "humanresources.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "humanresources.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "humanresources",
+    host: "humanresources.spineworkspace.com",
+    viewId: "employees",
+    viewKind: "table",
+    viewEntity: "employee",
+    entityKinds: ["employee"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/human-resources-view.tsx",
+      sourceExport: "HumanResourcesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor HR team-composition vocabulary into an authorized employee table over Spine employee records; role, department, team, utilization, and status render verbatim as independent evidence — utilization is never turned into a capacity verdict and no headcount or attrition state is inferred.",
+    receivingAdapter: "humanresources.employees",
+    readQuery: "projection.humanresources.employees",
+    governedCommands: ["hr.employee.propose-update"],
+    capabilityIds: ["humanresources.employees.read", "hr.employee.update.propose"],
+    canvasBlockIds: ["humanresources.employees.table", "humanresources.employees.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "humanresources.employees.authorized-table",
+  },
+  {
+    projectionId: "humanresources",
+    host: "humanresources.spineworkspace.com",
+    viewId: "positions",
+    viewKind: "board",
+    viewEntity: "position",
+    entityKinds: ["position"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/human-resources-view.tsx",
+      sourceExport: "HumanResourcesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor hiring-pipeline vocabulary into status-grouped columns over Spine position records; department, location, type, applicant count, and days open render verbatim as independent evidence — no hiring velocity, time-to-fill verdict, or pipeline health is derived from them.",
+    receivingAdapter: "humanresources.positions",
+    readQuery: "projection.humanresources.positions",
+    governedCommands: ["hr.position.propose-update"],
+    capabilityIds: ["humanresources.positions.read", "hr.position.update.propose"],
+    canvasBlockIds: ["humanresources.positions.board", "humanresources.positions.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "humanresources.positions.authorized-board",
+  },
+] as const;
+
+export interface HumanResourcesDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const HUMANRESOURCES_VIEW_DISPOSITIONS: readonly HumanResourcesDispositionRecord[] = [
+  "benefits",
+  "onboarding",
+  "performance",
+  "payroll",
+  "compliance",
+].map((viewId) => ({
+  viewId,
+  disposition: "defer" as const,
+  rationale:
+    "Donor-catalog-appended id, not a canonical manifest view — appended by the donor catalog but the canonical Human Resources manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
+}));
+
+/**
+ * Human Resources manifest capability surfaces resolve through the governed
+ * capability layer by construction — recorded so the audit accounts for
+ * every manifest surface without pretending they are view bindings.
+ */
+export const HUMANRESOURCES_CAPABILITY_DISPOSITIONS: readonly HumanResourcesDispositionRecord[] = [
+  "employee-onboarding",
+  "hr-twin",
+  "hiring-workflow",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -3031,6 +3229,36 @@ const reviewedContentViews = REVIEWED_CONTENT_VIEW_IDS.map((viewId) => {
   };
 });
 
+const personalManifest = getProjection("personal");
+const reviewedPersonalViews = REVIEWED_PERSONAL_VIEW_IDS.map((viewId) => {
+  const view = personalManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(`Reviewed Personal view is not in the canonical manifest: ${viewId}`);
+  return {
+    projectionId: "personal" as const,
+    viewId,
+    host: `${personalManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
+const humanresourcesManifest = getProjection("humanresources");
+const reviewedHumanresourcesViews = REVIEWED_HUMANRESOURCES_VIEW_IDS.map((viewId) => {
+  const view = humanresourcesManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(
+      `Reviewed Human Resources view is not in the canonical manifest: ${viewId}`
+    );
+  return {
+    projectionId: "humanresources" as const,
+    viewId,
+    host: `${humanresourcesManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
@@ -3040,6 +3268,8 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS,
     ...REVOPS_DONOR_RUNTIME_BINDINGS,
     ...CONTENT_DONOR_RUNTIME_BINDINGS,
+    ...PERSONAL_DONOR_RUNTIME_BINDINGS,
+    ...HUMANRESOURCES_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -3050,6 +3280,8 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedProductEngineeringViews,
     ...reviewedRevopsViews,
     ...reviewedContentViews,
+    ...reviewedPersonalViews,
+    ...reviewedHumanresourcesViews,
     ...reviewedAccountSuccessViews,
   ]
 );
