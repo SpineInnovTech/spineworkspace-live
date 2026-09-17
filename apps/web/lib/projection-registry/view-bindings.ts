@@ -66,6 +66,8 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "risk-matrix",
   "insights",
   "dashboard",
+  "accounts",
+  "account-master",
 ] as const;
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
@@ -534,6 +536,54 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     canvasBlockIds: ["cs.dashboard.summary", "cs.dashboard.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "accounts",
+    viewKind: "table",
+    viewEntity: "account",
+    entityKinds: ["account"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/accounts-view.tsx",
+      sourceExport: "AccountsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor accounts portfolio into an authorized account directory over Spine account records; tier, industry, health score, ARR, CSM, and renewal date render verbatim from authorized metadata — portfolio ordering is navigation context, never a derived health or risk state, and missing account evidence is disclosed rather than defaulted.",
+    receivingAdapter: "account-success.accounts",
+    readQuery: "projection.account-success.accounts",
+    governedCommands: ["cs.account.propose-update"],
+    capabilityIds: ["cs.accounts.read", "cs.account.update.propose"],
+    canvasBlockIds: ["cs.accounts.table", "cs.accounts.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.accounts.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "account-master",
+    viewKind: "table",
+    viewEntity: "account",
+    entityKinds: ["account"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/account-master-view.tsx",
+      sourceExport: "AccountMasterView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor account-master table into an authorized operating-record list over Spine account records; contract window, renewal risk level, health trend, change, commercial values, geography, and team roster render verbatim from authorized metadata — the record is never synthesized into a 360 composite and missing business data is disclosed rather than zeroed.",
+    receivingAdapter: "account-success.account-master",
+    readQuery: "projection.account-success.account-master",
+    governedCommands: ["cs.account.propose-update"],
+    capabilityIds: ["cs.account-master.read", "cs.account.update.propose"],
+    canvasBlockIds: ["cs.account-master.records", "cs.account-master.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.account-master.authorized-table",
   },
 ] as const;
 

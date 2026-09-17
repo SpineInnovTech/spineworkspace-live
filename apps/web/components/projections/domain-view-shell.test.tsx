@@ -699,13 +699,13 @@ describe("cs host alias resolution", () => {
     description: "Accounts with churn or renewal risk",
   };
 
-  const accountsView: ResolvedWorkView = {
-    id: "accounts",
-    label: "Accounts",
-    path: "accounts",
+  const documentsView: ResolvedWorkView = {
+    id: "documents",
+    label: "Documents",
+    path: "documents",
     kind: "table",
-    entity: "account",
-    description: "All customer accounts",
+    entity: "document",
+    description: "Account documents and artifacts",
   };
 
   const accountEntity = {
@@ -788,18 +788,19 @@ describe("cs host alias resolution", () => {
   });
 
   it("does not silently inherit: an unbound view under the cs alias renders the canonical fallback", () => {
-    const unboundAccount = {
+    const unboundDocument = {
       ...accountEntity,
-      id: "account-2",
-      name: "Globex Inc",
+      id: "doc-1",
+      entity_type: "document",
+      name: "Globex Contract",
       metadata: {},
     };
     render(
       <DomainViewShell
         status="ready"
-        requestedViewPath="accounts"
-        view={accountsView}
-        authorizedPayload={csPayload(accountsView, { account: [unboundAccount] })}
+        requestedViewPath="documents"
+        view={documentsView}
+        authorizedPayload={csPayload(documentsView, { document: [unboundDocument] })}
         activeContext={null}
         now={now}
       />
@@ -807,7 +808,7 @@ describe("cs host alias resolution", () => {
 
     expect(screen.queryByText("Risk truth")).toBeNull();
     expect(screen.getByRole("status", { name: "Source freshness" })).toBeTruthy();
-    expect(screen.getByText("Globex Inc")).toBeTruthy();
+    expect(screen.getByText("Globex Contract")).toBeTruthy();
   });
 
   it("fails closed for an unreviewed view under the cs alias", () => {

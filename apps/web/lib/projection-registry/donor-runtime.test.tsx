@@ -25,6 +25,8 @@ import { StakeholderOutcomesAdapter } from "@/components/domain-views/account-su
 import { RiskMatrixAdapter } from "@/components/domain-views/account-success/risk-matrix-adapter";
 import { InsightsAdapter } from "@/components/domain-views/account-success/insights-adapter";
 import { DashboardAdapter } from "@/components/domain-views/account-success/dashboard-adapter";
+import { AccountsAdapter } from "@/components/domain-views/account-success/accounts-adapter";
+import { AccountMasterAdapter } from "@/components/domain-views/account-success/account-master-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -185,6 +187,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/risk-matrix-adapter.tsx",
       "components/domain-views/account-success/insights-adapter.tsx",
       "components/domain-views/account-success/dashboard-adapter.tsx",
+      "components/domain-views/account-success/accounts-adapter.tsx",
+      "components/domain-views/account-success/account-master-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -342,8 +346,24 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "account-success.dashboard",
       })
     );
+    expect(compiled.get("account-success/accounts")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "account",
+        receivingAdapter: "account-success.accounts",
+      })
+    );
+    expect(compiled.get("account-success/account-master")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "account",
+        receivingAdapter: "account-success.account-master",
+      })
+    );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
-    expect(getDonorRuntimeBinding("account-success", "accounts")).toBeNull();
+    expect(getDonorRuntimeBinding("account-success", "documents")).toBeNull();
   });
 
   it("resolves the cs host alias to the canonical account-success projection without a parallel registry", () => {
@@ -2212,5 +2232,230 @@ describe("DashboardAdapter", () => {
     const onSelect = renderDashboard();
     await user.click(screen.getByRole("button", { name: "Select Initech" }));
     expect(onSelect).toHaveBeenCalledWith("a-3");
+  });
+});
+
+describe("AccountsAdapter", () => {
+  function account(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "account",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderAccounts(
+    records: AuthorizedSpineEntity[] = [
+      account("a-1", "Acme Corp", {
+        tier: "Enterprise",
+        industry: "Manufacturing",
+        health_score: 82,
+        arr: 120000,
+        csm: "Maya",
+        renewal_date: "2026-11-01",
+      }),
+      account("a-2", "Globex", { tier: "Mid-Market", health_score: 55, arr: 45000 }),
+      account("a-3", "Umbrella", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <AccountsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders the portfolio verbatim from authorized account evidence", () => {
+    renderAccounts();
+    expect(screen.getByText("Portfolio truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Acme Corp/ });
+    expect(within(row).getByText("Enterprise")).toBeTruthy();
+    expect(within(row).getByText("Manufacturing")).toBeTruthy();
+    expect(within(row).getByText("82")).toBeTruthy();
+    expect(within(row).getByText("$120,000")).toBeTruthy();
+    expect(within(row).getByText("Maya")).toBeTruthy();
+    expect(within(row).getByText("Nov 1, 2026")).toBeTruthy();
+    expect(
+      screen.getByText(/1 without a score · 2 without a renewal date/)
+    ).toBeTruthy();
+    expect(screen.getByLabelText("Accounts continuity")).toBeTruthy();
+  });
+
+  it("discloses missing business data instead of zeroing it", () => {
+    renderAccounts();
+    const row = screen.getByRole("row", { name: /Umbrella/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(4);
+    expect(within(row).queryByText(/^0|\$0/)).toBeNull();
+  });
+
+  it("never derives health or risk state from the portfolio summary", () => {
+    renderAccounts([
+      account("a-x", "Unscored Co", { arr: 500000, open_incidents: 9 }),
+    ]);
+    const row = screen.getByRole("row", { name: /Unscored Co/ });
+    // High ARR and unrelated incident metadata do not synthesize a score or band.
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(3);
+    expect(within(row).queryByText(/healthy|critical|at risk|watch/i)).toBeNull();
+    expect(screen.queryByText(/risk|healthy|critical/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderAccounts([]);
+    expect(screen.getByRole("status", { name: "Empty accounts" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderAccounts([{ ...account("a-x", "Wrong kind", {}), entity_type: "task" }]);
+    expect(screen.getByRole("status", { name: "Accounts unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderAccounts();
+    await user.click(screen.getByRole("button", { name: "Select Acme Corp" }));
+    expect(onSelect).toHaveBeenCalledWith("a-1");
+  });
+});
+
+describe("AccountMasterAdapter", () => {
+  function account(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "account",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderMaster(
+    records: AuthorizedSpineEntity[] = [
+      account("am-1", "Acme Corp", {
+        industry_vertical: "Manufacturing",
+        industry_sub_sector: "Industrial IoT",
+        geography: "Germany",
+        employee_count: 4200,
+        contract_type: "Enterprise",
+        contract_start_date: "2025-01-01",
+        contract_end_date: "2026-12-31",
+        renewal_date: "2026-11-15",
+        renewal_risk_level: "Medium",
+        health_score: 74,
+        health_score_trend_3m: "Declining",
+        health_score_change: -6,
+        arr: 240000,
+        acv: 240000,
+        customer_success_manager: "Maya Chen",
+        account_executive: "Raj Patel",
+        solutions_architect: "Lee Kim",
+        primary_contact_name: "Anna Schmidt",
+      }),
+      account("am-2", "Bare Co", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <AccountMasterAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders the operating record verbatim: contract, renewal risk, trend, roster", () => {
+    renderMaster();
+    expect(screen.getByText("Account record truth")).toBeTruthy();
+    const item = screen.getByRole("button", { name: "Select Acme Corp" }).closest("li")!;
+    const scope = within(item);
+    expect(scope.getByText(/Manufacturing · Industrial IoT · Germany/)).toBeTruthy();
+    expect(scope.getByText(/4,200 employees/)).toBeTruthy();
+    expect(scope.getByText(/Enterprise/)).toBeTruthy();
+    expect(scope.getByText(/Jan 1, 2025–Dec 31, 2026/)).toBeTruthy();
+    expect(scope.getByText(/Nov 15, 2026/)).toBeTruthy();
+    expect(scope.getByText(/· Medium/)).toBeTruthy();
+    expect(scope.getByText("74")).toBeTruthy();
+    expect(scope.getByText("Declining")).toBeTruthy();
+    expect(scope.getByText("-6")).toBeTruthy();
+    expect(scope.getByText(/\$240,000 \/ \$240,000/)).toBeTruthy();
+    expect(scope.getByText("Anna Schmidt")).toBeTruthy();
+    expect(
+      scope.getByText(/CSM Maya Chen · AE Raj Patel · SA Lee Kim/)
+    ).toBeTruthy();
+    expect(screen.getByLabelText("Account master continuity")).toBeTruthy();
+  });
+
+  it("discloses missing record fields instead of fabricating a 360 composite", () => {
+    renderMaster();
+    const item = screen.getByRole("button", { name: "Select Bare Co" }).closest("li")!;
+    const scope = within(item);
+    expect(scope.getAllByText("Not available").length).toBeGreaterThanOrEqual(4);
+    expect(scope.getByText(/Assigned team: Not available/)).toBeTruthy();
+    expect(screen.getByText(/1 without a contract type/)).toBeTruthy();
+    expect(screen.getByText(/1 without an assigned team/)).toBeTruthy();
+    // No synthesized composite labels — the record is a record, not a 360.
+    expect(scope.queryByText(/360|scorecard|composite|overall/i)).toBeNull();
+  });
+
+  it("renders renewal risk and health trend only as verbatim evidence", () => {
+    renderMaster([
+      account("am-x", "Trendless Co", {
+        health_score: 95,
+        renewal_date: "2026-09-01",
+      }),
+    ]);
+    const item = screen.getByRole("button", { name: "Select Trendless Co" }).closest("li")!;
+    const scope = within(item);
+    expect(scope.getByText("95")).toBeTruthy();
+    expect(scope.getByText(/Sep 1, 2026/)).toBeTruthy();
+    // No authorized trend or risk level → neither is invented.
+    expect(scope.queryByText(/improving|stable|declining/i)).toBeNull();
+    expect(scope.queryByText(/low risk|high risk|critical/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderMaster([]);
+    expect(screen.getByRole("status", { name: "Empty account records" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderMaster([{ ...account("am-x", "Wrong kind", {}), entity_type: "insight" }]);
+    expect(
+      screen.getByRole("status", { name: "Account records unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderMaster();
+    await user.click(screen.getByRole("button", { name: "Select Acme Corp" }));
+    expect(onSelect).toHaveBeenCalledWith("am-1");
   });
 });
