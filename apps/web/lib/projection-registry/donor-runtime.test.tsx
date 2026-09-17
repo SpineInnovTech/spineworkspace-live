@@ -20,6 +20,8 @@ import { EmailStudioAdapter } from "@/components/domain-views/marketing/email-st
 import { ContentAdapter } from "@/components/domain-views/marketing/content-adapter";
 import { SocialAdapter } from "@/components/domain-views/marketing/social-adapter";
 import { WebsiteAdapter } from "@/components/domain-views/marketing/website-adapter";
+import { AttributionAdapter } from "@/components/domain-views/marketing/attribution-adapter";
+import { AnalyticsAdapter } from "@/components/domain-views/marketing/analytics-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -71,6 +73,8 @@ import {
   SALES_DONOR_RUNTIME_BINDINGS,
   REVIEWED_MARKETING_VIEW_IDS,
   MARKETING_DONOR_RUNTIME_BINDINGS,
+  MARKETING_VIEW_DISPOSITIONS,
+  MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
   getDonorRuntimeBinding,
@@ -271,6 +275,22 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "marketing.website",
       })
     );
+    expect(marketingCompiled.get("marketing/attribution")).toEqual(
+      expect.objectContaining({
+        host: "marketing.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "attribution_metric",
+        receivingAdapter: "marketing.attribution",
+      })
+    );
+    expect(marketingCompiled.get("marketing/analytics")).toEqual(
+      expect.objectContaining({
+        host: "marketing.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "marketing_metric",
+        receivingAdapter: "marketing.analytics",
+      })
+    );
     expect(getDonorRuntimeBinding("marketing", "audiences")).toBeNull();
   });
 
@@ -354,6 +374,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/marketing/content-adapter.tsx",
       "components/domain-views/marketing/social-adapter.tsx",
       "components/domain-views/marketing/website-adapter.tsx",
+      "components/domain-views/marketing/attribution-adapter.tsx",
+      "components/domain-views/marketing/analytics-adapter.tsx",
       "components/domain-views/marketing/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -5523,5 +5545,262 @@ describe("WebsiteAdapter", () => {
     const onSelect = renderWebsite();
     await user.click(screen.getByRole("button", { name: "Select Pricing page" }));
     expect(onSelect).toHaveBeenCalledWith("w-1");
+  });
+});
+
+// ─── Marketing M5 — attribution + analytics ─────────────────────────────────
+//
+// attribution (dashboard/attribution_metric): all three model values render
+// side by side as independent authorized outputs — none privileged.
+// analytics (dashboard/marketing_metric): verbatim metric rows — trend is the
+// authorized figure, never a verdict; summary roll-ups are not fabricated.
+
+describe("AttributionAdapter", () => {
+  function attr(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "attribution_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderAttribution(
+    records = [
+      attr("at-1", "Paid search", {
+        channel: "paid-search",
+        revenue: 84000,
+        first_touch: 120,
+        last_touch: 210,
+        multi_touch: 165,
+        roi: 3.4,
+        currency: "USD",
+      }),
+      attr("at-2", "Bare channel", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <AttributionAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders all three model values side by side as independent evidence", () => {
+    renderAttribution();
+    expect(screen.getByText("Attribution truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Paid search/ });
+    expect(within(row).getByText("paid-search")).toBeTruthy();
+    expect(within(row).getByText("$84,000")).toBeTruthy();
+    expect(within(row).getByText("120")).toBeTruthy();
+    expect(within(row).getByText("210")).toBeTruthy();
+    expect(within(row).getByText("165")).toBeTruthy();
+    expect(within(row).getByText("3.4x")).toBeTruthy();
+    expect(screen.getByLabelText("Attribution continuity")).toBeTruthy();
+  });
+
+  it("never privileges one model into a headline conversion figure", () => {
+    renderAttribution();
+    expect(screen.queryByText(/attributed conversions|total conversions/i)).toBeNull();
+    const headers = screen.getAllByRole("columnheader").map((h) => h.textContent);
+    expect(headers).toContain("First touch");
+    expect(headers).toContain("Last touch");
+    expect(headers).toContain("Multi-touch");
+  });
+
+  it("discloses a missing model column rather than assuming zero", () => {
+    renderAttribution();
+    const row = screen.getByRole("row", { name: /Bare channel/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(4);
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("attribution record")
+    );
+    expect(header.textContent).toContain("1 without a channel");
+    expect(header.textContent).toContain("1 without any authorized model value");
+  });
+
+  it("renders an honest empty state", () => {
+    renderAttribution([]);
+    expect(screen.getByRole("status", { name: "Empty attribution" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderAttribution([{ ...attr("x", "Wrong", {}), entity_type: "campaign" }]);
+    expect(screen.getByRole("status", { name: "Attribution unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderAttribution();
+    await user.click(screen.getByRole("button", { name: "Select Paid search" }));
+    expect(onSelect).toHaveBeenCalledWith("at-1");
+  });
+});
+
+describe("AnalyticsAdapter", () => {
+  function metric(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "marketing_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderAnalytics(
+    records = [
+      metric("m-1", "MQL volume", {
+        value: 1280,
+        unit: "leads",
+        trend: 12.5,
+        period: "Aug 2026",
+        category: "funnel",
+      }),
+      metric("m-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <AnalyticsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim metric rows including authorized trend", () => {
+    renderAnalytics();
+    expect(screen.getByText("Analytics truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /MQL volume/ });
+    expect(within(row).getByText("funnel")).toBeTruthy();
+    expect(within(row).getByText("1,280 leads")).toBeTruthy();
+    expect(within(row).getByText("+12.5%")).toBeTruthy();
+    expect(within(row).getByText("Aug 2026")).toBeTruthy();
+    expect(screen.getByLabelText("Analytics continuity")).toBeTruthy();
+  });
+
+  it("never fabricates summary roll-ups or recolors trend into a verdict", () => {
+    renderAnalytics();
+    expect(screen.queryByText(/CAC|cost per lead|paid roi|lead-to-win/i)).toBeNull();
+    expect(screen.queryByText(/improving|declining|healthy|unhealthy/i)).toBeNull();
+  });
+
+  it("discloses missing value and trend honestly", () => {
+    renderAnalytics();
+    const row = screen.getByRole("row", { name: /Bare metric/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(3);
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("without a value")
+    );
+    expect(header.textContent).toContain("1 without a value");
+    expect(header.textContent).toContain("1 without trend evidence");
+  });
+
+  it("renders an honest empty state", () => {
+    renderAnalytics([]);
+    expect(screen.getByRole("status", { name: "Empty marketing analytics" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderAnalytics([{ ...metric("x", "Wrong", {}), entity_type: "lead" }]);
+    expect(screen.getByRole("status", { name: "Marketing analytics unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderAnalytics();
+    await user.click(screen.getByRole("button", { name: "Select MQL volume" }));
+    expect(onSelect).toHaveBeenCalledWith("m-1");
+  });
+});
+
+// ─── Marketing closure — remaining-view disposition audit ───────────────────
+// Same law as Account Success: every canonical Marketing view carries a
+// binding OR a disposition — never both, never neither.
+
+describe("Marketing — remaining-view disposition audit", () => {
+  const manifest = getProjection("marketing");
+  const bound = new Set<string>(REVIEWED_MARKETING_VIEW_IDS);
+  const dispositions = new Map(
+    MARKETING_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of MARKETING_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...MARKETING_VIEW_DISPOSITIONS,
+      ...MARKETING_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("declares requiredKinds containing the manifest entity on every synthesis disposition", () => {
+    for (const record of MARKETING_VIEW_DISPOSITIONS) {
+      if (record.disposition !== "synthesis") continue;
+      const view = manifest.views.find((entry) => entry.id === record.viewId);
+      expect(view).toBeTruthy();
+      expect(record.requiredKinds).toBeTruthy();
+      expect(record.requiredKinds).toContain(view!.entity);
+    }
+    for (const record of MARKETING_VIEW_DISPOSITIONS) {
+      if (record.disposition === "synthesis") continue;
+      expect(record.requiredKinds).toBeUndefined();
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      MARKETING_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of MARKETING_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
   });
 });

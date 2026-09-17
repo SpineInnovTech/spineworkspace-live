@@ -15,6 +15,8 @@ import { EmailStudioAdapter } from "@/components/domain-views/marketing/email-st
 import { ContentAdapter } from "@/components/domain-views/marketing/content-adapter";
 import { SocialAdapter } from "@/components/domain-views/marketing/social-adapter";
 import { WebsiteAdapter } from "@/components/domain-views/marketing/website-adapter";
+import { AttributionAdapter } from "@/components/domain-views/marketing/attribution-adapter";
+import { AnalyticsAdapter } from "@/components/domain-views/marketing/analytics-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -193,6 +195,26 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "marketing.website": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <WebsiteAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "marketing.attribution": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <AttributionAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "marketing.analytics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <AnalyticsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

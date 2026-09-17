@@ -75,6 +75,8 @@ export const REVIEWED_MARKETING_VIEW_IDS = [
   "content",
   "social",
   "website",
+  "attribution",
+  "analytics",
 ] as const;
 export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "at-risk",
@@ -224,6 +226,69 @@ export const ACCOUNT_SUCCESS_AUDIT_EXTRAS: readonly AccountSuccessDispositionRec
         "bizops is a separate projection (bizops.spineworkspace.com) with its own donor catalog — outside the Account Success audit scope. Its views need their own disposition pass.",
     },
   ];
+
+/**
+ * Marketing closure — remaining-view disposition audit.
+ *
+ * Every canonical Marketing view carries a binding OR a disposition,
+ * same law as Account Success.
+ */
+export type MarketingDisposition = AccountSuccessDisposition;
+export interface MarketingDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const MARKETING_VIEW_DISPOSITIONS: readonly MarketingDispositionRecord[] = [
+  {
+    viewId: "audiences",
+    disposition: "defer",
+    rationale:
+      "No donor source exists for an audience surface in components/l1/marketing at a21b905 — the donor catalog covers campaigns, leads, channels, content, forms, attribution, and analytics only. Deferred until a canonical audience contract or donor evidence exists; the view fails closed rather than rendering a fabricated segment list.",
+  },
+  {
+    viewId: "marketing-calendar",
+    disposition: "defer",
+    rationale:
+      "No donor source exists for a marketing_event calendar in components/l1/marketing at a21b905. Deferred until a canonical event contract or donor evidence exists; the view fails closed rather than rendering fabricated schedule entries.",
+  },
+  {
+    viewId: "launches",
+    disposition: "defer",
+    rationale:
+      "No donor source exists for a launch board in components/l1/marketing at a21b905. Deferred until a canonical launch contract or donor evidence exists; the view fails closed rather than rendering a fabricated release pipeline.",
+  },
+  {
+    viewId: "email",
+    disposition: "defer",
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view: 'email' (table/'Email Campaign') duplicates the canonical email-studio surface (canvas/email_campaign), which is bound to marketing.email-studio. Binding this alias would create a parallel registry entry for the same domain surface, so it defers to the canonical view and fails closed rather than rendering a duplicate.",
+  },
+  {
+    viewId: "blog",
+    disposition: "defer",
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view: 'blog' (table/'Content') duplicates the canonical content surface (table/content_asset), which is bound to marketing.content. Binding this alias would create a parallel registry entry for the same domain surface, so it defers to the canonical view and fails closed rather than rendering a duplicate.",
+  },
+];
+
+/**
+ * Marketing manifest capability surfaces: skills, agents, workflows,
+ * contextAssembly, and aiModels resolve through the governed capability
+ * layer by construction — recorded so the audit accounts for every
+ * manifest surface without pretending they are view bindings.
+ */
+export const MARKETING_CAPABILITY_DISPOSITIONS: readonly MarketingDispositionRecord[] = [
+  "content-brief",
+  "campaign-analysis",
+  "marketing-twin",
+  "campaign-launch",
+  "content-review",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
@@ -567,6 +632,54 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     canvasBlockIds: ["marketing.website.records", "marketing.website.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "marketing.website.authorized-dashboard",
+  },
+  {
+    projectionId: "marketing",
+    host: "marketing.spineworkspace.com",
+    viewId: "attribution",
+    viewKind: "dashboard",
+    viewEntity: "attribution_metric",
+    entityKinds: ["attribution_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/attribution-view.tsx",
+      sourceExport: "AttributionView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor attribution view into authorized evidence over Spine attribution_metric records; revenue, first-touch, last-touch, and multi-touch values render side by side as independent authorized model outputs — no attribution model is privileged into a headline figure, no conversion totals are recomputed across models, roi renders only as authorized, and a missing model column is disclosed rather than assumed zero.",
+    receivingAdapter: "marketing.attribution",
+    readQuery: "projection.marketing.attribution",
+    governedCommands: ["marketing.attribution.propose-update"],
+    capabilityIds: ["marketing.attribution.read", "marketing.attribution.update.propose"],
+    canvasBlockIds: ["marketing.attribution.records", "marketing.attribution.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "marketing.attribution.authorized-dashboard",
+  },
+  {
+    projectionId: "marketing",
+    host: "marketing.spineworkspace.com",
+    viewId: "analytics",
+    viewKind: "dashboard",
+    viewEntity: "marketing_metric",
+    entityKinds: ["marketing_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/marketing-views.tsx",
+      sourceExport: "MarketingAnalyticsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor analytics metric list into authorized evidence over Spine marketing_metric records; name, value, unit, trend, and period render verbatim — a signed trend renders as the authorized figure, never recolored into a performance verdict, summary roll-ups like CAC or cost-per-lead are not fabricated from partial records, and missing trend or value is disclosed, never treated as flat or zero.",
+    receivingAdapter: "marketing.analytics",
+    readQuery: "projection.marketing.analytics",
+    governedCommands: ["marketing.analytics.propose-update"],
+    capabilityIds: ["marketing.analytics.read", "marketing.analytics.update.propose"],
+    canvasBlockIds: ["marketing.analytics.records", "marketing.analytics.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "marketing.analytics.authorized-dashboard",
   },
 ] as const;
 
