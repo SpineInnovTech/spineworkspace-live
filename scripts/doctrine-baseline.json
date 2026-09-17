@@ -1,0 +1,13 @@
+{
+  "status": "deprecated",
+  "deprecated_at": "2026-07-01",
+  "removed_in_commit": "2448e71b",
+  "reason": "The doctrine ratchet (scripts/check-doctrine.mjs + this baseline) enforced an aspirational '100% Cloudflare, no Supabase' doctrine that did not match codebase reality. Enforcement was removed in commit 2448e71b; this file was accidentally resurrected empty by bulk-recovery commit 9d644603 and stayed hollow until 2026-09-17.",
+  "counts": null,
+  "consumers_retired": [
+    "tests/e2e/external-customer-surface.test.ts (Doctrine Guard test → it.todo)",
+    "scripts/pre-deploy-verify.sh (V10 check → skipped)"
+  ],
+  "replacement": "none — drift discipline now lives in docs/agent-context/AGENT-OPERATING-CONTRACT.md, scripts/check-evidence.mjs, and scripts/check-commit-proof.mjs",
+  "do_not_extend": true
+}

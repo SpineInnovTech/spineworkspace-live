@@ -100,14 +100,10 @@ else
   echo "  ✅ V9: No hardcoded WebUI password"
 fi
 
-# V10: Doctrine ratchet
-RATCHET=$(cat scripts/doctrine-baseline.json | grep -o '"supabase": [0-9]*' | grep -o '[0-9]*')
-if [ "$RATCHET" -lt 2990 ]; then
-  echo "  ✅ V10: Doctrine ratchet below 2990 (current: $RATCHET)"
-else
-  echo "  ❌ V10 FAIL: Doctrine ratchet at or above 2990 ($RATCHET)"
-  exit 1
-fi
+# V10: Doctrine ratchet — RETIRED 2026-07-01 (commit 2448e71b)
+# The "no Supabase" drift gate did not match codebase reality and was removed.
+# scripts/doctrine-baseline.json is now a deprecated stub — do not read it here.
+echo "  ⏭️  V10: Doctrine ratchet retired (2448e71b) — skipped"
 
 echo ""
 echo "═══════════════════════════════════════════════"

@@ -169,5 +169,21 @@ Agents must not register, route traffic to, or depend on this package.
   operational input but not canonical source; `check:generated-spreadsheets`
   is red (see AGENTS.md temporary rule).
 
+### Empty/stub sweep — 2026-09-17
+
+All tracked zero-byte files resolved to a declared state:
+
+| File | Resolution |
+|---|---|
+| `scripts/doctrine-baseline.json` | **Deprecated stub** — ratchet removed in `2448e71b`, file accidentally resurrected empty in `9d644603`; consumers retired (e2e test → `it.todo`, `pre-deploy-verify.sh` V10 → skip) |
+| `packages/ui/src/views/home-view.tsx` | **Deprecated** — never exported/imported; canonical home surfaces live in `apps/web` |
+| `services/intelligence/integratewise-spine-cache` | **Defect notice** — stray zero-byte artifact from `ab5a5e0f`; safe to delete with confirmation |
+| `apps/docs/_archive/**/DONOR_MIGRATION_REGISTER.mdx` (×2) | **Deprecated** — empty archive placeholders from `ca26542a` |
+
+Four tracked zero-byte files remain under `docs/codex-sessions/` —
+imported session artifacts kept as historical lineage, not operative
+source. Tool-cache empties (`.mimosa/`, `.pnpm-store/`, `*/dist/`) are
+untracked.
+
 When the inventory is refreshed, update this section with the new evidence
 link — do not soften the wording without the evidence.

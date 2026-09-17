@@ -50,11 +50,11 @@ describe("E2E: Continuity Closure (Task 41)", () => {
 });
 
 describe("E2E: Doctrine Guard (Task 42)", () => {
-  it("doctrine ratchet baseline is below 2990", async () => {
-    // This is verified by scripts/doctrine-baseline.json
-    const baseline = await import("../../scripts/doctrine-baseline.json");
-    expect(baseline.counts.supabase).toBeLessThan(2990);
-  });
+  // The doctrine ratchet was retired 2026-07-01 (commit 2448e71b) — the
+  // "100% Cloudflare, no Supabase" gate did not match codebase reality.
+  // scripts/doctrine-baseline.json is now a deprecated stub; reinstate a real
+  // generator or remove this describe block entirely.
+  it.todo("doctrine ratchet baseline is below 2990 (retired gate — see 2448e71b)");
 
   it.todo("No new dual_write regressions");
   it.todo("No new OS/Platform/retired-vocab leaks in source");
