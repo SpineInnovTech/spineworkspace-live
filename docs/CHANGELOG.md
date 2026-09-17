@@ -124,6 +124,25 @@ architecture decisions
     are outside this workspace.
   - Evidence: this entry; pack at `docs/canon/`.
 
+- **[SPINE-TWIN / SPINE-DOC]** Agent-fleet donor report dispositioned as
+  **no port required**: the pasted fleet taxonomy (7 core + 18 domain
+  twins + 4 subagents), activation drawer, OODA action grammar,
+  continuity-gated activation, and model-routing abstraction all already
+  exist in-repo (`agent-registry.ts` 29 definitions, tests 7/7). Two real
+  gaps separated out: the platform fleet page renders `initialAgents`
+  demo data (audit found **no authoritative runtime contract** for
+  per-agent state — `/api/v1/agents` is declared but no route exists;
+  wiring is deferred pending its own design), and the donor's `mimo`
+  model claim is unverified and stays out of the catalog unless
+  OmniRoute/provider config approves it. Corrections recorded: 29
+  definitions ≠ 29 active agents (availability stays
+  continuity-governed); no literal model ids in the registry.
+  - Proof: docs-only disposition; audit checked `iw-agent-runtime`,
+    `twin-orchestrator`, `apps/platform/app/api/**`, and `activation.ts`.
+  - Boundary: does not create a fleet-state runtime contract (its own
+    architecture decision); does not touch the held tranche-11 WIP.
+  - Evidence: `docs/evidence/2026-09-18/agent-fleet-donor-disposition.md`.
+
 - **[SPINE-UI → SPINE-PROJ → SPINE-ECO → SPINE-AUTH]** Fixed sidebar now
   renders the locked canonical section hierarchy. The live sidebar
   (`ia-sidebar.tsx`) splits the combined "Platform & Administration" umbrella
