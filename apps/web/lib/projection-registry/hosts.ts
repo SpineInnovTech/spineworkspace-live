@@ -19,6 +19,7 @@ export const SPINEWORKSPACE_RESERVED_HOSTS = new Set([
   "app",
   "api",
   "auth",
+  "platform",
   "activation",
   "console",
   "admin",
@@ -26,7 +27,6 @@ export const SPINEWORKSPACE_RESERVED_HOSTS = new Set([
   "mcp",
   "marketplace",
   "docs",
-  "brandstore",
   "orgmemory",
   "changelog",
   "blog",
@@ -59,34 +59,43 @@ export function isProductHost(hostname: string): boolean {
 }
 
 /**
- * Normalized Role Workbench (Projection) mappings.
- * Normalizes legacy shorthand (cs -> account-success, ops/businessops -> operations, service -> support)
- * to canonical projection IDs.
+ * Canonical subdomain → projectionId routing (subdomain = projectionId).
+ * Business subdomains are projections over one shared runtime — see
+ * docs/canonical/spineworkspace-information-architecture.md.
+ * Legacy shorthand (cs, businessops, service, engineering) normalizes to
+ * canonical projection IDs.
  */
 export const HOST_TO_PROJECTION: Record<string, ProjectionId> = {
-  // Canonical Role Workbenches
-  founderops: "founderops",
+  // Canonical business projections — subdomain name is the projectionId
+  founder: "founder",
   sales: "sales",
-  "account-success": "account-success",
-  "technical-account-success": "technical-account-success",
   marketing: "marketing",
   finance: "finance",
+  product: "product",
+  "account-success": "account-success",
+  "technical-account-success": "technical-account-success",
+  "business-intelligence": "business-intelligence",
+  campaigns: "campaigns",
+  "knowledge-management": "knowledge-management",
   revops: "revops",
+  support: "support",
+  brandstore: "brandstore",
+  "book-of-records": "book-of-records",
+  ops: "ops",
+
+  // Additional registered projections (routable, not canon-listed)
+  founderops: "founderops",
   operations: "operations",
   productengineering: "productengineering",
-  support: "support",
   content: "content",
   humanresources: "humanresources",
   legal: "legal",
   personal: "personal",
 
   // Normalization aliases
-  founder: "founderops",
   cs: "account-success",
   businessops: "operations",
-  ops: "operations",
   service: "support",
-  product: "productengineering",
   engineering: "productengineering",
 };
 

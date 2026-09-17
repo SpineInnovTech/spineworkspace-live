@@ -33,8 +33,13 @@ describe("Reserved Hosts across Dual Domains", () => {
     expect(isReservedHost("activation")).toBe(true);
     expect(isReservedHost("console")).toBe(true);
     expect(isReservedHost("auth")).toBe(true);
+    expect(isReservedHost("platform")).toBe(true);
     expect(isReservedHost("mcp")).toBe(true);
     expect(isReservedHost("marketplace")).toBe(true);
+    expect(isReservedHost("connector")).toBe(true);
+    expect(isReservedHost("admin")).toBe(true);
+    // brandstore is a canon business projection, not a reserved host
+    expect(isReservedHost("brandstore")).toBe(false);
   });
 
   it("does not treat role workbenches as reserved hosts", () => {
@@ -45,26 +50,44 @@ describe("Reserved Hosts across Dual Domains", () => {
   });
 });
 
-describe("resolveProjectionFromHost (Role Workbench Normalization)", () => {
-  it("returns canonical projection for canonical role subdomains", () => {
+describe("resolveProjectionFromHost (canonical subdomain = projectionId)", () => {
+  it("resolves canonical business subdomains to their same-named projection", () => {
     expect(resolveProjectionFromHost("sales.spineworkspace.com")).toBe("sales");
-    expect(resolveProjectionFromHost("founderops.spineworkspace.com")).toBe("founderops");
+    expect(resolveProjectionFromHost("founder.spineworkspace.com")).toBe("founder");
+    expect(resolveProjectionFromHost("product.spineworkspace.com")).toBe("product");
+    expect(resolveProjectionFromHost("ops.spineworkspace.com")).toBe("ops");
     expect(resolveProjectionFromHost("account-success.spineworkspace.com")).toBe("account-success");
-    expect(resolveProjectionFromHost("operations.spineworkspace.com")).toBe("operations");
-    expect(resolveProjectionFromHost("productengineering.spineworkspace.com")).toBe(
-      "productengineering"
+    expect(resolveProjectionFromHost("technical-account-success.spineworkspace.com")).toBe(
+      "technical-account-success"
     );
+    expect(resolveProjectionFromHost("business-intelligence.spineworkspace.com")).toBe(
+      "business-intelligence"
+    );
+    expect(resolveProjectionFromHost("campaigns.spineworkspace.com")).toBe("campaigns");
+    expect(resolveProjectionFromHost("knowledge-management.spineworkspace.com")).toBe(
+      "knowledge-management"
+    );
+    expect(resolveProjectionFromHost("book-of-records.spineworkspace.com")).toBe("book-of-records");
+    expect(resolveProjectionFromHost("brandstore.spineworkspace.com")).toBe("brandstore");
+    expect(resolveProjectionFromHost("marketing.spineworkspace.com")).toBe("marketing");
+    expect(resolveProjectionFromHost("finance.spineworkspace.com")).toBe("finance");
     expect(resolveProjectionFromHost("support.spineworkspace.com")).toBe("support");
     expect(resolveProjectionFromHost("revops.spineworkspace.com:443")).toBe("revops");
   });
 
+  it("keeps additional registered projections routable", () => {
+    expect(resolveProjectionFromHost("founderops.spineworkspace.com")).toBe("founderops");
+    expect(resolveProjectionFromHost("operations.spineworkspace.com")).toBe("operations");
+    expect(resolveProjectionFromHost("productengineering.spineworkspace.com")).toBe(
+      "productengineering"
+    );
+    expect(resolveProjectionFromHost("content.spineworkspace.com")).toBe("content");
+  });
+
   it("normalizes legacy shorthand to canonical projections", () => {
-    expect(resolveProjectionFromHost("founder.spineworkspace.com")).toBe("founderops");
     expect(resolveProjectionFromHost("cs.spineworkspace.com")).toBe("account-success");
     expect(resolveProjectionFromHost("businessops.spineworkspace.com")).toBe("operations");
-    expect(resolveProjectionFromHost("ops.spineworkspace.com")).toBe("operations");
     expect(resolveProjectionFromHost("service.spineworkspace.com")).toBe("support");
-    expect(resolveProjectionFromHost("product.spineworkspace.com")).toBe("productengineering");
     expect(resolveProjectionFromHost("engineering.spineworkspace.com")).toBe("productengineering");
   });
 

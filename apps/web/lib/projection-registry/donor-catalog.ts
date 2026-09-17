@@ -763,11 +763,13 @@ const ops = [
 ];
 
 export const PROJECTION_DONORS: Partial<Record<ProjectionId, DonorSource[]>> = {
+  founder: [IW.bizops, ACCOUNT_APP, REAL_NEXT, BI_APP],
   founderops: [IW.bizops, ACCOUNT_APP, REAL_NEXT, BI_APP],
   sales: [IW.salesops, ACCOUNT_APP],
   "account-success": [IW.accountSuccess, ACCOUNT_APP, REAL_NEXT],
   "technical-account-success": [TAS_APP, IW.accountSuccess, IW.itAdmin, REAL_NEXT],
   businessops: [IW.service, ACCOUNT_APP],
+  operations: [IW.service, ACCOUNT_APP],
   finance: [IW.finance, ACCOUNT_APP],
   revops: [IW.bizops, ACCOUNT_APP],
   marketing: [IW.marketing, REAL_NEXT],
@@ -788,11 +790,13 @@ export const PROJECTION_DONORS: Partial<Record<ProjectionId, DonorSource[]>> = {
 };
 
 export const DONOR_VIEW_CATALOG: Partial<Record<ProjectionId, ViewManifest[]>> = {
+  founder: founderops,
   founderops,
   sales,
   "account-success": accountSuccess,
   "technical-account-success": technicalAccountSuccess,
   businessops,
+  operations: businessops,
   finance,
   revops,
   marketing,

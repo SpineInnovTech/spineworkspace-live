@@ -3,11 +3,11 @@ import { getAllProjections, getProjection } from "./registry";
 import type { ProjectionId } from "./types";
 
 const minimumViews: Record<ProjectionId, number> = {
-  founderops: 10,
+  founder: 10,
   sales: 10,
   "account-success": 20,
   "technical-account-success": 10,
-  businessops: 7,
+  operations: 7,
   finance: 8,
   revops: 6,
   marketing: 11,

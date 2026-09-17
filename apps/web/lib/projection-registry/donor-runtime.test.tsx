@@ -14,6 +14,8 @@ import { SalesActivitiesAdapter } from "@/components/domain-views/sales/activiti
 import { SalesSequencesAdapter } from "@/components/domain-views/sales/sequences-adapter";
 import { MarketingDashboardAdapter } from "@/components/domain-views/marketing/dashboard-adapter";
 import { CampaignsAdapter } from "@/components/domain-views/marketing/campaigns-adapter";
+import { LeadsAdapter } from "@/components/domain-views/marketing/leads-adapter";
+import { FormsAdapter } from "@/components/domain-views/marketing/forms-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -217,6 +219,22 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "marketing.campaigns",
       })
     );
+    expect(marketingCompiled.get("marketing/leads")).toEqual(
+      expect.objectContaining({
+        host: "marketing.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "lead",
+        receivingAdapter: "marketing.leads",
+      })
+    );
+    expect(marketingCompiled.get("marketing/forms")).toEqual(
+      expect.objectContaining({
+        host: "marketing.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "form",
+        receivingAdapter: "marketing.forms",
+      })
+    );
     expect(getDonorRuntimeBinding("marketing", "audiences")).toBeNull();
   });
 
@@ -294,6 +312,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/sales/shared.tsx",
       "components/domain-views/marketing/dashboard-adapter.tsx",
       "components/domain-views/marketing/campaigns-adapter.tsx",
+      "components/domain-views/marketing/leads-adapter.tsx",
+      "components/domain-views/marketing/forms-adapter.tsx",
       "components/domain-views/marketing/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -4893,5 +4913,194 @@ describe("CampaignsAdapter", () => {
     const onSelect = renderCampaigns();
     await user.click(screen.getByRole("button", { name: "Select Webinar series" }));
     expect(onSelect).toHaveBeenCalledWith("c-2");
+  });
+});
+
+// ─── Marketing M2 — leads + forms ────────────────────────────────────────────
+//
+// leads (table/lead): score/source/status/last-activity verbatim — a missing
+// score is disclosed, never cold; recency is never engagement health.
+// forms (table/form): views/submissions/conversion/CRM linkage verbatim —
+// conversion is never recomputed from views ÷ submissions.
+
+describe("LeadsAdapter", () => {
+  function lead(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "lead",
+      name,
+      status,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderLeads(
+    records = [
+      lead("l-1", "Priya Nair", {
+        company: "Acme Corp",
+        email: "priya@acme.example",
+        source: "webinar",
+        score: 82,
+        last_activity: "2026-08-07T00:00:00.000Z",
+      }, "qualified"),
+      lead("l-2", "Sam Ortiz", { company: "Globex", source: "referral" }, "new"),
+      lead("l-3", "Bare Lead", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <LeadsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim lead evidence with disclosure of missing fields", () => {
+    renderLeads();
+    expect(screen.getByText("Lead truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Priya Nair/ });
+    expect(within(row).getByText("Acme Corp")).toBeTruthy();
+    expect(within(row).getByText("webinar")).toBeTruthy();
+    expect(within(row).getByText("qualified")).toBeTruthy();
+    expect(within(row).getByText("82")).toBeTruthy();
+    expect(within(row).getByText("Aug 7, 2026")).toBeTruthy();
+    const bare = screen.getByRole("row", { name: /Bare Lead/ });
+    expect(within(bare).getAllByText("Not available").length).toBeGreaterThanOrEqual(6);
+    expect(screen.getByLabelText("Leads continuity")).toBeTruthy();
+  });
+
+  it("never treats a missing score as cold or recency as engagement", () => {
+    renderLeads([
+      lead("l-x", "No Score", { last_activity: "2026-08-09T00:00:00.000Z", engagement_heat: "hot" }),
+    ]);
+    const row = screen.getByRole("row", { name: /No Score/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(3);
+    expect(within(row).queryByText(/cold|hot|engaged|warm/i)).toBeNull();
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("authorized lead")
+    );
+    expect(header.textContent).toContain("1 unscored");
+  });
+
+  it("renders an honest empty state", () => {
+    renderLeads([]);
+    expect(screen.getByRole("status", { name: "Empty leads" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderLeads([{ ...lead("x", "Wrong", {}), entity_type: "campaign" }]);
+    expect(screen.getByRole("status", { name: "Leads unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderLeads();
+    await user.click(screen.getByRole("button", { name: "Select Sam Ortiz" }));
+    expect(onSelect).toHaveBeenCalledWith("l-2");
+  });
+});
+
+describe("FormsAdapter", () => {
+  function form(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "form",
+      name,
+      status,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderForms(
+    records = [
+      form("f-1", "Demo request", {
+        type: "contact",
+        views: 1840,
+        submissions: 210,
+        conversion_rate: 11.4,
+        fields: ["name", "email", "company"],
+        last_submission: "2026-08-08T00:00:00.000Z",
+        crm_connected: "hubspot",
+      }, "live"),
+      form("f-2", "Newsletter", { type: "signup", views: 900, submissions: 45 }, "live"),
+      form("f-3", "Bare form", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <FormsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim form evidence including fields and CRM linkage", () => {
+    renderForms();
+    expect(screen.getByText("Form truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Demo request/ });
+    expect(within(row).getByText("contact")).toBeTruthy();
+    expect(within(row).getByText("live")).toBeTruthy();
+    expect(within(row).getByText("1,840")).toBeTruthy();
+    expect(within(row).getByText("210")).toBeTruthy();
+    expect(within(row).getByText("11.4%")).toBeTruthy();
+    expect(within(row).getByText("3 fields")).toBeTruthy();
+    expect(within(row).getByText("Aug 8, 2026")).toBeTruthy();
+    expect(within(row).getByText("hubspot")).toBeTruthy();
+    expect(screen.getByLabelText("Forms continuity")).toBeTruthy();
+  });
+
+  it("never recomputes conversion from views ÷ submissions", () => {
+    renderForms();
+    // Newsletter has 900 views and 45 submissions (5.0%) but no authorized
+    // rate — the adapter must not invent one.
+    const row = screen.getByRole("row", { name: /Newsletter/ });
+    expect(within(row).getByText("900")).toBeTruthy();
+    expect(within(row).getByText("45")).toBeTruthy();
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(2);
+    expect(within(row).queryByText(/5%|5\.0%/)).toBeNull();
+  });
+
+  it("discloses missing conversion rate and CRM linkage", () => {
+    renderForms();
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("authorized form")
+    );
+    expect(header.textContent).toContain("2 without a conversion rate");
+    expect(header.textContent).toContain("2 without CRM linkage");
+  });
+
+  it("renders an honest empty state", () => {
+    renderForms([]);
+    expect(screen.getByRole("status", { name: "Empty forms" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderForms([{ ...form("x", "Wrong", {}), entity_type: "lead" }]);
+    expect(screen.getByRole("status", { name: "Forms unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderForms();
+    await user.click(screen.getByRole("button", { name: "Select Newsletter" }));
+    expect(onSelect).toHaveBeenCalledWith("f-2");
   });
 });

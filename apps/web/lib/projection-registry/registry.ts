@@ -1,5 +1,6 @@
 import type { ProjectionId, ProjectionManifest, ViewManifest } from "./types";
 import { completeProjectionManifest } from "./complete-manifest";
+import { founder as founderBase } from "./work/founder";
 import { founderops as founderopsBase } from "./work/founderops";
 import { sales as salesBase } from "./work/sales";
 import { accountSuccess as accountSuccessBase } from "./work/account-success";
@@ -10,12 +11,14 @@ import { revops as revopsBase } from "./work/revops";
 import { marketing as marketingBase } from "./work/marketing";
 import { content as contentBase } from "./work/content";
 import { service as serviceBase } from "./work/service";
+import { product as productBase } from "./work/product";
 import { productengineering as productengineeringBase } from "./work/productengineering";
 import { personal as personalBase } from "./work/personal";
 import { humanresources as humanresourcesBase } from "./work/humanresources";
 import { legal as legalBase } from "./work/legal";
 import { support as supportBase } from "./work/support";
 import { ops as opsBase } from "./work/ops";
+import { operations as operationsBase } from "./work/operations";
 import { brandstore as brandstoreBase } from "./work/brandstore";
 import { orgmemory as orgmemoryBase } from "./work/orgmemory";
 import { businessIntelligence as businessIntelligenceBase } from "./work/business-intelligence";
@@ -23,16 +26,19 @@ import { bookOfRecords as bookOfRecordsBase } from "./work/book-of-records";
 import { campaigns as campaignsBase } from "./work/campaigns";
 import { knowledgeManagement as knowledgeManagementBase } from "./work/knowledge-management";
 
+const founder = completeProjectionManifest(founderBase);
 const founderops = completeProjectionManifest(founderopsBase);
 const sales = completeProjectionManifest(salesBase);
 const accountSuccess = completeProjectionManifest(accountSuccessBase);
 const technicalAccountSuccess = completeProjectionManifest(technicalAccountSuccessBase);
 const businessops = completeProjectionManifest(businessopsBase);
+const operations = completeProjectionManifest(operationsBase);
 const finance = completeProjectionManifest(financeBase);
 const revops = completeProjectionManifest(revopsBase);
 const marketing = completeProjectionManifest(marketingBase);
 const content = completeProjectionManifest(contentBase);
 const service = completeProjectionManifest(serviceBase);
+const product = completeProjectionManifest(productBase);
 const productengineering = completeProjectionManifest(productengineeringBase);
 const personal = completeProjectionManifest(personalBase);
 const humanresources = completeProjectionManifest(humanresourcesBase);
@@ -47,11 +53,11 @@ const campaigns = completeProjectionManifest(campaignsBase);
 const knowledgeManagement = completeProjectionManifest(knowledgeManagementBase);
 
 const CANONICAL_PROJECTIONS: ProjectionManifest[] = [
-  founderops,
+  founder,
   sales,
   accountSuccess,
   technicalAccountSuccess,
-  businessops,
+  operations,
   finance,
   revops,
   marketing,
@@ -68,22 +74,22 @@ const CANONICAL_PROJECTIONS: ProjectionManifest[] = [
 ];
 
 export const PROJECTION_REGISTRY: Partial<Record<ProjectionId, ProjectionManifest>> = {
+  founder,
   founderops,
-  founder: founderops,
   sales,
   "account-success": accountSuccess,
   cs: accountSuccess,
   "technical-account-success": technicalAccountSuccess,
+  operations,
   businessops,
-  operations: businessops,
   finance,
   revops,
   marketing,
   content,
   service,
+  product,
   productengineering,
   engineering: productengineering,
-  product: productengineering,
   personal,
   humanresources,
   legal,

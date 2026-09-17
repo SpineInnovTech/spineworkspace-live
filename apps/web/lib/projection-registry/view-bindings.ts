@@ -66,7 +66,12 @@ export const REVIEWED_SALES_VIEW_IDS = [
   "sequences",
 ] as const;
 export const REVIEWED_SUPPORT_VIEW_IDS = ["tickets"] as const;
-export const REVIEWED_MARKETING_VIEW_IDS = ["dashboard", "campaigns"] as const;
+export const REVIEWED_MARKETING_VIEW_IDS = [
+  "dashboard",
+  "campaigns",
+  "leads",
+  "forms",
+] as const;
 export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "at-risk",
   "renewals",
@@ -414,6 +419,54 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     canvasBlockIds: ["marketing.campaigns.board", "marketing.campaigns.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "marketing.campaigns.authorized-board",
+  },
+  {
+    projectionId: "marketing",
+    host: "marketing.spineworkspace.com",
+    viewId: "leads",
+    viewKind: "table",
+    viewEntity: "lead",
+    entityKinds: ["lead"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/marketing-views.tsx",
+      sourceExport: "MarketingLeadsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor leads table into authorized evidence over Spine lead records; company, email, source, status, score, and last-activity render verbatim — a missing score is disclosed rather than treated as cold, and activity recency is never promoted into engagement health.",
+    receivingAdapter: "marketing.leads",
+    readQuery: "projection.marketing.leads",
+    governedCommands: ["marketing.lead.propose-update"],
+    capabilityIds: ["marketing.leads.read", "marketing.lead.update.propose"],
+    canvasBlockIds: ["marketing.leads.records", "marketing.leads.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "marketing.leads.authorized-table",
+  },
+  {
+    projectionId: "marketing",
+    host: "marketing.spineworkspace.com",
+    viewId: "forms",
+    viewKind: "table",
+    viewEntity: "form",
+    entityKinds: ["form"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/marketing-views.tsx",
+      sourceExport: "MarketingFormsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor forms table into authorized evidence over Spine form records; type, status, field count, views, submissions, conversion rate, last-submission, and CRM linkage render verbatim — conversion is never recomputed from views ÷ submissions, and missing rates or linkage disclose rather than fabricate.",
+    receivingAdapter: "marketing.forms",
+    readQuery: "projection.marketing.forms",
+    governedCommands: ["marketing.form.propose-update"],
+    capabilityIds: ["marketing.forms.read", "marketing.form.update.propose"],
+    canvasBlockIds: ["marketing.forms.records", "marketing.forms.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "marketing.forms.authorized-table",
   },
 ] as const;
 
