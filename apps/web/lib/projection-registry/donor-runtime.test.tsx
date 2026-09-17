@@ -18,6 +18,8 @@ import { LeadsAdapter } from "@/components/domain-views/marketing/leads-adapter"
 import { FormsAdapter } from "@/components/domain-views/marketing/forms-adapter";
 import { EmailStudioAdapter } from "@/components/domain-views/marketing/email-studio-adapter";
 import { ContentAdapter } from "@/components/domain-views/marketing/content-adapter";
+import { SocialAdapter } from "@/components/domain-views/marketing/social-adapter";
+import { WebsiteAdapter } from "@/components/domain-views/marketing/website-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -253,6 +255,22 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "marketing.content",
       })
     );
+    expect(marketingCompiled.get("marketing/social")).toEqual(
+      expect.objectContaining({
+        host: "marketing.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "social_metric",
+        receivingAdapter: "marketing.social",
+      })
+    );
+    expect(marketingCompiled.get("marketing/website")).toEqual(
+      expect.objectContaining({
+        host: "marketing.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "web_metric",
+        receivingAdapter: "marketing.website",
+      })
+    );
     expect(getDonorRuntimeBinding("marketing", "audiences")).toBeNull();
   });
 
@@ -334,6 +352,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/marketing/forms-adapter.tsx",
       "components/domain-views/marketing/email-studio-adapter.tsx",
       "components/domain-views/marketing/content-adapter.tsx",
+      "components/domain-views/marketing/social-adapter.tsx",
+      "components/domain-views/marketing/website-adapter.tsx",
       "components/domain-views/marketing/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -5314,5 +5334,194 @@ describe("ContentAdapter", () => {
     const onSelect = renderContent();
     await user.click(screen.getByRole("button", { name: "Select Draft thread" }));
     expect(onSelect).toHaveBeenCalledWith("a-2");
+  });
+});
+
+// ─── Marketing M4 — social + website ────────────────────────────────────────
+//
+// social (dashboard/social_metric): verbatim channel metric rows — ctr is
+// never recomputed from clicks ÷ impressions and no channel verdict is made.
+// website (dashboard/web_metric): verbatim page metrics — bounce rate renders
+// only as authorized; seo score never becomes a health verdict.
+
+describe("SocialAdapter", () => {
+  function metric(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "social_metric",
+      name,
+      status,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderSocial(
+    records = [
+      metric("s-1", "LinkedIn August", {
+        platform: "linkedin",
+        period: "2026-08-01T00:00:00.000Z",
+        impressions: 40200,
+        clicks: 1180,
+        ctr: 2.9,
+        engagement: 5.4,
+        conversions: 96,
+        cost: 2400,
+        currency: "USD",
+      }),
+      metric("s-2", "Bare channel", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <SocialAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim channel metrics including authorized ctr", () => {
+    renderSocial();
+    expect(screen.getByText("Social truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /LinkedIn August/ });
+    expect(within(row).getByText("linkedin")).toBeTruthy();
+    expect(within(row).getByText("Aug 1, 2026")).toBeTruthy();
+    expect(within(row).getByText("40,200")).toBeTruthy();
+    expect(within(row).getByText("1,180")).toBeTruthy();
+    expect(within(row).getByText("2.9%")).toBeTruthy();
+    expect(within(row).getByText("5.4%")).toBeTruthy();
+    expect(within(row).getByText("96")).toBeTruthy();
+    expect(within(row).getByText("$2,400")).toBeTruthy();
+    expect(screen.getByLabelText("Social continuity")).toBeTruthy();
+  });
+
+  it("never recomputes ctr or engagement from raw counts", () => {
+    renderSocial();
+    const row = screen.getByRole("row", { name: /Bare channel/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(6);
+    expect(within(row).queryByText(/%/)).toBeNull();
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("metric record")
+    );
+    expect(header.textContent).toContain("1 without a platform");
+    expect(header.textContent).toContain("1 without an impressions count");
+  });
+
+  it("renders an honest empty state", () => {
+    renderSocial([]);
+    expect(screen.getByRole("status", { name: "Empty social metrics" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderSocial([{ ...metric("x", "Wrong", {}), entity_type: "campaign" }]);
+    expect(screen.getByRole("status", { name: "Social metrics unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderSocial();
+    await user.click(screen.getByRole("button", { name: "Select LinkedIn August" }));
+    expect(onSelect).toHaveBeenCalledWith("s-1");
+  });
+});
+
+describe("WebsiteAdapter", () => {
+  function page(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+    return {
+      id,
+      entity_type: "web_metric",
+      name,
+      status,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderWebsite(
+    records = [
+      page("w-1", "Pricing page", {
+        slug: "/pricing",
+        page_type: "landing",
+        views: 12400,
+        unique_visitors: 8300,
+        bounce_rate: 41.2,
+        conversions: 310,
+        seo_score: 88,
+        published_at: "2026-07-20T00:00:00.000Z",
+      }, "published"),
+      page("w-2", "Bare page", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <WebsiteAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim page metrics including seo score as a plain value", () => {
+    renderWebsite();
+    expect(screen.getByText("Website truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Pricing page/ });
+    expect(within(row).getByText("/pricing")).toBeTruthy();
+    expect(within(row).getByText("landing")).toBeTruthy();
+    expect(within(row).getByText("published")).toBeTruthy();
+    expect(within(row).getByText("12,400")).toBeTruthy();
+    expect(within(row).getByText("8,300")).toBeTruthy();
+    expect(within(row).getByText("41.2%")).toBeTruthy();
+    expect(within(row).getByText("310")).toBeTruthy();
+    expect(within(row).getByText("88")).toBeTruthy();
+    expect(within(row).getByText("Jul 20, 2026")).toBeTruthy();
+    expect(screen.getByLabelText("Website continuity")).toBeTruthy();
+  });
+
+  it("never promotes seo score into a health verdict", () => {
+    renderWebsite();
+    expect(screen.queryByText(/healthy|unhealthy|good seo|poor seo|needs work/i)).toBeNull();
+  });
+
+  it("discloses missing slug and publish date honestly", () => {
+    renderWebsite();
+    const row = screen.getByRole("row", { name: /Bare page/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(6);
+    const header = screen.getByText(
+      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("page metric")
+    );
+    expect(header.textContent).toContain("1 without a slug");
+    expect(header.textContent).toContain("1 without a publish date");
+  });
+
+  it("renders an honest empty state", () => {
+    renderWebsite([]);
+    expect(screen.getByRole("status", { name: "Empty website metrics" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderWebsite([{ ...page("x", "Wrong", {}), entity_type: "lead" }]);
+    expect(screen.getByRole("status", { name: "Website metrics unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderWebsite();
+    await user.click(screen.getByRole("button", { name: "Select Pricing page" }));
+    expect(onSelect).toHaveBeenCalledWith("w-1");
   });
 });

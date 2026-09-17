@@ -73,6 +73,8 @@ export const REVIEWED_MARKETING_VIEW_IDS = [
   "forms",
   "email-studio",
   "content",
+  "social",
+  "website",
 ] as const;
 export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "at-risk",
@@ -517,6 +519,54 @@ export const MARKETING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = 
     canvasBlockIds: ["marketing.content.records", "marketing.content.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "marketing.content.authorized-table",
+  },
+  {
+    projectionId: "marketing",
+    host: "marketing.spineworkspace.com",
+    viewId: "social",
+    viewKind: "dashboard",
+    viewEntity: "social_metric",
+    entityKinds: ["social_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/marketing-views.tsx",
+      sourceExport: "MarketingSocialView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor social channel view into authorized evidence over Spine social_metric records; platform, period, impressions, clicks, ctr, engagement, conversions, and cost render verbatim — ctr renders only as the authorized figure, never recomputed from clicks ÷ impressions, engagement is never derived, and no channel-performance verdict is inferred.",
+    receivingAdapter: "marketing.social",
+    readQuery: "projection.marketing.social",
+    governedCommands: ["marketing.social.propose-update"],
+    capabilityIds: ["marketing.social.read", "marketing.social.update.propose"],
+    canvasBlockIds: ["marketing.social.records", "marketing.social.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "marketing.social.authorized-dashboard",
+  },
+  {
+    projectionId: "marketing",
+    host: "marketing.spineworkspace.com",
+    viewId: "website",
+    viewKind: "dashboard",
+    viewEntity: "web_metric",
+    entityKinds: ["web_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/views/website-view.tsx",
+      sourceExport: "WebsiteManagerView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor website manager's page vocabulary into authorized evidence over Spine web_metric records; slug, page type, status, views, unique visitors, bounce rate, conversions, seo score, and publish date render verbatim — bounce rate renders only as the authorized figure, never recomputed, a low seo score is never promoted into a page-health verdict, and missing publish dates are disclosed. Chosen over the hydrated WebsiteView channel aggregate because the canonical entity is per-page-metric.",
+    receivingAdapter: "marketing.website",
+    readQuery: "projection.marketing.website",
+    governedCommands: ["marketing.website.propose-update"],
+    capabilityIds: ["marketing.website.read", "marketing.website.update.propose"],
+    canvasBlockIds: ["marketing.website.records", "marketing.website.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "marketing.website.authorized-dashboard",
   },
 ] as const;
 
