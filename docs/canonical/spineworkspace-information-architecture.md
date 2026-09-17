@@ -1,0 +1,178 @@
+# SpineWorkspace Information Architecture
+
+**Status:** Active
+**Last updated:** 2026-09-17
+
+This document captures the subdomain topology, Common Sidebar structure,
+Work region composition, and the middleware that connects entry hostnames
+to non-authoritative projection hints.
+
+It is a companion to `docs/canonical/UI-DOCTRINE.md` (the fixed sidebar
+doctrine) and `docs/canon/ACCESS_AND_PROFILES.md` (the four access
+profiles).
+
+---
+
+## 1. Subdomain topology
+
+`apps/web` is the single common shell for every business subdomain.
+Platform destinations (`auth`, `connector`, `platform`, `mcp`,
+`admin`) are linked external applications with distinct deploys.
+
+| Subdomain | Projection | Notes |
+|---|---|---|
+| `sales.spineworkspace.com` | `sales` | Sales execution |
+| `account-success.spineworkspace.com` | `account-success` | Customer success |
+| `technical-account-success.spineworkspace.com` | `technical-account-success` | TAS overlay |
+| `marketing.spineworkspace.com` | `marketing` | Marketing operations |
+| `content.spineworkspace.com` | `content` | Editorial & brand |
+| `campaigns.spineworkspace.com` | `campaigns` | Campaign management |
+| `finance.spineworkspace.com` | `finance` | Finance operations |
+| `revops.spineworkspace.com` | `revops` | Revenue operations |
+| `founder.spineworkspace.com` | `founderops` | Founder operations |
+| `founderops.spineworkspace.com` | `founderops` | Founder operations (canonical) |
+| `businessops.spineworkspace.com` | `operations` | Business operations |
+| `operations.spineworkspace.com` | `operations` | Operations (canonical) |
+| `ops.spineworkspace.com` | `operations` | IT administration alias |
+| `support.spineworkspace.com` | `support` | Support operations |
+| `service.spineworkspace.com` | `support` | Service alias |
+| `productengineering.spineworkspace.com` | `productengineering` | Product & engineering |
+| `engineering.spineworkspace.com` | `productengineering` | Engineering alias |
+| `product.spineworkspace.com` | `productengineering` | Product alias |
+| `humanresources.spineworkspace.com` | `humanresources` | People operations |
+| `legal.spineworkspace.com` | `legal` | Legal & compliance |
+| `personal.spineworkspace.com` | `personal` | Personal workspace |
+| `business-intelligence.spineworkspace.com` | `business-intelligence` | BI analytics |
+| `knowledge-management.spineworkspace.com` | `knowledge-management` | Knowledge management |
+| `brandstore.spineworkspace.com` | `brandstore` | Brand store |
+| `book-of-records.spineworkspace.com` | `book-of-records` | Book of records |
+| `cs.spineworkspace.com` | `account-success` | CS alias |
+| `acme--sales.spineworkspace.com` | `sales` (tenant: `acme`) | Tenant-projection form |
+
+Reserved labels (never projection hints): `www`, `app`, `api`, `auth`,
+`platform`, `docs`, `staging`, `dev`, `gateway`, `mcp`, `admin`,
+`connector`, `marketplace`, `onboarding`, `activation`, `orgmemory`,
+`portfolio`, `changelog`, `blog`.
+
+---
+
+## 2. Hostname resolution chain
+
+```
+Browser request
+  → apps/web/middleware.ts
+    → resolveSubdomainFromHost(hostname)     [lib/workspace/subdomain.ts]
+      → parseEntryHostname(hostname)          [@integratewise/workbench-config]
+    → strips client-supplied entry headers    [anti-spoofing]
+    → sets x-iw-projection-hint               [non-authoritative]
+    → sets x-iw-tenant-slug-hint              [non-authoritative]
+  → (workspace)/layout.tsx
+    → reads PROJECTION_HINT_HEADER from headers()
+    → passes as departmentSlug to DepartmentProvider
+  → DepartmentProvider
+    → resolves projection profile via Gateway
+    → provides department + workViews + profile to IASidebar
+  → IAAppShell
+    → IASidebar renders 6 fixed sections
+    → [main] renders catch-all Work view via ProjectionRouteRuntime
+```
+
+The hostname requests context; it never grants context. Tenant identity,
+user identity, role, department authorization, and workspace authority are
+resolved server-side by OneAuth (identity) and the Gateway
+(tenant/workspace/grants).
+
+---
+
+## 3. Common Sidebar — 6 fixed sections
+
+Implemented by `components/shell/ia-sidebar.tsx` (`IASidebar`).
+
+The sidebar is fixed in its primary structure. Only the Work section
+adapts per subdomain. Visibility is permission- and entitlement-aware.
+
+| Section | Source | Adapts per subdomain? |
+|---|---|---|
+| Home | `profile.navigation.common` (group: home) | No |
+| My Work | `profile.navigation.common` (group: my-work) | No |
+| Communications | `profile.navigation.common` (group: communications) | No |
+| Personal | `profile.navigation.common` (group: personal) | No |
+| Work | `profile.navigation.work` | Yes — dynamic projection views |
+| Platform | `profile.navigation.platform` (group: platform) + `profile.navigation.ecosystem` | No |
+| Administration | `profile.navigation.platform` (group: administration + commercial) | No |
+
+Platform nests Connected Ecosystem as a subsection. Administration nests
+Plan & Usage (commercial) as a subsection.
+
+---
+
+## 4. Workspace shell
+
+Implemented by `components/shell/ia-app-shell.tsx` (`IAAppShell`).
+
+- Desktop sidebar (collapsible, w-64 / w-16)
+- Mobile drawer (w-64, overlay)
+- Top bar with department indicator + Teleport (Cmd+K)
+- Content area (`<main>`)
+- Status bar footer (Spine Fabric, Canonical DB, Operational DB, MCP Pool, Auth)
+
+---
+
+## 5. Work region composition
+
+The Work region renders only Views today. The shell is architected so that
+Canvas, Skills, Agents, Workflows, and Twin-OODA components slot in
+cleanly when they arrive — no placeholder panels are rendered.
+
+| Section | Status | Implementation path |
+|---|---|---|
+| Views | Implemented | `(workspace)/[...view]/page.tsx` → `loadProjectionRoute` → `ProjectionRouteRuntime` |
+| Canvas | Not yet | Projection manifest `ViewManifest.canvas` field defined; no renderer |
+| Skills | Not yet | Projection manifest `SkillManifest[]` defined; no UI |
+| Agents | Not yet | Projection manifest `AgentBinding[]` defined; no UI |
+| Workflows | Not yet | Projection manifest `WorkflowBinding[]` defined; no UI |
+| Twin-OODA | Not yet | Twin orchestrator service exists; no workbench surface |
+
+---
+
+## 6. Projection registry
+
+Each projection is registered in
+`apps/web/lib/projection-registry/registry.ts` with a full
+`ProjectionManifest`: views, skills, agents, workflows, context assembly,
+AI model bindings, capability refs, role rules, industry rules, and
+donor sources.
+
+The `HOST_TO_PROJECTION` map in
+`apps/web/lib/projection-registry/hosts.ts` resolves subdomain labels to
+canonical `ProjectionId`s, including alias normalization (e.g., `cs` →
+`account-success`, `founder` → `founderops`, `ops` → `operations`).
+
+The shared hostname grammar lives in
+`packages/workbench-config/src/entry-hosts.ts` (`parseEntryHostname`,
+`ENTRY_PROJECTION_LABELS`, `RESERVED_ENTRY_LABELS`) so the web proxy and
+the Gateway cannot drift apart.
+
+---
+
+## 7. Middleware
+
+Implemented by `apps/web/middleware.ts`.
+
+- Runs on all routes except `/api`, `/_next/*`, `/auth`, `/.well-known`,
+  and static files.
+- Parses the `Host` header via `resolveSubdomainFromHost`.
+- Strips client-supplied entry-context headers (`STRIPPED_ENTRY_HEADERS`)
+  to prevent spoofing.
+- Sets `x-iw-projection-hint` and `x-iw-tenant-slug-hint` as
+  non-authoritative request headers.
+- Does not redirect, rewrite, or block — it only annotates the request.
+
+---
+
+## 8. Deploy-time configuration
+
+Exposing `sales.spineworkspace.com` as a route is a deploy step
+(wrangler routes, host bindings, DNS). The app code (middleware +
+`lib/workspace/subdomain.ts`) handles resolution inside `apps/web`. The
+deploy is not in scope for this tranche.
