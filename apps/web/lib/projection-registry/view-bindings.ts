@@ -79,6 +79,8 @@ export const REVIEWED_SUPPORT_VIEW_IDS = [
   "satisfaction",
   "analytics",
 ] as const;
+
+export const REVIEWED_CONTENT_VIEW_IDS = ["dashboard", "articles"] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
   "dashboard",
   "campaigns",
@@ -1887,6 +1889,114 @@ export const SERVICE_CAPABILITY_DISPOSITIONS: readonly ServiceDispositionRecord[
     "Manifest capability surface (skills/agents/workflows) on the legacy service projection — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
 }));
 
+export const CONTENT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "content",
+    host: "content.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "content_metric",
+    entityKinds: ["content_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/views/dashboard-view.tsx",
+      sourceExport: "MarketingDashboardView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the canonical content dashboard contract over Spine content_metric records — the only donor surface at the cited path is an auto-generated template (mock 'Alpha Project X' data, no real content vocabulary), so the binding is canonical-contract-driven with the template status documented; name, value, unit, period, and trend render verbatim and no engagement rate or content-health verdict is derived.",
+    receivingAdapter: "content.dashboard",
+    readQuery: "projection.content.dashboard",
+    governedCommands: ["content.metric.propose-update"],
+    capabilityIds: ["content.dashboard.read", "content.metric.update.propose"],
+    canvasBlockIds: ["content.dashboard.records", "content.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "content.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "content",
+    host: "content.spineworkspace.com",
+    viewId: "articles",
+    viewKind: "table",
+    viewEntity: "article",
+    entityKinds: ["article"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/marketing/views/content-view.tsx",
+      sourceExport: "ContentLibraryView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor content library into an authorized article table over Spine article records; type, status, platform, publish date, views, shares, and engagement render verbatim as independent evidence — engagement is never recomputed as shares ÷ views and a missing status discloses rather than assuming draft.",
+    receivingAdapter: "content.articles",
+    readQuery: "projection.content.articles",
+    governedCommands: ["content.article.propose-update"],
+    capabilityIds: ["content.articles.read", "content.article.update.propose"],
+    canvasBlockIds: ["content.articles.table", "content.articles.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "content.articles.authorized-table",
+  },
+] as const;
+
+export interface ContentDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const CONTENT_VIEW_DISPOSITIONS: readonly ContentDispositionRecord[] = [
+  {
+    viewId: "calendar",
+    disposition: "defer",
+    rationale:
+      "No donor source exists for a content calendar surface in components/l1/marketing at a21b905 — 'scheduled' is an article status and published_at a field, not a content_event schedule view. Deferred until a canonical calendar contract or donor evidence exists; the view fails closed rather than fabricating a publishing schedule from article dates.",
+  },
+  {
+    viewId: "analytics",
+    disposition: "defer",
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view: 'analytics' (dashboard/'Content Metric') was appended by the donor catalog but the canonical Content manifest declares no analytics surface. Deferred until the canonical manifest declares the view — catalog vocabulary alone does not create product surface identity.",
+  },
+  {
+    viewId: "drafts",
+    disposition: "defer",
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view: 'drafts' (table/'Draft') was appended by the donor catalog but the canonical Content manifest declares no drafts surface — draft is an article status, not a separate surface. Deferred until the canonical manifest declares the view.",
+  },
+  {
+    viewId: "assets",
+    disposition: "defer",
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view: 'assets' (table/'Media Asset') was appended by the donor catalog but the canonical Content manifest declares no media-asset surface. Deferred until the canonical manifest declares the view.",
+  },
+  {
+    viewId: "distribution",
+    disposition: "defer",
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view: 'distribution' (table/'Channel') was appended by the donor catalog but the canonical Content manifest declares no distribution surface. Deferred until the canonical manifest declares the view.",
+  },
+  {
+    viewId: "approvals",
+    disposition: "defer",
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view: 'approvals' (board/'Content Approval') was appended by the donor catalog but the canonical Content manifest declares no approvals surface. Deferred until the canonical manifest declares the view.",
+  },
+];
+
+/**
+ * Content manifest capability surfaces resolve through the governed
+ * capability layer by construction — recorded so the audit accounts for
+ * every manifest surface without pretending they are view bindings.
+ */
+export const CONTENT_CAPABILITY_DISPOSITIONS: readonly ContentDispositionRecord[] = [
+  "content-analysis",
+  "content-twin",
+  "content-review",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -2907,6 +3017,20 @@ const reviewedRevopsViews = REVIEWED_REVOPS_VIEW_IDS.map((viewId) => {
   };
 });
 
+const contentManifest = getProjection("content");
+const reviewedContentViews = REVIEWED_CONTENT_VIEW_IDS.map((viewId) => {
+  const view = contentManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(`Reviewed Content view is not in the canonical manifest: ${viewId}`);
+  return {
+    projectionId: "content" as const,
+    viewId,
+    host: `${contentManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
@@ -2915,6 +3039,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...FINANCE_DONOR_RUNTIME_BINDINGS,
     ...PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS,
     ...REVOPS_DONOR_RUNTIME_BINDINGS,
+    ...CONTENT_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -2924,6 +3049,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedFinanceViews,
     ...reviewedProductEngineeringViews,
     ...reviewedRevopsViews,
+    ...reviewedContentViews,
     ...reviewedAccountSuccessViews,
   ]
 );

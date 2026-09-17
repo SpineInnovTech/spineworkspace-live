@@ -59,6 +59,8 @@ import { SupportKnowledgeAdapter } from "@/components/domain-views/support/knowl
 import { SupportSlaTrackerAdapter } from "@/components/domain-views/support/sla-tracker-adapter";
 import { SupportSatisfactionAdapter } from "@/components/domain-views/support/satisfaction-adapter";
 import { SupportAnalyticsAdapter } from "@/components/domain-views/support/analytics-adapter";
+import { ContentDashboardAdapter } from "@/components/domain-views/content/dashboard-adapter";
+import { ContentArticlesAdapter } from "@/components/domain-views/content/articles-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -131,6 +133,10 @@ import {
   SUPPORT_CAPABILITY_DISPOSITIONS,
   SERVICE_VIEW_DISPOSITIONS,
   SERVICE_CAPABILITY_DISPOSITIONS,
+  REVIEWED_CONTENT_VIEW_IDS,
+  CONTENT_DONOR_RUNTIME_BINDINGS,
+  CONTENT_VIEW_DISPOSITIONS,
+  CONTENT_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -705,6 +711,40 @@ describe("explicit donor runtime bindings", () => {
     expect(getDonorRuntimeBinding("support", "sessions")).toBeNull();
     expect(getDonorRuntimeBinding("service", "dashboard")).toBeNull();
     expect(getDonorRuntimeBinding("service", "tickets")).toBeNull();
+
+    const contentExpected = REVIEWED_CONTENT_VIEW_IDS.map((viewId) => ({
+      projectionId: "content" as const,
+      viewId,
+    }));
+    const contentCompiled = compileDonorRuntimeBindings(
+      CONTENT_DONOR_RUNTIME_BINDINGS,
+      contentExpected
+    );
+    expect([...contentCompiled.keys()]).toEqual(
+      contentExpected.map(donorRuntimeBindingKey)
+    );
+    expect(contentCompiled.get("content/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "content.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "content_metric",
+        receivingAdapter: "content.dashboard",
+      })
+    );
+    expect(contentCompiled.get("content/articles")).toEqual(
+      expect.objectContaining({
+        host: "content.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "article",
+        receivingAdapter: "content.articles",
+      })
+    );
+    expect(getDonorRuntimeBinding("content", "calendar")).toBeNull();
+    expect(getDonorRuntimeBinding("content", "analytics")).toBeNull();
+    expect(getDonorRuntimeBinding("content", "drafts")).toBeNull();
+    expect(getDonorRuntimeBinding("content", "assets")).toBeNull();
+    expect(getDonorRuntimeBinding("content", "distribution")).toBeNull();
+    expect(getDonorRuntimeBinding("content", "approvals")).toBeNull();
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -831,6 +871,9 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/support/satisfaction-adapter.tsx",
       "components/domain-views/support/analytics-adapter.tsx",
       "components/domain-views/support/shared.tsx",
+      "components/domain-views/content/dashboard-adapter.tsx",
+      "components/domain-views/content/articles-adapter.tsx",
+      "components/domain-views/content/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -9763,6 +9806,253 @@ describe("Service — legacy-projection disposition audit", () => {
       expect(recorded.has(id)).toBe(true);
     }
     for (const record of SERVICE_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+// ─── Content — dashboard + articles (closure tranche) ───────────────────────
+//
+// Real donor: marketing/views/content-view.tsx (ContentLibraryView) at
+// a21b905. dashboard's only donor is an auto-generated template — bound per
+// canonical contract like finance F4. calendar has no donor at all and
+// analytics/drafts/assets/distribution/approvals are catalog-appended
+// non-canonical ids — all deferred (see disposition audit below).
+
+describe("ContentDashboardAdapter", () => {
+  function metric(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "content_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderDashboard(
+    records = [
+      metric("m-1", "Monthly reads", {
+        value: 48200,
+        unit: "reads",
+        period: "Aug 2026",
+        trend: "up",
+        recorded_at: "2026-08-09T00:00:00.000Z",
+      }),
+      metric("m-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <ContentDashboardAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized metric fields verbatim", () => {
+    renderDashboard();
+    const header = screen.getByText("Content truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(header?.textContent).toContain("1 without a value");
+    expect(screen.getByRole("button", { name: "Select Monthly reads" })).toBeTruthy();
+    expect(screen.getByText("48,200")).toBeTruthy();
+    expect(screen.getByText("reads")).toBeTruthy();
+    expect(screen.getByText("Aug 2026")).toBeTruthy();
+    expect(screen.getByText("up")).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(screen.getByRole("status", { name: "Empty content dashboard" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDashboard([{ ...metric("x", "Wrong", {}), entity_type: "article" }]);
+    expect(
+      screen.getByRole("status", { name: "Content dashboard unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select Monthly reads" }));
+    expect(onSelect).toHaveBeenCalledWith("m-1");
+  });
+});
+
+describe("ContentArticlesAdapter", () => {
+  function article(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "article",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderArticles(
+    records = [
+      article("a-1", "Launch announcement", {
+        type: "case_study",
+        status: "published",
+        platform: "website",
+        published_at: "2026-08-01T00:00:00.000Z",
+        views: 9200,
+        shares: 310,
+        engagement: 74,
+      }),
+      article("a-2", "Bare article", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <ContentArticlesAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized article fields verbatim", () => {
+    renderArticles();
+    const header = screen.getByText("Article evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized articles");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(
+      screen.getByRole("button", { name: "Select Launch announcement" })
+    ).toBeTruthy();
+    expect(screen.getByText("case study")).toBeTruthy();
+    expect(screen.getByText("published")).toBeTruthy();
+    expect(screen.getByText("website")).toBeTruthy();
+    expect(screen.getByText("9,200")).toBeTruthy();
+    expect(screen.getByText("310")).toBeTruthy();
+    expect(screen.getByText("74")).toBeTruthy();
+  });
+
+  it("never recomputes engagement as shares ÷ views", () => {
+    renderArticles([
+      article("a-3", "Partial evidence", { views: 1000, shares: 37 }),
+    ]);
+    const cells = screen
+      .getByRole("button", { name: "Select Partial evidence" })
+      .closest("tr")
+      ?.querySelectorAll("td");
+    // 37 ÷ 1000 = 3.7 must never appear as a derived engagement value —
+    // the engagement cell discloses Not available.
+    expect(cells?.[7]?.textContent).toBe("Not available");
+    expect(cells?.[7]?.textContent).not.toContain("3.7");
+  });
+
+  it("renders an honest empty state", () => {
+    renderArticles([]);
+    expect(
+      screen.getByRole("status", { name: "Empty content articles" })
+    ).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderArticles([{ ...article("x", "Wrong", {}), entity_type: "content_metric" }]);
+    expect(
+      screen.getByRole("status", { name: "Content articles unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderArticles();
+    await user.click(
+      screen.getByRole("button", { name: "Select Launch announcement" })
+    );
+    expect(onSelect).toHaveBeenCalledWith("a-1");
+  });
+});
+
+// ─── Content closure — remaining-view disposition audit ────────────────────
+// Same law as the other closed projections: every manifest view carries a
+// binding OR a disposition — never both, never neither.
+
+describe("Content — remaining-view disposition audit", () => {
+  const manifest = getProjection("content");
+  const bound = new Set<string>(REVIEWED_CONTENT_VIEW_IDS);
+  const dispositions = new Map(
+    CONTENT_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of CONTENT_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...CONTENT_VIEW_DISPOSITIONS,
+      ...CONTENT_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("declares requiredKinds containing the manifest entity on every synthesis disposition", () => {
+    for (const record of CONTENT_VIEW_DISPOSITIONS) {
+      if (record.disposition !== "synthesis") continue;
+      const view = manifest.views.find((entry) => entry.id === record.viewId);
+      expect(view).toBeTruthy();
+      expect(record.requiredKinds).toBeTruthy();
+      expect(record.requiredKinds).toContain(view!.entity);
+    }
+    for (const record of CONTENT_VIEW_DISPOSITIONS) {
+      if (record.disposition === "synthesis") continue;
+      expect(record.requiredKinds).toBeUndefined();
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      CONTENT_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of CONTENT_VIEW_DISPOSITIONS) {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
   });

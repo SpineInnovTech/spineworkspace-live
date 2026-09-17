@@ -54,6 +54,8 @@ import { SupportKnowledgeAdapter } from "@/components/domain-views/support/knowl
 import { SupportSlaTrackerAdapter } from "@/components/domain-views/support/sla-tracker-adapter";
 import { SupportSatisfactionAdapter } from "@/components/domain-views/support/satisfaction-adapter";
 import { SupportAnalyticsAdapter } from "@/components/domain-views/support/analytics-adapter";
+import { ContentDashboardAdapter } from "@/components/domain-views/content/dashboard-adapter";
+import { ContentArticlesAdapter } from "@/components/domain-views/content/articles-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -622,6 +624,26 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "support.analytics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <SupportAnalyticsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "content.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <ContentDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "content.articles": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <ContentArticlesAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

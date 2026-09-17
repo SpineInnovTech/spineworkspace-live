@@ -51,6 +51,8 @@ export const DONOR_RUNTIME_ADAPTER_IDS = [
   "support.sla-tracker",
   "support.satisfaction",
   "support.analytics",
+  "content.dashboard",
+  "content.articles",
   "account-success.at-risk",
   "account-success.renewals",
   "account-success.account-health",
