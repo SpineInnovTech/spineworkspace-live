@@ -2,7 +2,7 @@
 # Deploy Spine MCP Gateway
 set -e
 
-export CLOUDFLARE_API_TOKEN="cfut_9pV8a89aRqTO60hmwukiW76j7vaCzYAXIcLL1qGA57d359b0"
+: "${CLOUDFLARE_API_TOKEN:?set CLOUDFLARE_API_TOKEN in your environment — never commit token values}"
 export CLOUDFLARE_ACCOUNT_ID="a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 echo "=== Deploying Spine MCP Gateway ==="

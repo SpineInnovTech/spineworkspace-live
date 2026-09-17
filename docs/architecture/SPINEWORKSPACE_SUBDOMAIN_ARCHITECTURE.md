@@ -326,7 +326,7 @@ Mirror to Supabase
 4. Build agent-to-agent communication
 
 ### Phase 5: AI Integration
-1. Integrate Kimi API (cfut_UrKLWqTeuRZz3PTOxhtXO3tXxp9AU2b8RNGL2rHf71225e8)
+1. Integrate Kimi API (token via environment/secrets — never commit credentials)
 2. Configure AI Gateway routing
 3. Set up model provider management
 4. Implement context-aware AI execution
