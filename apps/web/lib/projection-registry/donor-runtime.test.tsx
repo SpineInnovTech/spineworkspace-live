@@ -8,6 +8,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DONOR_ADAPTER_COMPONENTS } from "@/components/domain-views/domain-view-adapter";
 import { SalesPipelineAdapter } from "@/components/domain-views/sales/pipeline-adapter";
+import { SalesDealsAdapter } from "@/components/domain-views/sales/deals-adapter";
+import { SalesContactsAdapter } from "@/components/domain-views/sales/contacts-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -146,6 +148,22 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "sales.pipeline",
       })
     );
+    expect(compiled.get("sales/deals")).toEqual(
+      expect.objectContaining({
+        host: "sales.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "deal",
+        receivingAdapter: "sales.deals",
+      })
+    );
+    expect(compiled.get("sales/contacts")).toEqual(
+      expect.objectContaining({
+        host: "sales.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "contact",
+        receivingAdapter: "sales.contacts",
+      })
+    );
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -212,6 +230,9 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/company-growth-adapter.tsx",
       "components/domain-views/account-success/value-streams-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
+      "components/domain-views/sales/deals-adapter.tsx",
+      "components/domain-views/sales/contacts-adapter.tsx",
+      "components/domain-views/sales/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -3881,5 +3902,212 @@ describe("ValueStreamsAdapter", () => {
     const onSelect = renderStreams();
     await user.click(screen.getByRole("button", { name: "Select Onboarding flow" }));
     expect(onSelect).toHaveBeenCalledWith("vs-2");
+  });
+});
+
+// ─── Sales Ops S1 — deals + contacts ─────────────────────────────────────────
+//
+// Single-kind entity surfaces. The key invariants: verbatim evidence only —
+// probability is never a forecast, stage is never health, close date is
+// never committed revenue, title is never buying authority, interaction
+// volume is never relationship strength.
+
+function salesEntity(
+  id: string,
+  type: string,
+  name: string,
+  metadata: Record<string, unknown>
+): AuthorizedSpineEntity {
+  return {
+    id,
+    entity_type: type,
+    name,
+    status: typeof metadata.status === "string" ? metadata.status : undefined,
+    metadata,
+    tenant_id: "tenant-1",
+    created_at: "2026-08-01T08:00:00.000Z",
+    updated_at: "2026-08-09T07:30:00.000Z",
+  };
+}
+
+const SALES_NOW = new Date("2026-08-09T08:00:00.000Z");
+
+describe("SalesDealsAdapter", () => {
+  const fixture = [
+    salesEntity("deal-1", "deal", "Acme Expansion", {
+      stage: "proposal",
+      amount: 85000,
+      currency: "USD",
+      probability: 60,
+      owner: "Priya Nair",
+      close_date: "2026-09-30",
+      account_name: "Acme Corp",
+    }),
+    salesEntity("deal-2", "deal", "Globex Renewal", {
+      stage: "negotiation",
+      probability: 80,
+      owner: "Sam Ortiz",
+      close_date: "2026-08-20",
+      account_name: "Globex",
+    }),
+    salesEntity("deal-3", "deal", "Initech New Logo", {}),
+  ];
+
+  function renderDeals(
+    entities = fixture,
+    onSelect = vi.fn(),
+    selectedId: string | null = null
+  ) {
+    render(
+      <SalesDealsAdapter
+        entities={entities}
+        signals={[]}
+        provenance={provenance}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        now={SALES_NOW}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim stage, amount, probability, owner, close date, and account", () => {
+    renderDeals();
+    expect(screen.getByText("proposal")).toBeTruthy();
+    expect(screen.getByText("negotiation")).toBeTruthy();
+    expect(screen.getByText("$85,000")).toBeTruthy();
+    expect(screen.getByText("60%")).toBeTruthy();
+    expect(screen.getByText("Priya Nair")).toBeTruthy();
+    expect(screen.getByText("Sep 30, 2026")).toBeTruthy();
+    expect(screen.getByText("Acme Corp")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never promotes probability into forecast, weighted pipeline, or win likelihood", () => {
+    renderDeals([
+      salesEntity("deal-x", "deal", "Big Deal", {
+        stage: "proposal",
+        probability: 95,
+        amount: 500000,
+        forecast_category: "commit",
+        weighted_amount: 475000,
+      }),
+    ]);
+    expect(screen.queryByText(/forecast|weighted|commit|likely|expected revenue/i)).toBeNull();
+    expect(screen.getByText("95%")).toBeTruthy();
+  });
+
+  it("discloses missing stage, probability, and owner rather than inventing them", () => {
+    renderDeals([salesEntity("deal-y", "deal", "Bare Deal", {})]);
+    expect(screen.getByText(/without a stage/)).toBeTruthy();
+    expect(screen.getByText(/without probability/)).toBeTruthy();
+    expect(screen.getByText(/without an owner/)).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderDeals([salesEntity("acct-1", "account", "Wrong kind", {})]);
+    expect(screen.getByRole("status", { name: "Deals unavailable" })).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDeals([]);
+    expect(screen.getByRole("status", { name: "Empty deals" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDeals();
+    await user.click(screen.getByRole("button", { name: "Select Acme Expansion" }));
+    expect(onSelect).toHaveBeenCalledWith("deal-1");
+  });
+});
+
+describe("SalesContactsAdapter", () => {
+  const fixture = [
+    salesEntity("ct-1", "contact", "Dana Reyes", {
+      title: "VP Operations",
+      account_name: "Acme Corp",
+      email: "dana@acme.example",
+      phone: "+1-555-0100",
+      lifecycle: "customer",
+      lead_score: 84,
+      last_activity: "2026-08-07",
+    }),
+    salesEntity("ct-2", "contact", "Lee Wong", {
+      title: "CEO",
+      account_name: "Globex",
+      meeting_count: 30,
+      email_count: 90,
+    }),
+    salesEntity("ct-3", "contact", "Unlinked Person", {}),
+  ];
+
+  function renderContacts(
+    entities = fixture,
+    onSelect = vi.fn(),
+    selectedId: string | null = null
+  ) {
+    render(
+      <SalesContactsAdapter
+        entities={entities}
+        signals={[]}
+        provenance={provenance}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        now={SALES_NOW}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders verbatim title, account, email, phone, lifecycle, score, and last activity", () => {
+    renderContacts();
+    expect(screen.getByText("VP Operations")).toBeTruthy();
+    expect(screen.getByText("Acme Corp")).toBeTruthy();
+    expect(screen.getByText("dana@acme.example")).toBeTruthy();
+    expect(screen.getByText("+1-555-0100")).toBeTruthy();
+    expect(screen.getByText("customer")).toBeTruthy();
+    expect(screen.getByText("84")).toBeTruthy();
+    expect(screen.getByText("Aug 7, 2026")).toBeTruthy();
+  });
+
+  it("never promotes title or interaction volume into buying authority or relationship strength", () => {
+    renderContacts([
+      salesEntity("ct-x", "contact", "Power Person", {
+        title: "CEO",
+        meeting_count: 30,
+        email_count: 90,
+        lead_score: 99,
+      }),
+    ]);
+    expect(
+      screen.queryByText(/champion|economic buyer|decision.?maker|influencer|hot|warm|strong/i)
+    ).toBeNull();
+    expect(screen.getByText("CEO")).toBeTruthy();
+    expect(screen.getByText("99")).toBeTruthy();
+  });
+
+  it("discloses missing title, account linkage, and contact channels", () => {
+    renderContacts([salesEntity("ct-y", "contact", "Bare Contact", {})]);
+    expect(screen.getByText(/without a title/)).toBeTruthy();
+    expect(screen.getByText(/without an account linkage/)).toBeTruthy();
+    expect(screen.getByText(/without email or phone/)).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderContacts([salesEntity("deal-1", "deal", "Wrong kind", {})]);
+    expect(screen.getByRole("status", { name: "Contacts unavailable" })).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderContacts([]);
+    expect(screen.getByRole("status", { name: "Empty contacts" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderContacts();
+    await user.click(screen.getByRole("button", { name: "Select Dana Reyes" }));
+    expect(onSelect).toHaveBeenCalledWith("ct-1");
   });
 });

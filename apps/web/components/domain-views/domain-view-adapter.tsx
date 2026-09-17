@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 
 import { SalesPipelineAdapter } from "@/components/domain-views/sales/pipeline-adapter";
+import { SalesDealsAdapter } from "@/components/domain-views/sales/deals-adapter";
+import { SalesContactsAdapter } from "@/components/domain-views/sales/contacts-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -58,6 +60,26 @@ type DonorAdapterComponent = (props: DomainViewAdapterProps) => ReactNode;
 export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapterComponent> = {
   "sales.pipeline": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <SalesPipelineAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "sales.deals": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SalesDealsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "sales.contacts": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <SalesContactsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}
