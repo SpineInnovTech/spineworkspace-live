@@ -90,6 +90,10 @@ import { KnowledgeArticlesAdapter } from "@/components/domain-views/knowledge-ma
 import { KnowledgeDocumentsAdapter } from "@/components/domain-views/knowledge-management/documents-adapter";
 import { KnowledgePoliciesAdapter } from "@/components/domain-views/knowledge-management/policies-adapter";
 import { KnowledgeProceduresAdapter } from "@/components/domain-views/knowledge-management/procedures-adapter";
+import { BiDashboardAdapter } from "@/components/domain-views/business-intelligence/dashboard-adapter";
+import { BiDataSourcesAdapter } from "@/components/domain-views/business-intelligence/data-sources-adapter";
+import { BiMetricsAdapter } from "@/components/domain-views/business-intelligence/metrics-adapter";
+import { BiAnalyticsAdapter } from "@/components/domain-views/business-intelligence/analytics-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -1018,6 +1022,46 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "knowledge-management.procedures": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <KnowledgeProceduresAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "business-intelligence.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <BiDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "business-intelligence.data-sources": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <BiDataSourcesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "business-intelligence.metrics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <BiMetricsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "business-intelligence.analytics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <BiAnalyticsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

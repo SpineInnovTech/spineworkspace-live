@@ -95,6 +95,10 @@ import { KnowledgeArticlesAdapter } from "@/components/domain-views/knowledge-ma
 import { KnowledgeDocumentsAdapter } from "@/components/domain-views/knowledge-management/documents-adapter";
 import { KnowledgePoliciesAdapter } from "@/components/domain-views/knowledge-management/policies-adapter";
 import { KnowledgeProceduresAdapter } from "@/components/domain-views/knowledge-management/procedures-adapter";
+import { BiDashboardAdapter } from "@/components/domain-views/business-intelligence/dashboard-adapter";
+import { BiDataSourcesAdapter } from "@/components/domain-views/business-intelligence/data-sources-adapter";
+import { BiMetricsAdapter } from "@/components/domain-views/business-intelligence/metrics-adapter";
+import { BiAnalyticsAdapter } from "@/components/domain-views/business-intelligence/analytics-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -201,6 +205,10 @@ import {
   KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS,
   KNOWLEDGE_MANAGEMENT_VIEW_DISPOSITIONS,
   KNOWLEDGE_MANAGEMENT_CAPABILITY_DISPOSITIONS,
+  REVIEWED_BUSINESS_INTELLIGENCE_VIEW_IDS,
+  BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS,
+  BUSINESS_INTELLIGENCE_VIEW_DISPOSITIONS,
+  BUSINESS_INTELLIGENCE_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -1140,6 +1148,59 @@ describe("explicit donor runtime bindings", () => {
     ]) {
       expect(getDonorRuntimeBinding("knowledge-management", viewId)).toBeNull();
     }
+
+    const businessIntelligenceExpected = REVIEWED_BUSINESS_INTELLIGENCE_VIEW_IDS.map(
+      (viewId) => ({
+        projectionId: "business-intelligence" as const,
+        viewId,
+      })
+    );
+    const businessIntelligenceCompiled = compileDonorRuntimeBindings(
+      BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS,
+      businessIntelligenceExpected
+    );
+    expect([...businessIntelligenceCompiled.keys()]).toEqual(
+      businessIntelligenceExpected.map(donorRuntimeBindingKey)
+    );
+    expect(businessIntelligenceCompiled.get("business-intelligence/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "business-intelligence.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "bi_metric",
+        receivingAdapter: "business-intelligence.dashboard",
+      })
+    );
+    expect(businessIntelligenceCompiled.get("business-intelligence/data-sources")).toEqual(
+      expect.objectContaining({
+        host: "business-intelligence.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "data_source",
+        receivingAdapter: "business-intelligence.data-sources",
+      })
+    );
+    expect(businessIntelligenceCompiled.get("business-intelligence/metrics")).toEqual(
+      expect.objectContaining({
+        host: "business-intelligence.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "kpi",
+        receivingAdapter: "business-intelligence.metrics",
+      })
+    );
+    for (const viewId of ["dashboards", "reports", "data-explorer"]) {
+      expect(getDonorRuntimeBinding("business-intelligence", viewId)).toBeNull();
+    }
+    for (const viewId of [
+      "command-center",
+      "iq-hub",
+      "forecast",
+      "benchmarks",
+      "insights",
+      "cohorts",
+      "executive-summary",
+      "signal-explorer",
+    ]) {
+      expect(getDonorRuntimeBinding("business-intelligence", viewId)).toBeNull();
+    }
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -1310,6 +1371,11 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/knowledge-management/policies-adapter.tsx",
       "components/domain-views/knowledge-management/procedures-adapter.tsx",
       "components/domain-views/knowledge-management/shared.tsx",
+      "components/domain-views/business-intelligence/dashboard-adapter.tsx",
+      "components/domain-views/business-intelligence/data-sources-adapter.tsx",
+      "components/domain-views/business-intelligence/metrics-adapter.tsx",
+      "components/domain-views/business-intelligence/analytics-adapter.tsx",
+      "components/domain-views/business-intelligence/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -13568,6 +13634,341 @@ describe("Knowledge Management — remaining-view disposition audit", () => {
       expect(recorded.has(id)).toBe(true);
     }
     for (const record of KNOWLEDGE_MANAGEMENT_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+// ─── Business Intelligence — bound adapter suites ──────────────────────────
+// Donor vocabulary (bizops pool @ a21b905): BusinessIntelligenceView covers
+// metric and data_source records; MetricsView covers kpi records with value,
+// unit, and change direction. Adapters render these verbatim — nothing is
+// recomputed, no variance is derived, and no health verdict is inferred.
+
+function biEntity(entityType: string, id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+  return {
+    id,
+    entity_type: entityType,
+    name,
+    status,
+    metadata,
+    tenant_id: "tenant-1",
+    created_at: "2026-08-01T08:00:00.000Z",
+    updated_at: "2026-08-09T07:30:00.000Z",
+  } as AuthorizedSpineEntity;
+}
+
+describe("BiDashboardAdapter", () => {
+  function renderDashboard(
+    records = [
+      biEntity("bi_metric", "b-1", "Cross-Dept Revenue", { value: 1240000, unit: "", target: 1500000, trend: 4 }),
+      biEntity("bi_metric", "b-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <BiDashboardAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized business metrics verbatim", () => {
+    renderDashboard();
+    const header = screen.getByText("Business metric truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(header?.textContent).toContain("1 without a value");
+    expect(screen.getByRole("button", { name: "Select Cross-Dept Revenue" })).toBeTruthy();
+    expect(screen.getByText("1,240,000")).toBeTruthy();
+    expect(screen.getByText("1,500,000")).toBeTruthy();
+    expect(screen.getByText("+4%")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never derives variance or attainment against target", () => {
+    renderDashboard();
+    expect(
+      screen.queryByText(/variance|attainment|of target|below target|on pace/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(screen.getByRole("status", { name: "Empty BI dashboard" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDashboard([{ ...biEntity("bi_metric", "x", "Wrong", {}), entity_type: "kpi" }]);
+    expect(screen.getByRole("status", { name: "BI dashboard unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select Cross-Dept Revenue" }));
+    expect(onSelect).toHaveBeenCalledWith("b-1");
+  });
+});
+
+describe("BiDataSourcesAdapter", () => {
+  function renderSources(
+    records = [
+      biEntity("data_source", "ds-1", "Warehouse Feed", {
+        type: "postgres",
+        department: "revops",
+        last_sync: "2026-08-08",
+      }, "connected"),
+      biEntity("data_source", "ds-2", "Bare source", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <BiDataSourcesAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized data source fields verbatim", () => {
+    renderSources();
+    const header = screen.getByText("Data source evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized sources");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select Warehouse Feed" })).toBeTruthy();
+    expect(screen.getByText("postgres")).toBeTruthy();
+    expect(screen.getByText("revops")).toBeTruthy();
+    expect(screen.getByText("connected")).toBeTruthy();
+    expect(screen.getByText("Aug 8, 2026")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never infers health from sync recency and triggers no sync", () => {
+    renderSources();
+    const table = screen.getByRole("table");
+    expect(within(table).queryByText(/healthy|stale|broken|degraded/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: /sync|refresh|reconnect/i })).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderSources([]);
+    expect(screen.getByRole("status", { name: "Empty data sources" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderSources([{ ...biEntity("data_source", "x", "Wrong", {}), entity_type: "kpi" }]);
+    expect(screen.getByRole("status", { name: "Data sources unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderSources();
+    await user.click(screen.getByRole("button", { name: "Select Warehouse Feed" }));
+    expect(onSelect).toHaveBeenCalledWith("ds-1");
+  });
+});
+
+describe("BiMetricsAdapter", () => {
+  function renderMetrics(
+    records = [
+      biEntity("kpi", "k-1", "Net Revenue Retention", {
+        category: "revenue",
+        value: 118,
+        unit: "%",
+        target: 120,
+        change_direction: "up",
+      }),
+      biEntity("kpi", "k-2", "Bare KPI", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <BiMetricsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized KPI fields verbatim", () => {
+    renderMetrics();
+    const header = screen.getByText("KPI evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized KPIs");
+    expect(header?.textContent).toContain("1 without a value");
+    expect(screen.getByRole("button", { name: "Select Net Revenue Retention" })).toBeTruthy();
+    expect(screen.getByText("revenue")).toBeTruthy();
+    expect(screen.getByText("118%")).toBeTruthy();
+    expect(screen.getByText("120")).toBeTruthy();
+    expect(screen.getByText("up")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never scores KPIs against targets", () => {
+    renderMetrics();
+    expect(
+      screen.queryByText(/on track|off track|missed|exceeded|attainment|score/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderMetrics([]);
+    expect(screen.getByRole("status", { name: "Empty metrics" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderMetrics([{ ...biEntity("kpi", "x", "Wrong", {}), entity_type: "data_source" }]);
+    expect(screen.getByRole("status", { name: "Metrics unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderMetrics();
+    await user.click(screen.getByRole("button", { name: "Select Net Revenue Retention" }));
+    expect(onSelect).toHaveBeenCalledWith("k-1");
+  });
+});
+
+describe("BiAnalyticsAdapter", () => {
+  function renderAnalytics(
+    records = [
+      biEntity("analytics_metric", "an-1", "Pipeline Conversion", {
+        category: "sales",
+        value: 23,
+        trend: -2,
+      }),
+      biEntity("analytics_metric", "an-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <BiAnalyticsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized analytics metrics verbatim", () => {
+    renderAnalytics();
+    const header = screen.getByText("Analytics evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(header?.textContent).toContain("1 without a value");
+    expect(screen.getByRole("button", { name: "Select Pipeline Conversion" })).toBeTruthy();
+    expect(screen.getByText("sales")).toBeTruthy();
+    expect(screen.getByText("23")).toBeTruthy();
+    expect(screen.getByText("-2%")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never detects anomalies or synthesizes insights", () => {
+    renderAnalytics();
+    expect(
+      screen.queryByText(/anomaly|anomalous|insight|unusual|spike|outlier/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderAnalytics([]);
+    expect(screen.getByRole("status", { name: "Empty analytics" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderAnalytics([{ ...biEntity("analytics_metric", "x", "Wrong", {}), entity_type: "kpi" }]);
+    expect(screen.getByRole("status", { name: "Analytics unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderAnalytics();
+    await user.click(screen.getByRole("button", { name: "Select Pipeline Conversion" }));
+    expect(onSelect).toHaveBeenCalledWith("an-1");
+  });
+});
+
+// ─── Business Intelligence closure — disposition audit ─────────────────────
+// dashboards/reports defer (donor hydrates the entity types but renders no
+// record vocabulary); data-explorer defers (no query-record donor); eight
+// catalog-appended ids defer as non-canonical; seven capability surfaces are
+// platform-linked.
+
+describe("Business Intelligence — remaining-view disposition audit", () => {
+  const manifest = getProjection("business-intelligence");
+  const bound = new Set<string>(REVIEWED_BUSINESS_INTELLIGENCE_VIEW_IDS);
+  const dispositions = new Map(
+    BUSINESS_INTELLIGENCE_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("defers the three vocabulary-less canonical views explicitly", () => {
+    for (const viewId of ["dashboards", "reports", "data-explorer"]) {
+      expect(dispositions.get(viewId)?.disposition).toBe("defer");
+      expect(getDonorRuntimeBinding("business-intelligence", viewId)).toBeNull();
+    }
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of BUSINESS_INTELLIGENCE_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...BUSINESS_INTELLIGENCE_VIEW_DISPOSITIONS,
+      ...BUSINESS_INTELLIGENCE_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      BUSINESS_INTELLIGENCE_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of BUSINESS_INTELLIGENCE_VIEW_DISPOSITIONS) {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
   });

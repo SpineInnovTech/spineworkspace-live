@@ -132,6 +132,12 @@ export const REVIEWED_KNOWLEDGE_MANAGEMENT_VIEW_IDS = [
   "policies",
   "procedures",
 ] as const;
+export const REVIEWED_BUSINESS_INTELLIGENCE_VIEW_IDS = [
+  "dashboard",
+  "data-sources",
+  "metrics",
+  "analytics",
+] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
   "dashboard",
   "campaigns",
@@ -3225,6 +3231,190 @@ export const KNOWLEDGE_MANAGEMENT_CAPABILITY_DISPOSITIONS: readonly KnowledgeMan
       "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
   }));
 
+export const BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "business-intelligence",
+    host: "business-intelligence.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "bi_metric",
+    entityKinds: ["bi_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/business-intelligence-view.tsx",
+      sourceExport: "BusinessIntelligenceView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor cross-department metric vocabulary into an authorized BI dashboard over Spine bi_metric records; value, unit, target, and trend render verbatim — no metric is recomputed, no health verdict is inferred, and no cross-metric aggregation is performed.",
+    receivingAdapter: "business-intelligence.dashboard",
+    readQuery: "projection.business-intelligence.dashboard",
+    governedCommands: ["business-intelligence.metric.propose-update"],
+    capabilityIds: [
+      "business-intelligence.dashboard.read",
+      "business-intelligence.metric.update.propose",
+    ],
+    canvasBlockIds: [
+      "business-intelligence.dashboard.records",
+      "business-intelligence.dashboard.continuity",
+    ],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "business-intelligence.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "business-intelligence",
+    host: "business-intelligence.spineworkspace.com",
+    viewId: "data-sources",
+    viewKind: "table",
+    viewEntity: "data_source",
+    entityKinds: ["data_source"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/business-intelligence-view.tsx",
+      sourceExport: "BusinessIntelligenceView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor data-source vocabulary into an authorized data-source table over Spine data_source records; type, department, status, and last sync render verbatim — no health verdict is inferred from sync recency and no sync is triggered by this surface.",
+    receivingAdapter: "business-intelligence.data-sources",
+    readQuery: "projection.business-intelligence.data-sources",
+    governedCommands: ["business-intelligence.data-source.propose-update"],
+    capabilityIds: [
+      "business-intelligence.data-sources.read",
+      "business-intelligence.data-source.update.propose",
+    ],
+    canvasBlockIds: [
+      "business-intelligence.data-sources.table",
+      "business-intelligence.data-sources.continuity",
+    ],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "business-intelligence.data-sources.authorized-table",
+  },
+  {
+    projectionId: "business-intelligence",
+    host: "business-intelligence.spineworkspace.com",
+    viewId: "metrics",
+    viewKind: "dashboard",
+    viewEntity: "kpi",
+    entityKinds: ["kpi"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/metrics-view.tsx",
+      sourceExport: "MetricsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor metric vocabulary into an authorized KPI dashboard over Spine kpi records; value, unit, target, and change direction render verbatim — no KPI is recomputed, aggregated, or scored against its target.",
+    receivingAdapter: "business-intelligence.metrics",
+    readQuery: "projection.business-intelligence.metrics",
+    governedCommands: ["business-intelligence.metric.propose-update"],
+    capabilityIds: [
+      "business-intelligence.metrics.read",
+      "business-intelligence.metric.update.propose",
+    ],
+    canvasBlockIds: [
+      "business-intelligence.metrics.records",
+      "business-intelligence.metrics.continuity",
+    ],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "business-intelligence.metrics.authorized-dashboard",
+  },
+  {
+    projectionId: "business-intelligence",
+    host: "business-intelligence.spineworkspace.com",
+    viewId: "analytics",
+    viewKind: "dashboard",
+    viewEntity: "analytics_metric",
+    entityKinds: ["analytics_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/business-intelligence-view.tsx",
+      sourceExport: "BusinessIntelligenceView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor analytics vocabulary into an authorized analytics dashboard over Spine analytics_metric records; category, value, and trend render verbatim — no anomaly is detected, no benchmark is computed, and no insight is synthesized by this surface.",
+    receivingAdapter: "business-intelligence.analytics",
+    readQuery: "projection.business-intelligence.analytics",
+    governedCommands: ["business-intelligence.metric.propose-update"],
+    capabilityIds: [
+      "business-intelligence.analytics.read",
+      "business-intelligence.metric.update.propose",
+    ],
+    canvasBlockIds: [
+      "business-intelligence.analytics.records",
+      "business-intelligence.analytics.continuity",
+    ],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "business-intelligence.analytics.authorized-dashboard",
+  },
+] as const;
+
+export interface BusinessIntelligenceDispositionRecord
+  extends AccountSuccessDispositionRecord {}
+
+export const BUSINESS_INTELLIGENCE_VIEW_DISPOSITIONS: readonly BusinessIntelligenceDispositionRecord[] =
+  [
+    {
+      viewId: "dashboards",
+      disposition: "defer",
+      rationale:
+        "The donor hydrates dashboard_config records but renders no dashboard-record vocabulary — no field of a dashboard record is ever displayed in components/l1 at a21b905. Deferred until a canonical dashboard-record contract or donor evidence exists; the view fails closed rather than fabricating saved-dashboard surfaces.",
+    },
+    {
+      viewId: "reports",
+      disposition: "defer",
+      rationale:
+        "The donor hydrates report records but renders no report-record vocabulary — no report field, format, or schedule is ever displayed in components/l1 at a21b905. Deferred until a canonical report contract or donor evidence exists; the view fails closed rather than fabricating report rows.",
+    },
+    {
+      viewId: "data-explorer",
+      disposition: "defer",
+      rationale:
+        "No donor source carries query-record vocabulary anywhere in components/l1 at a21b905 — the governance and cockpit donors contain query-builder internals, not authorized query entities. Deferred until a canonical query contract or donor evidence exists; the view fails closed rather than fabricating a query surface.",
+    },
+    ...[
+      "command-center",
+      "iq-hub",
+      "forecast",
+      "benchmarks",
+      "insights",
+      "cohorts",
+      "executive-summary",
+      "signal-explorer",
+    ].map((viewId) => ({
+      viewId,
+      disposition: "defer" as const,
+      rationale:
+        "Donor-catalog-appended id, not a canonical manifest view — appended by the business-intelligence donor catalog but the canonical manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
+    })),
+  ];
+
+/**
+ * Business Intelligence manifest capability surfaces resolve through the
+ * governed capability layer by construction — recorded so the audit accounts
+ * for every manifest surface without pretending they are view bindings.
+ */
+export const BUSINESS_INTELLIGENCE_CAPABILITY_DISPOSITIONS: readonly BusinessIntelligenceDispositionRecord[] =
+  [
+    "data-query",
+    "report-gen",
+    "bi-twin",
+    "scheduled-report",
+    "anomaly-alert",
+    "domain-context",
+    "domain-assistant",
+  ].map((id) => ({
+    viewId: id,
+    disposition: "platform-link" as const,
+    rationale:
+      "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+  }));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -4365,6 +4555,26 @@ const reviewedKnowledgeManagementViews = REVIEWED_KNOWLEDGE_MANAGEMENT_VIEW_IDS.
   }
 );
 
+const businessIntelligenceManifest = getProjection("business-intelligence");
+const reviewedBusinessIntelligenceViews = REVIEWED_BUSINESS_INTELLIGENCE_VIEW_IDS.map(
+  (viewId) => {
+    const view = businessIntelligenceManifest.views.find(
+      (candidate) => candidate.id === viewId
+    );
+    if (!view)
+      throw new Error(
+        `Reviewed Business Intelligence view is not in the canonical manifest: ${viewId}`
+      );
+    return {
+      projectionId: "business-intelligence" as const,
+      viewId,
+      host: `${businessIntelligenceManifest.host}.spineworkspace.com`,
+      viewKind: view.kind,
+      viewEntity: view.entity,
+    };
+  }
+);
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
@@ -4381,6 +4591,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...OPERATIONS_DONOR_RUNTIME_BINDINGS,
     ...CAMPAIGNS_DONOR_RUNTIME_BINDINGS,
     ...KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS,
+    ...BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -4398,6 +4609,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedOperationsViews,
     ...reviewedCampaignsViews,
     ...reviewedKnowledgeManagementViews,
+    ...reviewedBusinessIntelligenceViews,
     ...reviewedAccountSuccessViews,
   ]
 );
