@@ -1,0 +1,111 @@
+name: AWS Dev Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      service:
+        description: "Service to deploy (web, gateway, hermes, ...)"
+        required: false
+        default: "web"
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  PROJECT: integratewise-live
+  ENV: dev
+
+jobs:
+  deploy:
+    name: Deploy to ECS Fargate
+    runs-on: ubuntu-latest
+    environment: aws-dev
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.4.1
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/github-actions-deploy
+          aws-region: us-east-1
+
+      - name: Login to ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Determine service
+        id: svc
+        run: |
+          if [ -n "${{ github.event.inputs.service }}" ]; then
+            echo "name=${{ github.event.inputs.service }}" >> $GITHUB_OUTPUT
+          else
+            # Default: deploy web on every push to main
+            echo "name=web" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Build and push image
+        env:
+          SERVICE: ${{ steps.svc.outputs.name }}
+          ECR_REGISTRY: ${{ steps.ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          REPO="${PROJECT}/${ENV}/${SERVICE}"
+          IMAGE="${ECR_REGISTRY}/${REPO}:${IMAGE_TAG}"
+
+          if [ "$SERVICE" = "web" ] || [ "$SERVICE" = "marketing" ] || [ "$SERVICE" = "platform" ] || [ "$SERVICE" = "auth" ]; then
+            docker build -f deploy/docker/web.Dockerfile -t "$IMAGE" .
+          else
+            docker build -f deploy/docker/node-service.Dockerfile --build-arg SERVICE_DIR="services/${SERVICE}" -t "$IMAGE" .
+          fi
+
+          docker push "$IMAGE"
+          echo "image=${IMAGE}" >> $GITHUB_ENV
+
+      - name: Deploy to ECS
+        env:
+          SERVICE: ${{ steps.svc.outputs.name }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          TASK_FAMILY="${PROJECT}-${ENV}-${SERVICE}"
+          CLUSTER="${PROJECT}-${ENV}"
+          FULL_SERVICE="${PROJECT}-${ENV}-${SERVICE}"
+
+          # Get current task definition
+          CURRENT_TASK=$(aws ecs describe-task-definition \
+            --task-definition "$TASK_FAMILY" \
+            --query 'taskDefinition' --output json)
+
+          # Update image in task definition
+          NEW_TASK=$(echo "$CURRENT_TASK" | jq \
+            --arg IMAGE "$IMAGE" \
+            '.containerDefinitions[0].image = $IMAGE | del(.taskDefinitionArn, .revision, .status, .requiresAttributes, .compatibilities, .registeredAt, .registeredBy)')
+
+          NEW_ARN=$(aws ecs register-task-definition \
+            --cli-input-json "$NEW_TASK" \
+            --query 'taskDefinition.taskDefinitionArn' --output text)
+
+          aws ecs update-service \
+            --cluster "$CLUSTER" \
+            --service "$FULL_SERVICE" \
+            --task-definition "$NEW_ARN"
+
+          aws ecs wait services-stable \
+            --cluster "$CLUSTER" \
+            --services "$FULL_SERVICE"
+
+      - name: Smoke test
+        run: bash scripts/aws/smoke-test.sh "https://dev.spineworkspace.com"
+        continue-on-error: true

@@ -1,0 +1,71 @@
+;;
+;; Domain:     spineworkspace.com.
+;; Exported:   2026-09-17 13:42:02
+;;
+;; This file is intended for use for informational and archival
+;; purposes ONLY and MUST be edited before use on a production
+;; DNS server.  In particular, you must:
+;;   -- update the SOA record with the correct authoritative name server
+;;   -- update the SOA record with the contact e-mail address information
+;;   -- update the NS record(s) with the authoritative name servers for this domain.
+;;
+;; For further information, please consult the BIND documentation
+;; located on the following website:
+;;
+;; http://www.isc.org/
+;;
+;; And RFC 1035:
+;;
+;; http://www.ietf.org/rfc/rfc1035.txt
+;;
+;; Please note that we do NOT offer technical support for any use
+;; of this zone data, the BIND name server, or any other third-party
+;; DNS software.
+;;
+;; Use at your own risk.
+;; SOA Record
+spineworkspace.com	3600	IN	SOA	elly.ns.cloudflare.com. dns.cloudflare.com. 2054131912 10000 2400 604800 3600
+
+;; NS Records
+spineworkspace.com.	86400	IN	NS	elly.ns.cloudflare.com.
+spineworkspace.com.	86400	IN	NS	thomas.ns.cloudflare.com.
+
+;; CNAME Records
+account-success.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+aigateway.spineworkspace.com.	1	IN	CNAME	gateway.ai.cloudflare.com. ; cf_tags=cf-proxied:true
+book-of-records.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+brandstore.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+business-intelligence.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+campaigns.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+cs.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+engineering.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+finance.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+knowledge-management.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+omniroute.integratewise.ai.spineworkspace.com.	1	IN	CNAME	62ea46f6-626b-4682-9507-19c3396d1dd0.cfargotunnel.com. ; cf_tags=cf-proxied:true
+omniroute.spineworkspace.com.	1	IN	CNAME	62ea46f6-626b-4682-9507-19c3396d1dd0.cfargotunnel.com. ; cf_tags=cf-proxied:true
+operations.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+platform.spineworkspace.com.	1	IN	CNAME	f6a469edf9721c00.vercel-dns-016.com. ; cf_tags=cf-proxied:false
+product.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+revops.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+sales.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+*.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+spineworkspace.com.	1	IN	CNAME	a1d67114c3b7f651.vercel-dns-017.com. ; cf_tags=cf-proxied:true
+support.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+technical-account-success.spineworkspace.com.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+www.spineworkspace.com.	1	IN	CNAME	a1d67114c3b7f651.vercel-dns-017.com. ; cf_tags=cf-proxied:true
+
+;; MX Records
+spineworkspace.com.	3600	IN	MX	5 alt2.aspmx.l.google.com.
+spineworkspace.com.	3600	IN	MX	10 alt3.aspmx.l.google.com.
+spineworkspace.com.	3600	IN	MX	1 aspmx.l.google.com.
+spineworkspace.com.	3600	IN	MX	10 alt4.aspmx.l.google.com.
+spineworkspace.com.	3600	IN	MX	5 alt1.aspmx.l.google.com.
+
+;; TXT Records
+_dmarc.spineworkspace.com.	1	IN	TXT	"v=DMARC1; p=none; rua=mailto:35fad350ed1d4efabce676e4abcd819c@dmarc-reports.cloudflare.net"
+spineworkspace.com.	3600	IN	TXT	"v=spf1 include:_spf.google.com ~all"
+spineworkspace.com.	3600	IN	TXT	"google-site-verification=v4oqyIDoZQPcUtkwP2IDNtjWkj5D5MdfhnLMnXm4jvY"
+_vercel.spineworkspace.com.	1	IN	TXT	"vc-domain-verify=www.spineworkspace.com,39dcfb1d9a7120c3ebf7"
+_vercel.spineworkspace.com.	1	IN	TXT	"vc-domain-verify=spineworkspace.com,87ead783dd0d7c39a2aa"
+_vercel.spineworkspace.com.	1	IN	TXT	"vc-domain-verify=www.spineworkspace.com,c44a91672303fdce729f"
+_vercel.spineworkspace.com.	1	IN	TXT	"vc-domain-verify=spineworkspace.com,5d7799eca287c7b7e809"

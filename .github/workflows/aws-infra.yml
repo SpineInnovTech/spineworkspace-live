@@ -1,0 +1,59 @@
+name: AWS Infrastructure
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Terraform action (plan, apply, destroy)"
+        required: true
+        default: "plan"
+      target:
+        description: "Target module (all, network, devbox, ecr, ecs, alb, dns, secrets, observability)"
+        required: false
+        default: "all"
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  TF_VERSION: "1.9.8"
+
+jobs:
+  infra:
+    name: Terraform ${{ github.event.inputs.action }}
+    runs-on: ubuntu-latest
+    environment: aws-dev
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/github-actions-terraform
+          aws-region: us-east-1
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Terraform init
+        working-directory: infra/aws/terraform
+        run: terraform init
+
+      - name: Terraform plan
+        working-directory: infra/aws/terraform
+        if: github.event.inputs.action == 'plan'
+        run: terraform plan -var="aws_region=us-east-1" -var="environment=dev"
+
+      - name: Terraform apply
+        working-directory: infra/aws/terraform
+        if: github.event.inputs.action == 'apply'
+        run: terraform apply -auto-approve -var="aws_region=us-east-1" -var="environment=dev"
+
+      - name: Terraform destroy
+        working-directory: infra/aws/terraform
+        if: github.event.inputs.action == 'destroy'
+        run: terraform destroy -auto-approve -var="aws_region=us-east-1" -var="environment=dev"

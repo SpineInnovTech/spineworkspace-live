@@ -1,0 +1,123 @@
+;;
+;; Domain:     integratewise.ai.
+;; Exported:   2026-09-17 13:36:38
+;;
+;; This file is intended for use for informational and archival
+;; purposes ONLY and MUST be edited before use on a production
+;; DNS server.  In particular, you must:
+;;   -- update the SOA record with the correct authoritative name server
+;;   -- update the SOA record with the contact e-mail address information
+;;   -- update the NS record(s) with the authoritative name servers for this domain.
+;;
+;; For further information, please consult the BIND documentation
+;; located on the following website:
+;;
+;; http://www.isc.org/
+;;
+;; And RFC 1035:
+;;
+;; http://www.ietf.org/rfc/rfc1035.txt
+;;
+;; Please note that we do NOT offer technical support for any use
+;; of this zone data, the BIND name server, or any other third-party
+;; DNS software.
+;;
+;; Use at your own risk.
+;; SOA Record
+integratewise.ai	3600	IN	SOA	elly.ns.cloudflare.com. dns.cloudflare.com. 2054131879 10000 2400 604800 3600
+
+;; NS Records
+integratewise.ai.	86400	IN	NS	elly.ns.cloudflare.com.
+integratewise.ai.	86400	IN	NS	thomas.ns.cloudflare.com.
+
+;; A Records
+agent-zero.operations.integratewise.ai.	1	IN	A	187.127.166.105 ; cf_tags=cf-proxied:false
+appflowy-aeya.operations.integratewise.ai.	1	IN	A	187.127.166.105 ; cf_tags=cf-proxied:false
+hermes.integratewise.ai.	1	IN	A	187.127.166.105 ; cf_tags=cf-proxied:false
+ollama.operations.integratewise.ai.	1	IN	A	187.127.166.105 ; cf_tags=cf-proxied:false
+secrets.operations.integratewise.ai.	120	IN	A	187.127.166.105 ; Infisical secrets manager (VPS) cf_tags=cf-proxied:false
+twin.operations.integratewise.ai.	1	IN	A	187.127.166.105 ; cf_tags=cf-proxied:false
+workspace.integratewise.ai.	1	IN	A	187.127.166.105 ; cf_tags=cf-proxied:false
+
+;; CNAME Records
+accounts.integratewise.ai.	1	IN	CNAME	accounts.clerk.services. ; cf_tags=cf-proxied:true
+agent.operations.integratewise.ai.	1	IN	CNAME	f8104fde-c139-4ac1-b79a-f80a91cad61f.cfargotunnel.com. ; cf_tags=cf-proxied:true
+aigateway.integratewise.ai.	1	IN	CNAME	gateway.ai.cloudflare.com. ; cf_tags=cf-proxied:true
+app.integratewise.ai.	1	IN	CNAME	integratewise.pages.dev. ; cf_tags=cf-proxied:true
+auth.integratewise.ai.	1	IN	CNAME	integratewise-gateway.connect-a1b.workers.dev. ; cf_tags=cf-proxied:true
+auth.operations.integratewise.ai.	1	IN	CNAME	f8104fde-c139-4ac1-b79a-f80a91cad61f.cfargotunnel.com. ; cf_tags=cf-proxied:true
+autodiscover.integratewise.ai.	3600	IN	CNAME	autodiscover.outlook.com. ; cf_tags=cf-proxied:false
+beszel.operations.integratewise.ai.	1	IN	CNAME	f8104fde-c139-4ac1-b79a-f80a91cad61f.cfargotunnel.com. ; cf_tags=cf-proxied:true
+bookstack.operations.integratewise.ai.	1	IN	CNAME	f8104fde-c139-4ac1-b79a-f80a91cad61f.cfargotunnel.com. ; cf_tags=cf-proxied:true
+changelog.integratewise.ai.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+clerk.integratewise.ai.	1	IN	CNAME	frontend-api.clerk.services. ; cf_tags=cf-proxied:true
+clk2._domainkey.integratewise.ai.	1	IN	CNAME	dkim2.brn193b1m65g.clerk.services. ; cf_tags=cf-proxied:false
+clk._domainkey.integratewise.ai.	1	IN	CNAME	dkim1.brn193b1m65g.clerk.services. ; cf_tags=cf-proxied:false
+clkmail.integratewise.ai.	1	IN	CNAME	mail.brn193b1m65g.clerk.services. ; cf_tags=cf-proxied:false
+couchdb.internal.integratewise.ai.	1	IN	CNAME	f8104fde-c139-4ac1-b79a-f80a91cad61f.cfargotunnel.com. ; cf_tags=cf-proxied:true
+docs.integratewise.ai.	1	IN	CNAME	cname.mintlify.builders. ; cf_tags=cf-proxied:false
+enterpriseenrollment.integratewise.ai.	3600	IN	CNAME	enterpriseenrollment-s.manage.microsoft.com. ; cf_tags=cf-proxied:false
+enterpriseregistration.integratewise.ai.	3600	IN	CNAME	enterpriseregistration.windows.net. ; cf_tags=cf-proxied:false
+figma.integratewise.ai.	1	IN	CNAME	sites.figma.net. ; cf_tags=cf-proxied:false
+hermes.operations.integratewise.ai.	1	IN	CNAME	f8104fde-c139-4ac1-b79a-f80a91cad61f.cfargotunnel.com. ; cf_tags=cf-proxied:true
+infisical.internal.integratewise.ai.	1	IN	CNAME	f8104fde-c139-4ac1-b79a-f80a91cad61f.cfargotunnel.com. ; cf_tags=cf-proxied:true
+infisical.operations.integratewise.ai.	1	IN	CNAME	f8104fde-c139-4ac1-b79a-f80a91cad61f.cfargotunnel.com. ; cf_tags=cf-proxied:true
+int-docs.integratewise.ai.	1	IN	CNAME	cname.vercel-dns.com. ; cf_tags=cf-proxied:true
+integratewise.ai.	1	IN	CNAME	integratewise.pages.dev. ; cf_tags=cf-proxied:true
+iw-ops-twin.integratewise.ai.	1	IN	CNAME	browser-agent-ui.pages.dev. ; cf_tags=cf-proxied:true
+iw-twin.integratewise.ai.	1	IN	CNAME	open-webui-production-f831.up.railway.app. ; cf_tags=cf-proxied:false
+junior-twin.integratewise.ai.	600	IN	CNAME	b69153dffd68d0ce.vercel-dns-016.com. ; cf_tags=cf-proxied:false
+litellm.operations.integratewise.ai.	1	IN	CNAME	f8104fde-c139-4ac1-b79a-f80a91cad61f.cfargotunnel.com. ; cf_tags=cf-proxied:true
+n8n.operations.integratewise.ai.	1	IN	CNAME	f8104fde-c139-4ac1-b79a-f80a91cad61f.cfargotunnel.com. ; cf_tags=cf-proxied:true
+omniroute.integratewise.ai.	1	IN	CNAME	62ea46f6-626b-4682-9507-19c3396d1dd0.cfargotunnel.com. ; cf_tags=cf-proxied:true
+openclaw.operations.integratewise.ai.	1	IN	CNAME	f8104fde-c139-4ac1-b79a-f80a91cad61f.cfargotunnel.com. ; cf_tags=cf-proxied:true
+operations.integratewise.ai.	1	IN	CNAME	f8104fde-c139-4ac1-b79a-f80a91cad61f.cfargotunnel.com. ; cf_tags=cf-proxied:true
+ops.integratewise.ai.	1	IN	CNAME	integratewise-ops.web.app. ; cf_tags=cf-proxied:true
+os.integratewise.ai.	1	IN	CNAME	46c110bf4b472d87.vercel-dns-017.com. ; cf_tags=cf-proxied:false
+outbound.integratewise.ai.	3600	IN	CNAME	glorious-alpaca.aploconnect.com. ; cf_tags=cf-proxied:false
+platform.integratewise.ai.	600	IN	CNAME	c767cc0743f870e1.vercel-dns-017.com. ; cf_tags=cf-proxied:false
+postgres.internal.integratewise.ai.	1	IN	CNAME	f8104fde-c139-4ac1-b79a-f80a91cad61f.cfargotunnel.com. ; cf_tags=cf-proxied:true
+preview.integratewise.ai.	1	IN	CNAME	integratewise.pages.dev. ; cf_tags=cf-proxied:true
+redis.internal.integratewise.ai.	1	IN	CNAME	f8104fde-c139-4ac1-b79a-f80a91cad61f.cfargotunnel.com. ; cf_tags=cf-proxied:true
+selector1._domainkey.integratewise.ai.	3600	IN	CNAME	selector1-integratewise-ai._domainkey.integratewise.r-v1.dkim.mail.microsoft. ; cf_tags=cf-proxied:false
+selector2._domainkey.integratewise.ai.	3600	IN	CNAME	selector2-integratewise-ai._domainkey.integratewise.r-v1.dkim.mail.microsoft. ; cf_tags=cf-proxied:false
+stage.integratewise.ai.	1	IN	CNAME	integratewise.lovable.app. ; cf_tags=cf-proxied:true
+twin.integratewise.ai.	1	IN	CNAME	integratewise.ai. ; cf_tags=cf-proxied:true
+webhooks.integratewise.ai.	1	IN	CNAME	integratewise-gateway.connect-a1b.workers.dev. ; cf_tags=cf-proxied:true
+wisecenter.integratewise.ai.	1	IN	CNAME	cname.mintlify.builders. ; cf_tags=cf-proxied:true
+www.integratewise.ai.	1	IN	CNAME	integratewise.pages.dev. ; cf_tags=cf-proxied:true
+zerocustomer.integratewise.ai.	1	IN	CNAME	28695a930c7cb449.vercel-dns-017.com. ; cf_tags=cf-proxied:false
+
+;; MX Records
+integratewise.ai.	3600	IN	MX	0 integratewise-ai.mail.protection.outlook.com.
+send.integratewise.ai.	3600	IN	MX	10 feedback-smtp.us-east-1.amazonses.com.
+
+;; TXT Records
+_acme-challenge.docs.integratewise.ai.	1	IN	TXT	"YlLMmD-oGrCzoWHQYJ_RegvnKtVzTngeU9DGGqDvJTE"
+_acme-challenge.integratewise.ai.	1	IN	TXT	"dDFGoo4TIiqYdYC61O4da8cQAKxzsJ7-Qzj7Ctbh95M"
+_acme-challenge.wisecenter.integratewise.ai.	1	IN	TXT	"j9SU4lzp3ENUS6t0Jhpp0JeR9BPa69jUtnKYixmaFVc"
+_cf-custom-hostname.docs.integratewise.ai.	1	IN	TXT	"50f5a26c-db19-43b9-93e0-43c00b013f59"
+_cf-custom-hostname.wisecenter.integratewise.ai.	1	IN	TXT	"c0acd694-a6eb-4df5-aa86-d9870230afc8"
+changelog.integratewise.ai.	1	IN	TXT	"hosting-site=integratewise-changelog"
+_dmarc.integratewise.ai.	1	IN	TXT	"v=DMARC1; p=quarantine; rua=mailto:c66f426cdd3247f791d52592da063dbf@dmarc-reports.cloudflare.net,mailto:connect@integratewise.ai; ruf=mailto:connect@integratewise.ai; sp=quarantine; pct=100; adkim=r; aspf=r"
+_doppler_akyzrhgu2y5xv.doppler.integratewise.ai.	1	IN	TXT	"jfiYt979KGwHu6gaeASXq1M8AyikyVK9"
+_figma_sites_verify_dev.integratewise.ai.	1	IN	TXT	"v=c9bf260e-45da-46cd-b4a4-4536106b87b1"
+_figma_sites_verify_figma.integratewise.ai.	1	IN	TXT	"v=0971d35d-c8d8-4bf0-8b8a-10992dc68824"
+_gh-integratewise-knowledgeworkspace-e.integratewise.ai.	1	IN	TXT	"2aa8417f4e"
+_gh-integratewise-o.integratewise.ai.	1	IN	TXT	"7d64301e93"
+_gh-integratewise-o.integratewise.ai.	1	IN	TXT	"b9c0fa3417"
+google._domainkey.integratewise.ai.	1	IN	TXT	"v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0gy6uGLb0j0HUIRcRbXSMF4x+PZYJ/hEFxNiKh54/0a+2jzhX5ak3CE6EUf4lREVQpdEvCQ1Xz810bDkSAZCrUzTgFAnvWnTWikjqhm/9KoXc9t+h6lZvWPL7qYtAMEgD1GylTrY3y2Cre2f1fXsoOt03fjxUKuFm2uC6zo/AQDnOFmyyKtjWRdTzNtYBkcU8" "zvh7pvSQ4trVLFq6eXhTbV1RlrfTlsJy7TMYusyvDDq4kg1UGsWsdS73tS6GHwLb1ELpRLoUqHVwzX6XPCA3MEk1zP3wvf4EBVCgFw5DgHqOL0JXvymGkm01Lyhd33DzoAUx0XuOjTvtpwzoEnDFQIDAQAB"
+integratewise.ai.	1	IN	TXT	"integratewise-marketing.web.app"
+integratewise.ai.	1	IN	TXT	"linkedin-site-verification=99072db2-dc28-4e94-a37b-eb778c3630c4"
+integratewise.ai.	1	IN	TXT	"perplexity-ai-domain-verification-evhh0d=SrC0rBgfjwrK0PmulM6b2Ts5m"
+integratewise.ai.	1	IN	TXT	"openai-domain-verification=dv-Yr3NwKxsQrB85vNCpZc1yPqI"
+integratewise.ai.	3600	IN	TXT	"v=spf1 include:_spf.google.com include:spf.protection.outlook.com ~all"
+integratewise.ai.	3600	IN	TXT	"MS=ms93108815"
+integratewise.ai.	3600	IN	TXT	"google-site-verification=yoHxevToBVGyTe_I79myoqdu2gAsCMdQ1mlN1d_Pfdo"
+resend._domainkey.integratewise.ai.	3600	IN	TXT	"p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDLDDai4/SN7A7lgwTmzajwH/+i+/iTM8Pe8V1n3Y5hEzNIWqZ6QE3hWbExZdjSYkrgHADXBaDdEPT+0aVXnvDnetybBPEbEEWVYRhLUnUmw01NXmPa5ZsQd7sJ5lkYU+16niCQFZiLux1DAuSBizkxtXPhoDZrYG4Db65Dt1kLjQIDAQAB"
+send.integratewise.ai.	3600	IN	TXT	"v=spf1 include:amazonses.com ~all"
+_vercel.integratewise.ai.	1	IN	TXT	"vc-domain-verify=integratewise.ai,25b01fc441d792161a8b"
+_vercel.integratewise.ai.	1	IN	TXT	"vc-domain-verify=integratewise.ai,6fed6fd08ab0557398db"
+_vercel.integratewise.ai.	1	IN	TXT	"vc-domain-verify=integratewise.ai,7669b060349da43e575b"
+_vercel.integratewise.ai.	600	IN	TXT	"vc-domain-verify=platform.integratewise.ai,3aec13386c8ee57f90fa,dc"
+_vercel.integratewise.ai.	600	IN	TXT	"vc-domain-verify=junior-twin.integratewise.ai,6af59606b755ec9a046d,dc"

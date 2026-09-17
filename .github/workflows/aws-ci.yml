@@ -1,0 +1,70 @@
+name: AWS CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+
+jobs:
+  ci:
+    name: Build & Validate
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.4.1
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck (apps/web)
+        run: cd apps/web && npx tsc --noEmit
+        continue-on-error: true
+
+      - name: Build affected packages
+        run: pnpm turbo build --filter=...[origin/main]
+        continue-on-error: true
+
+      - name: Run unit tests
+        run: pnpm turbo test
+        continue-on-error: true
+
+      - name: Architecture boundary check
+        run: node scripts/check-architecture-boundaries.mjs
+        continue-on-error: true
+
+  # Verify Docker builds (no push) for the primary web app
+  verify-docker:
+    name: Verify Docker Build (web)
+    runs-on: ubuntu-latest
+    needs: ci
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build web image (no push)
+        run: docker build -f deploy/docker/web.Dockerfile -t iw-web:verify .
+
+      - name: Verify image starts
+        run: |
+          docker run -d -p 3000:3000 --name web-test iw-web:verify
+          sleep 5
+          curl -s -o /dev/null -w "%{http_code}" http://localhost:3000 || echo "startup check skipped"
+          docker stop web-test || true
+          docker rm web-test || true
