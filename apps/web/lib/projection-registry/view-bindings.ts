@@ -48,6 +48,7 @@ export interface ExpectedDonorRuntimeBinding {
  */
 export const REVIEWED_SALES_VIEW_IDS = ["pipeline"] as const;
 export const REVIEWED_SUPPORT_VIEW_IDS = ["tickets"] as const;
+export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = ["at-risk", "renewals"] as const;
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
@@ -100,6 +101,57 @@ export const SUPPORT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     canvasBlockIds: ["support.tickets.table", "support.tickets.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "support.tickets.authorized-table",
+  },
+] as const;
+
+export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "at-risk",
+    viewKind: "table",
+    viewEntity: "account",
+    entityKinds: ["account"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/at-risk-view.tsx",
+      sourceExport: "CSAtRiskView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor at-risk board into an evidence-aware risk table over authorized Spine accounts only; accounts without risk evidence are disclosed by count, never silently dropped or fabricated.",
+    receivingAdapter: "account-success.at-risk",
+    readQuery: "projection.account-success.at-risk",
+    governedCommands: ["cs.account.propose-engagement"],
+    capabilityIds: ["cs.at-risk.read", "cs.account.engagement.propose"],
+    canvasBlockIds: ["cs.at-risk.table", "cs.at-risk.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.at-risk.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "renewals",
+    viewKind: "table",
+    viewEntity: "renewal",
+    entityKinds: ["renewal"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/renewals-view.tsx",
+      sourceExport: "RenewalsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor renewals tracker into an evidence-aware renewal table over authorized Spine renewals only; missing dates surface as 'Not available' and sort last, never fabricated.",
+    receivingAdapter: "account-success.renewals",
+    readQuery: "projection.account-success.renewals",
+    governedCommands: ["cs.renewal.propose-outreach"],
+    capabilityIds: ["cs.renewals.read", "cs.renewal.outreach.propose"],
+    canvasBlockIds: ["cs.renewals.table", "cs.renewals.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.renewals.authorized-table",
   },
 ] as const;
 
@@ -208,9 +260,27 @@ const reviewedSupportViews = REVIEWED_SUPPORT_VIEW_IDS.map((viewId) => {
   };
 });
 
+const accountSuccessManifest = getProjection("account-success");
+const reviewedAccountSuccessViews = REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS.map((viewId) => {
+  const view = accountSuccessManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(`Reviewed Account Success view is not in the canonical manifest: ${viewId}`);
+  return {
+    projectionId: "account-success" as const,
+    viewId,
+    host: `${accountSuccessManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const BINDING_MAP = compileDonorRuntimeBindings(
-  [...SALES_DONOR_RUNTIME_BINDINGS, ...SUPPORT_DONOR_RUNTIME_BINDINGS],
-  [...reviewedSalesViews, ...reviewedSupportViews]
+  [
+    ...SALES_DONOR_RUNTIME_BINDINGS,
+    ...SUPPORT_DONOR_RUNTIME_BINDINGS,
+    ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
+  ],
+  [...reviewedSalesViews, ...reviewedSupportViews, ...reviewedAccountSuccessViews]
 );
 
 export function getDonorRuntimeBinding(

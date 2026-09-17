@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 
 import { SalesPipelineAdapter } from "@/components/domain-views/sales/pipeline-adapter";
+import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
+import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -58,6 +60,26 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
         </div>
       ))}
     </div>
+  ),
+  "account-success.at-risk": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <AtRiskAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.renewals": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <RenewalsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
   ),
 };
 

@@ -8,6 +8,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DONOR_ADAPTER_COMPONENTS } from "@/components/domain-views/domain-view-adapter";
 import { SalesPipelineAdapter } from "@/components/domain-views/sales/pipeline-adapter";
+import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
+import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -17,6 +19,8 @@ import { DONOR_RUNTIME_ADAPTER_IDS } from "@/lib/projection-registry/adapter-con
 import { projectionEntityPlural } from "@/lib/hooks/use-hydrate-projection";
 import { getProjection } from "@/lib/projection-registry/registry";
 import {
+  ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
+  REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS,
   REVIEWED_SALES_VIEW_IDS,
   SALES_DONOR_RUNTIME_BINDINGS,
   compileDonorRuntimeBindings,
@@ -146,13 +150,48 @@ describe("explicit donor runtime bindings", () => {
   });
 
   it("contains no donor hydration, network, auth, storage, or direct client", () => {
-    const source = readFileSync(
-      resolve(process.cwd(), "components/domain-views/sales/pipeline-adapter.tsx"),
-      "utf8"
+    for (const path of [
+      "components/domain-views/sales/pipeline-adapter.tsx",
+      "components/domain-views/account-success/at-risk-adapter.tsx",
+      "components/domain-views/account-success/renewals-adapter.tsx",
+      "components/domain-views/account-success/shared.tsx",
+    ]) {
+      const source = readFileSync(resolve(process.cwd(), path), "utf8");
+      expect(source, path).not.toMatch(
+        /useHydrateProjection|useSWR|fetch\s*\(|axios|supabase|localStorage|sessionStorage|provider/i
+      );
+    }
+  });
+
+  it("binds the reviewed Account Success set to exact pinned adapters", () => {
+    const expected = REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS.map((viewId) => ({
+      projectionId: "account-success" as const,
+      viewId,
+    }));
+    const compiled = compileDonorRuntimeBindings(
+      ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
+      expected
     );
-    expect(source).not.toMatch(
-      /useHydrateProjection|useSWR|fetch\s*\(|axios|supabase|localStorage|sessionStorage|provider/i
+    expect([...compiled.keys()]).toEqual(expected.map(donorRuntimeBindingKey));
+    expect(compiled.get("account-success/at-risk")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "account",
+        donor: expect.objectContaining({ commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb" }),
+        receivingAdapter: "account-success.at-risk",
+      })
     );
+    expect(compiled.get("account-success/renewals")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "renewal",
+        receivingAdapter: "account-success.renewals",
+      })
+    );
+    expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
+    expect(getDonorRuntimeBinding("account-success", "dashboard")).toBeNull();
   });
 
   it("uses canonical irregular plurals for donor hydration compatibility", () => {
@@ -229,5 +268,209 @@ describe("SalesPipelineAdapter", () => {
       />
     );
     expect(screen.getByRole("status", { name: "Sales pipeline unavailable" })).toBeTruthy();
+  });
+});
+
+describe("AtRiskAdapter", () => {
+  function account(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>,
+    status?: string
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "account",
+      name,
+      status,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderAtRisk(
+    records: AuthorizedSpineEntity[],
+    signals: AuthorizedSignal[] = [],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <AtRiskAdapter
+        entities={records}
+        signals={signals}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("flags only accounts with risk evidence and discloses the unflagged count", () => {
+    renderAtRisk([
+      account("acct-1", "Acme", { health_score: 42, arr: 120000, currency: "USD" }),
+      account("acct-2", "Beta", { renewalRiskLevel: "High" }),
+      account("acct-3", "Calm Co", { health_score: 95 }),
+    ]);
+    expect(screen.getByText("Acme")).toBeTruthy();
+    expect(screen.getByText("Beta")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Select Calm Co" })).toBeNull();
+    expect(screen.getByText(/1 additional authorized account/)).toBeTruthy();
+    expect(screen.getByText("$120,000")).toBeTruthy();
+  });
+
+  it("shows linked signal severity on flagged rows", () => {
+    renderAtRisk(
+      [account("acct-1", "Acme", { health_score: 40 })],
+      [
+        {
+          ...signal,
+          entity_id: "acct-1",
+          entity_type: "account",
+        },
+      ]
+    );
+    expect(screen.getByLabelText("1 signal, worst high")).toBeTruthy();
+  });
+
+  it("reports empty and degraded entity-kind states honestly", () => {
+    const { rerender } = render(
+      <AtRiskAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Empty At Risk" })).toBeTruthy();
+    rerender(
+      <AtRiskAdapter
+        entities={[{ ...entity("opp-x", "Wrong kind", {}), entity_type: "opportunity" }]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "At Risk unavailable" })).toBeTruthy();
+  });
+
+  it("shows an honest no-evidence state when nothing is flagged", () => {
+    renderAtRisk([account("acct-9", "Steady", { health_score: 99 })]);
+    expect(screen.getByRole("status", { name: "No at-risk accounts" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderAtRisk([account("acct-1", "Acme", { health_score: 40 })]);
+    await user.click(screen.getByRole("button", { name: "Select Acme" }));
+    expect(onSelect).toHaveBeenCalledWith("acct-1");
+  });
+
+  it("surfaces read continuity and stale state", () => {
+    renderAtRisk(
+      [account("acct-1", "Acme", { health_score: 40 })],
+      [],
+      vi.fn()
+    );
+    expect(screen.getByText("Current")).toBeTruthy();
+    const staleNow = new Date("2026-08-09T20:00:00.000Z");
+    render(
+      <AtRiskAdapter
+        entities={[account("acct-2", "Old Co", { health_score: 40 })]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={staleNow}
+      />
+    );
+    expect(screen.getByText("Stale")).toBeTruthy();
+  });
+});
+
+describe("RenewalsAdapter", () => {
+  function renewal(id: string, name: string, metadata: Record<string, unknown>) {
+    return { ...entity(id, name, metadata), entity_type: "renewal" };
+  }
+
+  function renderRenewals(
+    records: AuthorizedSpineEntity[],
+    signals: AuthorizedSignal[] = [],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <RenewalsAdapter
+        entities={records}
+        signals={signals}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("sorts by days-until-renewal and marks overdue renewals", () => {
+    renderRenewals([
+      renewal("ren-far", "Far out", { renewal_date: "2026-12-01T00:00:00.000Z" }),
+      renewal("ren-soon", "Imminent", { renewal_date: "2026-08-14T00:00:00.000Z" }),
+      renewal("ren-past", "Slipped", { renewal_date: "2026-08-01T00:00:00.000Z" }),
+    ]);
+    const rows = screen.getAllByRole("button", { name: /^Select / });
+    expect(rows[0]!.getAttribute("aria-label")).toBe("Select Slipped");
+    expect(rows[1]!.getAttribute("aria-label")).toBe("Select Imminent");
+    expect(rows[2]!.getAttribute("aria-label")).toBe("Select Far out");
+    expect(screen.getByText("8d overdue")).toBeTruthy();
+    expect(screen.getByText("5d")).toBeTruthy();
+  });
+
+  it("surfaces missing renewal dates as Not available and counts them", () => {
+    renderRenewals([
+      renewal("ren-dated", "Dated", { renewal_date: "2026-09-01T00:00:00.000Z" }),
+      renewal("ren-open", "Undated", {}),
+    ]);
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+    expect(screen.getByText(/1 without a renewal date/)).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderRenewals([
+      renewal("ren-1", "Acme renewal", { renewal_date: "2026-09-01T00:00:00.000Z" }),
+    ]);
+    await user.click(screen.getByRole("button", { name: "Select Acme renewal" }));
+    expect(onSelect).toHaveBeenCalledWith("ren-1");
+  });
+
+  it("reports empty and degraded entity-kind states honestly", () => {
+    const { rerender } = render(
+      <RenewalsAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Empty Renewals" })).toBeTruthy();
+    rerender(
+      <RenewalsAdapter
+        entities={[{ ...entity("opp-x", "Wrong kind", {}), entity_type: "account" }]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    expect(screen.getByRole("status", { name: "Renewals unavailable" })).toBeTruthy();
   });
 });
