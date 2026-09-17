@@ -100,13 +100,6 @@ export function CampaignsAdapter(props: CampaignsAdapterProps) {
                 const start = metadataDate(entity, "start_date", "startDate");
                 const end = metadataDate(entity, "end_date", "endDate");
                 const leads = metadataNumber(entity, "leads_generated", "leadsGenerated");
-                const pipeline = metadataNumber(
-                  entity,
-                  "pipeline_generated",
-                  "pipelineGenerated",
-                  "pipeline_value",
-                  "pipelineValue"
-                );
                 const progress = metadataNumber(entity, "progress", "progress_percent");
                 return (
                   <article key={entity.id} className="rounded-md border p-3 text-sm">
@@ -147,7 +140,13 @@ export function CampaignsAdapter(props: CampaignsAdapterProps) {
                       <div className="flex justify-between">
                         <dt>Pipeline</dt>
                         <dd className="font-mono">
-                          {pipeline !== null ? `$${pipeline.toLocaleString()}` : NOT_AVAILABLE}
+                          {formatEntityCurrency(
+                            entity,
+                            "pipeline_generated",
+                            "pipelineGenerated",
+                            "pipeline_value",
+                            "pipelineValue"
+                          )}
                         </dd>
                       </div>
                       <div className="flex justify-between">
