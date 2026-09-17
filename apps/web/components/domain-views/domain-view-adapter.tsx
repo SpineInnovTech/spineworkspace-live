@@ -40,6 +40,13 @@ import { FeaturesAdapter } from "@/components/domain-views/productengineering/fe
 import { SprintsAdapter } from "@/components/domain-views/productengineering/sprints-adapter";
 import { DeploymentsAdapter } from "@/components/domain-views/productengineering/deployments-adapter";
 import { CodeReviewsAdapter } from "@/components/domain-views/productengineering/code-reviews-adapter";
+import { RevOpsDashboardAdapter } from "@/components/domain-views/revops/dashboard-adapter";
+import { RevOpsPipelineAdapter } from "@/components/domain-views/revops/pipeline-adapter";
+import { RevOpsForecastAdapter } from "@/components/domain-views/revops/forecast-adapter";
+import { RevOpsQuotaAdapter } from "@/components/domain-views/revops/quota-adapter";
+import { RevOpsHealthAdapter } from "@/components/domain-views/revops/health-adapter";
+import { RevOpsTerritoriesAdapter } from "@/components/domain-views/revops/territories-adapter";
+import { RevOpsAnalyticsAdapter } from "@/components/domain-views/revops/analytics-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -468,6 +475,76 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "productengineering.code-reviews": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <CodeReviewsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "revops.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <RevOpsDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "revops.pipeline": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <RevOpsPipelineAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "revops.forecast": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <RevOpsForecastAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "revops.quota": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <RevOpsQuotaAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "revops.health": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <RevOpsHealthAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "revops.territories": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <RevOpsTerritoriesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "revops.analytics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <RevOpsAnalyticsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

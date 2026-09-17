@@ -105,6 +105,15 @@ export const REVIEWED_PRODUCT_ENGINEERING_VIEW_IDS = [
   "deployments",
   "code-reviews",
 ] as const;
+export const REVIEWED_REVOPS_VIEW_IDS = [
+  "dashboard",
+  "pipeline",
+  "forecast",
+  "quota",
+  "health",
+  "territories",
+  "analytics",
+] as const;
 export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "at-risk",
   "renewals",
@@ -1425,6 +1434,220 @@ export const PRODUCT_ENGINEERING_CAPABILITY_DISPOSITIONS: readonly ProductEngine
       "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
   }));
 
+export const REVOPS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "revops",
+    host: "revops.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "deal",
+    entityKinds: ["deal"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/revops/dashboard.tsx",
+      sourceExport: "RevOpsDashboard",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the donor RevOps dashboard into a verbatim deal table over authorized deal records — account, stage, amount, probability, owner, and close date render independently; the donor's derived quota-attainment and pipeline-total math is not reproduced and no pipeline verdict is inferred.",
+    receivingAdapter: "revops.dashboard",
+    readQuery: "projection.revops.dashboard",
+    governedCommands: ["revops.deal.update.propose"],
+    capabilityIds: ["revops.dashboard.read", "revops.deal.update.propose"],
+    canvasBlockIds: ["revops.dashboard.deals", "revops.dashboard.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "revops.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "revops",
+    host: "revops.spineworkspace.com",
+    viewId: "pipeline",
+    viewKind: "table",
+    viewEntity: "deal",
+    entityKinds: ["deal"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/revops/revops-views.tsx",
+      sourceExport: "PipelineView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the donor pipeline view into authorized-stage columns over deal records — account, amount, probability, owner, and close date render verbatim; weighted value is never computed as amount × probability and stage totals are never fabricated from partial records.",
+    receivingAdapter: "revops.pipeline",
+    readQuery: "projection.revops.pipeline",
+    governedCommands: ["revops.deal.stage.propose"],
+    capabilityIds: ["revops.pipeline.read", "revops.deal.stage.propose"],
+    canvasBlockIds: ["revops.pipeline.board", "revops.pipeline.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "revops.pipeline.authorized-board",
+  },
+  {
+    projectionId: "revops",
+    host: "revops.spineworkspace.com",
+    viewId: "forecast",
+    viewKind: "dashboard",
+    viewEntity: "forecast",
+    entityKinds: ["forecast"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/revops/revops-views.tsx",
+      sourceExport: "ForecastView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the donor forecast view into a verbatim forecast ledger — period, closed, commit, best case, forecast, and quota are independent authorized fields. The donor derives commit and best case from closed×multiplier math; this adapter never does, and attainment percentages are never recomputed from partial records.",
+    receivingAdapter: "revops.forecast",
+    readQuery: "projection.revops.forecast",
+    governedCommands: ["revops.forecast.update.propose"],
+    capabilityIds: ["revops.forecast.read", "revops.forecast.update.propose"],
+    canvasBlockIds: ["revops.forecast.table", "revops.forecast.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "revops.forecast.authorized-dashboard",
+  },
+  {
+    projectionId: "revops",
+    host: "revops.spineworkspace.com",
+    viewId: "quota",
+    viewKind: "table",
+    viewEntity: "quota",
+    entityKinds: ["quota"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/revops/revops-views.tsx",
+      sourceExport: "QuotaView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the donor quota leaderboard into a verbatim quota table — rep, period, quota, revenue, attainment, and deal count render as independent authorized fields; attainment is never recomputed as revenue ÷ quota and no coverage verdict is inferred.",
+    receivingAdapter: "revops.quota",
+    readQuery: "projection.revops.quota",
+    governedCommands: ["revops.quota.update.propose"],
+    capabilityIds: ["revops.quota.read", "revops.quota.update.propose"],
+    canvasBlockIds: ["revops.quota.table", "revops.quota.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "revops.quota.authorized-table",
+  },
+  {
+    projectionId: "revops",
+    host: "revops.spineworkspace.com",
+    viewId: "health",
+    viewKind: "dashboard",
+    viewEntity: "deal",
+    entityKinds: ["deal"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/revops/dashboard.tsx",
+      sourceExport: "RevOpsDashboard",
+    },
+    decision: "Adapt",
+    rationale:
+      "No dedicated deal-health donor exists at a21b905 — the nearest real donor is the RevOps dashboard over deal records (revops-data.ts carries the healthScore field). Adapted into a verbatim deal-health ledger: health score and risk render only when authorized, never computed from stage, age, or activity, and no at-risk verdict is inferred.",
+    receivingAdapter: "revops.health",
+    readQuery: "projection.revops.health",
+    governedCommands: ["revops.deal.update.propose"],
+    capabilityIds: ["revops.health.read", "revops.deal.update.propose"],
+    canvasBlockIds: ["revops.health.deals", "revops.health.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "revops.health.authorized-dashboard",
+  },
+  {
+    projectionId: "revops",
+    host: "revops.spineworkspace.com",
+    viewId: "territories",
+    viewKind: "table",
+    viewEntity: "territory",
+    entityKinds: ["territory"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/revops/views/territories-view.tsx",
+      sourceExport: "RevopsTerritoriesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "The donor territories view at a21b905 is an auto-generated template carrying generic mock vocabulary, not territory domain fields. Bound per the canonical contract — the adapter renders authorized territory records with canonical field vocabulary (owner, region, accounts, quota); coverage balance and territory performance are never inferred from counts.",
+    receivingAdapter: "revops.territories",
+    readQuery: "projection.revops.territories",
+    governedCommands: ["revops.territory.update.propose"],
+    capabilityIds: ["revops.territories.read", "revops.territory.update.propose"],
+    canvasBlockIds: ["revops.territories.table", "revops.territories.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "revops.territories.authorized-table",
+  },
+  {
+    projectionId: "revops",
+    host: "revops.spineworkspace.com",
+    viewId: "analytics",
+    viewKind: "dashboard",
+    viewEntity: "revops_metric",
+    entityKinds: ["revops_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/revops/revops-views.tsx",
+      sourceExport: "MetricsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Adapt the donor metrics board into verbatim metric cards over authorized revops_metric records — label, value, and trend render independently; win rate, average deal size, and stage velocity are never computed from deal records and no efficiency verdict is inferred.",
+    receivingAdapter: "revops.analytics",
+    readQuery: "projection.revops.analytics",
+    governedCommands: ["revops.metric.update.propose"],
+    capabilityIds: ["revops.analytics.read", "revops.metric.update.propose"],
+    canvasBlockIds: ["revops.analytics.metrics", "revops.analytics.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "revops.analytics.authorized-dashboard",
+  },
+] as const;
+
+/**
+ * RevOps closure — remaining-view disposition audit.
+ *
+ * Every canonical RevOps view carries a binding OR a disposition,
+ * same law as the other closed projections.
+ */
+export type RevOpsDisposition = AccountSuccessDisposition;
+export interface RevOpsDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const REVOPS_VIEW_DISPOSITIONS: readonly RevOpsDispositionRecord[] = [
+  {
+    viewId: "handoff",
+    disposition: "defer",
+    rationale:
+      "No donor source exists for a handoff surface in components/l1/revops at a21b905 — the donor inventory covers dashboard, pipeline, forecast, quota, cohort, team, metrics, decision-log, and pending-review only; handoffCompliancePct is a data field, not a view. Deferred until a canonical handoff contract or donor evidence exists; the view fails closed rather than rendering a fabricated handoff list.",
+  },
+  {
+    viewId: "attribution",
+    disposition: "defer",
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view: 'attribution' (dashboard/'Attribution') was appended by the donor catalog but the canonical RevOps manifest declares no attribution surface. Deferred until the canonical manifest declares the view — catalog vocabulary alone does not create product surface identity.",
+  },
+];
+
+/**
+ * RevOps manifest capability surfaces: skills, agents, workflows,
+ * contextAssembly, and aiModels resolve through the governed capability
+ * layer by construction — recorded so the audit accounts for every
+ * manifest surface without pretending they are view bindings.
+ */
+export const REVOPS_CAPABILITY_DISPOSITIONS: readonly RevOpsDispositionRecord[] = [
+  "forecast-analysis",
+  "revops-twin",
+  "forecast-review",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -2431,6 +2654,20 @@ const reviewedProductEngineeringViews = REVIEWED_PRODUCT_ENGINEERING_VIEW_IDS.ma
   };
 });
 
+const revopsManifest = getProjection("revops");
+const reviewedRevopsViews = REVIEWED_REVOPS_VIEW_IDS.map((viewId) => {
+  const view = revopsManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(`Reviewed RevOps view is not in the canonical manifest: ${viewId}`);
+  return {
+    projectionId: "revops" as const,
+    viewId,
+    host: `${revopsManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
@@ -2438,6 +2675,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...MARKETING_DONOR_RUNTIME_BINDINGS,
     ...FINANCE_DONOR_RUNTIME_BINDINGS,
     ...PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS,
+    ...REVOPS_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -2446,6 +2684,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedMarketingViews,
     ...reviewedFinanceViews,
     ...reviewedProductEngineeringViews,
+    ...reviewedRevopsViews,
     ...reviewedAccountSuccessViews,
   ]
 );

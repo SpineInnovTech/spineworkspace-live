@@ -45,6 +45,13 @@ import { FeaturesAdapter } from "@/components/domain-views/productengineering/fe
 import { SprintsAdapter } from "@/components/domain-views/productengineering/sprints-adapter";
 import { DeploymentsAdapter } from "@/components/domain-views/productengineering/deployments-adapter";
 import { CodeReviewsAdapter } from "@/components/domain-views/productengineering/code-reviews-adapter";
+import { RevOpsDashboardAdapter } from "@/components/domain-views/revops/dashboard-adapter";
+import { RevOpsPipelineAdapter } from "@/components/domain-views/revops/pipeline-adapter";
+import { RevOpsForecastAdapter } from "@/components/domain-views/revops/forecast-adapter";
+import { RevOpsQuotaAdapter } from "@/components/domain-views/revops/quota-adapter";
+import { RevOpsHealthAdapter } from "@/components/domain-views/revops/health-adapter";
+import { RevOpsTerritoriesAdapter } from "@/components/domain-views/revops/territories-adapter";
+import { RevOpsAnalyticsAdapter } from "@/components/domain-views/revops/analytics-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -107,6 +114,10 @@ import {
   PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS,
   PRODUCT_ENGINEERING_VIEW_DISPOSITIONS,
   PRODUCT_ENGINEERING_CAPABILITY_DISPOSITIONS,
+  REVIEWED_REVOPS_VIEW_IDS,
+  REVOPS_DONOR_RUNTIME_BINDINGS,
+  REVOPS_VIEW_DISPOSITIONS,
+  REVOPS_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -537,6 +548,76 @@ describe("explicit donor runtime bindings", () => {
     expect(getDonorRuntimeBinding("productengineering", "releases")).toBeNull();
     expect(getDonorRuntimeBinding("productengineering", "adoption")).toBeNull();
     expect(getDonorRuntimeBinding("productengineering", "feedback")).toBeNull();
+
+    const revopsExpected = REVIEWED_REVOPS_VIEW_IDS.map((viewId) => ({
+      projectionId: "revops" as const,
+      viewId,
+    }));
+    const revopsCompiled = compileDonorRuntimeBindings(
+      REVOPS_DONOR_RUNTIME_BINDINGS,
+      revopsExpected
+    );
+    expect([...revopsCompiled.keys()]).toEqual(
+      revopsExpected.map(donorRuntimeBindingKey)
+    );
+    expect(revopsCompiled.get("revops/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "revops.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "deal",
+        receivingAdapter: "revops.dashboard",
+      })
+    );
+    expect(revopsCompiled.get("revops/pipeline")).toEqual(
+      expect.objectContaining({
+        host: "revops.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "deal",
+        receivingAdapter: "revops.pipeline",
+      })
+    );
+    expect(revopsCompiled.get("revops/forecast")).toEqual(
+      expect.objectContaining({
+        host: "revops.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "forecast",
+        receivingAdapter: "revops.forecast",
+      })
+    );
+    expect(revopsCompiled.get("revops/quota")).toEqual(
+      expect.objectContaining({
+        host: "revops.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "quota",
+        receivingAdapter: "revops.quota",
+      })
+    );
+    expect(revopsCompiled.get("revops/health")).toEqual(
+      expect.objectContaining({
+        host: "revops.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "deal",
+        receivingAdapter: "revops.health",
+      })
+    );
+    expect(revopsCompiled.get("revops/territories")).toEqual(
+      expect.objectContaining({
+        host: "revops.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "territory",
+        receivingAdapter: "revops.territories",
+      })
+    );
+    expect(revopsCompiled.get("revops/analytics")).toEqual(
+      expect.objectContaining({
+        host: "revops.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "revops_metric",
+        receivingAdapter: "revops.analytics",
+      })
+    );
+    expect(getDonorRuntimeBinding("revops", "handoff")).toBeNull();
+    expect(getDonorRuntimeBinding("revops", "attribution")).toBeNull();
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -647,6 +728,14 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/productengineering/deployments-adapter.tsx",
       "components/domain-views/productengineering/code-reviews-adapter.tsx",
       "components/domain-views/productengineering/shared.tsx",
+      "components/domain-views/revops/dashboard-adapter.tsx",
+      "components/domain-views/revops/pipeline-adapter.tsx",
+      "components/domain-views/revops/forecast-adapter.tsx",
+      "components/domain-views/revops/quota-adapter.tsx",
+      "components/domain-views/revops/health-adapter.tsx",
+      "components/domain-views/revops/territories-adapter.tsx",
+      "components/domain-views/revops/analytics-adapter.tsx",
+      "components/domain-views/revops/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -8269,6 +8358,650 @@ describe("Product Engineering — remaining-view disposition audit", () => {
       expect(recorded.has(id)).toBe(true);
     }
     for (const record of PRODUCT_ENGINEERING_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+// ─── RevOps — dashboard + pipeline + forecast + quota + health + ────────────
+// ─── territories + analytics (closure tranche) ──────────────────────────────
+//
+// Real donors: dashboard.tsx, revops-views.tsx (Pipeline/Forecast/Quota/
+// Metrics) at a21b905. territories' only donor is an auto-generated
+// template — bound per canonical contract like finance F4. handoff has no
+// donor file at all and attribution is a catalog-appended non-canonical id —
+// both deferred (see disposition audit below).
+
+describe("RevOpsDashboardAdapter", () => {
+  function deal(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "deal",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderDashboard(
+    records = [
+      deal("d-1", "Acme expansion", {
+        account_name: "Acme Corp",
+        stage: "negotiation",
+        amount: 120000,
+        currency: "USD",
+        probability: 60,
+        owner: "Sam",
+        close_date: "2026-09-30T00:00:00.000Z",
+      }),
+      deal("d-2", "Bare deal", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <RevOpsDashboardAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized deal fields verbatim", () => {
+    renderDashboard();
+    const header = screen.getByText("Revenue operations truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized deals");
+    expect(header?.textContent).toContain("1 without a stage");
+    expect(header?.textContent).toContain("1 without an amount");
+    expect(screen.getByRole("button", { name: "Select Acme expansion" })).toBeTruthy();
+    expect(screen.getByText("Acme Corp")).toBeTruthy();
+    expect(screen.getByText("negotiation")).toBeTruthy();
+    expect(screen.getByText("$120,000")).toBeTruthy();
+    expect(screen.getByText("60%")).toBeTruthy();
+    expect(screen.getByText("Sam")).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(
+      screen.getByRole("status", { name: "Empty revenue operations dashboard" })
+    ).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDashboard([{ ...deal("x", "Wrong", {}), entity_type: "quota" }]);
+    expect(
+      screen.getByRole("status", { name: "Revenue operations dashboard unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select Acme expansion" }));
+    expect(onSelect).toHaveBeenCalledWith("d-1");
+  });
+});
+
+describe("RevOpsPipelineAdapter", () => {
+  function deal(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "deal",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderPipeline(
+    records = [
+      deal("d-1", "Globex renewal", {
+        account_name: "Globex",
+        stage: "proposal",
+        amount: 85000,
+        currency: "USD",
+        probability: 45,
+        owner: "Lee",
+        close_date: "2026-10-15T00:00:00.000Z",
+      }),
+      deal("d-2", "Bare deal", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <RevOpsPipelineAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("groups deals by authorized stage and renders fields verbatim", () => {
+    renderPipeline();
+    const header = screen.getByText("Pipeline truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized deals");
+    expect(header?.textContent).toContain("1 without a stage");
+    const column = screen.getByRole("region", { name: "Stage: proposal" });
+    expect(column.textContent).toContain("Globex renewal");
+    expect(column.textContent).toContain("Globex");
+    expect(column.textContent).toContain("$85,000");
+    expect(column.textContent).toContain("45%");
+    expect(column.textContent).toContain("Lee");
+    expect(column.textContent).not.toContain("Bare deal");
+  });
+
+  it("never computes weighted value from amount and probability", () => {
+    renderPipeline([
+      deal("d-1", "Weighted check", {
+        stage: "proposal",
+        amount: 100000,
+        currency: "USD",
+        probability: 40,
+      }),
+    ]);
+    const column = screen.getByRole("region", { name: "Stage: proposal" });
+    expect(column.textContent).toContain("$100,000");
+    expect(column.textContent).toContain("40%");
+    expect(column.textContent).not.toContain("$40,000");
+  });
+
+  it("renders an honest empty state", () => {
+    renderPipeline([]);
+    expect(screen.getByRole("status", { name: "Empty pipeline" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderPipeline([{ ...deal("x", "Wrong", {}), entity_type: "forecast" }]);
+    expect(screen.getByRole("status", { name: "Pipeline unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderPipeline();
+    await user.click(screen.getByRole("button", { name: "Select Globex renewal" }));
+    expect(onSelect).toHaveBeenCalledWith("d-1");
+  });
+});
+
+describe("RevOpsForecastAdapter", () => {
+  function forecast(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "forecast",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderForecast(
+    records = [
+      forecast("f-1", "Q3 forecast", {
+        period: "Q3 2026",
+        closed: 163000,
+        commit: 340000,
+        best_case: 420000,
+        forecast: 390000,
+        quota: 500000,
+        currency: "USD",
+      }),
+      forecast("f-2", "Bare forecast", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <RevOpsForecastAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized forecast fields verbatim", () => {
+    renderForecast();
+    const header = screen.getByText("Forecast truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized forecasts");
+    expect(header?.textContent).toContain("1 without a period");
+    expect(screen.getByRole("button", { name: "Select Q3 forecast" })).toBeTruthy();
+    expect(screen.getByText("Q3 2026")).toBeTruthy();
+    expect(screen.getByText("$163,000")).toBeTruthy();
+    expect(screen.getByText("$340,000")).toBeTruthy();
+    expect(screen.getByText("$420,000")).toBeTruthy();
+    expect(screen.getByText("$390,000")).toBeTruthy();
+    expect(screen.getByText("$500,000")).toBeTruthy();
+  });
+
+  it("never derives commit or best case from closed math", () => {
+    renderForecast([
+      forecast("f-1", "Closed only", { closed: 100000, forecast: 200000, currency: "USD" }),
+    ]);
+    expect(screen.getByText("$100,000")).toBeTruthy();
+    expect(screen.getByText("$200,000")).toBeTruthy();
+    // Donor math would produce commit = closed + forecast*0.75 = 250000 and
+    // best = closed + forecast*1.2 = 340000 — neither may appear.
+    expect(screen.queryByText("$250,000")).toBeNull();
+    expect(screen.queryByText("$340,000")).toBeNull();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("renders an honest empty state", () => {
+    renderForecast([]);
+    expect(screen.getByRole("status", { name: "Empty forecasts" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderForecast([{ ...forecast("x", "Wrong", {}), entity_type: "deal" }]);
+    expect(screen.getByRole("status", { name: "Forecasts unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderForecast();
+    await user.click(screen.getByRole("button", { name: "Select Q3 forecast" }));
+    expect(onSelect).toHaveBeenCalledWith("f-1");
+  });
+});
+
+describe("RevOpsQuotaAdapter", () => {
+  function quota(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "quota",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderQuota(
+    records = [
+      quota("q-1", "Ava Ruiz", {
+        rep: "Ava Ruiz",
+        period: "Q3 2026",
+        quota: 400000,
+        revenue: 310000,
+        attainment: 78,
+        deals: 12,
+        currency: "USD",
+      }),
+      quota("q-2", "Bare quota", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <RevOpsQuotaAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized quota fields verbatim", () => {
+    renderQuota();
+    const header = screen.getByText("Quota truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized quotas");
+    expect(header?.textContent).toContain("1 without a rep");
+    expect(screen.getByRole("button", { name: "Select Ava Ruiz" })).toBeTruthy();
+    expect(screen.getByText("Q3 2026")).toBeTruthy();
+    expect(screen.getByText("$400,000")).toBeTruthy();
+    expect(screen.getByText("$310,000")).toBeTruthy();
+    expect(screen.getByText("78%")).toBeTruthy();
+    expect(screen.getByText("12")).toBeTruthy();
+  });
+
+  it("never recomputes attainment from revenue over quota", () => {
+    renderQuota([
+      quota("q-1", "Partial", { quota: 200000, revenue: 150000, currency: "USD" }),
+    ]);
+    expect(screen.getByText("$200,000")).toBeTruthy();
+    expect(screen.getByText("$150,000")).toBeTruthy();
+    expect(screen.queryByText("75%")).toBeNull();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("renders an honest empty state", () => {
+    renderQuota([]);
+    expect(screen.getByRole("status", { name: "Empty quotas" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderQuota([{ ...quota("x", "Wrong", {}), entity_type: "deal" }]);
+    expect(screen.getByRole("status", { name: "Quotas unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderQuota();
+    await user.click(screen.getByRole("button", { name: "Select Ava Ruiz" }));
+    expect(onSelect).toHaveBeenCalledWith("q-1");
+  });
+});
+
+describe("RevOpsHealthAdapter", () => {
+  function deal(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "deal",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderHealth(
+    records = [
+      deal("h-1", "Initech expansion", {
+        account_name: "Initech",
+        stage: "negotiation",
+        amount: 64000,
+        currency: "USD",
+        health_score: 71,
+        risk: "medium",
+        close_date: "2026-09-20T00:00:00.000Z",
+      }),
+      deal("h-2", "Bare deal", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <RevOpsHealthAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized deal health fields verbatim", () => {
+    renderHealth();
+    const header = screen.getByText("Deal health truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized deals");
+    expect(header?.textContent).toContain("1 without a health score");
+    expect(screen.getByRole("button", { name: "Select Initech expansion" })).toBeTruthy();
+    expect(screen.getByText("Initech")).toBeTruthy();
+    expect(screen.getByText("71")).toBeTruthy();
+    expect(screen.getByText("medium")).toBeTruthy();
+  });
+
+  it("never computes a health score from stage or dates", () => {
+    renderHealth([
+      deal("h-1", "Old deal", {
+        stage: "proposal",
+        close_date: "2025-01-01T00:00:00.000Z",
+      }),
+    ]);
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/at.?risk|unhealthy|critical deal/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderHealth([]);
+    expect(screen.getByRole("status", { name: "Empty deal health" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderHealth([{ ...deal("x", "Wrong", {}), entity_type: "quota" }]);
+    expect(screen.getByRole("status", { name: "Deal health unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderHealth();
+    await user.click(screen.getByRole("button", { name: "Select Initech expansion" }));
+    expect(onSelect).toHaveBeenCalledWith("h-1");
+  });
+});
+
+describe("RevOpsTerritoriesAdapter", () => {
+  function territory(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "territory",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderTerritories(
+    records = [
+      territory("t-1", "West Enterprise", {
+        owner: "Jordan",
+        region: "US West",
+        accounts: 34,
+        quota: 1200000,
+        currency: "USD",
+      }),
+      territory("t-2", "Bare territory", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <RevOpsTerritoriesAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized territory fields verbatim", () => {
+    renderTerritories();
+    const header = screen.getByText("Territory truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized territories");
+    expect(header?.textContent).toContain("1 without an owner");
+    expect(screen.getByRole("button", { name: "Select West Enterprise" })).toBeTruthy();
+    expect(screen.getByText("Jordan")).toBeTruthy();
+    expect(screen.getByText("US West")).toBeTruthy();
+    expect(screen.getByText("34")).toBeTruthy();
+    expect(screen.getByText("$1,200,000")).toBeTruthy();
+  });
+
+  it("never infers coverage balance from account counts", () => {
+    renderTerritories([
+      territory("t-1", "A", { accounts: 100 }),
+      territory("t-2", "B", { accounts: 2 }),
+    ]);
+    expect(screen.queryByText(/unbalanced|over.?loaded|under.?served|imbalance/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderTerritories([]);
+    expect(screen.getByRole("status", { name: "Empty territories" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderTerritories([{ ...territory("x", "Wrong", {}), entity_type: "deal" }]);
+    expect(screen.getByRole("status", { name: "Territories unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderTerritories();
+    await user.click(screen.getByRole("button", { name: "Select West Enterprise" }));
+    expect(onSelect).toHaveBeenCalledWith("t-1");
+  });
+});
+
+describe("RevOpsAnalyticsAdapter", () => {
+  function metric(id: string, name: string, metadata: Record<string, unknown>) {
+    return {
+      id,
+      entity_type: "revops_metric",
+      name,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    } as AuthorizedSpineEntity;
+  }
+
+  function renderAnalytics(
+    records = [
+      metric("m-1", "Win rate", {
+        label: "Win rate",
+        value: "32%",
+        trend: "up",
+        period: "Q3 2026",
+      }),
+      metric("m-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <RevOpsAnalyticsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized metric fields verbatim", () => {
+    renderAnalytics();
+    const header = screen.getByText("Analytics truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(header?.textContent).toContain("1 without a value");
+    expect(screen.getByRole("button", { name: "Select Win rate" })).toBeTruthy();
+    expect(screen.getByText("32%")).toBeTruthy();
+    expect(screen.getByText("up")).toBeTruthy();
+    expect(screen.getByText("Q3 2026")).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderAnalytics([]);
+    expect(
+      screen.getByRole("status", { name: "Empty revenue operations analytics" })
+    ).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderAnalytics([{ ...metric("x", "Wrong", {}), entity_type: "deal" }]);
+    expect(
+      screen.getByRole("status", { name: "Revenue operations analytics unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderAnalytics();
+    await user.click(screen.getByRole("button", { name: "Select Win rate" }));
+    expect(onSelect).toHaveBeenCalledWith("m-1");
+  });
+});
+
+// ─── RevOps closure — remaining-view disposition audit ─────────────────────
+// Same law as the other closed projections: every manifest view carries a
+// binding OR a disposition — never both, never neither.
+
+describe("RevOps — remaining-view disposition audit", () => {
+  const manifest = getProjection("revops");
+  const bound = new Set<string>(REVIEWED_REVOPS_VIEW_IDS);
+  const dispositions = new Map(
+    REVOPS_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of REVOPS_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...REVOPS_VIEW_DISPOSITIONS,
+      ...REVOPS_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("declares requiredKinds containing the manifest entity on every synthesis disposition", () => {
+    for (const record of REVOPS_VIEW_DISPOSITIONS) {
+      if (record.disposition !== "synthesis") continue;
+      const view = manifest.views.find((entry) => entry.id === record.viewId);
+      expect(view).toBeTruthy();
+      expect(record.requiredKinds).toBeTruthy();
+      expect(record.requiredKinds).toContain(view!.entity);
+    }
+    for (const record of REVOPS_VIEW_DISPOSITIONS) {
+      if (record.disposition === "synthesis") continue;
+      expect(record.requiredKinds).toBeUndefined();
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      REVOPS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of REVOPS_VIEW_DISPOSITIONS) {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
   });
