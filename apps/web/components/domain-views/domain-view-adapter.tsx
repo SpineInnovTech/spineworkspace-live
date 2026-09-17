@@ -26,6 +26,8 @@ import { ProjectsAdapter } from "@/components/domain-views/account-success/proje
 import { DocumentsAdapter } from "@/components/domain-views/account-success/documents-adapter";
 import { AccountTeamAdapter } from "@/components/domain-views/account-success/account-team-adapter";
 import { PeopleTeamAdapter } from "@/components/domain-views/account-success/people-team-adapter";
+import { IntelligenceCenterAdapter } from "@/components/domain-views/account-success/intelligence-center-adapter";
+import { BusinessContextAdapter } from "@/components/domain-views/account-success/business-context-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -426,6 +428,33 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
     now,
   }) => (
     <PeopleTeamAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.intelligence-center": ({
+    entitiesByKind,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
+    <IntelligenceCenterAdapter
+      entitiesByKind={entitiesByKind ?? {}}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.business-context": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <BusinessContextAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

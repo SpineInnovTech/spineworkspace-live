@@ -31,6 +31,8 @@ import { ProjectsAdapter } from "@/components/domain-views/account-success/proje
 import { DocumentsAdapter } from "@/components/domain-views/account-success/documents-adapter";
 import { AccountTeamAdapter } from "@/components/domain-views/account-success/account-team-adapter";
 import { PeopleTeamAdapter } from "@/components/domain-views/account-success/people-team-adapter";
+import { IntelligenceCenterAdapter } from "@/components/domain-views/account-success/intelligence-center-adapter";
+import { BusinessContextAdapter } from "@/components/domain-views/account-success/business-context-adapter";
 import { synthesisEntitiesForView } from "@/components/projections/domain-view-shell";
 import type {
   AuthorizedSignal,
@@ -198,6 +200,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/documents-adapter.tsx",
       "components/domain-views/account-success/account-team-adapter.tsx",
       "components/domain-views/account-success/people-team-adapter.tsx",
+      "components/domain-views/account-success/intelligence-center-adapter.tsx",
+      "components/domain-views/account-success/business-context-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -405,6 +409,26 @@ describe("explicit donor runtime bindings", () => {
         viewKind: "table",
         viewEntity: "team_member",
         receivingAdapter: "account-success.people-team",
+      })
+    );
+    expect(compiled.get("account-success/intelligence-center")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "account",
+        receivingAdapter: "account-success.intelligence-center",
+        payloadContract: expect.objectContaining({
+          primaryKind: "account",
+          allowedKinds: expect.arrayContaining(["account", "risk", "insight", "team_member"]),
+        }),
+      })
+    );
+    expect(compiled.get("account-success/business-context")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "canvas",
+        viewEntity: "account",
+        receivingAdapter: "account-success.business-context",
       })
     );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
@@ -1478,6 +1502,20 @@ describe("CsTodayAdapter (multi-kind synthesis surface)", () => {
     expect(screen.getByRole("heading", { name: /Recent insights/ })).toBeTruthy();
     expect(screen.getByText("Usage dropped")).toBeTruthy();
     expect(screen.getByLabelText("CS Today continuity")).toBeTruthy();
+  });
+
+  it("orders accounts by authorized health score, lowest first, unscored last", () => {
+    renderToday({
+      account: [
+        record("acct-z", "account", "Zeta Corp", { health_score: 10 }),
+        record("acct-a", "account", "Acme Corp", { health_score: 42 }),
+        record("acct-u", "account", "Unscored Co", {}),
+      ],
+    });
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(within(rows[0]!).getByText("Zeta Corp")).toBeTruthy();
+    expect(within(rows[1]!).getByText("Acme Corp")).toBeTruthy();
+    expect(within(rows[2]!).getByText("Unscored Co")).toBeTruthy();
   });
 
   it("surfaces explicit critical severity but never derives it from likelihood × impact", () => {
@@ -3119,5 +3157,265 @@ describe("PeopleTeamAdapter", () => {
     const onSelect = renderPeople();
     await user.click(screen.getByRole("button", { name: "Select Maya Chen" }));
     expect(onSelect).toHaveBeenCalledWith("pt-1");
+  });
+});
+
+describe("IntelligenceCenterAdapter (multi-kind synthesis surface)", () => {
+  function record(
+    id: string,
+    type: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: type,
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderCenter(
+    byKind: Record<string, AuthorizedSpineEntity[]> = {
+      account: [
+        record("acct-1", "account", "Acme Corp", {
+          health_score: 42,
+          arr: 120000,
+          renewal_date: "2026-08-20",
+        }),
+        record("acct-2", "account", "Globex", { health_score: 88, arr: 80000 }),
+        record("acct-3", "account", "Unscored Co", {}),
+      ],
+      risk: [
+        record("r-1", "risk", "Champion exit", { severity: "critical", status: "open" }),
+        record("r-2", "risk", "Adoption dip", {
+          likelihood: "high",
+          impact: "high",
+          status: "open",
+        }),
+        record("r-3", "risk", "Resolved risk", { status: "closed" }),
+      ],
+      insight: [record("i-1", "insight", "Usage dropped", { date_generated: "2026-08-08" })],
+      team_member: [
+        record("tm-1", "team_member", "Maya Chen", {
+          role: "CSM",
+          region: "West",
+          account_count: 12,
+          arr_managed: 900000,
+          avg_health: 71,
+          status: "Active",
+        }),
+      ],
+    },
+    onSelect = vi.fn()
+  ) {
+    render(
+      <IntelligenceCenterAdapter
+        entitiesByKind={byKind}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized rollups with coverage disclosure", () => {
+    renderCenter();
+    expect(screen.getByText("Intelligence truth")).toBeTruthy();
+    expect(screen.getByText("65")).toBeTruthy(); // avg over 2 scored
+    expect(screen.getByText("over 2 scored")).toBeTruthy();
+    expect(screen.getByText("$200,000")).toBeTruthy();
+    expect(screen.getByText("across 2 of 3")).toBeTruthy();
+    expect(screen.getByText("authorized dates only")).toBeTruthy();
+    expect(screen.getByLabelText("Intelligence Center continuity")).toBeTruthy();
+  });
+
+  it("groups authorized scores into disclosed buckets without inventing states", () => {
+    renderCenter();
+    const section = screen.getByRole("region", { name: "Score distribution" });
+    expect(within(section).getByText("score 40–69")).toBeTruthy();
+    expect(within(section).getByText("score ≥70")).toBeTruthy();
+    expect(within(section).getByText("unscored")).toBeTruthy();
+    // No canonical health band is manufactured.
+    expect(within(section).queryByText(/healthy|at risk|critical/i)).toBeNull();
+  });
+
+  it("counts only authorized open risks and explicit critical severity", () => {
+    renderCenter();
+    expect(screen.getByText("verbatim severity only")).toBeTruthy();
+    const open = screen.getByRole("region", { name: "Open risks" });
+    expect(within(open).getByText("Champion exit")).toBeTruthy();
+    expect(within(open).getByText("Adoption dip")).toBeTruthy();
+    expect(within(open).queryByText("Resolved risk")).toBeNull();
+    // High likelihood × high impact is never counted as critical: only r-1.
+    const criticalCard = screen.getByText("Explicit critical").closest("div")!;
+    expect(within(criticalCard).getByText("1")).toBeTruthy();
+  });
+
+  it("renders team coverage verbatim — never recomputed aggregates", () => {
+    renderCenter();
+    const section = screen.getByRole("region", { name: "Team coverage" });
+    expect(within(section).getByText("Maya Chen")).toBeTruthy();
+    expect(within(section).getByText("CSM")).toBeTruthy();
+    expect(within(section).getByText("12")).toBeTruthy();
+    expect(within(section).getByText("71")).toBeTruthy();
+  });
+
+  it("renders an honest partial state when declared kinds are missing", () => {
+    renderCenter({ account: [record("acct-1", "account", "Acme Corp", { health_score: 55 })] });
+    expect(
+      screen.getByText(
+        (_, element) => element?.textContent === "1 authorized records across 1 kind"
+      )
+    ).toBeTruthy();
+    expect(screen.getByText("No authorized open risks were returned.")).toBeTruthy();
+    expect(screen.getByText("No authorized team records were returned.")).toBeTruthy();
+    expect(screen.getByText("No authorized insights were returned.")).toBeTruthy();
+  });
+
+  it("fails closed on undeclared kinds", () => {
+    renderCenter({
+      account: [record("acct-1", "account", "Acme Corp", {})],
+      deal: [record("d-1", "deal", "Undeclared", {})],
+    });
+    expect(screen.getByRole("status", { name: "Intelligence Center unavailable" })).toBeTruthy();
+  });
+
+  it("fails closed when a record's entity_type does not match its bucket key", () => {
+    renderCenter({
+      account: [{ ...record("x", "deal", "Mislabeled", {}), entity_type: "deal" }],
+    });
+    expect(screen.getByRole("status", { name: "Intelligence Center unavailable" })).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderCenter({});
+    expect(screen.getByRole("status", { name: "Empty Intelligence Center" })).toBeTruthy();
+  });
+
+  it("cannot manufacture portfolio state from unrelated metadata", () => {
+    renderCenter({
+      account: [
+        record("acct-x", "account", "Strange Co", {
+          predicted_health: 12,
+          arr_estimate: 999999,
+          renewal_probability: 0.2,
+        }),
+      ],
+    });
+    expect(screen.getByText(/over 0 scored/)).toBeTruthy();
+    expect(screen.getByText("across 0 of 1")).toBeTruthy();
+    expect(screen.queryByText(/12|999,999/)).toBeNull();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderCenter();
+    await user.click(screen.getByRole("button", { name: "Select Maya Chen" }));
+    expect(onSelect).toHaveBeenCalledWith("tm-1");
+  });
+});
+
+describe("BusinessContextAdapter", () => {
+  function contextAccount(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "account",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderContext(
+    records: AuthorizedSpineEntity[] = [
+      contextAccount("acct-1", "Acme Corp", {
+        business_model: "B2B SaaS",
+        market_position: "Category leader",
+        operating_environment: "Hybrid cloud",
+        cloud_strategy: "Multi-cloud",
+        data_classification: "Confidential",
+        digital_maturity: "Advancing",
+        it_complexity_score: 64,
+        legacy_system_count: 7,
+        key_business_challenges: ["Legacy ERP debt", "Data silos"],
+        strategic_priorities_customer: ["AI adoption", "Cost reduction"],
+        last_updated: "2026-08-01",
+        updated_by: "Maya",
+      }),
+      contextAccount("acct-2", "Bare Co", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <BusinessContextAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized context evidence verbatim", () => {
+    renderContext();
+    expect(screen.getByText("Context truth")).toBeTruthy();
+    expect(screen.getByText("B2B SaaS · Category leader")).toBeTruthy();
+    expect(screen.getByText("Advancing")).toBeTruthy();
+    expect(screen.getByText("IT: 64/100")).toBeTruthy();
+    expect(screen.getByText("Hybrid cloud")).toBeTruthy();
+    expect(screen.getByText("Multi-cloud")).toBeTruthy();
+    expect(screen.getByText("Confidential")).toBeTruthy();
+    expect(screen.getByText("Legacy ERP debt")).toBeTruthy();
+    expect(screen.getByText("AI adoption")).toBeTruthy();
+    expect(screen.getByText(/legacy systems: 7 · updated Aug 1, 2026 · by Maya/)).toBeTruthy();
+    expect(screen.getByLabelText("Business context continuity")).toBeTruthy();
+  });
+
+  it("discloses missing context evidence rather than normalizing it", () => {
+    renderContext();
+    expect(screen.getByText(/1 without a maturity rating/)).toBeTruthy();
+    expect(screen.getByText(/1 without recorded challenges/)).toBeTruthy();
+    const bareCard = screen.getByRole("button", { name: "Select Bare Co" }).closest("li")!;
+    expect(within(bareCard).getAllByText("Not available").length).toBeGreaterThanOrEqual(4);
+    expect(within(bareCard).getByText("Update evidence unavailable")).toBeTruthy();
+    // Missing maturity is disclosed, never replaced by a derived rating.
+    expect(within(bareCard).queryByText(/Nascent|Developing|Advancing|Leading/)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderContext([]);
+    expect(screen.getByRole("status", { name: "Empty business context" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderContext([{ ...contextAccount("acct-x", "Wrong kind", {}), entity_type: "risk" }]);
+    expect(
+      screen.getByRole("status", { name: "Business context unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderContext();
+    await user.click(screen.getByRole("button", { name: "Select Acme Corp" }));
+    expect(onSelect).toHaveBeenCalledWith("acct-1");
   });
 });

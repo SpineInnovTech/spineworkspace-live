@@ -84,6 +84,8 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "documents",
   "account-team",
   "people-team",
+  "intelligence-center",
+  "business-context",
 ] as const;
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
@@ -718,6 +720,58 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     canvasBlockIds: ["cs.people-team.table", "cs.people-team.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.people-team.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "intelligence-center",
+    viewKind: "dashboard",
+    viewEntity: "account",
+    entityKinds: ["account", "risk", "insight", "team_member"],
+    payloadContract: {
+      primaryKind: "account",
+      allowedKinds: ["account", "risk", "insight", "team_member"],
+    },
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/intelligence-center.tsx",
+      sourceExport: "IntelligenceCenter",
+    },
+    decision: "Adapt",
+    rationale:
+      "Rebuild the donor intelligence center as the second multi-kind synthesis view: account stays primary while risks, insights, and team_member records arrive as grouped authorized evidence. Rollups disclose coverage (avg over scored, ARR across present values); score distribution is a neutral numeric bucket over explicit authorized scores; open risks require authorized non-terminal status; critical requires verbatim severity — nothing is promoted from correlation.",
+    receivingAdapter: "account-success.intelligence-center",
+    readQuery: "projection.account-success.intelligence-center",
+    governedCommands: ["cs.account.propose-review"],
+    capabilityIds: ["cs.intelligence-center.read", "cs.account.review.propose"],
+    canvasBlockIds: ["cs.intelligence-center.overview", "cs.intelligence-center.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.intelligence-center.authorized-dashboard",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "business-context",
+    viewKind: "canvas",
+    viewEntity: "account",
+    entityKinds: ["account"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/business-context-view.tsx",
+      sourceExport: "BusinessContextView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor business-context cards into an authorized canvas over Spine account records; business model, market position, operating environment, challenges, priorities, digital maturity, IT complexity, cloud strategy, and data classification render verbatim from authorized metadata — maturity is never derived from complexity or challenge counts, and missing context evidence is disclosed, not normalized.",
+    receivingAdapter: "account-success.business-context",
+    readQuery: "projection.account-success.business-context",
+    governedCommands: ["cs.context.propose-update"],
+    capabilityIds: ["cs.business-context.read", "cs.context.update.propose"],
+    canvasBlockIds: ["cs.business-context.canvas", "cs.business-context.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.business-context.authorized-canvas",
   },
 ] as const;
 

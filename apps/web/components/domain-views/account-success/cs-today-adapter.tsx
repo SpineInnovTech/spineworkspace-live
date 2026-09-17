@@ -84,7 +84,17 @@ export function CsTodayAdapter(props: CsTodayAdapterProps) {
     );
   }
 
-  const accounts = [...(byKind.account ?? [])].sort((a, b) => a.name.localeCompare(b.name));
+  // Accounts needing attention — ranked by authorized health score, lowest
+  // first; unscored accounts are disclosed and sink to the end, never
+  // assigned a rank value.
+  const accounts = [...(byKind.account ?? [])].sort((a, b) => {
+    const sa = metadataNumber(a, "health_score", "healthScore");
+    const sb = metadataNumber(b, "health_score", "healthScore");
+    if (sa === null && sb === null) return a.name.localeCompare(b.name);
+    if (sa === null) return 1;
+    if (sb === null) return -1;
+    return sa - sb || a.name.localeCompare(b.name);
+  });
   const renewals = byKind.renewal ?? [];
   const tasks = byKind.task ?? [];
   const meetings = byKind.meeting ?? [];
