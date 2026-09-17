@@ -94,6 +94,21 @@ import { BiDashboardAdapter } from "@/components/domain-views/business-intellige
 import { BiDataSourcesAdapter } from "@/components/domain-views/business-intelligence/data-sources-adapter";
 import { BiMetricsAdapter } from "@/components/domain-views/business-intelligence/metrics-adapter";
 import { BiAnalyticsAdapter } from "@/components/domain-views/business-intelligence/analytics-adapter";
+import { OpsDashboardAdapter } from "@/components/domain-views/ops/dashboard-adapter";
+import { OpsSystemsAdapter } from "@/components/domain-views/ops/systems-adapter";
+import { OpsIncidentsAdapter } from "@/components/domain-views/ops/incidents-adapter";
+import { OpsSecurityAdapter } from "@/components/domain-views/ops/security-adapter";
+import { OpsDevicesAdapter } from "@/components/domain-views/ops/devices-adapter";
+import { OpsNetworkAdapter } from "@/components/domain-views/ops/network-adapter";
+import { OpsCertificatesAdapter } from "@/components/domain-views/ops/certificates-adapter";
+import { OpsLicensesAdapter } from "@/components/domain-views/ops/licenses-adapter";
+import { OpsSoftwareAdapter } from "@/components/domain-views/ops/software-adapter";
+import { OpsAccessAdapter } from "@/components/domain-views/ops/access-adapter";
+import { OpsVendorsAdapter } from "@/components/domain-views/ops/vendors-adapter";
+import { OpsRequestsAdapter } from "@/components/domain-views/ops/requests-adapter";
+import { OpsAuditsAdapter } from "@/components/domain-views/ops/audits-adapter";
+import { OpsDataFlowAdapter } from "@/components/domain-views/ops/data-flow-adapter";
+import { OpsAnalyticsAdapter } from "@/components/domain-views/ops/analytics-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -1062,6 +1077,156 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "business-intelligence.analytics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <BiAnalyticsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.systems": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsSystemsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.incidents": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsIncidentsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.security": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsSecurityAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.devices": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsDevicesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.network": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsNetworkAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.certificates": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsCertificatesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.licenses": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsLicensesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.software": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsSoftwareAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.access": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsAccessAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.vendors": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsVendorsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.requests": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsRequestsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.audits": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsAuditsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.data-flow": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsDataFlowAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "ops.analytics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <OpsAnalyticsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

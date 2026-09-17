@@ -138,6 +138,23 @@ export const REVIEWED_BUSINESS_INTELLIGENCE_VIEW_IDS = [
   "metrics",
   "analytics",
 ] as const;
+export const REVIEWED_OPS_VIEW_IDS = [
+  "dashboard",
+  "systems",
+  "incidents",
+  "security",
+  "devices",
+  "network",
+  "certificates",
+  "licenses",
+  "software",
+  "access",
+  "vendors",
+  "requests",
+  "audits",
+  "data-flow",
+  "analytics",
+] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
   "dashboard",
   "campaigns",
@@ -3415,6 +3432,233 @@ export const BUSINESS_INTELLIGENCE_CAPABILITY_DISPOSITIONS: readonly BusinessInt
       "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
   }));
 
+const OPS_DONOR = {
+  repository: "integratewise/iw-spine-network-mcp",
+  commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+} as const;
+
+function opsBinding(
+  viewId: string,
+  viewKind: ViewKind,
+  viewEntity: string,
+  sourcePath: string,
+  sourceExport: string,
+  rationale: string,
+  noun: string
+): DonorRuntimeBinding {
+  return {
+    projectionId: "ops",
+    host: "ops.spineworkspace.com",
+    viewId,
+    viewKind,
+    viewEntity,
+    entityKinds: [viewEntity],
+    donor: { ...OPS_DONOR, sourcePath, sourceExport },
+    decision: "Adapt",
+    rationale,
+    receivingAdapter: `ops.${viewId}` as DonorRuntimeAdapterId,
+    readQuery: `projection.ops.${viewId}`,
+    governedCommands: [`ops.${noun}.propose-update`],
+    capabilityIds: [`ops.${viewId}.read`, `ops.${noun}.update.propose`],
+    canvasBlockIds: [`ops.${viewId}.records`, `ops.${viewId}.continuity`],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: `ops.${viewId}.authorized`,
+  };
+}
+
+export const OPS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  opsBinding(
+    "dashboard",
+    "dashboard",
+    "ops_metric",
+    "components/l1/it-admin/dashboard.tsx",
+    "ITAdminDashboard",
+    "Normalize the donor IT-ops overview vocabulary into an authorized ops dashboard over Spine ops_metric records; value, unit, and trend render verbatim — no metric is recomputed and no platform-health verdict is inferred.",
+    "metric"
+  ),
+  opsBinding(
+    "systems",
+    "table",
+    "system",
+    "components/l1/it-admin/it-admin-views.tsx",
+    "SystemsView",
+    "Normalize the donor fleet vocabulary into an authorized system table over Spine system records; type, environment, status, and owner render verbatim — no compliance or health verdict is inferred and no provisioning action is performed. The donor embeds presentation fixtures; the adapter renders only authorized records.",
+    "system"
+  ),
+  opsBinding(
+    "incidents",
+    "table",
+    "incident",
+    "components/l1/it-admin/it-admin-views.tsx",
+    "SystemsView",
+    "Normalize the donor alert vocabulary into an authorized incident table over Spine incident records; severity, status, assignee, and opened date render verbatim — no triage verdict or MTTR is inferred and no response action is performed.",
+    "incident"
+  ),
+  opsBinding(
+    "security",
+    "dashboard",
+    "vulnerability",
+    "components/l1/it-admin/it-admin-views.tsx",
+    "SystemsView",
+    "Normalize the donor vulnerability vocabulary into an authorized security dashboard over Spine vulnerability records; severity, CVE reference, affected count, and status render verbatim — no exposure verdict or patch priority is computed.",
+    "vulnerability"
+  ),
+  opsBinding(
+    "devices",
+    "table",
+    "device",
+    "components/l1/it-admin/it-admin-views.tsx",
+    "SystemsView",
+    "Normalize the donor device vocabulary into an authorized device table over Spine device records; user, model, OS, and status render verbatim — no patch or compliance verdict is inferred and no fleet action is performed. The donor embeds presentation fixtures; the adapter renders only authorized records.",
+    "device"
+  ),
+  opsBinding(
+    "network",
+    "dashboard",
+    "network",
+    "components/l1/it-admin/views/network-view.tsx",
+    "ItAdminNetworkView",
+    "The donor file is an auto-generated view template — it supplies network-surface vocabulary but no domain records. Normalize into an authorized network dashboard over Spine network records; type, scope, and status render verbatim — no topology is inferred and no network health verdict is computed.",
+    "network"
+  ),
+  opsBinding(
+    "certificates",
+    "table",
+    "certificate",
+    "components/l1/bizops/views/legal-compliance-view.tsx",
+    "LegalComplianceView",
+    "Normalize the donor certificate vocabulary into an authorized certificate table over Spine certificate records; issuer, status, and expiry render verbatim — expiry is disclosed, never turned into a countdown verdict, and no renewal action is performed.",
+    "certificate"
+  ),
+  opsBinding(
+    "licenses",
+    "table",
+    "license",
+    "components/l1/it-admin/views/licensing-view.tsx",
+    "ItAdminLicensingView",
+    "The donor file is an auto-generated view template — it supplies license-surface vocabulary but no domain records. Normalize into an authorized license table over Spine license records; vendor, seats, status, and expiry render verbatim — utilization is never recomputed from seats and no renewal verdict is inferred.",
+    "license"
+  ),
+  opsBinding(
+    "software",
+    "table",
+    "software",
+    "components/l1/it-admin/views/software-view.tsx",
+    "ItAdminSoftwareView",
+    "The donor file is an auto-generated view template — it supplies software-surface vocabulary but no domain records. Normalize into an authorized software table over Spine software records; category, version, and status render verbatim — no patch level or end-of-life verdict is inferred.",
+    "software"
+  ),
+  opsBinding(
+    "access",
+    "table",
+    "access_grant",
+    "components/l1/it-admin/views/admin-view.tsx",
+    "AdminView",
+    "Normalize the donor role-and-permission vocabulary into an authorized access-grant table over Spine access_grant records; grantee, role, scope, and granted date render verbatim — no grant is approved, revoked, or flagged as excessive by this surface.",
+    "grant"
+  ),
+  opsBinding(
+    "vendors",
+    "table",
+    "vendor",
+    "components/l1/it-admin/views/vendors-view.tsx",
+    "ItAdminVendorsView",
+    "The donor file is an auto-generated view template — it supplies vendor-surface vocabulary but no domain records. Normalize into an authorized vendor table over Spine vendor records; category, contract value, renewal date, and status render verbatim — spend is never aggregated and no vendor-risk verdict is inferred.",
+    "vendor"
+  ),
+  opsBinding(
+    "requests",
+    "table",
+    "request",
+    "components/l1/it-admin/views/requests-view.tsx",
+    "ItAdminRequestsView",
+    "The donor file is an auto-generated view template — it supplies request-surface vocabulary but no domain records. Normalize into an authorized request table over Spine request records; type, requester, status, and submitted date render verbatim — no request is approved, fulfilled, or triaged by this surface.",
+    "request"
+  ),
+  opsBinding(
+    "audits",
+    "table",
+    "audit",
+    "components/l1/it-admin/views/audits-view.tsx",
+    "ItAdminAuditsView",
+    "The donor file is an auto-generated view template — it supplies audit-surface vocabulary but no domain records. Normalize into an authorized audit table over Spine audit records; type, auditor, status, and date render verbatim — no audit-readiness or findings verdict is inferred.",
+    "audit"
+  ),
+  opsBinding(
+    "data-flow",
+    "canvas",
+    "data_flow",
+    "components/l1/it-admin/views/data-flow-view.tsx",
+    "DataFlowView",
+    "Normalize the donor data-flow vocabulary into an authorized data-flow canvas over Spine data_flow records; source, target, and status render verbatim — no topology is inferred, no flow is simulated, and no throughput verdict is computed.",
+    "data-flow"
+  ),
+  opsBinding(
+    "analytics",
+    "dashboard",
+    "ops_metric",
+    "components/l1/it-admin/dashboard.tsx",
+    "ITAdminDashboard",
+    "Normalize the donor IT-ops analytics vocabulary into an authorized ops-analytics dashboard over Spine ops_metric records; category, value, and trend render verbatim — no anomaly is detected, no capacity forecast is computed, and no operational verdict is inferred.",
+    "metric"
+  ),
+] as const;
+
+export interface OpsDispositionRecord extends AccountSuccessDispositionRecord {}
+
+export const OPS_VIEW_DISPOSITIONS: readonly OpsDispositionRecord[] = [
+  {
+    viewId: "runbooks",
+    disposition: "defer",
+    rationale:
+      "No donor source carries runbook-record vocabulary anywhere in components/l1 at a21b905 — the catalog tags the runbooks view REAL_NEXT, which is not vendored locally, and no runbook entity surface exists in the local donor pool. Deferred until a canonical runbook contract or donor evidence exists; the view fails closed rather than fabricating runbook rows.",
+  },
+  {
+    viewId: "on-call",
+    disposition: "defer",
+    rationale:
+      "No donor source carries on-call schedule or rotation vocabulary anywhere in components/l1 at a21b905 — no on_call_schedule entity surface exists in the local donor pool. Deferred until a canonical on-call contract or donor evidence exists; the view fails closed rather than fabricating rotations.",
+  },
+  ...[
+    "command-center",
+    "platform-health",
+    "vulnerabilities",
+    "admin",
+    "settings",
+    "deployments",
+    "observability",
+    "changes",
+    "release-control",
+  ].map((viewId) => ({
+    viewId,
+    disposition: "defer" as const,
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view — appended by the ops donor catalog but the canonical manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
+  })),
+];
+
+/**
+ * Ops manifest capability surfaces resolve through the governed capability
+ * layer by construction — recorded so the audit accounts for every manifest
+ * surface without pretending they are view bindings.
+ */
+export const OPS_CAPABILITY_DISPOSITIONS: readonly OpsDispositionRecord[] = [
+  "runbook-execute",
+  "incident-brief",
+  "vulnerability-scan",
+  "ops-twin",
+  "incident-response",
+  "on-call-rotation",
+  "cert-expiry",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -4575,6 +4819,20 @@ const reviewedBusinessIntelligenceViews = REVIEWED_BUSINESS_INTELLIGENCE_VIEW_ID
   }
 );
 
+const opsManifest = getProjection("ops");
+const reviewedOpsViews = REVIEWED_OPS_VIEW_IDS.map((viewId) => {
+  const view = opsManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(`Reviewed Ops view is not in the canonical manifest: ${viewId}`);
+  return {
+    projectionId: "ops" as const,
+    viewId,
+    host: `${opsManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
@@ -4592,6 +4850,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...CAMPAIGNS_DONOR_RUNTIME_BINDINGS,
     ...KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS,
     ...BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS,
+    ...OPS_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -4610,6 +4869,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedCampaignsViews,
     ...reviewedKnowledgeManagementViews,
     ...reviewedBusinessIntelligenceViews,
+    ...reviewedOpsViews,
     ...reviewedAccountSuccessViews,
   ]
 );

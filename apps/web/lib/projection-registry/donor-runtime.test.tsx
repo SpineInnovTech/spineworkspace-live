@@ -99,6 +99,21 @@ import { BiDashboardAdapter } from "@/components/domain-views/business-intellige
 import { BiDataSourcesAdapter } from "@/components/domain-views/business-intelligence/data-sources-adapter";
 import { BiMetricsAdapter } from "@/components/domain-views/business-intelligence/metrics-adapter";
 import { BiAnalyticsAdapter } from "@/components/domain-views/business-intelligence/analytics-adapter";
+import { OpsDashboardAdapter } from "@/components/domain-views/ops/dashboard-adapter";
+import { OpsSystemsAdapter } from "@/components/domain-views/ops/systems-adapter";
+import { OpsIncidentsAdapter } from "@/components/domain-views/ops/incidents-adapter";
+import { OpsSecurityAdapter } from "@/components/domain-views/ops/security-adapter";
+import { OpsDevicesAdapter } from "@/components/domain-views/ops/devices-adapter";
+import { OpsNetworkAdapter } from "@/components/domain-views/ops/network-adapter";
+import { OpsCertificatesAdapter } from "@/components/domain-views/ops/certificates-adapter";
+import { OpsLicensesAdapter } from "@/components/domain-views/ops/licenses-adapter";
+import { OpsSoftwareAdapter } from "@/components/domain-views/ops/software-adapter";
+import { OpsAccessAdapter } from "@/components/domain-views/ops/access-adapter";
+import { OpsVendorsAdapter } from "@/components/domain-views/ops/vendors-adapter";
+import { OpsRequestsAdapter } from "@/components/domain-views/ops/requests-adapter";
+import { OpsAuditsAdapter } from "@/components/domain-views/ops/audits-adapter";
+import { OpsDataFlowAdapter } from "@/components/domain-views/ops/data-flow-adapter";
+import { OpsAnalyticsAdapter } from "@/components/domain-views/ops/analytics-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -209,6 +224,10 @@ import {
   BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS,
   BUSINESS_INTELLIGENCE_VIEW_DISPOSITIONS,
   BUSINESS_INTELLIGENCE_CAPABILITY_DISPOSITIONS,
+  REVIEWED_OPS_VIEW_IDS,
+  OPS_DONOR_RUNTIME_BINDINGS,
+  OPS_VIEW_DISPOSITIONS,
+  OPS_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -1201,6 +1220,58 @@ describe("explicit donor runtime bindings", () => {
     ]) {
       expect(getDonorRuntimeBinding("business-intelligence", viewId)).toBeNull();
     }
+
+    const opsExpected = REVIEWED_OPS_VIEW_IDS.map((viewId) => ({
+      projectionId: "ops" as const,
+      viewId,
+    }));
+    const opsCompiled = compileDonorRuntimeBindings(
+      OPS_DONOR_RUNTIME_BINDINGS,
+      opsExpected
+    );
+    expect([...opsCompiled.keys()]).toEqual(
+      opsExpected.map(donorRuntimeBindingKey)
+    );
+    expect(opsCompiled.get("ops/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "ops.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "ops_metric",
+        receivingAdapter: "ops.dashboard",
+      })
+    );
+    expect(opsCompiled.get("ops/systems")).toEqual(
+      expect.objectContaining({
+        host: "ops.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "system",
+        receivingAdapter: "ops.systems",
+      })
+    );
+    expect(opsCompiled.get("ops/data-flow")).toEqual(
+      expect.objectContaining({
+        host: "ops.spineworkspace.com",
+        viewKind: "canvas",
+        viewEntity: "data_flow",
+        receivingAdapter: "ops.data-flow",
+      })
+    );
+    for (const viewId of ["runbooks", "on-call"]) {
+      expect(getDonorRuntimeBinding("ops", viewId)).toBeNull();
+    }
+    for (const viewId of [
+      "command-center",
+      "platform-health",
+      "vulnerabilities",
+      "admin",
+      "settings",
+      "deployments",
+      "observability",
+      "changes",
+      "release-control",
+    ]) {
+      expect(getDonorRuntimeBinding("ops", viewId)).toBeNull();
+    }
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -1376,6 +1447,22 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/business-intelligence/metrics-adapter.tsx",
       "components/domain-views/business-intelligence/analytics-adapter.tsx",
       "components/domain-views/business-intelligence/shared.tsx",
+      "components/domain-views/ops/dashboard-adapter.tsx",
+      "components/domain-views/ops/systems-adapter.tsx",
+      "components/domain-views/ops/incidents-adapter.tsx",
+      "components/domain-views/ops/security-adapter.tsx",
+      "components/domain-views/ops/devices-adapter.tsx",
+      "components/domain-views/ops/network-adapter.tsx",
+      "components/domain-views/ops/certificates-adapter.tsx",
+      "components/domain-views/ops/licenses-adapter.tsx",
+      "components/domain-views/ops/software-adapter.tsx",
+      "components/domain-views/ops/access-adapter.tsx",
+      "components/domain-views/ops/vendors-adapter.tsx",
+      "components/domain-views/ops/requests-adapter.tsx",
+      "components/domain-views/ops/audits-adapter.tsx",
+      "components/domain-views/ops/data-flow-adapter.tsx",
+      "components/domain-views/ops/analytics-adapter.tsx",
+      "components/domain-views/ops/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -13969,6 +14056,608 @@ describe("Business Intelligence — remaining-view disposition audit", () => {
       expect(recorded.has(id)).toBe(true);
     }
     for (const record of BUSINESS_INTELLIGENCE_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+// ─── Ops — bound adapter suites ────────────────────────────────────────────
+// Donor vocabulary (it-admin pool @ a21b905): SystemsView supplies fleet/
+// alert/device vocabulary; ITAdminDashboard supplies metric vocabulary;
+// DataFlowView and AdminView supply flow/access vocabulary; the views/
+// templates supply network/license/software/vendor/request/audit surfaces.
+// Adapters render authorized records verbatim — no compliance, exposure, or
+// health verdict is ever computed.
+
+function opsEntity(entityType: string, id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+  return {
+    id,
+    entity_type: entityType,
+    name,
+    status,
+    metadata,
+    tenant_id: "tenant-1",
+    created_at: "2026-08-01T08:00:00.000Z",
+    updated_at: "2026-08-09T07:30:00.000Z",
+  } as AuthorizedSpineEntity;
+}
+
+type OpsAdapter = (props: {
+  entities: AuthorizedSpineEntity[];
+  signals: AuthorizedSignal[];
+  provenance: AuthorizedWorkbenchProvenance;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  now: Date;
+}) => JSX.Element;
+
+function renderOps(Adapter: OpsAdapter, records: AuthorizedSpineEntity[], onSelect = vi.fn()) {
+  render(
+    <Adapter
+      entities={records}
+      signals={[]}
+      provenance={provenance}
+      selectedId={null}
+      onSelect={onSelect}
+      now={new Date("2026-08-09T12:00:00.000Z")}
+    />
+  );
+  return onSelect;
+}
+
+describe("OpsDashboardAdapter", () => {
+  it("renders authorized ops metrics verbatim", () => {
+    renderOps(OpsDashboardAdapter, [
+      opsEntity("ops_metric", "m-1", "Fleet Uptime", { value: 99.97, unit: "%", trend: 0.1, period: "Q3" }),
+      opsEntity("ops_metric", "m-2", "Bare metric", {}),
+    ]);
+    const header = screen.getByText("Ops truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(screen.getByRole("button", { name: "Select Fleet Uptime" })).toBeTruthy();
+    expect(screen.getByText("99.97%")).toBeTruthy();
+    expect(screen.getByText("+0.1%")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never computes a platform-health verdict", () => {
+    renderOps(OpsDashboardAdapter, [opsEntity("ops_metric", "m-1", "Uptime", { value: 99 })]);
+    expect(screen.queryByText(/healthy|degraded|slo breach|score/i)).toBeNull();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsDashboardAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty ops dashboard" })).toBeTruthy();
+    unmount();
+    renderOps(OpsDashboardAdapter, [{ ...opsEntity("ops_metric", "x", "Wrong", {}), entity_type: "system" }]);
+    expect(screen.getByRole("status", { name: "Ops dashboard unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsDashboardAdapter, [opsEntity("ops_metric", "m-1", "Uptime", { value: 1 })]);
+    await user.click(screen.getByRole("button", { name: "Select Uptime" }));
+    expect(onSelect).toHaveBeenCalledWith("m-1");
+  });
+});
+
+describe("OpsSystemsAdapter", () => {
+  it("renders authorized system fields verbatim", () => {
+    renderOps(OpsSystemsAdapter, [
+      opsEntity("system", "s-1", "Core API", { type: "service", environment: "prod", owner: "Platform" }, "active"),
+      opsEntity("system", "s-2", "Bare system", {}),
+    ]);
+    const header = screen.getByText("System evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized systems");
+    expect(screen.getByText("service")).toBeTruthy();
+    expect(screen.getByText("prod")).toBeTruthy();
+    expect(screen.getByText("Platform")).toBeTruthy();
+  });
+
+  it("never scores compliance or health", () => {
+    renderOps(OpsSystemsAdapter, [opsEntity("system", "s-1", "Core", {})]);
+    expect(screen.queryByText(/compliant|non-compliant|healthy|degraded|patch/i)).toBeNull();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsSystemsAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty systems" })).toBeTruthy();
+    unmount();
+    renderOps(OpsSystemsAdapter, [{ ...opsEntity("system", "x", "Wrong", {}), entity_type: "device" }]);
+    expect(screen.getByRole("status", { name: "Systems unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsSystemsAdapter, [opsEntity("system", "s-1", "Core", {})]);
+    await user.click(screen.getByRole("button", { name: "Select Core" }));
+    expect(onSelect).toHaveBeenCalledWith("s-1");
+  });
+});
+
+describe("OpsIncidentsAdapter", () => {
+  it("renders authorized incident fields verbatim", () => {
+    renderOps(OpsIncidentsAdapter, [
+      opsEntity("incident", "i-1", "API latency spike", { severity: "high", assignee: "On-call", opened_at: "2026-08-08" }, "open"),
+      opsEntity("incident", "i-2", "Bare incident", {}),
+    ]);
+    const header = screen.getByText("Incident evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized incidents");
+    expect(screen.getByText("high")).toBeTruthy();
+    expect(screen.getByText("On-call")).toBeTruthy();
+    expect(screen.getByText("Aug 8, 2026")).toBeTruthy();
+  });
+
+  it("never computes triage verdicts or MTTR", () => {
+    renderOps(OpsIncidentsAdapter, [opsEntity("incident", "i-1", "Spike", {})]);
+    expect(screen.queryByText(/mttr|triage|escalat|aging|breach/i)).toBeNull();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsIncidentsAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty incidents" })).toBeTruthy();
+    unmount();
+    renderOps(OpsIncidentsAdapter, [{ ...opsEntity("incident", "x", "Wrong", {}), entity_type: "system" }]);
+    expect(screen.getByRole("status", { name: "Incidents unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsIncidentsAdapter, [opsEntity("incident", "i-1", "Spike", {})]);
+    await user.click(screen.getByRole("button", { name: "Select Spike" }));
+    expect(onSelect).toHaveBeenCalledWith("i-1");
+  });
+});
+
+describe("OpsSecurityAdapter", () => {
+  it("renders authorized vulnerability fields verbatim", () => {
+    renderOps(OpsSecurityAdapter, [
+      opsEntity("vulnerability", "v-1", "Safari patch gap", { severity: "critical", cve: "CVE-2024-XXXX", affected: 32 }, "open"),
+      opsEntity("vulnerability", "v-2", "Bare vuln", {}),
+    ]);
+    const header = screen.getByText("Vulnerability evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized vulnerabilities");
+    expect(screen.getByText("critical")).toBeTruthy();
+    expect(screen.getByText("CVE-2024-XXXX")).toBeTruthy();
+    expect(screen.getByText("32")).toBeTruthy();
+  });
+
+  it("never computes exposure or patch priority", () => {
+    renderOps(OpsSecurityAdapter, [opsEntity("vulnerability", "v-1", "Gap", {})]);
+    expect(screen.queryByText(/exposure|exploit|priority|urgent|attack surface/i)).toBeNull();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsSecurityAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty vulnerabilities" })).toBeTruthy();
+    unmount();
+    renderOps(OpsSecurityAdapter, [{ ...opsEntity("vulnerability", "x", "Wrong", {}), entity_type: "system" }]);
+    expect(screen.getByRole("status", { name: "Vulnerabilities unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsSecurityAdapter, [opsEntity("vulnerability", "v-1", "Gap", {})]);
+    await user.click(screen.getByRole("button", { name: "Select Gap" }));
+    expect(onSelect).toHaveBeenCalledWith("v-1");
+  });
+});
+
+describe("OpsDevicesAdapter", () => {
+  it("renders authorized device fields verbatim", () => {
+    renderOps(OpsDevicesAdapter, [
+      opsEntity("device", "d-1", "MAC-JDOE-01", { user: "John Doe", model: "MacBook Pro", os: "macOS 14.3.1" }, "compliant"),
+      opsEntity("device", "d-2", "Bare device", {}),
+    ]);
+    const header = screen.getByText("Device evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized devices");
+    expect(screen.getByText("John Doe")).toBeTruthy();
+    expect(screen.getByText("macOS 14.3.1")).toBeTruthy();
+    expect(screen.getByText("compliant")).toBeTruthy();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsDevicesAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty devices" })).toBeTruthy();
+    unmount();
+    renderOps(OpsDevicesAdapter, [{ ...opsEntity("device", "x", "Wrong", {}), entity_type: "system" }]);
+    expect(screen.getByRole("status", { name: "Devices unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsDevicesAdapter, [opsEntity("device", "d-1", "MAC-1", {})]);
+    await user.click(screen.getByRole("button", { name: "Select MAC-1" }));
+    expect(onSelect).toHaveBeenCalledWith("d-1");
+  });
+});
+
+describe("OpsNetworkAdapter", () => {
+  it("renders authorized network fields verbatim", () => {
+    renderOps(OpsNetworkAdapter, [
+      opsEntity("network", "n-1", "Prod VPC", { type: "vpc", scope: "us-east-1" }, "active"),
+      opsEntity("network", "n-2", "Bare network", {}),
+    ]);
+    const header = screen.getByText("Network evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized records");
+    expect(screen.getByText("vpc")).toBeTruthy();
+    expect(screen.getByText("us-east-1")).toBeTruthy();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsNetworkAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty network" })).toBeTruthy();
+    unmount();
+    renderOps(OpsNetworkAdapter, [{ ...opsEntity("network", "x", "Wrong", {}), entity_type: "system" }]);
+    expect(screen.getByRole("status", { name: "Network unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsNetworkAdapter, [opsEntity("network", "n-1", "VPC", {})]);
+    await user.click(screen.getByRole("button", { name: "Select VPC" }));
+    expect(onSelect).toHaveBeenCalledWith("n-1");
+  });
+});
+
+describe("OpsCertificatesAdapter", () => {
+  it("renders authorized certificate fields verbatim", () => {
+    renderOps(OpsCertificatesAdapter, [
+      opsEntity("certificate", "c-1", "api.example.com TLS", { issuer: "DigiCert", expires_at: "2027-02-01" }, "active"),
+      opsEntity("certificate", "c-2", "Bare cert", {}),
+    ]);
+    const header = screen.getByText("Certificate evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized certificates");
+    expect(screen.getByText("DigiCert")).toBeTruthy();
+    expect(screen.getByText("Feb 1, 2027")).toBeTruthy();
+  });
+
+  it("discloses expiry without a countdown verdict", () => {
+    renderOps(OpsCertificatesAdapter, [opsEntity("certificate", "c-1", "TLS", { expires_at: "2020-01-01" })]);
+    const table = screen.getByRole("table");
+    expect(within(table).queryByText(/expired|expiring|days left|overdue/i)).toBeNull();
+    expect(within(table).getByText("Jan 1, 2020")).toBeTruthy();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsCertificatesAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty certificates" })).toBeTruthy();
+    unmount();
+    renderOps(OpsCertificatesAdapter, [{ ...opsEntity("certificate", "x", "Wrong", {}), entity_type: "system" }]);
+    expect(screen.getByRole("status", { name: "Certificates unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsCertificatesAdapter, [opsEntity("certificate", "c-1", "TLS", {})]);
+    await user.click(screen.getByRole("button", { name: "Select TLS" }));
+    expect(onSelect).toHaveBeenCalledWith("c-1");
+  });
+});
+
+describe("OpsLicensesAdapter", () => {
+  it("renders authorized license fields verbatim", () => {
+    renderOps(OpsLicensesAdapter, [
+      opsEntity("license", "l-1", "CRM Seats", { vendor: "Acme", seats_total: 100, seats_used: 87, expires_at: "2027-01-15" }, "active"),
+      opsEntity("license", "l-2", "Bare license", {}),
+    ]);
+    const header = screen.getByText("License evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized licenses");
+    expect(screen.getByText("Acme")).toBeTruthy();
+    expect(screen.getByText("87/100")).toBeTruthy();
+    expect(screen.getByText("Jan 15, 2027")).toBeTruthy();
+  });
+
+  it("never recomputes seat utilization", () => {
+    renderOps(OpsLicensesAdapter, [opsEntity("license", "l-1", "Seats", { seats_total: 100, seats_used: 87 })]);
+    expect(screen.queryByText(/87%|utilization|over.*seat|unused/i)).toBeNull();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsLicensesAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty licenses" })).toBeTruthy();
+    unmount();
+    renderOps(OpsLicensesAdapter, [{ ...opsEntity("license", "x", "Wrong", {}), entity_type: "system" }]);
+    expect(screen.getByRole("status", { name: "Licenses unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsLicensesAdapter, [opsEntity("license", "l-1", "Seats", {})]);
+    await user.click(screen.getByRole("button", { name: "Select Seats" }));
+    expect(onSelect).toHaveBeenCalledWith("l-1");
+  });
+});
+
+describe("OpsSoftwareAdapter", () => {
+  it("renders authorized software fields verbatim", () => {
+    renderOps(OpsSoftwareAdapter, [
+      opsEntity("software", "sw-1", "Fleet Agent", { category: "mdm", version: "4.2.1" }, "deployed"),
+      opsEntity("software", "sw-2", "Bare software", {}),
+    ]);
+    const header = screen.getByText("Software evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized records");
+    expect(screen.getByText("mdm")).toBeTruthy();
+    expect(screen.getByText("4.2.1")).toBeTruthy();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsSoftwareAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty software" })).toBeTruthy();
+    unmount();
+    renderOps(OpsSoftwareAdapter, [{ ...opsEntity("software", "x", "Wrong", {}), entity_type: "system" }]);
+    expect(screen.getByRole("status", { name: "Software unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsSoftwareAdapter, [opsEntity("software", "sw-1", "Agent", {})]);
+    await user.click(screen.getByRole("button", { name: "Select Agent" }));
+    expect(onSelect).toHaveBeenCalledWith("sw-1");
+  });
+});
+
+describe("OpsAccessAdapter", () => {
+  it("renders authorized access grants verbatim", () => {
+    renderOps(OpsAccessAdapter, [
+      opsEntity("access_grant", "g-1", "Prod DB read", { grantee: "Priya", role: "viewer", scope: "analytics-db", granted_at: "2026-07-01" }),
+      opsEntity("access_grant", "g-2", "Bare grant", {}),
+    ]);
+    const header = screen.getByText("Access grant evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized grants");
+    expect(screen.getByText("Priya")).toBeTruthy();
+    expect(screen.getByText("viewer")).toBeTruthy();
+    expect(screen.getByText("analytics-db")).toBeTruthy();
+  });
+
+  it("never flags grants as excessive or revokes them", () => {
+    renderOps(OpsAccessAdapter, [opsEntity("access_grant", "g-1", "Grant", { role: "admin" })]);
+    expect(screen.queryByText(/excessive|overprivileged|revoke|unused access|risky/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: /revoke|approve|deny/i })).toBeNull();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsAccessAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty access grants" })).toBeTruthy();
+    unmount();
+    renderOps(OpsAccessAdapter, [{ ...opsEntity("access_grant", "x", "Wrong", {}), entity_type: "system" }]);
+    expect(screen.getByRole("status", { name: "Access grants unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsAccessAdapter, [opsEntity("access_grant", "g-1", "Grant", {})]);
+    await user.click(screen.getByRole("button", { name: "Select Grant" }));
+    expect(onSelect).toHaveBeenCalledWith("g-1");
+  });
+});
+
+describe("OpsVendorsAdapter", () => {
+  it("renders authorized vendor fields verbatim", () => {
+    renderOps(OpsVendorsAdapter, [
+      opsEntity("vendor", "v-1", "Acme Cloud", { category: "hosting", contract_value: 120000, currency: "USD", renewal_date: "2027-03-01" }, "active"),
+      opsEntity("vendor", "v-2", "Bare vendor", {}),
+    ]);
+    const header = screen.getByText("Vendor evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized vendors");
+    expect(screen.getByText("hosting")).toBeTruthy();
+    expect(screen.getByText("$120,000")).toBeTruthy();
+    expect(screen.getByText("Mar 1, 2027")).toBeTruthy();
+  });
+
+  it("never aggregates spend or infers vendor risk", () => {
+    renderOps(OpsVendorsAdapter, [opsEntity("vendor", "v-1", "Acme", { contract_value: 100 })]);
+    expect(screen.queryByText(/total spend|risk|concentration|consolidat/i)).toBeNull();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsVendorsAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty vendors" })).toBeTruthy();
+    unmount();
+    renderOps(OpsVendorsAdapter, [{ ...opsEntity("vendor", "x", "Wrong", {}), entity_type: "system" }]);
+    expect(screen.getByRole("status", { name: "Vendors unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsVendorsAdapter, [opsEntity("vendor", "v-1", "Acme", {})]);
+    await user.click(screen.getByRole("button", { name: "Select Acme" }));
+    expect(onSelect).toHaveBeenCalledWith("v-1");
+  });
+});
+
+describe("OpsRequestsAdapter", () => {
+  it("renders authorized request fields verbatim", () => {
+    renderOps(OpsRequestsAdapter, [
+      opsEntity("request", "r-1", "New laptop", { type: "hardware", requester: "Sam", submitted_at: "2026-08-05" }, "pending"),
+      opsEntity("request", "r-2", "Bare request", {}),
+    ]);
+    const header = screen.getByText("Request evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized requests");
+    expect(screen.getByText("hardware")).toBeTruthy();
+    expect(screen.getByText("Sam")).toBeTruthy();
+    expect(screen.getByText("Aug 5, 2026")).toBeTruthy();
+  });
+
+  it("performs no approval or fulfillment action", () => {
+    renderOps(OpsRequestsAdapter, [opsEntity("request", "r-1", "Laptop", {})]);
+    expect(screen.queryByRole("button", { name: /approve|reject|fulfill|assign/i })).toBeNull();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsRequestsAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty requests" })).toBeTruthy();
+    unmount();
+    renderOps(OpsRequestsAdapter, [{ ...opsEntity("request", "x", "Wrong", {}), entity_type: "system" }]);
+    expect(screen.getByRole("status", { name: "Requests unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsRequestsAdapter, [opsEntity("request", "r-1", "Laptop", {})]);
+    await user.click(screen.getByRole("button", { name: "Select Laptop" }));
+    expect(onSelect).toHaveBeenCalledWith("r-1");
+  });
+});
+
+describe("OpsAuditsAdapter", () => {
+  it("renders authorized audit fields verbatim", () => {
+    renderOps(OpsAuditsAdapter, [
+      opsEntity("audit", "a-1", "SOC2 Type II", { type: "compliance", auditor: "External Firm", audit_date: "2026-06-30" }, "completed"),
+      opsEntity("audit", "a-2", "Bare audit", {}),
+    ]);
+    const header = screen.getByText("Audit evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized audits");
+    expect(screen.getByText("compliance")).toBeTruthy();
+    expect(screen.getByText("External Firm")).toBeTruthy();
+    expect(screen.getByText("Jun 30, 2026")).toBeTruthy();
+  });
+
+  it("never infers audit readiness or findings", () => {
+    renderOps(OpsAuditsAdapter, [opsEntity("audit", "a-1", "SOC2", {})]);
+    expect(screen.queryByText(/ready|findings|passed|failed|gap/i)).toBeNull();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsAuditsAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty audits" })).toBeTruthy();
+    unmount();
+    renderOps(OpsAuditsAdapter, [{ ...opsEntity("audit", "x", "Wrong", {}), entity_type: "system" }]);
+    expect(screen.getByRole("status", { name: "Audits unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsAuditsAdapter, [opsEntity("audit", "a-1", "SOC2", {})]);
+    await user.click(screen.getByRole("button", { name: "Select SOC2" }));
+    expect(onSelect).toHaveBeenCalledWith("a-1");
+  });
+});
+
+describe("OpsDataFlowAdapter", () => {
+  it("renders authorized flow fields verbatim", () => {
+    renderOps(OpsDataFlowAdapter, [
+      opsEntity("data_flow", "f-1", "Warehouse sync", { source: "postgres", target: "warehouse" }, "active"),
+      opsEntity("data_flow", "f-2", "Bare flow", {}),
+    ]);
+    const header = screen.getByText("Data flow evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized flows");
+    const card = screen.getByRole("button", { name: "Select Warehouse sync" }).closest("article");
+    expect(card?.textContent).toContain("postgres → warehouse");
+    expect(card?.textContent).toContain("active");
+  });
+
+  it("never infers topology or throughput", () => {
+    renderOps(OpsDataFlowAdapter, [opsEntity("data_flow", "f-1", "Sync", {})]);
+    expect(screen.queryByText(/bottleneck|throughput|latency|dependency graph/i)).toBeNull();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsDataFlowAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty data flow" })).toBeTruthy();
+    unmount();
+    renderOps(OpsDataFlowAdapter, [{ ...opsEntity("data_flow", "x", "Wrong", {}), entity_type: "system" }]);
+    expect(screen.getByRole("status", { name: "Data flow unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsDataFlowAdapter, [opsEntity("data_flow", "f-1", "Sync", {})]);
+    await user.click(screen.getByRole("button", { name: "Select Sync" }));
+    expect(onSelect).toHaveBeenCalledWith("f-1");
+  });
+});
+
+describe("OpsAnalyticsAdapter", () => {
+  it("renders authorized ops analytics verbatim", () => {
+    renderOps(OpsAnalyticsAdapter, [
+      opsEntity("ops_metric", "an-1", "Incident Rate", { category: "reliability", value: 3.2, trend: -0.4 }),
+      opsEntity("ops_metric", "an-2", "Bare metric", {}),
+    ]);
+    const header = screen.getByText("Ops analytics evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(screen.getByText("reliability")).toBeTruthy();
+    expect(screen.getByText("3.2")).toBeTruthy();
+    expect(screen.getByText("-0.4%")).toBeTruthy();
+  });
+
+  it("never detects anomalies or forecasts capacity", () => {
+    renderOps(OpsAnalyticsAdapter, [opsEntity("ops_metric", "an-1", "Rate", { value: 1 })]);
+    expect(screen.queryByText(/anomaly|forecast|capacity|unusual|spike/i)).toBeNull();
+  });
+
+  it("renders empty, fails closed on mixed, reports selection", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <OpsAnalyticsAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+    );
+    expect(screen.getByRole("status", { name: "Empty ops analytics" })).toBeTruthy();
+    unmount();
+    renderOps(OpsAnalyticsAdapter, [{ ...opsEntity("ops_metric", "x", "Wrong", {}), entity_type: "system" }]);
+    expect(screen.getByRole("status", { name: "Ops analytics unavailable" })).toBeTruthy();
+    unmount();
+    const onSelect = renderOps(OpsAnalyticsAdapter, [opsEntity("ops_metric", "an-1", "Rate", { value: 1 })]);
+    await user.click(screen.getByRole("button", { name: "Select Rate" }));
+    expect(onSelect).toHaveBeenCalledWith("an-1");
+  });
+});
+
+// ─── Ops closure — disposition audit ───────────────────────────────────────
+// runbooks and on-call defer (no donor vocabulary in components/l1); nine
+// catalog-appended ids defer as non-canonical; nine capability surfaces are
+// platform-linked.
+
+describe("Ops — remaining-view disposition audit", () => {
+  const manifest = getProjection("ops");
+  const bound = new Set<string>(REVIEWED_OPS_VIEW_IDS);
+  const dispositions = new Map(
+    OPS_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("defers runbooks and on-call explicitly rather than fabricating records", () => {
+    for (const viewId of ["runbooks", "on-call"]) {
+      expect(dispositions.get(viewId)?.disposition).toBe("defer");
+      expect(getDonorRuntimeBinding("ops", viewId)).toBeNull();
+    }
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of OPS_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [...OPS_VIEW_DISPOSITIONS, ...OPS_CAPABILITY_DISPOSITIONS]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(OPS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of OPS_VIEW_DISPOSITIONS) {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
   });
