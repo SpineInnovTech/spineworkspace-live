@@ -1,0 +1,121 @@
+name: Dead Code Autofix
+
+# Weekly knip --fix: applies source-level dead-code fixes and opens a PR
+# with the result. The report-only scan lives in dead-code.yml.
+#
+# Fix-type policy:
+# - Default: exports,types — removes unused exports and exported types only.
+# - `dependencies`/`devDependencies` are intentionally excluded: knip cannot
+#   see binaries invoked from shell scripts (*.sh), so manifest pruning can
+#   silently break deploy/tooling scripts. Widen only via the
+#   workflow_dispatch `fix_types` input after reviewing the report.
+# - `--allow-remove-files` is never used: most flagged files are donor
+#   sources or pending wiring, and bulk deletion is a reviewed tranche,
+#   not a bot job.
+#
+# Known limitation: PRs opened by GITHUB_TOKEN do not trigger
+# pull_request workflows (GitHub restriction) — push a follow-up commit or
+# run the checks locally before merging.
+
+on:
+  schedule:
+    - cron: "0 9 * * 3" # Wednesdays 09:00 UTC
+  workflow_dispatch:
+    inputs:
+      fix_types:
+        description: "knip --fix-type list (comma-separated)"
+        required: true
+        default: "exports,types"
+        type: string
+
+concurrency:
+  group: dead-code-autofix
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "22"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  autofix:
+    name: knip --fix → PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run knip autofix
+        run: |
+          FIX_TYPES="${{ inputs.fix_types || 'exports,types' }}"
+          echo "Fix types: $FIX_TYPES"
+          pnpm exec knip --fix --fix-type "$FIX_TYPES" -F || true
+
+      - name: Sync lockfile if manifests changed
+        run: |
+          if git status --porcelain | grep -q 'package\.json'; then
+            pnpm install --lockfile-only
+          fi
+
+      - name: Sanity check diff
+        run: git diff --check
+
+      - name: Commit and open PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No fixes applied — nothing to do."
+            exit 0
+          fi
+
+          BRANCH="knip/autofix-${{ github.run_id }}"
+          DATE="$(date -u +%Y-%m-%d)"
+          FIX_TYPES="${{ inputs.fix_types || 'exports,types' }}"
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+          git checkout -b "$BRANCH"
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "chore: knip autofix — ${FIX_TYPES} (${DATE})"
+
+          git push origin "$BRANCH"
+
+          CHANGED=$(git diff --name-only HEAD~1 | wc -l | tr -d ' ')
+          gh pr create \
+            --title "chore: knip dead-code autofix (${DATE})" \
+            --base main \
+            --head "$BRANCH" \
+            --body "$(cat <<EOF
+          ## knip autofix
+
+          Automated dead-code removal from the weekly scan.
+
+          - **Fix types:** ${FIX_TYPES}
+          - **Files changed:** ${CHANGED}
+          - **Run:** ${RUN_URL}
+          - **Report issue:** search for the rolling \`Dead code report (knip)\` issue
+
+          ### Review notes
+          - knip removes unused exports/types — verify nothing was referenced
+            via dynamic import, string lookup, or external consumers.
+          - This PR does not trigger CI automatically (GITHUB_TOKEN limit);
+            run \`pnpm preflight\` locally or push a follow-up commit.
+          EOF
+          )"
