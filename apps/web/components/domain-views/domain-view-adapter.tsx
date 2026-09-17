@@ -14,6 +14,8 @@ import { CalendarAdapter } from "@/components/domain-views/account-success/calen
 import { CsTodayAdapter } from "@/components/domain-views/account-success/cs-today-adapter";
 import { ContactsAdapter } from "@/components/domain-views/account-success/contacts-adapter";
 import { TasksAdapter } from "@/components/domain-views/account-success/tasks-adapter";
+import { InitiativesAdapter } from "@/components/domain-views/account-success/initiatives-adapter";
+import { StrategicObjectivesAdapter } from "@/components/domain-views/account-success/strategic-objectives-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -200,6 +202,40 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "account-success.tasks": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <TasksAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.initiatives": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
+    <InitiativesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.strategic-objectives": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
+    <StrategicObjectivesAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

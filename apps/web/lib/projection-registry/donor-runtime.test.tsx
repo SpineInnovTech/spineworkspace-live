@@ -19,6 +19,8 @@ import { CalendarAdapter } from "@/components/domain-views/account-success/calen
 import { CsTodayAdapter } from "@/components/domain-views/account-success/cs-today-adapter";
 import { ContactsAdapter } from "@/components/domain-views/account-success/contacts-adapter";
 import { TasksAdapter } from "@/components/domain-views/account-success/tasks-adapter";
+import { InitiativesAdapter } from "@/components/domain-views/account-success/initiatives-adapter";
+import { StrategicObjectivesAdapter } from "@/components/domain-views/account-success/strategic-objectives-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -173,6 +175,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/cs-today-adapter.tsx",
       "components/domain-views/account-success/contacts-adapter.tsx",
       "components/domain-views/account-success/tasks-adapter.tsx",
+      "components/domain-views/account-success/initiatives-adapter.tsx",
+      "components/domain-views/account-success/strategic-objectives-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -280,6 +284,22 @@ describe("explicit donor runtime bindings", () => {
         viewKind: "table",
         viewEntity: "task",
         receivingAdapter: "account-success.tasks",
+      })
+    );
+    expect(compiled.get("account-success/initiatives")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "board",
+        viewEntity: "initiative",
+        receivingAdapter: "account-success.initiatives",
+      })
+    );
+    expect(compiled.get("account-success/strategic-objectives")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "canvas",
+        viewEntity: "objective",
+        receivingAdapter: "account-success.strategic-objectives",
       })
     );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
@@ -1485,5 +1505,200 @@ describe("TasksAdapter", () => {
     const onSelect = renderTasks();
     await user.click(screen.getByRole("button", { name: "Select Prepare QBR deck" }));
     expect(onSelect).toHaveBeenCalledWith("t-1");
+  });
+});
+
+describe("InitiativesAdapter", () => {
+  function initiative(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "initiative",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderInitiatives(
+    records: AuthorizedSpineEntity[] = [
+      initiative("ini-1", "Adoption sprint", {
+        status: "On Track",
+        phase: "Execution",
+        priority: "P1",
+        account: "Acme Corp",
+        owner_mulesoft: "Maya",
+        target_completion_date: "2026-09-15",
+      }),
+      initiative("ini-2", "QBR cadence", { status: "At Risk", priority: "P2" }),
+      initiative("ini-3", "Untracked work", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <InitiativesAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("groups initiatives by authorized lifecycle and renders evidence verbatim", () => {
+    renderInitiatives([
+      initiative("ini-1", "Adoption sprint", {
+        status: "On Track",
+        phase: "Execution",
+        priority: "P1",
+        account_name: "Acme Corp",
+        owner_platform: "Maya",
+        owner_customer: "Lee",
+        target_completion_date: "2026-09-15",
+        expected_annual_benefit_usd: 180000,
+      }),
+      initiative("ini-2", "QBR cadence", { status: "At Risk", phase: "Planning" }),
+      initiative("ini-3", "Untracked work", {}),
+    ]);
+    // Grouping, verbatim evidence, and disclosure are the contract — copy text
+    // may vary, so assertions target semantics rather than exact labels.
+    expect(screen.getByText(/authorized initiatives?/)).toBeTruthy();
+    const execution = screen.getByRole("region", { name: "Execution initiatives" });
+    expect(within(execution).getByText("Adoption sprint")).toBeTruthy();
+    expect(within(execution).getByText("On Track")).toBeTruthy();
+    expect(within(execution).getByText(/P1/)).toBeTruthy();
+    expect(within(execution).getByText(/Acme Corp/)).toBeTruthy();
+    expect(within(execution).getByText(/Maya \/ Lee|Maya.*Lee/)).toBeTruthy();
+    expect(within(execution).getByText("Sep 15, 2026")).toBeTruthy();
+    expect(within(execution).getByText("$180,000")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Planning initiatives" })).toBeTruthy();
+    const unspecified = screen.getByRole("region", { name: "Unspecified initiatives" });
+    expect(within(unspecified).getByText("Untracked work")).toBeTruthy();
+    expect(screen.getByText(/without a (phase|status)/)).toBeTruthy();
+    expect(screen.getByLabelText("Initiatives continuity")).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderInitiatives([]);
+    expect(screen.getByRole("status", { name: "Empty initiatives" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderInitiatives([{ ...initiative("i-x", "Wrong kind", {}), entity_type: "task" }]);
+    expect(screen.getByRole("status", { name: "Initiatives unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderInitiatives();
+    await user.click(screen.getByRole("button", { name: "Select Adoption sprint" }));
+    expect(onSelect).toHaveBeenCalledWith("ini-1");
+  });
+});
+
+describe("StrategicObjectivesAdapter", () => {
+  function objective(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "objective",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderObjectives(
+    records: AuthorizedSpineEntity[] = [
+      objective("obj-1", "Cut onboarding time 40%", {
+        strategic_pillar: "Growth",
+        status: "On Track",
+        health_indicator: "Green",
+        progress_percent: 65,
+        business_owner: "VP Success",
+        business_driver: "Time to value",
+        platform_relevance: "High",
+        target_date: "2026-12-31",
+        account_name: "Acme Corp",
+        quantified_goal: "Onboarding under 30 days",
+        business_value_usd: 250000,
+      }),
+      objective("obj-2", "Reduce churn", { strategic_pillar: "Retention", status: "At Risk" }),
+      objective("obj-3", "Unaligned work", { progress_percent: 95 }),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <StrategicObjectivesAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("groups objectives by authorized pillar and renders evidence verbatim", () => {
+    renderObjectives();
+    expect(screen.getByText(/objective truth/i)).toBeTruthy();
+    const growth = screen.getByRole("region", { name: "Growth objectives" });
+    expect(within(growth).getByText("Cut onboarding time 40%")).toBeTruthy();
+    expect(within(growth).getByText("Green")).toBeTruthy();
+    expect(within(growth).getByText("On Track")).toBeTruthy();
+    expect(within(growth).getByText(/65%.*progress/)).toBeTruthy();
+    expect(within(growth).getByText("Time to value")).toBeTruthy();
+    expect(within(growth).getByText("High")).toBeTruthy();
+    expect(within(growth).getByText("$250,000")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Retention objectives" })).toBeTruthy();
+    expect(screen.getByLabelText("Strategic objectives continuity")).toBeTruthy();
+  });
+
+  it("never derives health from progress and discloses missing pillar", () => {
+    renderObjectives();
+    // obj-3 has 95% progress but no authorized health indicator — no health
+    // chip is fabricated, and the missing pillar groups under Unspecified.
+    const unspecified = screen.getByRole("region", { name: "Unspecified objectives" });
+    expect(within(unspecified).getByText("Unaligned work")).toBeTruthy();
+    expect(within(unspecified).getByText(/95%.*progress/)).toBeTruthy();
+    expect(within(unspecified).queryByText(/Green|Amber|Red/)).toBeNull();
+    expect(screen.getByText(/1 without a pillar/)).toBeTruthy();
+    expect(screen.getByText(/2 without a health indicator/)).toBeTruthy();
+  });
+
+  it("renders an honest empty state", () => {
+    renderObjectives([]);
+    expect(screen.getByRole("status", { name: "Empty strategic objectives" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderObjectives([{ ...objective("o-x", "Wrong kind", {}), entity_type: "initiative" }]);
+    expect(
+      screen.getByRole("status", { name: "Strategic objectives unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderObjectives();
+    await user.click(screen.getByRole("button", { name: "Select Cut onboarding time 40%" }));
+    expect(onSelect).toHaveBeenCalledWith("obj-1");
   });
 });

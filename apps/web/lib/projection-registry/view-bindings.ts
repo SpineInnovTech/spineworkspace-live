@@ -60,6 +60,8 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "cs-today",
   "contacts",
   "tasks",
+  "initiatives",
+  "strategic-objectives",
 ] as const;
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
@@ -384,6 +386,54 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     canvasBlockIds: ["cs.tasks.execution", "cs.tasks.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.tasks.authorized-table",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "initiatives",
+    viewKind: "board",
+    viewEntity: "initiative",
+    entityKinds: ["initiative"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/initiatives-view.tsx",
+      sourceExport: "InitiativesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor initiatives board into an authorized status-grouped board over Spine initiative records; phase, priority, owner, and target dates render only from authorized metadata and unstatused initiatives group under a disclosed Unspecified column.",
+    receivingAdapter: "account-success.initiatives",
+    readQuery: "projection.account-success.initiatives",
+    governedCommands: ["cs.initiative.propose-update"],
+    capabilityIds: ["cs.initiatives.read", "cs.initiative.update.propose"],
+    canvasBlockIds: ["cs.initiatives.board", "cs.initiatives.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.initiatives.authorized-board",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "strategic-objectives",
+    viewKind: "canvas",
+    viewEntity: "objective",
+    entityKinds: ["objective"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/views/strategic-objectives-view.tsx",
+      sourceExport: "StrategicObjectivesView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor strategic-objectives surface into an authorized pillar-grouped canvas over Spine objective records; health indicators and progress render verbatim from authorized metadata — health is never derived from progress and progress is never fabricated.",
+    receivingAdapter: "account-success.strategic-objectives",
+    readQuery: "projection.account-success.strategic-objectives",
+    governedCommands: ["cs.objective.propose-update"],
+    capabilityIds: ["cs.objectives.read", "cs.objective.update.propose"],
+    canvasBlockIds: ["cs.objectives.canvas", "cs.objectives.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.strategic-objectives.authorized-canvas",
   },
 ] as const;
 
