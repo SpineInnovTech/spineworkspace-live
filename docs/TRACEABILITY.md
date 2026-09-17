@@ -172,9 +172,14 @@ block the Customer Zero go-live path unless the affected artifacts are on it.
    the Vercel wildcard → web app; `auth` is provisioned on
    `integratewise.ai`, the rest are unprovisioned at DNS level. Deploy
    scripts `deploy-rc1.sh` / `pre-deploy-verify.sh` referenced a
-   nonexistent `tests/doctrine/` directory (removed 2026-09-18); both
-   scripts also target D1 migration paths that predate the
-   PostgreSQL-canonical ruling — their steps need re-validation before use.
+   nonexistent `tests/doctrine/` directory (removed 2026-09-18); all other
+   referenced paths verified present (2026-09-18 static check: three
+   service test files, `tests/thesis/`, intelligence D1 migrations
+   0001–0003, both `wrangler.toml`s). Residual: `deploy-rc1.sh` applies D1
+   migrations to `integratewise-spine-cache` and deploys only
+   `intelligence` + `gateway` — written before the PostgreSQL-canonical
+   ruling and the current 12-Worker release set, so its coverage of the
+   current deploy topology is unverified.
    **Status: Pending (zone cleanup + platform-label provisioning are
    infrastructure actions outside the repo).**
    Evidence: `docs/evidence/2026-09-18/dns-subdomain-inventory.md`.
