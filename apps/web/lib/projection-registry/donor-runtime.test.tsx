@@ -89,6 +89,12 @@ import { CampaignsSocialAdapter } from "@/components/domain-views/campaigns/soci
 import { CampaignsFormsAdapter } from "@/components/domain-views/campaigns/forms-adapter";
 import { CampaignsAttributionAdapter } from "@/components/domain-views/campaigns/attribution-adapter";
 import { CampaignsPerformanceAdapter } from "@/components/domain-views/campaigns/performance-adapter";
+import { KnowledgeDashboardAdapter } from "@/components/domain-views/knowledge-management/dashboard-adapter";
+import { KnowledgeHubAdapter } from "@/components/domain-views/knowledge-management/knowledge-hub-adapter";
+import { KnowledgeArticlesAdapter } from "@/components/domain-views/knowledge-management/articles-adapter";
+import { KnowledgeDocumentsAdapter } from "@/components/domain-views/knowledge-management/documents-adapter";
+import { KnowledgePoliciesAdapter } from "@/components/domain-views/knowledge-management/policies-adapter";
+import { KnowledgeProceduresAdapter } from "@/components/domain-views/knowledge-management/procedures-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -191,6 +197,10 @@ import {
   CAMPAIGNS_DONOR_RUNTIME_BINDINGS,
   CAMPAIGNS_VIEW_DISPOSITIONS,
   CAMPAIGNS_CAPABILITY_DISPOSITIONS,
+  REVIEWED_KNOWLEDGE_MANAGEMENT_VIEW_IDS,
+  KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS,
+  KNOWLEDGE_MANAGEMENT_VIEW_DISPOSITIONS,
+  KNOWLEDGE_MANAGEMENT_CAPABILITY_DISPOSITIONS,
   MARKETING_CAPABILITY_DISPOSITIONS,
   compileDonorRuntimeBindings,
   donorRuntimeBindingKey,
@@ -1075,6 +1085,61 @@ describe("explicit donor runtime bindings", () => {
     ]) {
       expect(getDonorRuntimeBinding("campaigns", viewId)).toBeNull();
     }
+
+    const knowledgeManagementExpected = REVIEWED_KNOWLEDGE_MANAGEMENT_VIEW_IDS.map(
+      (viewId) => ({
+        projectionId: "knowledge-management" as const,
+        viewId,
+      })
+    );
+    const knowledgeManagementCompiled = compileDonorRuntimeBindings(
+      KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS,
+      knowledgeManagementExpected
+    );
+    expect([...knowledgeManagementCompiled.keys()]).toEqual(
+      knowledgeManagementExpected.map(donorRuntimeBindingKey)
+    );
+    expect(knowledgeManagementCompiled.get("knowledge-management/dashboard")).toEqual(
+      expect.objectContaining({
+        host: "knowledge-management.spineworkspace.com",
+        viewKind: "dashboard",
+        viewEntity: "knowledge_metric",
+        receivingAdapter: "knowledge-management.dashboard",
+      })
+    );
+    expect(knowledgeManagementCompiled.get("knowledge-management/knowledge-hub")).toEqual(
+      expect.objectContaining({
+        host: "knowledge-management.spineworkspace.com",
+        viewKind: "canvas",
+        viewEntity: "article",
+        receivingAdapter: "knowledge-management.knowledge-hub",
+      })
+    );
+    expect(knowledgeManagementCompiled.get("knowledge-management/policies")).toEqual(
+      expect.objectContaining({
+        host: "knowledge-management.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "policy",
+        receivingAdapter: "knowledge-management.policies",
+      })
+    );
+    expect(getDonorRuntimeBinding("knowledge-management", "taxonomy")).toBeNull();
+    for (const viewId of [
+      "knowledge-home",
+      "knowledge-base",
+      "book-of-projects",
+      "episodes",
+      "decisions",
+      "commitments",
+      "learnings",
+      "facts",
+      "doctrine",
+      "search",
+      "triage",
+      "activity",
+    ]) {
+      expect(getDonorRuntimeBinding("knowledge-management", viewId)).toBeNull();
+    }
   });
 
   it("fails closed for an unreviewed view and rejects incomplete or dishonest bindings", () => {
@@ -1238,6 +1303,13 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/campaigns/attribution-adapter.tsx",
       "components/domain-views/campaigns/performance-adapter.tsx",
       "components/domain-views/campaigns/shared.tsx",
+      "components/domain-views/knowledge-management/dashboard-adapter.tsx",
+      "components/domain-views/knowledge-management/knowledge-hub-adapter.tsx",
+      "components/domain-views/knowledge-management/articles-adapter.tsx",
+      "components/domain-views/knowledge-management/documents-adapter.tsx",
+      "components/domain-views/knowledge-management/policies-adapter.tsx",
+      "components/domain-views/knowledge-management/procedures-adapter.tsx",
+      "components/domain-views/knowledge-management/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
       expect(source, path).not.toMatch(
@@ -13026,6 +13098,476 @@ describe("Campaigns — remaining-view disposition audit", () => {
       expect(recorded.has(id)).toBe(true);
     }
     for (const record of CAMPAIGNS_VIEW_DISPOSITIONS) {
+      expect(capabilityIds.has(record.viewId)).toBe(false);
+    }
+  });
+});
+
+// ─── Knowledge Management — bound adapter suites ───────────────────────────
+// Donor vocabulary (bizops pool @ a21b905): KnowledgeManagementView covers
+// article/document/sop records with category, status, author, tags, and step
+// counts; DocumentsView covers document records with type, owner, and updated
+// dates; LegalComplianceView covers policy records with status and review
+// dates. Adapters render these verbatim — nothing is recomputed and no
+// quality, coverage, or compliance verdict is inferred.
+
+function kmEntity(entityType: string, id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+  return {
+    id,
+    entity_type: entityType,
+    name,
+    status,
+    metadata,
+    tenant_id: "tenant-1",
+    created_at: "2026-08-01T08:00:00.000Z",
+    updated_at: "2026-08-09T07:30:00.000Z",
+  } as AuthorizedSpineEntity;
+}
+
+describe("KnowledgeDashboardAdapter", () => {
+  function renderDashboard(
+    records = [
+      kmEntity("knowledge_metric", "km-1", "Articles Published", { value: 148, trend: 6, period: "Q3" }),
+      kmEntity("knowledge_metric", "km-2", "Bare metric", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <KnowledgeDashboardAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized knowledge metrics verbatim", () => {
+    renderDashboard();
+    const header = screen.getByText("Knowledge truth").parentElement;
+    expect(header?.textContent).toContain("2 authorized metrics");
+    expect(header?.textContent).toContain("1 without a value");
+    expect(screen.getByRole("button", { name: "Select Articles Published" })).toBeTruthy();
+    expect(screen.getByText("148")).toBeTruthy();
+    expect(screen.getByText("+6%")).toBeTruthy();
+    expect(screen.getByText("Q3")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never scores coverage or freshness", () => {
+    renderDashboard();
+    expect(
+      screen.queryByText(/coverage|gap analysis|documentation health|freshness score/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDashboard([]);
+    expect(screen.getByRole("status", { name: "Empty knowledge dashboard" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDashboard([{ ...kmEntity("knowledge_metric", "x", "Wrong", {}), entity_type: "article" }]);
+    expect(
+      screen.getByRole("status", { name: "Knowledge dashboard unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDashboard();
+    await user.click(screen.getByRole("button", { name: "Select Articles Published" }));
+    expect(onSelect).toHaveBeenCalledWith("km-1");
+  });
+});
+
+describe("KnowledgeHubAdapter", () => {
+  function renderHub(
+    records = [
+      kmEntity("article", "a-1", "Onboarding Guide", {
+        category: "operations",
+        status: "published",
+        author: "Priya",
+        tags: ["onboarding", "sop"],
+      }),
+      kmEntity("article", "a-2", "Bare article", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <KnowledgeHubAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized article fields verbatim", () => {
+    renderHub();
+    const header = screen.getByText("Knowledge hub").parentElement;
+    expect(header?.textContent).toContain("2 authorized articles");
+    expect(header?.textContent).toContain("1 without a category");
+    const card = screen.getByRole("button", { name: "Select Onboarding Guide" }).closest("article");
+    expect(card?.textContent).toContain("operations");
+    expect(card?.textContent).toContain("published");
+    expect(card?.textContent).toContain("Priya");
+    expect(card?.textContent).toContain("onboarding, sop");
+  });
+
+  it("never infers completeness or quality", () => {
+    renderHub();
+    expect(
+      screen.queryByText(/complete|incomplete|quality score|needs review|verified/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderHub([]);
+    expect(screen.getByRole("status", { name: "Empty knowledge hub" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderHub([{ ...kmEntity("article", "x", "Wrong", {}), entity_type: "policy" }]);
+    expect(screen.getByRole("status", { name: "Knowledge hub unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderHub();
+    await user.click(screen.getByRole("button", { name: "Select Onboarding Guide" }));
+    expect(onSelect).toHaveBeenCalledWith("a-1");
+  });
+});
+
+describe("KnowledgeArticlesAdapter", () => {
+  function renderArticles(
+    records = [
+      kmEntity("article", "a-1", "Expense Policy FAQ", {
+        category: "finance",
+        author: "Jordan",
+        published_at: "2026-06-15",
+        views: 412,
+      }, "published"),
+      kmEntity("article", "a-2", "Bare article", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <KnowledgeArticlesAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized article fields verbatim", () => {
+    renderArticles();
+    const header = screen.getByText("Article evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized articles");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select Expense Policy FAQ" })).toBeTruthy();
+    expect(screen.getByText("finance")).toBeTruthy();
+    expect(screen.getByText("published")).toBeTruthy();
+    expect(screen.getByText("Jordan")).toBeTruthy();
+    expect(screen.getByText("Jun 15, 2026")).toBeTruthy();
+    expect(screen.getByText("412")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never ranks or scores articles", () => {
+    renderArticles();
+    expect(
+      screen.queryByText(/most viewed|top article|popular|ranked|score/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderArticles([]);
+    expect(screen.getByRole("status", { name: "Empty knowledge articles" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderArticles([{ ...kmEntity("article", "x", "Wrong", {}), entity_type: "document" }]);
+    expect(
+      screen.getByRole("status", { name: "Knowledge articles unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderArticles();
+    await user.click(screen.getByRole("button", { name: "Select Expense Policy FAQ" }));
+    expect(onSelect).toHaveBeenCalledWith("a-1");
+  });
+});
+
+describe("KnowledgeDocumentsAdapter", () => {
+  function renderDocuments(
+    records = [
+      kmEntity("document", "d-1", "Vendor Agreement", {
+        doc_type: "contract",
+        category: "legal",
+        owner: "Sam",
+        updated_at: "2026-07-30",
+      }, "active"),
+      kmEntity("document", "d-2", "Bare document", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <KnowledgeDocumentsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized document fields verbatim", () => {
+    renderDocuments();
+    const header = screen.getByText("Document evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized documents");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select Vendor Agreement" })).toBeTruthy();
+    expect(screen.getByText("contract")).toBeTruthy();
+    expect(screen.getByText("legal")).toBeTruthy();
+    expect(screen.getByText("Sam")).toBeTruthy();
+    expect(screen.getByText("Jul 30, 2026")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never infers staleness from dates", () => {
+    renderDocuments();
+    const table = screen.getByRole("table");
+    expect(within(table).queryByText(/stale|outdated|expired|overdue/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDocuments([]);
+    expect(screen.getByRole("status", { name: "Empty knowledge documents" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderDocuments([{ ...kmEntity("document", "x", "Wrong", {}), entity_type: "article" }]);
+    expect(
+      screen.getByRole("status", { name: "Knowledge documents unavailable" })
+    ).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDocuments();
+    await user.click(screen.getByRole("button", { name: "Select Vendor Agreement" }));
+    expect(onSelect).toHaveBeenCalledWith("d-1");
+  });
+});
+
+describe("KnowledgePoliciesAdapter", () => {
+  function renderPolicies(
+    records = [
+      kmEntity("policy", "p-1", "Data Retention", {
+        owner: "Legal",
+        effective_date: "2026-01-01",
+        review_date: "2026-12-01",
+      }, "active"),
+      kmEntity("policy", "p-2", "Bare policy", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <KnowledgePoliciesAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized policy fields verbatim", () => {
+    renderPolicies();
+    const header = screen.getByText("Policy evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized policies");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select Data Retention" })).toBeTruthy();
+    expect(screen.getByText("active")).toBeTruthy();
+    expect(screen.getByText("Legal")).toBeTruthy();
+    expect(screen.getByText("Jan 1, 2026")).toBeTruthy();
+    expect(screen.getByText("Dec 1, 2026")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never infers compliance or enforcement from dates", () => {
+    renderPolicies();
+    const table = screen.getByRole("table");
+    expect(
+      within(table).queryByText(/compliant|non-compliant|enforced|overdue|expired/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderPolicies([]);
+    expect(screen.getByRole("status", { name: "Empty policies" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderPolicies([{ ...kmEntity("policy", "x", "Wrong", {}), entity_type: "article" }]);
+    expect(screen.getByRole("status", { name: "Policies unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderPolicies();
+    await user.click(screen.getByRole("button", { name: "Select Data Retention" }));
+    expect(onSelect).toHaveBeenCalledWith("p-1");
+  });
+});
+
+describe("KnowledgeProceduresAdapter", () => {
+  function renderProcedures(
+    records = [
+      kmEntity("procedure", "pr-1", "Incident Escalation SOP", {
+        category: "operations",
+        owner: "Ops Team",
+        steps_completed: 4,
+        steps_total: 6,
+      }, "active"),
+      kmEntity("procedure", "pr-2", "Bare procedure", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <KnowledgeProceduresAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T12:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders authorized procedure fields verbatim", () => {
+    renderProcedures();
+    const header = screen.getByText("Procedure evidence").parentElement;
+    expect(header?.textContent).toContain("2 authorized procedures");
+    expect(header?.textContent).toContain("1 without a status");
+    expect(screen.getByRole("button", { name: "Select Incident Escalation SOP" })).toBeTruthy();
+    expect(screen.getByText("operations")).toBeTruthy();
+    expect(screen.getByText("active")).toBeTruthy();
+    expect(screen.getByText("Ops Team")).toBeTruthy();
+    expect(screen.getByText("4/6")).toBeTruthy();
+    expect(screen.getAllByText("Not available").length).toBeGreaterThan(0);
+  });
+
+  it("never infers readiness from step completion", () => {
+    renderProcedures();
+    expect(
+      screen.queryByText(/ready|incomplete|behind|on track|percent complete/i)
+    ).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderProcedures([]);
+    expect(screen.getByRole("status", { name: "Empty procedures" })).toBeTruthy();
+  });
+
+  it("fails closed on a mixed payload", () => {
+    renderProcedures([{ ...kmEntity("procedure", "x", "Wrong", {}), entity_type: "article" }]);
+    expect(screen.getByRole("status", { name: "Procedures unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderProcedures();
+    await user.click(screen.getByRole("button", { name: "Select Incident Escalation SOP" }));
+    expect(onSelect).toHaveBeenCalledWith("pr-1");
+  });
+});
+
+// ─── Knowledge Management closure — disposition audit ──────────────────────
+// `taxonomy` defers (zero taxonomy/ontology donor in components/l1); the
+// twelve catalog-appended ids defer as non-canonical; seven capability
+// surfaces are platform-linked.
+
+describe("Knowledge Management — remaining-view disposition audit", () => {
+  const manifest = getProjection("knowledge-management");
+  const bound = new Set<string>(REVIEWED_KNOWLEDGE_MANAGEMENT_VIEW_IDS);
+  const dispositions = new Map(
+    KNOWLEDGE_MANAGEMENT_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
+  );
+
+  it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
+    const missing: string[] = [];
+    const double: string[] = [];
+    for (const view of manifest.views) {
+      const isBound = bound.has(view.id);
+      const isDispositioned = dispositions.has(view.id);
+      if (!isBound && !isDispositioned) missing.push(view.id);
+      if (isBound && isDispositioned) double.push(view.id);
+    }
+    expect(missing).toEqual([]);
+    expect(double).toEqual([]);
+  });
+
+  it("defers taxonomy explicitly rather than fabricating a hierarchy", () => {
+    expect(dispositions.get("taxonomy")?.disposition).toBe("defer");
+    expect(dispositions.get("taxonomy")?.rationale).toMatch(/taxonomy|ontology/i);
+    expect(getDonorRuntimeBinding("knowledge-management", "taxonomy")).toBeNull();
+  });
+
+  it("records no disposition for a bound view", () => {
+    for (const record of KNOWLEDGE_MANAGEMENT_VIEW_DISPOSITIONS) {
+      expect(bound.has(record.viewId)).toBe(false);
+    }
+  });
+
+  it("requires a non-empty rationale on every disposition", () => {
+    for (const record of [
+      ...KNOWLEDGE_MANAGEMENT_VIEW_DISPOSITIONS,
+      ...KNOWLEDGE_MANAGEMENT_CAPABILITY_DISPOSITIONS,
+    ]) {
+      expect(record.rationale.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it("covers every capability surface without treating it as a view", () => {
+    const capabilityIds = new Set([
+      ...manifest.skills.map((entry) => entry.id),
+      ...manifest.agents.map((entry) => entry.id),
+      ...manifest.workflows.map((entry) => entry.id),
+      ...manifest.contextAssembly.map((entry) => entry.id),
+      ...manifest.aiModels.map((entry) => entry.id),
+    ]);
+    const recorded = new Set(
+      KNOWLEDGE_MANAGEMENT_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
+    );
+    for (const id of capabilityIds) {
+      expect(recorded.has(id)).toBe(true);
+    }
+    for (const record of KNOWLEDGE_MANAGEMENT_VIEW_DISPOSITIONS) {
       expect(capabilityIds.has(record.viewId)).toBe(false);
     }
   });

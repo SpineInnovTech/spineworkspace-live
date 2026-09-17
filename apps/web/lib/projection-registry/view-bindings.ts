@@ -124,6 +124,14 @@ export const REVIEWED_CAMPAIGNS_VIEW_IDS = [
   "attribution",
   "performance",
 ] as const;
+export const REVIEWED_KNOWLEDGE_MANAGEMENT_VIEW_IDS = [
+  "dashboard",
+  "knowledge-hub",
+  "articles",
+  "documents",
+  "policies",
+  "procedures",
+] as const;
 export const REVIEWED_MARKETING_VIEW_IDS = [
   "dashboard",
   "campaigns",
@@ -2981,6 +2989,242 @@ export const CAMPAIGNS_CAPABILITY_DISPOSITIONS: readonly CampaignsDispositionRec
     "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
 }));
 
+export const KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
+  {
+    projectionId: "knowledge-management",
+    host: "knowledge-management.spineworkspace.com",
+    viewId: "dashboard",
+    viewKind: "dashboard",
+    viewEntity: "knowledge_metric",
+    entityKinds: ["knowledge_metric"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/knowledge-management-view.tsx",
+      sourceExport: "KnowledgeManagementView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor knowledge-overview surface into an authorized knowledge dashboard over Spine knowledge_metric records; value, unit, trend, and period render verbatim — no metric is recomputed and no coverage or freshness verdict is inferred.",
+    receivingAdapter: "knowledge-management.dashboard",
+    readQuery: "projection.knowledge-management.dashboard",
+    governedCommands: ["knowledge-management.metric.propose-update"],
+    capabilityIds: [
+      "knowledge-management.dashboard.read",
+      "knowledge-management.metric.update.propose",
+    ],
+    canvasBlockIds: [
+      "knowledge-management.dashboard.records",
+      "knowledge-management.dashboard.continuity",
+    ],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "knowledge-management.dashboard.authorized-dashboard",
+  },
+  {
+    projectionId: "knowledge-management",
+    host: "knowledge-management.spineworkspace.com",
+    viewId: "knowledge-hub",
+    viewKind: "canvas",
+    viewEntity: "article",
+    entityKinds: ["article"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/knowledge-management-view.tsx",
+      sourceExport: "KnowledgeManagementView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor knowledge-hub vocabulary into an authorized article canvas over Spine article records; category, status, author, and tags render verbatim — no completeness, coverage, or quality verdict is inferred and no publish action is performed.",
+    receivingAdapter: "knowledge-management.knowledge-hub",
+    readQuery: "projection.knowledge-management.knowledge-hub",
+    governedCommands: ["knowledge-management.article.propose-update"],
+    capabilityIds: [
+      "knowledge-management.hub.read",
+      "knowledge-management.article.update.propose",
+    ],
+    canvasBlockIds: [
+      "knowledge-management.knowledge-hub.canvas",
+      "knowledge-management.knowledge-hub.continuity",
+    ],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "knowledge-management.knowledge-hub.authorized-canvas",
+  },
+  {
+    projectionId: "knowledge-management",
+    host: "knowledge-management.spineworkspace.com",
+    viewId: "articles",
+    viewKind: "table",
+    viewEntity: "article",
+    entityKinds: ["article"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/knowledge-management-view.tsx",
+      sourceExport: "KnowledgeManagementView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor article vocabulary into an authorized article table over Spine article records; category, status, author, published date, and views render verbatim — no article is scored or ranked and no freshness verdict is inferred from dates.",
+    receivingAdapter: "knowledge-management.articles",
+    readQuery: "projection.knowledge-management.articles",
+    governedCommands: ["knowledge-management.article.propose-update"],
+    capabilityIds: [
+      "knowledge-management.articles.read",
+      "knowledge-management.article.update.propose",
+    ],
+    canvasBlockIds: [
+      "knowledge-management.articles.table",
+      "knowledge-management.articles.continuity",
+    ],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "knowledge-management.articles.authorized-table",
+  },
+  {
+    projectionId: "knowledge-management",
+    host: "knowledge-management.spineworkspace.com",
+    viewId: "documents",
+    viewKind: "table",
+    viewEntity: "document",
+    entityKinds: ["document"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/documents-view.tsx",
+      sourceExport: "DocumentsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor document vocabulary into an authorized document table over Spine document records; type, category, status, owner, and updated date render verbatim — no staleness verdict is inferred from dates and no document content is fetched by this surface.",
+    receivingAdapter: "knowledge-management.documents",
+    readQuery: "projection.knowledge-management.documents",
+    governedCommands: ["knowledge-management.document.propose-update"],
+    capabilityIds: [
+      "knowledge-management.documents.read",
+      "knowledge-management.document.update.propose",
+    ],
+    canvasBlockIds: [
+      "knowledge-management.documents.table",
+      "knowledge-management.documents.continuity",
+    ],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "knowledge-management.documents.authorized-table",
+  },
+  {
+    projectionId: "knowledge-management",
+    host: "knowledge-management.spineworkspace.com",
+    viewId: "policies",
+    viewKind: "table",
+    viewEntity: "policy",
+    entityKinds: ["policy"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/legal-compliance-view.tsx",
+      sourceExport: "LegalComplianceView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor policy-record vocabulary into an authorized policy table over Spine policy records; status, owner, effective date, and review date render verbatim — no compliance or enforcement verdict is inferred from dates and no policy action is performed.",
+    receivingAdapter: "knowledge-management.policies",
+    readQuery: "projection.knowledge-management.policies",
+    governedCommands: ["knowledge-management.policy.propose-update"],
+    capabilityIds: [
+      "knowledge-management.policies.read",
+      "knowledge-management.policy.update.propose",
+    ],
+    canvasBlockIds: [
+      "knowledge-management.policies.table",
+      "knowledge-management.policies.continuity",
+    ],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "knowledge-management.policies.authorized-table",
+  },
+  {
+    projectionId: "knowledge-management",
+    host: "knowledge-management.spineworkspace.com",
+    viewId: "procedures",
+    viewKind: "table",
+    viewEntity: "procedure",
+    entityKinds: ["procedure"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/bizops/views/knowledge-management-view.tsx",
+      sourceExport: "KnowledgeManagementView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor SOP vocabulary into an authorized procedure table over Spine procedure records; category, status, owner, and step counts render verbatim — step completion renders only when authorized and no readiness verdict is inferred from it.",
+    receivingAdapter: "knowledge-management.procedures",
+    readQuery: "projection.knowledge-management.procedures",
+    governedCommands: ["knowledge-management.procedure.propose-update"],
+    capabilityIds: [
+      "knowledge-management.procedures.read",
+      "knowledge-management.procedure.update.propose",
+    ],
+    canvasBlockIds: [
+      "knowledge-management.procedures.table",
+      "knowledge-management.procedures.continuity",
+    ],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "knowledge-management.procedures.authorized-table",
+  },
+] as const;
+
+export interface KnowledgeManagementDispositionRecord
+  extends AccountSuccessDispositionRecord {}
+
+export const KNOWLEDGE_MANAGEMENT_VIEW_DISPOSITIONS: readonly KnowledgeManagementDispositionRecord[] =
+  [
+    {
+      viewId: "taxonomy",
+      disposition: "defer",
+      rationale:
+        "No donor source carries taxonomy or ontology vocabulary anywhere in components/l1 at a21b905 — no taxonomy-record surface exists in the local donor pool and the registered catalog pool (BOOK_APP) is not vendored locally. Deferred until a canonical taxonomy contract or donor evidence exists; the view fails closed rather than fabricating a hierarchy from article categories or tags.",
+    },
+    ...[
+      "knowledge-home",
+      "knowledge-base",
+      "book-of-projects",
+      "episodes",
+      "decisions",
+      "commitments",
+      "learnings",
+      "facts",
+      "doctrine",
+      "search",
+      "triage",
+      "activity",
+    ].map((viewId) => ({
+      viewId,
+      disposition: "defer" as const,
+      rationale:
+        "Donor-catalog-appended id, not a canonical manifest view — appended by the knowledge-management donor catalog but the canonical manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
+    })),
+  ];
+
+/**
+ * Knowledge Management manifest capability surfaces resolve through the
+ * governed capability layer by construction — recorded so the audit accounts
+ * for every manifest surface without pretending they are view bindings.
+ */
+export const KNOWLEDGE_MANAGEMENT_CAPABILITY_DISPOSITIONS: readonly KnowledgeManagementDispositionRecord[] =
+  [
+    "article-draft",
+    "policy-review",
+    "km-twin",
+    "article-review",
+    "policy-expiry",
+    "domain-context",
+    "domain-assistant",
+  ].map((id) => ({
+    viewId: id,
+    disposition: "platform-link" as const,
+    rationale:
+      "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+  }));
+
 export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
   {
     projectionId: "account-success",
@@ -4101,6 +4345,26 @@ const reviewedCampaignsViews = REVIEWED_CAMPAIGNS_VIEW_IDS.map((viewId) => {
   };
 });
 
+const knowledgeManagementManifest = getProjection("knowledge-management");
+const reviewedKnowledgeManagementViews = REVIEWED_KNOWLEDGE_MANAGEMENT_VIEW_IDS.map(
+  (viewId) => {
+    const view = knowledgeManagementManifest.views.find(
+      (candidate) => candidate.id === viewId
+    );
+    if (!view)
+      throw new Error(
+        `Reviewed Knowledge Management view is not in the canonical manifest: ${viewId}`
+      );
+    return {
+      projectionId: "knowledge-management" as const,
+      viewId,
+      host: `${knowledgeManagementManifest.host}.spineworkspace.com`,
+      viewKind: view.kind,
+      viewEntity: view.entity,
+    };
+  }
+);
+
 const BINDING_MAP = compileDonorRuntimeBindings(
   [
     ...SALES_DONOR_RUNTIME_BINDINGS,
@@ -4116,6 +4380,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...PRODUCT_DONOR_RUNTIME_BINDINGS,
     ...OPERATIONS_DONOR_RUNTIME_BINDINGS,
     ...CAMPAIGNS_DONOR_RUNTIME_BINDINGS,
+    ...KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS,
     ...ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
   ],
   [
@@ -4132,6 +4397,7 @@ const BINDING_MAP = compileDonorRuntimeBindings(
     ...reviewedProductViews,
     ...reviewedOperationsViews,
     ...reviewedCampaignsViews,
+    ...reviewedKnowledgeManagementViews,
     ...reviewedAccountSuccessViews,
   ]
 );

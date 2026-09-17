@@ -84,6 +84,12 @@ import { CampaignsSocialAdapter } from "@/components/domain-views/campaigns/soci
 import { CampaignsFormsAdapter } from "@/components/domain-views/campaigns/forms-adapter";
 import { CampaignsAttributionAdapter } from "@/components/domain-views/campaigns/attribution-adapter";
 import { CampaignsPerformanceAdapter } from "@/components/domain-views/campaigns/performance-adapter";
+import { KnowledgeDashboardAdapter } from "@/components/domain-views/knowledge-management/dashboard-adapter";
+import { KnowledgeHubAdapter } from "@/components/domain-views/knowledge-management/knowledge-hub-adapter";
+import { KnowledgeArticlesAdapter } from "@/components/domain-views/knowledge-management/articles-adapter";
+import { KnowledgeDocumentsAdapter } from "@/components/domain-views/knowledge-management/documents-adapter";
+import { KnowledgePoliciesAdapter } from "@/components/domain-views/knowledge-management/policies-adapter";
+import { KnowledgeProceduresAdapter } from "@/components/domain-views/knowledge-management/procedures-adapter";
 import { AtRiskAdapter } from "@/components/domain-views/account-success/at-risk-adapter";
 import { RenewalsAdapter } from "@/components/domain-views/account-success/renewals-adapter";
 import { AccountHealthAdapter } from "@/components/domain-views/account-success/account-health-adapter";
@@ -952,6 +958,66 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
   ),
   "campaigns.performance": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <CampaignsPerformanceAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "knowledge-management.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <KnowledgeDashboardAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "knowledge-management.knowledge-hub": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <KnowledgeHubAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "knowledge-management.articles": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <KnowledgeArticlesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "knowledge-management.documents": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <KnowledgeDocumentsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "knowledge-management.policies": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <KnowledgePoliciesAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "knowledge-management.procedures": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+    <KnowledgeProceduresAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}
