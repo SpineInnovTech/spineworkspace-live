@@ -18,6 +18,18 @@ export interface DonorRuntimeBinding {
   viewKind: ViewKind;
   viewEntity: string;
   entityKinds: readonly string[];
+  /**
+   * Synthesis payload contract. Presence marks the binding as a synthesis
+   * view: the adapter receives only records whose entity type is declared in
+   * allowedKinds, grouped by kind, while primaryKind remains the view's
+   * canonical entity. Multi-kind access is evidence access, not permission
+   * to infer canonical state. Absence means the single-kind entity contract
+   * (entityKinds gates the payload to viewEntity).
+   */
+  payloadContract?: {
+    primaryKind: string;
+    allowedKinds: readonly string[];
+  };
   donor: {
     repository: string;
     commit: string;
@@ -68,6 +80,8 @@ export const REVIEWED_ACCOUNT_SUCCESS_VIEW_IDS = [
   "dashboard",
   "accounts",
   "account-master",
+  "projects",
+  "documents",
 ] as const;
 
 export const SALES_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
@@ -327,7 +341,29 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     viewId: "cs-today",
     viewKind: "dashboard",
     viewEntity: "account",
-    entityKinds: ["account"],
+    entityKinds: [
+      "account",
+      "renewal",
+      "risk",
+      "task",
+      "meeting",
+      "engagement",
+      "outcome",
+      "insight",
+    ],
+    payloadContract: {
+      primaryKind: "account",
+      allowedKinds: [
+        "account",
+        "renewal",
+        "risk",
+        "task",
+        "meeting",
+        "engagement",
+        "outcome",
+        "insight",
+      ],
+    },
     donor: {
       repository: "integratewise/iw-spine-network-mcp",
       commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
@@ -336,12 +372,12 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     },
     decision: "Adapt",
     rationale:
-      "Normalize the donor CS Today surface into an attention-ordered account dashboard over authorized Spine accounts; ordering is driven only by authorized signal severity, and accounts carry health, ARR, and renewal evidence when the metadata provides it — no fabricated priorities.",
+      "Evolve the CS Today surface into the first multi-kind synthesis view: account remains the primary entity while renewals, risks, tasks, meetings, engagements, outcomes, and insights arrive as grouped authorized evidence. The adapter may only filter, count, and rank authorized records — critical risks require verbatim severity, renewals require authorized future dates, open tasks require authorized non-terminal status — never a derived account health, churn, or engagement state.",
     receivingAdapter: "account-success.cs-today",
     readQuery: "projection.account-success.cs-today",
     governedCommands: ["cs.account.propose-engagement"],
-    capabilityIds: ["cs.cs-today.read", "cs.account.engagement.propose"],
-    canvasBlockIds: ["cs.cs-today.attention", "cs.cs-today.continuity"],
+    capabilityIds: ["cs.cs-today.read", "cs.cs-today.synthesis.read", "cs.account.engagement.propose"],
+    canvasBlockIds: ["cs.cs-today.synthesis", "cs.cs-today.attention", "cs.cs-today.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.cs-today.authorized-dashboard",
   },
@@ -585,6 +621,54 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.account-master.authorized-table",
   },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "projects",
+    viewKind: "board",
+    viewEntity: "project",
+    entityKinds: ["project"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/projects-view.tsx",
+      sourceExport: "ProjectsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor projects kanban into an authorized status board over Spine project records; status, owner, dates, progress, priority, and task counts remain independent verbatim evidence — a past-due date is date evidence only and project health is never inferred from lateness, task count, or budget variance.",
+    receivingAdapter: "account-success.projects",
+    readQuery: "projection.account-success.projects",
+    governedCommands: ["cs.project.propose-update"],
+    capabilityIds: ["cs.projects.read", "cs.project.update.propose"],
+    canvasBlockIds: ["cs.projects.board", "cs.projects.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.projects.authorized-board",
+  },
+  {
+    projectionId: "account-success",
+    host: "account-success.spineworkspace.com",
+    viewId: "documents",
+    viewKind: "table",
+    viewEntity: "document",
+    entityKinds: ["document"],
+    donor: {
+      repository: "integratewise/iw-spine-network-mcp",
+      commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb",
+      sourcePath: "components/l1/account-success/documents-view.tsx",
+      sourceExport: "DocumentsView",
+    },
+    decision: "Adapt",
+    rationale:
+      "Normalize the donor documents table into an authorized artifact table over Spine document records; type, version, source/provider, owner, timestamps, and linked account/project render verbatim from authorized metadata — a document's presence in the view is operational evidence, never proof of knowledge promotion, synchronization, or lifecycle state.",
+    receivingAdapter: "account-success.documents",
+    readQuery: "projection.account-success.documents",
+    governedCommands: ["cs.document.propose-link"],
+    capabilityIds: ["cs.documents.read", "cs.document.link.propose"],
+    canvasBlockIds: ["cs.documents.table", "cs.documents.continuity"],
+    contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
+    acceptanceTest: "account-success.documents.authorized-table",
+  },
 ] as const;
 
 export function donorRuntimeBindingKey(binding: ExpectedDonorRuntimeBinding): string {
@@ -621,6 +705,22 @@ function validateDonorRuntimeBinding(binding: DonorRuntimeBinding): void {
   requireNonEmptyStrings(binding.contextualActionPlacements, "contextual action placements", key);
   if (!binding.entityKinds.includes(binding.viewEntity)) {
     throw new Error(`${key} entity kinds must include its canonical view entity`);
+  }
+  if (binding.payloadContract !== undefined) {
+    const { primaryKind, allowedKinds } = binding.payloadContract;
+    if (primaryKind !== binding.viewEntity) {
+      throw new Error(`${key} synthesis primary kind must equal its canonical view entity`);
+    }
+    if (allowedKinds.length === 0 || !allowedKinds.includes(primaryKind)) {
+      throw new Error(`${key} synthesis allowed kinds must include the primary kind`);
+    }
+    const declared = new Set(binding.entityKinds);
+    if (
+      allowedKinds.length !== declared.size ||
+      allowedKinds.some((kind) => !declared.has(kind))
+    ) {
+      throw new Error(`${key} synthesis allowed kinds must equal the declared entity kinds`);
+    }
   }
   if (!isDonorRuntimeAdapterId(binding.receivingAdapter)) {
     throw new Error(`${key} references an unknown receiving adapter`);

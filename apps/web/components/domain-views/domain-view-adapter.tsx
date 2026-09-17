@@ -22,6 +22,8 @@ import { InsightsAdapter } from "@/components/domain-views/account-success/insig
 import { DashboardAdapter } from "@/components/domain-views/account-success/dashboard-adapter";
 import { AccountsAdapter } from "@/components/domain-views/account-success/accounts-adapter";
 import { AccountMasterAdapter } from "@/components/domain-views/account-success/account-master-adapter";
+import { ProjectsAdapter } from "@/components/domain-views/account-success/projects-adapter";
+import { DocumentsAdapter } from "@/components/domain-views/account-success/documents-adapter";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -34,6 +36,9 @@ export interface DomainViewAdapterProps {
   binding: DonorRuntimeBinding;
   viewLabel: string;
   entities: AuthorizedSpineEntity[];
+  /** Synthesis payload slice — populated only when the binding declares
+   * payloadContract; grouped by declared kind, undeclared kinds excluded. */
+  entitiesByKind?: Record<string, AuthorizedSpineEntity[]>;
   signals: AuthorizedSignal[];
   provenance: AuthorizedWorkbenchProvenance;
   selectedId: string | null;
@@ -186,9 +191,16 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.cs-today": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "account-success.cs-today": ({
+    entitiesByKind,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <CsTodayAdapter
-      entities={entities}
+      entitiesByKind={entitiesByKind ?? {}}
       signals={signals}
       provenance={provenance}
       selectedId={selectedId}
@@ -344,6 +356,40 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
     now,
   }) => (
     <AccountMasterAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.projects": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
+    <ProjectsAdapter
+      entities={entities}
+      signals={signals}
+      provenance={provenance}
+      selectedId={selectedId}
+      onSelect={onSelect}
+      now={now}
+    />
+  ),
+  "account-success.documents": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
+    <DocumentsAdapter
       entities={entities}
       signals={signals}
       provenance={provenance}

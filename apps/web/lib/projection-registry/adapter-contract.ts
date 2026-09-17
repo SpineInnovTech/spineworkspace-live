@@ -20,6 +20,8 @@ export const DONOR_RUNTIME_ADAPTER_IDS = [
   "account-success.dashboard",
   "account-success.accounts",
   "account-success.account-master",
+  "account-success.projects",
+  "account-success.documents",
 ] as const;
 
 export type DonorRuntimeAdapterId = (typeof DONOR_RUNTIME_ADAPTER_IDS)[number];

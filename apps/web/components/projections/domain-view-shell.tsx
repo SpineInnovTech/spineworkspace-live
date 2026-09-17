@@ -291,6 +291,27 @@ function entitiesForView(
   return entry?.[1] ?? [];
 }
 
+// Synthesis slicing: the adapter receives only records whose entity type is
+// declared in the binding's allowedKinds, grouped by declared kind. Undeclared
+// kinds in the authorized payload never reach the adapter; a declared kind
+// absent from the payload simply has no group.
+export function synthesisEntitiesForView(
+  payload: { workbench: { entities: Record<string, AuthorizedSpineEntity[]> } },
+  binding: { payloadContract?: { allowedKinds: readonly string[] } }
+): Record<string, AuthorizedSpineEntity[]> {
+  const grouped: Record<string, AuthorizedSpineEntity[]> = {};
+  for (const kind of binding.payloadContract?.allowedKinds ?? []) {
+    const records =
+      payload.workbench.entities[kind] ??
+      Object.entries(payload.workbench.entities).find(
+        ([entityType]) => entityType.toLowerCase() === kind.toLowerCase()
+      )?.[1] ??
+      [];
+    if (records.length > 0) grouped[kind] = records;
+  }
+  return grouped;
+}
+
 function actionForEntity(
   payload: AuthorizedProjectionPayload,
   entityId: string
@@ -477,7 +498,13 @@ export function DomainViewShell({
       </HonestState>
     );
   }
-  const entities = entitiesForView(payload, view);
+  const entitiesByKind =
+    runtimeBinding?.payloadContract !== undefined
+      ? synthesisEntitiesForView(payload, runtimeBinding)
+      : undefined;
+  const entities = entitiesByKind
+    ? Object.values(entitiesByKind).flat()
+    : entitiesForView(payload, view);
   const selected = entities.find((candidate) => candidate.id === selectedId) ?? null;
   const proposal = proposalForAuthority(profile, payload);
   const partial = payload.metadata.cache_misses.length > 0 || activeContextState !== "available";
@@ -561,6 +588,7 @@ export function DomainViewShell({
                 binding={runtimeBinding}
                 viewLabel={view.label}
                 entities={entities}
+                entitiesByKind={entitiesByKind}
                 signals={payload.workbench.signals}
                 provenance={payload.metadata}
                 selectedId={selectedId}

@@ -699,13 +699,13 @@ describe("cs host alias resolution", () => {
     description: "Accounts with churn or renewal risk",
   };
 
-  const documentsView: ResolvedWorkView = {
-    id: "documents",
-    label: "Documents",
-    path: "documents",
-    kind: "table",
-    entity: "document",
-    description: "Account documents and artifacts",
+  const account360View: ResolvedWorkView = {
+    id: "account-360",
+    label: "Account 360",
+    path: "account-360",
+    kind: "dashboard",
+    entity: "account",
+    description: "Single-account 360 — canonical identity, signals, work, evidence",
   };
 
   const accountEntity = {
@@ -787,20 +787,69 @@ describe("cs host alias resolution", () => {
     expect(screen.getByRole("button", { name: "Select Acme Corp" })).toBeTruthy();
   });
 
-  it("does not silently inherit: an unbound view under the cs alias renders the canonical fallback", () => {
-    const unboundDocument = {
+  it("slices the cs-today payload to declared kinds before the synthesis adapter runs", () => {
+    const csTodayView: ResolvedWorkView = {
+      id: "cs-today",
+      label: "CS Today",
+      path: "cs-today",
+      kind: "dashboard",
+      entity: "account",
+      description: "CS daily operating surface",
+    };
+    const riskEntity = {
       ...accountEntity,
-      id: "doc-1",
-      entity_type: "document",
-      name: "Globex Contract",
+      id: "risk-1",
+      entity_type: "risk",
+      name: "Champion exit",
+      metadata: { severity: "critical", status: "open" },
+    };
+    const undeclaredDeal = {
+      ...accountEntity,
+      id: "deal-1",
+      entity_type: "deal",
+      name: "Undeclared deal",
       metadata: {},
     };
     render(
       <DomainViewShell
         status="ready"
-        requestedViewPath="documents"
-        view={documentsView}
-        authorizedPayload={csPayload(documentsView, { document: [unboundDocument] })}
+        requestedViewPath="cs-today"
+        view={csTodayView}
+        authorizedPayload={csPayload(csTodayView, {
+          account: [accountEntity],
+          risk: [riskEntity],
+          deal: [undeclaredDeal],
+        })}
+        activeContext={null}
+        now={now}
+      />
+    );
+
+    expect(screen.getByText("Today truth")).toBeTruthy();
+    expect(screen.getByText("Champion exit")).toBeTruthy();
+    // The undeclared kind never reaches the synthesis adapter.
+    expect(screen.queryByText("Undeclared deal")).toBeNull();
+    expect(
+      screen.getByText(
+        (_, element) =>
+          element?.textContent === "2 authorized records across 2 kinds"
+      )
+    ).toBeTruthy();
+  });
+
+  it("does not silently inherit: an unbound view under the cs alias renders the canonical fallback", () => {
+    const unboundAccount = {
+      ...accountEntity,
+      id: "account-2",
+      name: "Globex Inc",
+      metadata: {},
+    };
+    render(
+      <DomainViewShell
+        status="ready"
+        requestedViewPath="account-360"
+        view={account360View}
+        authorizedPayload={csPayload(account360View, { account: [unboundAccount] })}
         activeContext={null}
         now={now}
       />
@@ -808,7 +857,7 @@ describe("cs host alias resolution", () => {
 
     expect(screen.queryByText("Risk truth")).toBeNull();
     expect(screen.getByRole("status", { name: "Source freshness" })).toBeTruthy();
-    expect(screen.getByText("Globex Contract")).toBeTruthy();
+    expect(screen.getByText("Globex Inc")).toBeTruthy();
   });
 
   it("fails closed for an unreviewed view under the cs alias", () => {

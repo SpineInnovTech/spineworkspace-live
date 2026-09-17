@@ -27,6 +27,9 @@ import { InsightsAdapter } from "@/components/domain-views/account-success/insig
 import { DashboardAdapter } from "@/components/domain-views/account-success/dashboard-adapter";
 import { AccountsAdapter } from "@/components/domain-views/account-success/accounts-adapter";
 import { AccountMasterAdapter } from "@/components/domain-views/account-success/account-master-adapter";
+import { ProjectsAdapter } from "@/components/domain-views/account-success/projects-adapter";
+import { DocumentsAdapter } from "@/components/domain-views/account-success/documents-adapter";
+import { synthesisEntitiesForView } from "@/components/projections/domain-view-shell";
 import type {
   AuthorizedSignal,
   AuthorizedSpineEntity,
@@ -189,6 +192,8 @@ describe("explicit donor runtime bindings", () => {
       "components/domain-views/account-success/dashboard-adapter.tsx",
       "components/domain-views/account-success/accounts-adapter.tsx",
       "components/domain-views/account-success/account-master-adapter.tsx",
+      "components/domain-views/account-success/projects-adapter.tsx",
+      "components/domain-views/account-success/documents-adapter.tsx",
       "components/domain-views/account-success/shared.tsx",
     ]) {
       const source = readFileSync(resolve(process.cwd(), path), "utf8");
@@ -280,6 +285,10 @@ describe("explicit donor runtime bindings", () => {
         viewEntity: "account",
         donor: expect.objectContaining({ commit: "a21b905df2aadddca2d3f88b4d8b5a48ba985dbb" }),
         receivingAdapter: "account-success.cs-today",
+        payloadContract: expect.objectContaining({
+          primaryKind: "account",
+          allowedKinds: expect.arrayContaining(["account", "risk", "renewal", "task"]),
+        }),
       })
     );
     expect(compiled.get("account-success/contacts")).toEqual(
@@ -362,8 +371,76 @@ describe("explicit donor runtime bindings", () => {
         receivingAdapter: "account-success.account-master",
       })
     );
+    expect(compiled.get("account-success/projects")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "board",
+        viewEntity: "project",
+        receivingAdapter: "account-success.projects",
+      })
+    );
+    expect(compiled.get("account-success/documents")).toEqual(
+      expect.objectContaining({
+        host: "account-success.spineworkspace.com",
+        viewKind: "table",
+        viewEntity: "document",
+        receivingAdapter: "account-success.documents",
+      })
+    );
     expect(getDonorRuntimeBinding("account-success", "at-risk")?.viewEntity).toBe("account");
-    expect(getDonorRuntimeBinding("account-success", "documents")).toBeNull();
+    expect(getDonorRuntimeBinding("account-success", "account-360")).toBeNull();
+  });
+
+  it("enforces synthesis contract consistency on the cs-today binding", () => {
+    const synthesis = ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS.find(
+      (binding) => binding.viewId === "cs-today"
+    )!;
+    const expected = [
+      {
+        projectionId: "account-success" as const,
+        viewId: "cs-today",
+        host: "account-success.spineworkspace.com",
+        viewKind: "dashboard" as const,
+        viewEntity: "account",
+      },
+    ];
+    expect(() =>
+      compileDonorRuntimeBindings(
+        [
+          {
+            ...synthesis,
+            payloadContract: { primaryKind: "risk", allowedKinds: [...synthesis.entityKinds] },
+          },
+        ],
+        expected
+      )
+    ).toThrow(/primary kind/i);
+    expect(() =>
+      compileDonorRuntimeBindings(
+        [
+          {
+            ...synthesis,
+            payloadContract: { primaryKind: "account", allowedKinds: ["account", "deal"] },
+          },
+        ],
+        expected
+      )
+    ).toThrow(/allowed kinds/i);
+    const sliced = synthesisEntitiesForView(
+      {
+        workbench: {
+          entities: {
+            account: [entity("acct-1", "Acme", {})],
+            risk: [entity("r-1", "Champion exit", {})],
+            deal: [entity("d-1", "Undeclared deal", {})],
+          },
+        },
+      },
+      synthesis
+    );
+    expect(Object.keys(sliced).sort()).toEqual(["account", "risk"]);
+    expect(sliced.account).toHaveLength(1);
+    expect(sliced.risk).toHaveLength(1);
   });
 
   it("resolves the cs host alias to the canonical account-success projection without a parallel registry", () => {
@@ -1260,15 +1337,16 @@ describe("CalendarAdapter", () => {
   });
 });
 
-describe("CsTodayAdapter (cs host alias surface)", () => {
-  function account(
+describe("CsTodayAdapter (multi-kind synthesis surface)", () => {
+  function record(
     id: string,
+    type: string,
     name: string,
     metadata: Record<string, unknown>
   ): AuthorizedSpineEntity {
     return {
       id,
-      entity_type: "account",
+      entity_type: type,
       name,
       status: typeof metadata.status === "string" ? metadata.status : undefined,
       metadata,
@@ -1297,17 +1375,51 @@ describe("CsTodayAdapter (cs host alias surface)", () => {
     };
   }
 
+  function defaultKinds(): Record<string, AuthorizedSpineEntity[]> {
+    return {
+      account: [
+        record("acct-1", "account", "Acme Corp", {
+          health_score: 42,
+          arr: 120000,
+          csm: "Maya",
+          renewal_date: "2026-09-01",
+          status: "active",
+        }),
+        record("acct-2", "account", "Globex", { health_score: 88, status: "active" }),
+      ],
+      renewal: [
+        record("ren-1", "renewal", "Acme renewal", {
+          renewal_date: "2026-08-20",
+          status: "open",
+          account: "Acme Corp",
+        }),
+      ],
+      task: [
+        record("t-1", "task", "Prep QBR", { status: "open", due_date: "2026-08-12" }),
+        record("t-2", "task", "Closed work", { status: "done" }),
+      ],
+      meeting: [
+        record("m-1", "meeting", "Weekly sync", { start_time: "2026-08-10T15:00:00.000Z" }),
+      ],
+      risk: [
+        record("r-1", "risk", "Champion exit", { severity: "critical", status: "open" }),
+        record("r-2", "risk", "Adoption dip", {
+          likelihood: "high",
+          impact: "high",
+          status: "open",
+        }),
+      ],
+      insight: [
+        record("i-1", "insight", "Usage dropped", {
+          date_generated: "2026-08-08",
+          insight_type: "risk",
+        }),
+      ],
+    };
+  }
+
   function renderToday(
-    records: AuthorizedSpineEntity[] = [
-      account("acct-1", "Acme Corp", {
-        health_score: 42,
-        arr: 120000,
-        csm: "Maya",
-        renewal_date: "2026-09-01",
-        status: "active",
-      }),
-      account("acct-2", "Globex", { health_score: 88, status: "active" }),
-    ],
+    byKind: Record<string, AuthorizedSpineEntity[]> = defaultKinds(),
     signals: AuthorizedSignal[] = [
       accountSignal("sig-1", "acct-2", "critical"),
       accountSignal("sig-2", "acct-1", "low"),
@@ -1316,7 +1428,7 @@ describe("CsTodayAdapter (cs host alias surface)", () => {
   ) {
     render(
       <CsTodayAdapter
-        entities={records}
+        entitiesByKind={byKind}
         signals={signals}
         provenance={provenance}
         selectedId={null}
@@ -1327,31 +1439,119 @@ describe("CsTodayAdapter (cs host alias surface)", () => {
     return onSelect;
   }
 
-  it("orders accounts by worst authorized signal severity and renders evidence columns", () => {
+  it("renders authorized multi-kind sections and account evidence columns", () => {
     renderToday();
     const rows = screen.getAllByRole("row").slice(1);
-    expect(within(rows[0]!).getByText("Globex")).toBeTruthy();
-    expect(within(rows[1]!).getByText("Acme Corp")).toBeTruthy();
+    expect(within(rows[0]!).getByText("Acme Corp")).toBeTruthy();
+    expect(within(rows[1]!).getByText("Globex")).toBeTruthy();
     expect(screen.getByText("Today truth")).toBeTruthy();
     expect(screen.getByText("$120,000")).toBeTruthy();
     expect(screen.getByText("Maya")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /Renewals due soon/ })).toBeTruthy();
+    expect(screen.getByText("Acme renewal")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /Open tasks/ })).toBeTruthy();
+    expect(screen.getByText("Prep QBR")).toBeTruthy();
+    expect(screen.queryByText("Closed work")).toBeNull();
+    expect(screen.getByRole("heading", { name: /Upcoming meetings/ })).toBeTruthy();
+    expect(screen.getByText("Weekly sync")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /Critical risks/ })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: /Recent insights/ })).toBeTruthy();
+    expect(screen.getByText("Usage dropped")).toBeTruthy();
     expect(screen.getByLabelText("CS Today continuity")).toBeTruthy();
   });
 
-  it("discloses missing evidence rather than fabricating values", () => {
-    renderToday([account("acct-b", "Bare Co", {})], []);
-    expect(screen.getAllByText("Not available").length).toBeGreaterThanOrEqual(3);
-    expect(screen.getByText("Bare Co")).toBeTruthy();
+  it("surfaces explicit critical severity but never derives it from likelihood × impact", () => {
+    renderToday();
+    const critical = screen.getByRole("region", { name: "Critical risks" });
+    expect(within(critical).getByText("Champion exit")).toBeTruthy();
+    expect(within(critical).getByText(/severity critical/)).toBeTruthy();
+    // High likelihood × high impact without an authorized severity is never
+    // promoted into the critical section.
+    expect(within(critical).queryByText("Adoption dip")).toBeNull();
+    expect(screen.queryByText("Adoption dip")).toBeNull();
+    expect(screen.getByText(/1 other authorized risk/)).toBeTruthy();
+  });
+
+  it("surfaces renewals inside 30 days but never a past renewal", () => {
+    renderToday({
+      renewal: [
+        record("ren-past", "renewal", "Lapsed renewal", { renewal_date: "2026-07-01" }),
+        record("ren-future", "renewal", "Upcoming renewal", { renewal_date: "2026-08-30" }),
+        record("ren-far", "renewal", "Far renewal", { renewal_date: "2026-12-31" }),
+      ],
+    });
+    const section = screen.getByRole("region", { name: "Renewals due soon" });
+    expect(within(section).getByText("Upcoming renewal")).toBeTruthy();
+    expect(screen.queryByText("Lapsed renewal")).toBeNull();
+    expect(screen.queryByText("Far renewal")).toBeNull();
+    expect(screen.getByText(/2 outside the 30-day window/)).toBeTruthy();
+  });
+
+  it("discloses tasks without authorized status instead of assuming them open", () => {
+    renderToday({
+      task: [
+        record("t-open", "task", "Confirmed open", { status: "open" }),
+        record("t-mystery", "task", "Mystery task", {}),
+      ],
+    });
+    const section = screen.getByRole("region", { name: "Open tasks" });
+    expect(within(section).getByText("Confirmed open")).toBeTruthy();
+    expect(screen.queryByText("Mystery task")).toBeNull();
+    expect(screen.getByText(/1 without a status/)).toBeTruthy();
+  });
+
+  it("cannot manufacture health, risk, or status from unrelated metadata", () => {
+    renderToday({
+      account: [
+        record("acct-x", "account", "Strange Co", {
+          churn_probability: 0.9,
+          computed_band: "red",
+          inferred_risk: "critical",
+        }),
+      ],
+    });
+    const row = screen.getByRole("row", { name: /Strange Co/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(3);
+    expect(screen.queryByText(/churn/i)).toBeNull();
+    expect(screen.queryByText(/\bRed\b/)).toBeNull();
+    expect(screen.getByText(/1 without an authorized health score/)).toBeTruthy();
+  });
+
+  it("renders an honest partial state when declared kinds are missing", () => {
+    renderToday({
+      account: [record("acct-1", "account", "Acme Corp", { health_score: 55 })],
+    });
+    expect(
+      screen.getByText(
+        (_, element) => element?.textContent === "1 authorized records across 1 kind"
+      )
+    ).toBeTruthy();
+    expect(screen.getByText("No authorized renewals due within 30 days.")).toBeTruthy();
+    expect(screen.getByText("No authorized open tasks were returned.")).toBeTruthy();
+    expect(
+      screen.getByText("No authorized risks carry an explicit critical severity.")
+    ).toBeTruthy();
+    expect(screen.getByText("Acme Corp")).toBeTruthy();
+    expect(screen.getByLabelText("CS Today continuity")).toBeTruthy();
+  });
+
+  it("fails closed when the slice carries an undeclared kind", () => {
+    renderToday({
+      account: [record("acct-1", "account", "Acme Corp", {})],
+      deal: [record("d-1", "deal", "Undeclared deal", {})],
+    });
+    expect(screen.getByRole("status", { name: "CS Today unavailable" })).toBeTruthy();
   });
 
   it("renders an honest empty state", () => {
-    renderToday([]);
+    renderToday({});
     expect(screen.getByRole("status", { name: "Empty CS Today" })).toBeTruthy();
   });
 
-  it("fails closed when the authorized payload mixes entity kinds", () => {
-    renderToday([{ ...account("acct-x", "Wrong kind", {}), entity_type: "opportunity" }]);
-    expect(screen.getByRole("status", { name: "CS Today unavailable" })).toBeTruthy();
+  it("discloses missing evidence rather than fabricating values", () => {
+    renderToday({ account: [record("acct-b", "account", "Bare Co", {})] });
+    expect(screen.getAllByText("Not available").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByText("Bare Co")).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -1364,7 +1564,7 @@ describe("CsTodayAdapter (cs host alias surface)", () => {
   it("flags stale spine reads in the continuity rail", () => {
     render(
       <CsTodayAdapter
-        entities={[account("acct-1", "Acme Corp", {})]}
+        entitiesByKind={{ account: [record("acct-1", "account", "Acme Corp", {})] }}
         signals={[]}
         provenance={{ ...provenance, spine_read_at: "2026-08-09T05:00:00.000Z" }}
         selectedId={null}
@@ -2457,5 +2657,231 @@ describe("AccountMasterAdapter", () => {
     const onSelect = renderMaster();
     await user.click(screen.getByRole("button", { name: "Select Acme Corp" }));
     expect(onSelect).toHaveBeenCalledWith("am-1");
+  });
+});
+
+describe("ProjectsAdapter", () => {
+  function project(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "project",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderProjects(
+    records: AuthorizedSpineEntity[] = [
+      project("p-1", "Onboarding rollout", {
+        status: "in-progress",
+        objective: "Complete workspace onboarding",
+        account_name: "Acme Corp",
+        owner: "Maya",
+        progress: 60,
+        priority: "high",
+        start_date: "2026-07-15",
+        due_date: "2026-09-30",
+        task_count: 10,
+        completed_tasks: 6,
+        tags: ["onboarding", "q3"],
+      }),
+      project("p-2", "Integration phase 2", {
+        status: "planning",
+        account_name: "Globex",
+      }),
+      project("p-3", "Unstatused effort", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <ProjectsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("groups projects by authorized status and renders evidence verbatim", () => {
+    renderProjects();
+    expect(screen.getByText("Project truth")).toBeTruthy();
+    const group = screen.getByLabelText("Status: in-progress");
+    const item = within(group).getByRole("button", { name: "Select Onboarding rollout" }).closest("li")!;
+    const scope = within(item);
+    expect(scope.getByText("Complete workspace onboarding")).toBeTruthy();
+    expect(scope.getByText(/Acme Corp · Maya/)).toBeTruthy();
+    expect(scope.getByText("high")).toBeTruthy();
+    expect(scope.getByText(/Jul 15, 2026 → Sep 30, 2026/)).toBeTruthy();
+    expect(scope.getByText("60%")).toBeTruthy();
+    expect(scope.getByText("6/10 tasks")).toBeTruthy();
+    expect(scope.getByText("onboarding · q3")).toBeTruthy();
+    expect(screen.getByText(/1 without a status/)).toBeTruthy();
+    expect(screen.getByLabelText("Projects continuity")).toBeTruthy();
+  });
+
+  it("marks a past due date as date evidence only — never project health", () => {
+    renderProjects([
+      project("p-x", "Late but not at-risk", {
+        status: "in-progress",
+        due_date: "2026-08-01",
+        task_count: 7,
+        budget_variance: -9000,
+      }),
+    ]);
+    const item = screen.getByRole("button", { name: "Select Late but not at-risk" }).closest("li")!;
+    const scope = within(item);
+    expect(scope.getByText(/Aug 1, 2026 \(past due\)/)).toBeTruthy();
+    // Overdue + open tasks + budget variance do not synthesize health.
+    expect(scope.queryByText(/at risk|unhealthy|critical|blocked/i)).toBeNull();
+  });
+
+  it("does not mark terminal or unstatused projects past due", () => {
+    renderProjects([
+      project("p-done", "Finished late", { status: "completed", due_date: "2026-08-01" }),
+      project("p-none", "No status", { due_date: "2026-08-01" }),
+    ]);
+    expect(screen.queryByText(/past due/)).toBeNull();
+  });
+
+  it("discloses missing evidence instead of fabricating completion", () => {
+    renderProjects();
+    const group = screen.getByLabelText("Status: Unspecified");
+    const item = within(group).getByRole("button", { name: "Select Unstatused effort" }).closest("li")!;
+    const scope = within(item);
+    expect(scope.getAllByText(/Not available/).length).toBeGreaterThanOrEqual(2);
+    expect(scope.queryByText(/^0%|0 tasks|in-progress|planning/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderProjects([]);
+    expect(screen.getByRole("status", { name: "Empty projects" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderProjects([{ ...project("p-x", "Wrong kind", {}), entity_type: "account" }]);
+    expect(screen.getByRole("status", { name: "Projects unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderProjects();
+    await user.click(screen.getByRole("button", { name: "Select Onboarding rollout" }));
+    expect(onSelect).toHaveBeenCalledWith("p-1");
+  });
+});
+
+describe("DocumentsAdapter", () => {
+  function document_(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>
+  ): AuthorizedSpineEntity {
+    return {
+      id,
+      entity_type: "document",
+      name,
+      status: typeof metadata.status === "string" ? metadata.status : undefined,
+      metadata,
+      tenant_id: "tenant-1",
+      created_at: "2026-08-01T08:00:00.000Z",
+      updated_at: "2026-08-09T07:30:00.000Z",
+    };
+  }
+
+  function renderDocuments(
+    records: AuthorizedSpineEntity[] = [
+      document_("d-1", "Q3 Success Plan.pdf", {
+        type: "pdf",
+        version: "v3",
+        source: "google-drive",
+        uploaded_by: "Maya Chen",
+        uploaded_at: "2026-08-02",
+        account_name: "Acme Corp",
+        space: "account",
+      }),
+      document_("d-2", "Rollout checklist", {
+        type: "docx",
+        uploaded_by: "Raj",
+        uploaded_at: "2026-08-05",
+      }),
+      document_("d-3", "Bare artifact", {}),
+    ],
+    onSelect = vi.fn()
+  ) {
+    render(
+      <DocumentsAdapter
+        entities={records}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={onSelect}
+        now={new Date("2026-08-09T08:00:00.000Z")}
+      />
+    );
+    return onSelect;
+  }
+
+  it("renders artifact evidence verbatim: type, version, source, owner, timestamps, linkage", () => {
+    renderDocuments();
+    expect(screen.getByText("Artifact truth")).toBeTruthy();
+    const row = screen.getByRole("row", { name: /Q3 Success Plan\.pdf/ });
+    expect(within(row).getByText("pdf")).toBeTruthy();
+    expect(within(row).getByText("v3")).toBeTruthy();
+    expect(within(row).getByText("google-drive")).toBeTruthy();
+    expect(within(row).getByText("Maya Chen")).toBeTruthy();
+    expect(within(row).getByText("Aug 2, 2026")).toBeTruthy();
+    expect(within(row).getByText("Acme Corp · account")).toBeTruthy();
+    expect(screen.getByText(/2 without a source · 1 without an owner/)).toBeTruthy();
+    expect(screen.getByLabelText("Documents continuity")).toBeTruthy();
+  });
+
+  it("never promotes a document into canonical knowledge or lifecycle state", () => {
+    renderDocuments([
+      document_("d-x", "Old attached doc", {
+        account_name: "Acme Corp",
+        uploaded_at: "2024-01-01",
+        version: "v12",
+      }),
+    ]);
+    const row = screen.getByRole("row", { name: /Old attached doc/ });
+    // Age, version count, and account linkage do not create lifecycle labels.
+    expect(within(row).queryByText(/stale|final|approved|archived/i)).toBeNull();
+    expect(screen.queryByText(/knowledge|promoted|synced|verified/i)).toBeNull();
+  });
+
+  it("discloses missing artifact evidence instead of defaulting it", () => {
+    renderDocuments();
+    const row = screen.getByRole("row", { name: /Bare artifact/ });
+    expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(5);
+    expect(within(row).queryByText(/^v?0|draft|unknown/i)).toBeNull();
+  });
+
+  it("renders an honest empty state", () => {
+    renderDocuments([]);
+    expect(screen.getByRole("status", { name: "Empty documents" })).toBeTruthy();
+  });
+
+  it("fails closed when the authorized payload mixes entity kinds", () => {
+    renderDocuments([{ ...document_("d-x", "Wrong kind", {}), entity_type: "project" }]);
+    expect(screen.getByRole("status", { name: "Documents unavailable" })).toBeTruthy();
+  });
+
+  it("reports selection through onSelect", async () => {
+    const user = userEvent.setup();
+    const onSelect = renderDocuments();
+    await user.click(screen.getByRole("button", { name: "Select Q3 Success Plan.pdf" }));
+    expect(onSelect).toHaveBeenCalledWith("d-1");
   });
 });
