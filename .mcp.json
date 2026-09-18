@@ -3,9 +3,7 @@
     "integratewise": {
       "type": "stdio",
       "command": "node",
-      "args": [
-        "scripts/integratewise-mcp-bridge.mjs"
-      ],
+      "args": ["scripts/integratewise-mcp-bridge.mjs"],
       "env": {
         "INTEGRATEWISE_MCP_URL": "https://mcp.integratewise.ai",
         "INTEGRATEWISE_TENANT_ID": "integratewise",
@@ -15,19 +13,14 @@
     "omniroute": {
       "type": "stdio",
       "command": "npx",
-      "args": [
-        "-y",
-        "@omniroute/mcp-server"
-      ],
+      "args": ["-y", "@omniroute/mcp-server"],
       "env": {
         "OMNIROUTE_API_KEY": "REMOVED-SECRET"
       }
     },
     "Perplexity": {
       "command": "/usr/local/bin/node",
-      "args": [
-        "/Users/nirmal/.perplexity-mcp/start.mjs"
-      ],
+      "args": ["/Users/nirmal/.perplexity-mcp/start.mjs"],
       "env": {},
       "type": "stdio"
     },
@@ -38,6 +31,13 @@
     "mintlify-index": {
       "type": "http",
       "url": "https://index.mintlify.com/mcp"
+    },
+    "devin": {
+      "type": "http",
+      "url": "https://mcp.devin.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:devin_api_key}"
+      }
     }
   },
   "inputs": [
@@ -58,6 +58,12 @@
       "type": "promptString",
       "description": "OmniRoute API key for model access",
       "default": "REMOVED-SECRET"
+    },
+    {
+      "id": "devin_api_key",
+      "type": "promptString",
+      "description": "Devin API key (service user key) for the Devin MCP server",
+      "default": ""
     }
   ]
 }
