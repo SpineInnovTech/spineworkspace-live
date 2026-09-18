@@ -82,6 +82,10 @@ export interface ExecutionPlan {
   readonly correlationId: string;
   readonly createdAt: string;
 
+  /** Continuity anchors carried from the originating context into promotion. */
+  readonly workId?: string;
+  readonly entityId?: string;
+
   /** SHA-256 over every field above. Recomputed downstream to detect tampering. */
   readonly planHash: string;
 }
@@ -126,6 +130,8 @@ export async function createExecutionPlan(input: CreateExecutionPlanInput): Prom
       `${resolved.tenantId}:${resolved.toolCapability.id}:${context.correlationId}`,
     correlationId: context.correlationId,
     createdAt: input.createdAt ?? new Date().toISOString(),
+    workId: context.workId,
+    entityId: context.entityId,
   } as const;
 
   const plan: ExecutionPlan = {

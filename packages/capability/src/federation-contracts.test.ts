@@ -58,9 +58,11 @@ describe("planHash regression (additive federation fields must not touch the imm
   it("produces a stable, pinned planHash for a fixed input", async () => {
     const plan = await createExecutionPlan(fixedPlanInput());
     // Pinned expected hash: if this changes, the additive fields altered the
-    // immutable plan body and broke the approval binding.
+    // immutable plan body and broke the approval binding. The continuity
+    // anchors (workId/entityId) are part of the hashed body — they bind the
+    // approved plan to the work item and entity that motivated it.
     expect(plan.planHash).toBe(
-      "132584bad22c0d6286e9e38b3193482614f9d65ec5b7b81861f7fa7e8436ebbf"
+      "fbf7ed0f531f928f62ad0f049be029ab6361bb44ac05923d32f4290b5ed3a12f"
     );
     expect(await verifyPlanIntegrity(plan)).toBe(true);
   });
@@ -81,7 +83,7 @@ describe("planHash regression (additive federation fields must not touch the imm
     expect((plan as unknown as Record<string, unknown>).transport).toBeUndefined();
     // Same input except the descriptive transport → identical planHash.
     expect(plan.planHash).toBe(
-      "132584bad22c0d6286e9e38b3193482614f9d65ec5b7b81861f7fa7e8436ebbf"
+      "fbf7ed0f531f928f62ad0f049be029ab6361bb44ac05923d32f4290b5ed3a12f"
     );
   });
 });

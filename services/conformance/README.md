@@ -44,6 +44,33 @@ Static checks skip cleanly when a sibling repo is absent.
 Each invariant in `src/invariants.ts` cites the canonical sentence it enforces. If an
 invariant here disagrees with the canon, the canon wins and this file is the bug.
 
+## Execution chain (`src/execution-chain.test.ts`)
+
+`EXEC-CHAIN-*` drives `crm.account.update` across the **real service entrypoints** —
+Govern, Hermes, Connector and the Pipeline promotion function — composed in-process
+over `ChainDb` (the union of the D1 statements each service actually issues). The only
+test double is `ProviderTransport`, which occupies the LOADER seam where a managed
+integration or native adapter would reach Salesforce/HubSpot.
+
+| Group | What it proves |
+|---|---|
+| EXEC-CHAIN-01 | Intent → prepare → approval → verified dispatch → provider read-back → reconcile → promotable envelope → queue message carrying the full continuity chain → projection invalidation keys deleted |
+| EXEC-CHAIN-02 | No approval, forged plan, replayed token, and reused idempotency key all refuse before the provider is touched |
+| EXEC-CHAIN-03 | Provider acknowledgement without observable change, provider rejection, and a missing transport binding all fail closed and never promote |
+| EXEC-CHAIN-04 | A foreign-tenant connection is undiscoverable, a Twin intent still requires human approval, and an unknown capability cannot resolve |
+| EXEC-CHAIN-05 | The promotion gate refuses incomplete evidence chains and unreconciled envelopes |
+
+Known boundaries asserted honestly rather than smoothed over:
+
+- A `queued` promotion is not a canonical write — the normalizer has no
+  `execution_outcome` consumer today, so the proven tail ends at queue acceptance
+  plus projection invalidation.
+- `ProviderTransport` is a deterministic stand-in for the LOADER binding; no live
+  Salesforce/HubSpot transport is claimed.
+- The workbench does not emit `CapabilityIntent` (the proposals API is an explicit
+  503 disposition) — the canonical intent entrypoint exercised here is Govern's
+  `POST /v1/capability/prepare`, the same route Twin reaches via the MCP connector.
+
 ## Adding one
 
 Add the entry to `INVARIANTS` with its verbatim canon quote and source, then write the

@@ -137,8 +137,8 @@ export async function executeGoverned(
     reconciliation,
     executionId,
     approvedBy: approval?.approvedBy,
-    workId: undefined,
-    entityId: undefined,
+    workId: plan.workId,
+    entityId: plan.entityId,
   });
 
   return {
