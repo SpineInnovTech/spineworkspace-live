@@ -1,8 +1,10 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 
 import type { ResolvedProjectionProfile } from "@integratewise/workbench-config";
-// Business-context types live in types/index.ts; this file references them in TwinContext.
+// Canonical business-context types live in ./types/index.ts (canonical module);
+// re-exported here because consumers resolve "../types" to THIS file.
 import type { BusinessObjective, BusinessGoal, BusinessKPI } from "./types/index";
+export type { BusinessObjective, BusinessGoal, BusinessKPI };
 // Projection Engine — Canonical Type Contracts
 //
 // This file defines the SOLE contract between the Projection Engine and all
@@ -83,6 +85,13 @@ export interface SharedWorkbench {
   // Canonical Spine State (read-only projection)
   /** Explicit JSON transport shape: entity_type -> authorized entities. */
   entities: Record<string, SpineEntity[]>;
+  tasks: SpineEntity[];
+
+  // Business Context (Semantic Foundation — canonical parity with ./types/index.ts)
+  business_objectives: BusinessObjective[];
+  business_goals: BusinessGoal[];
+  business_kpis: BusinessKPI[];
+  current_priorities: string[];
   relationships: Relationship[];
   timeline: TimelineEvent[];
   /** Work/task items extracted from the same bounded entity set. */
@@ -487,3 +496,17 @@ export interface ProjectionMetadata {
   cache_hits: string[];
   cache_misses: string[];
 }
+
+// ─── Canonical Spine Fabric mapping functions ─────────────────────────────────
+//
+// CanonicalEntityEnvelope → view-model mapping lives in ./types/index.ts, but
+// "../types" imports resolve to THIS file (types.ts shadows types/ in module
+// resolution). Commit b45ee839 added the functions only to the directory module,
+// so EntityAssembler hit "mapSpineEntitiesToView is not a function" at runtime
+// and its catch-block failed closed to an empty entity list.
+export {
+  mapSpineEntityToView,
+  mapSpineEntitiesToView,
+  mapSpineRelationshipToView,
+  mapSpineRelationshipsToView,
+} from "./types/index";
