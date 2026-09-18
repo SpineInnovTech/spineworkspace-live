@@ -43,14 +43,17 @@ secret_name = "SERVICE_SECRET"
 # and is the INTEGRATION_MANAGEMENT target for integratewise-mcp-pool-test.
 [env.test]
 vars = { ENVIRONMENT = "test" }
-[[env.test.secrets_store_secrets]]
-binding = "DATABASE_URL"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DATABASE_URL"
-[[env.test.secrets_store_secrets]]
-binding = "SERVICE_SECRET"
-store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "SERVICE_SECRET"
+# env.test uses plain Worker secrets (wrangler secret put). The secrets-store
+# bindings below do not resolve at runtime under wrangler 4.76 beta — store
+# secrets created without worker scope never reach the isolate.
+# [[env.test.secrets_store_secrets]]
+# binding = "DATABASE_URL"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "DATABASE_URL"
+# [[env.test.secrets_store_secrets]]
+# binding = "SERVICE_SECRET"
+# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+# secret_name = "SERVICE_SECRET"
 
 [env.prod]
 vars = { ENVIRONMENT = "production" }

@@ -405,6 +405,6 @@ function isCapabilityRoute(value: unknown): value is CapabilityRouteDescriptor {
 
 export default {
   fetch(req: Request, env: Bindings) {
-    return buildApp(env).fetch(req);
+    return buildApp(env).fetch(req, env);
   },
 };
