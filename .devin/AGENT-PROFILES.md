@@ -1,6 +1,6 @@
 # Devin Agent Profiles
 
-This directory contains custom Devin subagent profiles tailored for the IntegrateWise project. Each profile is designed to leverage specific MCP servers and tools connected to your Devin environment.
+The `agents/` directory contains custom Devin subagent profiles tailored for the IntegrateWise project. Each profile is designed to leverage specific MCP servers and tools connected to your Devin environment. Profiles live in `agents/` (this file lives outside it deliberately — every `.md` file inside `agents/` is loaded as a subagent profile).
 
 ## Available Profiles
 
