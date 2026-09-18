@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Exec(pnpm)",
+      "Exec(git status)",
+      "Exec(git diff)",
+      "Exec(git log)",
+      "Exec(rg)",
+      "Exec(node)",
+      "Exec(npx)"
+    ]
+  },
+  "read_config_from": {
+    "cursor": true,
+    "windsurf": true,
+    "claude": true
+  },
+  "requiredPlugins": [
+    {
+      "source": "git-subdir",
+      "url": "https://github.com/CognitionAI/devin-marketplace.git",
+      "path": "plugins/cloudflare-ai-gateway",
+      "sha": "43d36914a4394574516638d0366b9cde442102d8"
+    }
+  ],
+  "optionalPlugins": []
+}
