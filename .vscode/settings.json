@@ -107,5 +107,8 @@
   "kiroAgent.enableCodebaseIndexing": true,
   "kiroAgent.enableDebugLogs": true,
   "kiroAgent.enableTabAutocomplete": true,
-  "editor.aiStats.enabled": true
+  "editor.aiStats.enabled": true,
+  "cloudfix-linter.Platforms": [
+    "Terraform"
+  ]
 }
