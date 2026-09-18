@@ -79,51 +79,36 @@
   },
   "coverage": {
     "persisted_integrations": 77,
-    "semantic_capabilities": 64,
-    "mcp_candidate_routes": 69,
-    "connector_candidate_routes": 7,
-    "integrations_without_semantic_mapping": 41,
+    "semantic_capabilities": 88,
+    "mcp_candidate_routes": 105,
+    "connector_candidate_routes": 9,
+    "integrations_without_semantic_mapping": 26,
     "unmapped_integrations": [
       "brave-search",
       "cloudflare-agents",
       "cloudflare-ai-gateway",
-      "cloudflare-api",
-      "cloudflare-audit-logs",
       "cloudflare-bindings",
-      "cloudflare-browser",
       "cloudflare-builds",
       "cloudflare-casb",
-      "cloudflare-containers",
       "cloudflare-dex",
       "cloudflare-dns-analytics",
       "cloudflare-docs",
       "cloudflare-logpush",
-      "cloudflare-observability",
       "context7",
-      "deepwiki",
       "devin",
       "fetch",
-      "filesystem",
       "filesystem-workspace",
-      "github",
-      "infisical",
       "iw-mcp",
-      "iw-spine",
       "local-llama",
       "mcpflare",
-      "memory",
       "netlify",
       "omniroute",
       "openapi-integratewise",
       "perplexity-ask",
-      "playwright",
       "postman",
       "postman-code",
       "sequential-thinking",
-      "terraform",
-      "time",
       "unreal-engine",
-      "vercel",
       "zai-mcp-server"
     ]
   },
@@ -234,6 +219,15 @@
           "tool_binding": "dynamic_discovery",
           "activation": "instant_when_eligible"
         }
+      ],
+      "discovery_keywords": [
+        "calendar",
+        "events",
+        "meetings",
+        "schedule",
+        "customer",
+        "renewal",
+        "qbr"
       ]
     },
     {
@@ -1516,6 +1510,15 @@
           "tool_binding": "dynamic_discovery",
           "activation": "instant_when_eligible"
         }
+      ],
+      "discovery_keywords": [
+        "email",
+        "search",
+        "inbox",
+        "thread",
+        "customer",
+        "renewal",
+        "follow-up"
       ]
     },
     {
@@ -2640,6 +2643,1129 @@
           "tool_binding": "dynamic_discovery",
           "activation": "instant_when_eligible"
         }
+      ]
+    },
+    {
+      "id": "context.business.read",
+      "domain": "context",
+      "name": "Read business context",
+      "description": "Assemble the governed ActiveContextBundle for the current work — entities, KPIs, relationships, memory, evidence, freshness, policy.",
+      "semantic_intent": "what is the governed business context for this work",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "iw-spine",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "context",
+        "business context",
+        "customer",
+        "account",
+        "renewal",
+        "briefing",
+        "kpi"
+      ]
+    },
+    {
+      "id": "context.memory.read",
+      "domain": "context",
+      "name": "Read organizational memory",
+      "description": "Read approved organizational/business memory from Spine — governed continuity, not model recall.",
+      "semantic_intent": "what does the organization remember about this",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "iw-spine",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "memory",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "memory",
+        "history",
+        "continuity",
+        "what happened before",
+        "recall"
+      ]
+    },
+    {
+      "id": "context.discover",
+      "domain": "context",
+      "name": "Discover context sources",
+      "description": "Find which permitted sources can supply context for this work — Perplexity brain/research, repos, docs, connected systems.",
+      "semantic_intent": "where can I get context for this",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "iw-spine",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "Perplexity",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "discover",
+        "find context",
+        "sources",
+        "what can you see",
+        "research"
+      ]
+    },
+    {
+      "id": "capability.discover",
+      "domain": "context",
+      "name": "Discover semantic capabilities",
+      "description": "Resolve a natural-language intent to semantic capabilities and lifecycle-eligible candidate routes. Discovery only — never execution.",
+      "semantic_intent": "which capabilities can satisfy this intent",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "iw-spine",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "capability",
+        "discover",
+        "intent",
+        "what can you do",
+        "tools"
+      ]
+    },
+    {
+      "id": "connector.discover",
+      "domain": "context",
+      "name": "Discover connectors and integrations",
+      "description": "List persisted integrations and lifecycle states, including dormant/disabled entries. Persisted does not mean activated.",
+      "semantic_intent": "what integrations and connectors exist",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "iw-spine",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "connector",
+        "integration",
+        "discover",
+        "connected",
+        "lifecycle"
+      ]
+    },
+    {
+      "id": "connector.report",
+      "domain": "context",
+      "name": "Report host-connected connectors",
+      "description": "Accept a host-reported connected-connector projection. Credential-shaped fields are rejected; Nango-owned connections are never downgraded.",
+      "semantic_intent": "report connectors already connected in a host",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "write",
+        "risk_class": "medium",
+        "reversibility": "reversible",
+        "requires_approval": true
+      },
+      "evidence_requirements": [
+        "governance_decision",
+        "execution_receipt",
+        "observed_effect",
+        "reconciliation_record"
+      ],
+      "policy_refs": [
+        "capability.write.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "iw-spine",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "connector",
+        "report",
+        "host",
+        "connected",
+        "sync"
+      ]
+    },
+    {
+      "id": "crm.opportunity.read",
+      "domain": "crm",
+      "name": "Read opportunity/deal state",
+      "description": "Read renewal-stage, pipeline, and opportunity records for a customer account across the bound CRM.",
+      "semantic_intent": "read opportunity or renewal-stage data for a customer",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "attio",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "hubspot",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "connector",
+          "source_kinds": [
+            "managed",
+            "iw-native"
+          ],
+          "provider": "salesforce",
+          "connection_type": "salesforce",
+          "operation": "sobjects.Opportunity.query",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "connector",
+          "source_kinds": [
+            "managed",
+            "iw-native"
+          ],
+          "provider": "hubspot",
+          "connection_type": "hubspot",
+          "operation": "crm.objects.deals.search",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "opportunity",
+        "deal",
+        "renewal",
+        "stage",
+        "pipeline",
+        "customer"
+      ]
+    },
+    {
+      "id": "repo.read",
+      "domain": "engineering",
+      "name": "Read repository content",
+      "description": "Read files, directories, and code context from the bound source-control repositories.",
+      "semantic_intent": "read repository files and code",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "github",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "deepwiki",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "filesystem",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "repo",
+        "repository",
+        "code",
+        "files",
+        "read",
+        "source"
+      ]
+    },
+    {
+      "id": "repo.history.read",
+      "domain": "engineering",
+      "name": "Read repository history",
+      "description": "Read commit history, blame, and change context from bound repositories.",
+      "semantic_intent": "read git history and blame",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "github",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "deepwiki",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "history",
+        "commits",
+        "blame",
+        "git",
+        "changes"
+      ]
+    },
+    {
+      "id": "repo.pr.read",
+      "domain": "engineering",
+      "name": "Read pull requests",
+      "description": "Read pull/merge request state, diffs, reviews, and checks from bound repositories.",
+      "semantic_intent": "read pull request state and reviews",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "github",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "pr",
+        "pull request",
+        "review",
+        "merge",
+        "diff"
+      ]
+    },
+    {
+      "id": "repo.pr.create",
+      "domain": "engineering",
+      "name": "Create pull request",
+      "description": "Create a pull request on a bound repository. Consequential — governed write with approval.",
+      "semantic_intent": "open a pull request",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "write",
+        "risk_class": "medium",
+        "reversibility": "reversible",
+        "requires_approval": true
+      },
+      "evidence_requirements": [
+        "governance_decision",
+        "execution_receipt",
+        "observed_effect",
+        "reconciliation_record"
+      ],
+      "policy_refs": [
+        "capability.write.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "github",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "pr",
+        "pull request",
+        "create",
+        "open",
+        "merge request"
+      ]
+    },
+    {
+      "id": "repo.issue.manage",
+      "domain": "engineering",
+      "name": "Manage repository issues",
+      "description": "Create, update, or triage issues on a bound repository. Governed write.",
+      "semantic_intent": "create or update repository issues",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "write",
+        "risk_class": "medium",
+        "reversibility": "reversible",
+        "requires_approval": true
+      },
+      "evidence_requirements": [
+        "governance_decision",
+        "execution_receipt",
+        "observed_effect",
+        "reconciliation_record"
+      ],
+      "policy_refs": [
+        "capability.write.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "github",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "issue",
+        "bug",
+        "ticket",
+        "triage",
+        "github"
+      ]
+    },
+    {
+      "id": "deployment.execute",
+      "domain": "infrastructure",
+      "name": "Execute deployment",
+      "description": "Trigger or promote a deployment on the bound hosting platform. High-risk consequential action.",
+      "semantic_intent": "deploy or promote a release",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "write",
+        "risk_class": "high",
+        "reversibility": "compensatable",
+        "requires_approval": true
+      },
+      "evidence_requirements": [
+        "governance_decision",
+        "execution_receipt",
+        "observed_effect",
+        "reconciliation_record"
+      ],
+      "policy_refs": [
+        "capability.write.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "vercel",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "cloudflare-api",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "deploy",
+        "deployment",
+        "release",
+        "promote",
+        "ship",
+        "publish"
+      ]
+    },
+    {
+      "id": "infrastructure.inspect",
+      "domain": "infrastructure",
+      "name": "Inspect infrastructure",
+      "description": "Read infrastructure state — workers, routes, bindings, resources, drift — via bound IaC/cloud surfaces.",
+      "semantic_intent": "inspect current infrastructure state",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "cloudflare-api",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "terraform",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "infrastructure",
+        "inspect",
+        "state",
+        "workers",
+        "bindings",
+        "resources",
+        "drift"
+      ]
+    },
+    {
+      "id": "infrastructure.plan",
+      "domain": "infrastructure",
+      "name": "Plan infrastructure change",
+      "description": "Produce an infrastructure change plan (terraform plan / dry-run) without applying it.",
+      "semantic_intent": "plan an infrastructure change",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "terraform",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "cloudflare-api",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "plan",
+        "terraform",
+        "dry run",
+        "change preview",
+        "iac"
+      ]
+    },
+    {
+      "id": "infrastructure.manage",
+      "domain": "infrastructure",
+      "name": "Manage infrastructure",
+      "description": "Apply infrastructure changes via bound IaC/cloud surfaces. High-risk governed write.",
+      "semantic_intent": "apply infrastructure changes",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "write",
+        "risk_class": "high",
+        "reversibility": "compensatable",
+        "requires_approval": true
+      },
+      "evidence_requirements": [
+        "governance_decision",
+        "execution_receipt",
+        "observed_effect",
+        "reconciliation_record"
+      ],
+      "policy_refs": [
+        "capability.write.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "terraform",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "cloudflare-api",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "apply",
+        "infrastructure",
+        "manage",
+        "provision",
+        "terraform"
+      ]
+    },
+    {
+      "id": "browser.automate",
+      "domain": "engineering",
+      "name": "Automate browser",
+      "description": "Drive a browser session — navigate, extract, interact. Governed write (side effects possible).",
+      "semantic_intent": "automate or control a browser session",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "write",
+        "risk_class": "medium",
+        "reversibility": "reversible",
+        "requires_approval": true
+      },
+      "evidence_requirements": [
+        "governance_decision",
+        "execution_receipt",
+        "observed_effect",
+        "reconciliation_record"
+      ],
+      "policy_refs": [
+        "capability.write.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "playwright",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "cloudflare-browser",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "browser",
+        "automate",
+        "navigate",
+        "click",
+        "screenshot",
+        "playwright"
+      ]
+    },
+    {
+      "id": "compute.sandbox",
+      "domain": "engineering",
+      "name": "Run sandboxed compute",
+      "description": "Execute code in an ephemeral sandbox/container. Governed write.",
+      "semantic_intent": "run code in a sandbox",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "write",
+        "risk_class": "medium",
+        "reversibility": "reversible",
+        "requires_approval": true
+      },
+      "evidence_requirements": [
+        "governance_decision",
+        "execution_receipt",
+        "observed_effect",
+        "reconciliation_record"
+      ],
+      "policy_refs": [
+        "capability.write.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "cloudflare-containers",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "sandbox",
+        "container",
+        "run code",
+        "execute",
+        "ephemeral"
+      ]
+    },
+    {
+      "id": "evidence.get",
+      "domain": "context",
+      "name": "Read evidence records",
+      "description": "Fetch execution receipts, governance decisions, and reconciliation records for prior work.",
+      "semantic_intent": "retrieve evidence for prior work",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "iw-spine",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "evidence",
+        "receipt",
+        "audit",
+        "reconciliation",
+        "proof"
+      ]
+    },
+    {
+      "id": "observability.audit.read",
+      "domain": "observability",
+      "name": "Read audit events",
+      "description": "Read audit-log and security event streams for the tenant.",
+      "semantic_intent": "read audit and security events",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "cloudflare-audit-logs",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "cloudflare-observability",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "audit",
+        "security events",
+        "logs",
+        "compliance"
+      ]
+    },
+    {
+      "id": "action.prepare",
+      "domain": "context",
+      "name": "Prepare governed action",
+      "description": "Resolve a CapabilityIntent into a bound, policy-checked execution plan awaiting approval.",
+      "semantic_intent": "prepare an action for approval and execution",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "iw-spine",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "prepare",
+        "plan",
+        "intent",
+        "approval",
+        "action"
+      ]
+    },
+    {
+      "id": "action.execute",
+      "domain": "context",
+      "name": "Execute governed action",
+      "description": "Execute an approved capability plan inside the trust boundary. High-risk — requires approved plan hash.",
+      "semantic_intent": "execute an approved governed action",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "write",
+        "risk_class": "high",
+        "reversibility": "compensatable",
+        "requires_approval": true
+      },
+      "evidence_requirements": [
+        "governance_decision",
+        "execution_receipt",
+        "observed_effect",
+        "reconciliation_record"
+      ],
+      "policy_refs": [
+        "capability.write.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "iw-spine",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "execute",
+        "run",
+        "action",
+        "approved",
+        "governed"
+      ]
+    },
+    {
+      "id": "secrets.metadata.read",
+      "domain": "identity",
+      "name": "Read secret metadata",
+      "description": "List secret names, versions, and rotation status from the vault. Values never returned.",
+      "semantic_intent": "list secrets metadata without values",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "infisical",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "secrets",
+        "vault",
+        "metadata",
+        "rotation",
+        "infisical"
+      ]
+    },
+    {
+      "id": "utility.time.resolve",
+      "domain": "context",
+      "name": "Resolve time expressions",
+      "description": "Resolve natural-language time/date expressions to concrete timestamps and windows.",
+      "semantic_intent": "resolve a time expression",
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "time",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "time",
+        "date",
+        "when",
+        "timezone",
+        "resolve"
       ]
     }
   ]

@@ -47,6 +47,7 @@ interface ConfiguredSemanticCapability {
   readonly policy_refs: readonly string[];
   readonly activation_policy: "instant_when_eligible";
   readonly candidate_routes: readonly ConfiguredCandidateRoute[];
+  readonly discovery_keywords?: readonly string[];
 }
 
 interface CapabilityAuthorityConfig {
@@ -143,13 +144,35 @@ export function discoverCapabilities(options: {
         capability.name,
         capability.description,
         capability.semantic_intent,
+        ...(capability.discovery_keywords ?? []),
       ]
         .join(" ")
         .toLowerCase();
 
-      return searchable.includes(query);
+      // Multi-word intents (e.g. "customer renewal") match when ANY token hits;
+      // exact phrase hits rank higher via the scoring sort below.
+      const tokens = query.split(/\s+/).filter((t) => t.length > 1);
+      return searchable.includes(query) || tokens.some((t) => searchable.includes(t));
     })
-    .sort((a, b) => a.id.localeCompare(b.id));
+    .sort((a, b) => {
+      const score = (c: ConfiguredSemanticCapability) => {
+        const s = [
+          c.id,
+          c.name,
+          c.description,
+          c.semantic_intent,
+          ...(c.discovery_keywords ?? []),
+        ]
+          .join(" ")
+          .toLowerCase();
+        const tokens = query!.split(/\s+/).filter((t) => t.length > 1);
+        return (
+          (s.includes(query!) ? 10 : 0) +
+          tokens.filter((t) => s.includes(t)).length
+        );
+      };
+      return score(b) - score(a) || a.id.localeCompare(b.id);
+    });
 }
 
 export default {

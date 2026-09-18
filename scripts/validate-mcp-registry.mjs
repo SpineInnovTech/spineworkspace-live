@@ -160,6 +160,44 @@ if (coverage.connector_candidate_routes !== connectorCandidateRoutes) {
   );
 }
 
+// ── 13b: acceptance — "customer renewal" intent must discover the spec set ────
+// Mirrors services/capability discoverCapabilities(): any-token matching over
+// id/name/description/semantic_intent/discovery_keywords.
+const acceptanceQuery = "customer renewal";
+const acceptanceExpected = [
+  "context.business.read",
+  "crm.account.read",
+  "crm.account.update",
+  "crm.opportunity.read",
+  "email.search",
+  "calendar.events.read",
+];
+const acceptanceTokens = acceptanceQuery.split(/\s+/).filter((t) => t.length > 1);
+const discovered = new Set(
+  semanticCapabilities
+    .filter((cap) => {
+      const searchable = [
+        cap.id,
+        cap.name,
+        cap.description,
+        cap.semantic_intent,
+        ...(cap.discovery_keywords ?? []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return (
+        searchable.includes(acceptanceQuery) ||
+        acceptanceTokens.some((t) => searchable.includes(t))
+      );
+    })
+    .map((cap) => cap.id),
+);
+for (const expectedId of acceptanceExpected) {
+  if (!discovered.has(expectedId)) {
+    fail(`acceptance query "${acceptanceQuery}" does not discover ${expectedId}`);
+  }
+}
+
 // ── 8: no literal secrets ────────────────────────────────────────────────────
 for (const p of [
   ".mcp.json",
