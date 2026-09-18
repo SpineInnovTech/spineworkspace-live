@@ -21,6 +21,12 @@
       "url": "https://github.com/CognitionAI/devin-marketplace.git",
       "path": "plugins/cloudflare-ai-gateway",
       "sha": "43d36914a4394574516638d0366b9cde442102d8"
+    },
+    {
+      "source": "git-subdir",
+      "url": "https://github.com/integratewise/dev-spine-vault.git",
+      "path": "plugins/spineworkspace",
+      "sha": "fcd896657f7af544f876a12f722852db295f9d41"
     }
   ],
   "optionalPlugins": []
