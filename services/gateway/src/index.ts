@@ -73,6 +73,15 @@ import {
   resolveCorsOrigin,
 } from "./cors-policy";
 
+function oauthVerifyKey(env: Env): JsonWebKey | undefined {
+  if (!env.OAUTH_PUBLIC_JWK) return undefined;
+  try {
+    return JSON.parse(env.OAUTH_PUBLIC_JWK) as JsonWebKey;
+  } catch {
+    return undefined;
+  }
+}
+
 export interface Env {
   // D1 Database (auth + tenant resolution)
   DB: D1Database;
@@ -157,6 +166,8 @@ export interface Env {
   TASK_MANAGEMENT?: Fetcher;
   VERCEL_MCP?: Fetcher;
   OAUTH_PRIVATE_KEY?: string | { get(): Promise<string> };
+  /** Optional RS256 verify override (JSON JWK); tests/dev only — prod uses PUBLIC_JWK. */
+  OAUTH_PUBLIC_JWK?: string;
   /** Shared with mcp-connector to authenticate Gateway-forwarded identity headers. */
   GATEWAY_CONNECTOR_AUTH_SECRET?: string;
   /** Context-only HMAC key; never shared with MCP or other Gateway routes. */
@@ -1427,7 +1438,7 @@ const handler = {
         const expectedIssuer = `https://${hostname.replace("mcp.", "auth.")}`;
         const expectedAudience = `https://${hostname}`;
 
-        const result = await verifyJWT(token, expectedIssuer, expectedAudience);
+        const result = await verifyJWT(token, expectedIssuer, expectedAudience, oauthVerifyKey(env));
         if (!result.valid || !result.payload) {
           return new Response(JSON.stringify({ error: "invalid_token", message: result.error }), {
             status: 401,
@@ -1906,7 +1917,8 @@ return new Response(
       const result = await verifyJWT(
         mcpAuthHeader.slice(7),
         "https://auth.integratewise.ai",
-        "https://app.integratewise.ai"
+        "https://app.integratewise.ai",
+        oauthVerifyKey(env)
       );
       if (!result.valid || !result.payload?.tenant_id || !result.payload.sub) {
         return new Response(
@@ -2176,7 +2188,8 @@ return new Response(
         const result = await verifyJWT(
           bearerToken,
           "https://auth.integratewise.ai",
-          "https://app.integratewise.ai"
+          "https://app.integratewise.ai",
+          oauthVerifyKey(env)
         );
 
         if (!result.valid || !result.payload) {

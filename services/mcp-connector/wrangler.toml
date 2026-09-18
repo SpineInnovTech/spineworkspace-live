@@ -50,7 +50,7 @@ OAUTH_RESOURCE = "https://mcp.integratewise.ai"
 MCP_OAUTH_REQUIRED = "true"
 # The public OAuth/DCR flow stays off until browser identity is bound to an
 # active tenant membership. Gateway-authenticated product traffic is unaffected.
-MCP_EXTERNAL_OAUTH_ENABLED = "false"
+MCP_EXTERNAL_OAUTH_ENABLED = "true"
 # Descope — authorization authority for outbound connections (Customer Zero).
 # Project ID is a public identifier (browser-shipped); management key is bound
 # from the Secrets Store above.
@@ -225,7 +225,7 @@ OAUTH_RESOURCE = "https://mcp.test.integratewise.ai"
 MCP_OAUTH_REQUIRED = "true"
 # Keep public authorization disabled until Clerk organization membership is
 # verified by the Gateway and bound server-side to the consent transaction.
-MCP_EXTERNAL_OAUTH_ENABLED = "false"
+MCP_EXTERNAL_OAUTH_ENABLED = "true"
 DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 TENANT_ID = "iw-customer-zero"
 ORG_ID = "integratewise"
@@ -325,7 +325,7 @@ CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
 OAUTH_ISSUER = "https://auth.integratewise.ai"
 OAUTH_RESOURCE = "https://mcp.integratewise.ai"
 MCP_OAUTH_REQUIRED = "true"
-MCP_EXTERNAL_OAUTH_ENABLED = "false"
+MCP_EXTERNAL_OAUTH_ENABLED = "true"
 DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 TENANT_ID = "iw-customer-zero"
 ORG_ID = "integratewise"

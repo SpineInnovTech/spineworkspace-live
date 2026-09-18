@@ -269,7 +269,7 @@ port = 8786
 name = "gateway-test"
 routes = [
   { pattern = "gateway.test.integratewise.ai", custom_domain = true },
-  "auth.test.integratewise.ai/*",
+  { pattern = "auth.test.integratewise.ai", custom_domain = true },
 ]
 
 [env.test.vars]
@@ -465,7 +465,7 @@ database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 name = "gateway-prod"
 routes = [
   { pattern = "gateway.integratewise.ai", custom_domain = true },
-  "auth.integratewise.ai/*",
+  { pattern = "auth.integratewise.ai", custom_domain = true },
 ]
 
 [env.prod.vars]

@@ -18,7 +18,7 @@ export interface JWTPayload {
 // Canonical Public JWK used for token verification
 export const PUBLIC_JWK = {
   kty: "RSA",
-  n: "tHFqV3Q9zlkvFsjTXm0bhlwDoND4OJSbmyahtehe-x_kGgYfzmF9oHFAD7ptrIDQCEcepjccDRvm-LdSZBshsnFyAYFmwbWU9G8nE5iIQ0lsZIRsUnDNDi6mr82GQOPYlRnJ5wHFrMajD5ApsmfrPiZYDAddb7Dv84ptaCKq1oQ4iOJ1UsN4PtMg3CajOjpP7VftU_r5b86OQYUp7gajzcaNAjw09-78QO7XA5GO4zO-BSzpI7dV8LfJMDfnYPc1XzHqd3kqbzoBYp1X97nGXGPwKLlSab1IfXsl3crfmqc1CCd4EGCE4dDFstt3eBErdQfSRRjLeZhA5XwUyYQ3Hw",
+  n: "3wfpKSMezv56_-NVER1VBruZeNPJwKgbuVDIDDZ4HrgZXPqR0ng5MYiKl4jvwoWhFTGccD9CPVARh9o7bisECXnUJb9lOaFkxhTNlUz-zvg4Ghlbw855hLB_HNtm5xAicrvk8oU1iZ3aXfw4CinvuReutsXnvf4r7-gTOUfFRUmSr_Ri0Oo_IeGtz81ef31nORG6C-PMGnWRMiuIM2zYS2m0mKQEr-gMIxFdXSJRzLP-OMeJahH-rfGgM40RpUEB2yO3MWZ1oDgoSuqIl6Gv_p06XRs3WsXXAHalA41HZDEdMi_PJfnkpaa71pDuHLnEWy0ZLgetymlyZXBOxg5NhQ",
   e: "AQAB",
   kid: "iw-oauth-key-1",
   alg: "RS256",
@@ -147,7 +147,8 @@ export async function signJWT(
 export async function verifyJWT(
   token: string,
   expectedIssuer: string = "https://auth.integratewise.ai",
-  expectedAudience: string = "https://mcp.integratewise.ai"
+  expectedAudience: string = "https://mcp.integratewise.ai",
+  publicJwkOverride?: JsonWebKey
 ): Promise<{ valid: boolean; payload?: JWTPayload; error?: string }> {
   try {
     const parts = token.split(".");
@@ -197,7 +198,7 @@ export async function verifyJWT(
     // RS256 verification
     const cryptoKey = await crypto.subtle.importKey(
       "jwk",
-      PUBLIC_JWK,
+      publicJwkOverride || PUBLIC_JWK,
       { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
       false,
       ["verify"]

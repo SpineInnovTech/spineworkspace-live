@@ -1283,6 +1283,7 @@ export async function verifyAuth(
     CF_ACCESS_AUD?: string;
     OAUTH_ISSUER?: string;
     OAUTH_RESOURCE?: string;
+    OAUTH_PUBLIC_JWK?: string;
     GATEWAY_CONNECTOR_AUTH_SECRET?: string;
   },
   tenantHeader: string | null,
@@ -1363,10 +1364,19 @@ export async function verifyAuth(
   if (token.split(".").length === 3) {
     try {
       const { verifyJWT } = await import("../../../gateway/src/lib/jwt");
+      let verifyKey: JsonWebKey | undefined;
+      if (env.OAUTH_PUBLIC_JWK) {
+        try {
+          verifyKey = JSON.parse(env.OAUTH_PUBLIC_JWK) as JsonWebKey;
+        } catch {
+          verifyKey = undefined;
+        }
+      }
       const result = await verifyJWT(
         token,
         env.OAUTH_ISSUER?.trim() || "https://auth.integratewise.ai",
-        env.OAUTH_RESOURCE?.trim() || "https://mcp.integratewise.ai"
+        env.OAUTH_RESOURCE?.trim() || "https://mcp.integratewise.ai",
+        verifyKey
       );
       if (result.valid && result.payload) {
         log.info("IntegrateWise OAuth token verification successful", {
@@ -2959,6 +2969,7 @@ export async function invokeHandler(c: Context) {
       CF_ACCESS_AUD: env.CF_ACCESS_AUD,
       OAUTH_ISSUER: (env as any).OAUTH_ISSUER,
       OAUTH_RESOURCE: (env as any).OAUTH_RESOURCE,
+      OAUTH_PUBLIC_JWK: (env as any).OAUTH_PUBLIC_JWK,
       GATEWAY_CONNECTOR_AUTH_SECRET: env.GATEWAY_CONNECTOR_AUTH_SECRET,
     },
     c.req.header("x-tenant-id") || null,

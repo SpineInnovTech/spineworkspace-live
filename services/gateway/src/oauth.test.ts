@@ -115,6 +115,14 @@ function createMockEnv(overrides: Record<string, any> = {}) {
     SUPABASE_SERVICE_ROLE_KEY: "test-role-key",
     ALLOWED_ORIGINS: "https://integratewise.ai",
     OAUTH_PRIVATE_KEY: process.env.OAUTH_PRIVATE_KEY,
+    OAUTH_PUBLIC_JWK: JSON.stringify({
+      kty: "RSA",
+      n: "tHFqV3Q9zlkvFsjTXm0bhlwDoND4OJSbmyahtehe-x_kGgYfzmF9oHFAD7ptrIDQCEcepjccDRvm-LdSZBshsnFyAYFmwbWU9G8nE5iIQ0lsZIRsUnDNDi6mr82GQOPYlRnJ5wHFrMajD5ApsmfrPiZYDAddb7Dv84ptaCKq1oQ4iOJ1UsN4PtMg3CajOjpP7VftU_r5b86OQYUp7gajzcaNAjw09-78QO7XA5GO4zO-BSzpI7dV8LfJMDfnYPc1XzHqd3kqbzoBYp1X97nGXGPwKLlSab1IfXsl3crfmqc1CCd4EGCE4dDFstt3eBErdQfSRRjLeZhA5XwUyYQ3Hw",
+      e: "AQAB",
+      kid: "iw-oauth-key-1",
+      alg: "RS256",
+      use: "sig",
+    }),
     // The gateway only stamps the cf-worker trust assertion when it is paired
     // with the shared connector auth secret.
     GATEWAY_CONNECTOR_AUTH_SECRET: "test-gateway-connector-secret",
@@ -276,7 +284,12 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
       expect(body.expires_in).toBe(3600);
 
       // Verify token is a valid signed JWT with our expected payload
-      const verifyResult = await verifyJWT(body.access_token);
+      const verifyResult = await verifyJWT(
+        body.access_token,
+        "https://auth.integratewise.ai",
+        "https://mcp.integratewise.ai",
+        JSON.parse(env.OAUTH_PUBLIC_JWK || "{}")
+      );
       expect(verifyResult.valid).toBe(true);
       expect(verifyResult.payload?.tenant_id).toBe("tenant-test-999");
       expect(verifyResult.payload?.iss).toBe("https://auth.integratewise.ai");

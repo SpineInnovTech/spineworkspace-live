@@ -11,6 +11,14 @@ function createOAuthEnv(overrides: Record<string, unknown> = {}) {
     OAUTH_RESOURCE: "https://mcp.integratewise.ai",
     MCP_CONNECTOR_API_KEY: "test-mcp-key",
     OAUTH_PRIVATE_KEY: process.env.OAUTH_PRIVATE_KEY,
+    OAUTH_PUBLIC_JWK: JSON.stringify({
+      kty: "RSA",
+      n: "tHFqV3Q9zlkvFsjTXm0bhlwDoND4OJSbmyahtehe-x_kGgYfzmF9oHFAD7ptrIDQCEcepjccDRvm-LdSZBshsnFyAYFmwbWU9G8nE5iIQ0lsZIRsUnDNDi6mr82GQOPYlRnJ5wHFrMajD5ApsmfrPiZYDAddb7Dv84ptaCKq1oQ4iOJ1UsN4PtMg3CajOjpP7VftU_r5b86OQYUp7gajzcaNAjw09-78QO7XA5GO4zO-BSzpI7dV8LfJMDfnYPc1XzHqd3kqbzoBYp1X97nGXGPwKLlSab1IfXsl3crfmqc1CCd4EGCE4dDFstt3eBErdQfSRRjLeZhA5XwUyYQ3Hw",
+      e: "AQAB",
+      kid: "iw-oauth-key-1",
+      alg: "RS256",
+      use: "sig",
+    }),
     MCP_IDEMPOTENCY: {
       get: vi.fn(async (key: string) => store.get(key) || null),
       put: vi.fn(async (key: string, value: string) => {

@@ -66,6 +66,7 @@ export async function oauthResourceMiddleware(
       CF_ACCESS_AUD: c.env.CF_ACCESS_AUD,
       OAUTH_ISSUER: c.env.OAUTH_ISSUER,
       OAUTH_RESOURCE: c.env.OAUTH_RESOURCE,
+      OAUTH_PUBLIC_JWK: (c.env as any).OAUTH_PUBLIC_JWK,
       GATEWAY_CONNECTOR_AUTH_SECRET: c.env.GATEWAY_CONNECTOR_AUTH_SECRET,
     },
     c.req.header("x-tenant-id") || null,

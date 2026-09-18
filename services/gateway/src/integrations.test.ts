@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { handleNangoCallback } from "./integrations";
+import { handleHostReport, handleNangoCallback } from "./integrations";
 
 function createDb() {
   const updates: string[] = [];
