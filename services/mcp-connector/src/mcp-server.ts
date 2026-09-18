@@ -56,6 +56,12 @@ import {
   proposalReject,
   semanticSearch,
 } from "./handlers/spine-tools";
+import {
+  DiscoverCapabilitiesSchema,
+  DiscoverConnectorsSchema,
+  discoverCapabilities,
+  discoverConnectors,
+} from "./handlers/discovery-tools";
 import { hasToolScope, filterToolsByScope } from "./lib/oauth-scopes";
 import { requireContextEnvelope, ContextEnvelopeError } from "./context-envelope";
 
@@ -450,6 +456,38 @@ const BASE_MCP_TOOL_DEFINITIONS: Tool[] = [
       },
     },
   },
+  // ─── Semantic Capability Discovery (L3 session projection) ────────────────
+  {
+    name: "discover_capabilities",
+    description:
+      "Resolve a natural-language intent to the semantic capabilities that could satisfy it. Returns capability ids (crm.account.update, email.send…), risk class, approval policy, and lifecycle-eligible candidates — never provider topology. Discovery only; no execution.",
+    inputSchema: {
+      type: "object",
+      required: ["intent"],
+      properties: {
+        intent: { type: "string", minLength: 1, description: "Natural-language intent, e.g. 'customer renewal'" },
+        domain: { type: "string", description: "Optional: restrict to a capability domain (crm, communication, engineering…)" },
+        include_unavailable: { type: "boolean", default: false, description: "Include candidates whose integrations are not lifecycle-eligible" },
+        limit: { type: "integer", minimum: 1, maximum: 25, default: 10 },
+      },
+    },
+  },
+  {
+    name: "discover_connectors",
+    description:
+      "List persisted integrations and their lifecycle state (registered/configured/authenticated/available/degraded/disabled/revoked/unreachable) — including dormant entries. Persisted ≠ loaded: activation happens per-work through the capability resolver.",
+    inputSchema: {
+      type: "object",
+      required: ["tenant_id"],
+      properties: {
+        tenant_id: { type: "string", minLength: 1 },
+        state: { type: "string", description: "Optional: filter by lifecycle state" },
+        owner_plane: { type: "string", description: "Optional: filter by plane (spine-capability, engineering, workflow…)" },
+        include_deprecated: { type: "boolean", default: false },
+        limit: { type: "integer", minimum: 1, maximum: 200, default: 100 },
+      },
+    },
+  },
 ];
 
 /**
@@ -546,6 +584,15 @@ async function dispatchTool(
     case "search.semantic": {
       const input = SemanticSearchSchema.parse(args);
       return semanticSearch(input, env, log);
+    }
+    // ─── Semantic Capability Discovery ──────────────────────────────────────
+    case "discover_capabilities": {
+      const input = DiscoverCapabilitiesSchema.parse(args);
+      return discoverCapabilities(input, env, log);
+    }
+    case "discover_connectors": {
+      const input = DiscoverConnectorsSchema.parse(args);
+      return discoverConnectors(input, env, log);
     }
     default:
       throw new Error(`Unknown tool: ${name}`);
