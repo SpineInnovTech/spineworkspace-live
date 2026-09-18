@@ -42,6 +42,64 @@ binding = "SESSION_LOGS_KV"
 id = "PENDING_CLOUDFLARE_CREATION"
 
 # =============================================================================
+# Durable Objects: Stateful session memory + ingest coordination
+# =============================================================================
+# SESSION_MEMORY: one DO per source — hot recall window, running totals,
+#   hourly consolidation alarm
+# INGEST_COORDINATOR: singleton — dedupe manifest, source watermarks,
+#   batch tracking (replaces s3-ingest-manifest.json semantics)
+
+[[durable_objects.bindings]]
+name = "SESSION_MEMORY"
+class_name = "SessionMemoryDO"
+
+[[durable_objects.bindings]]
+name = "INGEST_COORDINATOR"
+class_name = "IngestCoordinatorDO"
+
+# =============================================================================
+# Queues: Async ingest pipeline (+ DLQ on the account)
+# =============================================================================
+
+[[queues.producers]]
+queue = "session-logs-ingest"
+binding = "SESSION_INGEST_QUEUE"
+
+[[queues.consumers]]
+queue = "session-logs-ingest"
+max_batch_size = 10
+max_batch_timeout = 30
+dead_letter_queue = "ops-dlq"
+
+# =============================================================================
+# Workflows: Durable per-session ingest pipeline
+# =============================================================================
+
+[[workflows]]
+name = "session-ingest-workflow"
+binding = "SESSION_INGEST_WORKFLOW"
+class_name = "SessionIngestWorkflow"
+
+# =============================================================================
+# Workers AI + Vectorize: embeddings and semantic session recall
+# =============================================================================
+
+[ai]
+binding = "AI"
+
+[[vectorize]]
+binding = "SESSION_MEMORY_INDEX"
+index_name = "integratewise-session-memory"
+
+# =============================================================================
+# Durable Object Migrations
+# =============================================================================
+
+[[migrations]]
+tag = "v1"
+new_classes = ["SessionMemoryDO", "IngestCoordinatorDO"]
+
+# =============================================================================
 # Service Bindings: Cross-service integration
 # =============================================================================
 # Connects to Spine for business context linkage

@@ -16,6 +16,11 @@
 
 import type { Env } from './types';
 import { ensureSchema, runMigrations } from './schema.sql';
+import { SessionMemoryDO } from './do/session-memory-do';
+import { IngestCoordinatorDO } from './do/ingest-coordinator-do';
+import { SessionIngestWorkflow } from './workflows/session-ingest-workflow';
+import { handleIngestQueue, type IngestQueueMessage } from './queue/ingest-consumer';
+import { embedText } from './memory/embed';
 import {
   handleListSessions,
   handleGetSession,
@@ -120,6 +125,44 @@ export default {
         }
       }
 
+      // Memory recall — semantic search over embedded sessions
+      if (pathname === '/api/memory/recall' && request.method === 'POST') {
+        const body = (await request.json()) as { query: string; source?: string; limit?: number };
+        const vec = await embedText(env, body.query);
+        const matches = await env.SESSION_MEMORY_INDEX.query(vec, {
+          topK: body.limit ?? 10,
+          filter: body.source ? { source: body.source } : undefined,
+          returnMetadata: 'all',
+        });
+        return Response.json({
+          success: true,
+          data: { matches: matches.matches },
+          timestamp: new Date().toISOString(),
+          duration_ms: Date.now() - start,
+        });
+      }
+
+      // Hot memory window per source
+      if (pathname.startsWith('/api/memory/') && request.method === 'GET') {
+        const source = pathname.split('/')[3];
+        const id = env.SESSION_MEMORY.idFromName(source);
+        const stub = env.SESSION_MEMORY.get(id);
+        return stub.fetch(new Request(`https://do/recent?limit=${url.searchParams.get('limit') ?? 20}`));
+      }
+
+      // Ingest coordinator state (manifest/watermarks)
+      if (pathname === '/api/ingest/state' && request.method === 'GET') {
+        const id = env.INGEST_COORDINATOR.idFromName('global');
+        return env.INGEST_COORDINATOR.get(id).fetch('https://do/state');
+      }
+
+      // Queue-based ingest (async, durable)
+      if (pathname === '/api/sessions/ingest-async' && request.method === 'POST') {
+        const body = await request.json();
+        await env.SESSION_INGEST_QUEUE.send(body);
+        return Response.json({ success: true, queued: true, timestamp: new Date().toISOString() });
+      }
+
       // 404 for unknown routes
       return new Response(JSON.stringify({
         success: false,
@@ -146,7 +189,17 @@ export default {
       });
     }
   },
+
+  async queue(batch: MessageBatch<IngestQueueMessage>, env: Env): Promise<void> {
+    await handleIngestQueue(batch, env);
+  },
 };
+
+// =============================================================================
+// Durable Objects + Workflow — must be exported for wrangler bindings
+// =============================================================================
+
+export { SessionMemoryDO, IngestCoordinatorDO, SessionIngestWorkflow };
 
 // =============================================================================
 // Export for testing

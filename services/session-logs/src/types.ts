@@ -159,11 +159,24 @@ export interface Env {
   SESSION_LOGS_DB: D1Database;
   SESSION_LOGS_R2: R2Bucket;
   SESSION_LOGS_KV: KVNamespace;
-  
+
+  // Stateful compute — session memory shards (per source) + ingest manifest
+  SESSION_MEMORY: DurableObjectNamespace;
+  INGEST_COORDINATOR: DurableObjectNamespace;
+
+  // Pipeline — ingest queue + durable workflow
+  SESSION_INGEST_QUEUE: Queue;
+  SESSION_INGEST_WORKFLOW: Workflow;
+
+  // AI — embeddings + semantic recall index
+  AI: Ai;
+  SESSION_MEMORY_INDEX: VectorizeIndex;
+
   // Service bindings
   SPINE?: Fetcher;
   GATEWAY?: Fetcher;
-  
+  PIPELINE?: Fetcher; // canonical memory-promoter boundary (not called from here)
+
   // Environment
   ENVIRONMENT: string;
   SERVICE_NAME: string;
