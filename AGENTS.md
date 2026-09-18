@@ -865,3 +865,12 @@ Constraints for each level:
 - MUST still execute the user's choice if they disagree with a suggestion
 
 <!-- END AWS Agent Toolkit rules -->
+
+## Secrets Management — Infisical via MCP
+
+All secrets, environment variables, API keys, and tokens MUST be read/written through the **Infisical MCP server** (`infisical`), not the CLI or direct API calls.
+
+- **Vault**: project `iw-providers` (`6b21acb7-79c9-48bf-82e7-bf1a4dc9c031`), envs `prod`/`dev`/`staging`, path `/`
+- **Tools**: `list-secrets`, `get-secret`, `create-secret`, `update-secret`, `delete-secret`
+- **Never** print secret values in responses or logs — verify by key name/metadata only
+- If the Infisical MCP is unreachable, fall back to `infisical` CLI and flag the MCP outage
