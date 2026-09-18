@@ -14,6 +14,44 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `devin` MCP server (`https://mcp.devin.ai/mcp`) for in-repo tooling, authenticated via a `devin_api_key` prompt input so no credential is committed
 
+#### Pipeline (`services/pipeline/`)
+
+- Mapping plane wired into the production write path — `MappingResolver` is hydrated from `MappingActivationStore` via `mapping-resolver-loader` and applied during canonical writes
+- KPI metrics are first-class — `ingestKpiMetric(s)` ingestion with threshold/trend evaluation; KPI writes auto-generate a linked canonical Signal (chain state `signal_created`), additive and non-fatal
+- `work`-typed records promote to first-class `spine.work_records` via `ingestWork`; Work↔Signal chains link via `linkSignalToWork`/`verifyWorkChain`
+- `GET /v1/spine/kpis` read route exposes first-class KPIs
+
+#### Connectors (`packages/connectors/`)
+
+- `classifyProviderObjectClass` classifier supplies a real `provider_object_class`, replacing the hardcoded `BUSINESS_ENTITY` default
+
+#### Spine Schema (`packages/spine-schema/`)
+
+- `MappingActivationStore.resolveIgnoringClass` diagnostic lookup, so a provider-object-class mismatch is observable instead of silently bypassing the mapping plane
+
+#### Projection Engine (`packages/projection-engine/`)
+
+- `objective-chain-resolver` walks Mission → Objectives → Goals → KPIs over `spine_relationships` edges; `computePriorityRank` yields a business-priority rank
+- `deriveBusinessContext` populates objective/goal/priorityRank and reports `chainComplete` only when the full chain resolves; first-class KPIs fetched via the PIPELINE binding
+
+#### Intelligence (`services/intelligence/`)
+
+- `POST /api/v1/handoff/outcome` route advances `ContinuityRun` stages from handoff outcomes through the pipeline canonical-write path
+
+#### Web App (`apps/web/`)
+
+- Domain workbench views render resolved objective/goal labels and a business-priority badge, ordering actions by priority rank
+
+#### Database Migrations (`sql-migrations/`)
+
+- `093_kpi_signal_links_idempotency.sql` — idempotent KPI↔Signal links; must be applied at deploy
+
+### Fixed
+
+#### Pipeline (`services/pipeline/`)
+
+- `canonical-writer` D1 edge-cache branch no longer references undefined `fields.*` identifiers (latent TS2304)
+
 ---
 
 ## [1.1.0] — 2026-08-10
