@@ -35,10 +35,10 @@ head_sampling_rate = 1
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 # secret_name = "OAUTH_PRIVATE_KEY"
 
-# [[secrets_store_secrets]]
-# binding = "DESCOPE_MANAGEMENT_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "DescopeprojectId"
+[[secrets_store_secrets]]
+binding = "DESCOPE_MANAGEMENT_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DescopeprojectId"
 
 [vars]
 ENVIRONMENT = "development"
@@ -52,7 +52,9 @@ MCP_OAUTH_REQUIRED = "true"
 # active tenant membership. Gateway-authenticated product traffic is unaffected.
 MCP_EXTERNAL_OAUTH_ENABLED = "false"
 # Descope — authorization authority for outbound connections (Customer Zero).
-# DESCOPE_PROJECT_ID: set via `wrangler secret put DESCOPE_PROJECT_ID` or Secrets Store
+# Project ID is a public identifier (browser-shipped); management key is bound
+# from the Secrets Store above.
+DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 # TENANT_ID, ORG_ID, CLIENT_ID: set per-environment in [env.test.vars] / [env.prod.vars]
 
 # Secrets from Cloudflare Secrets Store — replace 1fd83fc5881e4cd296ae3c2fbe80693c (see docs/SECRETS_STORE_SETUP.md)
@@ -154,10 +156,10 @@ routes = [{ pattern = "mcp.test.integratewise.ai", custom_domain = true }]
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 # secret_name = "OAUTH_PRIVATE_KEY"
 
-# [[env.test.secrets_store_secrets]]
-# binding = "DESCOPE_MANAGEMENT_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "DescopeprojectId"
+[[env.test.secrets_store_secrets]]
+binding = "DESCOPE_MANAGEMENT_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DescopeprojectId"
 
 # [[env.test.secrets_store_secrets]]
 # binding = "FORTRESS_DATABASE_URL"
@@ -224,7 +226,7 @@ MCP_OAUTH_REQUIRED = "true"
 # Keep public authorization disabled until Clerk organization membership is
 # verified by the Gateway and bound server-side to the consent transaction.
 MCP_EXTERNAL_OAUTH_ENABLED = "false"
-# DESCOPE_PROJECT_ID: set via `wrangler secret put DESCOPE_PROJECT_ID`
+DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 TENANT_ID = "iw-customer-zero"
 ORG_ID = "integratewise"
 CLIENT_ID = "mcp-connector-test"
@@ -254,10 +256,10 @@ routes = [{ pattern = "mcp.integratewise.ai", custom_domain = true }]
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 # secret_name = "OAUTH_PRIVATE_KEY"
 
-# [[env.prod.secrets_store_secrets]]
-# binding = "DESCOPE_MANAGEMENT_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "DescopeprojectId"
+[[env.prod.secrets_store_secrets]]
+binding = "DESCOPE_MANAGEMENT_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DescopeprojectId"
 
 # [[env.prod.secrets_store_secrets]]
 # binding = "FORTRESS_DATABASE_URL"
@@ -324,7 +326,7 @@ OAUTH_ISSUER = "https://auth.integratewise.ai"
 OAUTH_RESOURCE = "https://mcp.integratewise.ai"
 MCP_OAUTH_REQUIRED = "true"
 MCP_EXTERNAL_OAUTH_ENABLED = "false"
-# DESCOPE_PROJECT_ID: set via `wrangler secret put DESCOPE_PROJECT_ID`
+DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 TENANT_ID = "iw-customer-zero"
 ORG_ID = "integratewise"
 CLIENT_ID = "mcp-connector-private-alpha"

@@ -38,6 +38,10 @@ head_sampling_rate = 0.1
 
 
 # --- Descope (session validation) ---
+[[secrets_store_secrets]]
+binding = "DESCOPE_MANAGEMENT_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DescopeprojectId"
 
 # --- OAuth Provider Credentials (required by embedded Tenants service) ---
 
@@ -82,8 +86,10 @@ LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
 ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:8786,https://app.integratewise.ai,https://preview.integratewise.ai"
 
-# Descope project ID — set via secret binding per environment, not hardcoded
-# DESCOPE_PROJECT_ID optional for server-side validation; disabled for browser path July 29 freeze
+# Descope — canonical identity authority. The project ID is a public identifier
+# (also shipped to browsers as NEXT_PUBLIC_DESCOPE_PROJECT_ID); the management
+# key is bound from the Secrets Store above.
+DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 
 # Service bindings to sibling Workers (dev instances)
 # [[services]]
@@ -274,6 +280,13 @@ AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
 ALLOWED_ORIGINS = "https://app.integratewise.ai,https://preview.integratewise.ai,https://gateway.integratewise.ai,http://localhost:5173,http://localhost:8786"
+DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
+
+# --- Descope (session validation) ---
+[[env.test.secrets_store_secrets]]
+binding = "DESCOPE_MANAGEMENT_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DescopeprojectId"
 
 # AI binding
 [env.test.ai]
@@ -468,8 +481,9 @@ ENABLE_SIGNALS = "true"
 # browser blocks even 401 responses as a NetworkError (e.g. "Unable to Load Connectors").
 ALLOWED_ORIGINS = "https://app.integratewise.ai,https://preview.integratewise.ai,https://gateway.integratewise.ai,http://localhost:5173,http://localhost:8786"
 
-# Descope project ID — set via secret binding per environment, not hardcoded
-# DESCOPE_PROJECT_ID optional for server-side validation; disabled for browser path July 29 freeze
+# Descope — canonical identity authority. Public project identifier;
+# management key bound from the Secrets Store below.
+DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 
 # AI binding
 [env.prod.ai]
@@ -483,6 +497,10 @@ binding = "AI"
 
 
 # --- Descope (session validation) ---
+[[env.prod.secrets_store_secrets]]
+binding = "DESCOPE_MANAGEMENT_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DescopeprojectId"
 
 # Clerk is the canonical browser identity authority. The Gateway validates its
 # session token and resolves tenant membership before any route is dispatched.

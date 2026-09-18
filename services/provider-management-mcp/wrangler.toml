@@ -13,22 +13,24 @@ compatibility_date = "2026-04-01"
 
 routes = [{ pattern = "provider-mgmt.integratewise.ai", custom_domain = false }]
 
-# Descope — management bound for the first provider adapter
-# DESCOPE_PROJECT_ID: set via `wrangler secret put DESCOPE_PROJECT_ID` or Secrets Store
+# Descope — management bound for the first provider adapter.
+# Project ID is a public identifier (browser-shipped); management key bound below.
 
 [[secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DescopeprojectId"
 
+vars = { DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW" }
+
 # Dev environment
 [env.dev]
-vars = { ENVIRONMENT = "development" }
+vars = { ENVIRONMENT = "development", DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW" }
 
 [env.test]
-vars = { ENVIRONMENT = "test" }
+vars = { ENVIRONMENT = "test", DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW" }
 
 # Prod environment
 [env.prod]
-vars = { ENVIRONMENT = "production" }
+vars = { ENVIRONMENT = "production", DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW" }
 

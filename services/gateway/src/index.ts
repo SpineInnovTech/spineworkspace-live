@@ -2134,14 +2134,43 @@ return new Response(
           });
         }
       } else if (env.DESCOPE_PROJECT_ID && env.DESCOPE_MANAGEMENT_KEY) {
-        // 2b. Descope is configured but session validation failed → reject
-        return new Response(JSON.stringify({ error: "Invalid Descope session token" }), {
-          status: 401,
-          headers: {
-            "Content-Type": "application/json",
-            "Access-Control-Allow-Origin": corsOrigin,
-          },
-        });
+        // 2. Descope session validation (canonical identity authority)
+        const descopePrincipal = await resolveDescopePrincipal(bearerToken, env);
+        if (!descopePrincipal) {
+          return new Response(JSON.stringify({ error: "Invalid Descope session token" }), {
+            status: 401,
+            headers: {
+              "Content-Type": "application/json",
+              "Access-Control-Allow-Origin": corsOrigin,
+            },
+          });
+        }
+
+        user = { id: descopePrincipal.userId, email: descopePrincipal.email || "" };
+
+        // Customer Zero: @integratewise.ai → iw-customer-zero (enterprise, all layers)
+        const domain = (user.email || "").split("@")[1];
+        if (domain === "integratewise.ai") {
+          await ensureCustomerZeroMembership(env, user.email, user.id);
+          const cz = resolveCustomerZeroProfile(user.email);
+          profile = {
+            tenant_id: cz.tenant_id as any,
+            org_id: cz.org_id as any,
+            team_id: cz.team_id as any,
+            role: cz.role,
+          };
+        } else {
+          profile = await fetchProfileByEmail(user.email, env);
+          if (!profile || !profile.tenant_id) {
+            // Map Descope principal to profile when D1 doesn't have the user yet
+            profile = {
+              tenant_id: (descopePrincipal.tenantId || null) as any,
+              org_id: (descopePrincipal.organizationId || null) as any,
+              team_id: null,
+              role: descopePrincipal.roles?.[0] || "member",
+            };
+          }
+        }
       } else {
         // 3. Legacy gateway JWT fallback (existing users / local dev)
         const result = await verifyJWT(

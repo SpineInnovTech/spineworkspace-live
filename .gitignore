@@ -29,6 +29,7 @@ next-env.d.ts
 .secrets
 .secrets-new
 .dev.vars
+.iw/
 
 # IDE
 .vscode/
