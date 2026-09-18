@@ -176,12 +176,9 @@
       "id": "terraform",
       "type": "mcp",
       "transport": "stdio",
-      "command": "docker",
+      "command": "terraform-mcp-server",
       "args": [
-        "run",
-        "-i",
-        "--rm",
-        "hashicorp/terraform-mcp-server"
+        "stdio"
       ],
       "state": "available",
       "activation": "always",

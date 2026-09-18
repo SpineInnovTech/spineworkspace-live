@@ -28,7 +28,10 @@
     "context7": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp@1.0.31"]
+      "args": [
+        "-y",
+        "@upstash/context7-mcp@1.0.31"
+      ]
     },
     "deepwiki": {
       "type": "http",
@@ -37,7 +40,11 @@
     "filesystem": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "${workspaceFolder}"],
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "${workspaceFolder}"
+      ],
       "env": {
         "FILESYSTEM_PATHS": "${workspaceFolder}"
       }
@@ -45,7 +52,10 @@
     "infisical": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@infisical/mcp"],
+      "args": [
+        "-y",
+        "@infisical/mcp"
+      ],
       "env": {
         "INFISICAL_AUTH_METHOD": "access-token",
         "INFISICAL_TOKEN": "${input:infisical_token}"
@@ -54,12 +64,17 @@
     "playwright": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest"]
+      "args": [
+        "-y",
+        "@playwright/mcp@latest"
+      ]
     },
     "terraform": {
       "type": "stdio",
-      "command": "docker",
-      "args": ["run", "-i", "--rm", "hashicorp/terraform-mcp-server"]
+      "command": "terraform-mcp-server",
+      "args": [
+        "stdio"
+      ]
     },
     "vercel": {
       "type": "http",
