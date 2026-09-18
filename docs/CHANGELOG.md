@@ -61,6 +61,25 @@ architecture decisions
   - Evidence: `docs/canon/SERVICE_AND_CAPABILITY_CATALOG.md` § Empty/stub
     sweep 2026-09-17.
 
+- **[SPINE-OPS]** `apps/marketing/` type errors repaired. The app compiled
+  with real defects: a JSX `class` attribute in `continuity-home`, missing
+  `motion`/`MARKETING_POSITIONING` imports in `final-cta`, a nonexistent
+  `useVariant` import plus hero animation values carried on the
+  `transition` prop in `hero-section`, and navigation CTAs passing
+  unsupported `asChild` props to Base UI `Button` — the CTAs now render as
+  Next.js `Link`s styled with `buttonVariants`/`cn`. Customer Success
+  route metadata was completed with qualitative `integrations`/`metrics`
+  fields; no numerical performance claims added.
+  - Proof: compiler comparison on a cached toolchain shows the original
+    diagnostics eliminated (3 residual TS2307s are missing
+    `framer-motion`/`@base-ui/react` modules absent from that cache); SSR
+    smoke renders the Customer Success proof text; existing vitest
+    failures unchanged (pre-existing taxonomy counts).
+  - Boundary: the cached toolchain's module set and versions differ from
+    the repo lockfile — a fully locked marketing typecheck has not run,
+    and other apps' health is unverified.
+  - Evidence: merge commit `06b91df`.
+
 ### Added
 
 - **[SPINE-OPS / SPINE-DOC]** DNS subdomain inventory reconciling live
@@ -161,7 +180,6 @@ architecture decisions
     does not change Work route resolution or L1 domain projections.
   - Evidence: `docs/evidence/2026-09-15/fixed-sidebar-canonical-order.md`
 
-
 - **[SPINE-DOC → SPINE-UI]** Recorded canonical navigation grouping in the
   spreadsheet importer source (`workbenchGroupsSection`) so a future
   reconciliation emits the locked structure. Also recorded the
@@ -176,7 +194,6 @@ architecture decisions
     full reconciliation belongs on a dedicated branch. Intent-only change —
     no runtime behavior.
   - Evidence: `docs/evidence/2026-09-15/navigation-importer-drift.md`
-
 
 - **[SPINE-PROJ → SPINE-UI]** Workbench visual proof runs green. Fixed the
   pre-existing dev-server blockers (dead Clerk `[[...sign-in]]`/`[[...sign-up]]`
@@ -209,7 +226,6 @@ architecture decisions
     still pending — they require a deployed runtime / credentials / human.
   - Evidence: `docs/evidence/2026-09-15/workbench-certification-gates.md`
 
-
 - **[SPINE-VERIFY / SPINE-OPS]** The remaining KPI evaluation trigger
   producers. `freshness_check`: a 15-minute `scheduled()` handler in the
   signals worker enumerates non-terminal signal holders via
@@ -224,10 +240,9 @@ architecture decisions
     signals (no new-condition scan); verify-path only; not deployed.
   - Evidence: `docs/evidence/2026-09-15/evaluation-trigger-producers.md`
 
-
 - **[SPINE-CTX / SPINE-AUTH]** Canonical entity linkage. `CanonicalEntityLink`
   contract + `isRecordLinkedToAnchor` predicate; `GET
-  /api/v1/pipeline/relationships` exposes the tenant-scoped
+/api/v1/pipeline/relationships` exposes the tenant-scoped
   `spine_relationships` store (normalized-written); migration 0015 adds
   tenant scope + verification fields to `link_data` and tenant-scopes its
   routes. Signals assembly reads the verified relationship lane first, legacy
@@ -237,7 +252,6 @@ architecture decisions
   - Boundary: normalizer edge emission unverified; no live cross-tenant probe;
     pre-0015 link rows excluded by design.
   - Evidence: `docs/evidence/2026-09-15/entity-linkage-verification.md`
-
 
 - **[SPINE-SIG → SPINE-PROJ → SPINE-UI]** Canonical KPI signals now compose
   into the authorized WorkbenchProjection. `POST /api/v1/spine/signals`
@@ -255,7 +269,6 @@ architecture decisions
     lane unexercised in any deployed environment; visual verification not run.
   - Evidence: `docs/evidence/2026-09-15/canonical-signal-projection.md`
 
-
 - **[SPINE-CTX → SPINE-KPI]** Account-wide Business Context assembly for KPI
   evaluation. `assembleAccountContext`
   (`packages/spine-schema/src/account-context-assembly.ts`) derives declared
@@ -271,6 +284,26 @@ architecture decisions
   - Boundary: account linkage depends on normalizers emitting account
     references; related-type list is bounded; not deployed.
   - Evidence: `docs/evidence/2026-09-15/account-context-assembly.md`
+
+- **[SPINE-OPS]** `pnpm typecheck:apps` — per-app check harness
+  (`scripts/typecheck-apps.mjs`) that runs every direct `apps/*`
+  package's typecheck sequentially, streams stdout/stderr into per-app
+  log files, continues past failures, and records each exit status in
+  `summary.json`; missing scripts fail explicitly. `typecheck` scripts
+  added to `apps/marketing/`, `apps/desktop/`, and `apps/mcp-servers/`;
+  `apps/docs/` keeps `type-check` through an alias, and `apps/desktop/`
+  gains a `tsconfig.json` covering main, preload, and electron-vite. New
+  PR workflow `.github/workflows/apps-typecheck.yml` installs with a
+  frozen lockfile and uploads complete per-app logs, including on
+  failure; no deployment or secret access.
+  - Proof: runner tests 4/4 — >2 MiB output preservation, continuation
+    after compilation/launch failures, legacy script names, missing or
+    empty app scope.
+  - Boundary: the workflow parses but has not executed in GitHub Actions
+    — the trigger run ended in `startup_failure` with zero jobs, so CI
+    verification across all apps is still pending.
+  - Evidence: `scripts/typecheck-apps.mjs`,
+    `.github/workflows/apps-typecheck.yml` (merge commit `06b91df`).
 
 ## [2026-09-15] — KPI Signal Foundation
 
