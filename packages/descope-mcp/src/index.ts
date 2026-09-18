@@ -1,0 +1,273 @@
+/**
+ * Descope MCP Server for IntegrateWise
+ *
+ * Exposes Descope management/auth capabilities over MCP.
+ *
+ * Transports:
+ *   MCP_TRANSPORT=stdio (default) — local stdio server for MCP clients.
+ *   MCP_TRANSPORT=http            — Express server protected by Descope
+ *     (@descope/mcp-express). Serves /mcp plus OAuth protected-resource
+ *     and authorization-server metadata for MCP clients.
+ *
+ * Environment:
+ *   DESCOPE_PROJECT_ID            — required for all modes
+ *   DESCOPE_MANAGEMENT_KEY        — required for management tools
+ *   DESCOPE_BASE_URL              — optional, defaults to https://api.descope.com
+ *   SERVER_URL                    — http mode: public URL of this server
+ *   DESCOPE_MCP_SERVER_WELL_KNOWN_URL — http mode: inbound-app discovery URL
+ *     (https://api.descope.com/v1/apps/agentic/<project>/<mcp-server-id>/.well-known/openid-configuration)
+ *   PORT                          — http mode listener port (default 3000)
+ */
+
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import descopeClient from '@descope/node-sdk';
+import { z } from 'zod';
+
+type DescopeMgmtClient = ReturnType<typeof descopeClient>;
+
+function getClient(requireManagementKey = false): DescopeMgmtClient {
+  const projectId = process.env.DESCOPE_PROJECT_ID;
+  const managementKey = process.env.DESCOPE_MANAGEMENT_KEY;
+  const baseUrl = process.env.DESCOPE_BASE_URL;
+
+  if (!projectId) throw new Error('DESCOPE_PROJECT_ID is not set');
+  if (requireManagementKey && !managementKey) {
+    throw new Error('DESCOPE_MANAGEMENT_KEY is not set');
+  }
+  return descopeClient({ projectId, managementKey, baseUrl });
+}
+
+const ok = (data: unknown) => ({
+  content: [
+    {
+      type: 'text' as const,
+      text: typeof data === 'string' ? data : JSON.stringify(data, null, 2),
+    },
+  ],
+});
+
+const fail = (error: unknown) => ({
+  content: [
+    {
+      type: 'text' as const,
+      text: `Error: ${error instanceof Error ? error.message : String(error)}`,
+    },
+  ],
+  isError: true,
+});
+
+export function registerTools(server: McpServer): void {
+  const validateSessionInput: z.ZodRawShape = {
+    token: z.string().describe('Session JWT to validate'),
+  };
+  server.registerTool(
+    'descope_validate_session',
+    {
+      description: 'Validate a Descope session token and return the session info',
+      inputSchema: validateSessionInput,
+    },
+    async ({ token }: { token: string }) => {
+      try {
+        const client = getClient();
+        return ok(await client.validateSession(token));
+      } catch (error) {
+        return fail(error);
+      }
+    }
+  );
+
+  server.registerTool(
+    'descope_get_user',
+    {
+      description: 'Load a Descope user by login ID or user ID',
+      inputSchema: {
+        loginIdOrUserId: z.string().describe('User login ID or user ID'),
+      },
+    },
+    async ({ loginIdOrUserId }: { loginIdOrUserId: string }) => {
+      try {
+        const client = getClient(true);
+        const res = await client.management.user.load(loginIdOrUserId);
+        return ok(res.data ?? res);
+      } catch (error) {
+        return fail(error);
+      }
+    }
+  );
+
+  server.registerTool(
+    'descope_list_users',
+    {
+      description: 'Search Descope users in the project',
+      inputSchema: {
+        limit: z.number().int().min(1).max(1000).default(100),
+        page: z.number().int().min(0).default(0),
+      },
+    },
+    async ({ limit, page }: { limit: number; page: number }) => {
+      try {
+        const client = getClient(true);
+        const res = await client.management.user.searchAll(
+          undefined,
+          undefined,
+          limit,
+          page
+        );
+        return ok(res.data ?? res);
+      } catch (error) {
+        return fail(error);
+      }
+    }
+  );
+
+  const createUserInput: z.ZodRawShape = {
+    loginId: z.string().describe('Login ID for the new user'),
+    email: z.string().email().optional(),
+    phone: z.string().optional(),
+    displayName: z.string().optional(),
+    roles: z.array(z.string()).optional(),
+  };
+  server.registerTool(
+    'descope_create_user',
+    {
+      description: 'Create a Descope user (login ID is typically the email)',
+      inputSchema: createUserInput,
+    },
+    async ({ loginId, email, phone, displayName, roles }: { loginId: string; email?: string; phone?: string; displayName?: string; roles?: string[] }) => {
+      try {
+        const client = getClient(true);
+        const res = await client.management.user.create(loginId, {
+          email,
+          phone,
+          displayName,
+          roles,
+        });
+        return ok(res.data ?? res);
+      } catch (error) {
+        return fail(error);
+      }
+    }
+  );
+
+  server.registerTool(
+    'descope_list_roles',
+    {
+      description: 'List all Descope roles in the project',
+    },
+    async () => {
+      try {
+        const client = getClient(true);
+        const res = await client.management.role.loadAll();
+        return ok(res.data ?? res);
+      } catch (error) {
+        return fail(error);
+      }
+    }
+  );
+
+  server.registerTool(
+    'descope_create_role',
+    {
+      description: 'Create a Descope role',
+      inputSchema: {
+        name: z.string(),
+        description: z.string().optional(),
+        permissionNames: z.array(z.string()).optional(),
+      },
+    },
+    async ({ name, description, permissionNames }: { name: string; description?: string; permissionNames?: string[] }) => {
+      try {
+        const client = getClient(true);
+        const res = await client.management.role.create(
+          name,
+          description,
+          permissionNames
+        );
+        return ok(res.data ?? res);
+      } catch (error) {
+        return fail(error);
+      }
+    }
+  );
+
+  server.registerTool(
+    'descope_list_inbound_apps',
+    {
+      description:
+        'List inbound applications configured in the Descope project (MCP/OAuth clients)',
+    },
+    async () => {
+      try {
+        const client = getClient(true);
+        const res = await client.management.inboundApplication.loadAllApplications();
+        return ok(res.data ?? res);
+      } catch (error) {
+        return fail(error);
+      }
+    }
+  );
+
+  server.registerTool(
+    'descope_get_inbound_app',
+    {
+      description: 'Load a single Descope inbound application by ID',
+      inputSchema: {
+        id: z.string().describe('Inbound application ID'),
+      },
+    },
+    async ({ id }: { id: string }) => {
+      try {
+        const client = getClient(true);
+        const res = await client.management.inboundApplication.loadApplication(id);
+        return ok(res.data ?? res);
+      } catch (error) {
+        return fail(error);
+      }
+    }
+  );
+}
+
+async function startStdio(): Promise<void> {
+  const server = new McpServer({ name: 'descope-mcp', version: '1.0.0' });
+  registerTools(server);
+  await server.connect(new StdioServerTransport());
+}
+
+async function startHttp(): Promise<void> {
+  const [{ default: express }, { descopeMcpAuthRouter, DescopeMcpProvider }] =
+    await Promise.all([import('express'), import('@descope/mcp-express')]);
+
+  const provider = new DescopeMcpProvider({
+    projectId: process.env.DESCOPE_PROJECT_ID,
+    managementKey: process.env.DESCOPE_MANAGEMENT_KEY,
+    serverUrl: process.env.SERVER_URL,
+    baseUrl: process.env.DESCOPE_BASE_URL,
+    descopeMcpServerIssuer: process.env.DESCOPE_MCP_SERVER_ISSUER,
+    descopeMcpServerWellKnownUrl: process.env.DESCOPE_MCP_SERVER_WELL_KNOWN_URL,
+  });
+
+  const app = express();
+  app.use(descopeMcpAuthRouter((server) => registerTools(server), provider));
+
+  const port = Number(process.env.PORT || 3000);
+  app.listen(port, () => {
+    console.log(
+      `descope-mcp listening on :${port} — issuer ${provider.oauthMetadataIssuer}`
+    );
+  });
+}
+
+const transport = (process.env.MCP_TRANSPORT || 'stdio').toLowerCase();
+
+if (transport === 'http') {
+  startHttp().catch((error) => {
+    console.error('Failed to start descope-mcp HTTP server:', error);
+    process.exit(1);
+  });
+} else {
+  startStdio().catch((error) => {
+    console.error('Failed to start descope-mcp stdio server:', error);
+    process.exit(1);
+  });
+}

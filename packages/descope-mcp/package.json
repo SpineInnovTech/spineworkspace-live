@@ -1,0 +1,29 @@
+{
+  "name": "@integratewise/descope-mcp",
+  "version": "1.0.0",
+  "description": "Descope MCP Server for IntegrateWise - Authentication and Authorization",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "node dist/index.js",
+    "build": "tsc",
+    "start": "NODE_ENV=production node dist/index.js",
+    "test": "vitest"
+  },
+  "keywords": ["descope", "mcp", "authentication", "authorization", "model-context-protocol"],
+  "author": "IntegrateWise",
+  "license": "MIT",
+  "dependencies": {
+    "@descope/mcp-express": "^1.6.0",
+    "@descope/node-sdk": "^2.12.1",
+    "@modelcontextprotocol/sdk": "^1.25.2",
+    "express": "^4.22.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.9.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.3"
+  }
+}
