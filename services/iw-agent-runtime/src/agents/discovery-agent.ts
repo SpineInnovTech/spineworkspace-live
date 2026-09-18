@@ -254,6 +254,7 @@ export class DiscoveryAgent extends Agent<Env, DiscoveryState> {
           ? permitEnvelope.has(provider.toLowerCase())
           : null,
         lastSeenAt: parseMetadataUpdatedAt(row.metadata),
+        origin: parseMetadataOrigin(row.metadata),
       });
       bucketResource(result, resource);
     }
@@ -328,6 +329,27 @@ function parseMetadataUpdatedAt(metadata: string | null | undefined): string | u
     const parsed = JSON.parse(metadata);
     const v = parsed?.updated_at || parsed?.last_seen_at || parsed?.lastSeenAt;
     return typeof v === "string" ? v : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Where the connection came from — host-reported projections are labeled
+ * "host" so consumers can tell discovered host connectivity apart from
+ * first-party (customer/Nango) connections. Absent or unrecognized origin
+ * metadata falls back to the classifyResource default ("customer").
+ */
+function parseMetadataOrigin(
+  metadata: string | null | undefined
+): DiscoveredEcosystemResource["origin"] | undefined {
+  if (!metadata) return undefined;
+  try {
+    const parsed = JSON.parse(metadata);
+    const v = parsed?.origin;
+    if (v === "host_composed" || v === "host_delegated" || v === "host") return "host";
+    if (v === "mcp" || v === "platform" || v === "inherited") return v;
+    return undefined;
   } catch {
     return undefined;
   }

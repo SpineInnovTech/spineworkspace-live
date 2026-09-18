@@ -85,16 +85,27 @@ export async function routeIntegrationRequest(
     });
   }
 
+  const url = new URL(request.url);
+  const path = url.pathname.replace("/api/v1/integrations", "");
+  const permissions =
+    auth.permissions.length > 0 ? auth.permissions : resolvePermissions(auth.role);
+
+  // Host-reported connector projections land BEFORE the Nango client — the
+  // host owns these connections, so no Nango credential is involved (or
+  // required to be configured) for this path.
+  if (path === "/host-report" && request.method === "POST") {
+    if (!hasPermission(permissions, "connector:create")) {
+      return json({ error: "Forbidden", message: "Missing permission: connector:create" }, 403);
+    }
+    return handleHostReport(env, auth, request);
+  }
+
   const nangoSecret = await readSecret(env.NANGO_SECRET_KEY);
   if (!nangoSecret) {
     return json({ error: "Integration service not configured" }, 503);
   }
 
   const nango = createNangoClient(nangoSecret);
-  const url = new URL(request.url);
-  const path = url.pathname.replace("/api/v1/integrations", "");
-  const permissions =
-    auth.permissions.length > 0 ? auth.permissions : resolvePermissions(auth.role);
 
   // MCP is a protocol connection, not a Nango provider.  Existing members add
   // a server to their tenant registry here; discovery and governed invocation
@@ -209,6 +220,276 @@ async function handleListMcpServers(env: Env, auth: AuthContext): Promise<Respon
     .bind(auth.tenantId)
     .all();
   return json({ servers: rows.results || [] });
+}
+
+// ── Host connector projection ingest ──
+//
+// SpineWorkspace does not own connections. A host environment (ChatGPT,
+// Claude, Perplexity, etc.) reports connectors it has already connected and
+// authorized; each report is normalized into `tenant_integrations` as a
+// projection — `origin: host_composed | host_delegated` in metadata and a
+// `host:{host}:{provider}` sentinel in `nango_connection_id` (the column is
+// NOT NULL; the sentinel marks the row as host-sourced, never a Nango handle).
+//
+// The Discovery Agent's 15-minute sweep picks these rows up automatically and
+// the `tenant_spine_config.connected_connectors` permit envelope still decides
+// whether they are usable — discovery is automatic, access is never assumed.
+//
+// A first-party Nango row always wins: a host report can only merge evidence
+// into its metadata, never repoint or downgrade the real connection.
+//
+// Credentials are never accepted: any entry carrying a credential-shaped key
+// is rejected outright — projections contain identity, status, and scope only.
+
+const HOST_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{1,39}$/;
+const PROVIDER_KEY_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+const CREDENTIAL_KEY_PATTERN =
+  /token|secret|password|authorization|api[_-]?key|bearer|credential|private[_-]?key|session|cookie/i;
+
+const HOST_CONNECTOR_STATUS: Record<string, string> = {
+  connected: "active",
+  active: "active",
+  healthy: "active",
+  enabled: "active",
+  pending: "pending",
+  pending_auth: "pending",
+  authorization_required: "pending",
+  degraded: "degraded",
+  error: "degraded",
+  expired: "expired",
+  token_expired: "expired",
+  revoked: "revoked",
+  disabled: "revoked",
+  disconnected: "revoked",
+};
+
+interface HostReportConnector {
+  provider?: unknown;
+  id?: unknown;
+  status?: unknown;
+  scopes?: unknown;
+  account_label?: unknown;
+  connected_at?: unknown;
+  last_seen_at?: unknown;
+}
+
+interface HostReportBody {
+  host?: unknown;
+  origin?: unknown;
+  connectors?: HostReportConnector[];
+  mcp_servers?: { name?: unknown; url?: unknown }[];
+}
+
+function containsCredentialShape(value: unknown, depth = 0): boolean {
+  if (!value || typeof value !== "object" || depth > 4) return false;
+  for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+    if (CREDENTIAL_KEY_PATTERN.test(key)) return true;
+    if (containsCredentialShape(child, depth + 1)) return true;
+  }
+  return false;
+}
+
+export async function handleHostReport(
+  env: Env,
+  auth: AuthContext,
+  request: Request
+): Promise<Response> {
+  const db = env.DB;
+  if (!db) return json({ error: "Integration store unavailable" }, 503);
+
+  const body = (await request.json().catch(() => null)) as HostReportBody | null;
+  const host = String(body?.host || "").trim().toLowerCase();
+  if (!HOST_ID_PATTERN.test(host)) {
+    return json(
+      { error: "host is required (e.g. chatgpt, claude, perplexity, cursor, devin)" },
+      400
+    );
+  }
+  const origin = body?.origin === "host_delegated" ? "host_delegated" : "host_composed";
+  const connectors = Array.isArray(body?.connectors) ? body.connectors : [];
+  const mcpServers = Array.isArray(body?.mcp_servers) ? body.mcp_servers : [];
+  if (connectors.length === 0 && mcpServers.length === 0) {
+    return json({ error: "connectors[] or mcp_servers[] required" }, 400);
+  }
+  if (connectors.length > 100 || mcpServers.length > 100) {
+    return json({ error: "too many entries (max 100 each)" }, 400);
+  }
+
+  const now = new Date().toISOString();
+  const results: Array<{
+    provider: string;
+    outcome: "inserted" | "updated" | "merged" | "rejected";
+    status?: string;
+    reason?: string;
+  }> = [];
+
+  for (const entry of connectors) {
+    const provider = String(entry?.provider ?? entry?.id ?? "")
+      .trim()
+      .toLowerCase();
+    if (!PROVIDER_KEY_PATTERN.test(provider)) {
+      results.push({
+        provider: String(entry?.provider ?? entry?.id ?? "").slice(0, 64),
+        outcome: "rejected",
+        reason: "invalid_provider",
+      });
+      continue;
+    }
+    if (containsCredentialShape(entry)) {
+      results.push({ provider, outcome: "rejected", reason: "credentials_not_accepted" });
+      continue;
+    }
+
+    const reportedStatus = String(entry?.status || "")
+      .trim()
+      .toLowerCase();
+    // Unrecognized status is stored as "unknown" — classification then lands
+    // the connector in the unresolved lane rather than asserting availability.
+    const status = HOST_CONNECTOR_STATUS[reportedStatus] || "unknown";
+    const lastSeenAt =
+      typeof entry?.connected_at === "string"
+        ? entry.connected_at
+        : typeof entry?.last_seen_at === "string"
+          ? entry.last_seen_at
+          : now;
+    const metadata = {
+      origin,
+      host,
+      reported_status: reportedStatus || "unknown",
+      last_seen_at: lastSeenAt,
+      scopes: Array.isArray(entry?.scopes)
+        ? entry.scopes.filter((s): s is string => typeof s === "string").slice(0, 50)
+        : [],
+      account_label:
+        typeof entry?.account_label === "string" ? entry.account_label.slice(0, 120) : undefined,
+      reported_by: auth.userId,
+      updated_at: now,
+    };
+
+    const existing = await db
+      .prepare(
+        `SELECT nango_connection_id, status, metadata
+           FROM tenant_integrations
+          WHERE tenant_id = ? AND provider_config_key = ?`
+      )
+      .bind(auth.tenantId, provider)
+      .first<{
+        nango_connection_id?: string | null;
+        status?: string | null;
+        metadata?: string | null;
+      }>();
+
+    if (existing && !String(existing.nango_connection_id || "").startsWith("host:")) {
+      // A real provider connection outranks a host projection — merge the
+      // report as corroborating evidence without touching status or the
+      // connection identifier.
+      const merged = {
+        ...safeParseJson(existing.metadata),
+        host_evidence: { ...metadata, first_party_connection_preserved: true },
+      };
+      await db
+        .prepare(
+          `UPDATE tenant_integrations SET metadata = ?, updated_at = ?
+           WHERE tenant_id = ? AND provider_config_key = ?`
+        )
+        .bind(JSON.stringify(merged), now, auth.tenantId, provider)
+        .run();
+      results.push({ provider, outcome: "merged", status: existing.status || undefined });
+      continue;
+    }
+
+    if (existing) {
+      const mergedMetadata = { ...safeParseJson(existing.metadata), ...metadata };
+      await db
+        .prepare(
+          `UPDATE tenant_integrations SET status = ?, metadata = ?, updated_at = ?
+           WHERE tenant_id = ? AND provider_config_key = ?`
+        )
+        .bind(status, JSON.stringify(mergedMetadata), now, auth.tenantId, provider)
+        .run();
+      results.push({ provider, outcome: "updated", status });
+      continue;
+    }
+
+    await db
+      .prepare(
+        `INSERT INTO tenant_integrations
+           (id, tenant_id, provider_config_key, nango_connection_id, status, created_by, metadata, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(
+        crypto.randomUUID(),
+        auth.tenantId,
+        provider,
+        `host:${host}:${provider}`,
+        status,
+        auth.userId,
+        JSON.stringify(metadata),
+        now,
+        now
+      )
+      .run();
+    results.push({ provider, outcome: "inserted", status });
+  }
+
+  const mcpResults: Array<{ name: string; outcome: string; reason?: string }> = [];
+  for (const server of mcpServers) {
+    const name = String(server?.name || "").trim();
+    const serverUrl = String(server?.url || "").trim();
+    if (!name || !serverUrl) {
+      mcpResults.push({ name: name || serverUrl || "unknown", outcome: "rejected", reason: "name_and_url_required" });
+      continue;
+    }
+    let parsed: URL;
+    try {
+      parsed = new URL(serverUrl);
+    } catch {
+      mcpResults.push({ name, outcome: "rejected", reason: "invalid_url" });
+      continue;
+    }
+    if (parsed.protocol !== "https:") {
+      mcpResults.push({ name, outcome: "rejected", reason: "https_required" });
+      continue;
+    }
+    await db
+      .prepare(
+        `CREATE TABLE IF NOT EXISTS tenant_mcp_servers (
+          id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL, server_url TEXT NOT NULL,
+          status TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+          UNIQUE(tenant_id, server_url)
+        )`
+      )
+      .run();
+    await db
+      .prepare(
+        `INSERT INTO tenant_mcp_servers (id, tenant_id, name, server_url, status, created_by, created_at, updated_at)
+         VALUES (?, ?, ?, ?, 'pending_discovery', ?, ?, ?)
+         ON CONFLICT(tenant_id, server_url) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at`
+      )
+      .bind(crypto.randomUUID(), auth.tenantId, name, parsed.toString(), auth.userId, now, now)
+      .run();
+    mcpResults.push({ name, outcome: "registered" });
+  }
+
+  await auditLog(db, auth.tenantId, auth.userId, "integration.host_report", `host:${host}`, {
+    host,
+    origin,
+    providers: results.map((r) => `${r.provider}:${r.outcome}`),
+    mcpServers: mcpResults.map((r) => `${r.name}:${r.outcome}`),
+  });
+
+  return json({
+    host,
+    origin,
+    results,
+    mcp_servers: mcpResults,
+    counts: {
+      inserted: results.filter((r) => r.outcome === "inserted").length,
+      updated: results.filter((r) => r.outcome === "updated").length,
+      merged: results.filter((r) => r.outcome === "merged").length,
+      rejected: results.filter((r) => r.outcome === "rejected").length,
+    },
+  });
 }
 
 // ── Handlers ──
