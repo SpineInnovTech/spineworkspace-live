@@ -90,8 +90,10 @@ binding = "AI_SEARCH"
 index_name = "integratewise-knowledge"
 
 # Single hourly cron — handleScheduled() derives hourly/daily/weekly tier from UTC time
-[triggers]
-crons = ["0 * * * *"]
+# Disabled: Free plan caps cron triggers at 5/account and all are in use (deploy fails 10072).
+# Restore when the plan is upgraded or a trigger slot is freed.
+# [triggers]
+# crons = ["0 * * * *"]
 
 [env.test]
 name = "knowledge-test"
@@ -120,9 +122,11 @@ max_batch_timeout = 60
 queue = "memory-consolidation-tasks-test"
 binding = "TASKS_QUEUE"
 
-[[env.test.r2_buckets]]
-binding = "FILES"
-bucket_name = "integratewise-files-staging"
+# R2 not enabled on this Cloudflare account — binding fails deploy (10136).
+# Restore when R2 is activated; FILES-dependent paths degrade gracefully until then.
+# [[env.test.r2_buckets]]
+# binding = "FILES"
+# bucket_name = "integratewise-files-staging"
 
 [[env.test.services]]
 binding = "PIPELINE"

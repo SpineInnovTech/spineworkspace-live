@@ -21,6 +21,7 @@ export interface ToolBindings {
   SIGNALS?: ServiceBinding;
   WORKFLOW?: ServiceBinding;
   GOVERN?: ServiceBinding;
+  INTELLIGENCE?: ServiceBinding;
   CONNECTOR?: ServiceBinding;
   HERMES?: ServiceBinding;
   AGENT_REGISTRY?: ServiceBinding;
@@ -259,23 +260,30 @@ export async function dispatchTool(
       return { items };
     }
     case "iw_proposal_list": {
+      // Canonical proposals surface: INTELLIGENCE /v1/proposals (governApp)
+      // — the governed_proposals D1 store, NOT the Slack triage bot.
+      const statusArg = str(args.status);
+      const statusParam =
+        !statusArg || statusArg === "all"
+          ? ""
+          : `&status=${encodeURIComponent(statusArg === "pending" ? "pending_review" : statusArg)}`;
       const r = await svc(
-        env.KNOWLEDGE,
-        "KNOWLEDGE",
+        env.INTELLIGENCE,
+        "INTELLIGENCE",
         "GET",
-        `/v1/triage/results?limit=${num(args.limit, 20)}`,
+        `/v1/proposals?limit=${num(args.limit, 20)}${statusParam}`,
         principal,
         env
       );
       if (r.error) return r;
-      const rows = (r as any).data?.results ?? [];
+      const rows = Array.isArray((r as any).data) ? (r as any).data : [];
       return {
         proposals: rows.map((t: any) => ({
           id: t.id,
-          content_type: t.category ?? t.platform,
-          title: t.content?.slice?.(0, 120) ?? t.message_id,
+          content_type: t.originating_entity_type ?? t.action_type,
+          title: t.action_description?.slice?.(0, 120) ?? t.id,
           confidence: t.confidence,
-          governance_state: t.metadata?.governance_state ?? "pending",
+          governance_state: t.status ?? "pending_review",
           created_at: t.created_at,
         })),
       };

@@ -71,6 +71,10 @@ service = "integratewise-hermes-test"
 binding = "GOVERN"
 service = "govern-test"
 
+[[env.staging.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-test"
+
 # CONTEXT_FETCH → integratewise-context-fetch is not yet deployed to this
 # account (Workers Free 100-worker cap). spine_context degrades to the
 # workbench+continuity+signals fan-out until it exists.
@@ -145,3 +149,7 @@ service = "integratewise-hermes-prod"
 [[env.production.services]]
 binding = "GOVERN"
 service = "govern-prod"
+
+[[env.production.services]]
+binding = "INTELLIGENCE"
+service = "intelligence-prod"
