@@ -1,12 +1,11 @@
 terraform {
   required_version = ">= 1.7"
 
-  backend "s3" {
-    bucket       = "iw-terraform-state"
-    key          = "integratewise-live/dev/terraform.tfstate"
-    region       = "ap-southeast-2"
-    encrypt      = true
-    use_lockfile = true
+  # Use local backend for initial development
+  # Switch to S3 backend once the bucket is created
+  backend "local" {
+    path = "terraform.tfstate"
+    workspace_dir = "env:/"
   }
 
   required_providers {

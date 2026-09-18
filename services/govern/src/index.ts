@@ -250,6 +250,11 @@ app.get("/health", (c) => {
 });
 
 app.get("/v1/policies", async (c) => {
+  // Tenant-scoped policy data: only trusted internal services may resolve a
+  // tenant from a forwarded header on this public-reachable worker.
+  if (!isTrustedService(c.req.raw.headers, c.env)) {
+    return c.json({ error: "forbidden" }, 403);
+  }
   const tenantId = c.req.header("x-tenant-id");
   if (!tenantId) return c.json({ error: "x-tenant-id required" }, 400);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
@@ -275,6 +280,11 @@ function publicPolicy(snapshot: PolicySnapshot) {
 // ── The available capability surface for the current work ───────────────────
 
 app.get("/v1/capabilities", async (c) => {
+  // Actor headers are asserted, not authenticated: only a trusted internal
+  // service may resolve an actor from forwarded identity headers.
+  if (!isTrustedService(c.req.raw.headers, c.env)) {
+    return c.json({ error: "forbidden" }, 403);
+  }
   const actor = resolveActor(c.req.raw.headers);
   if (!actor) return c.json({ error: "unauthorized" }, 401);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
@@ -289,6 +299,9 @@ app.get("/v1/capabilities", async (c) => {
 // ── Prepare: intent → capability → connection → plan → decision ─────────────
 
 app.post("/v1/capability/prepare", async (c) => {
+  if (!isTrustedService(c.req.raw.headers, c.env)) {
+    return c.json({ error: "forbidden" }, 403);
+  }
   const actor = resolveActor(c.req.raw.headers);
   if (!actor) return c.json({ error: "unauthorized" }, 401);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
@@ -364,6 +377,9 @@ app.post("/v1/capability/prepare", async (c) => {
 // ── Approve: issue a single-use approval token ──────────────────────────────
 
 app.post("/v1/approvals", async (c) => {
+  if (!isTrustedService(c.req.raw.headers, c.env)) {
+    return c.json({ error: "forbidden" }, 403);
+  }
   const approver = resolveActor(c.req.raw.headers);
   if (!approver) return c.json({ error: "unauthorized" }, 401);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
@@ -429,6 +445,9 @@ app.post("/v1/approvals", async (c) => {
 // A reviewer must be able to see exactly what they are approving.
 
 app.get("/v1/capability/plans/:planId", async (c) => {
+  if (!isTrustedService(c.req.raw.headers, c.env)) {
+    return c.json({ error: "forbidden" }, 403);
+  }
   const actor = resolveActor(c.req.raw.headers);
   if (!actor) return c.json({ error: "unauthorized" }, 401);
   if (!c.env.DB) return c.json({ error: "governance_storage_unavailable" }, 503);
@@ -551,6 +570,9 @@ const ROOT_PROHIBITED_ACTIONS = new Set([
 ]);
 
 app.post("/v1/check", async (c) => {
+  if (!isTrustedService(c.req.raw.headers, c.env)) {
+    return c.json({ error: "forbidden" }, 403);
+  }
   const body = await c.req.json().catch(() => ({}));
   const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
   const parsed = CheckActionSchema.safeParse(body);

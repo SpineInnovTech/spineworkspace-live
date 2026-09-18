@@ -49,6 +49,7 @@ type Bindings = {
 
   ENVIRONMENT: string;
   SERVICE_SECRET?: string;
+  GOVERN_SERVICE_SECRET?: string;
 };
 
 // ============================================================================
@@ -214,7 +215,7 @@ app.post("/execute", async (c) => {
           "x-tenant-id": tenantId,
           "x-user-id": "system-agent",
           "x-correlation-id": correlationId,
-          "x-service-auth": c.env.SERVICE_SECRET || "internal-default",
+          "x-service-secret": c.env.GOVERN_SERVICE_SECRET || "",
         },
         body: JSON.stringify({
           action_type: proposal.action_type,

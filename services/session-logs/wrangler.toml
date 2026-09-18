@@ -1,0 +1,114 @@
+# Session Logs Service - Spine Fabric
+# Consolidates and serves all agent session logs across Vibe, ZCode, Codex, Devin
+
+name = "integratewise-session-logs"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+# =============================================================================
+# D1 Database: Session Logs Store
+# =============================================================================
+# Primary D1 for session log metadata and consolidated indexes
+# Contains: session_registry, session_messages, session_index, session_timeline
+
+[[d1_databases]]
+binding = "SESSION_LOGS_DB"
+database_name = "integratewise-session-logs-staging"
+database_id = "PENDING_CLOUDFLARE_CREATION"
+
+# =============================================================================
+# R2 Bucket: Raw Session Log Storage
+# =============================================================================
+# Versioned storage for raw session JSONL files
+# Path structure: /sessions/{source}/{year}/{month}/{day}/{session_id}.jsonl
+
+[[r2_buckets]]
+binding = "SESSION_LOGS_R2"
+bucket_name = "integratewise-session-logs"
+
+# =============================================================================
+# KV Namespace: Fast Session Index Cache
+# =============================================================================
+# Caches frequently accessed session metadata and query results
+# Key patterns:
+# - session:{id} -> session metadata
+# - index:by_date:{date} -> session IDs for date
+# - index:by_source:{source} -> session IDs for source
+# - index:timeline -> chronological session list
+
+[[kv_namespaces]]
+binding = "SESSION_LOGS_KV"
+id = "PENDING_CLOUDFLARE_CREATION"
+
+# =============================================================================
+# Service Bindings: Cross-service integration
+# =============================================================================
+# Connects to Spine for business context linkage
+# Connects to Gateway for auth
+
+[vars]
+ENVIRONMENT = "staging"
+SERVICE_NAME = "session-logs"
+
+# =============================================================================
+# Observability
+# =============================================================================
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.1
+
+# =============================================================================
+# Environment Overrides
+# =============================================================================
+
+[env.dev]
+name = "integratewise-session-logs-dev"
+vars = { ENVIRONMENT = "development" }
+
+[[env.dev.d1_databases]]
+binding = "SESSION_LOGS_DB"
+database_name = "integratewise-session-logs-dev"
+database_id = "PENDING_CLOUDFLARE_CREATION"
+
+[[env.dev.r2_buckets]]
+binding = "SESSION_LOGS_R2"
+bucket_name = "integratewise-session-logs-dev"
+
+[[env.dev.kv_namespaces]]
+binding = "SESSION_LOGS_KV"
+id = "PENDING_CLOUDFLARE_CREATION"
+
+[env.test]
+name = "integratewise-session-logs-test"
+vars = { ENVIRONMENT = "test" }
+
+[[env.test.d1_databases]]
+binding = "SESSION_LOGS_DB"
+database_name = "integratewise-session-logs-test"
+database_id = "PENDING_CLOUDFLARE_CREATION"
+
+[[env.test.kv_namespaces]]
+binding = "SESSION_LOGS_KV"
+id = "PENDING_CLOUDFLARE_CREATION"
+
+[env.production]
+name = "integratewise-session-logs"
+vars = { ENVIRONMENT = "production" }
+
+[[env.production.d1_databases]]
+binding = "SESSION_LOGS_DB"
+database_name = "integratewise-session-logs"
+database_id = "PENDING_CLOUDFLARE_CREATION"
+
+[[env.production.kv_namespaces]]
+binding = "SESSION_LOGS_KV"
+id = "PENDING_CLOUDFLARE_CREATION"

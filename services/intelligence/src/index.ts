@@ -82,6 +82,8 @@ export interface Env {
   FORTRESS_DATABASE_AUTH_TOKEN?: string;
   ENABLE_SIGNALS?: string;
   SERVICE_SECRET?: string;
+  /** Outbound x-service-secret for govern tenant/actor-resolved routes. */
+  GOVERN_SERVICE_SECRET?: string;
   /** Spine → Memory promotion queue (for governed Outcome feedback, Phase 12). */
   MEMORY_PROMOTE: Queue; // MANDATORY: All memory writes go through governed promotion
 }

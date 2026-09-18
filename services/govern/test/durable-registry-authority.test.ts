@@ -11,6 +11,7 @@ const actorHeaders = {
   "x-actor-type": "human",
   "x-actor-roles": "Member",
   "x-actor-permissions": "capability.execute",
+  "x-service-secret": "svc-secret",
 };
 
 describe("durable capability registry authority", () => {

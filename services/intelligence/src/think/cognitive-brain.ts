@@ -48,6 +48,7 @@ type Bindings = {
 
   ENVIRONMENT: string;
   SERVICE_SECRET?: string;
+  GOVERN_SERVICE_SECRET?: string;
   OPENROUTER_API_KEY?: string;
   AI_GATEWAY_ID?: string;
   AI_GATEWAY_ACCOUNT_ID?: string;
@@ -1451,6 +1452,7 @@ app.post("/v1/twin/act", async (c) => {
         "x-tenant-id": tenantId,
         "x-user-id": userId,
         "x-correlation-id": correlationId,
+        "x-service-secret": c.env.GOVERN_SERVICE_SECRET || "",
       },
       body: JSON.stringify({
         action_type: action_key,

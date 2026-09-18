@@ -19,6 +19,7 @@ const memberHeaders = {
   "x-actor-type": "human",
   "x-actor-roles": "Member",
   "x-actor-permissions": "capability.execute",
+  "x-service-secret": SERVICE_SECRET,
 };
 
 const approverHeaders = {
@@ -96,10 +97,28 @@ describe("govern service", () => {
   it("refuses to prepare without a resolved actor", async () => {
     const res = await app.request(
       "/v1/capability/prepare",
-      { method: "POST", headers: { "content-type": "application/json" }, body: "{}" },
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-service-secret": SERVICE_SECRET },
+        body: "{}",
+      },
       env
     );
     expect(res.status).toBe(401);
+  });
+
+  it("rejects forged actor headers without the service secret", async () => {
+    const { "x-service-secret": _omit, ...forgedHeaders } = memberHeaders;
+
+    const res = await app.request(
+      "/v1/capability/prepare",
+      { method: "POST", headers: forgedHeaders, body: JSON.stringify(prepareBody) },
+      env
+    );
+    expect(res.status).toBe(403);
+
+    const list = await app.request("/v1/capabilities", { headers: forgedHeaders }, env);
+    expect(list.status).toBe(403);
   });
 
   it("prepares an immutable plan and a governance decision", async () => {
@@ -240,7 +259,11 @@ describe("govern service", () => {
       "/v1/check",
       {
         method: "POST",
-        headers: { "content-type": "application/json", "x-tenant-id": TENANT },
+        headers: {
+          "content-type": "application/json",
+          "x-tenant-id": TENANT,
+          "x-service-secret": SERVICE_SECRET,
+        },
         body: JSON.stringify({ action_type: "create_task", priority: "medium" }),
       },
       env
@@ -259,7 +282,11 @@ describe("govern service", () => {
       "/v1/check",
       {
         method: "POST",
-        headers: { "content-type": "application/json", "x-tenant-id": TENANT },
+        headers: {
+          "content-type": "application/json",
+          "x-tenant-id": TENANT,
+          "x-service-secret": SERVICE_SECRET,
+        },
         body: JSON.stringify({ action_type: "delete_tenant" }),
       },
       env

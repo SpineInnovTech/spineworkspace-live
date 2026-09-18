@@ -273,10 +273,8 @@ queue = "ops-dlq-test"
 max_batch_size = 10
 max_batch_timeout = 30
 
-[[env.test.queues.consumers]]
-queue = "signals-test"
-max_batch_size = 10
-max_batch_timeout = 30
+# signals-test is consumed by the signals worker (services/signals); only one
+# consumer per queue is allowed and this stale claim fails every deploy.
 
 [[env.test.queues.producers]]
 queue = "pipeline-process-test"

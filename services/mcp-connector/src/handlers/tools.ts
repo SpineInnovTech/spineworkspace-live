@@ -33,6 +33,7 @@ export type Bindings = {
   PIPELINE?: Fetcher; // Service binding to integratewise-pipeline
   CONTINUITY?: Fetcher; // Service binding to continuity
   GOVERN?: Fetcher; // Service binding to the Governance decision engine
+  GOVERN_SERVICE_SECRET?: string; // Outbound x-service-secret for govern actor-resolved routes
   INTELLIGENCE?: Fetcher; // Service binding to integratewise-intelligence
   AGENT_RUNTIME?: Fetcher; // Service binding to iw-agent-runtime
   PIPELINE_QUEUE?: Queue; // Queue producer binding

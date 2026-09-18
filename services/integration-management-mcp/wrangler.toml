@@ -1,4 +1,7 @@
 name = "integratewise-integration-management-mcp"
+main = "src/worker.ts"
+compatibility_date = "2026-04-01"
+compatibility_flags = ["nodejs_compat"]
 [observability]
 enabled = true
 [observability.logs]
@@ -8,9 +11,6 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-main = "src/worker.ts"
-compatibility_date = "2026-04-01"
-compatibility_flags = ["nodejs_compat"]
 
 # Integration Management owns durable capability metadata in Neon platform.*.
 # Provider credentials/tokens are NOT stored here; DATABASE_URL is infrastructure

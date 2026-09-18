@@ -38,7 +38,11 @@ export class GovernanceRejectedError extends Error {
   }
 }
 
-function actorHeaders(actor: GovernanceActor, correlationId?: string): Record<string, string> {
+function actorHeaders(
+  actor: GovernanceActor,
+  correlationId?: string,
+  serviceSecret?: string
+): Record<string, string> {
   return {
     "content-type": "application/json",
     "x-tenant-id": actor.tenantId,
@@ -48,13 +52,20 @@ function actorHeaders(actor: GovernanceActor, correlationId?: string): Record<st
     "x-actor-roles": actor.roles.join(","),
     "x-actor-permissions": (actor.permissions ?? []).join(","),
     ...(correlationId ? { "x-correlation-id": correlationId } : {}),
+    ...(serviceSecret ? { "x-service-secret": serviceSecret } : {}),
   };
 }
 
 async function call(
   govern: GovernanceBinding | undefined,
   path: string,
-  init: { method: string; actor: GovernanceActor; body?: unknown; correlationId?: string }
+  init: {
+    method: string;
+    actor: GovernanceActor;
+    body?: unknown;
+    correlationId?: string;
+    serviceSecret?: string;
+  }
 ): Promise<unknown> {
   if (!govern) {
     throw new GovernanceUnavailableError(
@@ -65,7 +76,7 @@ async function call(
   const res = await govern.fetch(
     new Request(`https://govern${path}`, {
       method: init.method,
-      headers: actorHeaders(init.actor, init.correlationId),
+      headers: actorHeaders(init.actor, init.correlationId, init.serviceSecret),
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     })
   );
@@ -110,19 +121,22 @@ export interface PrepareActionRequest {
 
 export async function listGovernedCapabilities(
   govern: GovernanceBinding | undefined,
-  actor: GovernanceActor
+  actor: GovernanceActor,
+  serviceSecret?: string
 ): Promise<unknown> {
-  return call(govern, "/v1/capabilities", { method: "GET", actor });
+  return call(govern, "/v1/capabilities", { method: "GET", actor, serviceSecret });
 }
 
 export async function prepareGovernedAction(
   govern: GovernanceBinding | undefined,
   actor: GovernanceActor,
-  request: PrepareActionRequest
+  request: PrepareActionRequest,
+  serviceSecret?: string
 ): Promise<unknown> {
   return call(govern, "/v1/capability/prepare", {
     method: "POST",
     actor,
+    serviceSecret,
     correlationId: request.correlationId,
     body: {
       capability_id: request.capabilityId,
@@ -141,11 +155,13 @@ export async function prepareGovernedAction(
 export async function getGovernedPlan(
   govern: GovernanceBinding | undefined,
   actor: GovernanceActor,
-  executionPlanId: string
+  executionPlanId: string,
+  serviceSecret?: string
 ): Promise<unknown> {
   return call(govern, `/v1/capability/plans/${encodeURIComponent(executionPlanId)}`, {
     method: "GET",
     actor,
+    serviceSecret,
   });
 }
 
@@ -156,11 +172,13 @@ export async function approveGovernedAction(
     governanceDecisionId: string;
     executionPlanId: string;
     reviewNotes?: string;
-  }
+  },
+  serviceSecret?: string
 ): Promise<unknown> {
   return call(govern, "/v1/approvals", {
     method: "POST",
     actor,
+    serviceSecret,
     body: {
       governance_decision_id: request.governanceDecisionId,
       execution_plan_id: request.executionPlanId,

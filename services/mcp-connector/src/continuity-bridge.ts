@@ -1662,9 +1662,11 @@ export async function dispatchBridgeTool(
     case "get_available_actions": {
       // The surface comes from Governance, which knows the tenant's
       // connections and policy. Nothing here is hard-coded.
-      const surface = (await listGovernedCapabilities(env.GOVERN, governanceActor(actor)).catch(
-        governanceFailure
-      )) as { capabilities?: unknown[] };
+      const surface = (await listGovernedCapabilities(
+        env.GOVERN,
+        governanceActor(actor),
+        env.GOVERN_SERVICE_SECRET
+      ).catch(governanceFailure)) as { capabilities?: unknown[] };
       return { available_actions: surface.capabilities ?? [] };
     }
     case "prepare_action": {
@@ -1687,7 +1689,9 @@ export async function dispatchBridgeTool(
         workId: active.workId,
         entityId: active.entityId,
         entityType: active.entityType,
-      }).catch(governanceFailure)) as {
+      },
+      env.GOVERN_SERVICE_SECRET
+      ).catch(governanceFailure)) as {
         execution_plan?: { id?: string };
         governance_decision?: { id?: string; decision?: string; reasonCodes?: string[] };
         provenance?: Record<string, unknown>;
@@ -1710,7 +1714,12 @@ export async function dispatchBridgeTool(
     case "get_action_plan": {
       const ref = PlanSchema.parse(rawArgs).execution_plan_ref;
       if (env.GOVERN) {
-        return getGovernedPlan(env.GOVERN, governanceActor(actor), ref).catch(governanceFailure);
+        return getGovernedPlan(
+          env.GOVERN,
+          governanceActor(actor),
+          ref,
+          env.GOVERN_SERVICE_SECRET
+        ).catch(governanceFailure);
       }
       return getActionPlan(env, actor, ref);
     }
@@ -1725,7 +1734,9 @@ export async function dispatchBridgeTool(
         governanceDecisionId: input.governance_decision_ref,
         executionPlanId: input.execution_plan_ref,
         reviewNotes: input.review_notes,
-      }).catch(governanceFailure)) as Record<string, unknown>;
+      },
+      env.GOVERN_SERVICE_SECRET
+      ).catch(governanceFailure)) as Record<string, unknown>;
 
       return {
         status: "approved",

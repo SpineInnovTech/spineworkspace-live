@@ -246,6 +246,7 @@ export class ExecutorAgent extends BaseAgent {
           "x-tenant-id": task.tenantId,
           "x-user-id": task.userId || "system-agent",
           "x-correlation-id": correlationId,
+          "x-service-secret": this.env.GOVERN_SERVICE_SECRET || "",
         },
         body: JSON.stringify({
           action_type: action.type,

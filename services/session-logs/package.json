@@ -1,0 +1,23 @@
+{
+  "name": "@integratewise/session-logs",
+  "version": "1.0.0",
+  "description": "Spine Fabric Session Logs Service - Consolidated session log storage and querying",
+  "main": "src/index.ts",
+  "scripts": {
+    "dev": "wrangler dev src/index.ts --local",
+    "deploy": "wrangler deploy src/index.ts",
+    "tail": "wrangler tail",
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cloudflare/workers-types": "^4.20240620.0",
+    "uuid": "^10.0.0"
+  },
+  "devDependencies": {
+    "@types/uuid": "^10.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0",
+    "wrangler": "^4.0.0"
+  }
+}

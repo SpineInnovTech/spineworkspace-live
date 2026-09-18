@@ -135,6 +135,7 @@ const actorHeaders = {
   "x-actor-type": "human",
   "x-actor-roles": "Manager",
   "x-actor-permissions": "capability.execute,crm:write",
+  "x-service-secret": "svc-secret",
 };
 
 function seedConnection(db: FakeD1, source: "managed" | "iw-native") {
