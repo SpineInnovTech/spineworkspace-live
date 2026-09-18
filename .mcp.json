@@ -38,6 +38,18 @@
     "mintlify-index": {
       "type": "http",
       "url": "https://index.mintlify.com/mcp"
+    },
+    "descope": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@iflow-mcp/descope-mcp-server@1.0.0"
+      ],
+      "env": {
+        "DESCOPE_PROJECT_ID": "${env:DESCOPE_PROJECT_ID}",
+        "DESCOPE_MANAGEMENT_KEY": "${env:DESCOPE_MANAGEMENT_KEY}"
+      }
     }
   },
   "inputs": [

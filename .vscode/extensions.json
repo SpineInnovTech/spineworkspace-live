@@ -8,7 +8,8 @@
     "arch-as-code.aac",
     "nskha.perplexity-vscode",
     "diegosouzapw.omnicopilot",
-    "openai.chatgpt"
+    "openai.chatgpt",
+    "amazonwebservices.aws-toolkit-vscode"
   ],
   "unwantedRecommendations": []
 }
