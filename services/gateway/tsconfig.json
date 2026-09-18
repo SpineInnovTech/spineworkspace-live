@@ -6,7 +6,6 @@
     "module": "ESNext",
     "lib": ["ES2022"],
     "moduleResolution": "bundler",
-    "baseUrl": ".",
     "paths": {
       "@integratewise/context-contracts": ["../../packages/context-contracts/index.ts"],
       "@integratewise/types": ["../../packages/types/src/index.ts"]
