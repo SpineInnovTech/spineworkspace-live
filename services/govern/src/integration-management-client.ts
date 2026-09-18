@@ -53,7 +53,13 @@ export class IntegrationManagementRegistryClient
   constructor(options: IntegrationManagementClientOptions) {
     this.fetcher = options.fetcher;
     this.baseUrl = (options.baseUrl ?? "http://integration-management").replace(/\/$/, "");
-    this.headers = { "content-type": "application/json" };
+    this.headers = {
+      "content-type": "application/json",
+      // Service-binding fetches do not reliably inject cf-worker in this
+      // estate, so the caller stamps the internal trust assertion itself.
+      // Public callers cannot forge it — the edge strips inbound cf-worker.
+      "cf-worker": "integratewise-govern-worker",
+    };
     if (options.serviceSecret) {
       this.headers["x-service-secret"] = options.serviceSecret;
     }

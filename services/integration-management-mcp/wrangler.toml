@@ -1,4 +1,5 @@
 name = "integratewise-integration-management-mcp"
+workers_dev = false
 main = "src/worker.ts"
 compatibility_date = "2026-04-01"
 compatibility_flags = ["nodejs_compat"]
