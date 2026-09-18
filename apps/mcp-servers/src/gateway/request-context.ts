@@ -179,6 +179,7 @@ async function resolveIdentity(
   }
 
   const claimTenant = (payload.tenant_id ??
+    payload.dct ??
     payload.org_id ??
     payload.selected_team_id ??
     payload.aud) as string;
@@ -193,14 +194,26 @@ async function resolveIdentity(
     override = undefined;
   }
 
+  // Descope tenant-scoped roles/permissions live under `tenants.<dct>` rather
+  // than the top-level claims — merge them so a tenant-associated user isn't
+  // resolved as role-less.
+  const tenantClaims = (
+    (payload.tenants as Record<string, { roles?: string[]; permissions?: string[] }> | undefined)?.[
+      payload.dct as string
+    ]
+  ) ?? {};
+
   return {
     userId: payload.sub as string,
     tenantId: override ?? claimTenant,
     orgId: payload.org_id as string | undefined,
     defaultAccountId: payload.default_account_id as string | undefined,
     defaultAccountName: payload.default_account_name as string | undefined,
-    roles: (payload.roles as string[]) ?? [],
-    permissions: (payload.permissions as string[]) ?? [],
+    roles: [...((payload.roles as string[]) ?? []), ...(tenantClaims.roles ?? [])],
+    permissions: [
+      ...((payload.permissions as string[]) ?? []),
+      ...(tenantClaims.permissions ?? []),
+    ],
     authMethod: "oauth",
     authProvider: payload.auth_provider as string | undefined,
     sessionId: payload.session_id as string | undefined,
