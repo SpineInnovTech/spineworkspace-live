@@ -657,6 +657,23 @@ Business Need / Signal / Work / Twin / Host
 9. **All consequential execution remains subject to governance, authority, evidence, and reconciliation.**
 10. **Source applications remain authoritative for the operational domains they own; Spine maintains the shared Business Context and continuity across them.**
 
+### MCP estate — frozen config architecture (2026-09-18)
+
+The agent-facing MCP surface is governed by three config layers. **Persist broadly, discover dynamically, resolve semantically, activate minimally, govern execution.**
+
+1. **L1 — `config/capabilities/mcp-global.json`** is the canonical registry: every MCP/plugin/API IntegrateWise knows (~77 entries). Each carries `state` (registered/configured/authenticated/available/degraded/disabled/revoked/unreachable/deprecated), `activation` (dormant/eligible/active), `owner_plane`, and semantic `capabilities`. Persisted ≠ loaded: `disabled`/`deprecated` entries stay for audit.
+2. **L2 — tenant catalog**: what this org has connected/licensed/authorized (tenant bindings, health, scopes — runtime data, not this file).
+3. **L3 — `config/profiles/<profile>.json`**: per-workload projections. `always_loaded` is the only static surface; everything else resolves through `iw-spine` via `CapabilityIntent` → discovery → binding → govern → execute.
+
+**Hard rules:**
+
+- **One public agent gateway**: `https://mcp.spineworkspace.com/mcp` (`iw-spine`). `mcp.integratewise.ai`, `spine.spineworkspace.com/mcp`, and `integratewise-mcp-bridge.mjs` are legacy/internal — never expose them as agent surfaces. `api.integratewise.ai` is the platform API, not an MCP authority.
+- **Two planes stay separate**: OmniRoute is the model gateway (IntelligenceIntent → Model Router → `iw-*` combo → provider/model). Spine MCP is the capability gateway (CapabilityIntent → resolver → tool/provider). Neither absorbs the other; agents never see provider/model topology.
+- **Generated IDE configs are projections, not sources.** `.mcp.json`, `~/.cursor/mcp.json`, `~/.claude.json` etc. are rendered from the registry by **Perplexity Command Center** (local developer control plane). Do not hand-edit them — update `mcp-global.json` / profiles and regenerate. Do not build another IDE-sync framework.
+- **Semantic names only.** Agents and skills reference capabilities (`crm.account.update`, `email.send`), never servers (`hubspot`, `salesforce-mcp`). Capability contracts live in `packages/capability` + `config/capabilities/capability-registry.json`.
+- **Secrets stay referenced.** Configs carry `${VAR}`/`${input:VAR}` only; values resolve via Infisical `iw-providers` or the client env. A literal secret in any config is a P0 defect — see Commit convention.
+- **New MCPs/plugins are registered, not added to configs.** Add to `mcp-global.json` with correct lifecycle state; they become discoverable through the gateway automatically.
+
 ---
 
 ## Agent session protocol
