@@ -19,6 +19,7 @@ import { getProjectionOrNull } from "@/lib/projection-registry/registry";
 
 import {
   ContextActionSlot,
+  orderByBusinessPriority,
   type ContextActionDecisionInput,
   type ContextActionOwner,
   type ContextualTwinInvocation,
@@ -331,6 +332,48 @@ function riskFromAction(action: AuthorizedAction | undefined): string | undefine
   return typeof risk === "string" ? risk : undefined;
 }
 
+const SIGNAL_SEVERITY_RANK: Record<AuthorizedSignal["severity"], number> = {
+  critical: 1,
+  high: 2,
+  medium: 3,
+  low: 4,
+};
+
+/**
+ * Sort bands keep the two rank scales COHERENT in one sort space (G-12).
+ *
+ * The business priorityRank (1–5, from computePriorityRank) and signal severity
+ * (1–4) are different scales, so comparing them directly is incoherent: a
+ * selected entity's P5 (lowest business priority) would otherwise sort BEHIND a
+ * `low`-severity (4) sibling, defeating the intent that the focused entity's
+ * business priority leads. Instead we place the selected entity's business rank
+ * in a band that ALWAYS precedes the severity band, so the focused entity leads
+ * regardless of scale, while both scales stay monotonic within their band.
+ */
+const SELECTED_ENTITY_BAND = 0; // business rank 1–5 → 1..5
+const SEVERITY_BAND = 10; // severity 1–4 → 11..14 (always after the selected entity)
+
+/**
+ * Business-priority rank for a work item on the surface (canon §1A, G-12).
+ * The selected entity's resolved business priorityRank leads (band 0, values
+ * 1–5); every other signal is ordered by its own severity in a strictly later
+ * band (band 10, values 11–14). This makes the two scales comparable in a
+ * single ascending sort without cross-scale inversion. Returns undefined only
+ * when a non-selected signal has no severity, so it is never promoted over
+ * genuinely ranked work.
+ */
+export function signalPriorityRank(
+  signal: AuthorizedSignal,
+  activeContext: ActiveContextBundle | null
+): number | undefined {
+  const businessRank = activeContext?.businessContext?.priorityRank;
+  if (typeof businessRank === "number" && activeContext?.selection.entityId === signal.entity_id) {
+    return SELECTED_ENTITY_BAND + businessRank;
+  }
+  const severityRank = SIGNAL_SEVERITY_RANK[signal.severity];
+  return typeof severityRank === "number" ? SEVERITY_BAND + severityRank : undefined;
+}
+
 function proposalForAuthority(
   profile: ResolvedProjectionProfile,
   payload: AuthorizedProjectionPayload
@@ -367,6 +410,12 @@ function invocationForOwner(
     ? {
         ...(activeContext.businessContext.objectiveLabel
           ? { objectiveLabel: activeContext.businessContext.objectiveLabel }
+          : {}),
+        ...(activeContext.businessContext.goalLabel
+          ? { goalLabel: activeContext.businessContext.goalLabel }
+          : {}),
+        ...(typeof activeContext.businessContext.priorityRank === "number"
+          ? { priorityRank: activeContext.businessContext.priorityRank }
           : {}),
         kpis: activeContext.businessContext.kpis.map((k) => ({
           label: k.label,
@@ -765,7 +814,9 @@ export function DomainViewShell({
                 Signal Intelligence & Attention
               </h3>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {payload.workbench.signals.map((signal) => {
+                {orderByBusinessPriority(payload.workbench.signals, (signal) =>
+                  signalPriorityRank(signal, activeContext)
+                ).map((signal) => {
                   const owner: ContextActionOwner = {
                     kind: "signal",
                     id: signal.id,

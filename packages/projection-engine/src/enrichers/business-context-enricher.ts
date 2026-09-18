@@ -861,7 +861,7 @@ export class BusinessContextEnricher {
 
     const objectives: BusinessObjective[] = [];
     const goals: BusinessGoal[] = [];
-    const kpis: BusinessKPI[] = [];
+    let kpis: BusinessKPI[] = [];
 
     for (const objTpl of template.objectives) {
       const objId = `${objTpl.suffix}_${tenant_id}`;
@@ -947,6 +947,11 @@ export class BusinessContextEnricher {
     for (const rec of canonicalKpis) {
       kpis.push(this.mapCanonicalKpiToBusinessKpi(rec, tenant_id, now));
     }
+    // G-19 production seam: first-class KPIs via the Pipeline read binding
+    // (the projection engine cannot reach Neon; Pipeline is the sole Spine
+    // reader). Merged idempotently — `firstclass_` ids never collide with
+    // template or injected canonical KPI ids.
+    kpis = this.mergeFirstClassKPIs(kpis, await this.fetchFirstClassKPIs(tenant_id, now));
 
     const priorities = this.derivePriorities(objectives, goals, kpis);
 
@@ -983,6 +988,86 @@ export class BusinessContextEnricher {
       console.warn("[BusinessContextEnricher] canonical KPI resolve failed:", err);
     }
     return [];
+  }
+
+  /**
+   * Fetch the tenant's first-class canonical KPI records through the Pipeline
+   * service binding (the projection engine cannot reach Neon directly; the
+   * Pipeline worker is the sole Spine reader/writer). Returns [] on any error
+   * or when the binding is unavailable, so KPI surfacing is purely additive.
+   */
+  private async fetchFirstClassKPIs(
+    tenantId: string,
+    now: string
+  ): Promise<BusinessKPI[]> {
+    const pipeline = (this.env as Record<string, unknown> | undefined)?.PIPELINE as
+      | { fetch?: (url: string, init?: RequestInit) => Promise<Response> }
+      | undefined;
+    if (!pipeline || typeof pipeline.fetch !== "function" || !tenantId) {
+      return [];
+    }
+
+    try {
+      const res = await pipeline.fetch("http://internal/v1/spine/kpis?limit=200", {
+        headers: {
+          "x-tenant-id": tenantId,
+          "cf-worker": "projection-engine",
+        },
+      });
+      if (!res.ok) return [];
+      const body: any = await res.json();
+      const rows: any[] = Array.isArray(body) ? body : body.kpis || body.data || [];
+      return rows.map((row) => this.toBusinessKPI(row, tenantId, now));
+    } catch (err) {
+      console.warn("[BusinessContextEnricher] First-class KPI fetch failed:", err);
+      return [];
+    }
+  }
+
+  /**
+   * Map a canonical spine.kpi_records row to the projection BusinessKPI shape.
+   * The `firstclass_` id prefix keeps first-class KPIs distinct from template
+   * KPIs and injected canonical records.
+   */
+  private toBusinessKPI(row: any, tenantId: string, now: string): BusinessKPI {
+    const rawTrend = String(row.trend ?? "flat").toLowerCase();
+    const trend: "up" | "down" | "flat" =
+      rawTrend === "up" || rawTrend === "improving"
+        ? "up"
+        : rawTrend === "down" || rawTrend === "degrading"
+          ? "down"
+          : "flat";
+
+    return {
+      id: `firstclass_${row.kpi_id}`,
+      goal_id: "",
+      tenant_id: row.tenant_id ?? tenantId,
+      name: row.metric_name ?? row.metric_key ?? "KPI",
+      current_value: Number(row.value ?? 0),
+      target_value: Number(row.target_value ?? row.value ?? 0),
+      unit: row.unit ?? undefined,
+      trend,
+      entity_id: row.entity_id ?? "portfolio",
+      entity_type: row.entity_type ?? "Account",
+      last_measured_at: row.freshness_at ?? row.updated_at ?? now,
+      created_at: now,
+      updated_at: row.updated_at ?? now,
+    };
+  }
+
+  /**
+   * Merge first-class KPIs into the template/entity-level KPI list without
+   * clobbering existing entries. First-class KPIs are keyed by their canonical
+   * id so repeated calls are idempotent and template KPIs remain intact.
+   */
+  private mergeFirstClassKPIs(
+    templateKpis: BusinessKPI[],
+    firstClassKpis: BusinessKPI[]
+  ): BusinessKPI[] {
+    if (firstClassKpis.length === 0) return templateKpis;
+    const existingIds = new Set(templateKpis.map((k) => k.id));
+    const additions = firstClassKpis.filter((k) => !existingIds.has(k.id));
+    return [...templateKpis, ...additions];
   }
 
   /**

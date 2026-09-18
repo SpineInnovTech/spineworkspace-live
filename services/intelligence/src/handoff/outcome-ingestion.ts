@@ -10,7 +10,7 @@
  */
 
 import { z } from "zod";
-import { transitionTo } from "./state-machine";
+import { transitionTo, type ContinuityRunAdvanceContext } from "./state-machine";
 import type { HandoffState } from "@integratewise/types";
 
 export const OutcomeEventSchema = z.object({
@@ -33,6 +33,13 @@ export type OutcomeEvent = z.infer<typeof OutcomeEventSchema>;
 export interface OutcomeIngestionEnv {
   D1: D1Database;
   MEMORY_PROMOTE?: { send(message: unknown): Promise<void> };
+  /**
+   * G-20 runtime binding: the Pipeline service binding. When present, a
+   * successful handoff transition ALSO advances the associated ContinuityRun
+   * stage through the Pipeline canonical-write authority — best-effort and
+   * non-fatal. Intelligence never writes the canonical Spine directly.
+   */
+  PIPELINE?: { fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> };
 }
 
 export interface OutcomeResult {
@@ -70,10 +77,16 @@ export async function ingestOutcome(
 
   // 2. Verify package exists and belongs to tenant
   const pkg = await env.D1.prepare(
-    "SELECT package_id, tenant_id, state FROM handoff_packages WHERE package_id = ?"
+    "SELECT package_id, tenant_id, state, continuity_run_id, run_id FROM handoff_packages WHERE package_id = ?"
   )
     .bind(handoff_id)
-    .first<{ package_id: string; tenant_id: string; state: string }>();
+    .first<{
+      package_id: string;
+      tenant_id: string;
+      state: string;
+      continuity_run_id?: string;
+      run_id?: string;
+    }>();
 
   if (!pkg) {
     return { status: 404, body: { error: "Handoff package not found" } };
@@ -85,13 +98,22 @@ export async function ingestOutcome(
   // 3. Determine target state
   const targetState: HandoffState = status === "success" ? "COMPLETED" : "FAILED";
 
-  // 4. Transition state
+  // 4. Transition state — advancing the linked ContinuityRun through the
+  // Pipeline canonical-write authority when a run is linked (G-20). The
+  // advance is best-effort and non-fatal: transitionTo never lets a
+  // ContinuityRun failure fail the handoff.
+  const runId = pkg.continuity_run_id ?? pkg.run_id;
+  const continuityRun: ContinuityRunAdvanceContext | undefined =
+    env.PIPELINE && runId
+      ? { pipeline: env.PIPELINE, runId, tenantId, actor: source }
+      : undefined;
   const transition = await transitionTo(
     env.D1,
     handoff_id,
     targetState,
     source,
-    `outcome_${status}`
+    `outcome_${status}`,
+    continuityRun
   );
   if (!transition.success) {
     return { status: 409, body: { error: transition.error } };

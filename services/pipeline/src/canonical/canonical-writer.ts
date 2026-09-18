@@ -32,7 +32,7 @@ import {
   extractCanonicalFields,
   generateCanonicalId,
 } from "./entity-type-map";
-import type { MappingResolver, MappingResolutionResult } from "./mapping-resolver";
+import type { MappingResolver } from "./mapping-resolver";
 import type { ProviderObjectClass } from "@integratewise/spine-schema";
 
 /**

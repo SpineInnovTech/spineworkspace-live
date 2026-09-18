@@ -101,6 +101,9 @@ export interface KPISignalWriteResult {
   neon_written: boolean;
   d1_written: boolean;
   chain_linked?: boolean;
+  /** The auto-generated canonical Signal's business id when a KPI breach
+   * produced one (populated by chain-aware callers, e.g. ingestKpiMetric). */
+  auto_signal_id?: string;
   error?: string;
 }
 

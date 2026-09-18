@@ -76,6 +76,21 @@ export interface NoMappingResult {
   record_state: "missing";
   activation: undefined;
   errors: [];
+  /**
+   * G-18 observability: set when NO mapping matched the classified
+   * `provider_object_class` but an active mapping DOES exist for the same
+   * (tenant, provider, object_name) under a DIFFERENT class. In that case the
+   * classifier and the registered mapping disagree, so the mapping plane is
+   * being silently bypassed. This flag lets the caller surface the mismatch
+   * (log/metric) instead of an invisible legacy fallback. Undefined when the
+   * miss is a genuine "no mapping registered" (the ordinary fallback case).
+   */
+  class_mismatch?: {
+    /** The class the classifier derived (used as the lookup key). */
+    classified: ProviderObjectClass;
+    /** The class the tenant actually registered the mapping under. */
+    registered: ProviderObjectClass;
+  };
 }
 
 export type MappingResolutionResult = ResolvedCanonicalFields | NoMappingResult;
@@ -125,6 +140,34 @@ export class MappingResolver {
     );
 
     if (!activation) {
+      // G-18 observability: distinguish a genuine "no mapping registered" miss
+      // from a class mismatch, where an active mapping DOES exist for this
+      // (tenant, provider, object_name) but was registered under a different
+      // provider_object_class than the classifier derived. The latter silently
+      // disables the mapping plane for the whole object type, so make it
+      // visible rather than an invisible legacy fallback.
+      const anyClass = this.activationStore.resolveIgnoringClass(
+        tenant_id,
+        provider,
+        provider_object_name,
+        { connectionRevoked: connection_revoked },
+      );
+
+      let class_mismatch: NoMappingResult["class_mismatch"];
+      if (anyClass && anyClass.provider_object_class !== provider_object_class) {
+        class_mismatch = {
+          classified: provider_object_class,
+          registered: anyClass.provider_object_class as ProviderObjectClass,
+        };
+        console.warn(
+          `[MappingResolver] class mismatch: classified ${provider_object_class} for ` +
+            `${provider}/${provider_object_name} (tenant ${tenant_id}) but an active mapping ` +
+            `is registered under ${anyClass.provider_object_class}. The mapping plane is being ` +
+            `bypassed and the legacy entity-type-map path will be used. ` +
+            `Align the classifier or re-register the mapping under the classified class.`,
+        );
+      }
+
       return {
         has_mapping: false,
         canonical_type: undefined,
@@ -134,6 +177,7 @@ export class MappingResolver {
         record_state: "missing",
         activation: undefined,
         errors: [],
+        ...(class_mismatch ? { class_mismatch } : {}),
       };
     }
 

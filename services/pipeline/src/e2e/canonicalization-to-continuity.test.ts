@@ -13,6 +13,7 @@ import { MappingResolver } from "../canonical/mapping-resolver";
 import { CanonicalSpineWriter } from "../canonical/canonical-writer";
 import { KPICanonicalWriter, SignalCanonicalWriter, KPISignalChainWriter } from "../canonical/kpi-signal-writer";
 import { WorkCanonicalWriter, ContinuityRunCanonicalWriter, DecisionCanonicalWriter, CommitmentCanonicalWriter } from "../canonical/work-continuity-writer";
+import { ingestWork, verifyWorkChain } from "../canonical/work-ingestion";
 import { ContinuityBundleCompiler } from "../continuity/continuity-bundle";
 import { PromotionQueue } from "../promotion/promotion-queue";
 import type { CanonicalKPIRecord, CanonicalSignalRecord } from "../canonical/kpi-signal-writer";
@@ -181,6 +182,59 @@ describe("E2E: Canonicalization-to-Continuity", () => {
     await runWriter.appendStage("run-acme-001", "context_assembly", "cs-twin", "loaded");
     await runWriter.appendStage("run-acme-001", "governance", "engine", "allowed");
     await runWriter.appendStage("run-acme-001", "execution", "hermes", "started");
+  });
+
+  it("4b: Full KPI → Signal → Work → verified chain (G-20)", async () => {
+    // Capture full queries so we can assert chain_state transitions.
+    const queries: string[] = [];
+    const chainSql = ((strings: TemplateStringsArray, ..._values: unknown[]) => {
+      queries.push(strings.join("?").replace(/\s+/g, " ").trim());
+      return Promise.resolve([] as any[]);
+    }) as any;
+
+    // KPI breach → Signal (link created as 'signal_created').
+    const chainWriter = new KPISignalChainWriter(chainSql);
+    await chainWriter.linkKpiToSignal(
+      TENANT_ID,
+      "kpi-nrr-acme",
+      "nrr",
+      "sig-renewal-acme",
+      "renewal_risk"
+    );
+    expect(
+      queries.some((q) => q.includes("kpi_signal_links") && q.includes("'signal_created'"))
+    ).toBe(true);
+
+    // Work created to resolve the Signal → chain advances to 'work_created'
+    // AND the Work lands as a first-class spine.work_records row.
+    const workResult = await ingestWork(chainSql, {
+      work_id: "work-renewal-acme",
+      tenant_id: TENANT_ID,
+      work_type: "renewal_intervention",
+      title: "Acme Renewal",
+      objective: "Ensure renewal",
+      status: "in_progress",
+      priority: "high",
+      owner_id: "user-cs-lead",
+      initiator: "signal-engine",
+      current_holder: "cs-twin",
+      handoff_state: "delegated_to_twin",
+      resolves_signal_id: "sig-renewal-acme",
+    });
+    expect(workResult.success).toBe(true);
+    expect(workResult.record_type).toBe("work");
+    expect(workResult.chain_linked).toBe(true);
+    expect(queries.some((q) => q.includes("spine.work_records"))).toBe(true);
+    expect(
+      queries.some((q) => q.includes("kpi_signal_links") && q.includes("'work_created'"))
+    ).toBe(true);
+
+    // Work outcome verified → chain advances to 'verified'.
+    const verified = await verifyWorkChain(chainSql, "tenant-abc", "sig-renewal-acme");
+    expect(verified).toBe(true);
+    expect(
+      queries.some((q) => q.includes("kpi_signal_links") && q.includes("'verified'"))
+    ).toBe(true);
   });
 
   it("5: Assemble ContinuityBundle", async () => {

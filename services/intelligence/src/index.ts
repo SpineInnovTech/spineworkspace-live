@@ -86,6 +86,12 @@ export interface Env {
   GOVERN_SERVICE_SECRET?: string;
   /** Spine → Memory promotion queue (for governed Outcome feedback, Phase 12). */
   MEMORY_PROMOTE: Queue; // MANDATORY: All memory writes go through governed promotion
+  /**
+   * Neon connection string for legacy govern routes (policies/workflow).
+   * NOTE: the handoff → ContinuityRun advance does NOT use this — it routes
+   * through env.PIPELINE, the canonical-write authority (G-20 boundary).
+   */
+  DATABASE_URL?: string;
 }
 
 function createRuntimeEnv(env: Env, ctx: ExecutionContext): Env & Record<string, unknown> {
@@ -342,6 +348,55 @@ export default {
       } catch (err: any) {
         return new Response(JSON.stringify({ error: err.message }), { status: 500 });
       }
+    }
+
+    // Handoff outcome ingestion (Phase 6 Task 24 / G-20).
+    // POST /api/v1/handoff/outcome — accepts an execution outcome, transitions
+    // the handoff package state, and (when the Pipeline binding is present and
+    // the package links a ContinuityRun) advances the run's stage through the
+    // Pipeline canonical-write authority. The advance is best-effort and
+    // NON-FATAL: a failure never fails the outcome transition (see
+    // ingestOutcome + transitionTo). This route is what makes the G-20
+    // handoff → ContinuityRun stage seam reachable at runtime.
+    if (url.pathname === "/api/v1/handoff/outcome" && request.method === "POST") {
+      const { ingestOutcome, OutcomeEventSchema } = await import("./handoff/outcome-ingestion");
+      const tenantId = request.headers.get("x-tenant-id");
+      if (!tenantId) {
+        return new Response(JSON.stringify({ error: "x-tenant-id required" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      let parsed: unknown;
+      try {
+        parsed = await request.json();
+      } catch {
+        return new Response(JSON.stringify({ error: "Invalid JSON body" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      const validation = OutcomeEventSchema.safeParse(parsed);
+      if (!validation.success) {
+        return new Response(
+          JSON.stringify({ error: "Invalid outcome event", details: validation.error.issues }),
+          { status: 400, headers: { "Content-Type": "application/json" } }
+        );
+      }
+
+      // G-20: hand the Pipeline service binding to ingestOutcome so the
+      // ContinuityRun stage advance routes through the canonical-write
+      // authority. When unbound (as in-sandbox) the advance is skipped —
+      // the outcome transition still succeeds.
+      const result = await ingestOutcome(validation.data, tenantId, {
+        D1: env.D1,
+        MEMORY_PROMOTE: env.MEMORY_PROMOTE,
+        PIPELINE: env.PIPELINE,
+      });
+      return new Response(JSON.stringify(result.body), {
+        status: result.status,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     // Route to sub-service based on URL path

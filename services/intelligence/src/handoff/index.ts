@@ -1,4 +1,17 @@
-export { transitionTo, type TransitionResult } from "./state-machine";
+export {
+  transitionTo,
+  advanceContinuityRun,
+  type TransitionResult,
+  type ContinuityRunAdvanceContext,
+} from "./state-machine";
+export {
+  mapHandoffToContinuityRun,
+  type ContinuityRunStage,
+  type ContinuityRunStatus,
+  type ContinuityRunStageHistoryEntry,
+  type ContinuityRunAdvance,
+  type MapHandoffOptions,
+} from "./handoff-to-continuity-run";
 export { queryHandoffState, type StateQueryResult } from "./state-query";
 export {
   ingestOutcome,

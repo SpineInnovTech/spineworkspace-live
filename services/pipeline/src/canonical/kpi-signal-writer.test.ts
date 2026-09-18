@@ -134,6 +134,26 @@ describe("KPISignalChainWriter", () => {
     );
   });
 
+  it("is idempotent on (tenant_id, kpi_id, signal_id) — upserts, does not duplicate", async () => {
+    // G-19 fix: re-evaluating the same KPI/period auto-generates the SAME
+    // deterministic signal id, so the link INSERT must conflict on the chain
+    // key (tenant_id, kpi_id, signal_id) and upsert, NOT on the random `id`
+    // (which could never fire and produced a duplicate row per run).
+    const queries: string[] = [];
+    const sql = ((strings: TemplateStringsArray, ..._values: unknown[]) => {
+      queries.push(strings.join("?").replace(/\s+/g, " ").trim());
+      return Promise.resolve([] as any[]);
+    }) as any;
+
+    const writer = new KPISignalChainWriter(sql);
+    await writer.linkKpiToSignal("tenant-abc", "kpi-nrr-001", "nrr", "sig-x", "renewal_risk");
+
+    const q = queries.find((s) => s.includes("kpi_signal_links"));
+    expect(q).toBeDefined();
+    expect(q).toContain("ON CONFLICT (tenant_id, signal_id) DO UPDATE");
+    expect(q).not.toContain("ON CONFLICT (id) DO NOTHING");
+  });
+
   it("links Signal to Work", async () => {
     const writer = new KPISignalChainWriter(makeNeonSql());
     await writer.linkSignalToWork("tenant-abc", "sig-renewal-risk-001", "work-001", "renewal_review");

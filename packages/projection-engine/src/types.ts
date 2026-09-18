@@ -85,28 +85,22 @@ export interface SharedWorkbench {
   // Canonical Spine State (read-only projection)
   /** Explicit JSON transport shape: entity_type -> authorized entities. */
   entities: Record<string, SpineEntity[]>;
-  tasks: SpineEntity[];
-
-  // Business Context (Semantic Foundation — canonical parity with ./types/index.ts)
-  business_objectives: BusinessObjective[];
-  business_goals: BusinessGoal[];
-  business_kpis: BusinessKPI[];
-  current_priorities: string[];
-  relationships: Relationship[];
-  timeline: TimelineEvent[];
   /** Work/task items extracted from the same bounded entity set. */
   tasks: SpineEntity[];
-
-  // Intelligence Layer (derived, never canonical)
-  memory: MemoryRecord[];
-  knowledge: KnowledgeContext;
-  signals: Signal[];
 
   // Business Context (Semantic Foundation — drives priority, ranking, decisions)
   business_objectives: BusinessObjective[];
   business_goals: BusinessGoal[];
   business_kpis: BusinessKPI[];
   current_priorities: string[];
+
+  relationships: Relationship[];
+  timeline: TimelineEvent[];
+
+  // Intelligence Layer (derived, never canonical)
+  memory: MemoryRecord[];
+  knowledge: KnowledgeContext;
+  signals: Signal[];
 
   // Capability Layer
   capabilities: Capability[];

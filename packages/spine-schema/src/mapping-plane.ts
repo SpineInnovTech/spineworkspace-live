@@ -367,6 +367,38 @@ export class MappingActivationStore {
   }
 
   /**
+   * Returns the active mapping for a (tenant, provider, object_name) tuple
+   * IGNORING the provider object class, or undefined when none is active.
+   *
+   * The primary {@link resolve} keys on class as well, which means a caller
+   * whose independently-derived class disagrees with how the mapping was
+   * registered gets a silent miss. This method lets the caller detect that
+   * "an active mapping exists for this object, just under a different class"
+   * situation so a class mismatch can be made observable (logged/metered)
+   * instead of silently bypassing the mapping plane. It is intentionally a
+   * diagnostic lookup: resolution/writes still go through {@link resolve} so
+   * the registered class remains authoritative.
+   */
+  resolveIgnoringClass(
+    tenantId: string,
+    provider: string,
+    providerObjectName: string,
+    options: { connectionRevoked?: boolean } = {}
+  ): MappingActivation | undefined {
+    if (options.connectionRevoked) return undefined;
+    for (const activation of this.current.values()) {
+      if (
+        activation.tenant_id === tenantId &&
+        activation.provider === provider &&
+        activation.provider_object_name === providerObjectName
+      ) {
+        return activation;
+      }
+    }
+    return undefined;
+  }
+
+  /**
    * Marks the given version as the active mapping for its activation key.
    * Refuses to overwrite an active version unless the caller explicitly
    * retires it first (caller must call `retire(...)`).
