@@ -874,3 +874,23 @@ All secrets, environment variables, API keys, and tokens MUST be read/written th
 - **Tools**: `list-secrets`, `get-secret`, `create-secret`, `update-secret`, `delete-secret`
 - **Never** print secret values in responses or logs — verify by key name/metadata only
 - If the Infisical MCP is unreachable, fall back to `infisical` CLI and flag the MCP outage
+
+### Vault workflow (enforcement)
+
+Runs on the `spine-mcp-gateway-staging` worker — GitHub Actions is unusable
+(org minutes exhausted), so enforcement lives on Cloudflare:
+
+- **GitHub webhook** → `POST /webhooks/github` (HMAC `GITHUB_WEBHOOK_SECRET`) —
+  every `push`/`pull_request` diffs are scanned for secret-shaped keys
+  (`*_SECRET`, `*_KEY`, `*_TOKEN`, …); missing keys are logged to the audit
+  trail and commented back on the PR
+- **Register a secret** → `POST /vault/register` (bearer = gateway connector
+  secret or a valid gateway JWT) `{name, value, path?, comment?}` — value is
+  never echoed
+- **Manual check** → `POST /vault/check` `{diff}` or `{keys: []}`
+- **Audit trail** → `GET /vault/audit` (KV-backed, last 200 entries)
+
+Local equivalent before pushing: `node scripts/vault-check.mjs`
+(needs `INFISICAL_TOKEN`). New MCP servers still register in
+`spine-desk/config/mcp-global.json` + `sync-mcp-global.py` with `${VAR}`
+references — the vault holds the values.

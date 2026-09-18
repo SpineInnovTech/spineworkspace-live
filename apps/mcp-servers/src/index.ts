@@ -20,6 +20,7 @@ import { apiRouteToTool, dispatchTool } from "./tools/dispatch";
 import { loggingMiddleware } from "./middleware/logging";
 import { rateLimitMiddleware } from "./middleware/rate-limit";
 import { errorHandler } from "./middleware/error-handler";
+import { handleVaultRequest } from "./vault";
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -67,6 +68,11 @@ export default {
       // Rate limiting when the KV cache is bound
       if (env.MCP_CACHE) {
         await rateLimitMiddleware(request, { MCP_CACHE: env.MCP_CACHE });
+      }
+
+      // ─── Vault workflow + GitHub webhook (own auth; runs pre-JWT) ───
+      if (pathname.startsWith("/vault/") || pathname === "/webhooks/github") {
+        return await handleVaultRequest(request, env, ctx, pathname);
       }
 
       // ─── MCP protocol endpoint ───

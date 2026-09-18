@@ -49,7 +49,7 @@ service = "integratewise-govern-worker"
 [env.staging]
 name = "spine-mcp-gateway-staging"
 workers_dev = true
-vars = { ENVIRONMENT = "staging", AI_GATEWAY_ID = "iw-cognition", JWKS_URL = "https://api.descope.com/P3HJyxnAdfub8F7R5kDaaYWyJWTW/.well-known/jwks.json,https://api.stack-auth.com/api/v1/projects/82fc8797-c2a3-4994-9341-07f8caf18cf2/.well-known/jwks.json", TENANT_OVERRIDES = "{\"U3JTnantN8p3F9RWrVP55mp53Alh\":\"iw-customer-zero\",\"founder@spineworkspace.com\":\"iw-customer-zero\"}" }
+vars = { ENVIRONMENT = "staging", AI_GATEWAY_ID = "iw-cognition", JWKS_URL = "https://api.descope.com/P3HJyxnAdfub8F7R5kDaaYWyJWTW/.well-known/jwks.json,https://api.stack-auth.com/api/v1/projects/82fc8797-c2a3-4994-9341-07f8caf18cf2/.well-known/jwks.json", TENANT_OVERRIDES = "{\"U3JTnantN8p3F9RWrVP55mp53Alh\":\"iw-customer-zero\",\"founder@spineworkspace.com\":\"iw-customer-zero\"}", INFISICAL_PROJECT_ID = "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031", INFISICAL_ENV = "prod" }
 
 [[env.staging.kv_namespaces]]
 binding = "MCP_CACHE"

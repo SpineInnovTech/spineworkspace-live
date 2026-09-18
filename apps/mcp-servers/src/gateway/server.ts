@@ -62,6 +62,14 @@ export interface SpineGatewayEnv {
   GATEWAY_CONNECTOR_AUTH_SECRET?: string;
   CONTEXT_FETCH_ASSERTION_SECRET?: string;
 
+  // Vault workflow (Infisical + GitHub webhook)
+  INFISICAL_TOKEN?: string;
+  INFISICAL_PROJECT_ID?: string;
+  INFISICAL_ENV?: string;
+  GITHUB_TOKEN?: string;
+  GITHUB_WEBHOOK_SECRET?: string;
+  VAULT_ADMIN_TOKEN?: string;
+
   // Fabric plane (Cloudflare primitives)
   AI?: Ai;
   VECTORIZE_INDEX?: VectorizeIndex;
