@@ -26,7 +26,8 @@ import { discoverCapabilities } from "./discovery";
 
 export interface SpineGatewayEnv {
   // Auth (optional — not required for health/initialize)
-  AUTH_SECRET?: string;
+  AUTH_SECRET?: string;            // HMAC secret for service-signed HS256 JWTs
+  JWKS_URL?: string;               // JWKS endpoint for user JWTs (Stack/Neon Auth, Descope)
   OAUTH_CLIENT_ID?: string;
   OAUTH_CLIENT_SECRET?: string;
 
@@ -49,6 +50,23 @@ export interface SpineGatewayEnv {
   GATEWAY?: { fetch: (req: Request) => Promise<Response> };
   HERMES?: { fetch: (req: Request) => Promise<Response> };
   GOVERN?: { fetch: (req: Request) => Promise<Response> };
+  KNOWLEDGE?: Fetcher;
+  CONTINUITY?: Fetcher;
+  TWIN?: Fetcher;
+  SIGNALS?: Fetcher;
+  WORKFLOW?: Fetcher;
+  AGENT_REGISTRY?: Fetcher;
+  CONTEXT_FETCH?: Fetcher;
+
+  // Internal service-to-service assertions
+  GATEWAY_CONNECTOR_AUTH_SECRET?: string;
+  CONTEXT_FETCH_ASSERTION_SECRET?: string;
+
+  // Fabric plane (Cloudflare primitives)
+  AI?: Ai;
+  VECTORIZE_INDEX?: VectorizeIndex;
+  AI_SEARCH?: AutoRAG;
+  AI_GATEWAY_ID?: string;
 
   // Environment
   ENVIRONMENT?: "production" | "staging" | "development";
@@ -63,31 +81,10 @@ export async function handleMCPRequest(
   env: SpineGatewayEnv
 ): Promise<Response> {
   const startTime = Date.now();
-
-  // 1. Resolve request context (identity, org, account, work, permissions)
-  let context: SpineRequestContext;
-  try {
-    context = await resolveRequestContext(request, env);
-  } catch (err) {
-    return mcpError(401, "authentication_failed", String(err));
-  }
-
-  // 2. Parse MCP request
   const url = new URL(request.url);
   const pathname = url.pathname;
 
-  // 3. Route to appropriate handler
   try {
-    // MCP protocol endpoints
-    if (pathname === "/mcp" || pathname === "/mcp/") {
-      return await handleMCPProtocol(request, env, context);
-    }
-
-    // Discovery endpoint
-    if (pathname === "/mcp/discover" || pathname === "/mcp/tools") {
-      return await handleDiscovery(request, env, context);
-    }
-
     // Health check
     if (pathname === "/health") {
       return jsonResponse({
@@ -98,16 +95,35 @@ export async function handleMCPRequest(
       });
     }
 
+    // MCP protocol endpoint — auth is resolved per-method inside
+    // (initialize, ping, and notifications are allowed pre-auth)
+    if (pathname === "/mcp" || pathname === "/mcp/") {
+      return await handleMCPProtocol(request, env);
+    }
+
+    // All other endpoints require a resolved principal
+    let context: SpineRequestContext;
+    try {
+      context = await resolveRequestContext(request, env);
+    } catch {
+      return authError();
+    }
+
+    // Discovery endpoint
+    if (pathname === "/mcp/discover" || pathname === "/mcp/tools") {
+      return await handleDiscovery(request, env, context);
+    }
+
     // Legacy routes (backward compatibility during migration)
     if (pathname.startsWith("/mcp/connector/")) {
       return await handleConnectorRoute(request, env, context);
     }
 
-    return mcpError(404, "not_found", `Unknown endpoint: ${pathname}`);
+    return httpError(404, "not_found", `Unknown endpoint: ${pathname}`);
   } catch (err) {
     const duration = Date.now() - startTime;
     console.error(`[MCP Gateway] Error: ${err} (${duration}ms)`);
-    return mcpError(500, "internal_error", String(err));
+    return httpError(500, "internal_error", String(err));
   }
 }
 
@@ -116,50 +132,65 @@ export async function handleMCPRequest(
  */
 async function handleMCPProtocol(
   request: Request,
-  env: SpineGatewayEnv,
-  context: SpineRequestContext
+  env: SpineGatewayEnv
 ): Promise<Response> {
   if (request.method !== "POST") {
-    return mcpError(405, "method_not_allowed", "MCP requires POST");
+    return httpError(405, "method_not_allowed", "MCP requires POST");
   }
 
-  const body = await request.json() as {
+  let body: {
     jsonrpc: "2.0";
     method: string;
     params?: Record<string, unknown>;
     id?: string | number;
   };
+  try {
+    body = await request.json();
+  } catch {
+    return rpcError(null, -32700, "Parse error: invalid JSON", 400);
+  }
 
   // Validate JSON-RPC envelope
-  if (body.jsonrpc !== "2.0") {
-    return mcpError(400, "invalid_request", "Expected JSON-RPC 2.0");
+  if (body?.jsonrpc !== "2.0" || typeof body.method !== "string") {
+    return rpcError(body?.id ?? null, -32600, "Invalid JSON-RPC 2.0 request", 400);
   }
 
   const { method, params, id } = body;
 
-  switch (method) {
-    case "initialize":
-      return mcpResponse(id, {
-        protocolVersion: "2025-03-26",
-        capabilities: {
-          tools: { listChanged: true },
-          resources: { subscribe: true },
-        },
-        serverInfo: {
-          name: "spine-mcp-gateway",
-          version: "2.0.0",
-          bindingsAvailable: {
-            d1: !!env.EDGE_DB,
-            spine: !!env.SPINE,
-            connector: !!env.CONNECTOR,
-            hermes: !!env.HERMES,
-            govern: !!env.GOVERN,
-            kv: !!env.MCP_CACHE,
-            r2: !!env.FILES,
-          },
-        },
-      });
+  // Notifications expect no response body — acknowledge and return
+  if (method.startsWith("notifications/")) {
+    return new Response(null, { status: 202 });
+  }
 
+  // Handshake methods are allowed without a resolved principal so MCP
+  // clients can complete the protocol handshake before authenticating.
+  if (method === "initialize") {
+    return mcpResponse(id, {
+      protocolVersion: "2025-03-26",
+      capabilities: {
+        tools: { listChanged: true },
+        resources: { subscribe: true },
+      },
+      serverInfo: {
+        name: "spine-mcp-gateway",
+        version: "2.0.0",
+      },
+    });
+  }
+
+  if (method === "ping") {
+    return mcpResponse(id, {});
+  }
+
+  // All other methods require authentication
+  let context: SpineRequestContext;
+  try {
+    context = await resolveRequestContext(request, env);
+  } catch {
+    return authError();
+  }
+
+  switch (method) {
     case "tools/list":
       return mcpResponse(id, {
         tools: await discoverCapabilities(context, env),
@@ -177,7 +208,7 @@ async function handleMCPProtocol(
       return await handleResourceRead(params, context, env, id);
 
     default:
-      return mcpError(400, "method_not_found", `Unknown method: ${method}`);
+      return rpcError(id, -32601, `Method not found: ${method}`);
   }
 }
 
@@ -195,14 +226,23 @@ async function handleToolCall(
   const toolArgs = (params?.arguments ?? {}) as Record<string, unknown>;
 
   if (!toolName) {
-    return mcpError(400, "invalid_request", "Missing tool name");
+    return rpcError(id, -32602, "Invalid params: missing tool name");
   }
 
   // Route the tool call through the capability router
   const result = await routeCapability(toolName, toolArgs, context, env);
 
+  // Tool-level failures are protocol successes carrying isError, per MCP spec
   if (!result.success) {
-    return mcpError(500, "tool_execution_failed", result.error ?? "Unknown error");
+    return mcpResponse(id, {
+      content: [
+        {
+          type: "text",
+          text: result.error ?? "Unknown error",
+        },
+      ],
+      isError: true,
+    });
   }
 
   return mcpResponse(id, {
@@ -263,7 +303,7 @@ async function handleResourceRead(
   const uri = params?.uri as string;
 
   if (!uri) {
-    return mcpError(400, "invalid_request", "Missing resource URI");
+    return rpcError(id, -32602, "Invalid params: missing resource URI");
   }
 
   if (!env.SPINE) {
@@ -306,7 +346,7 @@ async function handleConnectorRoute(
   const connectorPath = url.pathname.replace("/mcp/connector/", "");
 
   if (!env.CONNECTOR) {
-    return mcpError(503, "service_unavailable", "Connector service not deployed yet");
+    return httpError(503, "service_unavailable", "Connector service not deployed yet");
   }
 
   // Forward to connector service
@@ -357,18 +397,58 @@ function mcpResponse(id: string | number | undefined, result: unknown): Response
   );
 }
 
-function mcpError(code: number, type: string, message: string): Response {
+function rpcError(
+  id: string | number | null | undefined,
+  code: number,
+  message: string,
+  httpStatus = 200
+): Response {
   return new Response(
     JSON.stringify({
       jsonrpc: "2.0",
-      error: { code, type, message },
-      id: null,
+      error: { code, message },
+      id: id ?? null,
     }),
     {
-      status: code >= 100 && code < 600 ? code : 500,
+      status: httpStatus,
       headers: {
         "Content-Type": "application/json",
         "Access-Control-Allow-Origin": "*",
+      },
+    }
+  );
+}
+
+function httpError(status: number, type: string, message: string): Response {
+  return new Response(
+    JSON.stringify({
+      error: { type, message },
+    }),
+    {
+      status,
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+      },
+    }
+  );
+}
+
+// Per MCP auth spec, 401 responses must carry WWW-Authenticate so clients
+// can discover the authorization server.
+function authError(): Response {
+  return new Response(
+    JSON.stringify({
+      jsonrpc: "2.0",
+      error: { code: -32001, message: "Authentication required" },
+      id: null,
+    }),
+    {
+      status: 401,
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+        "WWW-Authenticate": 'Bearer realm="mcp.spineworkspace.com"',
       },
     }
   );

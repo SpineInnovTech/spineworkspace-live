@@ -93,3 +93,5 @@ docs/archive/
 .claude/
 .opencode/
 .zcode/
+.neon
+supabase/.temp/

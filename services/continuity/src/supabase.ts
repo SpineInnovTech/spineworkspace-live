@@ -1,9 +1,10 @@
 /**
  * Continuity DB Shim — 100% Cloudflare (DECISION 22).
  *
- * Reads go to D1 (edge SQLite) directly; writes go through the Pipeline db-proxy
- * (the single Spine writer). There is NO Supabase/PostgREST path — D1 + Pipeline
- * are required bindings. Exported names are kept stable for callers.
+ * Reads and writes go to D1 (edge SQLite) directly — the legacy Pipeline
+ * db-proxy endpoint was retired (DECISION 22: services write to D1 directly).
+ * There is NO Supabase/PostgREST path. Exported names are kept stable for
+ * callers.
  */
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -11,7 +12,7 @@
 export interface DbConfig {
   /** Cloudflare D1 binding (edge SQLite) — required for reads. */
   DB?: D1Database;
-  /** Pipeline service binding (db-proxy) — required for writes. */
+  /** @deprecated Pipeline db-proxy was retired — writes go to D1 directly. */
   PIPELINE?: Fetcher;
   /** @deprecated retained only for source-compat with older callers; unused. */
   url?: string;
@@ -28,6 +29,7 @@ function parseQuery(table: string, params?: Record<string, any>): { sql: string;
   const clauses: string[] = [];
   const values: any[] = [];
   let limitStr = "";
+  let offsetStr = "";
   let orderStr = "";
 
   const targetTable = table.replace("memory.", "").replace("public.", "");
@@ -39,6 +41,8 @@ function parseQuery(table: string, params?: Record<string, any>): { sql: string;
 
       if (key === "limit") {
         limitStr = `LIMIT ${parseInt(valStr)}`;
+      } else if (key === "offset") {
+        offsetStr = `OFFSET ${parseInt(valStr)}`;
       } else if (key === "order") {
         const [field, dir] = valStr.split(".");
         orderStr = `ORDER BY ${field} ${dir === "desc" ? "DESC" : "ASC"}`;
@@ -60,6 +64,18 @@ function parseQuery(table: string, params?: Record<string, any>): { sql: string;
         values.push(...inVals);
       } else if (valStr === "is.null") {
         clauses.push(`${key} IS NULL`);
+      } else if (valStr.startsWith("gte.")) {
+        clauses.push(`${key} >= ?`);
+        values.push(valStr.substring(4));
+      } else if (valStr.startsWith("lte.")) {
+        clauses.push(`${key} <= ?`);
+        values.push(valStr.substring(4));
+      } else if (valStr.startsWith("gt.")) {
+        clauses.push(`${key} > ?`);
+        values.push(valStr.substring(3));
+      } else if (valStr.startsWith("lt.")) {
+        clauses.push(`${key} < ?`);
+        values.push(valStr.substring(3));
       } else {
         clauses.push(`${key} = ?`);
         values.push(valStr);
@@ -68,7 +84,7 @@ function parseQuery(table: string, params?: Record<string, any>): { sql: string;
   }
 
   const whereClause = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
-  const sql = `SELECT * FROM ${targetTable} ${whereClause} ${orderStr} ${limitStr}`.trim();
+  const sql = `SELECT * FROM ${targetTable} ${whereClause} ${orderStr} ${limitStr} ${offsetStr}`.trim();
 
   return { sql, values };
 }
@@ -87,32 +103,25 @@ function reviveJson<T>(row: any): T {
   return mapped as T;
 }
 
-// ─── Write path: Pipeline db-proxy (single Spine writer) ────────────────────
+// ─── Write path: D1 direct (DECISION 22) ────────────────────────────────────
 
-async function queryDbProxy(
-  config: DbConfig,
-  table: string,
-  method: "POST" | "PATCH" | "DELETE",
-  queryStr?: string,
-  payload?: any
-): Promise<any> {
-  const pipeline = config.PIPELINE;
-  if (!pipeline) {
-    throw new Error("PIPELINE binding required for db-proxy writes (Cloudflare-only plane).");
-  }
+function targetTable(table: string): string {
+  return table.replace("memory.", "").replace("public.", "");
+}
 
-  const response = await pipeline.fetch("http://pipeline/api/v1/db-proxy", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ table, method, query: queryStr, payload }),
-  });
+/** Objects/arrays are stored as JSON text (reviveJson restores them on read). */
+function toD1(v: unknown): unknown {
+  if (v === undefined) return null;
+  if (v !== null && typeof v === "object") return JSON.stringify(v);
+  return v;
+}
 
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`db-proxy error: ${response.status} - ${errText}`);
-  }
-
-  return response.json();
+function eqWhere(filter: Record<string, unknown>): { clause: string; values: unknown[] } {
+  const keys = Object.keys(filter);
+  return {
+    clause: keys.map((k) => `${k} = ?`).join(" AND "),
+    values: keys.map((k) => toD1(filter[k])),
+  };
 }
 
 // ─── Query Builder (kept for callers) ───────────────────────────────────────
@@ -124,21 +133,28 @@ export function buildQuery(params: Record<string, string | number | boolean | un
     .join("&");
 }
 
-// ─── Table Operations (D1 reads · Pipeline writes) ──────────────────────────
+// ─── Table Operations (D1 reads · D1 writes) ────────────────────────────────
 
 export async function insert<T>(
   config: DbConfig,
   table: string,
   rows: Record<string, unknown> | Record<string, unknown>[]
 ): Promise<{ data: T[] | null; error: string | null }> {
+  if (!config.DB) {
+    return { data: null, error: "DB (D1) binding required for writes (Cloudflare-only plane)." };
+  }
   try {
-    const data = await queryDbProxy(config, table, "POST", undefined, rows);
-    return {
-      data: Array.isArray(data) ? (data as T[]) : ([data] as unknown as T[]),
-      error: null,
-    };
+    const list = Array.isArray(rows) ? rows : [rows];
+    const t = targetTable(table);
+    const stmts = list.map((row) => {
+      const keys = Object.keys(row);
+      const sql = `INSERT INTO ${t} (${keys.join(", ")}) VALUES (${keys.map(() => "?").join(", ")})`;
+      return config.DB!.prepare(sql).bind(...keys.map((k) => toD1(row[k])));
+    });
+    await config.DB.batch(stmts);
+    return { data: list as unknown as T[], error: null };
   } catch (err: any) {
-    console.error(`[db-shim:insert] db-proxy insert failed on ${table}: ${err.message}`);
+    console.error(`[db-shim:insert] D1 insert failed on ${table}: ${err.message}`);
     return { data: null, error: err.message };
   }
 }
@@ -149,18 +165,19 @@ export async function update<T>(
   filter: Record<string, unknown>,
   values: Record<string, unknown>
 ): Promise<{ data: T[] | null; error: string | null }> {
-  const filterQuery = Object.entries(filter)
-    .map(([k, v]) => `${k}=eq.${v}`)
-    .join("&");
-
+  if (!config.DB) {
+    return { data: null, error: "DB (D1) binding required for writes (Cloudflare-only plane)." };
+  }
   try {
-    const data = await queryDbProxy(config, table, "PATCH", filterQuery, values);
-    return {
-      data: Array.isArray(data) ? (data as T[]) : ([data] as unknown as T[]),
-      error: null,
-    };
+    const setKeys = Object.keys(values);
+    const { clause, values: whereVals } = eqWhere(filter);
+    const sql = `UPDATE ${targetTable(table)} SET ${setKeys.map((k) => `${k} = ?`).join(", ")} WHERE ${clause}`;
+    await config.DB.prepare(sql)
+      .bind(...setKeys.map((k) => toD1(values[k])), ...whereVals)
+      .run();
+    return { data: [values] as unknown as T[], error: null };
   } catch (err: any) {
-    console.error(`[db-shim:update] db-proxy update failed on ${table}: ${err.message}`);
+    console.error(`[db-shim:update] D1 update failed on ${table}: ${err.message}`);
     return { data: null, error: err.message };
   }
 }
@@ -231,14 +248,17 @@ export async function deleteRows(
   table: string,
   filter: Record<string, unknown>
 ): Promise<{ error: string | null }> {
-  const filterQuery = Object.entries(filter)
-    .map(([k, v]) => `${k}=eq.${v}`)
-    .join("&");
+  if (!config.DB) {
+    return { error: "DB (D1) binding required for writes (Cloudflare-only plane)." };
+  }
   try {
-    await queryDbProxy(config, table, "DELETE", filterQuery);
+    const { clause, values } = eqWhere(filter);
+    await config.DB.prepare(`DELETE FROM ${targetTable(table)} WHERE ${clause}`)
+      .bind(...values)
+      .run();
     return { error: null };
   } catch (err: any) {
-    console.error(`[db-shim:deleteRows] db-proxy delete failed on ${table}: ${err.message}`);
+    console.error(`[db-shim:deleteRows] D1 delete failed on ${table}: ${err.message}`);
     return { error: err.message };
   }
 }

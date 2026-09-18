@@ -15,11 +15,29 @@
 
 import { handleMCPRequest } from "./gateway/server";
 import type { SpineGatewayEnv } from "./gateway/server";
+import { resolveRequestContext } from "./gateway/request-context";
+import { apiRouteToTool, dispatchTool } from "./tools/dispatch";
+import { loggingMiddleware } from "./middleware/logging";
+import { rateLimitMiddleware } from "./middleware/rate-limit";
+import { errorHandler } from "./middleware/error-handler";
+
+const CORS_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers":
+    "Authorization, Content-Type, Mcp-Session-Id, MCP-Protocol-Version, x-account-id, x-work-id",
+  "Access-Control-Max-Age": "86400",
+};
 
 export default {
   async fetch(request: Request, env: SpineGatewayEnv, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const pathname = url.pathname;
+
+    // ─── CORS preflight ───
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
 
     // ─── Health check (always available) ───
     if (pathname === "/health" || pathname === "/") {
@@ -43,48 +61,106 @@ export default {
       );
     }
 
-    // ─── MCP protocol endpoint ───
-    if (pathname === "/mcp" || pathname.startsWith("/mcp/")) {
-      return await handleMCPRequest(request, env);
-    }
+    try {
+      loggingMiddleware(request);
 
-    // ─── Legacy routes (backward compatibility during migration) ───
-    // These will be deprecated once all clients migrate to /mcp
-    if (pathname.startsWith("/claude/") ||
-        pathname.startsWith("/openai/") ||
-        pathname.startsWith("/github/") ||
-        pathname.startsWith("/slack/") ||
-        pathname.startsWith("/postgres/") ||
-        pathname.startsWith("/brave-search/") ||
-        pathname.startsWith("/playwright/") ||
-        pathname.startsWith("/sentry/") ||
-        pathname.startsWith("/grafana/") ||
-        pathname === "/registry") {
-
-      console.warn(`[MCP Gateway] Legacy route accessed: ${pathname}. Migrate to /mcp`);
-
-      // Forward to the gateway with legacy path context
-      const mcpRequest = new Request(`${url.origin}/mcp${pathname}`, {
-        method: request.method,
-        headers: request.headers,
-        body: request.body,
-      });
-
-      return await handleMCPRequest(mcpRequest, env);
-    }
-
-    // ─── 404 ───
-    return new Response(
-      JSON.stringify({
-        error: "not_found",
-        message: "Use https://mcp.spineworkspace.com/mcp for MCP protocol",
-        documentation: "https://docs.spineworkspace.com/mcp",
-      }),
-      {
-        status: 404,
-        headers: { "Content-Type": "application/json" },
+      // Rate limiting when the KV cache is bound
+      if (env.MCP_CACHE) {
+        await rateLimitMiddleware(request, { MCP_CACHE: env.MCP_CACHE });
       }
-    );
+
+      // ─── MCP protocol endpoint ───
+      if (pathname === "/mcp" || pathname.startsWith("/mcp/")) {
+        return await handleMCPRequest(request, env);
+      }
+
+      // ─── /api/* REST compatibility surface ───
+      // The existing iw-mcppool agent bridge calls these paths; they resolve
+      // to the same dispatched tools as the MCP surface.
+      if (pathname.startsWith("/api/")) {
+        let principal;
+        try {
+          principal = await resolveRequestContext(request, env);
+        } catch {
+          return new Response(
+            JSON.stringify({ error: "authentication_required" }),
+            {
+              status: 401,
+              headers: {
+                "Content-Type": "application/json",
+                "WWW-Authenticate": 'Bearer realm="mcp.spineworkspace.com"',
+                ...CORS_HEADERS,
+              },
+            }
+          );
+        }
+
+        const route = apiRouteToTool(request.method, pathname);
+        if (!route) {
+          return new Response(
+            JSON.stringify({ error: "not_found", path: pathname }),
+            { status: 404, headers: { "Content-Type": "application/json", ...CORS_HEADERS } }
+          );
+        }
+
+        let args: Record<string, unknown> = {};
+        if (request.method === "POST" || request.method === "PUT") {
+          args = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+        } else {
+          url.searchParams.forEach((v, k) => (args[k] = v));
+        }
+        if (route.pathId) args.article_id = route.pathId;
+
+        const result = await dispatchTool(route.tool, args, principal, env);
+        return new Response(JSON.stringify(result, null, 2), {
+          status: result.error ? 502 : 200,
+          headers: { "Content-Type": "application/json", ...CORS_HEADERS },
+        });
+      }
+
+      // ─── Legacy routes (backward compatibility during migration) ───
+      // These will be deprecated once all clients migrate to /mcp
+      if (pathname.startsWith("/claude/") ||
+          pathname.startsWith("/openai/") ||
+          pathname.startsWith("/github/") ||
+          pathname.startsWith("/slack/") ||
+          pathname.startsWith("/postgres/") ||
+          pathname.startsWith("/brave-search/") ||
+          pathname.startsWith("/playwright/") ||
+          pathname.startsWith("/sentry/") ||
+          pathname.startsWith("/grafana/") ||
+          pathname === "/registry") {
+
+        console.warn(`[MCP Gateway] Legacy route accessed: ${pathname}. Migrate to /mcp`);
+
+        // Forward to the gateway's connector namespace with legacy path context
+        const mcpRequest = new Request(`${url.origin}/mcp/connector${pathname}`, {
+          method: request.method,
+          headers: request.headers,
+          body: request.body,
+        });
+
+        return await handleMCPRequest(mcpRequest, env);
+      }
+
+      // ─── 404 ───
+      return new Response(
+        JSON.stringify({
+          error: "not_found",
+          message: "Use https://mcp.spineworkspace.com/mcp for MCP protocol",
+          documentation: "https://docs.spineworkspace.com/mcp",
+        }),
+        {
+          status: 404,
+          headers: {
+            "Content-Type": "application/json",
+            "Access-Control-Allow-Origin": "*",
+          },
+        }
+      );
+    } catch (err) {
+      return errorHandler(err instanceof Error ? err : new Error(String(err)), request);
+    }
   },
 
   /**

@@ -1,11 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { Descope, getSessionToken } from "@descope/react-sdk";
 import { Banner, Button, Panel } from "@integratewise/one-access-ui";
-import { CheckCircle2, Fingerprint, KeyRound, ShieldCheck } from "lucide-react";
+import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { CLIENT_APPS, type RedirectState } from "../lib/fixtures";
 
 type Step = "sign-in" | "consent" | "success" | "error";
+
+interface SignedInUser {
+  name?: string;
+  email?: string;
+}
 
 const redirectStates: Record<
   RedirectState,
@@ -35,7 +41,7 @@ const redirectStates: Record<
 
 export function SignInFlow() {
   const [step, setStep] = useState<Step>("sign-in");
-  const [email, setEmail] = useState("");
+  const [user, setUser] = useState<SignedInUser | null>(null);
   const [redirect, setRedirect] = useState<RedirectState>("safe");
   const client = CLIENT_APPS[0];
   const rs = redirectStates[redirect];
@@ -48,46 +54,22 @@ export function SignInFlow() {
         description="Hosted central authentication for every approved client."
       >
         {step === "sign-in" && (
-          <form
-            className="flex flex-col gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setStep("consent");
-            }}
-          >
-            <label className="flex flex-col gap-1.5 text-sm">
-              <span className="font-medium">Work email</span>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="jane@acme.com"
-                className="h-10 rounded-md border border-input bg-card px-3 text-sm text-foreground placeholder:text-muted-foreground"
-              />
-            </label>
-            <Button type="submit" className="w-full">
-              <KeyRound className="h-4 w-4" aria-hidden />
-              Continue
-            </Button>
-            <div className="relative my-1 text-center text-xs text-muted-foreground">
-              <span className="bg-card px-2">or continue with</span>
-              <span className="absolute inset-x-0 top-1/2 -z-10 h-px bg-border" />
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <Button type="button" variant="secondary">
-                SSO
-              </Button>
-              <Button type="button" variant="secondary">
-                <Fingerprint className="h-4 w-4" aria-hidden />
-                Passkey
-              </Button>
-            </div>
+          <div className="flex flex-col gap-4">
+            <Descope
+              flowId="sign-up-or-in"
+              theme="light"
+              onSuccess={(e) => {
+                const detail = e.detail as { user?: SignedInUser };
+                setUser(detail.user ?? null);
+                setStep("consent");
+              }}
+              onError={() => setStep("error")}
+            />
             <p className="text-xs leading-5 text-muted-foreground">
               Protected by the One Access Network. Your credentials are never shared with client
               applications.
             </p>
-          </form>
+          </div>
         )}
 
         {step === "consent" && (
@@ -95,6 +77,14 @@ export function SignInFlow() {
             <Banner variant={rs.variant} title={rs.title}>
               {rs.body}
             </Banner>
+            {user && (
+              <p className="text-sm text-muted-foreground">
+                Signed in as{" "}
+                <span className="font-medium text-foreground">
+                  {user.name || user.email}
+                </span>
+              </p>
+            )}
             <div className="rounded-md border border-border bg-muted/40 p-3 text-sm">
               <p className="font-medium">{client.name}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">
@@ -112,7 +102,19 @@ export function SignInFlow() {
               </div>
             </div>
             <div className="flex gap-2">
-              <Button className="flex-1" onClick={() => setStep("success")}>
+              <Button
+                className="flex-1"
+                onClick={() => {
+                  // Session token is what downstream services (MCP gateway,
+                  // spine gateway) consume as a Bearer credential.
+                  const token = getSessionToken();
+                  if (!token) {
+                    setStep("error");
+                    return;
+                  }
+                  setStep("success");
+                }}
+              >
                 <ShieldCheck className="h-4 w-4" aria-hidden />
                 Approve
               </Button>

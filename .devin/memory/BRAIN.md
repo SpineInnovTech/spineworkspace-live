@@ -1,0 +1,91 @@
+# Agent Brain — integratewise-live
+
+Curated long-term memory for coding agents on this repo. Distilled state, not
+raw logs — daily session notes live in `.devin/memory/YYYY-MM-DD.md`. The
+canonical 9-month context anchor is `docs/canonical/memory-baseline/`; this
+file tracks *current working state* beneath it.
+
+Last updated: 2026-09-18
+
+## Product frame (one line)
+
+SpineWorkspace is the product surface; Spine is business-context/Work
+authority; One Access is identity/authz; IW MCP Gateway is the agent entry;
+IW MCP Pool is capability routing; Continuity Bridge is session continuity;
+OmniRoute routes governed ecosystem access. Canon pack: `docs/canon/`;
+source-of-truth precedence in root `AGENTS.md`.
+
+## Open security incident (OPEN — not closed)
+
+- Exposed Cloudflare `cfut_`/`cfat_` tokens + R2 S3 keypair scrubbed from
+  HEAD in `ba5a3d6e`. Rotation is **manual** (Cloudflare dashboard), one
+  token at a time.
+- Flow per credential: roll → `infisical secrets set KEY=<new> --env prod`
+  → update GitHub Actions secrets + affected Worker secrets → verify
+  capability end-to-end → record ledger row (labels only, never values).
+- R2 keypair revocation is a **separate** step. Git history intentionally
+  not rewritten. Credential-dependent deploy changes frozen until done.
+- Cloudflare MCP credential stays least-privilege: `9109 Unauthorized` on
+  token-management routes is correct; do not request `User API Tokens:Edit`.
+- Evidence + ledger: `docs/evidence/2026-09-18/cf-token-exposure-inventory.md`
+
+## Infisical topology
+
+- `iw-providers` (`6b21acb7-…`): 25 registry secrets, dev+prod, mostly
+  `PENDING_ROTATION` placeholders. Update via `infisical secrets set`.
+- `IW`: `iw_sk_*` service-key vault only — project-wide validation rejects
+  other value formats. Repo `.infisical.json` points here.
+- AWS Secrets Manager/SSM migration deferred to the AWS dev move.
+
+## Agent-fleet disposition (commit `f9245f2f`)
+
+- Donor report reconciled — **no port required**.
+- Preserved: 7 core + 18 domain twins + 4 subagents taxonomy, activation
+  drawer, OODA action grammar, continuity-gated activation, model-routing
+  abstraction.
+- GAP: platform fleet page renders demo `initialAgents` — no authoritative
+  per-agent runtime contract exists (iw-agent-runtime + twin-orchestrator
+  checked). Wiring it is a separate architectural design, not a fix.
+- `mimo` is unverified external vocabulary — never add to the model catalog
+  without approved OmniRoute/provider support.
+- 29 registry definitions ≠ 29 active agents; runtime availability is
+  tenant/context/continuity governed.
+
+## Donor-adapter tranche conventions (apps/web)
+
+- Evidence-first: render authorized metadata verbatim; never infer health,
+  status, severity, forecast, win likelihood, buying authority, or
+  relationship strength. Missing fields disclose `Not available`; fail
+  closed on mixed/undeclared entity kinds.
+- Pinned-order invariant: `DONOR_RUNTIME_ADAPTER_IDS` in
+  `lib/projection-registry/adapter-contract.ts` must exactly match
+  `Object.keys(DONOR_ADAPTER_COMPONENTS)` in `domain-view-adapter.tsx`
+  (domain ids grouped together).
+- "Unreviewed view" test canaries must point at views still in defer
+  dispositions (e.g. `sales/forecast`) — re-check before reuse when a
+  tranche binds new views.
+- Deferred/duplicate surfaces (`cs-*` duplicates, `task-manager` linkage
+  enrichment, `qbrs`/`bizops` extras) bind only after canonical
+  keep/redirect/retire decisions.
+
+## Working rules
+
+- IDE JSX diagnostics on actively-edited files are usually transient
+  mid-edit noise — verify with a parse check before treating as defects.
+- Tailwind `flex-shrink-0`→`shrink-0` warnings are cosmetic; do not touch
+  user WIP files for them.
+- User drives tranche edits; assistant verifies with narrow vitest +
+  `tsc --noEmit`. Single-writer discipline on user WIP paths.
+- Verify commands: `cd apps/web && npx vitest run
+  lib/projection-registry/donor-runtime.test.tsx
+  components/projections/domain-view-shell.test.tsx && npx tsc --noEmit`
+
+## External memory stores (seeded 2026-09-18)
+
+- `memory` MCP knowledge graph: `integratewise-live` project entity +
+  `iw-credential-rotation-runbook` (linked).
+- Supermemory (api.supermemory.ai): 5 project documents under metadata
+  `project=integratewise-live`. Creds: vault
+  `home_.supermemory-opencode/credentials.json`. Skill wrappers are
+  uninstalled (empty dirs; `~/.agents` symlink broken →
+  `dev-spine-vault/agent-tools/home_.agents` missing).

@@ -8,6 +8,7 @@
 
 import type { SpineRequestContext } from "./request-context";
 import type { SpineGatewayEnv } from "./server";
+import { TOOL_CATALOG } from "../tools/dispatch";
 
 export interface MCPTool {
   name: string;
@@ -18,9 +19,10 @@ export interface MCPTool {
     required?: string[];
   };
   annotations?: {
-    category: string;
+    category?: string;
     requiresApproval?: boolean;
     riskLevel?: "low" | "medium" | "high" | "critical";
+    [key: string]: unknown;
   };
 }
 
@@ -33,6 +35,9 @@ export async function discoverCapabilities(
   env: SpineGatewayEnv
 ): Promise<MCPTool[]> {
   const tools: MCPTool[] = [];
+
+  // ─── spinetools + fabric surface (context is the primary tool) ───
+  tools.push(...(TOOL_CATALOG as unknown as MCPTool[]));
 
   // ─── Spine-native capabilities (always available) ───
   tools.push(...getSpineCapabilities());
@@ -376,7 +381,7 @@ function getConnectorCapabilities(connector: string): MCPTool[] {
     ],
     cloudflare: [
       {
-        name: "cf_get_worker_status",
+        name: "cloudflare_get_worker_status",
         description: "Get Cloudflare Worker status",
         inputSchema: {
           type: "object",

@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@descope/react-sdk": "^3.3.6",
     "@integratewise/one-access-ui": "workspace:*",
     "lucide-react": "^0.487.0",
     "next": "16.0.11",

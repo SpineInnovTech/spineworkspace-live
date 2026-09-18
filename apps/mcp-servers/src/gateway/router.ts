@@ -11,6 +11,7 @@
 
 import type { SpineRequestContext } from "./request-context";
 import type { SpineGatewayEnv } from "./server";
+import { DISPATCHED_TOOLS, dispatchTool } from "../tools/dispatch";
 
 export interface CapabilityResult {
   success: boolean;
@@ -34,8 +35,51 @@ export async function routeCapability(
 ): Promise<CapabilityResult> {
   const startTime = Date.now();
 
+  // spinetools + fabric surface — real services via service bindings.
+  // spine_context is the primary tool (canonical ActiveContextBundle).
+  if (DISPATCHED_TOOLS.has(toolName)) {
+    // Governed writes are gated at call time, not just at discovery time.
+    if (
+      toolName === "govern_decide" &&
+      !(
+        context.roles.includes("admin") ||
+        context.permissions.includes("approve") ||
+        context.permissions.includes("*")
+      )
+    ) {
+      return {
+        success: false,
+        error: "Permission denied: approval authority required",
+        metadata: { source: "govern", duration_ms: Date.now() - startTime, cached: false },
+      };
+    }
+    const result = await dispatchTool(toolName, args, context, env);
+    return {
+      success: !result.error,
+      data: result,
+      error: typeof result.error === "string" ? result.error : undefined,
+      metadata: { source: "tools", duration_ms: Date.now() - startTime, cached: false },
+    };
+  }
+
   // Determine capability layer
   const layer = classifyCapability(toolName);
+
+  // Governance actions are gated at call time, not just at discovery time
+  if (layer === "governance") {
+    const canApprove =
+      context.roles.includes("admin") ||
+      context.permissions.includes("approve") ||
+      context.permissions.includes("*");
+    if (!canApprove) {
+      return {
+        success: false,
+        error: "Permission denied: approval authority required",
+        metadata: { source: "govern", duration_ms: Date.now() - startTime, cached: false },
+      };
+    }
+    return await routeGovernanceCapability(toolName, args, context, env, startTime);
+  }
 
   switch (layer) {
     case "spine":
@@ -59,12 +103,22 @@ export async function routeCapability(
 // Capability classification
 // ─────────────────────────────────────────────────────────────────────────────
 
-type CapabilityLayer = "spine" | "connector" | "a2a";
+type CapabilityLayer = "spine" | "connector" | "a2a" | "governance";
 
 /**
  * Classify a tool name into its capability layer.
  */
 function classifyCapability(toolName: string): CapabilityLayer {
+  // Governance capabilities (must be checked before the connector fallthrough)
+  const governanceCapabilities = [
+    "approve_proposal",
+    "reject_proposal",
+  ];
+
+  if (governanceCapabilities.includes(toolName)) {
+    return "governance";
+  }
+
   // Spine-native capabilities (business context)
   const spineCapabilities = [
     "get_account_context",
@@ -119,6 +173,20 @@ async function routeSpineCapability(
     return {
       success: false,
       error: "Spine service not deployed yet. Deploy integratewise-spine Worker first.",
+      metadata: { source: "spine", duration_ms: Date.now() - startTime, cached: false },
+    };
+  }
+
+  // Enforce domain scoping when the caller specified a domain filter
+  const domain = args.domain as string | undefined;
+  if (
+    domain &&
+    !context.allowedDomains.includes("*") &&
+    !context.allowedDomains.includes(domain)
+  ) {
+    return {
+      success: false,
+      error: `Permission denied: domain ${domain} is not in the allowed set`,
       metadata: { source: "spine", duration_ms: Date.now() - startTime, cached: false },
     };
   }
@@ -230,8 +298,23 @@ async function routeConnectorCapability(
   env: SpineGatewayEnv,
   startTime: number
 ): Promise<CapabilityResult> {
-  // Check if connector is connected
+  // Enforce connector permissions, then check connected state
   const connectorId = extractConnectorFromTool(toolName);
+  if (
+    connectorId &&
+    !context.allowedConnectors.includes("*") &&
+    !context.allowedConnectors.includes(connectorId)
+  ) {
+    return {
+      success: false,
+      error: `Permission denied: connector ${connectorId} is not in the allowed set`,
+      metadata: {
+        source: "gateway",
+        duration_ms: Date.now() - startTime,
+        cached: false,
+      },
+    };
+  }
   if (connectorId && !context.connectedConnectors.includes(connectorId)) {
     return {
       success: false,
@@ -313,6 +396,82 @@ function extractConnectorFromTool(toolName: string): string | null {
     return parts[0];
   }
   return null;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Governance capabilities
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function routeGovernanceCapability(
+  toolName: string,
+  args: Record<string, unknown>,
+  context: SpineRequestContext,
+  env: SpineGatewayEnv,
+  startTime: number
+): Promise<CapabilityResult> {
+  if (!env.GOVERN) {
+    return {
+      success: false,
+      error: "Govern service not deployed yet. Deploy integratewise-govern Worker first.",
+      metadata: { source: "govern", duration_ms: Date.now() - startTime, cached: false },
+    };
+  }
+
+  const decision = toolName === "approve_proposal" ? "approve" : "reject";
+
+  try {
+    const governUrl = `${env.SPINE_URL ?? "http://spine"}/api/v1/govern/proposals/${decision}`;
+    const response = await env.GOVERN.fetch(new Request(governUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-tenant-id": context.tenantId,
+        "x-user-id": context.userId,
+        "x-request-id": context.requestId,
+      },
+      body: JSON.stringify({
+        proposal_id: args.proposal_id,
+        decision,
+        notes: args.notes,
+        reason: args.reason,
+        decided_by: context.userId,
+      }),
+    }));
+
+    if (!response.ok) {
+      const errorBody = await response.text();
+      return {
+        success: false,
+        error: `Govern returned ${response.status}: ${errorBody}`,
+        metadata: {
+          source: "govern",
+          duration_ms: Date.now() - startTime,
+          cached: false,
+        },
+      };
+    }
+
+    const data = await response.json();
+    return {
+      success: true,
+      data,
+      metadata: {
+        source: "govern",
+        duration_ms: Date.now() - startTime,
+        cached: false,
+      },
+    };
+  } catch (err) {
+    return {
+      success: false,
+      error: `Govern request failed: ${err}`,
+      metadata: {
+        source: "govern",
+        duration_ms: Date.now() - startTime,
+        cached: false,
+      },
+    };
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

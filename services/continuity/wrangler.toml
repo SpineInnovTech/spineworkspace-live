@@ -48,13 +48,10 @@ queue = "continuity-triage"
 max_batch_size = 10
 max_batch_timeout = 30
 
-# Cron triggers for L0.5 Operating Layer
-[triggers]
-crons = [
-  "0 7 * * *",
-  "0 0 * * *",
-  "0 */6 * * *"
-]
+# Cron triggers for L0.5 Operating Layer — declared per-env (prod only).
+# Not top-level: envs inherit them, and the account is at the Workers Free
+# cron limit, so a test deploy's schedules write gets rejected.
+
 
 # ═══════════════════════════════════════════════
 # TEST ENVIRONMENT
@@ -91,6 +88,13 @@ max_batch_timeout = 30
 # ═══════════════════════════════════════════════
 [env.prod]
 name = "continuity-prod"
+
+[env.prod.triggers]
+crons = [
+  "0 7 * * *",
+  "0 0 * * *",
+  "0 */6 * * *"
+]
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
