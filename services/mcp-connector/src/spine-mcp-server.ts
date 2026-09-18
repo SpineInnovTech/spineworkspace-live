@@ -86,13 +86,13 @@ interface SchemaProjection {
 
 /**
  * Issue an MCP access token (called by Gateway after auth).
- * Short-lived (15 min). Tenant-scoped. HMAC-signed.
+ * Long-lived (90 days). Tenant-scoped. HMAC-signed.
  */
 export async function issueMcpToken(
   secret: string,
   tenantId: string,
   userId: string,
-  ttlMs = 15 * 60 * 1000
+  ttlMs = 90 * 24 * 60 * 60 * 1000
 ): Promise<string> {
   const payload = {
     tenant_id: tenantId,
