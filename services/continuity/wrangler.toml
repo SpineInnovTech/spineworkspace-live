@@ -125,7 +125,6 @@ max_batch_timeout = 30
 port = 8806
 inspector_port = 9266
 
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "integratewise-files-prod"
+# R2 FILES binding removed: R2 is not enabled on this account (error 10136)
+# and no code references env.FILES.
 
