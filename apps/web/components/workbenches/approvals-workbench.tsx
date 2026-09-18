@@ -4,22 +4,17 @@
 // Publishing, budget, connector, AI, write-back, customer, deployment, security approvals.
 // Part of the governed execution loop: every write crossing a system boundary passes through governance.
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import type { ProjectionDestination } from "@/lib/projections";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import {
-  AlertTriangle,
-  ArrowRight,
   Check,
   CheckCheck,
-  ChevronRight,
   Clock,
-  Filter,
   Link2,
   MessageSquare,
   RotateCcw,
@@ -47,7 +42,7 @@ interface ApprovalItem {
   proposedBy: string;
   proposedByRole: string;
   proposedAt: string;
-  expiresIn: string;
+  expiresIn: string | null;
   entity: string;
   entityType: string;
 
@@ -58,217 +53,98 @@ interface ApprovalItem {
   ifApproved: string[];
   ifRejected: string[];
 
-  risk: ApprovalRisk;
-  confidence: number;
+  risk: ApprovalRisk | null;
+  confidence: number | null;
 
   linkedEntities: { id: string; name: string; type: string }[];
 
-  twinReasoning: string;
+  twinReasoning: string | null;
 }
 
-// ─── Mock Data ────────────────────────────────────────────────────────────────
+// ─── Live data ────────────────────────────────────────────────────────────────
+// Staged organizational-memory candidates from
+// GET /v1/memory/promotion/pending (Pipeline, G-41). Fields the backend does
+// not provide are disclosed as "Not available" — never fabricated.
 
-const APPROVALS: ApprovalItem[] = [
-  {
-    id: "APR-001",
+interface OrgMemoryCandidate {
+  id: string;
+  topic: string;
+  category: string;
+  content: string;
+  confidence: number | null;
+  lineage_ref: string | null;
+  metadata: string | null;
+  created_at: string;
+  updated_at: string;
+  requested_by: string | null;
+  requested_at: string | null;
+  request_source: string | null;
+  request_reason: string | null;
+}
+
+const NOT_AVAILABLE = "Not available";
+
+function relativeTime(iso: string | null): string {
+  if (!iso) return NOT_AVAILABLE;
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return NOT_AVAILABLE;
+  const mins = Math.max(0, Math.round((Date.now() - then) / 60000));
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
+}
+
+function parseMetadata(raw: string | null): Record<string, unknown> {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function stringList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+}
+
+function toApprovalItem(row: OrgMemoryCandidate): ApprovalItem {
+  const meta = parseMetadata(row.metadata);
+  const evidence = [...stringList(meta.evidence), ...stringList(meta.signals)];
+  const risk =
+    typeof meta.risk === "string" && ["low", "medium", "high", "critical"].includes(meta.risk)
+      ? (meta.risk as ApprovalRisk)
+      : null;
+  return {
+    id: row.id,
     category: "memory",
     status: "pending",
-    title: "Promote interaction pattern to persistent memory",
-    subtitle:
-      "Twin proposes storing the AE deal-qualification framework as a reusable memory object",
-    proposedBy: "Twin Co-worker",
-    proposedByRole: "AI Agent · Spine",
-    proposedAt: "28 min ago",
-    expiresIn: "23h 32m",
-    entity: "Memory · Knowledge Base",
+    title: row.topic || "Untitled memory candidate",
+    subtitle: `Organizational memory promotion · ${row.category || "uncategorized"}`,
+    proposedBy: row.requested_by || "Unknown requester",
+    proposedByRole: row.request_source || NOT_AVAILABLE,
+    proposedAt: relativeTime(row.requested_at || row.created_at),
+    expiresIn: null,
+    entity: `Memory · ${row.category || "Organizational"}`,
     entityType: "memory",
-    what: "Store the deal qualification framework used by Marcus Webb (AE) as a persistent memory object. This pattern has been applied to 3 deals this quarter with a 78% win rate.",
-    why: "The framework emerged from observed behavior across multiple deal cycles. Encoding it would allow Twin to reapply it automatically to future deal reviews without re-deriving the logic each time.",
-    evidence: [
-      "Applied in Bravo Industries, Nexus Dynamics, and Pinnacle Group",
-      "Win rate: 78% vs 52% company average on deals where it was used",
-      "Saves ~2h per deal qualification cycle",
-      "Pattern is stable — 3 consistent applications",
-    ],
+    what: row.content || NOT_AVAILABLE,
+    why: row.request_reason || NOT_AVAILABLE,
+    evidence,
     ifApproved: [
-      "Framework stored in Spine knowledge base as 'AE Deal Qualification Pattern v1'",
-      "Twin will reference it on all future deal qualification tasks",
-      "AE team notified of new shared resource",
+      "Promoted to organizational memory (governance_state: approved)",
+      "Recorded in the memory promotion audit",
     ],
     ifRejected: [
-      "Pattern discarded from memory candidates",
-      "Twin will not re-derive this pattern until 30-day cooldown expires",
+      "Candidate discarded (governance_state: rejected)",
+      "Recorded in the memory promotion audit",
     ],
-    risk: "low",
-    confidence: 87,
-    linkedEntities: [
-      { id: "DEA-771", name: "Bravo Industries", type: "Deal" },
-      { id: "DEA-644", name: "Nexus Dynamics", type: "Deal" },
-      { id: "DEA-667", name: "Pinnacle Group", type: "Deal" },
-    ],
-    twinReasoning:
-      "This pattern was derived from consistent observed behavior across 3 deals with a statistically significant win rate improvement. The risk of encoding this memory is low — it does not override any existing policy and can be revoked at any time. I recommend approval.",
-  },
-  {
-    id: "APR-002",
-    category: "budget",
-    status: "pending",
-    title: "Approve $12,000 sponsorship: SaaStr Annual 2026",
-    subtitle: "Marketing team requests conference sponsorship for pipeline generation",
-    proposedBy: "Arun Rivera",
-    proposedByRole: "Head of Marketing · IntegrateWise",
-    proposedAt: "1h 15m ago",
-    expiresIn: "6h 45m",
-    entity: "Budget · Q4 Marketing",
-    entityType: "budget",
-    what: "Approve $12,000 sponsorship package at SaaStr Annual 2026 (Feb 25–27). Includes a booth, 5 speaking slots consideration, and 8 attendee passes.",
-    why: "SaaStr is the highest-density enterprise SaaS buyer event. Last year's attendance generated 34 qualified leads at an average CPL of $290. The $12k sponsorship is at the base tier with highest ROI historically.",
-    evidence: [
-      "SaaStr 2025: 34 qualified leads, 4 closed ($420k ARR)",
-      "CPL of $290 — vs $680 average for paid digital",
-      "3 of 5 AEs confirmed availability to attend",
-      "Early bird deadline closes in 6 hours",
-    ],
-    ifApproved: [
-      "Payment processed to SaaStr Events LLC ($12,000)",
-      "Marketing calendar updated with event dates",
-      "AE travel approvals triggered",
-      "Booth design brief started",
-    ],
-    ifRejected: [
-      "Sponsorship opportunity lapses",
-      "Marketing team will re-route budget to digital campaigns",
-      "Q4 event pipeline will likely decrease by ~$80–120k ARR estimate",
-    ],
-    risk: "medium",
-    confidence: 82,
-    linkedEntities: [
-      { id: "RPT-441", name: "Q4 Marketing Budget", type: "Budget" },
-      { id: "RPT-221", name: "SaaStr 2025 Report", type: "Report" },
-    ],
-    twinReasoning:
-      "Historical data strongly supports this sponsorship. The CPL is significantly below digital averages and the event has produced closed revenue in prior years. The time constraint (early bird deadline) is real — delaying increases cost by ~$4k. I recommend prompt approval.",
-  },
-  {
-    id: "APR-003",
-    category: "policy",
-    status: "pending",
-    title: "Update data retention policy: extend to 24 months",
-    subtitle: "Legal team proposes extending default customer data retention from 12 to 24 months",
-    proposedBy: "Sofia Patel",
-    proposedByRole: "General Counsel · IntegrateWise",
-    proposedAt: "3h ago",
-    expiresIn: "Awaiting legal review",
-    entity: "Policy · Data Governance",
-    entityType: "policy",
-    what: "Amend the default data retention period for customer interaction records from 12 months to 24 months, with customer opt-out available on request.",
-    why: "Three enterprise clients (Acme, Meridian, Pinnacle) have requested longer retention for compliance audit purposes. The current 12-month window causes issues during multi-year contract renewals.",
-    evidence: [
-      "3 customer requests for extended retention received in Q3",
-      "GDPR compliant if opt-out mechanism is available",
-      "Retention cost increase: ~$2,400/year on current data volume",
-      "Legal review complete — no blocking issues",
-    ],
-    ifApproved: [
-      "Policy document updated and published",
-      "All existing customers notified via in-app notice",
-      "Storage costs increase by ~$200/month",
-      "Opt-out flow added to customer settings",
-    ],
-    ifRejected: [
-      "Current 12-month policy remains",
-      "Customer requests handled manually via exceptions",
-      "Risk of losing renewal conversations for 3 named accounts",
-    ],
-    risk: "low",
-    confidence: 91,
-    linkedEntities: [
-      { id: "POL-012", name: "Data Retention Policy v3", type: "Policy" },
-      { id: "ACC-441", name: "Acme Corp", type: "Account" },
-    ],
-    twinReasoning:
-      "This policy change is low risk, legally reviewed, and directly supports three high-value customer relationships. The cost impact is minimal. I recommend approval.",
-  },
-  {
-    id: "APR-004",
-    category: "capability",
-    status: "pending",
-    title: "Grant Twin full Spine write access for customer communication",
-    subtitle: "Enable Twin to send pre-approved emails and update CRM records autonomously",
-    proposedBy: "Twin Co-worker",
-    proposedByRole: "AI Agent · Spine",
-    proposedAt: "5h ago",
-    expiresIn: "48h",
-    entity: "Capability · AI Permissions",
-    entityType: "capability",
-    what: "Upgrade Twin's Spine access from read + propose to read + write (scoped to: email drafts, CRM status fields, task creation). All writes remain logged and reversible.",
-    why: "Current flow requires human approval for every individual CRM update and email draft. With write access, Twin could close out routine tasks (mark contacts as contacted, update deal stages) without creating bottlenecks.",
-    evidence: [
-      "Current: ~14 routine approval requests per day from Twin",
-      "Projected time saved: 45min/day on routine CRM hygiene",
-      "Write scope is limited — no financial or policy records",
-      "Full audit trail maintained; all writes reversible",
-    ],
-    ifApproved: [
-      "Twin write capabilities enabled for scoped fields",
-      "All writes logged to Audit trail",
-      "Human retains override and revoke at any time",
-      "Weekly capability review report generated",
-    ],
-    ifRejected: [
-      "Twin remains in read + propose mode",
-      "Routine approval queue continues at current volume",
-      "No change to current operational flow",
-    ],
-    risk: "high",
-    confidence: 63,
-    linkedEntities: [
-      { id: "CAP-009", name: "Twin Write Permissions", type: "Capability" },
-      { id: "AUD-001", name: "Audit Trail", type: "System" },
-    ],
-    twinReasoning:
-      "I recognise this request is self-referential — I'm asking for expanded capabilities. I recommend the user review this carefully. The operational benefits are real, but the decision to expand AI autonomy should be made deliberately. Consider approving with a 30-day trial period and weekly review.",
-  },
-  {
-    id: "APR-005",
-    category: "tier",
-    status: "pending",
-    title: "Promote Meridian Financial to Tier 1 support",
-    subtitle: "Account health and ARR trajectory meet Tier 1 threshold. Promotion recommended.",
-    proposedBy: "Twin Co-worker",
-    proposedByRole: "AI Agent · Spine",
-    proposedAt: "7h ago",
-    expiresIn: "72h",
-    entity: "Account · Meridian Financial",
-    entityType: "account",
-    what: "Change Meridian Financial's support tier from Tier 2 to Tier 1. Entitlements: dedicated CSM, 4-hour SLA, QBRs, and access to Tier 1 product roadmap previews.",
-    why: "Meridian's current ARR of $320k combined with the in-progress $95k expansion puts them above the $400k Tier 1 threshold. Their health score of 87 and 3 executive sponsors indicate strong engagement.",
-    evidence: [
-      "Current ARR: $320k; projected: $415k post-expansion",
-      "Health score: 87/100 (Tier 1 threshold: 75)",
-      "Executive sponsor count: 3 (required: 2)",
-      "Comparable accounts at Tier 1: 2x lower churn rate",
-    ],
-    ifApproved: [
-      "Meridian added to Tier 1 account list",
-      "Dedicated CSM assigned within 48 hours",
-      "SLA updated to 4-hour response",
-      "QBR scheduled for next quarter",
-    ],
-    ifRejected: [
-      "Meridian remains Tier 2 until ARR threshold met post-expansion close",
-      "No change to current CSM assignment",
-    ],
-    risk: "low",
-    confidence: 85,
-    linkedEntities: [
-      { id: "ACC-517", name: "Meridian Financial", type: "Account" },
-      { id: "DEA-644", name: "Expansion $95k", type: "Deal" },
-    ],
-    twinReasoning:
-      "This is a clear-cut promotion based on objective criteria. All Tier 1 thresholds are met or will be met within the expansion close. Early tier upgrade strengthens the relationship and increases retention probability by an estimated 22%.",
-  },
-];
+    risk,
+    confidence: row.confidence == null ? null : Math.round(row.confidence * 100),
+    linkedEntities: [],
+    twinReasoning: typeof meta.rationale === "string" ? meta.rationale : null,
+  };
+}
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -304,18 +180,22 @@ const STATUS_META: Record<ApprovalStatus, { label: string; className: string }> 
 function ApprovalCard({
   item,
   selected,
+  deciding,
+  decisionError,
   onSelect,
   onApprove,
   onReject,
 }: {
   item: ApprovalItem;
   selected: boolean;
+  deciding: boolean;
+  decisionError: string | null;
   onSelect: () => void;
   onApprove: (id: string) => void;
   onReject: (id: string) => void;
 }) {
   const catMeta = CATEGORY_META[item.category];
-  const riskMeta = RISK_META[item.risk];
+  const riskMeta = item.risk ? RISK_META[item.risk] : null;
   const statusMeta = STATUS_META[item.status];
 
   return (
@@ -338,9 +218,11 @@ function ApprovalCard({
             <Badge variant="outline" className={cn("text-[10px]", statusMeta.className)}>
               {statusMeta.label}
             </Badge>
-            <Badge variant="outline" className={cn("text-[10px]", riskMeta.className)}>
-              {riskMeta.label}
-            </Badge>
+            {riskMeta && (
+              <Badge variant="outline" className={cn("text-[10px]", riskMeta.className)}>
+                {riskMeta.label}
+              </Badge>
+            )}
           </div>
           <h3 className="mt-1.5 text-sm font-semibold leading-snug text-foreground">
             {item.title}
@@ -354,15 +236,19 @@ function ApprovalCard({
               <Clock className="h-3 w-3" />
               {item.proposedAt}
             </span>
-            <span className="flex items-center gap-1">
-              <Timer className="h-3 w-3" />
-              Expires: {item.expiresIn}
-            </span>
+            {item.expiresIn && (
+              <span className="flex items-center gap-1">
+                <Timer className="h-3 w-3" />
+                Expires: {item.expiresIn}
+              </span>
+            )}
           </div>
         </div>
         <div className="flex flex-shrink-0 items-center gap-1.5">
           <div className="flex flex-col items-center gap-0.5">
-            <span className="text-lg font-bold text-foreground">{item.confidence}%</span>
+            <span className="text-lg font-bold text-foreground">
+              {item.confidence == null ? "—" : `${item.confidence}%`}
+            </span>
             <span className="text-[10px] text-muted-foreground">confidence</span>
           </div>
         </div>
@@ -389,19 +275,21 @@ function ApprovalCard({
             </div>
 
             {/* Evidence */}
-            <div className="rounded-lg bg-muted/40 p-3.5">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Evidence
-              </p>
-              <ul className="flex flex-col gap-1.5">
-                {item.evidence.map((ev, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-foreground/90">
-                    <TrendingUp className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-primary/70" />
-                    {ev}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {item.evidence.length > 0 && (
+              <div className="rounded-lg bg-muted/40 p-3.5">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  Evidence
+                </p>
+                <ul className="flex flex-col gap-1.5">
+                  {item.evidence.map((ev, i) => (
+                    <li key={i} className="flex items-start gap-2 text-sm text-foreground/90">
+                      <TrendingUp className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-primary/70" />
+                      {ev}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* If approved / rejected */}
             <div className="grid grid-cols-2 gap-3">
@@ -441,7 +329,9 @@ function ApprovalCard({
                   Twin reasoning
                 </p>
               </div>
-              <p className="text-sm leading-relaxed text-foreground/90">{item.twinReasoning}</p>
+              <p className="text-sm leading-relaxed text-foreground/90">
+                {item.twinReasoning ?? NOT_AVAILABLE}
+              </p>
             </div>
 
             {/* Linked entities */}
@@ -468,24 +358,31 @@ function ApprovalCard({
 
           {/* Action row */}
           {item.status === "pending" && (
-            <div className="mt-4 flex items-center gap-2">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               <Button
                 size="sm"
+                disabled={deciding}
                 className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
                 onClick={() => onApprove(item.id)}
               >
                 <Check className="h-3.5 w-3.5" />
-                Approve
+                {deciding ? "Deciding…" : "Approve"}
               </Button>
               <Button
                 size="sm"
                 variant="outline"
+                disabled={deciding}
                 className="gap-1.5 border-red-500/30 text-red-400 hover:bg-red-500/10"
                 onClick={() => onReject(item.id)}
               >
                 <X className="h-3.5 w-3.5" />
                 Reject
               </Button>
+              {decisionError && (
+                <span role="alert" className="text-xs text-red-400">
+                  {decisionError}
+                </span>
+              )}
               <Button size="sm" variant="outline" className="gap-1.5 text-xs">
                 <UserCheck className="h-3.5 w-3.5" />
                 Delegate
@@ -504,7 +401,15 @@ function ApprovalCard({
 
 // ─── Stats Strip ─────────────────────────────────────────────────────────────
 
-function ApprovalStats({ items }: { items: ApprovalItem[] }) {
+function ApprovalStats({
+  items,
+  loading,
+  onRefresh,
+}: {
+  items: ApprovalItem[];
+  loading: boolean;
+  onRefresh: () => void;
+}) {
   const pending = items.filter((i) => i.status === "pending").length;
   const approved = items.filter((i) => i.status === "approved").length;
   const rejected = items.filter((i) => i.status === "rejected").length;
@@ -545,17 +450,13 @@ function ApprovalStats({ items }: { items: ApprovalItem[] }) {
           <Timer className="h-4 w-4 text-blue-400" />
         </div>
         <div>
-          <p className="text-xl font-bold">38m</p>
-          <p className="text-[11px] text-muted-foreground">Avg resolution</p>
+          <p className="text-xl font-bold">—</p>
+          <p className="text-[11px] text-muted-foreground">Avg resolution · Not available</p>
         </div>
       </div>
       <div className="flex-1" />
-      <Button size="sm" variant="outline" className="gap-1.5 text-xs">
-        <Filter className="h-3.5 w-3.5" />
-        Filter
-      </Button>
-      <Button size="sm" variant="outline" className="gap-1.5 text-xs">
-        <RotateCcw className="h-3.5 w-3.5" />
+      <Button size="sm" variant="outline" className="gap-1.5 text-xs" onClick={onRefresh} disabled={loading}>
+        <RotateCcw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
         Refresh
       </Button>
     </div>
@@ -564,17 +465,86 @@ function ApprovalStats({ items }: { items: ApprovalItem[] }) {
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-export function ApprovalsWorkbench({ destination }: { destination: ProjectionDestination }) {
-  const [items, setItems] = useState(APPROVALS);
-  const [selectedId, setSelectedId] = useState<string | null>(APPROVALS[0].id);
+export function ApprovalsWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
+  const [items, setItems] = useState<ApprovalItem[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<ApprovalStatus | "all">("all");
+  const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [decidingId, setDecidingId] = useState<string | null>(null);
+  const [decisionErrors, setDecisionErrors] = useState<Record<string, string>>({});
 
-  const handleApprove = (id: string) => {
-    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, status: "approved" as const } : i)));
+  const load = useCallback(async () => {
+    setLoading(true);
+    setFetchError(null);
+    try {
+      const res = await fetch("/api/memory-promotion/pending", { cache: "no-store" });
+      const body = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        data?: OrgMemoryCandidate[];
+      };
+      if (!res.ok) {
+        setItems([]);
+        setFetchError(body?.error || `Pending candidates unavailable (${res.status})`);
+        return;
+      }
+      const rows: OrgMemoryCandidate[] = Array.isArray(body?.data) ? body.data : [];
+      const mapped = rows.map(toApprovalItem);
+      setItems(mapped);
+      setSelectedId((prev) => (prev && mapped.some((i) => i.id === prev) ? prev : mapped[0]?.id ?? null));
+    } catch {
+      setItems([]);
+      setFetchError("Pending candidates unavailable — request failed");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const decide = async (id: string, decision: "approve" | "reject") => {
+    setDecidingId(id);
+    setDecisionErrors((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+    try {
+      const res = await fetch("/api/memory-promotion/decision", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ memory_id: id, decision }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        message?: string;
+      };
+      if (!res.ok) {
+        const msg =
+          body?.message ||
+          body?.error ||
+          `Decision failed (${res.status})`;
+        setDecisionErrors((prev) => ({ ...prev, [id]: msg }));
+        return;
+      }
+      setItems((prev) =>
+        prev.map((i) =>
+          i.id === id
+            ? { ...i, status: decision === "approve" ? ("approved" as const) : ("rejected" as const) }
+            : i
+        )
+      );
+    } catch {
+      setDecisionErrors((prev) => ({ ...prev, [id]: "Decision request failed" }));
+    } finally {
+      setDecidingId(null);
+    }
   };
-  const handleReject = (id: string) => {
-    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, status: "rejected" as const } : i)));
-  };
+
+  const handleApprove = (id: string) => void decide(id, "approve");
+  const handleReject = (id: string) => void decide(id, "reject");
 
   const filteredItems = filter === "all" ? items : items.filter((i) => i.status === filter);
 
@@ -609,7 +579,19 @@ export function ApprovalsWorkbench({ destination }: { destination: ProjectionDes
       }
     >
       {/* Stats */}
-      <ApprovalStats items={items} />
+      <ApprovalStats items={items} loading={loading} onRefresh={load} />
+
+      {/* Fetch state */}
+      {fetchError && (
+        <div role="status" aria-label="Approvals unavailable" className="mb-3 rounded-lg border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-400">
+          {fetchError}
+        </div>
+      )}
+      {!loading && !fetchError && filteredItems.length === 0 && (
+        <div role="status" aria-label="No pending approvals" className="mb-3 rounded-lg border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+          No pending memory-promotion candidates for this tenant.
+        </div>
+      )}
 
       {/* Filter tabs */}
       <div className="mb-3 flex items-center gap-0.5">
@@ -636,6 +618,8 @@ export function ApprovalsWorkbench({ destination }: { destination: ProjectionDes
             key={item.id}
             item={item}
             selected={selectedId === item.id}
+            deciding={decidingId === item.id}
+            decisionError={decisionErrors[item.id] ?? null}
             onSelect={() => setSelectedId(selectedId === item.id ? null : item.id)}
             onApprove={handleApprove}
             onReject={handleReject}
