@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev -p 5001 -H 0.0.0.0",
     "build": "next build",
-    "start": "next start -p 5001"
+    "start": "next start -p 5001",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

@@ -1,0 +1,49 @@
+name: Apps — Individual Typechecks
+
+on:
+  pull_request:
+    branches: [main, staging]
+    paths:
+      - "apps/**"
+      - "packages/**"
+      - "scripts/typecheck-apps*"
+      - ".github/workflows/apps-typecheck.yml"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apps-typecheck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+      - name: Test the log runner
+        run: node --test scripts/typecheck-apps.test.mjs
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check every app sequentially
+        run: node scripts/typecheck-apps.mjs "${{ runner.temp }}/apps-typecheck"
+      - name: Preserve complete logs and exit statuses
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apps-typecheck-${{ github.sha }}
+          path: ${{ runner.temp }}/apps-typecheck/
+          if-no-files-found: warn
+          retention-days: 14
