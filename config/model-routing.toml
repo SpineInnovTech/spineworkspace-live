@@ -7,16 +7,54 @@
 # OmniRoute — never in this file, never in agent configs. Combos are semantic
 # route identifiers resolved by OmniRoute's own routing policy.
 
-version = "2026-09-18.freeze"
+version = "2026-09-19.freeze"
 description = "Semantic model routing table. iw-* combos are resolved by OmniRoute; provider names never appear here."
 
 [router]
-# Resolution order: iw-* combo → OmniRoute → provider/model (inside OmniRoute only).
-resolution_order = ["iw_combo", "omniroute", "provider"]
+# Resolution chain — the frozen cognitive-runtime contract:
+#
+#   resolve(intent)
+#     → primaryCapabilityModel(intent)    # curated iw-* combo
+#     → standbyEquivalent(intent)         # capability-compatible failover pool
+#     → alternateFreeProvider(intent)     # other registered free providers
+#     → lastKnownGoodProvider()           # auto/lkgp — last healthy route
+#     → offline/local                     # auto/offline, local models
+#
+# PRIMARY models are capability-selected. STANDBY models are
+# capability-compatible failover — registered and health-checked, but NOT in
+# active competition on every request. Standby ≠ low quality; standby means
+# "do not consume this route unless the preferred capability route cannot
+# satisfy the request." OmniRoute is the policy/routing layer; IntegrateWise
+# agents never depend directly on a model or provider.
+resolution_order = ["primary_capability_model", "standby_equivalent", "alternate_free_provider", "last_known_good_provider", "offline_local"]
 default = "iw-triage-free"
 # Cheap intents must not escalate cost; expensive combos must justify via intent class.
 cost_policy = "cheapest_sufficient"
 fallback_chain = ["iw-triage-free", "iw-code-fast"]
+
+[tiers.primary]
+# Curated capability-first models — the iw-* combos in [routes.*] below.
+# OmniRoute binds each combo to its preferred provider/model internally.
+kind = "capability_selected"
+combos = ["iw-triage-free", "iw-code-primary", "iw-code-fast", "iw-architect", "iw-reasoning", "iw-log-long", "iw-multimodal-omni", "iw-vision", "iw-coding-multi"]
+
+[tiers.standby]
+# The exported provider pool — reserve capacity, not active competition.
+# Registered and health-checked by OmniRoute; consumed only on primary failure,
+# quota exhaustion, latency breach, or unavailability — matched by capability
+# equivalence (standbyEquivalent(intent)), never by round-robin.
+kind = "capability_compatible_failover"
+consume_when = "primary_unsatisfied"
+health_checked = true
+# Semantic pool ids — OmniRoute owns provider/model membership inside each pool.
+# Pool sizes shift as the free-model landscape changes; that churn must not
+# reach this file or any agent config.
+pools = ["pool:opencode-go", "pool:opencode-zen", "pool:zai", "pool:dashscope", "pool:mimo", "pool:openrouter-free"]
+
+[tiers.last_resort]
+# Only when no capability-compatible route remains healthy.
+kind = "floor"
+routes = ["auto/cheap", "auto/offline", "auto/lkgp"]
 
 [routes.classification]
 combo = "iw-triage-free"
