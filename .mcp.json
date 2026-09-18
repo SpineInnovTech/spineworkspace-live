@@ -41,14 +41,20 @@
     },
     "descope": {
       "type": "stdio",
-      "command": "npx",
+      "command": "node",
       "args": [
-        "-y",
-        "@iflow-mcp/descope-mcp-server@1.0.0"
+        "packages/descope-mcp/dist/index.js"
       ],
       "env": {
         "DESCOPE_PROJECT_ID": "${env:DESCOPE_PROJECT_ID}",
         "DESCOPE_MANAGEMENT_KEY": "${env:DESCOPE_MANAGEMENT_KEY}"
+      }
+    },
+    "devin": {
+      "type": "http",
+      "url": "https://mcp.devin.ai/mcp",
+      "headers": {
+        "Authorization": "Bearer ${input:devin_api_key}"
       }
     }
   },
@@ -70,6 +76,12 @@
       "type": "promptString",
       "description": "OmniRoute API key for model access",
       "default": "REMOVED-SECRET"
+    },
+    {
+      "id": "devin_api_key",
+      "type": "promptString",
+      "description": "Devin API key (service user key) for the Devin MCP server",
+      "default": ""
     }
   ]
 }
