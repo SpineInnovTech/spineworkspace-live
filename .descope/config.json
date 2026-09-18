@@ -1,0 +1,10 @@
+{
+  "apiKey": "${DESCOPE_API_KEY}",
+  "projectId": "${DESCOPE_PROJECT_ID:-default}",
+  "environment": "dev",
+  "mcpServer": {
+    "port": 3001,
+    "host": "localhost",
+    "enabled": true
+  }
+}
