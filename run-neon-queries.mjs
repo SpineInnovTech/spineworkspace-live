@@ -1,7 +1,10 @@
 import { neon } from '@neondatabase/serverless';
 
-const migrationUrl = 'REMOVED-SECRET';
-const mainUrl = 'REMOVED-SECRET';
+const migrationUrl = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+const mainUrl = process.env.MAIN_DATABASE_URL_UNPOOLED;
+if (!migrationUrl || !mainUrl) {
+  throw new Error('Set DATABASE_URL_UNPOOLED (migration branch) and MAIN_DATABASE_URL_UNPOOLED (main branch)');
+}
 
 const migrationSql = neon(migrationUrl);
 const mainSql = neon(mainUrl);

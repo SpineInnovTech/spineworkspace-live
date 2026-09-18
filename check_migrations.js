@@ -1,7 +1,7 @@
 const { Client } = require('pg');
 
 const client = new Client({
-  connectionString: 'REMOVED-SECRET'
+  connectionString: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL
 });
 
 async function run() {

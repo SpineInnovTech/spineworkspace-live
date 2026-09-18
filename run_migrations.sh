@@ -1,5 +1,5 @@
 #!/bin/bash
-export DATABASE_URL="REMOVED-SECRET"
+export DATABASE_URL="${DATABASE_URL_UNPOOLED:-${DATABASE_URL:?set DATABASE_URL_UNPOOLED or DATABASE_URL}}"
 cd /Users/nirmal/Github/integratewise-live
 
 for f in sql-migrations/*.sql; do

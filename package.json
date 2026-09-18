@@ -67,6 +67,7 @@
     "@axe-core/playwright": "4.13.0",
     "@cloudflare/workers-types": "^4.20260317.1",
     "@eslint/js": "^9.0.0",
+    "@neon/config": "^1.7.1",
     "@playwright/test": "^1.58.2",
     "@types/node": "^25.9.2",
     "@typescript-eslint/eslint-plugin": "^8.0.0",

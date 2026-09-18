@@ -1,6 +1,6 @@
 #!/bin/bash
 # Run migrations 089-092 against Neon migration branch
-export DATABASE_URL="REMOVED-SECRET"
+export DATABASE_URL="${DATABASE_URL_UNPOOLED:-${DATABASE_URL:?set DATABASE_URL_UNPOOLED or DATABASE_URL}}"
 
 echo "=== Applying migration 089 ==="
 psql "$DATABASE_URL" -f sql-migrations/089_spine_canonical_fields_column.sql 2>&1

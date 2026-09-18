@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 cd /Users/nirmal/Github/integratewise-live
-export DATABASE_URL="REMOVED-SECRET"
+export DATABASE_URL="${DATABASE_URL_UNPOOLED:-${DATABASE_URL:?set DATABASE_URL_UNPOOLED or DATABASE_URL}}"
 
 echo "=== Step 1: Creating table ==="
 psql "$DATABASE_URL" -c "CREATE TABLE IF NOT EXISTS spine.kpi_signal_links (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL REFERENCES platform.tenants(id) ON DELETE CASCADE, kpi_id TEXT NOT NULL, kpi_metric_key TEXT NOT NULL, signal_id TEXT NOT NULL, signal_type TEXT NOT NULL, work_id TEXT, work_type TEXT, chain_state TEXT DEFAULT 'signal_created', created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());"

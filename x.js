@@ -1,5 +1,5 @@
 const{Client}=require('pg');
-const c=new Client({connectionString:'REMOVED-SECRET'});
+const c=new Client({connectionString:process.env.DATABASE_URL_UNPOOLED||process.env.DATABASE_URL});
 async function run(){
   await c.connect();
   console.log('=== 089: canonical_fields on spine_entities ===');

@@ -8,6 +8,7 @@ export * from "./common.js";
 // (ADR-2026-08-31-01). The live equivalents are `@integratewise/workbench-config`
 // and `@integratewise/projection-engine`.
 export * from "./customer-zero.js";
+export * from "./platform-owner.js";
 export * from "./pipeline-contracts.js";
 export * from "./adaptive-schema.js";
 export * from "./schema.js";

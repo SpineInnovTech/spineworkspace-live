@@ -1,7 +1,7 @@
 #!/bin/bash
 
-MIGRATION_CONN="REMOVED-SECRET"
-MAIN_CONN="REMOVED-SECRET"
+MIGRATION_CONN="${DATABASE_URL_UNPOOLED:-${DATABASE_URL:?set DATABASE_URL_UNPOOLED or DATABASE_URL}}"
+MAIN_CONN="${MAIN_DATABASE_URL_UNPOOLED:?set MAIN_DATABASE_URL_UNPOOLED to the main-branch direct URL}"
 
 echo "=== QUERY 2: Schema location of spine_entities (migration branch br-empty-dream-aw2o2h90) ==="
 psql "$MIGRATION_CONN" -c "SELECT table_schema, table_name FROM information_schema.tables WHERE table_name = 'spine_entities' ORDER BY table_schema, table_name;" 2>&1

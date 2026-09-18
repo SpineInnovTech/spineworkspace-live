@@ -11,6 +11,10 @@
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@integratewise/context-contracts": "workspace:*",
+    "@integratewise/types": "workspace:*"
+  },
   "devDependencies": {
     "typescript": "^5.5.0",
     "vitest": "^3.0.0"
