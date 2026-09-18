@@ -1,11 +1,12 @@
 terraform {
   required_version = ">= 1.7"
 
-  # Use local backend for initial development
-  # Switch to S3 backend once the bucket is created
-  backend "local" {
-    path = "terraform.tfstate"
-    workspace_dir = "env:/"
+  backend "s3" {
+    bucket         = "iw-terraform-state-365593748264"
+    key            = "integratewise-live/dev/terraform.tfstate"
+    region         = "ap-southeast-2"
+    encrypt        = true
+    dynamodb_table = "terraform-lock-365593748264"
   }
 
   required_providers {
