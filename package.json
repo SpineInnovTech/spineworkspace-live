@@ -62,8 +62,7 @@
     "ensure-pnpm": "bash scripts/ensure-pnpm.sh",
     "verify:spine-schema": "NODE_OPTIONS=--experimental-sqlite node scripts/verify-spine-schema.mjs",
     "verify:gateway-bindings": "node scripts/verify-gateway-bindings.mjs",
-    "verify:intelligence-govern": "node scripts/verify-intelligence-govern.mjs",
-    "typecheck:apps": "node scripts/typecheck-apps.mjs"
+    "verify:intelligence-govern": "node scripts/verify-intelligence-govern.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",

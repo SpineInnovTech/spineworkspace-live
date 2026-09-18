@@ -27,21 +27,27 @@ import { z } from 'zod';
 
 type DescopeMgmtClient = ReturnType<typeof descopeClient>;
 
-// Infisical client singleton for fetching secrets
+// Infisical client singleton for fetching secrets.
+// Auth: Machine Identity universal-auth (INFISICAL_CLIENT_ID/CLIENT_SECRET,
+// repo convention) or a pre-minted access token (INFISICAL_ACCESS_TOKEN).
 let infisicalClient: InfisicalClient | null = null;
 
 function getInfisicalClient(): InfisicalClient | null {
-  const infisicalProjectId = process.env.INFISICAL_PROJECT_ID;
-  const infisicalApiKey = process.env.INFISICAL_API_KEY;
+  const clientId = process.env.INFISICAL_CLIENT_ID;
+  const clientSecret = process.env.INFISICAL_CLIENT_SECRET;
+  const accessToken = process.env.INFISICAL_ACCESS_TOKEN || process.env.INFISICAL_API_KEY;
+  const siteUrl = process.env.INFISICAL_SITE_URL;
 
-  if (!infisicalProjectId || !infisicalApiKey) {
+  if (!((clientId && clientSecret) || accessToken)) {
     return null;
   }
 
   if (!infisicalClient) {
     infisicalClient = new InfisicalClient({
-      token: infisicalApiKey,
-      projectId: infisicalProjectId,
+      clientId,
+      clientSecret,
+      accessToken,
+      siteUrl,
     });
   }
   return infisicalClient;
@@ -54,16 +60,28 @@ async function getConfigFromInfisical(): Promise<{
 } | null> {
   try {
     const client = getInfisicalClient();
-    if (!client) return null;
+    const projectId = process.env.INFISICAL_PROJECT_ID;
+    if (!client || !projectId) return null;
 
-    const secrets = await client.getAllSecrets();
-    const projectId = secrets?.DESCOPE_PROJECT_ID;
-    const managementKey = secrets?.DESCOPE_MANAGEMENT_KEY;
-    const baseUrl = secrets?.DESCOPE_BASE_URL;
+    const secrets = await client.listSecrets({
+      environment: process.env.INFISICAL_ENV || 'dev',
+      projectId,
+    });
+    const byKey = new Map(
+      (secrets || []).map((s: { secretKey: string; secretValue: string }) => [
+        s.secretKey,
+        s.secretValue,
+      ])
+    );
 
-    if (!projectId) return null;
+    const descopeProjectId = byKey.get('DESCOPE_PROJECT_ID');
+    if (!descopeProjectId) return null;
 
-    return { projectId, managementKey, baseUrl };
+    return {
+      projectId: descopeProjectId,
+      managementKey: byKey.get('DESCOPE_MANAGEMENT_KEY'),
+      baseUrl: byKey.get('DESCOPE_BASE_URL'),
+    };
   } catch {
     return null;
   }
