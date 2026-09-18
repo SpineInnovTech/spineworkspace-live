@@ -26,7 +26,7 @@
       "source": "git-subdir",
       "url": "https://github.com/integratewise/dev-spine-vault.git",
       "path": "plugins/spineworkspace",
-      "sha": "ae94cd39cd9b5a998bb82b5f62cdac502cbc4a17"
+      "sha": "28b403fc98e9101a92b33ece73c3524fd28efbfe"
     }
   ],
   "optionalPlugins": []
