@@ -113,5 +113,14 @@
   ],
   "cloudfix-linter.awsProfile": "spineworkspace",
   "cloudfix-linter.terraformPath": "/opt/homebrew/bin/terraform",
-  "cloudfix-linter.enableAutoLintOnSave": true
+  "cloudfix-linter.enableAutoLintOnSave": true,
+  "chat.tools.terminal.autoApprove": {
+    "/^pnpm --filter @integratewise/conformance test -- src/static\\.test\\.ts && pnpm --filter @integratewise/twin-local typecheck$/": {
+      "approve": true,
+      "matchCommandLine": true
+    }
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  }
 }
