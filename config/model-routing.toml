@@ -1,0 +1,64 @@
+# Model routing — the IntelligenceIntent half of the semantic symmetry.
+#
+#   IntelligenceIntent → model router → iw-* combo → OmniRoute → provider/model
+#   CapabilityIntent   → capability registry → eligible binding → Spine MCP
+#
+# Callers express semantic intents only. Provider/model topology lives in
+# OmniRoute — never in this file, never in agent configs. Combos are semantic
+# route identifiers resolved by OmniRoute's own routing policy.
+
+version = "2026-09-18.freeze"
+description = "Semantic model routing table. iw-* combos are resolved by OmniRoute; provider names never appear here."
+
+[router]
+# Resolution order: iw-* combo → OmniRoute → provider/model (inside OmniRoute only).
+resolution_order = ["iw_combo", "omniroute", "provider"]
+default = "iw-triage-free"
+# Cheap intents must not escalate cost; expensive combos must justify via intent class.
+cost_policy = "cheapest_sufficient"
+fallback_chain = ["iw-triage-free", "iw-code-fast"]
+
+[routes.classification]
+combo = "iw-triage-free"
+intent = "triage, classify, route, dedupe — high-volume low-cost decisions"
+examples = ["signal triage", "work classification", "intent detection"]
+
+[routes.coding]
+combo = "iw-code-primary"
+intent = "primary software-engineering generation and editing"
+examples = ["feature implementation", "multi-file refactor", "test authoring"]
+
+[routes.fast_coding]
+combo = "iw-code-fast"
+intent = "low-latency code edits, completions, small fixes"
+examples = ["one-line fix", "rename", "quick patch"]
+
+[routes.architecture]
+combo = "iw-architect"
+intent = "system design, cross-service reasoning, canonical-contract decisions"
+examples = ["schema design", "service boundary review", "ADR drafting"]
+
+[routes.reasoning]
+combo = "iw-reasoning"
+intent = "deep multi-step analysis and deliberation"
+examples = ["root-cause analysis", "trade-off evaluation", "audit review"]
+
+[routes.long_context]
+combo = "iw-log-long"
+intent = "very large context windows — repo-scale reads, long documents, session history"
+examples = ["full-repo review", "session-log synthesis", "large diff analysis"]
+
+[routes.multimodal]
+combo = "iw-multimodal-omni"
+intent = "mixed-modality inputs (text + image/audio/video) in one pass"
+examples = ["design screenshot to code", "diagram interpretation"]
+
+[routes.vision]
+combo = "iw-vision"
+intent = "visual QA, screenshot review, image understanding"
+examples = ["workbench vision review", "UI regression check"]
+
+[routes.multi_model_code]
+combo = "iw-coding-multi"
+intent = "parallel/multi-model code generation for comparison or ensemble"
+examples = ["dual-model implementation", "approach comparison"]

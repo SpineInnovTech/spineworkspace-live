@@ -80,7 +80,7 @@
   "coverage": {
     "persisted_integrations": 77,
     "semantic_capabilities": 88,
-    "mcp_candidate_routes": 105,
+    "mcp_candidate_routes": 107,
     "connector_candidate_routes": 9,
     "integrations_without_semantic_mapping": 26,
     "unmapped_integrations": [
@@ -3306,6 +3306,13 @@
           "integration_id": "terraform",
           "tool_binding": "dynamic_discovery",
           "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "aws-mcp",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
         }
       ],
       "discovery_keywords": [
@@ -3405,6 +3412,13 @@
           "route_kind": "mcp_pool",
           "source_kind": "host",
           "integration_id": "cloudflare-api",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "aws-mcp",
           "tool_binding": "dynamic_discovery",
           "activation": "instant_when_eligible"
         }
