@@ -18,6 +18,20 @@
 
 import type { Env } from "./index";
 import { createNangoClient, nangoConnectionId, NangoError } from "./lib/nango-client";
+import {
+  auditLog,
+  completeManagedConnectionChain,
+  containsCredentialShape,
+  HOST_CONNECTOR_STATUS,
+  HOST_ID_PATTERN,
+  isManagedConnectionRef,
+  MANAGED_REF_PATTERN,
+  projectHostConnector,
+  projectHostMcpServer,
+  PROVIDER_KEY_PATTERN,
+  safeParseJson,
+  type HostReportBody,
+} from "@integratewise/types";
 
 function hasPermission(userPermissions: string[], required: string): boolean {
   return userPermissions.some((perm) => {

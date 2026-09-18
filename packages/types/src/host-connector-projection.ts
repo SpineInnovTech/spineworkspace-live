@@ -1,0 +1,503 @@
+/**
+ * Host / managed connector projection — shared write path.
+ *
+ * Single canonical implementation used by BOTH:
+ *   - the gateway `POST /api/v1/integrations/host-report` route, and
+ *   - the MCP `report_connected_connectors` tool (one-auth host sync).
+ *
+ * The model: a host (ChatGPT, Claude, Perplexity, Cursor, Devin, …) or a
+ * managed provider layer (Pipedream/Composio/Zapier) OWNS the connection.
+ * IntegrateWise never receives credentials — reports carry identity, status,
+ * and scope metadata only, projected into `tenant_integrations` with a
+ * `managed:` sentinel connection ref so every authorized host discovers the
+ * same tenant-global connector surface.
+ *
+ * A first-party (Nango-owned) row always wins: a host report can only merge
+ * evidence into its metadata, never repoint or downgrade the real connection.
+ *
+ * Credentials are never accepted: any entry carrying a credential-shaped key
+ * is rejected outright — projections contain identity, status, and scope only.
+ */
+
+// ─── Minimal structural surfaces (Cloudflare D1/Fetcher-compatible) ─────────
+
+export interface D1PreparedStatementLike {
+  bind(...values: unknown[]): {
+    run(): Promise<unknown>;
+    first<T = unknown>(column?: string): Promise<T | null>;
+    all<T = unknown>(): Promise<{ results: T[] }>;
+  };
+}
+
+export interface D1DatabaseLike {
+  prepare(query: string): D1PreparedStatementLike;
+}
+
+export interface FetcherLike {
+  fetch(request: Request): Promise<Response>;
+}
+
+export interface HostProjectionEnv {
+  DB?: D1DatabaseLike;
+  /** Optional hydration trigger (connector-sync worker). Absent ⇒ the
+   *  projection still lands; hydration follows the next discovery cycle. */
+  CONNECTOR_SYNC?: FetcherLike;
+}
+
+export interface HostProjectionActor {
+  tenantId: string;
+  userId: string;
+}
+
+// ─── Validation ─────────────────────────────────────────────────────────────
+
+export const HOST_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{1,39}$/;
+export const PROVIDER_KEY_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+/** Opaque managed-layer reference (e.g. a Pipedream account id) — printable,
+ *  bounded, no whitespace. `managed:` sentinels also match this shape. */
+export const MANAGED_REF_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9:._/=-]{0,255}$/;
+export const CREDENTIAL_KEY_PATTERN =
+  /token|secret|password|authorization|api[_-]?key|bearer|credential|private[_-]?key|session|cookie/i;
+
+export function isManagedConnectionRef(ref: unknown): ref is string {
+  return typeof ref === "string" && ref.startsWith("managed:");
+}
+
+export function containsCredentialShape(value: unknown, depth = 0): boolean {
+  if (!value || typeof value !== "object" || depth > 4) return false;
+  for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
+    if (CREDENTIAL_KEY_PATTERN.test(key)) return true;
+    if (containsCredentialShape(child, depth + 1)) return true;
+  }
+  return false;
+}
+
+// ─── Normalization ──────────────────────────────────────────────────────────
+
+export const HOST_CONNECTOR_STATUS: Record<string, string> = {
+  connected: "active",
+  active: "active",
+  healthy: "active",
+  enabled: "active",
+  pending: "pending",
+  pending_auth: "pending",
+  authorization_required: "pending",
+  degraded: "degraded",
+  error: "degraded",
+  expired: "expired",
+  token_expired: "expired",
+  revoked: "revoked",
+  disabled: "revoked",
+  disconnected: "revoked",
+};
+
+/** Registry status → tenant_connections CHECK-constrained status enum. */
+export const CONNECTION_STATUS_MAP: Record<string, string> = {
+  active: "healthy",
+  pending: "unavailable",
+  degraded: "degraded",
+  expired: "expired",
+  revoked: "revoked",
+  unknown: "unavailable",
+};
+
+/**
+ * Provider key → capability-fabric connection family. Durable tool
+ * capabilities bind on (provider, connection_type); grouped providers share
+ * their workspace family, everything else binds on its own key.
+ */
+const PROVIDER_CONNECTION_TYPE: Record<string, string> = {
+  gmail: "google_workspace",
+  "google-calendar": "google_workspace",
+  "google-drive": "google_workspace",
+  googledrive: "google_workspace",
+  "google-workspace": "google_workspace",
+  gcal: "google_workspace",
+};
+
+export function connectionTypeFor(provider: string): string {
+  return PROVIDER_CONNECTION_TYPE[provider] || provider;
+}
+
+// ─── Types ──────────────────────────────────────────────────────────────────
+
+export interface HostReportConnector {
+  provider?: unknown;
+  id?: unknown;
+  status?: unknown;
+  scopes?: unknown;
+  account_label?: unknown;
+  connected_at?: unknown;
+  last_seen_at?: unknown;
+  /** Opaque managed-layer reference (e.g. a Pipedream account id) — never a credential. */
+  connection_ref?: unknown;
+}
+
+export interface HostReportBody {
+  host?: unknown;
+  origin?: unknown;
+  connectors?: HostReportConnector[];
+  mcp_servers?: { name?: unknown; url?: unknown }[];
+}
+
+export type HostProjectionOutcome = "inserted" | "updated" | "merged" | "rejected";
+
+export interface HostProjectionResult {
+  provider: string;
+  outcome: HostProjectionOutcome;
+  status?: string;
+  connection_id?: string;
+  reason?: string;
+}
+
+export interface HostMcpServerResult {
+  name: string;
+  outcome: string;
+  reason?: string;
+}
+
+export function safeParseJson(str: unknown): Record<string, unknown> {
+  if (!str || typeof str !== "string") return {};
+  try {
+    const parsed = JSON.parse(str);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+// ─── Projection write path ──────────────────────────────────────────────────
+
+/**
+ * Project one host-reported connector into `tenant_integrations`.
+ *
+ *   first-party row present  → merge report as `host_evidence` (never repoint)
+ *   managed row present      → update status + ref + merged metadata
+ *   absent                   → insert `managed:`-projected row
+ *
+ * After a successful insert/update the caller should run
+ * {@link completeManagedConnectionChain} so the connection reaches the same
+ * downstream hydration sequence as a native connection.
+ */
+export async function projectHostConnector(
+  db: D1DatabaseLike,
+  actor: HostProjectionActor,
+  entry: HostReportConnector,
+  opts: { host: string; origin: string; now?: string }
+): Promise<HostProjectionResult> {
+  const now = opts.now ?? new Date().toISOString();
+  const provider = String(entry?.provider ?? entry?.id ?? "")
+    .trim()
+    .toLowerCase();
+  if (!PROVIDER_KEY_PATTERN.test(provider)) {
+    return {
+      provider: String(entry?.provider ?? entry?.id ?? "").slice(0, 64),
+      outcome: "rejected",
+      reason: "invalid_provider",
+    };
+  }
+  if (containsCredentialShape(entry)) {
+    return { provider, outcome: "rejected", reason: "credentials_not_accepted" };
+  }
+
+  const reportedStatus = String(entry?.status || "")
+    .trim()
+    .toLowerCase();
+  // Unrecognized status is stored as "unknown" — classification then lands
+  // the connector in the unresolved lane rather than asserting availability.
+  const status = HOST_CONNECTOR_STATUS[reportedStatus] || "unknown";
+  const lastSeenAt =
+    typeof entry?.connected_at === "string"
+      ? entry.connected_at
+      : typeof entry?.last_seen_at === "string"
+        ? entry.last_seen_at
+        : now;
+  // The managed-layer reference for this connection (e.g. a Pipedream
+  // account id). Opaque to us — resolvable only inside the host/managed
+  // layer that owns the connection. Rejected when malformed rather than
+  // silently replaced.
+  const suppliedRef =
+    typeof entry?.connection_ref === "string" && MANAGED_REF_PATTERN.test(entry.connection_ref)
+      ? entry.connection_ref
+      : undefined;
+  if (entry?.connection_ref !== undefined && !suppliedRef) {
+    return { provider, outcome: "rejected", reason: "invalid_connection_ref" };
+  }
+  const connectionRef = suppliedRef || `managed:${opts.host}:${provider}`;
+  const metadata = {
+    origin: opts.origin,
+    host: opts.host,
+    backend: "managed",
+    reported_status: reportedStatus || "unknown",
+    last_seen_at: lastSeenAt,
+    scopes: Array.isArray(entry?.scopes)
+      ? entry.scopes.filter((s): s is string => typeof s === "string").slice(0, 50)
+      : [],
+    account_label:
+      typeof entry?.account_label === "string" ? entry.account_label.slice(0, 120) : undefined,
+    reported_by: actor.userId,
+    updated_at: now,
+  };
+
+  const existing = await db
+    .prepare(
+      `SELECT nango_connection_id, status, metadata
+         FROM tenant_integrations
+        WHERE tenant_id = ? AND provider_config_key = ?`
+    )
+    .bind(actor.tenantId, provider)
+    .first<{
+      nango_connection_id?: string | null;
+      status?: string | null;
+      metadata?: string | null;
+    }>();
+
+  if (existing && !isManagedConnectionRef(existing.nango_connection_id)) {
+    // A real provider connection outranks a host projection — merge the
+    // report as corroborating evidence without touching status or the
+    // connection identifier.
+    const merged = {
+      ...safeParseJson(existing.metadata),
+      host_evidence: { ...metadata, first_party_connection_preserved: true },
+    };
+    await db
+      .prepare(
+        `UPDATE tenant_integrations SET metadata = ?, updated_at = ?
+         WHERE tenant_id = ? AND provider_config_key = ?`
+      )
+      .bind(JSON.stringify(merged), now, actor.tenantId, provider)
+      .run();
+    return { provider, outcome: "merged", status: existing.status || undefined };
+  }
+
+  if (existing) {
+    const mergedMetadata = { ...safeParseJson(existing.metadata), ...metadata };
+    await db
+      .prepare(
+        `UPDATE tenant_integrations SET status = ?, nango_connection_id = ?, metadata = ?, updated_at = ?
+         WHERE tenant_id = ? AND provider_config_key = ?`
+      )
+      .bind(status, connectionRef, JSON.stringify(mergedMetadata), now, actor.tenantId, provider)
+      .run();
+    return { provider, outcome: "updated", status, connection_id: connectionRef };
+  }
+
+  await db
+    .prepare(
+      `INSERT INTO tenant_integrations
+         (id, tenant_id, provider_config_key, nango_connection_id, status, created_by, metadata, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    )
+    .bind(
+      crypto.randomUUID(),
+      actor.tenantId,
+      provider,
+      connectionRef,
+      status,
+      actor.userId,
+      JSON.stringify(metadata),
+      now,
+      now
+    )
+    .run();
+  return { provider, outcome: "inserted", status, connection_id: connectionRef };
+}
+
+/**
+ * Project a host-reported MCP server into `tenant_mcp_servers` (https-only).
+ */
+export async function projectHostMcpServer(
+  db: D1DatabaseLike,
+  actor: HostProjectionActor,
+  server: { name?: unknown; url?: unknown },
+  now = new Date().toISOString()
+): Promise<HostMcpServerResult> {
+  const name = String(server?.name || "").trim();
+  const serverUrl = String(server?.url || "").trim();
+  if (!name || !serverUrl) {
+    return { name: name || serverUrl || "unknown", outcome: "rejected", reason: "name_and_url_required" };
+  }
+  let parsed: URL;
+  try {
+    parsed = new URL(serverUrl);
+  } catch {
+    return { name, outcome: "rejected", reason: "invalid_url" };
+  }
+  if (parsed.protocol !== "https:") {
+    return { name, outcome: "rejected", reason: "https_required" };
+  }
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS tenant_mcp_servers (
+        id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL, server_url TEXT NOT NULL,
+        status TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        UNIQUE(tenant_id, server_url)
+      )`
+    )
+    .run();
+  await db
+    .prepare(
+      `INSERT INTO tenant_mcp_servers (id, tenant_id, name, server_url, status, created_by, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'pending_discovery', ?, ?, ?)
+       ON CONFLICT(tenant_id, server_url) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at`
+    )
+    .bind(crypto.randomUUID(), actor.tenantId, name, parsed.toString(), actor.userId, now, now)
+    .run();
+  return { name, outcome: "registered" };
+}
+
+/**
+ * Complete the canonical connect sequence for a managed projection — the same
+ * downstream chain a native connection takes:
+ *
+ *   confirmed connection → tenant_connections (managed, capability-fabric)
+ *   → tenant_spine_config.connected_connectors (consent envelope)
+ *   → connectors (sync-plane row)
+ *   → connector-sync hydration trigger → Loader → normalizer → Spine
+ *
+ * `connected_connectors` is added because the host/managed layer has already
+ * recorded authorization upstream — the report IS the consent evidence.
+ * Every step is best-effort: a partial chain is honest, never fabricated.
+ */
+export async function completeManagedConnectionChain(
+  env: HostProjectionEnv,
+  actor: HostProjectionActor,
+  provider: string,
+  connectionRef: string,
+  host: string,
+  status: string,
+  scopes: string[],
+  triggerHydration: boolean
+): Promise<void> {
+  const db = env.DB;
+  if (!db) return;
+  const now = new Date().toISOString();
+
+  // 1. Managed connection in the capability fabric (mirrors the Loader's
+  //    auth.created registration; execution binding still gated downstream).
+  try {
+    await db
+      .prepare(
+        `INSERT INTO tenant_connections
+           (id, tenant_id, workspace_id, connector_id, connection_type, provider,
+            granted_scopes, status, owner_actor_id, last_checked_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           connector_id = excluded.connector_id,
+           connection_type = excluded.connection_type,
+           granted_scopes = excluded.granted_scopes,
+           status = excluded.status,
+           last_checked_at = excluded.last_checked_at,
+           updated_at = excluded.updated_at`
+      )
+      .bind(
+        connectionRef,
+        actor.tenantId,
+        actor.tenantId,
+        `managed:${host}`,
+        connectionTypeFor(provider),
+        provider,
+        JSON.stringify(scopes),
+        CONNECTION_STATUS_MAP[status] || "unavailable",
+        actor.userId,
+        now,
+        now,
+        now
+      )
+      .run();
+  } catch (err) {
+    console.warn(`[host-projection] tenant_connections write skipped for ${provider}:`, err);
+  }
+
+  // 2. Consent envelope — the host already recorded authorization upstream.
+  try {
+    const row = await db
+      .prepare(`SELECT connected_connectors FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`)
+      .bind(actor.tenantId)
+      .first<{ connected_connectors?: string | null }>();
+    let list: string[] = [];
+    if (row?.connected_connectors) {
+      try {
+        const parsed = JSON.parse(row.connected_connectors);
+        if (Array.isArray(parsed)) list = parsed.filter((v): v is string => typeof v === "string");
+      } catch {
+        list = [];
+      }
+    }
+    if (!list.map((v) => v.toLowerCase()).includes(provider)) {
+      list.push(provider);
+      await db
+        .prepare(
+          `UPDATE tenant_spine_config SET connected_connectors = ?, updated_at = datetime('now')
+           WHERE tenant_id = ?`
+        )
+        .bind(JSON.stringify(list), actor.tenantId)
+        .run();
+    }
+  } catch (err) {
+    console.warn(`[host-projection] connected_connectors update skipped for ${provider}:`, err);
+  }
+
+  // 3. Sync-plane connector row (mirrors Loader's D1 connectors write).
+  try {
+    await db
+      .prepare(
+        `INSERT OR REPLACE INTO connectors
+           (id, user_id, tenant_id, provider, status, sync_enabled, created_at, updated_at, metadata)
+         VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?)`
+      )
+      .bind(
+        crypto.randomUUID(),
+        actor.tenantId,
+        actor.tenantId,
+        provider,
+        status === "active" ? "connected" : status,
+        now,
+        now,
+        JSON.stringify({ origin: "managed", host })
+      )
+      .run();
+  } catch (err) {
+    console.warn(`[host-projection] connectors row skipped for ${provider}:`, err);
+  }
+
+  // 4. Hydration trigger — only for newly projected connections, mirroring
+  //    auth.created → creamy. connector-sync resolves entity types from
+  //    tenant_spine_config itself and rejects unsupported providers honestly.
+  if (triggerHydration && env.CONNECTOR_SYNC && status === "active") {
+    try {
+      await env.CONNECTOR_SYNC.fetch(
+        new Request(`http://connector-sync/api/sync/${encodeURIComponent(actor.tenantId)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-tenant-id": actor.tenantId },
+          body: JSON.stringify({ provider, phase: "creamy" }),
+        })
+      );
+    } catch (err) {
+      console.warn(`[host-projection] hydration trigger failed for ${provider}:`, err);
+    }
+  }
+}
+
+// ─── Audit ──────────────────────────────────────────────────────────────────
+
+export async function auditLog(
+  db: D1DatabaseLike,
+  tenantId: string,
+  userId: string,
+  action: string,
+  resource: string,
+  detail: unknown
+): Promise<void> {
+  try {
+    await db
+      .prepare(
+        `INSERT INTO audit_logs (id, tenant_id, user_id, action, resource, detail, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`
+      )
+      .bind(crypto.randomUUID(), tenantId, userId, action, resource, JSON.stringify(detail))
+      .run();
+  } catch {
+    // non-fatal
+  }
+}
