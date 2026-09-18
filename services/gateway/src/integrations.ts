@@ -1,5 +1,5 @@
 /**
- * Integration Routes — Nango-backed external connection management
+ * Integration Routes — managed/Nango-backed external connection management
  *
  * Routes:
  *   GET  /api/v1/integrations                      — list tenant's connected integrations
@@ -7,6 +7,9 @@
  *   GET  /api/v1/integrations/:provider             — get connection status for a provider
  *   POST /api/v1/integrations/:provider/authorize   — start OAuth flow via Nango
  *   DELETE /api/v1/integrations/:provider            — disconnect an integration
+ *   POST /api/v1/integrations/host-report           — host/managed connector projection ingest
+ *   POST /api/v1/integrations/mcp/servers           — register a tenant MCP server
+ *   GET  /api/v1/integrations/mcp/servers           — list tenant MCP servers
  *
  * All routes except /callback require JWT auth (tenant + user resolved upstream by gateway).
  * /callback is PUBLIC — intercepted in index.ts before auth; the user is returning from Nango.
@@ -263,6 +266,34 @@ const HOST_CONNECTOR_STATUS: Record<string, string> = {
   disconnected: "revoked",
 };
 
+/** Registry status → tenant_connections CHECK-constrained status enum. */
+const CONNECTION_STATUS_MAP: Record<string, string> = {
+  active: "healthy",
+  pending: "unavailable",
+  degraded: "degraded",
+  expired: "expired",
+  revoked: "revoked",
+  unknown: "unavailable",
+};
+
+/**
+ * Provider key → capability-fabric connection family. Durable tool
+ * capabilities bind on (provider, connection_type); grouped providers share
+ * their workspace family, everything else binds on its own key.
+ */
+const PROVIDER_CONNECTION_TYPE: Record<string, string> = {
+  gmail: "google_workspace",
+  "google-calendar": "google_workspace",
+  "google-drive": "google_workspace",
+  googledrive: "google_workspace",
+  "google-workspace": "google_workspace",
+  gcal: "google_workspace",
+};
+
+function connectionTypeFor(provider: string): string {
+  return PROVIDER_CONNECTION_TYPE[provider] || provider;
+}
+
 interface HostReportConnector {
   provider?: unknown;
   id?: unknown;
@@ -322,6 +353,7 @@ export async function handleHostReport(
     provider: string;
     outcome: "inserted" | "updated" | "merged" | "rejected";
     status?: string;
+    connection_id?: string;
     reason?: string;
   }> = [];
 
@@ -354,9 +386,23 @@ export async function handleHostReport(
         : typeof entry?.last_seen_at === "string"
           ? entry.last_seen_at
           : now;
+    // The managed-layer reference for this connection (e.g. a Pipedream
+    // account id). Opaque to us — resolvable only inside the host/managed
+    // layer that owns the connection. Rejected when malformed rather than
+    // silently replaced.
+    const suppliedRef =
+      typeof entry?.connection_ref === "string" && MANAGED_REF_PATTERN.test(entry.connection_ref)
+        ? entry.connection_ref
+        : undefined;
+    if (entry?.connection_ref !== undefined && !suppliedRef) {
+      results.push({ provider, outcome: "rejected", reason: "invalid_connection_ref" });
+      continue;
+    }
+    const connectionRef = suppliedRef || `managed:${host}:${provider}`;
     const metadata = {
       origin,
       host,
+      backend: "managed",
       reported_status: reportedStatus || "unknown",
       last_seen_at: lastSeenAt,
       scopes: Array.isArray(entry?.scopes)
@@ -381,7 +427,7 @@ export async function handleHostReport(
         metadata?: string | null;
       }>();
 
-    if (existing && !String(existing.nango_connection_id || "").startsWith("host:")) {
+    if (existing && !isManagedConnectionRef(existing.nango_connection_id)) {
       // A real provider connection outranks a host projection — merge the
       // report as corroborating evidence without touching status or the
       // connection identifier.
@@ -404,12 +450,13 @@ export async function handleHostReport(
       const mergedMetadata = { ...safeParseJson(existing.metadata), ...metadata };
       await db
         .prepare(
-          `UPDATE tenant_integrations SET status = ?, metadata = ?, updated_at = ?
+          `UPDATE tenant_integrations SET status = ?, nango_connection_id = ?, metadata = ?, updated_at = ?
            WHERE tenant_id = ? AND provider_config_key = ?`
         )
-        .bind(status, JSON.stringify(mergedMetadata), now, auth.tenantId, provider)
+        .bind(status, connectionRef, JSON.stringify(mergedMetadata), now, auth.tenantId, provider)
         .run();
-      results.push({ provider, outcome: "updated", status });
+      results.push({ provider, outcome: "updated", status, connection_id: connectionRef });
+      await completeManagedConnectionChain(env, auth, provider, connectionRef, host, status, metadata.scopes, false);
       continue;
     }
 
@@ -423,7 +470,7 @@ export async function handleHostReport(
         crypto.randomUUID(),
         auth.tenantId,
         provider,
-        `host:${host}:${provider}`,
+        connectionRef,
         status,
         auth.userId,
         JSON.stringify(metadata),
@@ -431,7 +478,8 @@ export async function handleHostReport(
         now
       )
       .run();
-    results.push({ provider, outcome: "inserted", status });
+    results.push({ provider, outcome: "inserted", status, connection_id: connectionRef });
+    await completeManagedConnectionChain(env, auth, provider, connectionRef, host, status, metadata.scopes, true);
   }
 
   const mcpResults: Array<{ name: string; outcome: string; reason?: string }> = [];
@@ -494,6 +542,144 @@ export async function handleHostReport(
   });
 }
 
+/**
+ * Complete the canonical connect sequence for a managed projection — the same
+ * chain the Loader runs on a provider `auth.created` event:
+ *
+ *   confirmed connection → tenant_connections (managed, capability-fabric)
+ *                        → tenant_spine_config.connected_connectors (consent envelope)
+ *                        → connectors (sync plane)
+ *                        → connector-sync creamy trigger (Loader → normalizer
+ *                          → domain partitions → pipeline → Spine Fabric)
+ *
+ * `connected_connectors` is added because the host/managed layer has already
+ * recorded the tenant's consent — that is what "confirmed connection" means in
+ * this path. Execution still requires the separate governed binding step; this
+ * only makes the projection visible to discovery and hydration.
+ *
+ * Every leg is independently best-effort: a failed leg is logged and skipped so
+ * a partially provisioned environment still records the projection honestly.
+ */
+async function completeManagedConnectionChain(
+  env: Env,
+  auth: AuthContext,
+  provider: string,
+  connectionRef: string,
+  host: string,
+  status: string,
+  scopes: string[],
+  triggerHydration: boolean
+): Promise<void> {
+  const db = env.DB;
+  if (!db) return;
+  const now = new Date().toISOString();
+
+  // 1. Managed connection in the capability fabric (mirrors the Loader's
+  //    auth.created registration; execution binding still gated downstream).
+  try {
+    await db
+      .prepare(
+        `INSERT INTO tenant_connections
+           (id, tenant_id, workspace_id, connector_id, connection_type, provider,
+            granted_scopes, status, owner_actor_id, last_checked_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET
+           connector_id = excluded.connector_id,
+           connection_type = excluded.connection_type,
+           granted_scopes = excluded.granted_scopes,
+           status = excluded.status,
+           last_checked_at = excluded.last_checked_at,
+           updated_at = excluded.updated_at`
+      )
+      .bind(
+        connectionRef,
+        auth.tenantId,
+        auth.tenantId,
+        `managed:${host}`,
+        connectionTypeFor(provider),
+        provider,
+        JSON.stringify(scopes),
+        CONNECTION_STATUS_MAP[status] || "unavailable",
+        auth.userId,
+        now,
+        now,
+        now
+      )
+      .run();
+  } catch (err) {
+    console.warn(`[integrations] tenant_connections write skipped for ${provider}:`, err);
+  }
+
+  // 2. Consent envelope — the host already recorded authorization upstream.
+  try {
+    const row = await db
+      .prepare(`SELECT connected_connectors FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`)
+      .bind(auth.tenantId)
+      .first<{ connected_connectors?: string | null }>();
+    let list: string[] = [];
+    if (row?.connected_connectors) {
+      try {
+        const parsed = JSON.parse(row.connected_connectors);
+        if (Array.isArray(parsed)) list = parsed.filter((v): v is string => typeof v === "string");
+      } catch {
+        list = [];
+      }
+    }
+    if (!list.map((v) => v.toLowerCase()).includes(provider)) {
+      list.push(provider);
+      await db
+        .prepare(
+          `UPDATE tenant_spine_config SET connected_connectors = ?, updated_at = datetime('now')
+           WHERE tenant_id = ?`
+        )
+        .bind(JSON.stringify(list), auth.tenantId)
+        .run();
+    }
+  } catch (err) {
+    console.warn(`[integrations] connected_connectors update skipped for ${provider}:`, err);
+  }
+
+  // 3. Sync-plane connector row (mirrors Loader's D1 connectors write).
+  try {
+    await db
+      .prepare(
+        `INSERT OR REPLACE INTO connectors
+           (id, user_id, tenant_id, provider, status, sync_enabled, created_at, updated_at, metadata)
+         VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?)`
+      )
+      .bind(
+        crypto.randomUUID(),
+        auth.tenantId,
+        auth.tenantId,
+        provider,
+        status === "active" ? "connected" : status,
+        now,
+        now,
+        JSON.stringify({ origin: "managed", host })
+      )
+      .run();
+  } catch (err) {
+    console.warn(`[integrations] connectors row skipped for ${provider}:`, err);
+  }
+
+  // 4. Hydration trigger — only for newly projected connections, mirroring
+  //    auth.created → creamy. connector-sync resolves entity types from
+  //    tenant_spine_config itself and rejects unsupported providers honestly.
+  if (triggerHydration && env.CONNECTOR_SYNC && status === "active") {
+    try {
+      await env.CONNECTOR_SYNC.fetch(
+        new Request(`http://connector-sync/api/sync/${encodeURIComponent(auth.tenantId)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-tenant-id": auth.tenantId },
+          body: JSON.stringify({ provider, phase: "creamy" }),
+        })
+      );
+    } catch (err) {
+      console.warn(`[integrations] hydration trigger failed for ${provider}:`, err);
+    }
+  }
+}
+
 // ── Handlers ──
 
 async function handleListIntegrations(env: Env, auth: AuthContext): Promise<Response> {
@@ -529,6 +715,31 @@ async function handleAuthorize(
   request: Request
 ): Promise<Response> {
   const connectionId = nangoConnectionId(auth.tenantId, provider);
+
+  // A managed/host-owned connection must not be silently replaced by a Nango
+  // authorize attempt — the connection lives in the managed layer. Revoke the
+  // projection upstream first, or let the report update it.
+  if (env.DB) {
+    const existing = await env.DB
+      .prepare(
+        `SELECT nango_connection_id FROM tenant_integrations
+         WHERE tenant_id = ? AND provider_config_key = ?`
+      )
+      .bind(auth.tenantId, provider)
+      .first<{ nango_connection_id?: string | null }>();
+    if (existing && isManagedConnectionRef(existing.nango_connection_id)) {
+      return json(
+        {
+          error: "managed_connection_exists",
+          message:
+            "This provider is connected through the managed connector layer. " +
+            "Authorize flows only apply to platform-owned connections — revoke " +
+            "the projection first or update it via the host report.",
+        },
+        409
+      );
+    }
+  }
 
   let body: any = {};
   try {
@@ -575,8 +786,6 @@ async function handleGetStatus(
   auth: AuthContext,
   provider: string
 ): Promise<Response> {
-  const connectionId = nangoConnectionId(auth.tenantId, provider);
-
   // Check local record
   const db = env.DB;
   let localRecord: any = null;
@@ -586,6 +795,21 @@ async function handleGetStatus(
       .bind(auth.tenantId, provider)
       .first();
   }
+
+  // Managed/host-owned projection: status comes from the recorded evidence,
+  // not Nango — we do not own the connection to interrogate.
+  if (localRecord && isManagedConnectionRef(localRecord.nango_connection_id)) {
+    return json({
+      provider,
+      status: localRecord.status === "active" ? "connected" : localRecord.status || "unknown",
+      connection_id: localRecord.nango_connection_id,
+      origin: "managed",
+      created_at: localRecord.created_at,
+      metadata: safeParseJson(localRecord.metadata),
+    });
+  }
+
+  const connectionId = nangoConnectionId(auth.tenantId, provider);
 
   // Check Nango for live status
   try {
@@ -623,6 +847,47 @@ async function handleDisconnect(
   auth: AuthContext,
   provider: string
 ): Promise<Response> {
+  const db = env.DB;
+
+  // Managed/host-owned projection: we cannot disconnect upstream — the host
+  // owns the connection. Revoke our projection and the managed connection
+  // record so nothing binds it here.
+  if (db) {
+    const existing = await db
+      .prepare(
+        `SELECT nango_connection_id FROM tenant_integrations
+         WHERE tenant_id = ? AND provider_config_key = ?`
+      )
+      .bind(auth.tenantId, provider)
+      .first<{ nango_connection_id?: string | null }>();
+    if (existing && isManagedConnectionRef(existing.nango_connection_id)) {
+      await db
+        .prepare(
+          `UPDATE tenant_integrations SET status = 'revoked', updated_at = datetime('now')
+           WHERE tenant_id = ? AND provider_config_key = ?`
+        )
+        .bind(auth.tenantId, provider)
+        .run();
+      try {
+        await db
+          .prepare(
+            `UPDATE tenant_connections SET status = 'revoked', updated_at = datetime('now')
+             WHERE tenant_id = ? AND id = ?`
+          )
+          .bind(auth.tenantId, existing.nango_connection_id)
+          .run();
+      } catch {
+        // additive table may be absent in older environments — projection revoke stands
+      }
+      await auditLog(db, auth.tenantId, auth.userId, "integration.disconnect", `integration:${provider}`, {
+        provider,
+        origin: "managed",
+        note: "projection revoked; upstream connection remains host-owned",
+      });
+      return json({ success: true, provider, status: "revoked", origin: "managed" });
+    }
+  }
+
   const connectionId = nangoConnectionId(auth.tenantId, provider);
 
   try {
@@ -631,7 +896,6 @@ async function handleDisconnect(
     if (!(e instanceof NangoError && e.status === 404)) throw e;
   }
 
-  const db = env.DB;
   if (db) {
     await db
       .prepare(

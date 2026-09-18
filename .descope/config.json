@@ -1,10 +1,13 @@
 {
   "apiKey": "${DESCOPE_API_KEY}",
-  "projectId": "${DESCOPE_PROJECT_ID:-default}",
+  "managementKey": "${DESCOPE_MANAGEMENT_KEY}",
+  "projectId": "${DESCOPE_PROJECT_ID}",
   "environment": "dev",
+  "baseUrl": "https://api.descope.com",
   "mcpServer": {
     "port": 3001,
     "host": "localhost",
-    "enabled": true
+    "enabled": true,
+    "transport": "stdio"
   }
 }

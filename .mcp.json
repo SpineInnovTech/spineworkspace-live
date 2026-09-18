@@ -56,6 +56,18 @@
       "headers": {
         "Authorization": "Bearer ${input:devin_api_key}"
       }
+    },
+    "infisical": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@infisical/mcp"
+      ],
+      "env": {
+        "INFISICAL_API_KEY": "${env:INFISICAL_API_KEY}",
+        "INFISICAL_PROJECT_ID": "${env:INFISICAL_PROJECT_ID}"
+      }
     }
   },
   "inputs": [
@@ -81,6 +93,24 @@
       "id": "devin_api_key",
       "type": "promptString",
       "description": "Devin API key (service user key) for the Devin MCP server",
+      "default": ""
+    },
+    {
+      "id": "descope_project_id",
+      "type": "promptString",
+      "description": "Descope Project ID for authentication",
+      "default": ""
+    },
+    {
+      "id": "descope_api_key",
+      "type": "promptString",
+      "description": "Descope API Key for management operations",
+      "default": ""
+    },
+    {
+      "id": "descope_management_key",
+      "type": "promptString",
+      "description": "Descope Management Key for admin operations",
       "default": ""
     }
   ]

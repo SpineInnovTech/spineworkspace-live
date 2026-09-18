@@ -22,18 +22,73 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import descopeClient from '@descope/node-sdk';
+import { InfisicalClient } from '@infisical/sdk';
 import { z } from 'zod';
 
 type DescopeMgmtClient = ReturnType<typeof descopeClient>;
 
-function getClient(requireManagementKey = false): DescopeMgmtClient {
-  const projectId = process.env.DESCOPE_PROJECT_ID;
-  const managementKey = process.env.DESCOPE_MANAGEMENT_KEY;
-  const baseUrl = process.env.DESCOPE_BASE_URL;
+// Infisical client singleton for fetching secrets
+let infisicalClient: InfisicalClient | null = null;
 
-  if (!projectId) throw new Error('DESCOPE_PROJECT_ID is not set');
+function getInfisicalClient(): InfisicalClient | null {
+  const infisicalProjectId = process.env.INFISICAL_PROJECT_ID;
+  const infisicalApiKey = process.env.INFISICAL_API_KEY;
+
+  if (!infisicalProjectId || !infisicalApiKey) {
+    return null;
+  }
+
+  if (!infisicalClient) {
+    infisicalClient = new InfisicalClient({
+      token: infisicalApiKey,
+      projectId: infisicalProjectId,
+    });
+  }
+  return infisicalClient;
+}
+
+async function getConfigFromInfisical(): Promise<{
+  projectId: string;
+  managementKey?: string;
+  baseUrl?: string;
+} | null> {
+  try {
+    const client = getInfisicalClient();
+    if (!client) return null;
+
+    const secrets = await client.getAllSecrets();
+    const projectId = secrets?.DESCOPE_PROJECT_ID;
+    const managementKey = secrets?.DESCOPE_MANAGEMENT_KEY;
+    const baseUrl = secrets?.DESCOPE_BASE_URL;
+
+    if (!projectId) return null;
+
+    return { projectId, managementKey, baseUrl };
+  } catch {
+    return null;
+  }
+}
+
+
+
+async function getClient(requireManagementKey = false): Promise<DescopeMgmtClient> {
+  let projectId = process.env.DESCOPE_PROJECT_ID;
+  let managementKey = process.env.DESCOPE_MANAGEMENT_KEY;
+  let baseUrl = process.env.DESCOPE_BASE_URL;
+
+  // Try fetching from Infisical if env vars are not set
+  if (!projectId || !managementKey) {
+    const infisicalConfig = await getConfigFromInfisical();
+    if (infisicalConfig) {
+      projectId = projectId || infisicalConfig.projectId;
+      managementKey = managementKey || infisicalConfig.managementKey;
+      baseUrl = baseUrl || infisicalConfig.baseUrl;
+    }
+  }
+
+  if (!projectId) throw new Error('DESCOPE_PROJECT_ID is not set (tried Infisical)');
   if (requireManagementKey && !managementKey) {
-    throw new Error('DESCOPE_MANAGEMENT_KEY is not set');
+    throw new Error('DESCOPE_MANAGEMENT_KEY is not set (tried Infisical)');
   }
   return descopeClient({ projectId, managementKey, baseUrl });
 }
@@ -69,7 +124,7 @@ export function registerTools(server: McpServer): void {
     },
     async ({ token }: { token: string }) => {
       try {
-        const client = getClient();
+        const client = await getClient();
         return ok(await client.validateSession(token));
       } catch (error) {
         return fail(error);
@@ -87,7 +142,7 @@ export function registerTools(server: McpServer): void {
     },
     async ({ loginIdOrUserId }: { loginIdOrUserId: string }) => {
       try {
-        const client = getClient(true);
+        const client = await getClient(true);
         const res = await client.management.user.load(loginIdOrUserId);
         return ok(res.data ?? res);
       } catch (error) {
@@ -107,7 +162,7 @@ export function registerTools(server: McpServer): void {
     },
     async ({ limit, page }: { limit: number; page: number }) => {
       try {
-        const client = getClient(true);
+        const client = await getClient(true);
         const res = await client.management.user.searchAll(
           undefined,
           undefined,
@@ -136,7 +191,7 @@ export function registerTools(server: McpServer): void {
     },
     async ({ loginId, email, phone, displayName, roles }: { loginId: string; email?: string; phone?: string; displayName?: string; roles?: string[] }) => {
       try {
-        const client = getClient(true);
+        const client = await getClient(true);
         const res = await client.management.user.create(loginId, {
           email,
           phone,
@@ -157,7 +212,7 @@ export function registerTools(server: McpServer): void {
     },
     async () => {
       try {
-        const client = getClient(true);
+        const client = await getClient(true);
         const res = await client.management.role.loadAll();
         return ok(res.data ?? res);
       } catch (error) {
@@ -178,7 +233,7 @@ export function registerTools(server: McpServer): void {
     },
     async ({ name, description, permissionNames }: { name: string; description?: string; permissionNames?: string[] }) => {
       try {
-        const client = getClient(true);
+        const client = await getClient(true);
         const res = await client.management.role.create(
           name,
           description,
@@ -199,7 +254,7 @@ export function registerTools(server: McpServer): void {
     },
     async () => {
       try {
-        const client = getClient(true);
+        const client = await getClient(true);
         const res = await client.management.inboundApplication.loadAllApplications();
         return ok(res.data ?? res);
       } catch (error) {
@@ -218,7 +273,7 @@ export function registerTools(server: McpServer): void {
     },
     async ({ id }: { id: string }) => {
       try {
-        const client = getClient(true);
+        const client = await getClient(true);
         const res = await client.management.inboundApplication.loadApplication(id);
         return ok(res.data ?? res);
       } catch (error) {
