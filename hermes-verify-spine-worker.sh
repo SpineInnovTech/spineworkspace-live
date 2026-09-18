@@ -34,7 +34,7 @@ fi
 # Test 3: Neon DB direct query
 echo ""
 echo "3. Testing Neon DB directly..."
-NEON_COUNT=$(psql "REMOVED-SECRET" -t -c "SELECT COUNT(*) FROM spine_connector_catalog;" 2>/dev/null | xargs || echo "0")
+NEON_COUNT=$(psql "${DATABASE_URL:?set DATABASE_URL (Infisical iw-providers)}" -t -c "SELECT COUNT(*) FROM spine_connector_catalog;" 2>/dev/null | xargs || echo "0")
 echo "   Connectors in Neon: $NEON_COUNT"
 if [ "$NEON_COUNT" = "64" ]; then
   echo "   PASS: Neon has 64 connectors"

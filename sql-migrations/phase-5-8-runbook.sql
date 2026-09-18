@@ -55,8 +55,8 @@ ORDER BY 1;
 --
 -- IMPORTANT: Replace <HUB_CONN> and <SSOT_CONN> with actual connection strings.
 --
--- HUB_CONN="REMOVED-SECRET"
--- SSOT_CONN="REMOVED-SECRET"
+-- HUB_CONN="postgresql://<from-env>"
+-- SSOT_CONN="postgresql://<from-env>"
 
 -- ┌──────────────────────────────────────────────────────────────────────────┐
 -- │  SHELL COMMANDS — Run these in your terminal, NOT in psql              │
@@ -275,7 +275,7 @@ SELECT count(*), pg_typeof(embedding) FROM hub.file_embeddings LIMIT 1;
 # ── Update each Cloudflare Worker secret ──
 # Replace <SSOT_CONN_WITH_SCHEMA> with your connection string + search_path option
 
-export SSOT_WITH_SCHEMA="REMOVED-SECRET"
+export SSOT_WITH_SCHEMA="postgresql://<from-env>"
 
 SERVICES="integratewise-gateway integratewise-think integratewise-act integratewise-knowledge integratewise-loader integratewise-store integratewise-iq-hub integratewise-spine integratewise-govern integratewise-normalizer"
 
