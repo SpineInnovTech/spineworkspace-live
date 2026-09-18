@@ -357,7 +357,7 @@ function mapNavigation(wb: SharedWorkbench): NavigationItem[] {
 
 // ─── Route / workspace resolution ───────────────────────────────────────────
 
-function resolveRoute(wb: SharedWorkbench, opts?: { entityRef?: string; workRef?: string; viewId?: string }): WorkbenchRoute {
+function resolveRoute(_wb: SharedWorkbench, opts?: { entityRef?: string; workRef?: string; viewId?: string }): WorkbenchRoute {
   return {
     kind: opts?.entityRef ? "account" : "my_work",
     entityRef: opts?.entityRef,

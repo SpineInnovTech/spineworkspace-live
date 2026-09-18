@@ -27,6 +27,9 @@ export interface D1PreparedStatementLike {
     first<T = unknown>(column?: string): Promise<T | null>;
     all<T = unknown>(): Promise<{ results: T[] }>;
   };
+  run(): Promise<unknown>;
+  first<T = unknown>(column?: string): Promise<T | null>;
+  all<T = unknown>(): Promise<{ results: T[] }>;
 }
 
 export interface D1DatabaseLike {
