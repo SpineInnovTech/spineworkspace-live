@@ -14,6 +14,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `devin` MCP server (`https://mcp.devin.ai/mcp`) for in-repo tooling, authenticated via a `devin_api_key` prompt input so no credential is committed
 
+#### Descope MCP Server (`packages/descope-mcp/`)
+
+- New `@integratewise/descope-mcp` workspace package — a Descope management MCP server exposing eight tools (`descope_validate_session`, `descope_get_user`, `descope_list_users`, `descope_create_user`, `descope_list_roles`, `descope_create_role`, `descope_list_inbound_apps`, `descope_get_inbound_app`) built on `@descope/node-sdk`
+- `MCP_TRANSPORT=http` serves `/mcp` through `descopeMcpAuthRouter` (`@descope/mcp-express`) with OAuth protected-resource and auth-server metadata on `/.well-known/*`, validating bearer tokens against the Descope inbound-app issuer; the default `stdio` transport keeps local agent usage unchanged
+
 ---
 
 ## [1.1.0] — 2026-08-10
