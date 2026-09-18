@@ -110,5 +110,8 @@
   "editor.aiStats.enabled": true,
   "cloudfix-linter.Platforms": [
     "Terraform"
-  ]
+  ],
+  "cloudfix-linter.awsProfile": "spineworkspace",
+  "cloudfix-linter.terraformPath": "/opt/homebrew/bin/terraform",
+  "cloudfix-linter.enableAutoLintOnSave": true
 }
