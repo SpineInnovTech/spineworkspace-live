@@ -271,6 +271,8 @@ interface HostReportConnector {
   account_label?: unknown;
   connected_at?: unknown;
   last_seen_at?: unknown;
+  /** Opaque managed-layer reference (e.g. a Pipedream account id) — never a credential. */
+  connection_ref?: unknown;
 }
 
 interface HostReportBody {
