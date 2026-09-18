@@ -267,6 +267,9 @@ function toResolvedView(view: ProjectionSourceView): ResolvedWorkView {
     kind: view.kind,
     entity: view.entity,
     description: view.description,
+    ...(view.fields ? { fields: view.fields } : {}),
+    ...(view.metrics ? { metrics: view.metrics } : {}),
+    ...(view.signals ? { signals: view.signals } : {}),
   };
 }
 

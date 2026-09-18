@@ -336,6 +336,23 @@ export interface ProjectionSourceField {
   type: string;
 }
 
+/** Declared metric slot a view is allowed to render (value still comes from the governed read path). */
+export interface ProjectionSourceMetric {
+  id: string;
+  label: string;
+  /** Where the value is sourced — an entity field, aggregate query, or derivation key. */
+  source: string;
+  format?: "number" | "currency" | "percent" | "duration" | "text";
+}
+
+/** Declared signal slot a view is allowed to surface; severity is data, not inferred by the view. */
+export interface ProjectionSourceSignal {
+  id: string;
+  label: string;
+  /** Signal kind the view is authorized to display (e.g. "renewal_risk", "kpi_breach"). */
+  kind?: string;
+}
+
 export type ProjectionContextRequirement = "none" | "active_entity" | "active_work";
 
 /**
@@ -351,6 +368,8 @@ export interface ProjectionSourceView {
   entity: string;
   description: string;
   fields?: ProjectionSourceField[];
+  metrics?: ProjectionSourceMetric[];
+  signals?: ProjectionSourceSignal[];
   requiredPermissions?: string[];
   requiredEntitlements?: string[];
   requiredCapabilities?: string[];
@@ -505,6 +524,15 @@ export interface ResolvedWorkView {
   kind: ProjectionViewKind;
   entity: string;
   description: string;
+  /**
+   * Manifest-declared field/metric/signal definitions for this view, carried
+   * through resolution so renderers know which slots the manifest authorizes.
+   * Field *visibility* policy still applies via `fieldVisibility` — these are
+   * the view's declared surface, not an override.
+   */
+  fields?: ProjectionSourceField[];
+  metrics?: ProjectionSourceMetric[];
+  signals?: ProjectionSourceSignal[];
 }
 
 export interface ResolvedFieldVisibility extends ProjectionSourceField {
