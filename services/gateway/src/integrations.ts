@@ -258,83 +258,6 @@ async function handleListMcpServers(env: Env, auth: AuthContext): Promise<Respon
 // Credentials are never accepted: any entry carrying a credential-shaped key
 // is rejected outright — projections contain identity, status, and scope only.
 
-const HOST_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{1,39}$/;
-const PROVIDER_KEY_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
-const CREDENTIAL_KEY_PATTERN =
-  /token|secret|password|authorization|api[_-]?key|bearer|credential|private[_-]?key|session|cookie/i;
-
-const HOST_CONNECTOR_STATUS: Record<string, string> = {
-  connected: "active",
-  active: "active",
-  healthy: "active",
-  enabled: "active",
-  pending: "pending",
-  pending_auth: "pending",
-  authorization_required: "pending",
-  degraded: "degraded",
-  error: "degraded",
-  expired: "expired",
-  token_expired: "expired",
-  revoked: "revoked",
-  disabled: "revoked",
-  disconnected: "revoked",
-};
-
-/** Registry status → tenant_connections CHECK-constrained status enum. */
-const CONNECTION_STATUS_MAP: Record<string, string> = {
-  active: "healthy",
-  pending: "unavailable",
-  degraded: "degraded",
-  expired: "expired",
-  revoked: "revoked",
-  unknown: "unavailable",
-};
-
-/**
- * Provider key → capability-fabric connection family. Durable tool
- * capabilities bind on (provider, connection_type); grouped providers share
- * their workspace family, everything else binds on its own key.
- */
-const PROVIDER_CONNECTION_TYPE: Record<string, string> = {
-  gmail: "google_workspace",
-  "google-calendar": "google_workspace",
-  "google-drive": "google_workspace",
-  googledrive: "google_workspace",
-  "google-workspace": "google_workspace",
-  gcal: "google_workspace",
-};
-
-function connectionTypeFor(provider: string): string {
-  return PROVIDER_CONNECTION_TYPE[provider] || provider;
-}
-
-interface HostReportConnector {
-  provider?: unknown;
-  id?: unknown;
-  status?: unknown;
-  scopes?: unknown;
-  account_label?: unknown;
-  connected_at?: unknown;
-  last_seen_at?: unknown;
-  /** Opaque managed-layer reference (e.g. a Pipedream account id) — never a credential. */
-  connection_ref?: unknown;
-}
-
-interface HostReportBody {
-  host?: unknown;
-  origin?: unknown;
-  connectors?: HostReportConnector[];
-  mcp_servers?: { name?: unknown; url?: unknown }[];
-}
-
-function containsCredentialShape(value: unknown, depth = 0): boolean {
-  if (!value || typeof value !== "object" || depth > 4) return false;
-  for (const [key, child] of Object.entries(value as Record<string, unknown>)) {
-    if (CREDENTIAL_KEY_PATTERN.test(key)) return true;
-    if (containsCredentialShape(child, depth + 1)) return true;
-  }
-  return false;
-}
 
 export async function handleHostReport(
   env: Env,
@@ -362,177 +285,39 @@ export async function handleHostReport(
     return json({ error: "too many entries (max 100 each)" }, 400);
   }
 
-  const now = new Date().toISOString();
-  const results: Array<{
-    provider: string;
-    outcome: "inserted" | "updated" | "merged" | "rejected";
-    status?: string;
-    connection_id?: string;
-    reason?: string;
-  }> = [];
-
+  const results = [];
   for (const entry of connectors) {
-    const provider = String(entry?.provider ?? entry?.id ?? "")
-      .trim()
-      .toLowerCase();
-    if (!PROVIDER_KEY_PATTERN.test(provider)) {
-      results.push({
-        provider: String(entry?.provider ?? entry?.id ?? "").slice(0, 64),
-        outcome: "rejected",
-        reason: "invalid_provider",
-      });
-      continue;
-    }
-    if (containsCredentialShape(entry)) {
-      results.push({ provider, outcome: "rejected", reason: "credentials_not_accepted" });
-      continue;
-    }
-
-    const reportedStatus = String(entry?.status || "")
-      .trim()
-      .toLowerCase();
-    // Unrecognized status is stored as "unknown" — classification then lands
-    // the connector in the unresolved lane rather than asserting availability.
-    const status = HOST_CONNECTOR_STATUS[reportedStatus] || "unknown";
-    const lastSeenAt =
-      typeof entry?.connected_at === "string"
-        ? entry.connected_at
-        : typeof entry?.last_seen_at === "string"
-          ? entry.last_seen_at
-          : now;
-    // The managed-layer reference for this connection (e.g. a Pipedream
-    // account id). Opaque to us — resolvable only inside the host/managed
-    // layer that owns the connection. Rejected when malformed rather than
-    // silently replaced.
-    const suppliedRef =
-      typeof entry?.connection_ref === "string" && MANAGED_REF_PATTERN.test(entry.connection_ref)
-        ? entry.connection_ref
-        : undefined;
-    if (entry?.connection_ref !== undefined && !suppliedRef) {
-      results.push({ provider, outcome: "rejected", reason: "invalid_connection_ref" });
-      continue;
-    }
-    const connectionRef = suppliedRef || `managed:${host}:${provider}`;
-    const metadata = {
-      origin,
-      host,
-      backend: "managed",
-      reported_status: reportedStatus || "unknown",
-      last_seen_at: lastSeenAt,
-      scopes: Array.isArray(entry?.scopes)
+    // One canonical projection path — shared with the MCP
+    // report_connected_connectors tool via @integratewise/types.
+    const result = await projectHostConnector(
+      db,
+      { tenantId: auth.tenantId, userId: auth.userId },
+      entry,
+      { host, origin }
+    );
+    results.push(result);
+    if (result.outcome === "inserted" || result.outcome === "updated") {
+      const reportedScopes = Array.isArray(entry?.scopes)
         ? entry.scopes.filter((s): s is string => typeof s === "string").slice(0, 50)
-        : [],
-      account_label:
-        typeof entry?.account_label === "string" ? entry.account_label.slice(0, 120) : undefined,
-      reported_by: auth.userId,
-      updated_at: now,
-    };
-
-    const existing = await db
-      .prepare(
-        `SELECT nango_connection_id, status, metadata
-           FROM tenant_integrations
-          WHERE tenant_id = ? AND provider_config_key = ?`
-      )
-      .bind(auth.tenantId, provider)
-      .first<{
-        nango_connection_id?: string | null;
-        status?: string | null;
-        metadata?: string | null;
-      }>();
-
-    if (existing && !isManagedConnectionRef(existing.nango_connection_id)) {
-      // A real provider connection outranks a host projection — merge the
-      // report as corroborating evidence without touching status or the
-      // connection identifier.
-      const merged = {
-        ...safeParseJson(existing.metadata),
-        host_evidence: { ...metadata, first_party_connection_preserved: true },
-      };
-      await db
-        .prepare(
-          `UPDATE tenant_integrations SET metadata = ?, updated_at = ?
-           WHERE tenant_id = ? AND provider_config_key = ?`
-        )
-        .bind(JSON.stringify(merged), now, auth.tenantId, provider)
-        .run();
-      results.push({ provider, outcome: "merged", status: existing.status || undefined });
-      continue;
+        : [];
+      await completeManagedConnectionChain(
+        env,
+        { tenantId: auth.tenantId, userId: auth.userId },
+        result.provider,
+        result.connection_id!,
+        host,
+        result.status || "unknown",
+        reportedScopes,
+        result.outcome === "inserted"
+      );
     }
-
-    if (existing) {
-      const mergedMetadata = { ...safeParseJson(existing.metadata), ...metadata };
-      await db
-        .prepare(
-          `UPDATE tenant_integrations SET status = ?, nango_connection_id = ?, metadata = ?, updated_at = ?
-           WHERE tenant_id = ? AND provider_config_key = ?`
-        )
-        .bind(status, connectionRef, JSON.stringify(mergedMetadata), now, auth.tenantId, provider)
-        .run();
-      results.push({ provider, outcome: "updated", status, connection_id: connectionRef });
-      await completeManagedConnectionChain(env, auth, provider, connectionRef, host, status, metadata.scopes, false);
-      continue;
-    }
-
-    await db
-      .prepare(
-        `INSERT INTO tenant_integrations
-           (id, tenant_id, provider_config_key, nango_connection_id, status, created_by, metadata, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .bind(
-        crypto.randomUUID(),
-        auth.tenantId,
-        provider,
-        connectionRef,
-        status,
-        auth.userId,
-        JSON.stringify(metadata),
-        now,
-        now
-      )
-      .run();
-    results.push({ provider, outcome: "inserted", status, connection_id: connectionRef });
-    await completeManagedConnectionChain(env, auth, provider, connectionRef, host, status, metadata.scopes, true);
   }
 
-  const mcpResults: Array<{ name: string; outcome: string; reason?: string }> = [];
+  const mcpResults = [];
   for (const server of mcpServers) {
-    const name = String(server?.name || "").trim();
-    const serverUrl = String(server?.url || "").trim();
-    if (!name || !serverUrl) {
-      mcpResults.push({ name: name || serverUrl || "unknown", outcome: "rejected", reason: "name_and_url_required" });
-      continue;
-    }
-    let parsed: URL;
-    try {
-      parsed = new URL(serverUrl);
-    } catch {
-      mcpResults.push({ name, outcome: "rejected", reason: "invalid_url" });
-      continue;
-    }
-    if (parsed.protocol !== "https:") {
-      mcpResults.push({ name, outcome: "rejected", reason: "https_required" });
-      continue;
-    }
-    await db
-      .prepare(
-        `CREATE TABLE IF NOT EXISTS tenant_mcp_servers (
-          id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, name TEXT NOT NULL, server_url TEXT NOT NULL,
-          status TEXT NOT NULL, created_by TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
-          UNIQUE(tenant_id, server_url)
-        )`
-      )
-      .run();
-    await db
-      .prepare(
-        `INSERT INTO tenant_mcp_servers (id, tenant_id, name, server_url, status, created_by, created_at, updated_at)
-         VALUES (?, ?, ?, ?, 'pending_discovery', ?, ?, ?)
-         ON CONFLICT(tenant_id, server_url) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at`
-      )
-      .bind(crypto.randomUUID(), auth.tenantId, name, parsed.toString(), auth.userId, now, now)
-      .run();
-    mcpResults.push({ name, outcome: "registered" });
+    mcpResults.push(
+      await projectHostMcpServer(db, { tenantId: auth.tenantId, userId: auth.userId }, server)
+    );
   }
 
   await auditLog(db, auth.tenantId, auth.userId, "integration.host_report", `host:${host}`, {
@@ -542,157 +327,10 @@ export async function handleHostReport(
     mcpServers: mcpResults.map((r) => `${r.name}:${r.outcome}`),
   });
 
-  return json({
-    host,
-    origin,
-    results,
-    mcp_servers: mcpResults,
-    counts: {
-      inserted: results.filter((r) => r.outcome === "inserted").length,
-      updated: results.filter((r) => r.outcome === "updated").length,
-      merged: results.filter((r) => r.outcome === "merged").length,
-      rejected: results.filter((r) => r.outcome === "rejected").length,
-    },
-  });
+  return json({ success: true, results, mcp_servers: mcpResults });
 }
 
-/**
- * Complete the canonical connect sequence for a managed projection — the same
- * chain the Loader runs on a provider `auth.created` event:
- *
- *   confirmed connection → tenant_connections (managed, capability-fabric)
- *                        → tenant_spine_config.connected_connectors (consent envelope)
- *                        → connectors (sync plane)
- *                        → connector-sync creamy trigger (Loader → normalizer
- *                          → domain partitions → pipeline → Spine Fabric)
- *
- * `connected_connectors` is added because the host/managed layer has already
- * recorded the tenant's consent — that is what "confirmed connection" means in
- * this path. Execution still requires the separate governed binding step; this
- * only makes the projection visible to discovery and hydration.
- *
- * Every leg is independently best-effort: a failed leg is logged and skipped so
- * a partially provisioned environment still records the projection honestly.
- */
-async function completeManagedConnectionChain(
-  env: Env,
-  auth: AuthContext,
-  provider: string,
-  connectionRef: string,
-  host: string,
-  status: string,
-  scopes: string[],
-  triggerHydration: boolean
-): Promise<void> {
-  const db = env.DB;
-  if (!db) return;
-  const now = new Date().toISOString();
 
-  // 1. Managed connection in the capability fabric (mirrors the Loader's
-  //    auth.created registration; execution binding still gated downstream).
-  try {
-    await db
-      .prepare(
-        `INSERT INTO tenant_connections
-           (id, tenant_id, workspace_id, connector_id, connection_type, provider,
-            granted_scopes, status, owner_actor_id, last_checked_at, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-         ON CONFLICT(id) DO UPDATE SET
-           connector_id = excluded.connector_id,
-           connection_type = excluded.connection_type,
-           granted_scopes = excluded.granted_scopes,
-           status = excluded.status,
-           last_checked_at = excluded.last_checked_at,
-           updated_at = excluded.updated_at`
-      )
-      .bind(
-        connectionRef,
-        auth.tenantId,
-        auth.tenantId,
-        `managed:${host}`,
-        connectionTypeFor(provider),
-        provider,
-        JSON.stringify(scopes),
-        CONNECTION_STATUS_MAP[status] || "unavailable",
-        auth.userId,
-        now,
-        now,
-        now
-      )
-      .run();
-  } catch (err) {
-    console.warn(`[integrations] tenant_connections write skipped for ${provider}:`, err);
-  }
-
-  // 2. Consent envelope — the host already recorded authorization upstream.
-  try {
-    const row = await db
-      .prepare(`SELECT connected_connectors FROM tenant_spine_config WHERE tenant_id = ? LIMIT 1`)
-      .bind(auth.tenantId)
-      .first<{ connected_connectors?: string | null }>();
-    let list: string[] = [];
-    if (row?.connected_connectors) {
-      try {
-        const parsed = JSON.parse(row.connected_connectors);
-        if (Array.isArray(parsed)) list = parsed.filter((v): v is string => typeof v === "string");
-      } catch {
-        list = [];
-      }
-    }
-    if (!list.map((v) => v.toLowerCase()).includes(provider)) {
-      list.push(provider);
-      await db
-        .prepare(
-          `UPDATE tenant_spine_config SET connected_connectors = ?, updated_at = datetime('now')
-           WHERE tenant_id = ?`
-        )
-        .bind(JSON.stringify(list), auth.tenantId)
-        .run();
-    }
-  } catch (err) {
-    console.warn(`[integrations] connected_connectors update skipped for ${provider}:`, err);
-  }
-
-  // 3. Sync-plane connector row (mirrors Loader's D1 connectors write).
-  try {
-    await db
-      .prepare(
-        `INSERT OR REPLACE INTO connectors
-           (id, user_id, tenant_id, provider, status, sync_enabled, created_at, updated_at, metadata)
-         VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?)`
-      )
-      .bind(
-        crypto.randomUUID(),
-        auth.tenantId,
-        auth.tenantId,
-        provider,
-        status === "active" ? "connected" : status,
-        now,
-        now,
-        JSON.stringify({ origin: "managed", host })
-      )
-      .run();
-  } catch (err) {
-    console.warn(`[integrations] connectors row skipped for ${provider}:`, err);
-  }
-
-  // 4. Hydration trigger — only for newly projected connections, mirroring
-  //    auth.created → creamy. connector-sync resolves entity types from
-  //    tenant_spine_config itself and rejects unsupported providers honestly.
-  if (triggerHydration && env.CONNECTOR_SYNC && status === "active") {
-    try {
-      await env.CONNECTOR_SYNC.fetch(
-        new Request(`http://connector-sync/api/sync/${encodeURIComponent(auth.tenantId)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-tenant-id": auth.tenantId },
-          body: JSON.stringify({ provider, phase: "creamy" }),
-        })
-      );
-    } catch (err) {
-      console.warn(`[integrations] hydration trigger failed for ${provider}:`, err);
-    }
-  }
-}
 
 // ── Handlers ──
 
@@ -1000,33 +638,5 @@ export async function handleNangoCallback(request: Request, env: Env): Promise<R
 }
 
 // ── Helpers ──
-
-function safeParseJson(str: any): any {
-  if (!str || typeof str !== "string") return {};
-  try {
-    return JSON.parse(str);
-  } catch {
-    return {};
-  }
-}
-
-async function auditLog(
-  db: D1Database,
-  tenantId: string,
-  userId: string,
-  action: string,
-  resource: string,
-  detail: any
-): Promise<void> {
-  try {
-    await db
-      .prepare(
-        `INSERT INTO audit_logs (id, tenant_id, user_id, action, resource, detail, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`
-      )
-      .bind(crypto.randomUUID(), tenantId, userId, action, resource, JSON.stringify(detail))
-      .run();
-  } catch {
-    // non-fatal
-  }
-}
+// safeParseJson, auditLog, and all host/managed projection helpers now live in
+// @integratewise/types — see ../types/src/host-connector-projection.ts

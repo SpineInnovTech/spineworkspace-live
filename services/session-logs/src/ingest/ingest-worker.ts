@@ -32,7 +32,7 @@ interface IngestBatchResponse {
 /**
  * Ingest a batch of sessions into D1/R2
  */
-export async function handleIngestBatch(request: Request, env: Env): Promise<Response> {
+async function _handleIngestBatch(request: Request, env: Env): Promise<Response> {
   const start = Date.now();
   const errors: string[] = [];
   let ingested = 0;
@@ -171,7 +171,7 @@ export async function handleIngestBatch(request: Request, env: Env): Promise<Res
 /**
  * Ingest a single session (for incremental updates)
  */
-export async function handleIngestSingle(request: Request, env: Env): Promise<Response> {
+async function _handleIngestSingle(request: Request, env: Env): Promise<Response> {
   const start = Date.now();
 
   try {
@@ -206,7 +206,7 @@ export async function handleIngestSingle(request: Request, env: Env): Promise<Re
 /**
  * Rebuild the global index from existing data
  */
-export async function handleRebuildIndex(request: Request, env: Env): Promise<Response> {
+async function _handleRebuildIndex(request: Request, env: Env): Promise<Response> {
   const start = Date.now();
 
   try {
@@ -251,4 +251,4 @@ export async function handleRebuildIndex(request: Request, env: Env): Promise<Re
 // Export
 // =============================================================================
 
-export { handleIngestBatch, handleIngestSingle, handleRebuildIndex };
+export { _handleIngestBatch as handleIngestBatch, _handleIngestSingle as handleIngestSingle, _handleRebuildIndex as handleRebuildIndex };
