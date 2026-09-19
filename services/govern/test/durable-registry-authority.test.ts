@@ -37,7 +37,7 @@ describe("durable capability registry authority", () => {
           evidence: [],
         }),
       },
-      env,
+      env
     );
 
     expect(res.status).toBe(503);

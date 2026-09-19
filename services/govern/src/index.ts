@@ -130,13 +130,20 @@ function fabricFor(db: D1Like, connectionsDb?: D1Like, env?: Env): CapabilityFab
       })
     : null;
 
-  const registry = durableRegistry ?? (env?.ENVIRONMENT === "test" ? createCanonicalRegistry() : null);
+  const registry =
+    durableRegistry ?? (env?.ENVIRONMENT === "test" ? createCanonicalRegistry() : null);
   if (!registry) return null;
 
-  const hostBindings: ConnectionBindingLookup =
-    durableRegistry ?? { async listBindings() { return []; } };
-  const hostRoutes: CapabilityRouteLookup =
-    durableRegistry ?? { async listRoutes() { return []; } };
+  const hostBindings: ConnectionBindingLookup = durableRegistry ?? {
+    async listBindings() {
+      return [];
+    },
+  };
+  const hostRoutes: CapabilityRouteLookup = durableRegistry ?? {
+    async listRoutes() {
+      return [];
+    },
+  };
 
   // Transitional compatibility for operational tenant_connections. Durable
   // ToolCapability.sourceKind takes precedence inside source providers; this
@@ -144,19 +151,14 @@ function fabricFor(db: D1Like, connectionsDb?: D1Like, env?: Env): CapabilityFab
   const classifyConnection: ConnectionSourceClassifier = (connection) =>
     connection.connectionType === "pipedream_connect" ? "managed" : "iw-native";
 
-  return new CapabilityFabric(
-    registry,
-    connections,
-    new D1PolicySource(db),
-    {
-      providers: [
-        new HostCapabilitySourceProvider(registry, hostBindings, hostRoutes),
-        new ManagedCapabilitySourceProvider(registry, connections, classifyConnection),
-        new IWNativeCapabilitySourceProvider(registry, connections, classifyConnection),
-      ],
-      authorizationChecker: BINDING_AUTHORIZATION,
-    },
-  );
+  return new CapabilityFabric(registry, connections, new D1PolicySource(db), {
+    providers: [
+      new HostCapabilitySourceProvider(registry, hostBindings, hostRoutes),
+      new ManagedCapabilitySourceProvider(registry, connections, classifyConnection),
+      new IWNativeCapabilitySourceProvider(registry, connections, classifyConnection),
+    ],
+    authorizationChecker: BINDING_AUTHORIZATION,
+  });
 }
 
 // ── Schemas ─────────────────────────────────────────────────────────────────

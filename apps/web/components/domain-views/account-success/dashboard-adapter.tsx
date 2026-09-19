@@ -57,7 +57,11 @@ export function DashboardAdapter(props: DashboardAdapterProps) {
   }
   if (accounts.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Dashboard unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Dashboard unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only account records for this view.
       </div>
     );
@@ -124,20 +128,12 @@ export function DashboardAdapter(props: DashboardAdapterProps) {
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-lg border p-3">
-          <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            Avg health
-          </dt>
-          <dd className="mt-1 font-mono text-xl font-semibold">
-            {avgHealth ?? NOT_AVAILABLE}
-          </dd>
-          <dd className="text-[10px] text-muted-foreground">
-            over {scored.length} scored
-          </dd>
+          <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Avg health</dt>
+          <dd className="mt-1 font-mono text-xl font-semibold">{avgHealth ?? NOT_AVAILABLE}</dd>
+          <dd className="text-[10px] text-muted-foreground">over {scored.length} scored</dd>
         </div>
         <div className="rounded-lg border p-3">
-          <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">
-            Total ARR
-          </dt>
+          <dt className="text-[10px] uppercase tracking-wider text-muted-foreground">Total ARR</dt>
           <dd className="mt-1 font-mono text-xl font-semibold">
             {withArr.length > 0 ? `$${totalArr.toLocaleString()}` : NOT_AVAILABLE}
           </dd>

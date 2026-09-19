@@ -32,9 +32,7 @@ export interface RevOpsPipelineAdapterProps {
 // is never computed as amount × probability, and stage totals are never
 // fabricated from partial records.
 export function RevOpsPipelineAdapter(props: RevOpsPipelineAdapterProps) {
-  const deals = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "deal"
-  );
+  const deals = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "deal");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty pipeline" className="rounded-lg border p-4 text-sm">
@@ -44,7 +42,11 @@ export function RevOpsPipelineAdapter(props: RevOpsPipelineAdapterProps) {
   }
   if (deals.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Pipeline unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Pipeline unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only deal records for this view.
       </div>
     );
@@ -87,12 +89,8 @@ export function RevOpsPipelineAdapter(props: RevOpsPipelineAdapterProps) {
               className="space-y-2 rounded-lg border p-3"
             >
               <div className="flex items-center justify-between border-b pb-2">
-                <span className="text-xs font-semibold capitalize">
-                  {stage.replace(/_/g, " ")}
-                </span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {records.length}
-                </span>
+                <span className="text-xs font-semibold capitalize">{stage.replace(/_/g, " ")}</span>
+                <span className="font-mono text-xs text-muted-foreground">{records.length}</span>
               </div>
               {records.map((entity) => {
                 const close = metadataDate(entity, "close_date", "closeDate", "expected_close");
@@ -122,8 +120,7 @@ export function RevOpsPipelineAdapter(props: RevOpsPipelineAdapterProps) {
                     </div>
                     <div className="mt-1 flex items-center justify-between text-xs text-muted-foreground">
                       <span>
-                        {metadataText(entity, "owner", "owner_name", "deal_owner") ??
-                          NOT_AVAILABLE}
+                        {metadataText(entity, "owner", "owner_name", "deal_owner") ?? NOT_AVAILABLE}
                       </span>
                       <span>{close !== null ? formatShortDate(close) : NOT_AVAILABLE}</span>
                       <SignalPill signals={signalsForEntity(entity, props.signals)} />

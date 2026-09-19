@@ -4,7 +4,7 @@
 
 ## Context
 
-A recurring failure mode in AI integration architectures is reducing the platform to an ephemeral tool-proxy, metadata catalog, or pure vector-RAG store. When connected to host environments (e.g. ChatGPT, Claude, Slack, Cursor) with multiple MCPs, skills, and plugins, a naive system simply passes raw JSON calls back and forth. 
+A recurring failure mode in AI integration architectures is reducing the platform to an ephemeral tool-proxy, metadata catalog, or pure vector-RAG store. When connected to host environments (e.g. ChatGPT, Claude, Slack, Cursor) with multiple MCPs, skills, and plugins, a naive system simply passes raw JSON calls back and forth.
 
 Without durable business context, evolutionary memory, and multi-modal source artifacts, AI runs blind tool calls and produces disconnected work ("work is no work"). Furthermore, treating embeddings or current scalar database values as the sole truth erases the chronological evolution of business decisions and destroys the audit trail.
 
@@ -17,7 +17,7 @@ Without durable business context, evolutionary memory, and multi-modal source ar
    - **Flow D (Platform Binding & Governance):** Binds Flows A, B, and C to Identity, Tenant, Workspace, Principal, Role, Delegated Authority, ConnectionBindings, and Security Policies.
 
 2. **RAG and Embeddings are Retrieval Mechanisms, Not the Spine:**
-   - Vector embeddings, semantic indexes, and RAG pipelines are cognitive retrieval mechanisms *over* the Spine Fabric, never substitutes for the underlying Spine or the raw artifacts.
+   - Vector embeddings, semantic indexes, and RAG pipelines are cognitive retrieval mechanisms _over_ the Spine Fabric, never substitutes for the underlying Spine or the raw artifacts.
    - **Invariant: Embedding ≠ Source Artifact.** The Spine preserves the original multi-modal files (PDFs, images, audio, markdown, documents) alongside their parsed chunks, embeddings, entity relationships, and cryptographic evidence hashes (`evidence_refs`).
 
 3. **Preservation of Evolutionary Memory (Temporal Continuity):**

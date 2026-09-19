@@ -33,14 +33,22 @@ export function RevOpsAnalyticsAdapter(props: RevOpsAnalyticsAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty revenue operations analytics" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty revenue operations analytics"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized analytics records were returned for this view.
       </div>
     );
   }
   if (metrics.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Revenue operations analytics unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Revenue operations analytics unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only analytics records for this view.
       </div>
     );

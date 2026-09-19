@@ -119,15 +119,7 @@ const CLOSED_STATUSES = new Set([
   "canceled",
 ]);
 
-const ESCALATION_SEVERITIES = new Set([
-  "critical",
-  "high",
-  "urgent",
-  "sev1",
-  "sev2",
-  "p1",
-  "p2",
-]);
+const ESCALATION_SEVERITIES = new Set(["critical", "high", "urgent", "sev1", "sev2", "p1", "p2"]);
 
 function isOpen(rec: AssembledRecord): boolean {
   const status = str(field(rec, "status", "state"))?.toLowerCase();
@@ -160,17 +152,19 @@ function requiredFor(domain: ContextDomain): KPIRequiredInput[] {
 }
 
 /** commercial — renewal date, contract value, owner (account + renewal records). */
-function deriveCommercial(
-  account: AssembledRecord,
-  renewals: AssembledRecord[]
-): DomainDerivation {
+function deriveCommercial(account: AssembledRecord, renewals: AssembledRecord[]): DomainDerivation {
   const inputs: Record<string, number | string | undefined> = {};
   const contributing: AssembledRecord[] = [];
 
   const accountRenewal = iso(field(account, "renewal_date", "renewal_at", "contract_end_date"));
-  const renewalRecord = renewals.find((r) => iso(field(r, "renewal_date", "end_date", "renews_at")));
+  const renewalRecord = renewals.find((r) =>
+    iso(field(r, "renewal_date", "end_date", "renews_at"))
+  );
   const renewalDate =
-    accountRenewal ?? (renewalRecord ? iso(field(renewalRecord, "renewal_date", "end_date", "renews_at")) : undefined);
+    accountRenewal ??
+    (renewalRecord
+      ? iso(field(renewalRecord, "renewal_date", "end_date", "renews_at"))
+      : undefined);
   if (renewalDate) {
     inputs.renewal_date = renewalDate;
     contributing.push(accountRenewal ? account : renewalRecord!);
@@ -192,7 +186,8 @@ function deriveCommercial(
   const planFromRenewal = renewalRecord && field(renewalRecord, "renewal_plan_exists", "has_plan");
   const plan = planFromAccount ?? planFromRenewal;
   if (plan !== undefined) {
-    inputs.renewal_plan_exists = plan === true || plan === "true" || plan === "1" ? "true" : "false";
+    inputs.renewal_plan_exists =
+      plan === true || plan === "true" || plan === "1" ? "true" : "false";
   }
 
   return {
@@ -220,18 +215,21 @@ function deriveSupport(tickets: AssembledRecord[], now: Date): DomainDerivation 
       .filter((s): s is string => Boolean(s));
     const anySeverityKnown = severities.length > 0;
     inputs.open_cases = anySeverityKnown
-      ? open.filter((t) => ESCALATION_SEVERITIES.has(str(field(t, "severity", "priority"))!.toLowerCase())).length
+      ? open.filter((t) =>
+          ESCALATION_SEVERITIES.has(str(field(t, "severity", "priority"))!.toLowerCase())
+        ).length
       : open.length;
     // Every observed ticket contributes — the "0 open" answer is only as
     // fresh as the newest scan of the account's ticket set.
     contributing.push(...tickets);
 
     if (anySeverityKnown) {
-      inputs.case_severity = severities.includes("critical") || severities.includes("urgent")
-        ? "critical"
-        : severities.includes("high")
-          ? "high"
-          : severities[0];
+      inputs.case_severity =
+        severities.includes("critical") || severities.includes("urgent")
+          ? "critical"
+          : severities.includes("high")
+            ? "high"
+            : severities[0];
     }
 
     const ages = open
@@ -274,13 +272,19 @@ function deriveFinance(invoices: AssembledRecord[], now: Date): DomainDerivation
 
   if (invoices.length > 0) {
     contributing.push(...invoices);
-    inputs.invoice_status = overdue.length > 0 ? "overdue" : str(field(invoices[0], "status", "invoice_status")) ?? "current";
+    inputs.invoice_status =
+      overdue.length > 0
+        ? "overdue"
+        : (str(field(invoices[0], "status", "invoice_status")) ?? "current");
 
     const balances = overdue
-      .map((inv) => num(field(inv, "amount_due", "balance_due", "overdue_balance", "total", "amount")))
+      .map((inv) =>
+        num(field(inv, "amount_due", "balance_due", "overdue_balance", "total", "amount"))
+      )
       .filter((b): b is number => b !== undefined);
     if (overdue.length > 0) {
-      inputs.overdue_balance = balances.length > 0 ? balances.reduce((a, b) => a + b, 0) : overdue.length;
+      inputs.overdue_balance =
+        balances.length > 0 ? balances.reduce((a, b) => a + b, 0) : overdue.length;
       const days = overdue
         .map((inv) => daysSince(iso(field(inv, "due_date", "due_at", "payment_due_at")), now))
         .filter((d): d is number => d !== undefined);
@@ -338,7 +342,10 @@ function deriveProduct(metrics: AssembledRecord[]): DomainDerivation {
   const contributing: AssembledRecord[] = [];
 
   const withValue = metrics
-    .map((m) => ({ rec: m, value: num(field(m, "value", "usage", "usage_history", "current_value")) }))
+    .map((m) => ({
+      rec: m,
+      value: num(field(m, "value", "usage", "usage_history", "current_value")),
+    }))
     .filter((m): m is { rec: AssembledRecord; value: number } => m.value !== undefined)
     .sort((a, b) => (recordFreshness(b.rec) ?? "").localeCompare(recordFreshness(a.rec) ?? ""));
 
@@ -411,12 +418,12 @@ function coverageFor(
     };
   }
 
-  const coverage: ContextCoverageStatus =
-    derivation.missing.length === 0 ? "met" : "partially_met";
+  const coverage: ContextCoverageStatus = derivation.missing.length === 0 ? "met" : "partially_met";
   return {
     domain,
     coverage,
-    quality: derivation.missing.length === 0 ? quality : quality === "current" ? "incomplete" : quality,
+    quality:
+      derivation.missing.length === 0 ? quality : quality === "current" ? "incomplete" : quality,
     metBy: coverage === "met" ? derivation.contributing.map(sourceRef) : [],
     partiallyMetBy: coverage === "partially_met" ? derivation.contributing.map(sourceRef) : [],
     missingInputs: derivation.missing.length > 0 ? derivation.missing : undefined,
@@ -504,9 +511,7 @@ export function assembleAccountContext(params: {
     ...product.contributing,
   ];
   const evidenceRefs = Array.from(
-    new Set(
-      contributing.map((r) => str(r.id)).filter((id): id is string => Boolean(id))
-    )
+    new Set(contributing.map((r) => str(r.id)).filter((id): id is string => Boolean(id)))
   );
 
   const sourceFreshness: Record<string, string> = {};

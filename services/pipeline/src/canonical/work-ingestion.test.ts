@@ -24,7 +24,9 @@ function makeNeonSql() {
   return handler as any;
 }
 
-function sampleWork(overrides?: Partial<CanonicalWorkRecord & { resolves_signal_id?: string }>): CanonicalWorkRecord & { resolves_signal_id?: string } {
+function sampleWork(
+  overrides?: Partial<CanonicalWorkRecord & { resolves_signal_id?: string }>
+): CanonicalWorkRecord & { resolves_signal_id?: string } {
   return {
     work_id: "work-renewal-acme",
     tenant_id: "tenant-abc",
@@ -75,10 +77,7 @@ describe("ingestWork", () => {
 
   it("advances kpi_signal_links to 'work_created' when Work resolves a Signal", async () => {
     const sql = makeNeonSql();
-    const result = await ingestWork(
-      sql,
-      sampleWork({ resolves_signal_id: "sig-renewal-acme" })
-    );
+    const result = await ingestWork(sql, sampleWork({ resolves_signal_id: "sig-renewal-acme" }));
 
     expect(result.success).toBe(true);
     expect(result.chain_linked).toBe(true);
@@ -90,12 +89,10 @@ describe("ingestWork", () => {
 
   it("reads the resolved Signal id from metadata too", async () => {
     expect(resolvedSignalId(sampleWork({ resolves_signal_id: "sig-a" }))).toBe("sig-a");
-    expect(
-      resolvedSignalId(sampleWork({ metadata: { resolves_signal_id: "sig-b" } }))
-    ).toBe("sig-b");
-    expect(
-      resolvedSignalId(sampleWork({ metadata: { source_signal_id: "sig-c" } }))
-    ).toBe("sig-c");
+    expect(resolvedSignalId(sampleWork({ metadata: { resolves_signal_id: "sig-b" } }))).toBe(
+      "sig-b"
+    );
+    expect(resolvedSignalId(sampleWork({ metadata: { source_signal_id: "sig-c" } }))).toBe("sig-c");
     expect(resolvedSignalId(sampleWork())).toBeUndefined();
   });
 
@@ -126,10 +123,7 @@ describe("ingestWork", () => {
       return Promise.reject(new Error("chain write failed"));
     }) as any;
 
-    const result = await ingestWork(
-      flakySql,
-      sampleWork({ resolves_signal_id: "sig-x" })
-    );
+    const result = await ingestWork(flakySql, sampleWork({ resolves_signal_id: "sig-x" }));
 
     // Work write still succeeded; chain link swallowed the failure.
     expect(result.success).toBe(true);

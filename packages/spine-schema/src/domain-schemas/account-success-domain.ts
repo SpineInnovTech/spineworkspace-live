@@ -221,13 +221,7 @@ export interface ExpansionOpportunity {
   /** IDs of platform capabilities this expansion would enable. */
   linked_capabilities: string[];
   /** Current status of the expansion opportunity. */
-  status:
-    | "identified"
-    | "qualified"
-    | "proposal"
-    | "negotiating"
-    | "closed_won"
-    | "closed_lost";
+  status: "identified" | "qualified" | "proposal" | "negotiating" | "closed_won" | "closed_lost";
   /** ISO-8601 date when the expansion was first identified. */
   discovery_date: string;
   /** ISO-8601 date of the most recent activity on this opportunity. */
@@ -687,7 +681,7 @@ export function computeNRR(
   beginning_arr: number,
   expansion: number,
   contraction: number,
-  churn: number,
+  churn: number
 ): number {
   if (beginning_arr === 0) return 0;
   return ((beginning_arr + expansion - contraction - churn) / beginning_arr) * 100;
@@ -701,11 +695,7 @@ export function computeNRR(
  * @param churn - Revenue lost to churn
  * @returns GRR as a percentage. Returns 0 if beginning_arr is 0.
  */
-export function computeGRR(
-  beginning_arr: number,
-  contraction: number,
-  churn: number,
-): number {
+export function computeGRR(beginning_arr: number, contraction: number, churn: number): number {
   if (beginning_arr === 0) return 0;
   return ((beginning_arr - contraction - churn) / beginning_arr) * 100;
 }

@@ -9,12 +9,48 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Shield, Users, CreditCard, Building2, Database, Settings } from "lucide-react";
 
 const ADMIN_SECTIONS = [
-  { id: "users", label: "Users & Roles", href: "/administration/users", icon: Users, description: "Manage workspace users, roles, and permissions" },
-  { id: "billing", label: "Plan & Usage", href: "/administration/billing", icon: CreditCard, description: "Subscription, billing, and usage limits" },
-  { id: "workspace", label: "Workspace Settings", href: "/administration/workspace", icon: Building2, description: "Tenant configuration and workspace policies" },
-  { id: "connectors", label: "Connector Governance", href: "/platform/integrations", icon: Database, description: "Manage authorized connector integrations" },
-  { id: "security", label: "Security & Compliance", href: "/administration/security", icon: Shield, description: "Audit logs, data residency, and compliance policies" },
-  { id: "settings", label: "System Settings", href: "/administration/settings", icon: Settings, description: "Platform configuration and feature flags" },
+  {
+    id: "users",
+    label: "Users & Roles",
+    href: "/administration/users",
+    icon: Users,
+    description: "Manage workspace users, roles, and permissions",
+  },
+  {
+    id: "billing",
+    label: "Plan & Usage",
+    href: "/administration/billing",
+    icon: CreditCard,
+    description: "Subscription, billing, and usage limits",
+  },
+  {
+    id: "workspace",
+    label: "Workspace Settings",
+    href: "/administration/workspace",
+    icon: Building2,
+    description: "Tenant configuration and workspace policies",
+  },
+  {
+    id: "connectors",
+    label: "Connector Governance",
+    href: "/platform/integrations",
+    icon: Database,
+    description: "Manage authorized connector integrations",
+  },
+  {
+    id: "security",
+    label: "Security & Compliance",
+    href: "/administration/security",
+    icon: Shield,
+    description: "Audit logs, data residency, and compliance policies",
+  },
+  {
+    id: "settings",
+    label: "System Settings",
+    href: "/administration/settings",
+    icon: Settings,
+    description: "Platform configuration and feature flags",
+  },
 ];
 
 export default function AdministrationPage() {
@@ -23,8 +59,8 @@ export default function AdministrationPage() {
       <div>
         <h1 className="text-3xl font-bold tracking-tight mb-2">Administration</h1>
         <p className="text-muted-foreground">
-          Organization and workspace control. Permission-aware — only sections you
-          are authorized to manage are shown.
+          Organization and workspace control. Permission-aware — only sections you are authorized to
+          manage are shown.
         </p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

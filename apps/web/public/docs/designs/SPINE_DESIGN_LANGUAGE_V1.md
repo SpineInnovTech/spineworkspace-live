@@ -21,13 +21,13 @@ This language replaces the previously competing visual systems (warm-copper spin
 
 This language is subordinate to [`ARCHITECTURE_LOCK.md`](../architecture/ARCHITECTURE_LOCK.md) and inherits its UI laws:
 
-| Law | Design consequence |
-|---|---|
+| Law                                                               | Design consequence                                                                                                                                                                     |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Twin Law** — Twin is a capability of the Workbench, not a panel | Twin components are **contextual grammar** (proposal cards, approvals, verification receipts, invocation controls). No persistent Twin column, sidebar, or pane exists in this system. |
-| **Silence Law** — Twin prefers silence | Twin surfacing is opt-in or result-driven ("proposals awaiting you"). Never ambient chatter. |
-| **One surface** — no L1/L2/L4/L7 layers in UI | No layer names appear in navigation, components, or copy. |
-| **Workbench is the role-specific projection** | Surfaces differ by projection and density, never by identity. |
-| **Governance gates consequential action** | Approval components are first-class, visually distinct, and cannot be styled into ordinary buttons. |
+| **Silence Law** — Twin prefers silence                            | Twin surfacing is opt-in or result-driven ("proposals awaiting you"). Never ambient chatter.                                                                                           |
+| **One surface** — no L1/L2/L4/L7 layers in UI                     | No layer names appear in navigation, components, or copy.                                                                                                                              |
+| **Workbench is the role-specific projection**                     | Surfaces differ by projection and density, never by identity.                                                                                                                          |
+| **Governance gates consequential action**                         | Approval components are first-class, visually distinct, and cannot be styled into ordinary buttons.                                                                                    |
 
 ---
 
@@ -39,24 +39,24 @@ This language is subordinate to [`ARCHITECTURE_LOCK.md`](../architecture/ARCHITE
 
 Core tokens use the `--iw-*` namespace. shadcn-compatible aliases (`--background`, `--primary`, …) are provided so Tailwind utilities (`bg-background`, `text-muted-foreground`) resolve.
 
-| Token | Light | Dark | Role |
-|---|---|---|---|
-| `--iw-bg-primary` | `#ffffff` | `#0f1115` | App background |
-| `--iw-bg-secondary` | `#f7f8fa` | `#131720` | Secondary surface |
-| `--iw-bg-card` | `#ffffff` | `#161a22` | Cards, panels |
-| `--iw-bg-elevated` | `#ffffff` | `#1c212b` | Popovers, dialogs |
-| `--iw-border` | `#e4e7ec` | `#262b35` | Default border |
-| `--iw-border-strong` | `#cdd2da` | `#343b47` | Emphasized border |
-| `--iw-text-primary` | `#111827` | `#e6e8ec` | Primary text |
-| `--iw-text-secondary` | `#4b5563` | `#9aa3b2` | Secondary text |
-| `--iw-text-muted` | `#6b7280` | `#6e7686` | Muted text |
-| `--iw-primary` | `#0176d3` | `#00a1e0` | Primary action — **Salesforce blue** (Lightning) |
-| `--iw-primary-hover` | `#014486` | `#4db8ec` | Primary hover |
-| `--iw-success` | `#16a34a` | `#22c55e` | Success / healthy / verified |
-| `--iw-warning` | `#d97706` | `#f59e0b` | Warning / degraded / pending |
-| `--iw-danger` | `#dc2626` | `#ef4444` | Danger / denied / revoked |
-| `--iw-info` | `#0284c7` | `#38bdf8` | Informational states |
-| `--iw-ring` | `#0176d3` | `#00a1e0` | Focus ring |
+| Token                 | Light     | Dark      | Role                                             |
+| --------------------- | --------- | --------- | ------------------------------------------------ |
+| `--iw-bg-primary`     | `#ffffff` | `#0f1115` | App background                                   |
+| `--iw-bg-secondary`   | `#f7f8fa` | `#131720` | Secondary surface                                |
+| `--iw-bg-card`        | `#ffffff` | `#161a22` | Cards, panels                                    |
+| `--iw-bg-elevated`    | `#ffffff` | `#1c212b` | Popovers, dialogs                                |
+| `--iw-border`         | `#e4e7ec` | `#262b35` | Default border                                   |
+| `--iw-border-strong`  | `#cdd2da` | `#343b47` | Emphasized border                                |
+| `--iw-text-primary`   | `#111827` | `#e6e8ec` | Primary text                                     |
+| `--iw-text-secondary` | `#4b5563` | `#9aa3b2` | Secondary text                                   |
+| `--iw-text-muted`     | `#6b7280` | `#6e7686` | Muted text                                       |
+| `--iw-primary`        | `#0176d3` | `#00a1e0` | Primary action — **Salesforce blue** (Lightning) |
+| `--iw-primary-hover`  | `#014486` | `#4db8ec` | Primary hover                                    |
+| `--iw-success`        | `#16a34a` | `#22c55e` | Success / healthy / verified                     |
+| `--iw-warning`        | `#d97706` | `#f59e0b` | Warning / degraded / pending                     |
+| `--iw-danger`         | `#dc2626` | `#ef4444` | Danger / denied / revoked                        |
+| `--iw-info`           | `#0284c7` | `#38bdf8` | Informational states                             |
+| `--iw-ring`           | `#0176d3` | `#00a1e0` | Focus ring                                       |
 
 Rules:
 
@@ -66,12 +66,12 @@ Rules:
 
 ### 3.2 Typography
 
-| Token | Value |
-|---|---|
-| `--iw-font-sans` | Inter, system-ui stack |
-| `--iw-font-mono` | IBM Plex Mono / ui-monospace stack |
-| Scale | 12 / 13 / 14 (body) / 16 / 20 / 24 px |
-| Data (IDs, receipts, hashes) | Always mono |
+| Token                        | Value                                 |
+| ---------------------------- | ------------------------------------- |
+| `--iw-font-sans`             | Inter, system-ui stack                |
+| `--iw-font-mono`             | IBM Plex Mono / ui-monospace stack    |
+| Scale                        | 12 / 13 / 14 (body) / 16 / 20 / 24 px |
+| Data (IDs, receipts, hashes) | Always mono                           |
 
 ### 3.3 Spacing, radius, elevation
 
@@ -109,14 +109,14 @@ Ordinary interactive primitives. No domain semantics.
 
 The fields, relationships, events, decisions, work and evidence of the Spine are **first-class components**, so any surface can render the same context the same way:
 
-| Component | Renders |
-|---|---|
+| Component                     | Renders                                                                                                                           |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `EntityCard` / `EntityHeader` | A business entity (customer, deal, person) with identity, type, health and owner — plus its `ContextSection`, `WorkSection` slots |
-| `Field` | A labeled factual field (label + value), e.g. `ARR $1.2M` |
-| `EvidenceRef` | Provenance pointer: source, timestamp, confidence |
-| `EventItem` / `EventTimeline` | A dated business event; changes feed re-ingestion awareness |
-| `WorkItem` / `WorkList` | Work as coordination unit — status, allocation (human/twin/agent), due |
-| `KPI` | A named measurement with value, delta, target |
+| `Field`                       | A labeled factual field (label + value), e.g. `ARR $1.2M`                                                                         |
+| `EvidenceRef`                 | Provenance pointer: source, timestamp, confidence                                                                                 |
+| `EventItem` / `EventTimeline` | A dated business event; changes feed re-ingestion awareness                                                                       |
+| `WorkItem` / `WorkList`       | Work as coordination unit — status, allocation (human/twin/agent), due                                                            |
+| `KPI`                         | A named measurement with value, delta, target                                                                                     |
 
 An entity view composed from these primitives always reads:
 
@@ -129,13 +129,13 @@ ENTITY  →  CONTEXT (changes, commitments, relationships, decisions, evidence)
 
 Twin never appears as a standing panel. It appears **in context**, through exactly five grammar elements:
 
-| Component | Grammar | States |
-|---|---|---|
-| `TwinInvocation` | "Ask your Twin" / "Assign your Twin" controls placed inside a context | invoke / assign |
-| `TwinContextAssembly` | What the Twin looked at ("Based on…") — bounded, inspectable | collapsed / expanded |
-| `TwinProposalCard` | A recommendation with rationale and proposed work | proposed / accepted / dismissed |
-| `TwinApprovalCard` | A consequential action awaiting governed approval | awaiting / approved / rejected |
-| `TwinVerificationReceipt` | Execution result with verification + reconciliation state | executed / verified / reconciled / failed |
+| Component                 | Grammar                                                               | States                                    |
+| ------------------------- | --------------------------------------------------------------------- | ----------------------------------------- |
+| `TwinInvocation`          | "Ask your Twin" / "Assign your Twin" controls placed inside a context | invoke / assign                           |
+| `TwinContextAssembly`     | What the Twin looked at ("Based on…") — bounded, inspectable          | collapsed / expanded                      |
+| `TwinProposalCard`        | A recommendation with rationale and proposed work                     | proposed / accepted / dismissed           |
+| `TwinApprovalCard`        | A consequential action awaiting governed approval                     | awaiting / approved / rejected            |
+| `TwinVerificationReceipt` | Execution result with verification + reconciliation state             | executed / verified / reconciled / failed |
 
 Rules:
 
@@ -152,13 +152,13 @@ Connector, capability, grant, lifecycle and matrix states; banners; empty states
 
 ## 5. Surfaces and density
 
-| Surface | Projection | Density |
-|---|---|---|
-| SpineWorkspace Workbench (`apps/web` — the only Workspace surface, including its `(workspace)` route group) | Human work experience | comfortable |
-| Marketing site (`apps/marketing`) | Public communication | comfortable |
-| Platform console (`apps/platform-console`) | Operator | compact |
-| One Access suite (`auth`, `activation`, `connector`, `one-access-console`) | Access/activation journeys | compact |
-| Docs (`apps/docs`) | Reference | comfortable |
+| Surface                                                                                                     | Projection                 | Density     |
+| ----------------------------------------------------------------------------------------------------------- | -------------------------- | ----------- |
+| SpineWorkspace Workbench (`apps/web` — the only Workspace surface, including its `(workspace)` route group) | Human work experience      | comfortable |
+| Marketing site (`apps/marketing`)                                                                           | Public communication       | comfortable |
+| Platform console (`apps/platform-console`)                                                                  | Operator                   | compact     |
+| One Access suite (`auth`, `activation`, `connector`, `one-access-console`)                                  | Access/activation journeys | compact     |
+| Docs (`apps/docs`)                                                                                          | Reference                  | comfortable |
 
 **`apps/workspace` is not a product surface.** The Workspace exists only inside `apps/web`. The standalone `apps/workspace` directory is a non-product placeholder and is out of scope for this language.
 

@@ -36,14 +36,22 @@ export function SupportSatisfactionAdapter(props: SupportSatisfactionAdapterProp
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty satisfaction view" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty satisfaction view"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized satisfaction metric records were returned for this view.
       </div>
     );
   }
   if (metrics.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Satisfaction view unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Satisfaction view unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only satisfaction metric records for this view.
       </div>
     );
@@ -82,7 +90,12 @@ export function SupportSatisfactionAdapter(props: SupportSatisfactionAdapterProp
           <tbody className="divide-y">
             {metrics.map((entity) => {
               const score = metadataNumber(entity, "score", "value", "csat", "nps");
-              const responses = metadataNumber(entity, "response_count", "responses", "sample_size");
+              const responses = metadataNumber(
+                entity,
+                "response_count",
+                "responses",
+                "sample_size"
+              );
               const recorded = metadataDate(entity, "recorded_at", "measured_at", "updated_at");
               return (
                 <tr key={entity.id}>

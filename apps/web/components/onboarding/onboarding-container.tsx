@@ -270,7 +270,13 @@ export function OnboardingContainer({
         });
       } else if (step === "work-profile") {
         await persistState({
-          profile: { name, email, role: role ?? undefined, department: department ?? undefined, industry: industry ?? undefined },
+          profile: {
+            name,
+            email,
+            role: role ?? undefined,
+            department: department ?? undefined,
+            industry: industry ?? undefined,
+          },
           overrides: { [step]: { completed: true, skipped: false } },
         });
       } else {
@@ -359,7 +365,10 @@ export function OnboardingContainer({
             dispatch({ type: "complete", step });
             void persistState({
               overrides: { [step]: { completed: true, skipped: false } },
-              profile: { connectedConnectors: connected.join(","), selectedConnectors: selected.join(",") },
+              profile: {
+                connectedConnectors: connected.join(","),
+                selectedConnectors: selected.join(","),
+              },
             });
             dispatch({ type: "next" });
           }}
@@ -431,7 +440,10 @@ export function OnboardingContainer({
             dispatch({ type: "complete", step });
             void persistState({
               overrides: { [step]: { completed: true, skipped: false } },
-              profile: { hydrationOutcome: outcome.honest, hydratedEntities: outcome.entitiesTotal ?? 0 },
+              profile: {
+                hydrationOutcome: outcome.honest,
+                hydratedEntities: outcome.entitiesTotal ?? 0,
+              },
             });
             dispatch({ type: "next" });
           }}

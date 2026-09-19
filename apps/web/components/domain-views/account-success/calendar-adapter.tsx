@@ -115,9 +115,7 @@ function dayLabel(key: string, now: Date): string {
 }
 
 export function CalendarAdapter(props: CalendarAdapterProps) {
-  const events = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "event"
-  );
+  const events = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "event");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty CSM Calendar" className="rounded-lg border p-4 text-sm">
@@ -205,9 +203,7 @@ export function CalendarAdapter(props: CalendarAdapterProps) {
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {UNSCHEDULED}
               </h3>
-              <span className="font-mono text-xs text-muted-foreground">
-                {unscheduled.length}
-              </span>
+              <span className="font-mono text-xs text-muted-foreground">{unscheduled.length}</span>
             </header>
             <ol className="ml-2 space-y-2 border-l-2 border-dashed border-border pl-4">
               {unscheduled.map((entity) => (
@@ -273,8 +269,7 @@ function EventRow({
         {type && (
           <span
             className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-              EVENT_TYPE_TONE[type.toLowerCase()] ??
-              "bg-muted text-muted-foreground border-border"
+              EVENT_TYPE_TONE[type.toLowerCase()] ?? "bg-muted text-muted-foreground border-border"
             }`}
           >
             {type}

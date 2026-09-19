@@ -16,10 +16,7 @@ import type {
   MappingActivation,
   ProviderObjectClass,
 } from "@integratewise/spine-schema";
-import {
-  MappingActivationStore,
-  resolveRecord,
-} from "@integratewise/spine-schema";
+import { MappingActivationStore, resolveRecord } from "@integratewise/spine-schema";
 
 // ─── Input / Output Types ───────────────────────────────────────────────────
 
@@ -136,7 +133,7 @@ export class MappingResolver {
       provider,
       provider_object_class,
       provider_object_name,
-      { connectionRevoked: connection_revoked },
+      { connectionRevoked: connection_revoked }
     );
 
     if (!activation) {
@@ -150,7 +147,7 @@ export class MappingResolver {
         tenant_id,
         provider,
         provider_object_name,
-        { connectionRevoked: connection_revoked },
+        { connectionRevoked: connection_revoked }
       );
 
       let class_mismatch: NoMappingResult["class_mismatch"];
@@ -164,7 +161,7 @@ export class MappingResolver {
             `${provider}/${provider_object_name} (tenant ${tenant_id}) but an active mapping ` +
             `is registered under ${anyClass.provider_object_class}. The mapping plane is being ` +
             `bypassed and the legacy entity-type-map path will be used. ` +
-            `Align the classifier or re-register the mapping under the classified class.`,
+            `Align the classifier or re-register the mapping under the classified class.`
         );
       }
 
@@ -203,7 +200,7 @@ export class MappingResolver {
       // Collect transformation / resolution errors for observability.
       if (resolution.state === "invalid" || resolution.state === "source_conflict") {
         errors.push(
-          `[${resolution.canonical_field}] ${resolution.state}: ${resolution.state_reason ?? "no reason provided"}`,
+          `[${resolution.canonical_field}] ${resolution.state}: ${resolution.state_reason ?? "no reason provided"}`
         );
       }
     }

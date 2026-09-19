@@ -35,20 +35,18 @@ export function EntityHeader({
           ) : null}
           {status}
         </div>
-        {meta ? <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">{meta}</div> : null}
+        {meta ? (
+          <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            {meta}
+          </div>
+        ) : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
     </header>
   );
 }
 
-export function EntityCard({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function EntityCard({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <section className={cn("rounded-lg border bg-card text-card-foreground shadow-sm", className)}>
       {children}

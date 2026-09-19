@@ -161,14 +161,22 @@ export function createUniversalSpineEnvelope<TData = Record<string, unknown>>(
     tenant_id: params.tenant_id,
     workspace_id: params.workspace_id,
     entity_type: params.entity_type,
-    external_ids: params.external_ids ?? (params.source_record_id ? { [sourceSys]: params.source_record_id } : {}),
+    external_ids:
+      params.external_ids ??
+      (params.source_record_id ? { [sourceSys]: params.source_record_id } : {}),
     source_systems: params.source_systems ?? [sourceSys],
     source_primary: params.source_primary ?? sourceSys,
-    source_record_refs: params.source_record_refs ?? (params.source_record_id ? [{
-      source_system: sourceSys,
-      source_record_id: params.source_record_id,
-      observed_at: now,
-    }] : []),
+    source_record_refs:
+      params.source_record_refs ??
+      (params.source_record_id
+        ? [
+            {
+              source_system: sourceSys,
+              source_record_id: params.source_record_id,
+              observed_at: now,
+            },
+          ]
+        : []),
     source_links: params.source_links ?? [],
     schema_version: params.schema_version ?? "6.1.0",
     source_version: params.source_version,

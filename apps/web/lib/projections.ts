@@ -140,7 +140,14 @@ export function resolveViewerFromDepartment(slug?: string | null): ProjectionVie
       role: "founder",
       department: "founder",
       industry: "saas",
-      capabilities: ["work:read", "work:approve", "knowledge:read", "platform:read", "admin:read", "founder.*"],
+      capabilities: [
+        "work:read",
+        "work:approve",
+        "knowledge:read",
+        "platform:read",
+        "admin:read",
+        "founder.*",
+      ],
     };
   }
   if (s === "sales" || s === "salesops") {

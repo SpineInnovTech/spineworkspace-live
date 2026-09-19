@@ -1,6 +1,5 @@
 # 🖥️ LEVEL 2: SYSTEM ARCHITECTURE (Technical Implementation)
 
-
 > **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
@@ -16,26 +15,26 @@
 flowchart TB
     subgraph LAYERS["6-Layer Stack"]
         direction TB
-        
+
         L1[L1: Identity
         JWT, tenant isolation, RBAC, session management]
-        
+
         L2[L2: Ingress
         Gateway routing, MCP protocol, SSE connections, webhook intake]
-        
+
         L3[L3: Capability
         Capability registry, routing, governance pre-check, context assembly, execution]
-        
+
         L4[L4: Continuity
         Spine (D1), memory, knowledge, context hydration]
-        
+
         L5[L5: Governance
         Proposal lifecycle, HITL queue, approval, audit]
-        
+
         L6[L6: Provider Fabric
         External API adapters, sync, writeback]
     end
-    
+
     style L1 fill:#9f9,stroke:#333
     style L2 fill:#9f9,stroke:#333
     style L3 fill:#9f9,stroke:#333
@@ -45,6 +44,7 @@ flowchart TB
 ```
 
 **Communication Hierarchy (From CANONICAL_ARCHITECTURE_V4.md):**
+
 1. In-process function call (same Worker/module)
 2. Repository access (D1/KV/R2/DO)
 3. Service binding (another Worker)
@@ -59,22 +59,22 @@ flowchart TB
 flowchart TB
     subgraph PLANES["19 Platform Planes"]
         direction TB
-        
+
         subgraph L1_PLANES["L1: Identity"]
             CM[Configuration Manager]
         end
-        
+
         subgraph L2_PLANES["L2: Ingress"]
             IM[Integration Manager]
         end
-        
+
         subgraph L3_PLANES["L3: Capability"]
             AB[Activation Bridge]
             CF[Capability Fabric]
             HER[Hermes]
             TWIN[Twin]
         end
-        
+
         subgraph L4_PLANES["L4: Continuity"]
             PIPE[Pipeline]
             AS[Adaptive Spine]
@@ -85,21 +85,21 @@ flowchart TB
             SL[Session Logs]
             TAL[Twin Audit Logs]
         end
-        
+
         subgraph L5_PLANES["L5: Governance"]
             GE[Governance Engine]
         end
-        
+
         subgraph L6_PLANES["L6: Provider Fabric"]
             SE[Sync Engine]
             CP[Continuity Pipeline]
         end
-        
+
         subgraph CROSS["Cross-Cutting"]
             UWB[User Workbench]
         end
     end
-    
+
     subgraph LAYERS2["6 Layers"]
         L1[L1: Identity]
         L2[L2: Ingress]
@@ -108,7 +108,7 @@ flowchart TB
         L5[L5: Governance]
         L6[L6: Provider Fabric]
     end
-    
+
     CM --> L1
     IM --> L2
     AB & CF & HER & TWIN --> L3
@@ -116,7 +116,7 @@ flowchart TB
     GE --> L5
     SE & CP --> L6
     UWB --> L1 & L2 & L3 & L4 & L5
-    
+
     style L1_PLANES fill:#9f9,stroke:#333
     style L2_PLANES fill:#9f9,stroke:#333
     style L3_PLANES fill:#9f9,stroke:#333
@@ -142,71 +142,71 @@ flowchart TB
         VECTORIZE[Vectorize
         Search]
     end
-    
+
     subgraph WORKERS[Worker Services]
         AUTH[Auth Service
         JWT/RS256
         Tenant
         Session]
-        
+
         WORKSPACE[Workspace Service
         Profile
         Projection
         Context Assembly]
-        
+
         CONNECTOR[Connector Service
         Nango/MCP
         Hydration
         Scheduler]
-        
+
         PIPELINE[Pipeline Service
         Normalizer
         8-Stage
         Sectorize]
-        
+
         TWIN[Twin Service
         AI SDK
         MCP Router
         Context Retrieval]
-        
+
         MEMORY[Memory Service
         Promotion Scoring
         Continuity Scope]
-        
+
         GOVERN[Governance Service
         Proposals
         HITL
         Policies
         Audit]
-        
+
         EXEC[Execution Service
         Playbook Handoff
         Run
         Audit]
     end
-    
+
     subgraph DO[Durable Objects]
         USER_DO[User DO
         Identity
         Preferences
         Continuity]
-        
+
         TENANT_DO[Tenant DO
         Spine Config
         Connectors
         Schema]
-        
+
         SESSION_DO[Session DO
         Chat State
         Tool Calls
         Memory]
-        
+
         WORKFLOW_DO[Workflow DO
         HITL State
         Proposal
         Progress]
     end
-    
+
     subgraph QUEUES[Queues]
         PP[Pipeline Process
         Raw payload → Normalizer]
@@ -221,7 +221,7 @@ flowchart TB
         OF[Outcome Feedback
         Result → Memory update]
     end
-    
+
     subgraph D1[D1 Database]
         TD[Tenant Spine Config]
         DD[Decide Data
@@ -235,31 +235,31 @@ flowchart TB
         CD[Cross Data
         Signals, Episodes, Learnings]
     end
-    
+
     GATEWAY --> AUTH
     GATEWAY --> WORKSPACE
     GATEWAY --> TWIN
     GATEWAY --> GOVERN
     GATEWAY --> EXEC
     GATEWAY --> MEMORY
-    
+
     AUTH --> USER_DO
     WORKSPACE --> TENANT_DO
     TWIN --> SESSION_DO
     GOVERN --> WORKFLOW_DO
-    
+
     CONNECTOR --> PP
     PIPELINE --> PP
     PIPELINE --> MP
     PIPELINE --> D1
-    
+
     PP --> PIPELINE
     MP --> MEMORY
     CS --> CONNECTOR
     PR --> GOVERN
     ER --> EXEC
     OF --> MEMORY
-    
+
     style EDGE fill:#9f9,stroke:#333
     style WORKERS fill:#9f9,stroke:#333
     style DO fill:#bbf,stroke:#333
@@ -282,7 +282,7 @@ flowchart TB
             MARKETING[marketing/
             Marketing site]
         end
-        
+
         subgraph SERVICES[services/]
             AUTH[auth/
             JWT, session, tenant context]
@@ -301,7 +301,7 @@ flowchart TB
             EXEC[execution/
             Playbook handoff, run, audit]
         end
-        
+
         subgraph PACKAGES[packages/]
             SPINE_MODEL[spine-model/
             Canonical entities, domain routing]
@@ -312,7 +312,7 @@ flowchart TB
             SHARED_TYPES[shared-types/
             Cross-service TypeScript contracts]
         end
-        
+
         subgraph INFRA[infra/]
             WRANGLER[wrangler/
             Per-service configs]
@@ -321,11 +321,11 @@ flowchart TB
             SEEDS[seeds/
             Development seed data]
         end
-        
+
         DOCS[docs/
         Constitutional docs]
     end
-    
+
     style APPS fill:#9f9,stroke:#333
     style SERVICES fill:#9f9,stroke:#333
     style PACKAGES fill:#bbf,stroke:#333
@@ -341,30 +341,30 @@ flowchart TB
 flowchart TB
     subgraph SPINE_COMPONENTS["The Spine"]
         direction TB
-        
+
         subgraph ENTITIES[2.1 ENTITIES]
             CE[Canonical records
             One Person, One Account...]
             RT[18 core traits]
             R7[7 canonical resource types]
         end
-        
+
         subgraph RELATIONSHIPS[2.2 RELATIONSHIPS]
             GRAPH[The graph that connects entities
             Exists nowhere else]
         end
-        
+
         subgraph SIGNALS[2.3 SIGNALS]
             CHANGE[change → Think → HITL → Act → signal → loop]
         end
-        
+
         subgraph MEMORY[2.4 MEMORY]
             CM[conversational_memory]
             OM[org_memory]
             PM[personal_memory]
         end
     end
-    
+
     subgraph PHYSICAL[Physical Partitions]
         DD[decide_data
         strategy & commitments]
@@ -377,17 +377,18 @@ flowchart TB
         CD[cross_data
         signals, episodes, learnings]
     end
-    
+
     ENTITIES --> |stored in| PHYSICAL
     RELATIONSHIPS --> |stored in| PHYSICAL
     SIGNALS --> |stored in| PHYSICAL
     MEMORY --> |stored in| PHYSICAL
-    
+
     style SPINE_COMPONENTS fill:#bbf,stroke:#333
     style PHYSICAL fill:#f96,stroke:#333
 ```
 
 **The Fortress (Write Path):**
+
 ```mermaid
 flowchart LR
     CONNECTOR[Connector / Webhook / MCP / API] --> |S1 Connectivity| LOADER[Loader]
@@ -397,7 +398,7 @@ flowchart LR
     PIPELINE --> |writes| D1[D1 domain partitions]
     D1 --> |KV hot cache| KV[KV Cache]
     D1 --> |AI Search index| AISEARCH[AI Search]
-    
+
     style CONNECTOR fill:#9f9,stroke:#333
     style LOADER fill:#9f9,stroke:#333
     style NORMALIZER fill:#9f9,stroke:#333
@@ -409,6 +410,7 @@ flowchart LR
 ```
 
 **Projections (Read Path):**
+
 ```mermaid
 flowchart TB
     D1[Spine (D1 partitions)] --> |/api/v1/workspace/*| WS[workspace-spine.ts]
@@ -416,13 +418,13 @@ flowchart TB
     D1 --> |Entity 360| EA[entity360-assembler.ts]
     D1 --> |Signals| SA[signal-analyzer.ts]
     D1 --> |Memory / Knowledge| MK[continuity / knowledge]
-    
+
     WS --> L1[L1 User Workbench]
     PIPE --> GRIDS[grids, counts, batches]
     EA --> L2[L2 Intelligence Overlay]
     SA --> L5[L5 Operations Workbench]
     MK --> L3[L3 Twin] & L4[L4 Knowledge Workbench]
-    
+
     style D1 fill:#f96,stroke:#333
     style WS fill:#bbf,stroke:#333
     style PIPE fill:#bbf,stroke:#333
@@ -439,22 +441,22 @@ flowchart TB
 flowchart TB
     subgraph TWIN_DEFINITION["The Twin"]
         TD[The Twin is the silent cognitive partner inside the Adaptive Workbench]
-        
+
         TD --> O[Observes]
         TD --> O2[Orients]
         TD --> D[Decides]
         TD --> P[Proposes]
-        
+
         TD --> |does NOT| CHAT[Chat]
         TD --> |does NOT| IMPER[Impersonate execution]
     end
-    
+
     subgraph OODA[OODA Loop]
         O --> O2
         O2 --> D
         D --> P
     end
-    
+
     subgraph CONTROLS["Twin Controls"]
         STORE[Store
         Capture truth - notes, decisions, evidence]
@@ -465,7 +467,7 @@ flowchart TB
         APPROVE[Approve
         Authorize gated execution - mint token, trigger execution]
     end
-    
+
     subgraph MEMORY_LAYERS["Memory Layers"]
         UM[User Memory
         Personal, Private]
@@ -480,10 +482,10 @@ flowchart TB
         KM[Knowledge Memory
         Curated, Curator approval]
     end
-    
+
     OODA --> CONTROLS
     TWIN_DEFINITION --> MEMORY_LAYERS
-    
+
     style TWIN_DEFINITION fill:#bbf,stroke:#333
     style OODA fill:#bbf,stroke:#333
     style CONTROLS fill:#9f9,stroke:#333
@@ -491,6 +493,7 @@ flowchart TB
 ```
 
 **Proposal Grammar:**
+
 ```mermaid
 flowchart TB
     subgraph PROPOSAL["TwinProposal"]
@@ -502,7 +505,7 @@ flowchart TB
         ROLLBACK["rollback: string"]
         GOV["governance: GovernanceToken"]
     end
-    
+
     style PROPOSAL fill:#bbf,stroke:#333
 ```
 
@@ -517,7 +520,7 @@ flowchart TB
         AIR[AI you rent]
         AIB[Approval in between]
     end
-    
+
     subgraph FLOWS["Product Grammar"]
         CL[CONTEXT LENS]
         EC[ENTITY COLLECTION]
@@ -529,7 +532,7 @@ flowchart TB
         ES[EXECUTION STATE]
         CONT[CONTINUITY]
     end
-    
+
     subgraph BUTTONS["The Four-Button OODA Grammar"]
         SIS[Store in Spine
         OBSERVE - Capture truth]
@@ -540,23 +543,24 @@ flowchart TB
         ATA[Approve Twin's Action
         ACT - Govern execution]
     end
-    
+
     DOCTRINE --> FLOWS
     FLOWS --> BUTTONS
-    
+
     style DOCTRINE fill:#ff9,stroke:#333
     style FLOWS fill:#f96,stroke:#333
     style BUTTONS fill:#9f9,stroke:#333
 ```
 
 **The Critical Authority Boundary:**
+
 ```mermaid
 flowchart TB
     STORE[STORE] --> |User →| SPINE[Spine]
     ASK[ASK] --> |Spine + Context →| TWIN[Twin] --> |Insight| USER[User]
     ASSIGN[ASSIGN] --> |User →| TWIN2[Twin] --> |Proposal| USER2[User]
     APPROVE[APPROVE] --> |Human →| GOV[Governance] --> |Hermes| CAP[Capability]
-    
+
     style STORE fill:#9f9,stroke:#333
     style ASK fill:#9f9,stroke:#333
     style ASSIGN fill:#9f9,stroke:#333
@@ -579,7 +583,7 @@ flowchart TB
         What evidence is required?
         What execution path is appropriate?]
     end
-    
+
     subgraph COMPONENTS["Components"]
         CR[Capability Registry]
         IR[Implementation Resolver]
@@ -587,17 +591,17 @@ flowchart TB
         ER[Evidence Requirements]
         EP[Execution Path Selector]
     end
-    
+
     CF --> CR
     CF --> IR
     CF --> AR
     CF --> ER
     CF --> EP
-    
+
     subgraph CAPABILITY["Capability ≠ Implementation"]
         CAP[Capability
         e.g., retry_payment]
-        
+
         subgraph IMPLEMENTATIONS["Implementations"]
             API[API: stripe.retry_payment]
             MCP[MCP: stripe-mcp.retry]
@@ -605,12 +609,12 @@ flowchart TB
             ST[Spine Tool: governed_retry]
         end
     end
-    
+
     CAP --> API
     CAP --> MCP
     CAP --> WT
     CAP --> ST
-    
+
     style CF fill:#bbf,stroke:#333
     style COMPONENTS fill:#9f9,stroke:#333
     style CAPABILITY fill:#f96,stroke:#333
@@ -625,7 +629,7 @@ flowchart TB
     subgraph EF["Execution Fabric"]
         EFD[Answers: How does approved work actually get performed?]
     end
-    
+
     subgraph COMPONENTS["Components"]
         AGENTS[Agents]
         TOOLS[Tools]
@@ -638,9 +642,9 @@ flowchart TB
         QUEUES2[Queues]
         DE[Durable Execution]
     end
-    
+
     EF --> COMPONENTS
-    
+
     subgraph EXECUTION_FLOW["Execution Flow"]
         APPROVED[Approved Work] --> AGENT[Agent Selected]
         AGENT --> TOOL[Tool/Capability Selected]
@@ -650,7 +654,7 @@ flowchart TB
         VERIFY --> RECON[Reconcile]
         RECON --> OUTCOME[Outcome]
     end
-    
+
     style EF fill:#bbf,stroke:#333
     style COMPONENTS fill:#9f9,stroke:#333
     style EXECUTION_FLOW fill:#9f9,stroke:#333
@@ -670,6 +674,6 @@ flowchart TB
 ✅ **Twin Constitution** (OODA Loop, Controls, Memory Layers, Proposal Grammar)  
 ✅ **Workbench Doctrine** (Core Doctrine, Product Grammar, Four-Button OODA, Authority Boundary)  
 ✅ **Capability Fabric** (Resolves what/who/under what conditions/which implementation/authority/evidence/execution path)  
-✅ **Execution Fabric** (Agents, Tools, APIs, MCP, Workflows, Connectors, Schedulers, Queues, Durable Execution)  
+✅ **Execution Fabric** (Agents, Tools, APIs, MCP, Workflows, Connectors, Schedulers, Queues, Durable Execution)
 
 **Next:** [Level 3: Data Flow Diagrams](./03_DATA_FLOW.md)

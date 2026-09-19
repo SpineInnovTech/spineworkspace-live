@@ -84,7 +84,10 @@ test("connected but outside permit envelope → needs_permission, not available"
     inPermitEnvelope: false,
   });
   assert.equal(r.status, "needs_permission");
-  assert.equal(messageFor(r), "Salesforce is connected, but you need permission to use this information here.");
+  assert.equal(
+    messageFor(r),
+    "Salesforce is connected, but you need permission to use this information here."
+  );
 });
 
 test("limited authorization → needs_permission", () => {
@@ -117,10 +120,7 @@ test("unrecognized registry status → unresolved", () => {
 // ── Status precedence ───────────────────────────────────────────────────────
 
 test("revoked outranks degraded — reconnection message, not 'incomplete data'", () => {
-  assert.equal(
-    toAvailability("degraded", "revoked", "eligible"),
-    "needs_reconnection"
-  );
+  assert.equal(toAvailability("degraded", "revoked", "eligible"), "needs_reconnection");
 });
 
 test("unresolved evidence outranks everything — never guess", () => {
@@ -132,10 +132,22 @@ test("unresolved evidence outranks everything — never guess", () => {
 
 test("resources bucket into the work-scoped result shape", () => {
   const result = emptyResult();
-  bucketResource(result, classifyResource({ provider: "salesforce", registryStatus: "active", inPermitEnvelope: true }));
-  bucketResource(result, classifyResource({ provider: "slack", registryStatus: "degraded", inPermitEnvelope: true }));
-  bucketResource(result, classifyResource({ provider: "hubspot", registryStatus: "active", inPermitEnvelope: false }));
-  bucketResource(result, classifyResource({ provider: "jira", registryStatus: "expired", inPermitEnvelope: true }));
+  bucketResource(
+    result,
+    classifyResource({ provider: "salesforce", registryStatus: "active", inPermitEnvelope: true })
+  );
+  bucketResource(
+    result,
+    classifyResource({ provider: "slack", registryStatus: "degraded", inPermitEnvelope: true })
+  );
+  bucketResource(
+    result,
+    classifyResource({ provider: "hubspot", registryStatus: "active", inPermitEnvelope: false })
+  );
+  bucketResource(
+    result,
+    classifyResource({ provider: "jira", registryStatus: "expired", inPermitEnvelope: true })
+  );
 
   assert.equal(result.available.length, 1);
   assert.equal(result.temporarilyUnavailable.length, 1);
@@ -148,7 +160,10 @@ test("resources bucket into the work-scoped result shape", () => {
 
 test("unresolved providers are named, never rendered as 'nothing connected'", () => {
   const result = emptyResult();
-  bucketResource(result, classifyResource({ provider: "salesforce", registryStatus: "bogus", inPermitEnvelope: true }));
+  bucketResource(
+    result,
+    classifyResource({ provider: "salesforce", registryStatus: "bogus", inPermitEnvelope: true })
+  );
   assert.deepEqual(result.unresolved, {
     reason: "policy_unresolved",
     affectedProviders: ["salesforce"],
@@ -160,13 +175,20 @@ test("unresolved providers are named, never rendered as 'nothing connected'", ()
 
 test("discovery payload contains no credentials or provider handles", () => {
   const result = emptyResult();
-  bucketResource(result, classifyResource({ provider: "salesforce", registryStatus: "active", inPermitEnvelope: true }));
+  bucketResource(
+    result,
+    classifyResource({ provider: "salesforce", registryStatus: "active", inPermitEnvelope: true })
+  );
   result.missing.push({ provider: "linear", name: "Linear", status: "not_available" });
   assert.equal(containsNoCredentials(result), true);
 });
 
 test("connectionRef is opaque — provider-scoped, not a reusable handle", () => {
-  const r = classifyResource({ provider: "salesforce", registryStatus: "active", inPermitEnvelope: true });
+  const r = classifyResource({
+    provider: "salesforce",
+    registryStatus: "active",
+    inPermitEnvelope: true,
+  });
   assert.equal(r.connectionRef, "conn:salesforce");
   assert.equal(r.sourceAuthority, "external");
 });
@@ -213,7 +235,11 @@ test("gated source → restricted coverage, never silently absent", () => {
 
 test("unlisted provider contributes no asserted domain — no guessing", () => {
   const resources = [
-    classifyResource({ provider: "acme-internal-tool", registryStatus: "active", inPermitEnvelope: true }),
+    classifyResource({
+      provider: "acme-internal-tool",
+      registryStatus: "active",
+      inPermitEnvelope: true,
+    }),
   ];
   const cov = assessContextCoverage(["finance"], resources);
   assert.equal(cov.metBy.finance, undefined);
@@ -224,7 +250,12 @@ test("unlisted provider contributes no asserted domain — no guessing", () => {
 
 test("met coverage with fresh source → quality current", () => {
   const resources = [
-    classifyResource({ provider: "salesforce", registryStatus: "active", inPermitEnvelope: true, lastSeenAt: new Date().toISOString() }),
+    classifyResource({
+      provider: "salesforce",
+      registryStatus: "active",
+      inPermitEnvelope: true,
+      lastSeenAt: new Date().toISOString(),
+    }),
   ];
   const cov = assessContextCoverage(["commercial"], resources, { now: new Date() });
   const domain = cov.domains.find((d) => d.domain === "commercial");
@@ -235,7 +266,12 @@ test("met coverage with fresh source → quality current", () => {
 test("met coverage with stale source → quality stale, honest implication", () => {
   const old = new Date(Date.now() - 11 * 24 * 60 * 60 * 1000).toISOString();
   const resources = [
-    classifyResource({ provider: "amplitude", registryStatus: "active", inPermitEnvelope: true, lastSeenAt: old }),
+    classifyResource({
+      provider: "amplitude",
+      registryStatus: "active",
+      inPermitEnvelope: true,
+      lastSeenAt: old,
+    }),
   ];
   const cov = assessContextCoverage(["product"], resources, { staleAfterDays: 7 });
   const domain = cov.domains.find((d) => d.domain === "product");

@@ -6,14 +6,14 @@
 
 ## 1. Approved positioning (verbatim)
 
-| Field | Value |
-|---|---|
-| Company | **IntegrateWise** |
-| Product | **SpineWorkspace** (one word, capital S, capital W) |
-| Category | The Self-Organizing Workspace |
-| Platform category | Operational Continuity Platform |
-| Tagline | **One spine. Every operation. Governed.** |
-| Access CTA | **Start Workspace Free** → `activation.spineworkspace.com` |
+| Field             | Value                                                      |
+| ----------------- | ---------------------------------------------------------- |
+| Company           | **IntegrateWise**                                          |
+| Product           | **SpineWorkspace** (one word, capital S, capital W)        |
+| Category          | The Self-Organizing Workspace                              |
+| Platform category | Operational Continuity Platform                            |
+| Tagline           | **One spine. Every operation. Governed.**                  |
+| Access CTA        | **Start Workspace Free** → `activation.spineworkspace.com` |
 
 **Canonical one-liner (canon §1):**
 
@@ -25,7 +25,7 @@
 
 **Tier-0 claim (canon §1A):**
 
-> The Spine gives work its business context. SpineWorkspace is not a workspace *with* a Spine — it is a workspace *constituted by* the Business Context Spine.
+> The Spine gives work its business context. SpineWorkspace is not a workspace _with_ a Spine — it is a workspace _constituted by_ the Business Context Spine.
 
 **Constitutional product rule (canon §0):**
 
@@ -51,9 +51,9 @@
 
 ## 3. Claim pillars
 
-1. **One business context, not a thousand copies.** Every view — user, platform, package, pipeline, agentic — is a projection over the same Spine. *"The projection changes. The business reality does not."*
+1. **One business context, not a thousand copies.** Every view — user, platform, package, pipeline, agentic — is a projection over the same Spine. _"The projection changes. The business reality does not."_
 2. **Separate continuity by design.** Three memory domains: Business/Organizational, Personal Contextual, AI Continuity. Personal thought and AI inference never silently become organizational truth.
-3. **Governed execution, legible accountability.** Capability Fabric states what *could* be done. Governance decides what *may* be done. Hermes coordinates what *was* approved. No single component owns all three.
+3. **Governed execution, legible accountability.** Capability Fabric states what _could_ be done. Governance decides what _may_ be done. Hermes coordinates what _was_ approved. No single component owns all three.
 4. **Done means reconciled.** Execution closes only after re-ingestion → verification → reconciliation → governed Spine update — never because a provider returned success.
 5. **Complex architecture, simple experience.** OODA, projections, routing, and reconciliation are internal. Users see relevant work, assembled context, and verified outcomes.
 
@@ -61,16 +61,16 @@
 
 ## 4. Terminology — do and don't
 
-| ✅ Use | ❌ Never use | Why |
-|---|---|---|
-| **SpineWorkspace** | "Spine Workspace" (two words) | Founder Canon Appendix C item 1 fixes the brand |
-| **AI Workbench** (environment) | "Twin Workbench" | Superseded by ADR-2026-08-31-01 |
-| **Twin** (the AI actor *inside* the AI Workbench) | Coworker as a separate layer | Coworker is retired, absorbed into Twin |
-| **AI Continuity Memory** | "Twin AI Memory" | Canon §32 |
-| **Business Context Spine** / **the Spine** | "Spine database" | The Spine is a continuity substrate, not a database product |
-| **IntegrateWise = company/infrastructure** | IntegrateWise as the product name | Canon §1 |
-| **SpineWorkspace = product** | SpineWorkspace as the company name | Canon §1 |
-| **Spine Agents** | "AI employees" (unbounded) | Agents are governed actors with identity, authority, and audit trail |
+| ✅ Use                                            | ❌ Never use                       | Why                                                                  |
+| ------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------- |
+| **SpineWorkspace**                                | "Spine Workspace" (two words)      | Founder Canon Appendix C item 1 fixes the brand                      |
+| **AI Workbench** (environment)                    | "Twin Workbench"                   | Superseded by ADR-2026-08-31-01                                      |
+| **Twin** (the AI actor _inside_ the AI Workbench) | Coworker as a separate layer       | Coworker is retired, absorbed into Twin                              |
+| **AI Continuity Memory**                          | "Twin AI Memory"                   | Canon §32                                                            |
+| **Business Context Spine** / **the Spine**        | "Spine database"                   | The Spine is a continuity substrate, not a database product          |
+| **IntegrateWise = company/infrastructure**        | IntegrateWise as the product name  | Canon §1                                                             |
+| **SpineWorkspace = product**                      | SpineWorkspace as the company name | Canon §1                                                             |
+| **Spine Agents**                                  | "AI employees" (unbounded)         | Agents are governed actors with identity, authority, and audit trail |
 
 ---
 
@@ -163,12 +163,12 @@
 
 ## 7. Poster copy appendix (as shipped in `/posters`)
 
-| # | Poster | Headline | Angle |
-|---|---|---|---|
-| 1 | Thesis | One spine. Every operation. Governed. | Flagship brand statement |
-| 2 | Operating principle | Humans govern. AI helps. Spine preserves continuity. | Human + AI ownership split |
-| 3 | Tier-0 | The Spine gives work its business context. | Business Context as foundation |
-| 4 | Governance | AI never outranks your authority. | Trust, memory separation, reconciliation |
-| 5 | CTA | Your connected workbench. | Positioning + activation CTA |
+| #   | Poster              | Headline                                             | Angle                                    |
+| --- | ------------------- | ---------------------------------------------------- | ---------------------------------------- |
+| 1   | Thesis              | One spine. Every operation. Governed.                | Flagship brand statement                 |
+| 2   | Operating principle | Humans govern. AI helps. Spine preserves continuity. | Human + AI ownership split               |
+| 3   | Tier-0              | The Spine gives work its business context.           | Business Context as foundation           |
+| 4   | Governance          | AI never outranks your authority.                    | Trust, memory separation, reconciliation |
+| 5   | CTA                 | Your connected workbench.                            | Positioning + activation CTA             |
 
 Each poster ships as: print PDF (16×20 in), full-resolution PNG (3200×4000), and social PNG (1080×1350).

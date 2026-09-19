@@ -33,14 +33,22 @@ export function ProductDashboardAdapter(props: ProductDashboardAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty product dashboard" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty product dashboard"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized feature records were returned for this view.
       </div>
     );
   }
   if (features.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Product dashboard unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Product dashboard unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only feature records for this view.
       </div>
     );

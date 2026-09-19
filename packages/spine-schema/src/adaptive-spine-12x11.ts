@@ -56,7 +56,7 @@ export const ADAPTIVE_FUNCTIONAL_DOMAINS = [
   "svc",
 ] as const;
 
-export type AdaptiveFunctionalDomain = typeof ADAPTIVE_FUNCTIONAL_DOMAINS[number];
+export type AdaptiveFunctionalDomain = (typeof ADAPTIVE_FUNCTIONAL_DOMAINS)[number];
 
 // ─── 11 Industry Verticals ──────────────────────────────────────────────────
 
@@ -74,7 +74,7 @@ export const INDUSTRY_VERTICALS = [
   "public_sector",
 ] as const;
 
-export type IndustryVertical = typeof INDUSTRY_VERTICALS[number];
+export type IndustryVertical = (typeof INDUSTRY_VERTICALS)[number];
 
 // ─── Domain 1: Sales ────────────────────────────────────────────────────────
 
@@ -713,7 +713,10 @@ export interface TenantSpineConfig {
 /**
  * Checks whether a functional domain is active for a given tenant.
  */
-export function isDomainActive(config: TenantSpineConfig, domain: AdaptiveFunctionalDomain): boolean {
+export function isDomainActive(
+  config: TenantSpineConfig,
+  domain: AdaptiveFunctionalDomain
+): boolean {
   return config.active_domains.includes(domain);
 }
 

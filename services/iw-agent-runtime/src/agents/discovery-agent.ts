@@ -122,11 +122,9 @@ export class DiscoveryAgent extends Agent<Env, DiscoveryState> {
     //    papered over with a catalog list.
     if (connectedOutcome !== "unresolved") {
       const connectedKeys = new Set(
-        [
-          ...result.available,
-          ...result.needsPermission,
-          ...result.temporarilyUnavailable,
-        ].map((r) => r.provider.toLowerCase())
+        [...result.available, ...result.needsPermission, ...result.temporarilyUnavailable].map(
+          (r) => r.provider.toLowerCase()
+        )
       );
       const missing = await this.scanCatalog(tenantId, connectedKeys);
       result.missing.push(...missing);
@@ -172,8 +170,7 @@ export class DiscoveryAgent extends Agent<Env, DiscoveryState> {
     ];
     const hits = all.filter(
       (r) =>
-        r.provider.toLowerCase().includes(q) ||
-        displayName(r.provider).toLowerCase().includes(q)
+        r.provider.toLowerCase().includes(q) || displayName(r.provider).toLowerCase().includes(q)
     );
     return { query, hits };
   }
@@ -190,10 +187,7 @@ export class DiscoveryAgent extends Agent<Env, DiscoveryState> {
       missing: r.missing.length,
       unresolved: Boolean(r.unresolved),
     };
-    const messages = [
-      ...r.needsPermission,
-      ...r.temporarilyUnavailable,
-    ]
+    const messages = [...r.needsPermission, ...r.temporarilyUnavailable]
       .slice(0, 3)
       .map(messageFor);
     if (r.contextCoverage) {
@@ -250,9 +244,7 @@ export class DiscoveryAgent extends Agent<Env, DiscoveryState> {
       const resource = classifyResource({
         provider,
         registryStatus: row.status,
-        inPermitEnvelope: permitEnvelope
-          ? permitEnvelope.has(provider.toLowerCase())
-          : null,
+        inPermitEnvelope: permitEnvelope ? permitEnvelope.has(provider.toLowerCase()) : null,
         lastSeenAt: parseMetadataUpdatedAt(row.metadata),
         origin: parseMetadataOrigin(row.metadata),
       });

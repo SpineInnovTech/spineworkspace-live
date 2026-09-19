@@ -2,14 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Check,
-  ShieldCheck,
-  Sparkles,
-  Lock,
-  RefreshCw,
-} from "lucide-react";
+import { ArrowRight, Check, ShieldCheck, Sparkles, Lock, RefreshCw } from "lucide-react";
 
 export function SpineSelfOrganizingLanding() {
   const [activeRole, setActiveRole] = useState<
@@ -80,7 +73,9 @@ export function SpineSelfOrganizingLanding() {
               <span className="font-bold tracking-tight text-[var(--iw-text-primary)] text-base">
                 SpineWorkspace
               </span>
-              <span className="text-xs text-[var(--iw-text-secondary)] ml-2 hidden sm:inline">by IntegrateWise</span>
+              <span className="text-xs text-[var(--iw-text-secondary)] ml-2 hidden sm:inline">
+                by IntegrateWise
+              </span>
             </div>
           </Link>
 
@@ -171,7 +166,8 @@ export function SpineSelfOrganizingLanding() {
               <div className="spine-pv-dot" />
               <div className="spine-pv-url">app.spineworkspace.com/workspace/acme-corp</div>
               <div className="ml-auto flex items-center gap-2 text-[10px] text-[var(--iw-success)] font-mono">
-                <span className="w-2 h-2 rounded-full bg-[var(--iw-success)] animate-pulse" /> Live Context
+                <span className="w-2 h-2 rounded-full bg-[var(--iw-success)] animate-pulse" /> Live
+                Context
               </div>
             </div>
 
@@ -186,10 +182,12 @@ export function SpineSelfOrganizingLanding() {
                   ◉ Account 360
                 </div>
                 <div className="text-[var(--iw-text-secondary)] hover:text-[var(--iw-text-primary)] rounded px-2.5 py-1.5 text-xs transition-colors">
-                  ⚡ Signals <span className="text-[10px] text-[var(--iw-danger)] float-right">3</span>
+                  ⚡ Signals{" "}
+                  <span className="text-[10px] text-[var(--iw-danger)] float-right">3</span>
                 </div>
                 <div className="text-[var(--iw-text-secondary)] hover:text-[var(--iw-text-primary)] rounded px-2.5 py-1.5 text-xs transition-colors">
-                  ☰ Tasks <span className="text-[10px] text-[var(--iw-text-secondary)] float-right">5</span>
+                  ☰ Tasks{" "}
+                  <span className="text-[10px] text-[var(--iw-text-secondary)] float-right">5</span>
                 </div>
                 <div className="text-[var(--iw-text-secondary)] hover:text-[var(--iw-text-primary)] rounded px-2.5 py-1.5 text-xs transition-colors">
                   ◷ Timeline
@@ -239,7 +237,9 @@ export function SpineSelfOrganizingLanding() {
                   <div className="spine-signal-card">
                     <span className="spine-signal-dot red" />
                     <div>
-                      <div className="text-xs font-semibold text-[var(--iw-text-primary)]">Usage Declining</div>
+                      <div className="text-xs font-semibold text-[var(--iw-text-primary)]">
+                        Usage Declining
+                      </div>
                       <div className="text-[11px] text-[var(--iw-text-secondary)]">
                         Product telemetry · Down 34% this month across active seats
                       </div>
@@ -248,7 +248,9 @@ export function SpineSelfOrganizingLanding() {
                   <div className="spine-signal-card">
                     <span className="spine-signal-dot amber" />
                     <div>
-                      <div className="text-xs font-semibold text-[var(--iw-text-primary)]">Open Escalation</div>
+                      <div className="text-xs font-semibold text-[var(--iw-text-primary)]">
+                        Open Escalation
+                      </div>
                       <div className="text-[11px] text-[var(--iw-text-secondary)]">
                         Support · Ticket #40291 marked Critical · Open 3 days without SLA response
                       </div>
@@ -279,7 +281,9 @@ export function SpineSelfOrganizingLanding() {
                     </div>
                     <div className="flex justify-between py-1 border-b border-[var(--iw-border)]">
                       <span className="text-[var(--iw-text-muted)]">Open Cases:</span>
-                      <span className="text-[var(--iw-text-primary)] font-medium">2 (1 Critical)</span>
+                      <span className="text-[var(--iw-text-primary)] font-medium">
+                        2 (1 Critical)
+                      </span>
                     </div>
                     <div className="flex justify-between py-1 border-b border-[var(--iw-border)]">
                       <span className="text-[var(--iw-text-muted)]">Last Meeting:</span>
@@ -297,7 +301,10 @@ export function SpineSelfOrganizingLanding() {
               <div className="spine-pv-panel">
                 <div className="rounded-lg border border-[var(--iw-border)] bg-[var(--iw-bg-card)] shadow-[var(--iw-shadow-sm)]">
                   <div className="flex items-center gap-2 px-4 pt-3">
-                    <span className="h-4 w-4 shrink-0 rounded-full bg-[var(--iw-primary-soft)]" aria-hidden />
+                    <span
+                      className="h-4 w-4 shrink-0 rounded-full bg-[var(--iw-primary-soft)]"
+                      aria-hidden
+                    />
                     <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--iw-primary)]">
                       Twin proposal
                     </span>
@@ -435,8 +442,8 @@ export function SpineSelfOrganizingLanding() {
               <div className="text-2xl font-mono font-bold text-[var(--iw-primary)] mb-3">02</div>
               <h3 className="text-base font-bold text-[var(--iw-text-primary)] mb-2">Assemble</h3>
               <p className="text-xs text-[var(--iw-text-secondary)] leading-relaxed">
-                The Spine Network resolves entities, relationships, history, knowledge, signals,
-                and evidence into continuous operational context.
+                The Spine Network resolves entities, relationships, history, knowledge, signals, and
+                evidence into continuous operational context.
               </p>
             </div>
             <div className="spine-card">
@@ -505,10 +512,14 @@ export function SpineSelfOrganizingLanding() {
               <span className="text-xs font-mono uppercase text-[var(--iw-primary)] font-semibold">
                 {currentLens.title}
               </span>
-              <span className="text-[11px] text-[var(--iw-success)] font-mono">Compiled from Spine</span>
+              <span className="text-[11px] text-[var(--iw-success)] font-mono">
+                Compiled from Spine
+              </span>
             </div>
 
-            <h4 className="text-base font-bold text-[var(--iw-text-primary)] mb-2">{currentLens.entity}</h4>
+            <h4 className="text-base font-bold text-[var(--iw-text-primary)] mb-2">
+              {currentLens.entity}
+            </h4>
             <div className="text-xs text-[var(--iw-danger)] bg-[var(--iw-danger)]/10 border border-[var(--iw-danger)]/20 rounded p-2.5 mb-4">
               ⚡ <strong>Active Lens Signal:</strong> {currentLens.primarySignal}
             </div>
@@ -516,15 +527,23 @@ export function SpineSelfOrganizingLanding() {
             <div className="grid grid-cols-3 gap-3 text-xs mb-4">
               <div className="bg-[var(--iw-border)] p-2 rounded border border-[var(--iw-border)]">
                 <span className="text-[10px] text-[var(--iw-text-muted)] block">Key Metric</span>
-                <span className="font-semibold text-[var(--iw-text-primary)]">{currentLens.kpi1}</span>
+                <span className="font-semibold text-[var(--iw-text-primary)]">
+                  {currentLens.kpi1}
+                </span>
               </div>
               <div className="bg-[var(--iw-border)] p-2 rounded border border-[var(--iw-border)]">
-                <span className="text-[10px] text-[var(--iw-text-muted)] block">Context Anchor</span>
-                <span className="font-semibold text-[var(--iw-text-primary)]">{currentLens.kpi2}</span>
+                <span className="text-[10px] text-[var(--iw-text-muted)] block">
+                  Context Anchor
+                </span>
+                <span className="font-semibold text-[var(--iw-text-primary)]">
+                  {currentLens.kpi2}
+                </span>
               </div>
               <div className="bg-[var(--iw-border)] p-2 rounded border border-[var(--iw-border)]">
                 <span className="text-[10px] text-[var(--iw-text-muted)] block">Timeline</span>
-                <span className="font-semibold text-[var(--iw-text-primary)]">{currentLens.kpi3}</span>
+                <span className="font-semibold text-[var(--iw-text-primary)]">
+                  {currentLens.kpi3}
+                </span>
               </div>
             </div>
 
@@ -545,7 +564,9 @@ export function SpineSelfOrganizingLanding() {
         <div className="spine-container">
           <div className="text-center max-w-2xl mx-auto mb-14">
             <div className="spine-eyebrow">TRUST CENTER</div>
-            <h2 className="spine-headline-lg text-[var(--iw-text-primary)]">Trust is architectural.</h2>
+            <h2 className="spine-headline-lg text-[var(--iw-text-primary)]">
+              Trust is architectural.
+            </h2>
             <p className="spine-body-lg text-[var(--iw-text-secondary)] mt-3">
               We never ask for credentials in the browser, never execute destructive mutations
               without verification, and provide end-to-end action lineage.
@@ -557,7 +578,9 @@ export function SpineSelfOrganizingLanding() {
               <div className="flex items-center gap-2 mb-3 text-xs font-mono text-[var(--iw-success)]">
                 <ShieldCheck className="w-4 h-4" /> Zero Client Credentials
               </div>
-              <h3 className="text-base font-bold text-[var(--iw-text-primary)] mb-2">Server-Side Ingress</h3>
+              <h3 className="text-base font-bold text-[var(--iw-text-primary)] mb-2">
+                Server-Side Ingress
+              </h3>
               <p className="text-xs text-[var(--iw-text-secondary)] leading-relaxed">
                 OAuth tokens, SAML identities, and API credentials remain in the isolated backend
                 execution environment. The client only sees bounded, ephemeral context projections.
@@ -567,7 +590,9 @@ export function SpineSelfOrganizingLanding() {
               <div className="flex items-center gap-2 mb-3 text-xs font-mono text-[var(--iw-primary)]">
                 <Lock className="w-4 h-4" /> Policy-Gated Mutation
               </div>
-              <h3 className="text-base font-bold text-[var(--iw-text-primary)] mb-2">Explicit Risk Tiers</h3>
+              <h3 className="text-base font-bold text-[var(--iw-text-primary)] mb-2">
+                Explicit Risk Tiers
+              </h3>
               <p className="text-xs text-[var(--iw-text-secondary)] leading-relaxed">
                 Every tool execution is classified into Risk Class 1 (Read), Risk Class 2 (Draft),
                 or Risk Class 3 (Consequential). Consequential actions require explicit human
@@ -578,7 +603,9 @@ export function SpineSelfOrganizingLanding() {
               <div className="flex items-center gap-2 mb-3 text-xs font-mono text-[var(--iw-info)]">
                 <RefreshCw className="w-4 h-4" /> Closed Execution Loop
               </div>
-              <h3 className="text-base font-bold text-[var(--iw-text-primary)] mb-2">Provider Reconciliation</h3>
+              <h3 className="text-base font-bold text-[var(--iw-text-primary)] mb-2">
+                Provider Reconciliation
+              </h3>
               <p className="text-xs text-[var(--iw-text-secondary)] leading-relaxed">
                 No proposed action is marked complete until the external provider confirms the write
                 with an immutable transaction receipt.
@@ -593,7 +620,9 @@ export function SpineSelfOrganizingLanding() {
         <div className="spine-container">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <div className="spine-eyebrow">THE CONTINUITY LOOP</div>
-            <h2 className="spine-headline-lg text-[var(--iw-text-primary)]">The loop does not reset.</h2>
+            <h2 className="spine-headline-lg text-[var(--iw-text-primary)]">
+              The loop does not reset.
+            </h2>
             <p className="spine-body-lg text-[var(--iw-text-secondary)] mt-3">
               Every completed cycle leaves context behind for the next one — decisions, evidence,
               outcomes, relationships, knowledge. The work gets smarter because the context stays.
@@ -636,8 +665,12 @@ export function SpineSelfOrganizingLanding() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
             <div className="spine-card">
-              <div className="text-xs font-mono uppercase text-[var(--iw-text-muted)] mb-1">Starter</div>
-              <h3 className="text-xl font-bold text-[var(--iw-text-primary)] mb-2">Team Workspace</h3>
+              <div className="text-xs font-mono uppercase text-[var(--iw-text-muted)] mb-1">
+                Starter
+              </div>
+              <h3 className="text-xl font-bold text-[var(--iw-text-primary)] mb-2">
+                Team Workspace
+              </h3>
               <p className="text-xs text-[var(--iw-text-secondary)] mb-6">
                 For high-growth teams connecting up to 5 core operational systems.
               </p>
@@ -646,15 +679,16 @@ export function SpineSelfOrganizingLanding() {
                   <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Up to 15 team members
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> 5 Core Connectors (CRM, Support,
-                  Billing)
+                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> 5 Core Connectors (CRM,
+                  Support, Billing)
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Daily Brief & Signal Sweeps
+                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Daily Brief & Signal
+                  Sweeps
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Twin — prepares, proposes,
-                  waits for approval
+                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Twin — prepares,
+                  proposes, waits for approval
                 </li>
               </ul>
               <Link
@@ -669,8 +703,12 @@ export function SpineSelfOrganizingLanding() {
               <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[var(--iw-primary)] text-black text-[10px] font-bold font-mono px-3 py-0.5 rounded-full">
                 MOST POPULAR
               </div>
-              <div className="text-xs font-mono uppercase text-[var(--iw-primary)] mb-1">Growth</div>
-              <h3 className="text-xl font-bold text-[var(--iw-text-primary)] mb-2">Cross-Functional</h3>
+              <div className="text-xs font-mono uppercase text-[var(--iw-primary)] mb-1">
+                Growth
+              </div>
+              <h3 className="text-xl font-bold text-[var(--iw-text-primary)] mb-2">
+                Cross-Functional
+              </h3>
               <p className="text-xs text-[var(--iw-text-secondary)] mb-6">
                 For scaling companies unifying Sales, CS, Finance, and Eng.
               </p>
@@ -679,7 +717,8 @@ export function SpineSelfOrganizingLanding() {
                   <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Up to 50 team members
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Unlimited Connectors & Webhooks
+                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Unlimited Connectors &
+                  Webhooks
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Every domain projection
@@ -689,8 +728,8 @@ export function SpineSelfOrganizingLanding() {
                   consequential actions
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Provider Reconciliation Audit
-                  Logs
+                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Provider Reconciliation
+                  Audit Logs
                 </li>
               </ul>
               <Link href="/home" className="spine-btn spine-btn-primary w-full text-center text-xs">
@@ -699,23 +738,31 @@ export function SpineSelfOrganizingLanding() {
             </div>
 
             <div className="spine-card">
-              <div className="text-xs font-mono uppercase text-[var(--iw-text-muted)] mb-1">Enterprise</div>
-              <h3 className="text-xl font-bold text-[var(--iw-text-primary)] mb-2">Continuity Substrate</h3>
+              <div className="text-xs font-mono uppercase text-[var(--iw-text-muted)] mb-1">
+                Enterprise
+              </div>
+              <h3 className="text-xl font-bold text-[var(--iw-text-primary)] mb-2">
+                Continuity Substrate
+              </h3>
               <p className="text-xs text-[var(--iw-text-secondary)] mb-6">
                 Dedicated tenant infrastructure, custom MCP pools, and SLA guarantees.
               </p>
               <ul className="text-xs text-[var(--iw-text-secondary)] space-y-2 mb-8">
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Unlimited seats & tenants
+                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Unlimited seats &
+                  tenants
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Custom ESB connector adapters
+                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Custom ESB connector
+                  adapters
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Self-hosted MCP & LLM gateways
+                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Self-hosted MCP & LLM
+                  gateways
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Dedicated Slack & TAM support
+                  <Check className="w-3.5 h-3.5 text-[var(--iw-success)]" /> Dedicated Slack & TAM
+                  support
                 </li>
               </ul>
               <Link
@@ -732,7 +779,9 @@ export function SpineSelfOrganizingLanding() {
       {/* ===== FINAL CTA ===== */}
       <section className="spine-section text-center py-20">
         <div className="spine-container max-w-3xl mx-auto">
-          <h2 className="spine-headline-lg text-[var(--iw-text-primary)]">Your tools already contain the work.</h2>
+          <h2 className="spine-headline-lg text-[var(--iw-text-primary)]">
+            Your tools already contain the work.
+          </h2>
           <p className="spine-body-lg text-[var(--iw-text-secondary)] mt-3">
             SpineWorkspace turns it into a self-organizing operational environment.
           </p>
@@ -757,7 +806,10 @@ export function SpineSelfOrganizingLanding() {
             </div>
           </div>
           <div className="flex items-center gap-6 text-[var(--iw-text-secondary)]">
-            <Link href="/platform" className="hover:text-[var(--iw-text-primary)] transition-colors">
+            <Link
+              href="/platform"
+              className="hover:text-[var(--iw-text-primary)] transition-colors"
+            >
               Platform
             </Link>
             <Link
@@ -766,7 +818,10 @@ export function SpineSelfOrganizingLanding() {
             >
               Solutions
             </Link>
-            <Link href="/platform" className="hover:text-[var(--iw-text-primary)] transition-colors">
+            <Link
+              href="/platform"
+              className="hover:text-[var(--iw-text-primary)] transition-colors"
+            >
               Security
             </Link>
             <Link href="/pricing" className="hover:text-[var(--iw-text-primary)] transition-colors">

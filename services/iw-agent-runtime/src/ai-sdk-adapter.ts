@@ -65,13 +65,9 @@ export interface StreamOptions extends CompletionOptions {
  * OmniRoute exposes an OpenAI-compatible endpoint, so we use @ai-sdk/openai.
  */
 export function createOmniRouteAIProvider(config: AIProviderConfig = {}) {
-  const baseURL =
-    config.baseURL ||
-    process.env.OMNIROUTE_BASE_URL ||
-    "http://127.0.0.1:20128/v1";
+  const baseURL = config.baseURL || process.env.OMNIROUTE_BASE_URL || "http://127.0.0.1:20128/v1";
 
-  const apiKey =
-    config.apiKey || process.env.OMNIROUTE_API_KEY || "omniroute";
+  const apiKey = config.apiKey || process.env.OMNIROUTE_API_KEY || "omniroute";
 
   return createOpenAI({
     baseURL,
@@ -145,9 +141,7 @@ export class AISDKAdapter {
         (step.toolCalls || []).map((tc) => ({
           toolName: tc.toolName,
           args: tc.args as Record<string, unknown>,
-          result: (step.toolResults || []).find(
-            (tr) => tr.toolCallId === tc.toolCallId
-          )?.result,
+          result: (step.toolResults || []).find((tr) => tr.toolCallId === tc.toolCallId)?.result,
         }))
       ),
       finishReason: result.finishReason,
@@ -176,9 +170,7 @@ export class AISDKAdapter {
       maxTokens: options.maxTokens || 2000,
       tools: options.tools,
       maxSteps: options.maxSteps || 10,
-      onFinish: options.onFinish
-        ? ({ text }) => options.onFinish!(text)
-        : undefined,
+      onFinish: options.onFinish ? ({ text }) => options.onFinish!(text) : undefined,
     });
 
     for await (const chunk of result.textStream) {

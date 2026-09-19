@@ -42,7 +42,11 @@ export function SalesAnalyticsAdapter(props: SalesAnalyticsAdapterProps) {
 
   if (metrics.some((entity) => entity.entity_type.toLowerCase() !== "sales_metric")) {
     return (
-      <div role="status" aria-label="Sales analytics unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Sales analytics unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload carried records outside this view's declared entity kind.
       </div>
     );
@@ -50,7 +54,11 @@ export function SalesAnalyticsAdapter(props: SalesAnalyticsAdapterProps) {
 
   if (metrics.length === 0) {
     return (
-      <div role="status" aria-label="Empty sales analytics" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty sales analytics"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized sales metric records were returned for this view.
       </div>
     );

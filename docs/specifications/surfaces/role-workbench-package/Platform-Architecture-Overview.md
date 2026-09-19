@@ -27,7 +27,6 @@ Billing
 Deployments
 API Keys
 Security
- 
 
 Hard Constraints like connector aware routing in configuration manager, activcation manager, integration manager, disovery agent, schema agent, and all
 
@@ -930,4 +929,5 @@ Platform
 A separate **Configuration Manager** should normally be a shared control-plane service rather than a primary navigation module. Its effective configuration viewer may appear inside Administration, Integration Manager, Activation Hub, and individual resource detail pages.
 
 ---
+
 Powered by [AI Exporter](https://saveai.net)

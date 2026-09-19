@@ -1,6 +1,5 @@
 # 🔄 THE COMPLETE OPERATING LOOP (End-to-End Flow)
 
-
 > **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
@@ -25,7 +24,7 @@
 flowchart TB
     subgraph OPERATING_LOOP["The Complete SpineWorkspace Operating Loop"]
         direction TB
-        
+
         subgraph ORG["1. ORGANIZATION (L1)"]
             ORG_TITLE[ORGANIZATION
             Defines business direction]
@@ -37,7 +36,7 @@ flowchart TB
             RESPONSIBILITIES[Responsibilities]
             PRIORITIES[Priorities]
         end
-        
+
         subgraph WORK["2. HUMAN WORK (L2)"]
             WORK_TITLE[HUMAN WORK
             Translates objectives to action]
@@ -46,7 +45,7 @@ flowchart TB
             DOMAINS[Domains]
             ASSIGNED[ASSIGNED WORK]
         end
-        
+
         subgraph SPINE["3. ORGANIZATIONAL REALITY (L3)"]
             SPINE_TITLE[CANONICAL SPINE
             Authoritative truth]
@@ -56,7 +55,7 @@ flowchart TB
             EVENTS[Events]
             PROVENANCE[Provenance]
         end
-        
+
         subgraph PROJECTION["4. PROJECTION (L4)"]
             PROJ_TITLE[PROJECTION LAYER
             Role-specific views]
@@ -64,7 +63,7 @@ flowchart TB
             RBAC[RBAC]
             CONTEXT[Context Assembly]
         end
-        
+
         subgraph USER_EXP["5. USER EXPERIENCE (L5)"]
             UEX_TITLE[USER WORKBENCH
             Human surface]
@@ -72,7 +71,7 @@ flowchart TB
             APPR[Approvals]
             MON[Monitoring]
         end
-        
+
         subgraph AI_WORK["6. AI WORK (L6)"]
             AI_TITLE[TWIN + TWIN WORKBENCH
             AI operational environment]
@@ -80,7 +79,7 @@ flowchart TB
             PLAN[Planning]
             DELEG[Delegation]
         end
-        
+
         subgraph COORDINATION["7. WORK COORDINATION (L7)"]
             COORD_TITLE[WORK GRAPH + ALLOCATION
             Work lifecycle management]
@@ -88,7 +87,7 @@ flowchart TB
             WA[Work Allocation]
             ASSIGN[Assignments]
         end
-        
+
         subgraph INTELLIGENCE["8. SPECIALIZED INTELLIGENCE (L8)"]
             INT_TITLE[COWORKER + AGENTS
             Domain-specific capabilities]
@@ -96,7 +95,7 @@ flowchart TB
             DA[Domain Agents]
             SA[Specialist Agents]
         end
-        
+
         subgraph EXECUTION["9. EXECUTION (L9)"]
             EXEC_TITLE[CAPABILITIES + WORKFLOWS
             Perform the work]
@@ -104,7 +103,7 @@ flowchart TB
             WF[Workflows]
             TOOLS[Tools]
         end
-        
+
         subgraph SOURCES["10. SOURCE SYSTEMS (L10)"]
             SOURCES_TITLE[CRM • ERP • BILLING
             Actual business state]
@@ -113,7 +112,7 @@ flowchart TB
             BILLING[Billing]
             COMMS[Communications]
         end
-        
+
         subgraph RECONCILIATION["11. RECONCILIATION (L11)"]
             RECON_TITLE[SYNC + VERIFY
             Close the loop]
@@ -121,7 +120,7 @@ flowchart TB
             VERIF[Verification]
             PROMOTE[Promotion to Spine]
         end
-        
+
         subgraph PLATFORM["12. PLATFORM (L12)"]
             PLAT_TITLE[INTEGRATEWISE SUBSTRATE
             Enabling infrastructure]
@@ -133,7 +132,7 @@ flowchart TB
             COMMUNICATIONS[Communications]
             INFRA[Infrastructure]
         end
-        
+
         %% Connections
         ORG_TITLE --> WORK_TITLE
         WORK_TITLE --> SPINE_TITLE
@@ -146,7 +145,7 @@ flowchart TB
         EXEC_TITLE --> SOURCES_TITLE
         SOURCES_TITLE --> RECON_TITLE
         RECON_TITLE --> SPINE_TITLE
-        
+
         PLAT_TITLE -.-> ORG_TITLE
         PLAT_TITLE -.-> WORK_TITLE
         PLAT_TITLE -.-> SPINE_TITLE
@@ -158,7 +157,7 @@ flowchart TB
         PLAT_TITLE -.-> EXEC_TITLE
         PLAT_TITLE -.-> SOURCES_TITLE
         PLAT_TITLE -.-> RECON_TITLE
-        
+
         subgraph DATA_FLOW["Data Flow"]
             DF1[Organization Goals] --> DF2[Human Work]
             DF2 --> DF3[Canonical Spine]
@@ -173,7 +172,7 @@ flowchart TB
             DF11 --> DF3
         end
     end
-    
+
     style OPERATING_LOOP fill:#f96,stroke:#333
     style ORG fill:#ff9,stroke:#333
     style WORK fill:#ff9,stroke:#333
@@ -195,7 +194,8 @@ flowchart TB
 ## 🎯 THE SIMPLIFIED LOOP (7 Steps)
 
 Your final statement was:
-> *"The architecture can be reduced to seven layers"*
+
+> _"The architecture can be reduced to seven layers"_
 
 Here it is:
 
@@ -203,28 +203,28 @@ Here it is:
 flowchart TB
     subgraph SIMPLE_LOOP["The 7-Layer Simplified Loop"]
         direction TB
-        
+
         L1[1. ORGANIZATION
         Goals, objectives, responsibilities, outcomes]
-        
+
         L2[2. WORK
         The actual business work that needs to move]
-        
+
         L3[3. SPINE
         Canonical organizational truth + continuity]
-        
+
         L4[4. PROJECTION
         Role/domain/user-specific operational reality]
-        
+
         L5[5. HUMAN + TWIN
         Shared work and work allocation]
-        
+
         L6[6. EXECUTION
         Agents + workflows + APIs + MCP + tools]
-        
+
         L7[7. SOURCE SYSTEMS
         Actual external business state]
-        
+
         L1 --> L2
         L2 --> L3
         L3 --> L4
@@ -232,12 +232,12 @@ flowchart TB
         L5 --> L6
         L6 --> L7
         L7 --> |Reconciliation| L3
-        
+
         subgraph PLATFORM["Platform (Underneath All)"]
             PF[Identity | Connectivity | AI | Governance
             Infrastructure | Execution | Communications]
         end
-        
+
         PF -.-> L1
         PF -.-> L2
         PF -.-> L3
@@ -246,7 +246,7 @@ flowchart TB
         PF -.-> L6
         PF -.-> L7
     end
-    
+
     style SIMPLE_LOOP fill:#f96,stroke:#333
     style L1 fill:#ff9,stroke:#333
     style L2 fill:#ff9,stroke:#333
@@ -271,28 +271,28 @@ flowchart TB
         PROJECTION --> WORKBENCH[WORKBENCH]
         WORKBENCH --> HUMAN_TWIN[HUMAN ↔ TWIN]
         HUMAN_TWIN --> WORK_ALLOCATION[WORK ALLOCATION]
-        
+
         WORK_ALLOCATION --> HUMAN[HUMAN]
         WORK_ALLOCATION --> AI[AI]
-        
+
         AI --> AGENTS[Agents]
         AI --> TOOLS[Tools]
         AI --> WORKFLOWS[Workflows]
-        
+
         AGENTS & TOOLS & WORKFLOWS --> SOURCE_SYSTEMS[SOURCE SYSTEMS]
         SOURCE_SYSTEMS --> ACTUAL_STATE[ACTUAL STATE]
         ACTUAL_STATE --> RECONCILIATION[RECONCILIATION]
         RECONCILIATION --> CANONICAL_SPINE
-        
+
         CANONICAL_SPINE --> CONTINUITY[CONTINUITY]
         CONTINUITY --> NEXT_WORK[NEXT WORK]
         NEXT_WORK --> WORK
     end
-    
+
     subgraph PLATFORM2["Platform Enables All"]
         PF2[IntegrateWise Platform Substrate]
     end
-    
+
     PF2 -.-> ORG_GOAL
     PF2 -.-> WORK
     PF2 -.-> CANONICAL_SPINE
@@ -303,7 +303,7 @@ flowchart TB
     PF2 -.-> AI
     PF2 -.-> SOURCE_SYSTEMS
     PF2 -.-> RECONCILIATION
-    
+
     style CYCLE fill:#f96,stroke:#333
     style PLATFORM2 fill:#ff9,stroke:#333,stroke-width:4px
 ```
@@ -324,7 +324,7 @@ This is the core problem your entire architecture converges around.
 flowchart TB
     subgraph FINAL["The Final Statement"]
         TITLE[SpineWorkspace Architecture]
-        
+
         subgraph STATEMENT["The Statement:"]
             S1[IntegrateWise builds SpineWorkspace]
             S2[to give humans and AI a shared, governed way]
@@ -336,14 +336,14 @@ flowchart TB
             S8[and connectivity to execute and reconcile work]
             S9[across the systems an organization already uses.]
         end
-        
+
         subgraph QUESTION["The Deepest Question:"]
             Q[For this piece of work, given the current business context,
             who—or what—should do what next, under whose authority,
             using which capability, until the desired business outcome
             is achieved?]
         end
-        
+
         TITLE --> S1
         S1 --> S2
         S2 --> S3
@@ -355,7 +355,7 @@ flowchart TB
         S8 --> S9
         S9 --> QUESTION
     end
-    
+
     style FINAL fill:#f96,stroke:#333
     style STATEMENT fill:#ff9,stroke:#333
     style QUESTION fill:#bbf,stroke:#333,stroke-width:2px
@@ -379,7 +379,7 @@ flowchart LR
         BS --> BO[Better Business Outcomes]
         BO --> IE[Improved Economics]
     end
-    
+
     subgraph INPUTS["Inputs (What We Provide)"]
         I1[Spine Fabric: Contextual Business Memory]
         I2[Projection Layer: Role-Specific Views]
@@ -387,13 +387,13 @@ flowchart LR
         I4[Work Coordination: Work Graph + Allocation]
         I5[Platform: Enabling Infrastructure]
     end
-    
+
     I1 --> SC
     I2 --> CA
     I3 --> HJ & AL
     I4 --> CA & GE
     I5 --> |enables all| SC & CA & HJ & AL & GE & OC
-    
+
     style VALUE_CHAIN fill:#9f9,stroke:#333
     style INPUTS fill:#bbf,stroke:#333
 ```
@@ -414,10 +414,10 @@ flowchart TB
         I7[Optimization: Optimize for outcomes, not AI activity]
         I8[Allocation: Twin is sole orchestrator]
     end
-    
+
     INVARIANTS --> LOOP[The Operating Loop]
     LOOP --> |respects| INVARIANTS
-    
+
     style INVARIANTS fill:#ff9,stroke:#333,stroke-width:2px
     style LOOP fill:#f96,stroke:#333
 ```
@@ -433,38 +433,38 @@ flowchart TB
             W1[SPINE
             What is actually true?]
         end
-        
+
         subgraph WORLD2[World 2: Operational Working World]
             W2[OPERATIONAL PLANE
             What are we working with?]
         end
-        
+
         subgraph WORLD3[World 3: Human Operational World]
             W3[USER WORKBENCH
             What does this user need?]
         end
-        
+
         subgraph PLATFORM[Platform]
             P[INTEGRATEWISE SUBSTRATE
             Enables all worlds]
         end
-        
+
         W1 --> |Projection Engine| W2
         W2 --> |Context Assembly| W3
         W3 --> |User Actions| W2
         W2 --> |Promotion Gate| W1
-        
+
         P -.-> W1
         P -.-> W2
         P -.-> W3
-        
+
         subgraph AI_BOUNDARY["AI Authority Boundary"]
             AI[AI / Twin / Agents]
             AI --> |operates on| W2
             AI -.- |CANNOT directly access| W1
         end
     end
-    
+
     style THREE_WORLDS_LOOP fill:#f96,stroke:#333
     style WORLD1 fill:#f96,stroke:#333,stroke-width:4px
     style WORLD2 fill:#bbf,stroke:#333,stroke-width:4px

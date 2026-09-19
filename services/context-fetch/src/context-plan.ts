@@ -273,7 +273,12 @@ export function deriveBusinessContext(
       unitKey: "unit",
       dateKey: "target_date",
     },
-    { dimension: "current_value", label: "Current value", valueKey: "current_value", unitKey: "unit" },
+    {
+      dimension: "current_value",
+      label: "Current value",
+      valueKey: "current_value",
+      unitKey: "unit",
+    },
   ];
 
   const kpis = KPI_DIMENSIONS.map((d) => {
@@ -442,10 +447,7 @@ export function createContextFetchService(ports: ContextFetchPorts) {
             unresolvedLinkCount: entityContext.unresolvedLinks.length,
           },
           returnState: { ...request.returnState },
-          businessContext: deriveBusinessContext(
-            snapshot.selectionFields,
-            snapshot.objectiveChain
-          ),
+          businessContext: deriveBusinessContext(snapshot.selectionFields, snapshot.objectiveChain),
           expiresAt: ports.expiresAt(now),
         };
 

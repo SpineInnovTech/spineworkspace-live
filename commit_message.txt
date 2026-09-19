@@ -1,0 +1,24 @@
+🧠 Twin: Delegate approved proposals to ACT_QUEUE
+
+### 💡 What
+Modified `coordinateApprovedActions` in the Twin orchestrator to dispatch approved proposals to `ACT_QUEUE` for execution using the existing `dispatchApproved` utility from `coordination.ts`. Added missing `ACT_QUEUE` bindings to the Twin orchestrator's `wrangler.toml` across all environments.
+
+### 🎯 Why
+Prevents Twin from dropping approved proposals or trying to execute them directly, ensuring a strict proposal → approval → governed execution loop. By delegating to the `act` service via `ACT_QUEUE`, we maintain the separation between contextual reasoning and consequential operations.
+
+### 🧩 Context
+- `ACT_QUEUE`: The main execution queue for the `act` capability runtime
+- `coordinateApprovedActions`: Twin's routine that dispatches approved proposals
+- `dispatchApproved`: Existing queue dispatcher utility that was missing the hook into the orchestrator loop
+
+### 🛡 Governance
+Replaces a `TODO` with an authorized, decoupled delegation path to the governed execution capabilities. Preserves the boundary between Twin reasoning (read/propose) and consequential execution (write).
+
+### 📊 Impact
+Ensures that Twin proposals, once approved, are actually executed by Hermes/Act. Previously they were dropped due to a `TODO`.
+
+### 🔬 Measurement
+Review `wrangler.toml` to verify `ACT_QUEUE` is bound. Review `src/index.ts` to verify `dispatchApproved` is called when approved proposals are found during the orchestration loop.
+
+### 🧾 Evidence
+Codebase search revealed that `ACT_QUEUE` was already used correctly in `coordination.ts`'s `dispatchApproved` method, but `dispatchApproved` was never called by the main Orchestrator loop due to an incomplete `TODO`.

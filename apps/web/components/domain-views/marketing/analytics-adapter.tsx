@@ -34,14 +34,22 @@ export function AnalyticsAdapter(props: AnalyticsAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty marketing analytics" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty marketing analytics"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized marketing metrics were returned for this view.
       </div>
     );
   }
   if (metrics.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Marketing analytics unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Marketing analytics unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only marketing metric records for this view.
       </div>
     );
@@ -101,13 +109,16 @@ export function AnalyticsAdapter(props: AnalyticsAdapterProps) {
                     </div>
                   </td>
                   <td className="p-3 font-mono text-xs font-semibold">
-                    {value !== null ? `${value.toLocaleString()}${unit ? ` ${unit}` : ""}` : NOT_AVAILABLE}
+                    {value !== null
+                      ? `${value.toLocaleString()}${unit ? ` ${unit}` : ""}`
+                      : NOT_AVAILABLE}
                   </td>
                   <td className="p-3 font-mono text-xs">
                     {trend !== null ? `${trend > 0 ? "+" : ""}${trend}%` : NOT_AVAILABLE}
                   </td>
                   <td className="p-3 text-xs text-muted-foreground">
-                    {metadataText(entity, "period", "period_label", "reporting_period") ?? NOT_AVAILABLE}
+                    {metadataText(entity, "period", "period_label", "reporting_period") ??
+                      NOT_AVAILABLE}
                   </td>
                   <td className="p-3">
                     <SignalPill signals={signalsForEntity(entity, props.signals)} />

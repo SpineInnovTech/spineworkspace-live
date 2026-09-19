@@ -78,12 +78,12 @@ If it conflicts with a binding canonical contract or ADR:
 Every actor — human or agent — resolves through One Access to one of four
 profiles. Full matrix: `docs/canon/ACCESS_AND_PROFILES.md`.
 
-| Profile | Environments | Rule of thumb |
-| --- | --- | --- |
-| Base / Platform Owner | local, dev, test, prod | Platform administration, not customer content |
-| Development Environment | local, dev, test | Bounded changes + evidence; never production data |
-| Customer Zero | customer-zero env | Full product loop inside one tenant boundary |
-| External Customer | production | Tenant-scoped, entitlement-scoped product loop |
+| Profile                 | Environments           | Rule of thumb                                     |
+| ----------------------- | ---------------------- | ------------------------------------------------- |
+| Base / Platform Owner   | local, dev, test, prod | Platform administration, not customer content     |
+| Development Environment | local, dev, test       | Bounded changes + evidence; never production data |
+| Customer Zero           | customer-zero env      | Full product loop inside one tenant boundary      |
+| External Customer       | production             | Tenant-scoped, entitlement-scoped product loop    |
 
 If the active profile cannot be determined, assume the narrowest and ask.
 Tenant scoping (R20) is mandatory on every query. Deployment status is always
@@ -184,40 +184,40 @@ This is the TypeScript schema layer. Key files:
 
 ### Core architecture
 
-| File | What it is |
-| --- | --- |
-| `spine-database-schema.ts` | Maps 1:1 to actual Neon + D1 tables (60+ interfaces) |
-| `account-anchor.ts` | Universal Account Anchor, BridgeKeys, ActivityCounters, Connector governance |
-| `universal-envelope.ts` | Universal Spine Record Envelope (26 fields) |
-| `entities.ts` | Root concepts (Organization, Person, Team, etc.) |
+| File                       | What it is                                                                   |
+| -------------------------- | ---------------------------------------------------------------------------- |
+| `spine-database-schema.ts` | Maps 1:1 to actual Neon + D1 tables (60+ interfaces)                         |
+| `account-anchor.ts`        | Universal Account Anchor, BridgeKeys, ActivityCounters, Connector governance |
+| `universal-envelope.ts`    | Universal Spine Record Envelope (26 fields)                                  |
+| `entities.ts`              | Root concepts (Organization, Person, Team, etc.)                             |
 
 ### Domain schemas
 
-| File | Domains covered |
-| --- | --- |
-| `account-intelligence.ts` | Account Intelligence (14 tables, 233 fields) |
-| `domain-schemas/account-success-domain.ts` | Account Success + Technical Account Success |
-| `domain-schemas/revenue-domain.ts` | Sales + Marketing + Content |
-| `domain-schemas/operations-domain.ts` | Finance/RevOps + Business Ops + Ops |
-| `domain-schemas/product-service-domain.ts` | Product Engineering + Service + Support |
-| `domain-schemas/internal-domain.ts` | Personal + HR + Legal + Founder Ops |
+| File                                       | Domains covered                              |
+| ------------------------------------------ | -------------------------------------------- |
+| `account-intelligence.ts`                  | Account Intelligence (14 tables, 233 fields) |
+| `domain-schemas/account-success-domain.ts` | Account Success + Technical Account Success  |
+| `domain-schemas/revenue-domain.ts`         | Sales + Marketing + Content                  |
+| `domain-schemas/operations-domain.ts`      | Finance/RevOps + Business Ops + Ops          |
+| `domain-schemas/product-service-domain.ts` | Product Engineering + Service + Support      |
+| `domain-schemas/internal-domain.ts`        | Personal + HR + Legal + Founder Ops          |
 
 ### KPI and signal layer
 
-| File | What it is |
-| --- | --- |
-| `kpi.ts` | 71 KPIs with 12 business context fields each |
-| `kpi-families.ts` | 13 KPI families with signal→work chains |
-| `signal.ts` | Signal contract (26 fields) + createSignalFromKPI |
-| `work.ts` | Work contract (32 fields) |
+| File              | What it is                                        |
+| ----------------- | ------------------------------------------------- |
+| `kpi.ts`          | 71 KPIs with 12 business context fields each      |
+| `kpi-families.ts` | 13 KPI families with signal→work chains           |
+| `signal.ts`       | Signal contract (26 fields) + createSignalFromKPI |
+| `work.ts`         | Work contract (32 fields)                         |
 
 ### Business context
 
-| File | What it is |
-| --- | --- |
-| `business-context.ts` | 10 Universal Field Groups + 13 Domain Context interfaces |
-| `business-domain-coverage.ts` | 13 domain coverage registrations |
-| `canonical-object-inventory.ts` | Full field definitions for 32 canonical objects |
+| File                            | What it is                                               |
+| ------------------------------- | -------------------------------------------------------- |
+| `business-context.ts`           | 10 Universal Field Groups + 13 Domain Context interfaces |
+| `business-domain-coverage.ts`   | 13 domain coverage registrations                         |
+| `canonical-object-inventory.ts` | Full field definitions for 32 canonical objects          |
 
 ---
 
@@ -376,12 +376,12 @@ Evidence: docs/evidence/2026-09-15/kpi-signal-foundation.md
 
 Proof burden scales with blast radius:
 
-| Level | Examples | Required |
-| --- | --- | --- |
-| L0 Mechanical | Typo, formatting, comment, docs-only | `Proof: n/a — <reason>`; Boundary/Trace recommended |
-| L1 Local behavior | Pure function, schema type, mapper, UI component, test fix | Real `Proof` + `Boundary` + `Trace` |
-| L2 Product/runtime | DB write, auth, queue/event, signal, Work, UI projection, external action | L1 + changelog entry + evidence artifact |
-| L3 Release/security | Deploy, auth change, migration, provider, data change, policy | L2 + release evidence + rollout/rollback notes |
+| Level               | Examples                                                                  | Required                                            |
+| ------------------- | ------------------------------------------------------------------------- | --------------------------------------------------- |
+| L0 Mechanical       | Typo, formatting, comment, docs-only                                      | `Proof: n/a — <reason>`; Boundary/Trace recommended |
+| L1 Local behavior   | Pure function, schema type, mapper, UI component, test fix                | Real `Proof` + `Boundary` + `Trace`                 |
+| L2 Product/runtime  | DB write, auth, queue/event, signal, Work, UI projection, external action | L1 + changelog entry + evidence artifact            |
+| L3 Release/security | Deploy, auth change, migration, provider, data change, policy             | L2 + release evidence + rollout/rollback notes      |
 
 Rules:
 
@@ -403,7 +403,7 @@ Rules:
   `SPINE-SEC`, `SPINE-DOC` — see `docs/CHANGELOG.md` header). `Evidence:` links
   the artifact under `docs/evidence/YYYY-MM-DD/`.
 - Docs-only commits still carry proof — `Proof: docs-only change; no runtime
-  behavior affected`.
+behavior affected`.
 - Evidence is redaction-first: no tokens, customer identifiers, unredacted
   screenshots, or raw infra config — see `docs/evidence/README.md`.
 - Enforcement: `scripts/check-commit-proof.mjs` validates HEAD or any ref
@@ -484,15 +484,15 @@ Rules:
 
 All migrations live in `sql-migrations/`. Key ones:
 
-| Migration | What it does |
-| --- | --- |
-| `055_adaptive_spine_12x11_full.sql` | Complete Neon schema: 12 departments × 11 industries |
-| `080_canonical_spine_entities.sql` | D1 entity store, relationships, timeline, resolution |
-| `033_spine_accounts_intelligence.sql` | Account intelligence tables |
-| `051_tenant_spine_config.sql` | Tenant configuration |
-| `085_spine_mapping_plane.sql` | Versioned field mapping |
-| `086_spine_operational_business_expected_fields.sql` | Expected fields per entity type |
-| `087_neon_operational_business_views.sql` | Neon views for operational data |
+| Migration                                            | What it does                                         |
+| ---------------------------------------------------- | ---------------------------------------------------- |
+| `055_adaptive_spine_12x11_full.sql`                  | Complete Neon schema: 12 departments × 11 industries |
+| `080_canonical_spine_entities.sql`                   | D1 entity store, relationships, timeline, resolution |
+| `033_spine_accounts_intelligence.sql`                | Account intelligence tables                          |
+| `051_tenant_spine_config.sql`                        | Tenant configuration                                 |
+| `085_spine_mapping_plane.sql`                        | Versioned field mapping                              |
+| `086_spine_operational_business_expected_fields.sql` | Expected fields per entity type                      |
+| `087_neon_operational_business_views.sql`            | Neon views for operational data                      |
 
 ---
 
@@ -521,6 +521,7 @@ All migrations live in `sql-migrations/`. Key ones:
 ### The schema is now comprehensive but not yet wired
 
 The TypeScript types exist but they're not yet connected to:
+
 - The actual Neon Postgres queries in `neon-workbench.ts`
 - The projection engine
 - The workbench UI
@@ -529,6 +530,7 @@ The TypeScript types exist but they're not yet connected to:
 ### The connective tissue is defined but not enforced
 
 `BridgeKeys` (20 foreign keys) and `AccountActivityCounters` (45 counters) are defined in `account-anchor.ts` but not yet:
+
 - Populated by the normalizer
 - Queried by the projection engine
 - Displayed in the workbench
@@ -540,6 +542,7 @@ The TypeScript types exist but they're not yet connected to:
 ### The KPI enrichment is complete but not surfaced
 
 71 KPIs have `business_question`, `decision_impact`, `data_sources`, `good_looks_like`, `bad_looks_like` etc. but these aren't yet:
+
 - Used by the Twin for context assembly
 - Shown in the workbench
 - Used for signal generation
@@ -576,10 +579,10 @@ Work, Twin, Spine, Business Context, and other upstream systems express semantic
 
 The system that owns the connection retains responsibility for that connection.
 
-* A ChatGPT-hosted Salesforce connection remains host controlled.
-* A customer-operated Salesforce MCP remains customer controlled.
-* A Pipedream-managed connection remains managed-provider controlled.
-* An IW-native Salesforce adapter may use IntegrateWise-owned connection infrastructure.
+- A ChatGPT-hosted Salesforce connection remains host controlled.
+- A customer-operated Salesforce MCP remains customer controlled.
+- A Pipedream-managed connection remains managed-provider controlled.
+- An IW-native Salesforce adapter may use IntegrateWise-owned connection infrastructure.
 
 Spine retains connection references, capability metadata, provenance, authority information, health state, execution evidence, and reconciliation state **without taking custody** of the underlying provider credential.
 
@@ -588,6 +591,7 @@ Spine retains connection references, capability metadata, provenance, authority 
 Every external execution begins as a `CapabilityIntent`. The Capability Resolver determines whether an authorized execution capability exists.
 
 Resolution order:
+
 1. Resolve an eligible host-controlled capability.
 2. If none exists, resolve an eligible managed-provider capability.
 3. If none exists, resolve an eligible IW-native adapter.
@@ -767,6 +771,7 @@ Controlled Beta**.
 6. `packages/spine-schema/src/kpi.ts` — The KPI catalog with business context
 
 <!-- PERPLEXITY-MCP-START -->
+
 # Perplexity MCP Server
 
 ## Available Tools
@@ -797,15 +802,17 @@ Controlled Beta**.
 
 ## Model Selection
 
-| Tool | Default Model | Best For |
-|------|--------------|----------|
-| perplexity_search | pplx_pro | General web search |
-| perplexity_reason | claude46sonnetthinking | Step-by-step analysis |
-| perplexity_research | pplx_alpha | Deep research reports |
-| perplexity_compute | pplx_asi | Complex multi-step tasks |
+| Tool                | Default Model          | Best For                 |
+| ------------------- | ---------------------- | ------------------------ |
+| perplexity_search   | pplx_pro               | General web search       |
+| perplexity_reason   | claude46sonnetthinking | Step-by-step analysis    |
+| perplexity_research | pplx_alpha             | Deep research reports    |
+| perplexity_compute  | pplx_asi               | Complex multi-step tasks |
+
 <!-- PERPLEXITY-MCP-END -->
 
 <!-- BEGIN AWS Agent Toolkit rules -->
+
 # AWS Guidance for the new AWS experience
 
 This user has signed up for the new AWS experience. This experience lets you sign into AWS using a social provider and requires the following additional context.

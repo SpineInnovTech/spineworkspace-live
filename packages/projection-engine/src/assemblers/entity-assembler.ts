@@ -99,7 +99,9 @@ export class EntityAssembler {
             }
 
             // Legacy format - map inline (deprecated, will be removed)
-            console.warn("[EntityAssembler] Legacy entity format detected, use canonical Spine Fabric format");
+            console.warn(
+              "[EntityAssembler] Legacy entity format detected, use canonical Spine Fabric format"
+            );
             return list.map((item: any) => {
               const meta =
                 typeof item.metadata === "string" ? JSON.parse(item.metadata) : item.metadata || {};
@@ -171,40 +173,47 @@ export class EntityAssembler {
         .all();
 
       // Map D1 rows to canonical Spine Fabric entities
-      const canonicalEntities: CanonicalEntityEnvelope[] = (results.results || []).map((row: any) => {
-        const meta = row.metadata
-          ? typeof row.metadata === "string"
-            ? JSON.parse(row.metadata)
-            : row.metadata
-          : {};
+      const canonicalEntities: CanonicalEntityEnvelope[] = (results.results || []).map(
+        (row: any) => {
+          const meta = row.metadata
+            ? typeof row.metadata === "string"
+              ? JSON.parse(row.metadata)
+              : row.metadata
+            : {};
 
-        return {
-          canonical_id: row.id,
-          entity_type: row.entity_type,
-          tenant_id: row.tenant_id,
-          version: meta.version || 1,
-          valid_from: row.created_at,
-          valid_until: null,
-          payload: {
-            ...meta,
-            name: row.name ?? meta.name,
-            status: row.status ?? meta.status,
-            source_tool: row.source_tool ?? meta.source_tool,
-            source_id: row.source_id ?? meta.source_id,
-          },
-          evidence_refs: meta.evidence_refs || [],
-          permissions: meta.permissions || { readers: [], writers: [], deleters: [], capabilities: [] },
-          metadata: {
-            tags: meta.tags || [],
-            labels: meta.labels || {},
-            custom: meta.custom || {},
-            created_at: row.created_at,
-            updated_at: row.updated_at,
-            created_by: meta.created_by || "system",
-            updated_by: meta.updated_by || "system",
-          },
-        };
-      });
+          return {
+            canonical_id: row.id,
+            entity_type: row.entity_type,
+            tenant_id: row.tenant_id,
+            version: meta.version || 1,
+            valid_from: row.created_at,
+            valid_until: null,
+            payload: {
+              ...meta,
+              name: row.name ?? meta.name,
+              status: row.status ?? meta.status,
+              source_tool: row.source_tool ?? meta.source_tool,
+              source_id: row.source_id ?? meta.source_id,
+            },
+            evidence_refs: meta.evidence_refs || [],
+            permissions: meta.permissions || {
+              readers: [],
+              writers: [],
+              deleters: [],
+              capabilities: [],
+            },
+            metadata: {
+              tags: meta.tags || [],
+              labels: meta.labels || {},
+              custom: meta.custom || {},
+              created_at: row.created_at,
+              updated_at: row.updated_at,
+              created_by: meta.created_by || "system",
+              updated_by: meta.updated_by || "system",
+            },
+          };
+        }
+      );
 
       // Use mapping functions to convert to view models
       return mapSpineEntitiesToView(canonicalEntities);
@@ -215,7 +224,9 @@ export class EntityAssembler {
   }
 
   private normalizeDepartment(department: string): string {
-    return EntityAssembler.DEPARTMENT_SLUG_MAP[department.toLowerCase()] || department.toUpperCase();
+    return (
+      EntityAssembler.DEPARTMENT_SLUG_MAP[department.toLowerCase()] || department.toUpperCase()
+    );
   }
 
   private getEntityTypesForDepartment(department: string): string[] {
@@ -246,7 +257,17 @@ export class EntityAssembler {
         "event",
         "ticket",
       ],
-      SALES: ["account", "person", "deal", "opportunity", "lead", "task", "signal", "event", "document"],
+      SALES: [
+        "account",
+        "person",
+        "deal",
+        "opportunity",
+        "lead",
+        "task",
+        "signal",
+        "event",
+        "document",
+      ],
       REVOPS: ["account", "deal", "person", "signal", "event", "document", "task", "metric"],
       MARKETING: ["account", "person", "campaign", "lead", "signal", "event", "document", "task"],
       SUPPORT: ["ticket", "incident", "account", "person", "signal", "event", "document", "task"],
@@ -260,12 +281,51 @@ export class EntityAssembler {
         "document",
         "event",
       ],
-      PROJECT_MANAGEMENT: ["project", "task", "sprint", "milestone", "risk", "person", "signal", "document"],
+      PROJECT_MANAGEMENT: [
+        "project",
+        "task",
+        "sprint",
+        "milestone",
+        "risk",
+        "person",
+        "signal",
+        "document",
+      ],
       FINANCE: ["account", "invoice", "payment", "person", "signal", "document", "event", "task"],
       HUMAN_RESOURCES: ["employee", "candidate", "person", "task", "signal", "document", "event"],
-      LEGAL: ["contract", "clause", "nda", "account", "person", "risk", "signal", "document", "task"],
-      PROCUREMENT: ["vendor", "contract", "invoice", "person", "signal", "document", "event", "task"],
-      BIZOPS: ["process", "workflow", "project", "task", "resource", "account", "person", "signal", "document", "event"],
+      LEGAL: [
+        "contract",
+        "clause",
+        "nda",
+        "account",
+        "person",
+        "risk",
+        "signal",
+        "document",
+        "task",
+      ],
+      PROCUREMENT: [
+        "vendor",
+        "contract",
+        "invoice",
+        "person",
+        "signal",
+        "document",
+        "event",
+        "task",
+      ],
+      BIZOPS: [
+        "process",
+        "workflow",
+        "project",
+        "task",
+        "resource",
+        "account",
+        "person",
+        "signal",
+        "document",
+        "event",
+      ],
       PERSONAL: ["person", "task", "document", "event", "note", "signal", "engagement", "goal"],
     };
     const baseTypes = map[normalized] || map.BIZOPS;

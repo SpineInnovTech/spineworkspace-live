@@ -80,9 +80,7 @@ export function SignInFlow() {
             {user && (
               <p className="text-sm text-muted-foreground">
                 Signed in as{" "}
-                <span className="font-medium text-foreground">
-                  {user.name || user.email}
-                </span>
+                <span className="font-medium text-foreground">{user.name || user.email}</span>
               </p>
             )}
             <div className="rounded-md border border-border bg-muted/40 p-3 text-sm">

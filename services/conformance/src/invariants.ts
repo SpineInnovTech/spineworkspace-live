@@ -109,7 +109,8 @@ export const INVARIANTS: Record<string, Invariant> = {
       "The tool surface presented for a task is scoped to that task's declared capabilities and stays within a declared byte budget.",
     canon:
       "The MCP Hub deduplicates tools, applies dynamic projection filtering, anchors calls to entity, work, memory, and policy.",
-    source: "docs/canonical/ — controlling document not yet confirmed; MCP Pool is a retained contract per FOUNDER-CANON § 0.2",
+    source:
+      "docs/canonical/ — controlling document not yet confirmed; MCP Pool is a retained contract per FOUNDER-CANON § 0.2",
     clause: "host plugins and MCP",
     authority: "unverified",
     severity: "material",
@@ -118,8 +119,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     id: "INV-06",
     statement:
       "Catalog, capability and routing failures are surfaced. No empty catch swallows a resolution error into a silent fallback.",
-    canon:
-      "The system must not silently choose a value where tenant policy requires resolution.",
+    canon: "The system must not silently choose a value where tenant policy requires resolution.",
     source: "docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md",
     clause: "§ 57 Conflict States",
     authority: "verified",
@@ -166,8 +166,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     id: "GATE-01",
     statement:
       "Canonical business state is written only through the promotion path into services/spine/src/canonical-store.ts. Hermes, Twin, UI, capability implementations and raw SQL are not canonical writers.",
-    canon:
-      "Canonical truth written only through the governed promotion path into the Spine writer",
+    canon: "Canonical truth written only through the governed promotion path into the Spine writer",
     source: ".kiro/steering/integratewise-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-01",
     authority: "verified",
@@ -188,8 +187,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     id: "GATE-03",
     statement:
       "Human, Organization and AI continuity are governed scopes of the one Spine. No separate memory database or parallel continuity store holds independent authority.",
-    canon:
-      "Human/Org/AI continuity are governed scopes of one Spine; no separate memory products",
+    canon: "Human/Org/AI continuity are governed scopes of one Spine; no separate memory products",
     source: ".kiro/steering/integratewise-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-03",
     authority: "verified",
@@ -211,8 +209,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     id: "GATE-05",
     statement:
       "MCP Pool federates registration metadata, manifests, health and routing metadata only. Capability identity resolution stays with the Capability Fabric, and one source registers once.",
-    canon:
-      "MCP Pool federates metadata only; Fabric owns capability resolution",
+    canon: "MCP Pool federates metadata only; Fabric owns capability resolution",
     source: ".kiro/steering/integratewise-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-05",
     authority: "verified",
@@ -222,8 +219,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     id: "GATE-06",
     statement:
       "Spine Tools expose business-semantic operations with evidence and provenance. No storage-shaped tool (get_d1_row, read_kv, query_vector, get_embedding) and no raw SQL is reachable from runtime, model or agent code.",
-    canon:
-      "Spine Tools expose business meaning, never storage internals",
+    canon: "Spine Tools expose business meaning, never storage internals",
     source: ".kiro/steering/integratewise-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-06",
     authority: "verified",
@@ -245,8 +241,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     id: "GATE-08",
     statement:
       "Capability identity and plane classification belong to the enterprise capability, not to the vendor that executes it. No vendor-keyed capability id and no provider-specific business-context API.",
-    canon:
-      "Capability identity + plane independent of provider source",
+    canon: "Capability identity + plane independent of provider source",
     source: ".kiro/steering/integratewise-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-08",
     authority: "verified",
@@ -290,8 +285,7 @@ export const INVARIANTS: Record<string, Invariant> = {
     id: "GATE-12",
     statement:
       "Usable ecosystem models, agents, MCPs, workflows, provider APIs and runtimes are reused or federated. No second generic router, marketplace, memory product or connector-per-workbench is built.",
-    canon:
-      "Existing models/agents/MCPs/workflows/provider APIs reused or federated, not rebuilt",
+    canon: "Existing models/agents/MCPs/workflows/provider APIs reused or federated, not rebuilt",
     source: ".kiro/steering/integratewise-locked-canon.md",
     clause: "§ 31 Conformance gates · GATE-12",
     authority: "verified",

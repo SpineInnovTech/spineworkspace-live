@@ -2152,7 +2152,7 @@ export async function pushRaw(
 
 /**
  * Tool: memory.write_conversational
- * 
+ *
  * MANDATORY: All memory writes go through governance (Spine Fabric contract).
  * This tool now routes through the proposal system for Triage Bot scoring.
  */
@@ -2260,7 +2260,7 @@ export async function readConversational(
 
 /**
  * Tool: memory.upsert_org
- * 
+ *
  * MANDATORY: All memory writes go through governance (Spine Fabric contract).
  * This tool now routes through the proposal system for Triage Bot scoring.
  */
@@ -2835,7 +2835,7 @@ export async function readPersonal(
 
 /**
  * Tool: memory.write_personal
- * 
+ *
  * MANDATORY: All memory writes go through governance (Spine Fabric contract).
  * This tool now routes through the proposal system for Triage Bot scoring.
  */

@@ -16,10 +16,10 @@ integration) or trust host declarations without verification (broken at runtime)
 - **Host-first access. Spine-complete context. Policy-governed execution. Canonical
   reconciliation.**
 - Every request is classified before routing (`host-local | entity | continuity | cross-system |
-  governance | write`, with completeness expectation and governance flag).
+governance | write`, with completeness expectation and governance flag).
 - Capabilities are modeled as **HostCapability** (availability `confirmed | declared | unknown`;
   declared is never proof of runtime access) and **SpineCapability** (`freshness: live/synced/
-  historical`; `authority: system-of-record/canonical/derived`).
+historical`; `authority: system-of-record/canonical/derived`).
 - **Read precedence:** confirmed host-native live → Spine canonical → IW-managed live connector →
   Spine Cache/historical → request-connection → unavailable. The resolver may combine routes per
   provider within one request.

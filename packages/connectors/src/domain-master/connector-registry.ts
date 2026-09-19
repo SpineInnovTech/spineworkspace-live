@@ -1,10 +1,7 @@
 import { ConnectorConfig, ConnectorError } from "@integratewise/connector-contracts";
 import { DomainMasterConnector } from "./domain-master-connector";
 import { ConfigChangeEvent, DomainHealthSummary, DomainId } from "./types";
-import {
-  classifyProviderObjectOrDefault,
-  type ProviderObjectClass,
-} from "./provider-object-class";
+import { classifyProviderObjectOrDefault, type ProviderObjectClass } from "./provider-object-class";
 
 // ============================================================================
 // CONNECTOR REGISTRY — SINGLE ENTRY POINT FOR ALL DOMAINS

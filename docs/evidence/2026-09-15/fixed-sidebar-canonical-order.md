@@ -41,7 +41,7 @@ Home → My Work → Communications → Personal → Work → Platform → Admin
 - `vitest run src/navigation.test.ts` (workbench-config) — 10/10 pass
 - `vitest run projection-profile-resolver.test.ts` (projection-engine) — 21/21
 - `vitest run department-provider.test.tsx domain-view-shell.test.tsx
-  projection-route-loader.test.ts` (web) — 30/30
+projection-route-loader.test.ts` (web) — 30/30
 - Generated `WORKBENCH_NAVIGATION_GROUPS` top-level ids verified:
   home, my-work, recent-work, favorites, communications, personal, work,
   platform, administration — no `connected-ecosystem`/`commercial` top-level.

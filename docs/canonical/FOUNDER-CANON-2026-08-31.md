@@ -1,4 +1,5 @@
 # SpineWorkspace
+
 ## Canonical Product, Experience, Context, AI and Platform Architecture
 
 **IntegrateWise Infrastructure Platform**  
@@ -57,20 +58,20 @@ Where a prior document conflicts with any item above, **this Founder Canon wins*
 
 The following decisions are the explicit basis for this revision and must be treated as constitutional product decisions rather than optional interpretation. [F1]
 
-| Decision | Canonical consequence |
-|---|---|
-| **Workbench is the primary product for users.** | Human Workbench is the main daily surface and the product must be experience-first. |
-| **There is also an AI Workbench.** | AI receives its own first-class operating environment over business context, not merely a chat session. |
-| **Humans have Personal Contextual Memory.** | User continuity is independently scoped and does not automatically become organization truth. |
-| **AI has its own continuing memory.** | AI Continuity Memory persists AI working continuity across turns, model changes and agent handoffs. |
-| **Human memory and AI memory are separate.** | Neither memory scope may be silently merged with the other. |
-| **Both operate on shared Spine business memory/context.** | Business Context Spine / Organizational Memory is the common organizational substrate for authorized humans and AI. |
-| **Spine Agents must operate and work together.** | Agents are governed organizational actors and coordinate through shared Work, context, evidence and handoff state. |
-| **Platform must be fully represented.** | Product architecture must include identity, connectivity, ingestion, projection, agent runtime, capabilities, governance, execution and continuity. |
-| **Experience and user experience are first class.** | Product documentation begins with the user experience and only then explains the underlying architecture. |
-| **UI pipeline and AI pipeline are internal.** | Projection/UI composition and AI context/runtime composition are part of the product but should not burden the normal user. |
-| **OODA is internal operating grammar.** | Observe-Orient-Decide-Act governs the loop while the user experiences natural work actions. |
-| **The underlying execution remains inside the product.** | Capability Fabric, Governance, Hermes, providers, verification and reconciliation are integral even when invisible to the end user. |
+| Decision                                                  | Canonical consequence                                                                                                                               |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Workbench is the primary product for users.**           | Human Workbench is the main daily surface and the product must be experience-first.                                                                 |
+| **There is also an AI Workbench.**                        | AI receives its own first-class operating environment over business context, not merely a chat session.                                             |
+| **Humans have Personal Contextual Memory.**               | User continuity is independently scoped and does not automatically become organization truth.                                                       |
+| **AI has its own continuing memory.**                     | AI Continuity Memory persists AI working continuity across turns, model changes and agent handoffs.                                                 |
+| **Human memory and AI memory are separate.**              | Neither memory scope may be silently merged with the other.                                                                                         |
+| **Both operate on shared Spine business memory/context.** | Business Context Spine / Organizational Memory is the common organizational substrate for authorized humans and AI.                                 |
+| **Spine Agents must operate and work together.**          | Agents are governed organizational actors and coordinate through shared Work, context, evidence and handoff state.                                  |
+| **Platform must be fully represented.**                   | Product architecture must include identity, connectivity, ingestion, projection, agent runtime, capabilities, governance, execution and continuity. |
+| **Experience and user experience are first class.**       | Product documentation begins with the user experience and only then explains the underlying architecture.                                           |
+| **UI pipeline and AI pipeline are internal.**             | Projection/UI composition and AI context/runtime composition are part of the product but should not burden the normal user.                         |
+| **OODA is internal operating grammar.**                   | Observe-Orient-Decide-Act governs the loop while the user experiences natural work actions.                                                         |
+| **The underlying execution remains inside the product.**  | Capability Fabric, Governance, Hermes, providers, verification and reconciliation are integral even when invisible to the end user.                 |
 
 ### Constitutional memory rule
 
@@ -102,13 +103,11 @@ Governed Work and Execution
 
 The infrastructure exists to make this experience coherent, continuous and trustworthy.
 
-
 # 1. Executive Definition
 
 ## 1.1 SpineWorkspace
 
 **SpineWorkspace is one product with two first-class operating sides: the Human Workbench for people and the AI Workbench for Twin and Spine Agents.** They are separate working environments over the same organizational Business Context Spine. Each carries its own continuity memory, and neither side owns organizational truth by itself.
-
 
 **SpineWorkspace is a self-organizing shared work environment in which humans and AI operate over the same governed business context, while each retains its own continuity memory.**
 
@@ -168,22 +167,22 @@ SpineWorkspace therefore does not position AI as an unrestricted autonomous repl
 
 The complete system has three levels that must remain distinct. The product hierarchy below reflects the 31 August founder decision rather than the older 'IntegrateWise Workbench' naming freeze.
 
-| Level | Canonical meaning |
-|---|---|
-| **SpineWorkspace** | The product and daily working experience. |
-| **Spine Context & Continuity System** | The shared Business Context Spine plus Personal Contextual Memory and AI Continuity Memory. |
-| **IntegrateWise Platform** | The infrastructure, connectivity, activation, intelligence, governance, execution and continuity machinery underneath. |
+| Level                                 | Canonical meaning                                                                                                      |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| **SpineWorkspace**                    | The product and daily working experience.                                                                              |
+| **Spine Context & Continuity System** | The shared Business Context Spine plus Personal Contextual Memory and AI Continuity Memory.                            |
+| **IntegrateWise Platform**            | The infrastructure, connectivity, activation, intelligence, governance, execution and continuity machinery underneath. |
 
 Inside SpineWorkspace are two first-class operating environments:
 
-| Human Workbench | AI Workbench |
-|---|---|
-| Primary user-facing product surface | AI-side operating environment |
-| Human-readable and attention-oriented | Agent-readable and context-oriented |
+| Human Workbench                                      | AI Workbench                                                      |
+| ---------------------------------------------------- | ----------------------------------------------------------------- |
+| Primary user-facing product surface                  | AI-side operating environment                                     |
+| Human-readable and attention-oriented                | Agent-readable and context-oriented                               |
 | Understand, prioritize, decide, collaborate, approve | Understand, research, analyze, plan, prepare, coordinate, monitor |
-| Uses Personal Contextual Memory | Uses AI Continuity Memory |
-| Receives role/responsibility projections | Receives task/agent/authority projections |
-| Human owns accountability | AI owns execution state, not business accountability |
+| Uses Personal Contextual Memory                      | Uses AI Continuity Memory                                         |
+| Receives role/responsibility projections             | Receives task/agent/authority projections                         |
+| Human owns accountability                            | AI owns execution state, not business accountability              |
 
 They share the same business reality but do not share every private or runtime memory item.
 
@@ -253,7 +252,6 @@ OODA state transitions
 ```
 
 They are still part of the product architecture because the user experience depends on them.
-
 
 # 4. The Three Continuity and Memory Scopes
 
@@ -326,7 +324,6 @@ The August platform architecture already separated Adaptive Spine, Twin Memory, 
 
 ---
 
-
 # 4A. Dual-Workbench Context Model
 
 The two Workbenches share organizational context but receive different projections and different continuity augmentation.
@@ -361,7 +358,6 @@ The invariant is:
 > **Shared business reality; separate participant continuity; governed promotion between scopes.**
 
 This is the core reason the Human Workbench and AI Workbench can collaborate without collapsing privacy, inference and organizational truth into one memory store.
-
 
 # 5. Business Contextual Spine Fabric
 
@@ -639,12 +635,12 @@ The architecture succeeds when users do not need to understand MCP Pool, Flow C,
 
 OODA remains the internal interaction grammar, not necessarily a literal four-button interface on every screen. [I2][I12]
 
-| OODA phase | Canonical action | Meaning |
-|---|---|---|
-| Observe | **Store in Spine** | Capture a governed context/evidence/decision/note/artifact candidate. |
-| Orient | **Ask Your Twin** | Retrieve and explain active context. |
-| Decide | **Assign Your Twin** | Delegate an objective and request prepared work/proposal. |
-| Act | **Approve Twin’s Action** | Record human authority for consequential governed execution where approval is required. |
+| OODA phase | Canonical action          | Meaning                                                                                 |
+| ---------- | ------------------------- | --------------------------------------------------------------------------------------- |
+| Observe    | **Store in Spine**        | Capture a governed context/evidence/decision/note/artifact candidate.                   |
+| Orient     | **Ask Your Twin**         | Retrieve and explain active context.                                                    |
+| Decide     | **Assign Your Twin**      | Delegate an objective and request prepared work/proposal.                               |
+| Act        | **Approve Twin’s Action** | Record human authority for consequential governed execution where approval is required. |
 
 The important constitutional rule is that Twin does not own the consequential “Act” authority. Policy may permit low-risk automation, but consequential authority is always explicit in Governance.
 
@@ -906,19 +902,19 @@ Canonical writes enforce tenant scope, schema, policy, provenance, evidence, ide
 
 The logical architecture must preserve state boundaries even when one physical database hosts multiple tables.
 
-| Plane | Purpose |
-|---|---|
-| **Business Context Spine** | Durable organizational operating truth and continuity. |
-| **Personal Contextual Memory** | Human-specific working continuity. |
-| **AI Continuity Memory** | Twin/agent working continuity. |
-| **Spine Cache** | Disposable hydration/acceleration state. |
-| **Knowledge** | Retrievable semantic representations linked to evidence. |
-| **Blobs** | Raw files, payloads, exports, attachments and evidence artifacts. |
-| **Session Logs** | Conversation, model/tool-call and interaction lifecycle. |
-| **Audit Logs** | Identity, authority, approval, model/agent, capability, execution and outcome lineage. |
-| **Sync State** | Cursors, checkpoints, retries, pending mutations, DLQ and conflicts. |
-| **Config State** | Compiled tenant/provider/policy/composition/sync choices. |
-| **Ephemeral Runtime** | Locks, leases, scratch state, temporary context and rate limits. |
+| Plane                          | Purpose                                                                                |
+| ------------------------------ | -------------------------------------------------------------------------------------- |
+| **Business Context Spine**     | Durable organizational operating truth and continuity.                                 |
+| **Personal Contextual Memory** | Human-specific working continuity.                                                     |
+| **AI Continuity Memory**       | Twin/agent working continuity.                                                         |
+| **Spine Cache**                | Disposable hydration/acceleration state.                                               |
+| **Knowledge**                  | Retrievable semantic representations linked to evidence.                               |
+| **Blobs**                      | Raw files, payloads, exports, attachments and evidence artifacts.                      |
+| **Session Logs**               | Conversation, model/tool-call and interaction lifecycle.                               |
+| **Audit Logs**                 | Identity, authority, approval, model/agent, capability, execution and outcome lineage. |
+| **Sync State**                 | Cursors, checkpoints, retries, pending mutations, DLQ and conflicts.                   |
+| **Config State**               | Compiled tenant/provider/policy/composition/sync choices.                              |
+| **Ephemeral Runtime**          | Locks, leases, scratch state, temporary context and rate limits.                       |
 
 Spine Cache can always be rebuilt from canonical state. Cache never becomes truth. Knowledge representations must retain evidence links. Raw sessions are evidence/history; only governed promotion creates durable organizational memory. [I1][I10]
 
@@ -1361,52 +1357,51 @@ Under the entire experience sit One Auth, Configuration Manager, Integration Man
 
 # 31A. Supersession Map - August 1 Baseline to August 31 Founder Canon
 
-| August 1 baseline | August 31 Founder Canon |
-|---|---|
-| IntegrateWise Workbench as daily product name | **SpineWorkspace** is the product; **Human Workbench** is its primary user operating surface |
-| Twin as the main AI-side product concept | **AI Workbench** is the AI operating environment; Twin is the human-facing cognitive coworker within it |
-| Twin Memory broadly described as durable user/Twin continuity | **Personal Contextual Memory** and **AI Continuity Memory** are explicitly separate first-class scopes |
-| Adaptive Spine includes memory/continuity generally | **Business Context Spine / Organizational Memory** is the shared organizational continuity scope; personal and AI continuity stay separate |
-| Workbench projection is primarily user-facing | Projection/context composition is explicitly **dual-sided**: Human Workbench projection and AI Workbench context |
-| Agent-to-agent route is a Capability Fabric path | **Spine Agents** are elevated into the operating model and coordinate through durable Work state and evidence |
-| OODA defined as Workbench interaction grammar | OODA is retained as **internal operating grammar**; the user experience stays natural and task-centric |
-| Platform/product/experience are three profiles | The final documentation order becomes **Experience → Product → Shared Context/Memory → Human/AI operating model → Platform → Execution/Continuity → Implementation** |
-| Architecture freeze is canonical | August 1 is now **implementation baseline** where not superseded; August 31 founder decisions are product authority |
+| August 1 baseline                                             | August 31 Founder Canon                                                                                                                                              |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| IntegrateWise Workbench as daily product name                 | **SpineWorkspace** is the product; **Human Workbench** is its primary user operating surface                                                                         |
+| Twin as the main AI-side product concept                      | **AI Workbench** is the AI operating environment; Twin is the human-facing cognitive coworker within it                                                              |
+| Twin Memory broadly described as durable user/Twin continuity | **Personal Contextual Memory** and **AI Continuity Memory** are explicitly separate first-class scopes                                                               |
+| Adaptive Spine includes memory/continuity generally           | **Business Context Spine / Organizational Memory** is the shared organizational continuity scope; personal and AI continuity stay separate                           |
+| Workbench projection is primarily user-facing                 | Projection/context composition is explicitly **dual-sided**: Human Workbench projection and AI Workbench context                                                     |
+| Agent-to-agent route is a Capability Fabric path              | **Spine Agents** are elevated into the operating model and coordinate through durable Work state and evidence                                                        |
+| OODA defined as Workbench interaction grammar                 | OODA is retained as **internal operating grammar**; the user experience stays natural and task-centric                                                               |
+| Platform/product/experience are three profiles                | The final documentation order becomes **Experience → Product → Shared Context/Memory → Human/AI operating model → Platform → Execution/Continuity → Implementation** |
+| Architecture freeze is canonical                              | August 1 is now **implementation baseline** where not superseded; August 31 founder decisions are product authority                                                  |
 
 This table is the migration guide for updating repository canon without accidentally reviving stale terminology.
 
-
 # 32. Canonical Vocabulary
 
-| Term | Final meaning |
-|---|---|
-| **IntegrateWise** | Infrastructure platform for connected human-AI work and organizational continuity. |
-| **SpineWorkspace** | Primary product and shared work environment. |
-| **Human Workbench** | Primary user-facing operating surface inside SpineWorkspace. |
-| **AI Workbench** | AI-side operating environment for Twin and Spine Agents. |
-| **Business Contextual Spine Fabric** | Shared organizational context, truth, work, evidence, history and continuity substrate. |
+| Term                                                | Final meaning                                                                                    |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **IntegrateWise**                                   | Infrastructure platform for connected human-AI work and organizational continuity.               |
+| **SpineWorkspace**                                  | Primary product and shared work environment.                                                     |
+| **Human Workbench**                                 | Primary user-facing operating surface inside SpineWorkspace.                                     |
+| **AI Workbench**                                    | AI-side operating environment for Twin and Spine Agents.                                         |
+| **Business Contextual Spine Fabric**                | Shared organizational context, truth, work, evidence, history and continuity substrate.          |
 | **Business Context Memory / Organizational Memory** | Durable organization-owned memory that has passed the appropriate governance/promotion boundary. |
-| **Personal Contextual Memory** | User-bound personal work continuity, private by default. |
-| **AI Continuity Memory** | Twin/agent working continuity; not canonical business truth. |
-| **Work** | Durable unit of human-AI coordination and handoff. |
-| **Twin** | Contextual human-facing cognitive co-worker. |
-| **Spine Agent** | Governed AI worker operating on Work and authorized Spine context. |
-| **Projection Engine** | Sole composer of authorized versioned Workbench/context contracts. |
-| **One Auth-to-Ecosystem** | Identity, tenant, consent, scope, delegation and service-principal authority context. |
-| **Integration Manager** | Connection lifecycle, OAuth, mappings, webhooks, discovery and sync policy. |
-| **Activation Manager** | Administrative surface for activating tenant capabilities/context. |
-| **Activation Bridge** | Runtime compiler of configuration, connections, identity, context, policy and capabilities. |
-| **Continuity Bridge** | Distribution/access boundary for external AI/application surfaces. |
-| **IW Spine Network MCP** | Hosted outward MCP boundary for IntegrateWise. |
-| **MCP Pool** | Inward tenant registry of approved MCP servers/tools. |
-| **ADK** | Agent Development Kit and governed agent runtime contract. |
-| **Capability Fabric** | Provider-neutral registry/resolver for how authorized intent can be performed. |
-| **Governance** | Authority boundary: allow, deny, require approval or bounded delegation. |
-| **Hermes** | Coordinator of approved execution and its operational lifecycle. |
-| **Outcome Event** | Observed provider result, not automatically verified truth. |
-| **Verification/Reconciliation** | Expected-vs-actual closure that determines whether business reality changed as intended. |
-| **Continuity Run** | Traceable lifecycle from intent through execution, outcome, reconciliation and rehydration. |
-| **OODA** | Internal Observe-Orient-Decide-Act product/continuity grammar. |
+| **Personal Contextual Memory**                      | User-bound personal work continuity, private by default.                                         |
+| **AI Continuity Memory**                            | Twin/agent working continuity; not canonical business truth.                                     |
+| **Work**                                            | Durable unit of human-AI coordination and handoff.                                               |
+| **Twin**                                            | Contextual human-facing cognitive co-worker.                                                     |
+| **Spine Agent**                                     | Governed AI worker operating on Work and authorized Spine context.                               |
+| **Projection Engine**                               | Sole composer of authorized versioned Workbench/context contracts.                               |
+| **One Auth-to-Ecosystem**                           | Identity, tenant, consent, scope, delegation and service-principal authority context.            |
+| **Integration Manager**                             | Connection lifecycle, OAuth, mappings, webhooks, discovery and sync policy.                      |
+| **Activation Manager**                              | Administrative surface for activating tenant capabilities/context.                               |
+| **Activation Bridge**                               | Runtime compiler of configuration, connections, identity, context, policy and capabilities.      |
+| **Continuity Bridge**                               | Distribution/access boundary for external AI/application surfaces.                               |
+| **IW Spine Network MCP**                            | Hosted outward MCP boundary for IntegrateWise.                                                   |
+| **MCP Pool**                                        | Inward tenant registry of approved MCP servers/tools.                                            |
+| **ADK**                                             | Agent Development Kit and governed agent runtime contract.                                       |
+| **Capability Fabric**                               | Provider-neutral registry/resolver for how authorized intent can be performed.                   |
+| **Governance**                                      | Authority boundary: allow, deny, require approval or bounded delegation.                         |
+| **Hermes**                                          | Coordinator of approved execution and its operational lifecycle.                                 |
+| **Outcome Event**                                   | Observed provider result, not automatically verified truth.                                      |
+| **Verification/Reconciliation**                     | Expected-vs-actual closure that determines whether business reality changed as intended.         |
+| **Continuity Run**                                  | Traceable lifecycle from intent through execution, outcome, reconciliation and rehydration.      |
+| **OODA**                                            | Internal Observe-Orient-Decide-Act product/continuity grammar.                                   |
 
 Retired/constrained concepts: “AI Orchestrator” as a monolith; “Spine database” as the product definition; direct agent canonical writes; provider success as final truth; Continuity Bridge as the full product; MCP as the core data plane; a blank manually-built workspace as onboarding.
 
@@ -1559,4 +1554,3 @@ For the next canonical repository freeze, the following founder decisions are tr
 24. **Internal AI pipeline:** Business Context + AI Continuity + Work + Evidence + Authority + Capabilities → AI Context → Twin/Agents is part of the product but not a normal-user concept.
 25. **OODA:** retained as internal operating grammar rather than a requirement that the interface expose four literal controls everywhere.
 26. **Authority precedence:** 31 August founder decisions override the 1 August repository freeze on product/experience semantics until the repository is updated.
-

@@ -43,7 +43,11 @@ export function AttributionAdapter(props: AttributionAdapterProps) {
   }
   if (metrics.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Attribution unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Attribution unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only attribution metric records for this view.
       </div>
     );
@@ -68,9 +72,7 @@ export function AttributionAdapter(props: AttributionAdapterProps) {
             <span className="font-mono font-semibold">{metrics.length}</span> authorized{" "}
             {metrics.length === 1 ? "attribution record" : "attribution records"}
             {noChannel > 0 ? ` · ${noChannel} without a channel` : ""}
-            {noModelEvidence > 0
-              ? ` · ${noModelEvidence} without any authorized model value`
-              : ""}
+            {noModelEvidence > 0 ? ` · ${noModelEvidence} without any authorized model value` : ""}
           </p>
         </div>
       </div>

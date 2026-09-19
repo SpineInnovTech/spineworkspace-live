@@ -455,7 +455,13 @@ function ApprovalStats({
         </div>
       </div>
       <div className="flex-1" />
-      <Button size="sm" variant="outline" className="gap-1.5 text-xs" onClick={onRefresh} disabled={loading}>
+      <Button
+        size="sm"
+        variant="outline"
+        className="gap-1.5 text-xs"
+        onClick={onRefresh}
+        disabled={loading}
+      >
         <RotateCcw className={cn("h-3.5 w-3.5", loading && "animate-spin")} />
         Refresh
       </Button>
@@ -465,7 +471,11 @@ function ApprovalStats({
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-export function ApprovalsWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
+export function ApprovalsWorkbench({
+  destination: _destination,
+}: {
+  destination: ProjectionDestination;
+}) {
   const [items, setItems] = useState<ApprovalItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [filter, setFilter] = useState<ApprovalStatus | "all">("all");
@@ -491,7 +501,9 @@ export function ApprovalsWorkbench({ destination: _destination }: { destination:
       const rows: OrgMemoryCandidate[] = Array.isArray(body?.data) ? body.data : [];
       const mapped = rows.map(toApprovalItem);
       setItems(mapped);
-      setSelectedId((prev) => (prev && mapped.some((i) => i.id === prev) ? prev : mapped[0]?.id ?? null));
+      setSelectedId((prev) =>
+        prev && mapped.some((i) => i.id === prev) ? prev : (mapped[0]?.id ?? null)
+      );
     } catch {
       setItems([]);
       setFetchError("Pending candidates unavailable — request failed");
@@ -522,17 +534,17 @@ export function ApprovalsWorkbench({ destination: _destination }: { destination:
         message?: string;
       };
       if (!res.ok) {
-        const msg =
-          body?.message ||
-          body?.error ||
-          `Decision failed (${res.status})`;
+        const msg = body?.message || body?.error || `Decision failed (${res.status})`;
         setDecisionErrors((prev) => ({ ...prev, [id]: msg }));
         return;
       }
       setItems((prev) =>
         prev.map((i) =>
           i.id === id
-            ? { ...i, status: decision === "approve" ? ("approved" as const) : ("rejected" as const) }
+            ? {
+                ...i,
+                status: decision === "approve" ? ("approved" as const) : ("rejected" as const),
+              }
             : i
         )
       );
@@ -583,12 +595,20 @@ export function ApprovalsWorkbench({ destination: _destination }: { destination:
 
       {/* Fetch state */}
       {fetchError && (
-        <div role="status" aria-label="Approvals unavailable" className="mb-3 rounded-lg border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-400">
+        <div
+          role="status"
+          aria-label="Approvals unavailable"
+          className="mb-3 rounded-lg border border-red-500/30 bg-red-500/5 p-4 text-sm text-red-400"
+        >
           {fetchError}
         </div>
       )}
       {!loading && !fetchError && filteredItems.length === 0 && (
-        <div role="status" aria-label="No pending approvals" className="mb-3 rounded-lg border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+        <div
+          role="status"
+          aria-label="No pending approvals"
+          className="mb-3 rounded-lg border border-border bg-muted/30 p-4 text-sm text-muted-foreground"
+        >
           No pending memory-promotion candidates for this tenant.
         </div>
       )}

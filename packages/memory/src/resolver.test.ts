@@ -38,23 +38,25 @@ const cand = (memory: MemoryRecord, relevance: number): ContextEvidenceCandidate
 
 describe("resolveContextEvidence — authorization gate", () => {
   it("requires tenantId, actorId, purpose", () => {
-    expect(() =>
-      resolveContextEvidence([], { tenantId: "", actorId: "a", purpose: "p" })
-    ).toThrow(ResolutionContextError);
-    expect(() =>
-      resolveContextEvidence([], { tenantId: T, actorId: "", purpose: "p" })
-    ).toThrow(ResolutionContextError);
-    expect(() =>
-      resolveContextEvidence([], { tenantId: T, actorId: "a", purpose: "" })
-    ).toThrow(ResolutionContextError);
+    expect(() => resolveContextEvidence([], { tenantId: "", actorId: "a", purpose: "p" })).toThrow(
+      ResolutionContextError
+    );
+    expect(() => resolveContextEvidence([], { tenantId: T, actorId: "", purpose: "p" })).toThrow(
+      ResolutionContextError
+    );
+    expect(() => resolveContextEvidence([], { tenantId: T, actorId: "a", purpose: "" })).toThrow(
+      ResolutionContextError
+    );
   });
 });
 
 describe("resolveContextEvidence — isolation & supersession", () => {
   it("drops candidates from other tenants", () => {
     const out = resolveContextEvidence(
-      [cand(rec({ level: "L1", tenantId: "iw-customer-zero" }), 0.99),
-       cand(rec({ level: "L3" }), 0.1)],
+      [
+        cand(rec({ level: "L1", tenantId: "iw-customer-zero" }), 0.99),
+        cand(rec({ level: "L3" }), 0.1),
+      ],
       CTX
     );
     expect(out.ranked.map((c) => c.memory.tenantId)).toEqual([T]);
@@ -63,8 +65,7 @@ describe("resolveContextEvidence — isolation & supersession", () => {
 
   it("superseded/rejected/expired evidence loses outright", () => {
     const out = resolveContextEvidence(
-      [cand(rec({ level: "L7", status: "superseded" }), 0.99),
-       cand(rec({ level: "L1" }), 0.1)],
+      [cand(rec({ level: "L7", status: "superseded" }), 0.99), cand(rec({ level: "L1" }), 0.1)],
       CTX
     );
     expect(out.ranked).toHaveLength(1);
@@ -76,8 +77,7 @@ describe("resolveContextEvidence — isolation & supersession", () => {
 describe("resolveContextEvidence — authority beats relevance", () => {
   it("L6 governed beats a higher-scoring vault L1 hit", () => {
     const out = resolveContextEvidence(
-      [cand(rec({ level: "L1", source: "session-vault" }), 0.99),
-       cand(rec({ level: "L6" }), 0.2)],
+      [cand(rec({ level: "L1", source: "session-vault" }), 0.99), cand(rec({ level: "L6" }), 0.2)],
       CTX
     );
     expect(out.ranked.map((c) => c.memory.level)).toEqual(["L6", "L1"]);
@@ -85,8 +85,10 @@ describe("resolveContextEvidence — authority beats relevance", () => {
 
   it("stale high-similarity history cannot override current canonical", () => {
     const out = resolveContextEvidence(
-      [cand(rec({ level: "L1", createdAt: "2025-01-01T00:00:00Z" }), 0.98),
-       cand(rec({ level: "L7", createdAt: "2026-09-17T00:00:00Z" }), 0.1)],
+      [
+        cand(rec({ level: "L1", createdAt: "2025-01-01T00:00:00Z" }), 0.98),
+        cand(rec({ level: "L7", createdAt: "2026-09-17T00:00:00Z" }), 0.1),
+      ],
       CTX
     );
     expect(out.ranked[0].memory.level).toBe("L7");
@@ -105,17 +107,17 @@ describe("resolveContextEvidence — authority beats relevance", () => {
     );
     // confident (0.9) first; then freshness breaks the 0.5 tie (fresh > old)
     // even though old had higher relevance
-    expect(out.ranked.map((c) => c.memory.id)).toEqual([
-      confident.id, fresh.id, old.id,
-    ]);
+    expect(out.ranked.map((c) => c.memory.id)).toEqual([confident.id, fresh.id, old.id]);
   });
 });
 
 describe("resolveContextEvidence — bundle feed", () => {
   it("evidenceIds reference only admitted evidence; memory items mirror ranked", () => {
     const out = resolveContextEvidence(
-      [cand(rec({ level: "L5", evidenceRefs: ["zendesk_1", "slack_9"] }), 0.5),
-       cand(rec({ level: "L1", status: "expired" }), 0.99)],
+      [
+        cand(rec({ level: "L5", evidenceRefs: ["zendesk_1", "slack_9"] }), 0.5),
+        cand(rec({ level: "L1", status: "expired" }), 0.99),
+      ],
       CTX
     );
     expect(out.evidenceIds).toHaveLength(2);

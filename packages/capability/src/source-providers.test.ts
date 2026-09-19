@@ -31,7 +31,7 @@ function tool(
   provider: string,
   connectionType: string,
   operation: string,
-  transport?: ToolCapability["transport"],
+  transport?: ToolCapability["transport"]
 ): ToolCapability {
   return {
     id,
@@ -55,21 +55,21 @@ const hostTool = tool(
   "salesforce",
   "host_binding",
   "account.update",
-  "mcp",
+  "mcp"
 );
 const managedTool = tool(
   "pipedream.salesforce.account.update@1",
   "pipedream",
   "pipedream_connect",
   "salesforce-account-update",
-  "host_api",
+  "host_api"
 );
 const nativeTool = tool(
   "salesforce.account.update@3",
   "salesforce",
   "salesforce",
   "sobjects.Account.patch",
-  "native_oauth",
+  "native_oauth"
 );
 
 const registry = new CapabilityRegistry([semantic], [hostTool, managedTool, nativeTool]);
@@ -119,7 +119,7 @@ class StaticConnectionLookup implements ConnectionLookup {
         connection.tenantId === query.tenantId &&
         connection.workspaceId === query.workspaceId &&
         (!query.connectionType || connection.connectionType === query.connectionType) &&
-        (!query.provider || connection.provider === query.provider),
+        (!query.provider || connection.provider === query.provider)
     );
   }
 }
@@ -184,7 +184,7 @@ describe("Capability source providers", () => {
     const provider = new HostCapabilitySourceProvider(
       registry,
       new StaticBindingLookup([hostBinding]),
-      new StaticRouteLookup([hostRoute]),
+      new StaticRouteLookup([hostRoute])
     );
 
     const { discoveries } = await provider.discover(input);
@@ -208,12 +208,12 @@ describe("Capability source providers", () => {
     const hostProvider = new HostCapabilitySourceProvider(
       registry,
       new StaticBindingLookup([revoked]),
-      new StaticRouteLookup([hostRoute]),
+      new StaticRouteLookup([hostRoute])
     );
     const managedProvider = new ManagedCapabilitySourceProvider(
       registry,
       new StaticConnectionLookup([managedConnection]),
-      classifier,
+      classifier
     );
 
     const { discoveries } = await hostProvider.discover(input);
@@ -225,7 +225,7 @@ describe("Capability source providers", () => {
         providers: [managedProvider, hostProvider],
         authorizationChecker: BINDING_AUTHORIZATION,
       },
-      input,
+      input
     );
 
     expect(result).toMatchObject({
@@ -239,7 +239,7 @@ describe("Capability source providers", () => {
     const provider = new ManagedCapabilitySourceProvider(
       registry,
       new StaticConnectionLookup([managedConnection, nativeConnection]),
-      classifier,
+      classifier
     );
 
     const { discoveries } = await provider.discover(input);
@@ -259,7 +259,7 @@ describe("Capability source providers", () => {
     const provider = new IWNativeCapabilitySourceProvider(
       registry,
       new StaticConnectionLookup([managedConnection, nativeConnection]),
-      classifier,
+      classifier
     );
 
     const { discoveries } = await provider.discover(input);
@@ -280,7 +280,7 @@ describe("Capability source providers", () => {
     const provider = new ManagedCapabilitySourceProvider(
       registry,
       new StaticConnectionLookup([degraded]),
-      classifier,
+      classifier
     );
 
     const { discoveries } = await provider.discover(input);

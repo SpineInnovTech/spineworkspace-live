@@ -27,9 +27,7 @@ export interface OpsDataFlowAdapterProps {
 // are independent authorized fields. No topology is inferred, no flow is
 // simulated, and no throughput verdict is computed by this surface.
 export function OpsDataFlowAdapter(props: OpsDataFlowAdapterProps) {
-  const flows = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "data_flow"
-  );
+  const flows = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "data_flow");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty data flow" className="rounded-lg border p-4 text-sm">
@@ -39,7 +37,11 @@ export function OpsDataFlowAdapter(props: OpsDataFlowAdapterProps) {
   }
   if (flows.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Data flow unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Data flow unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only data flow records for this view.
       </div>
     );

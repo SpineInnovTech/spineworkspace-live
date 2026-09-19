@@ -39,7 +39,7 @@ export interface HostConnectionBindingAuthority {
 }
 
 export function bindingAuthorityFromConnection(
-  connection: Connection,
+  connection: Connection
 ): OperationalConnectionAuthority {
   return Object.freeze({
     kind: "operational_connection",
@@ -52,7 +52,7 @@ export function bindingAuthorityFromConnection(
 }
 
 export function bindingAuthorityFromHostBinding(
-  binding: ConnectionBinding,
+  binding: ConnectionBinding
 ): HostConnectionBindingAuthority {
   return Object.freeze({
     kind: "host_binding",
@@ -73,7 +73,7 @@ export function bindingAuthorityFromHostBinding(
  */
 export function bindingAuthorityIsUsable(
   authority: ExecutionBindingAuthority,
-  now: Date = new Date(),
+  now: Date = new Date()
 ): boolean {
   if (authority.kind === "operational_connection") {
     return authority.status === "healthy";
@@ -91,7 +91,7 @@ export function bindingAuthorityIsUsable(
 /** Stable reason code for Governance when the selected binding is unusable. */
 export function bindingAuthorityFailureCode(
   authority: ExecutionBindingAuthority,
-  now: Date = new Date(),
+  now: Date = new Date()
 ): string | null {
   if (authority.kind === "operational_connection") {
     return authority.status === "healthy" ? null : `connection_${authority.status}`;

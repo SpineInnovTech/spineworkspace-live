@@ -8,8 +8,8 @@
  *   - source watermarks: last-ingested timestamp per source for delta syncs
  */
 
-import { DurableObject } from 'cloudflare:workers';
-import type { Env } from '../types';
+import { DurableObject } from "cloudflare:workers";
+import type { Env } from "../types";
 
 const SEEN_CAP = 50_000; // rolling dedupe window; D1 unique constraint is the backstop
 
@@ -26,7 +26,7 @@ export class IngestCoordinatorDO extends DurableObject<Env> {
   private seenSet: Set<string> | null = null;
 
   private async state(): Promise<CoordinatorState> {
-    return (await this.ctx.storage.get<CoordinatorState>('state')) ?? { ...EMPTY };
+    return (await this.ctx.storage.get<CoordinatorState>("state")) ?? { ...EMPTY };
   }
 
   private async loadSet(s: CoordinatorState): Promise<Set<string>> {
@@ -40,13 +40,13 @@ export class IngestCoordinatorDO extends DurableObject<Env> {
     const set = await this.loadSet(s);
 
     // POST /check { ids: [...] } -> { unseen: [...] }
-    if (url.pathname === '/check' && request.method === 'POST') {
+    if (url.pathname === "/check" && request.method === "POST") {
       const { ids } = (await request.json()) as { ids: string[] };
       return Response.json({ unseen: ids.filter((id) => !set.has(id)) });
     }
 
     // POST /mark { id, source, datetime } -> dedupe write
-    if (url.pathname === '/mark' && request.method === 'POST') {
+    if (url.pathname === "/mark" && request.method === "POST") {
       const body = (await request.json()) as { id: string; source: string; datetime: string };
       if (!set.has(body.id)) {
         set.add(body.id);
@@ -58,30 +58,30 @@ export class IngestCoordinatorDO extends DurableObject<Env> {
         s.seen_set_size = set.size;
         const prev = s.watermarks[body.source];
         if (!prev || body.datetime > prev) s.watermarks[body.source] = body.datetime;
-        await this.ctx.storage.put('state', s);
+        await this.ctx.storage.put("state", s);
       }
       return Response.json({ ok: true });
     }
 
     // POST /batch/open { batch_id, total } | /batch/done { batch_id }
-    if (url.pathname === '/batch/open' && request.method === 'POST') {
+    if (url.pathname === "/batch/open" && request.method === "POST") {
       const b = (await request.json()) as { batch_id: string; total: number };
       s.batches[b.batch_id] = { total: b.total, done: 0, started_at: new Date().toISOString() };
-      await this.ctx.storage.put('state', s);
+      await this.ctx.storage.put("state", s);
       return Response.json({ ok: true });
     }
-    if (url.pathname === '/batch/done' && request.method === 'POST') {
+    if (url.pathname === "/batch/done" && request.method === "POST") {
       const b = (await request.json()) as { batch_id: string };
       const batch = s.batches[b.batch_id];
       if (batch) {
         batch.done += 1;
         if (batch.done >= batch.total) delete s.batches[b.batch_id];
-        await this.ctx.storage.put('state', s);
+        await this.ctx.storage.put("state", s);
       }
       return Response.json({ ok: true });
     }
 
-    if (url.pathname === '/state') {
+    if (url.pathname === "/state") {
       return Response.json({
         seen: s.seen_set_size,
         watermarks: s.watermarks,
@@ -89,6 +89,6 @@ export class IngestCoordinatorDO extends DurableObject<Env> {
       });
     }
 
-    return new Response('not found', { status: 404 });
+    return new Response("not found", { status: 404 });
   }
 }

@@ -3,7 +3,7 @@
 **Class:** CANON — this is the only document permitted to redefine architecture.
 **Status:** CURRENT
 **Effective:** 2026-08-31
-**Source of authority:** the *SpineWorkspace Founder Canon, 31 August 2026* — §0A Founder Decision
+**Source of authority:** the _SpineWorkspace Founder Canon, 31 August 2026_ — §0A Founder Decision
 Register, §32 Canonical Vocabulary, §31A Supersession Map and Appendix C Founder Freeze Decisions.
 This file is the repository's in-tree statement of that canon; where the two differ, the Founder
 Canon governs and this file is corrected.
@@ -83,37 +83,37 @@ except by governed promotion.
 One meaning per term. Where the codebase currently uses a term differently, that is a gap
 recorded in [`17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) — not a second definition.
 
-| Term | Definition |
-|---|---|
-| **SpineWorkspace** | The product. The workspace where humans and AI work on shared business context. |
-| **IntegrateWise** | The company, and the infrastructure platform beneath SpineWorkspace. |
-| **Human Workbench** | The primary human operating experience. |
-| **AI Workbench** | The AI operating environment over the same Business Context Spine. |
-| **Twin** | The human-facing contextual AI coworker, operating **inside** the AI Workbench. Twin *is not* the AI Workbench. |
-| **Spine Agents** | Governed digital employees operating within the business context, carrying identity, authority, memory namespace and capabilities. |
-| **Business Context / Organizational Memory** | The shared organizational reality and durable knowledge. |
-| **Personal Contextual Memory** | The human's private continuity. |
-| **AI Continuity Memory** | AI's own continuing working memory. |
-| **Business Context Spine** | The shared contextual substrate holding truth, work, events, relationships, decisions, evidence and organizational memory. |
-| **Shared Work State** | The medium through which Twin, Spine Agents and humans coordinate — not agent-to-agent re-explanation. |
-| **Capability Fabric** | How an intent *could* be performed. |
-| **Governance** | Whether it *may* be performed, and by whose authority. |
-| **Hermes** | Reliable coordination of approved execution. |
-| **Projection Engine** | The context → workspace compiler. |
-| **Continuity Pipeline** | Outcome back to verified organizational state. |
+| Term                                         | Definition                                                                                                                         |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **SpineWorkspace**                           | The product. The workspace where humans and AI work on shared business context.                                                    |
+| **IntegrateWise**                            | The company, and the infrastructure platform beneath SpineWorkspace.                                                               |
+| **Human Workbench**                          | The primary human operating experience.                                                                                            |
+| **AI Workbench**                             | The AI operating environment over the same Business Context Spine.                                                                 |
+| **Twin**                                     | The human-facing contextual AI coworker, operating **inside** the AI Workbench. Twin _is not_ the AI Workbench.                    |
+| **Spine Agents**                             | Governed digital employees operating within the business context, carrying identity, authority, memory namespace and capabilities. |
+| **Business Context / Organizational Memory** | The shared organizational reality and durable knowledge.                                                                           |
+| **Personal Contextual Memory**               | The human's private continuity.                                                                                                    |
+| **AI Continuity Memory**                     | AI's own continuing working memory.                                                                                                |
+| **Business Context Spine**                   | The shared contextual substrate holding truth, work, events, relationships, decisions, evidence and organizational memory.         |
+| **Shared Work State**                        | The medium through which Twin, Spine Agents and humans coordinate — not agent-to-agent re-explanation.                             |
+| **Capability Fabric**                        | How an intent _could_ be performed.                                                                                                |
+| **Governance**                               | Whether it _may_ be performed, and by whose authority.                                                                             |
+| **Hermes**                                   | Reliable coordination of approved execution.                                                                                       |
+| **Projection Engine**                        | The context → workspace compiler.                                                                                                  |
+| **Continuity Pipeline**                      | Outcome back to verified organizational state.                                                                                     |
 
 ### Terms deliberately not carried forward
 
-| Retired term | Disposition |
-|---|---|
-| **Twin Workbench** | Superseded by **AI Workbench**. Twin is an actor within it, not the environment itself. See [ADR-2026-08-31-01](adr/ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md). |
-| **Coworker** | **Retired, absorbed into Twin.** It appeared as a numbered architectural layer in the superseded Product Manual (layer 9) and as a defined term in the Framing Lock (§9). The Founder Canon uses "coworker" only as a common noun describing Twin — *"Twin is the human-facing contextual AI coworker operating within the AI Workbench"* — and Appendix C item 5 names the human-AI interface as **Twin**, with no Coworker beside it. Not a separate concept and not a second orchestration authority. |
-| **AI Orchestrator** (as a monolith) | Retired. Responsibilities stay separated across Twin, model routing, ADK, agents, Capability Fabric, Governance and Hermes. |
-| **"Spine database"** as the product definition | Retired. The Spine is a continuity substrate, not a database product. |
-| **Provider success as final truth** | Retired. Execution closes only after verification and reconciliation. |
-| **MCP as the core data plane** | Retired. MCP is one capability transport; the Projection API is the Workbench data plane. |
-| **Continuity Bridge as the full product** | Retired. It is the distribution/access boundary for external AI surfaces. |
-| **A blank, manually-built workspace as onboarding** | Retired. Onboarding goes from blank state to useful work. |
+| Retired term                                        | Disposition                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Twin Workbench**                                  | Superseded by **AI Workbench**. Twin is an actor within it, not the environment itself. See [ADR-2026-08-31-01](adr/ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md).                                                                                                                                                                                                                                                                                                                        |
+| **Coworker**                                        | **Retired, absorbed into Twin.** It appeared as a numbered architectural layer in the superseded Product Manual (layer 9) and as a defined term in the Framing Lock (§9). The Founder Canon uses "coworker" only as a common noun describing Twin — _"Twin is the human-facing contextual AI coworker operating within the AI Workbench"_ — and Appendix C item 5 names the human-AI interface as **Twin**, with no Coworker beside it. Not a separate concept and not a second orchestration authority. |
+| **AI Orchestrator** (as a monolith)                 | Retired. Responsibilities stay separated across Twin, model routing, ADK, agents, Capability Fabric, Governance and Hermes.                                                                                                                                                                                                                                                                                                                                                                              |
+| **"Spine database"** as the product definition      | Retired. The Spine is a continuity substrate, not a database product.                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **Provider success as final truth**                 | Retired. Execution closes only after verification and reconciliation.                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| **MCP as the core data plane**                      | Retired. MCP is one capability transport; the Projection API is the Workbench data plane.                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Continuity Bridge as the full product**           | Retired. It is the distribution/access boundary for external AI surfaces.                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **A blank, manually-built workspace as onboarding** | Retired. Onboarding goes from blank state to useful work.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 
 ### The dual-workbench context model
 
@@ -208,10 +208,10 @@ Spine / Continuity / Next Work
 
 These are load-bearing and must not be collapsed:
 
-- **Capability Fabric → Governance → Hermes.** Capability states what *could* be done and holds
+- **Capability Fabric → Governance → Hermes.** Capability states what _could_ be done and holds
   no authority. Governance decides. Hermes coordinates approved execution and reads its authority
-  from Governance, never from itself. *This separation is already substantially correct in the
-  codebase and should not be redesigned.*
+  from Governance, never from itself. _This separation is already substantially correct in the
+  codebase and should not be redesigned._
 - **Hermes never performs an arbitrary canonical Spine write.** It produces execution results,
   evidence and outcome events. Sync, verification, reconciliation and the governed writer commit
   canonical truth.
@@ -243,15 +243,15 @@ invisible to the user.
 
 What this document changes relative to earlier repository artifacts:
 
-| Area | Earlier position | Canon position |
-|---|---|---|
-| AI operating environment | "Twin Workbench" — per-user, Twin-owned | **AI Workbench** — hosts Twin *and* Spine Agents |
-| Continuity scopes | Two: personal, org | **Three:** Business/Organizational, Personal Contextual, AI Continuity |
-| Personal context | Not a plane; a memory namespace | **Personal Contextual Spine** — a first-class plane |
-| Spine Agents | Named; effectively domain agents | First-class governed actors with identity, authority, memory namespace, capabilities, shared Work state |
-| Agent cooperation | Unspecified | Through **shared Work / context / evidence state** |
-| Primary product identity | IntegrateWise Workbench | **SpineWorkspace** |
-| Coworker | Numbered architectural layer | **Unresolved — pending founder decision** (§3) |
+| Area                     | Earlier position                        | Canon position                                                                                          |
+| ------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| AI operating environment | "Twin Workbench" — per-user, Twin-owned | **AI Workbench** — hosts Twin _and_ Spine Agents                                                        |
+| Continuity scopes        | Two: personal, org                      | **Three:** Business/Organizational, Personal Contextual, AI Continuity                                  |
+| Personal context         | Not a plane; a memory namespace         | **Personal Contextual Spine** — a first-class plane                                                     |
+| Spine Agents             | Named; effectively domain agents        | First-class governed actors with identity, authority, memory namespace, capabilities, shared Work state |
+| Agent cooperation        | Unspecified                             | Through **shared Work / context / evidence state**                                                      |
+| Primary product identity | IntegrateWise Workbench                 | **SpineWorkspace**                                                                                      |
+| Coworker                 | Numbered architectural layer            | **Unresolved — pending founder decision** (§3)                                                          |
 
 Everything in the Aug 1 freeze not listed above is **retained** as the implementation baseline.
 

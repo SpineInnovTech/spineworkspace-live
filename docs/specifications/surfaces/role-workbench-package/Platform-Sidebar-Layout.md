@@ -13,6 +13,7 @@ Side bar for platform
 ## IntegrateWise Platform Sidebar
 
 ### Workspace
+
 - Home
 - Customer Zero Workbench
 - Activity
@@ -20,6 +21,7 @@ Side bar for platform
 - Tasks
 
 ### Connect
+
 - Connector Marketplace
 - My Connections
 - Integration Manager
@@ -28,6 +30,7 @@ Side bar for platform
 - Webhooks
 
 ### Capabilities
+
 - Capability Catalog
 - Tools
 - Actions
@@ -37,6 +40,7 @@ Side bar for platform
 - Capability Testing
 
 ### Build
+
 - Workbench
 - UI Builder
 - Pipelines
@@ -46,6 +50,7 @@ Side bar for platform
 - API Playground
 
 ### MCP Network
+
 - MCP Hub
 - MCP Servers
 - MCP Pool
@@ -55,6 +60,7 @@ Side bar for platform
 - Network Health
 
 ### Intelligence
+
 - AI Models
 - Knowledge
 - Memory & Continuity
@@ -63,6 +69,7 @@ Side bar for platform
 - Evidence Chain
 
 ### Configuration
+
 - Configuration Manager
 - Connector-Aware Routing
 - Activation Policies
@@ -72,6 +79,7 @@ Side bar for platform
 - Feature Flags
 
 ### Operations
+
 - Deployments
 - Runs
 - Job Queue
@@ -81,6 +89,7 @@ Side bar for platform
 - Usage & Costs
 
 ### Governance
+
 - Approval Policies
 - Permissions
 - Data Governance
@@ -89,6 +98,7 @@ Side bar for platform
 - Compliance
 
 ### Administration
+
 - Organizations
 - Workspaces
 - Users
@@ -137,6 +147,7 @@ The **Management Console** should operate as the administrative control plane fo
 ## Sidebar
 
 ### Overview
+
 - Platform Overview
 - Operational Status
 - Alerts
@@ -144,6 +155,7 @@ The **Management Console** should operate as the administrative control plane fo
 - Pending Approvals
 
 ### Organizations
+
 - Organizations
 - Workspaces
 - Environments
@@ -152,6 +164,7 @@ The **Management Console** should operate as the administrative control plane fo
 - Organization Settings
 
 ### Identity & Access
+
 - Users
 - Teams
 - Roles
@@ -162,6 +175,7 @@ The **Management Console** should operate as the administrative control plane fo
 - SSO & Identity Providers
 
 ### Integration Control
+
 - Connector Registry
 - Managed Connectors
 - Custom Connectors
@@ -173,6 +187,7 @@ The **Management Console** should operate as the administrative control plane fo
 - Connection Health
 
 ### Capability Management
+
 - Capability Catalog
 - Tools
 - Actions
@@ -185,6 +200,7 @@ The **Management Console** should operate as the administrative control plane fo
 - Capability Testing
 
 ### MCP Management
+
 - MCP Servers
 - MCP Registry
 - MCP Pool
@@ -195,6 +211,7 @@ The **Management Console** should operate as the administrative control plane fo
 - Server Health
 
 ### Intelligence
+
 - Model Providers
 - Model Registry
 - Model Routing
@@ -207,6 +224,7 @@ The **Management Console** should operate as the administrative control plane fo
 - Evidence Chain
 
 ### Automation & Runtime
+
 - Automations
 - Pipelines
 - Jobs
@@ -218,6 +236,7 @@ The **Management Console** should operate as the administrative control plane fo
 - Reconciliation Queue
 
 ### Configuration
+
 - Configuration Manager
 - Connector-Aware Routing
 - Capability Routing
@@ -229,6 +248,7 @@ The **Management Console** should operate as the administrative control plane fo
 - Schema Agent
 
 ### Deployments
+
 - Applications
 - Services
 - Deployments
@@ -239,6 +259,7 @@ The **Management Console** should operate as the administrative control plane fo
 - Infrastructure Status
 
 ### Governance
+
 - Approval Policies
 - Data Policies
 - Retention Policies
@@ -249,6 +270,7 @@ The **Management Console** should operate as the administrative control plane fo
 - Risk Management
 
 ### Observability
+
 - Platform Health
 - Integration Health
 - MCP Health
@@ -261,6 +283,7 @@ The **Management Console** should operate as the administrative control plane fo
 - Cost Analytics
 
 ### Developer Platform
+
 - API Keys
 - OAuth Applications
 - Webhook Endpoints
@@ -271,6 +294,7 @@ The **Management Console** should operate as the administrative control plane fo
 - Sandbox
 
 ### Commercial
+
 - Plans
 - Subscriptions
 - Billing
@@ -280,6 +304,7 @@ The **Management Console** should operate as the administrative control plane fo
 - Invoices
 
 ### System Administration
+
 - Platform Settings
 - Global Defaults
 - Regions
@@ -399,7 +424,7 @@ Get me one prompt for clearing it off
 
 # chatgpt response
 
-Use this as the **single master remediation prompt**. It prioritizes the frozen `apps/platform-console` boundary, removes competing administrative surfaces, resolves the merge-conflicted API package, normalizes runtime wiring, and establishes verifiable release gates. The canonical boundary document assigns platform operations to `apps/platform-console` and treats `apps/web` as transitional.  The repository also contains unresolved merge markers in `packages/api/src/index.ts`. 
+Use this as the **single master remediation prompt**. It prioritizes the frozen `apps/platform-console` boundary, removes competing administrative surfaces, resolves the merge-conflicted API package, normalizes runtime wiring, and establishes verifiable release gates. The canonical boundary document assigns platform operations to `apps/platform-console` and treats `apps/web` as transitional. The repository also contains unresolved merge markers in `packages/api/src/index.ts`.
 
 **Document Title: **
 
@@ -562,6 +587,7 @@ Replace the current static `apps/platform-console` placeholder with a real route
 Use the following sidebar information architecture:
 
 ### Overview
+
 - Platform Overview
 - Operational Status
 - Alerts
@@ -569,6 +595,7 @@ Use the following sidebar information architecture:
 - Recent Changes
 
 ### Organizations
+
 - Organizations
 - Tenants
 - Workspaces
@@ -577,6 +604,7 @@ Use the following sidebar information architecture:
 - Provisioning
 
 ### Identity & Access
+
 - Users
 - Teams
 - Roles
@@ -587,6 +615,7 @@ Use the following sidebar information architecture:
 - Identity Providers
 
 ### Integration Control
+
 - Integration Manager
 - Connector Registry
 - Managed Connectors
@@ -598,6 +627,7 @@ Use the following sidebar information architecture:
 - Connection Health
 
 ### Capability Fabric
+
 - Capability Catalog
 - Tools
 - Actions
@@ -610,6 +640,7 @@ Use the following sidebar information architecture:
 - Capability Testing
 
 ### MCP Management
+
 - MCP Registry
 - MCP Servers
 - MCP Pool
@@ -620,6 +651,7 @@ Use the following sidebar information architecture:
 - Health
 
 ### Intelligence
+
 - Model Providers
 - Model Registry
 - Model Routing
@@ -632,6 +664,7 @@ Use the following sidebar information architecture:
 - Projection Definitions
 
 ### Runtime & Automation
+
 - Workers
 - Queues
 - Jobs
@@ -644,6 +677,7 @@ Use the following sidebar information architecture:
 - Reconciliation
 
 ### Spine
+
 - Ingestion Health
 - Pipeline Runs
 - Canonical Entities
@@ -655,6 +689,7 @@ Use the following sidebar information architecture:
 - Promotion Queue
 
 ### Governance
+
 - Approval Policies
 - Execution Policies
 - Data Policies
@@ -666,6 +701,7 @@ Use the following sidebar information architecture:
 - Risk
 
 ### Observability
+
 - Platform Health
 - Service Health
 - Integration Health
@@ -679,6 +715,7 @@ Use the following sidebar information architecture:
 - Costs
 
 ### Deployments
+
 - Applications
 - Services
 - Releases
@@ -688,6 +725,7 @@ Use the following sidebar information architecture:
 - Infrastructure Status
 
 ### Developer Platform
+
 - API Keys
 - OAuth Applications
 - Webhook Endpoints
@@ -697,6 +735,7 @@ Use the following sidebar information architecture:
 - Sandbox
 
 ### Commercial
+
 - Plans
 - Subscriptions
 - Entitlements
@@ -707,6 +746,7 @@ Use the following sidebar information architecture:
 - Invoices
 
 ### System
+
 - Platform Settings
 - Global Defaults
 - Regions
@@ -1077,13 +1117,14 @@ Produce:
 9. Architecture invariant validation.
 10. Passing verification commands or an exact blocker report.
 11. A final summary containing:
-   - what was moved
-   - what was removed
-   - what remains transitional
-   - what is still blocked externally
-   - test results
-   - deployment readiness
-   - rollback considerations
+
+- what was moved
+- what was removed
+- what remains transitional
+- what is still blocked externally
+- test results
+- deployment readiness
+- rollback considerations
 
 ## Decision standard
 
@@ -1180,22 +1221,11 @@ interface ToolCapability {
   supportedEnvironments: string[];
   supportedTenants?: string[];
 
-  executionMode:
-    | "synchronous"
-    | "asynchronous"
-    | "queued"
-    | "streaming";
+  executionMode: "synchronous" | "asynchronous" | "queued" | "streaming";
 
-  approvalPolicy:
-    | "none"
-    | "policy-dependent"
-    | "always-required";
+  approvalPolicy: "none" | "policy-dependent" | "always-required";
 
-  riskLevel:
-    | "low"
-    | "medium"
-    | "high"
-    | "critical";
+  riskLevel: "low" | "medium" | "high" | "critical";
 
   readOnly: boolean;
   idempotent: boolean;
@@ -1208,18 +1238,9 @@ interface ToolCapability {
   routingPolicy: CapabilityRoutingPolicy;
   fallbackRoutes?: CapabilityRoute[];
 
-  healthStatus:
-    | "healthy"
-    | "degraded"
-    | "unavailable"
-    | "disabled";
+  healthStatus: "healthy" | "degraded" | "unavailable" | "disabled";
 
-  lifecycleStatus:
-    | "draft"
-    | "testing"
-    | "active"
-    | "deprecated"
-    | "retired";
+  lifecycleStatus: "draft" | "testing" | "active" | "deprecated" | "retired";
 
   createdAt: string;
   updatedAt: string;
@@ -1685,6 +1706,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 # IntegrateWise Platform Console
 
 ## Overview
+
 - Platform Overview
 - Operational Status
 - Alerts
@@ -1692,6 +1714,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Recent Changes
 
 ## Organizations
+
 - Organizations
 - Tenants
 - Workspaces
@@ -1700,6 +1723,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Provisioning
 
 ## Identity & Access
+
 - Users
 - Teams
 - Roles
@@ -1710,6 +1734,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Identity Providers
 
 ## Integration Control
+
 - Integration Manager
 - Connector Registry
 - Managed Connectors
@@ -1722,6 +1747,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Connection Health
 
 ## Tool Capabilities
+
 - Capability Catalog
 - Tools
 - Actions
@@ -1738,6 +1764,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Execution History
 
 ## MCP Management
+
 - MCP Registry
 - MCP Servers
 - MCP Pool
@@ -1748,6 +1775,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Server Health
 
 ## Intelligence
+
 - Model Providers
 - Model Registry
 - Model Routing
@@ -1760,6 +1788,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Projection Definitions
 
 ## Spine
+
 - Spine Overview
 - Ingestion Health
 - Pipeline Runs
@@ -1772,6 +1801,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Promotion Queue
 
 ## Automation & Runtime
+
 - Automations
 - Pipelines
 - Workflows
@@ -1785,6 +1815,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Reconciliation Queue
 
 ## Configuration
+
 - Configuration Manager
 - Connector-Aware Routing
 - Capability-Aware Routing
@@ -1796,6 +1827,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Schema Agent
 
 ## Governance
+
 - Approval Policies
 - Execution Policies
 - Data Policies
@@ -1807,6 +1839,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Risk Management
 
 ## Observability
+
 - Platform Health
 - Service Health
 - Integration Health
@@ -1821,6 +1854,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Cost Analytics
 
 ## Deployments
+
 - Applications
 - Services
 - Deployments
@@ -1831,6 +1865,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Infrastructure Status
 
 ## Developer Platform
+
 - API Keys
 - OAuth Clients
 - Webhook Endpoints
@@ -1841,6 +1876,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Sandbox
 
 ## Commercial
+
 - Plans
 - Subscriptions
 - Entitlements
@@ -1850,6 +1886,7 @@ Use this as the **canonical Platform Management Console sidebar**:
 - Invoices
 
 ## System Administration
+
 - Platform Settings
 - Global Defaults
 - Regions
@@ -1884,6 +1921,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 # IntegrateWise Platform Management Console
 
 ## Work
+
 - Work Overview
 - My Work
 - Assigned Tasks
@@ -1898,6 +1936,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Activity
 
 ## Overview
+
 - Platform Overview
 - Operational Status
 - Alerts
@@ -1905,6 +1944,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Platform Readiness
 
 ## Organizations
+
 - Organizations
 - Tenants
 - Workspaces
@@ -1913,6 +1953,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Provisioning
 
 ## Identity & Access
+
 - Users
 - Teams
 - Roles
@@ -1923,6 +1964,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Identity Providers
 
 ## Integration Control
+
 - Integration Manager
 - Connector Registry
 - Managed Connectors
@@ -1935,6 +1977,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Connection Health
 
 ## Tool Capabilities
+
 - Capability Catalog
 - Tools
 - Actions
@@ -1951,6 +1994,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Execution History
 
 ## MCP Management
+
 - MCP Registry
 - MCP Servers
 - MCP Pool
@@ -1961,6 +2005,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Server Health
 
 ## Intelligence
+
 - Model Providers
 - Model Registry
 - Model Routing
@@ -1973,6 +2018,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Projection Definitions
 
 ## Spine
+
 - Spine Overview
 - Ingestion Health
 - Pipeline Runs
@@ -1985,6 +2031,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Promotion Queue
 
 ## Automation & Runtime
+
 - Automations
 - Pipelines
 - Workflows
@@ -1998,6 +2045,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Reconciliation Queue
 
 ## Configuration
+
 - Configuration Manager
 - Connector-Aware Routing
 - Capability-Aware Routing
@@ -2009,6 +2057,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Schema Agent
 
 ## Governance
+
 - Approval Policies
 - Execution Policies
 - Data Policies
@@ -2020,6 +2069,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Risk Management
 
 ## Observability
+
 - Platform Health
 - Service Health
 - Integration Health
@@ -2034,6 +2084,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Cost Analytics
 
 ## Deployments
+
 - Applications
 - Services
 - Deployments
@@ -2044,6 +2095,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Infrastructure Status
 
 ## Developer Platform
+
 - API Keys
 - OAuth Clients
 - Webhook Endpoints
@@ -2054,6 +2106,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Sandbox
 
 ## Commercial
+
 - Plans
 - Subscriptions
 - Entitlements
@@ -2063,6 +2116,7 @@ Yes. **Work** should be the first operational section, but in the **Platform Man
 - Invoices
 
 ## System Administration
+
 - Platform Settings
 - Global Defaults
 - Regions
@@ -2114,7 +2168,7 @@ The repository already defines:
 - Hermes as the execution coordinator.
 - Pipeline promotion as the only canonical write path.
 
-Those concepts should now become the actual repository structure, APIs, navigation, runtime wiring, and CI gates—not remain primarily architectural documentation. 
+Those concepts should now become the actual repository structure, APIs, navigation, runtime wiring, and CI gates—not remain primarily architectural documentation.
 
 ---
 
@@ -2124,7 +2178,7 @@ The architecture lock defines **WORK** as:
 
 > A human or machine moving an objective through state.
 
-It also defines the Workbench as the role-specific projection of Work, and a Capability as a registered operation that may read, derive, or change Work state. 
+It also defines the Workbench as the role-specific projection of Work, and a Capability as a registered operation that may read, derive, or change Work state.
 
 That creates the following canonical hierarchy:
 
@@ -2175,7 +2229,7 @@ The repository has already frozen the correct application boundaries.
 - provider configuration
 - deployments, billing, flags, and entitlements
 
-It must not contain normal customer workbenches. 
+It must not contain normal customer workbenches.
 
 ## Workspace
 
@@ -2193,7 +2247,7 @@ It must not contain normal customer workbenches.
 - customer-facing connection activation
 - workspace settings
 
-It must not expose runtime internals such as queues, worker topology, provider credentials, gateway rules, or projection compiler details. 
+It must not expose runtime internals such as queues, worker topology, provider credentials, gateway rules, or projection compiler details.
 
 ## Important conclusion
 
@@ -2261,7 +2315,7 @@ Infrastructure
 Configuration
 ```
 
-The page explicitly states that the boundary has been established but service projections and route migration remain to be attached. 
+The page explicitly states that the boundary has been established but service projections and route migration remain to be attached.
 
 That means the correct application boundary exists, but the actual operator product has not yet been assembled.
 
@@ -2597,7 +2651,7 @@ Recent repository commits show that the project is already moving toward:
 
 However, this should be consolidated into one model rather than remaining spread across ADK, MCP, discovery, connector, Spine, frontend, and routing packages.
 
-The repository architecture defines Capability as a registered operation and states that the Workbench projects tool capabilities instead of duplicating tools. 
+The repository architecture defines Capability as a registered operation and states that the Workbench projects tool capabilities instead of duplicating tools.
 
 The correct relationship is:
 
@@ -2696,7 +2750,7 @@ Twin or user intent
 → projection invalidation
 ```
 
-It explicitly prohibits Gateway or UI code from directly invoking provider APIs after approval and establishes Hermes as the sole coordinator for approved external execution. 
+It explicitly prohibits Gateway or UI code from directly invoking provider APIs after approval and establishes Hermes as the sole coordinator for approved external execution.
 
 This must be visible in the UI.
 
@@ -2741,7 +2795,7 @@ The implementation contract is clear:
 - D1 owns bounded active or operational state.
 - KV owns short-lived status and cache state.
 - Pipeline promotion is the only canonical Spine writer.
-- UI, Twin, MCP tools, connectors, and projections must not write Neon directly. 
+- UI, Twin, MCP tools, connectors, and projections must not write Neon directly.
 
 This has several consequences:
 
@@ -2793,7 +2847,7 @@ The public contract is deliberately semantic, including tools such as:
 - `approve_action`
 - `store_in_spine`
 
-The internal provider, connector, routing, raw transport, and administration capabilities must not leak into the public MCP surface. 
+The internal provider, connector, routing, raw transport, and administration capabilities must not leak into the public MCP surface.
 
 This means the Platform Console needs two separate management views:
 
@@ -2911,7 +2965,7 @@ Search for all Neon writes and prove that Pipeline promotion is the only product
 
 ## P1 — Transitional authentication
 
-The implementation contract selects Clerk for browser identity and Gateway for tenant resolution. Descope browser-session handling is compatibility-only when Clerk is configured. 
+The implementation contract selects Clerk for browser identity and Gateway for tenant resolution. Descope browser-session handling is compatibility-only when Clerk is configured.
 
 All applications should consume one normalized identity/session contract.
 
@@ -2921,7 +2975,7 @@ All applications should consume one normalized identity/session contract.
 
 ## P1 — Frontend mock leakage
 
-The implementation contract prohibits silently replacing failed live projections with demo seed data. 
+The implementation contract prohibits silently replacing failed live projections with demo seed data.
 
 Development fixtures need explicit modes:
 
@@ -3364,7 +3418,7 @@ integratewise-live
     └── Mobile shell
 ```
 
-The repository’s frozen application boundaries already establish `apps/platform-console` as the operator control plane and `apps/workspace` as the customer continuity product, alongside the public marketing, documentation, desktop, and mobile applications. `apps/web` is explicitly transitional. 
+The repository’s frozen application boundaries already establish `apps/platform-console` as the operator control plane and `apps/workspace` as the customer continuity product, alongside the public marketing, documentation, desktop, and mobile applications. `apps/web` is explicitly transitional.
 
 # The invariant
 
@@ -3384,7 +3438,7 @@ Hermes owns approved execution coordination.
 Pipeline owns canonical promotion.
 ```
 
-The implementation contract explicitly says applications consume platform APIs, SDKs, projections, and contracts; browser components, Twin runtimes, connectors, and projections must not write canonical truth directly. 
+The implementation contract explicitly says applications consume platform APIs, SDKs, projections, and contracts; browser components, Twin runtimes, connectors, and projections must not write canonical truth directly.
 
 # What belongs in this repo
 
@@ -3518,7 +3572,7 @@ Application → direct database client
 Application → direct provider API
 ```
 
-The frozen application-boundary document already states that applications consume platform APIs, SDKs, and contracts, while services and packages must never import application code. 
+The frozen application-boundary document already states that applications consume platform APIs, SDKs, and contracts, while services and packages must never import application code.
 
 # Deployment does not require repository separation
 
@@ -3543,7 +3597,7 @@ services/hermes        → independent Cloudflare Worker
 services/mcp-pool      → independent Cloudflare Worker
 ```
 
-The repository already specifies separate Vercel projects for Platform Console and Workspace while retaining `apps/web` temporarily during route migration. 
+The repository already specifies separate Vercel projects for Platform Console and Workspace while retaining `apps/web` temporarily during route migration.
 
 # What to do with the current duplicate surfaces
 
@@ -3612,13 +3666,13 @@ The current `customer-zero` repository is effectively a competing product fork.
 
 It contains:
 
-- a complete Next.js application generated and continuously deployed through v0 
-- a public IntegrateWise marketing homepage and activation flow 
-- its own admin application using Supabase authentication 
-- tenant connector-management UI 
-- platform service-topology documentation describing Gateway, Pipeline, Intelligence, BFF, Admin, Billing, Tenants and other services 
-- its own MCP server, tool registry, tenant resolution and mock execution fallbacks 
-- both Clerk and Supabase dependencies, multiple AI SDKs and a separate ChatGPT application build path 
+- a complete Next.js application generated and continuously deployed through v0
+- a public IntegrateWise marketing homepage and activation flow
+- its own admin application using Supabase authentication
+- tenant connector-management UI
+- platform service-topology documentation describing Gateway, Pipeline, Intelligence, BFF, Admin, Billing, Tenants and other services
+- its own MCP server, tool registry, tenant resolution and mock execution fallbacks
+- both Clerk and Supabase dependencies, multiple AI SDKs and a separate ChatGPT application build path
 
 That makes it a second implementation of:
 
@@ -3786,7 +3840,7 @@ It must contain no:
 
 # Authentication correction
 
-The current repository has both Clerk and Supabase packages, while its admin route authenticates directly through Supabase.  
+The current repository has both Clerk and Supabase packages, while its admin route authenticates directly through Supabase.
 
 That must not survive migration.
 
@@ -3804,7 +3858,7 @@ Customer Zero must not maintain its own authentication architecture.
 
 # MCP correction
 
-The repository currently implements an independent Next.js MCP endpoint with its own tools and fallback responses. 
+The repository currently implements an independent Next.js MCP endpoint with its own tools and fallback responses.
 
 That MCP endpoint should be removed after migration.
 
@@ -3883,7 +3937,7 @@ Before fixig if we have a ui so we can simulatanoyly check the fixres
 
 Yes. **Do not remove or archive the existing UI before fixing the platform.** Use it as a temporary **reference UI and acceptance harness** while the canonical platform is repaired.
 
-The current `customer-zero` repository already contains a usable Next.js product shell, workbenches, approvals, connector pages, admin views, and other projections.   
+The current `customer-zero` repository already contains a usable Next.js product shell, workbenches, approvals, connector pages, admin views, and other projections.
 
 ## Correct transition model
 
@@ -4030,20 +4084,20 @@ integratewise-live/apps/platform-console
 
 for platform administration.
 
-The application-boundary contract already identifies those two destinations and treats `apps/web` as transitional until parity is established. 
+The application-boundary contract already identifies those two destinations and treats `apps/web` as transitional until parity is established.
 
 ## Page-by-page parity matrix
 
 Create one migration table:
 
-| Current UI | Canonical destination | API contract | Mode | Status |
-|---|---|---|---|---|
-| Customer Zero My Work | `apps/workspace/my-work` | `SharedWorkbench` | Live | Pending |
-| Approvals | `apps/workspace/approvals` | Governance API | Live | Pending |
-| Connectors | Workspace Settings | Integration Manager projection | Live | Pending |
-| Admin Connectors | `apps/platform-console/integrations` | Platform Integration API | Live | Pending |
-| Capabilities | `apps/platform-console/capabilities` | Capability Registry | Live | Pending |
-| MCP endpoint | Remove | Canonical Spine MCP | Replace | Pending |
+| Current UI            | Canonical destination                | API contract                   | Mode    | Status  |
+| --------------------- | ------------------------------------ | ------------------------------ | ------- | ------- |
+| Customer Zero My Work | `apps/workspace/my-work`             | `SharedWorkbench`              | Live    | Pending |
+| Approvals             | `apps/workspace/approvals`           | Governance API                 | Live    | Pending |
+| Connectors            | Workspace Settings                   | Integration Manager projection | Live    | Pending |
+| Admin Connectors      | `apps/platform-console/integrations` | Platform Integration API       | Live    | Pending |
+| Capabilities          | `apps/platform-console/capabilities` | Capability Registry            | Live    | Pending |
+| MCP endpoint          | Remove                               | Canonical Spine MCP            | Replace | Pending |
 
 Every migrated page should pass:
 
@@ -4059,7 +4113,7 @@ Every migrated page should pass:
 
 Do not allow the temporary UI to dictate platform architecture.
 
-For example, the Customer Zero repository currently contains its own Supabase-authenticated admin path.  It also contains a local MCP route with its own tool definitions and fallback responses. 
+For example, the Customer Zero repository currently contains its own Supabase-authenticated admin path. It also contains a local MCP route with its own tool definitions and fallback responses.
 
 Keep those working only long enough to replace them. Do not expand them.
 
@@ -4077,4 +4131,5 @@ Archive the duplicate implementation only after parity.
 So yes: **the existing Customer Zero UI should remain operational while fixes happen simultaneously—but as a test and migration surface, not as a second platform.**
 
 ---
+
 Powered by [AI Exporter](https://saveai.net)

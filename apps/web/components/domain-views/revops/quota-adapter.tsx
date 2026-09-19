@@ -30,9 +30,7 @@ export interface RevOpsQuotaAdapterProps {
 // authorized, never recomputed as revenue ÷ quota, and no coverage verdict
 // is inferred.
 export function RevOpsQuotaAdapter(props: RevOpsQuotaAdapterProps) {
-  const records = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "quota"
-  );
+  const records = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "quota");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty quotas" className="rounded-lg border p-4 text-sm">

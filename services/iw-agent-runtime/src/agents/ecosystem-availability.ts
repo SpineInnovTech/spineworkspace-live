@@ -34,11 +34,7 @@ export type AuthorizationStatus =
   | "revoked"
   | "unknown";
 
-export type WorkEligibility =
-  | "eligible"
-  | "not_permitted"
-  | "not_relevant"
-  | "unresolved";
+export type WorkEligibility = "eligible" | "not_permitted" | "not_relevant" | "unresolved";
 
 export type EcosystemAvailability =
   | "available"
@@ -95,7 +91,6 @@ export interface ContextCoverage {
   /** User-facing honesty notes, e.g. "Product usage is not currently available, so renewal health may be incomplete." */
   notes: string[];
 }
-
 
 export interface EcosystemResourceInput {
   provider: string;
@@ -157,10 +152,13 @@ export interface WorkScopedDiscoveryResult {
 }
 
 /** Registry status string → internal two-level signals. */
-export function classifyConnectionStatus(
-  rawStatus: string | null | undefined
-): { health: ConnectionHealth; authorization: AuthorizationStatus } {
-  const s = String(rawStatus || "").toLowerCase().trim();
+export function classifyConnectionStatus(rawStatus: string | null | undefined): {
+  health: ConnectionHealth;
+  authorization: AuthorizationStatus;
+} {
+  const s = String(rawStatus || "")
+    .toLowerCase()
+    .trim();
   switch (s) {
     case "active":
     case "connected":
@@ -230,9 +228,7 @@ export function toAvailability(
  * credentials, OAuth handles, or reusable provider identifiers — the
  * connectionRef is an opaque provider-scoped reference only.
  */
-export function classifyResource(
-  input: EcosystemResourceInput
-): DiscoveredEcosystemResource {
+export function classifyResource(input: EcosystemResourceInput): DiscoveredEcosystemResource {
   const provider = input.provider.trim();
   const { health, authorization } = classifyConnectionStatus(input.registryStatus);
   const eligibility: WorkEligibility =

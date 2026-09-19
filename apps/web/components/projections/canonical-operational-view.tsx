@@ -108,9 +108,7 @@ export function CanonicalOperationalView({
   const body = (() => {
     switch (view.kind) {
       case "board":
-        return (
-          <BoardView {...shared} searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-        );
+        return <BoardView {...shared} searchQuery={searchQuery} setSearchQuery={setSearchQuery} />;
       case "dashboard":
         return <DashboardView {...shared} signals={signals} readiness={readiness} />;
       case "feed":
@@ -119,9 +117,7 @@ export function CanonicalOperationalView({
         return <CalendarView {...shared} />;
       case "table":
       default:
-        return (
-          <TableView {...shared} searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
-        );
+        return <TableView {...shared} searchQuery={searchQuery} setSearchQuery={setSearchQuery} />;
     }
   })();
 
@@ -176,8 +172,7 @@ function FreshnessStrip({
         return (
           <span key={label} className="inline-flex items-center gap-1 font-mono">
             <Clock className="h-3 w-3" />
-            {label}:{" "}
-            {Number.isFinite(age) ? formatAge(age) : "unreported"}
+            {label}: {Number.isFinite(age) ? formatAge(age) : "unreported"}
             {isStale && " (stale)"}
           </span>
         );
@@ -244,9 +239,7 @@ function deriveMetadataColumns(entities: AuthorizedSpineEntity[]): string[] {
 }
 
 function columnLabel(key: string): string {
-  return key
-    .replace(/[_-]+/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+  return key.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 function TableView({
@@ -576,7 +569,9 @@ function DashboardView({
     for (const entity of entities) {
       counts.set(entity.entity_type, (counts.get(entity.entity_type) ?? 0) + 1);
     }
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 4);
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 4);
   }, [entities]);
 
   return (
@@ -731,7 +726,9 @@ function FeedView({ entities, signalsByEntity, selectedId, onSelect }: SharedVie
             >
               <div
                 className={`absolute -left-[31px] top-1.5 h-3.5 w-3.5 rounded-full border-2 bg-background transition-colors ${
-                  isSelected ? "border-primary bg-primary" : "border-muted-foreground group-hover:border-primary"
+                  isSelected
+                    ? "border-primary bg-primary"
+                    : "border-muted-foreground group-hover:border-primary"
                 }`}
               />
               <div
@@ -751,8 +748,8 @@ function FeedView({ entities, signalsByEntity, selectedId, onSelect }: SharedVie
                   </span>
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground">
-                  Type: <span className="font-mono text-foreground">{entity.entity_type}</span> • Status:{" "}
-                  <span className="font-medium text-foreground">{entity.status}</span>
+                  Type: <span className="font-mono text-foreground">{entity.entity_type}</span> •
+                  Status: <span className="font-medium text-foreground">{entity.status}</span>
                 </div>
                 {entity.provenance?.source_tool_name && (
                   <div className="mt-1 text-[11px] text-muted-foreground/80 font-mono">
@@ -802,7 +799,9 @@ function CalendarView({ entities, signalsByEntity, selectedId, onSelect }: Share
                 {formatDate(entity.updated_at)}
               </div>
               <div className="font-semibold text-sm mt-2 text-foreground">{entity.name}</div>
-              <div className="mt-1 text-xs text-muted-foreground font-mono">{entity.entity_type}</div>
+              <div className="mt-1 text-xs text-muted-foreground font-mono">
+                {entity.entity_type}
+              </div>
               <div className="mt-3 pt-2 border-t border-border/50 flex items-center justify-between text-xs">
                 <span className="flex items-center gap-1">
                   <StatusBadge status={entity.status} compact />

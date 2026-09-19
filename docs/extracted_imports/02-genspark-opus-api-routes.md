@@ -1,33 +1,36 @@
 # GenSpark Opus Prompt: IntegrateWise API Routes + Spine Wiring
 
 ## Context
+
 IntegrateWise is an AI-powered workspace platform with a 5-step onboarding flow. Backend services exist but API routes need implementation.
 
 ## Brand Identity
+
 **Logo**: Connector symbol with nodes (represents integration)
 **Tagline**: "Enterprise Integration"
 
 ### Brand Colors (Extract from Logo)
+
 ```css
 :root {
   /* Primary - Logo Blue */
-  --iw-primary: #4267B2;
-  --iw-primary-dark: #3B5998;
-  --iw-primary-light: #5B7FC7;
-  
+  --iw-primary: #4267b2;
+  --iw-primary-dark: #3b5998;
+  --iw-primary-light: #5b7fc7;
+
   /* Text Colors */
-  --iw-dark: #2D3748;           /* Headlines */
-  --iw-text: #4A5568;           /* Body text */
-  --iw-muted: #718096;          /* Subtitles */
-  
+  --iw-dark: #2d3748; /* Headlines */
+  --iw-text: #4a5568; /* Body text */
+  --iw-muted: #718096; /* Subtitles */
+
   /* Backgrounds */
-  --iw-bg: #F5F6F8;             /* Page background */
-  --iw-surface: #FFFFFF;        /* Cards */
-  
+  --iw-bg: #f5f6f8; /* Page background */
+  --iw-surface: #ffffff; /* Cards */
+
   /* Accent */
-  --iw-accent: #E53E3E;         /* Red accent line */
-  --iw-success: #38A169;
-  --iw-warning: #D69E2E;
+  --iw-accent: #e53e3e; /* Red accent line */
+  --iw-success: #38a169;
+  --iw-warning: #d69e2e;
 }
 ```
 
@@ -50,6 +53,7 @@ apps/integrationwise-os/lib/integratewise/
 ## Database Schema (Neon PostgreSQL)
 
 Tables with `iw_` prefix:
+
 - iw_users, iw_organizations, iw_accounts, iw_contacts
 - iw_tasks, iw_notes, iw_deals, iw_events
 - iw_loader_runs, iw_integrations, iw_sync_runs
@@ -66,22 +70,19 @@ Connection: `process.env.DATABASE_URL`
 **Purpose**: Returns numerology-based persona insights from name
 
 ```typescript
-import { NextRequest, NextResponse } from 'next/server';
-import { numerologyService } from '@/lib/integratewise/numerology';
+import { NextRequest, NextResponse } from "next/server";
+import { numerologyService } from "@/lib/integratewise/numerology";
 
 export async function POST(request: NextRequest) {
   try {
     const { name } = await request.json();
-    
-    if (!name || typeof name !== 'string' || name.length < 2) {
-      return NextResponse.json(
-        { error: 'Name is required (min 2 characters)' },
-        { status: 400 }
-      );
+
+    if (!name || typeof name !== "string" || name.length < 2) {
+      return NextResponse.json({ error: "Name is required (min 2 characters)" }, { status: 400 });
     }
-    
+
     const result = numerologyService.analyze(name);
-    
+
     return NextResponse.json({
       success: true,
       data: {
@@ -93,15 +94,12 @@ export async function POST(request: NextRequest) {
         compatibleTools: result.profile.compatibleTools,
         aiAgentMatch: result.profile.aiAgentMatch,
         dailyFocus: result.profile.dailyFocusTip,
-        expressionNumber: result.expressionNumber
-      }
+        expressionNumber: result.expressionNumber,
+      },
     });
   } catch (error) {
-    console.error('AI Insights error:', error);
-    return NextResponse.json(
-      { error: 'Failed to generate insights' },
-      { status: 500 }
-    );
+    console.error("AI Insights error:", error);
+    return NextResponse.json({ error: "Failed to generate insights" }, { status: 500 });
   }
 }
 ```
@@ -115,16 +113,16 @@ export async function POST(request: NextRequest) {
 **Purpose**: Parse natural language → structured tool actions
 
 ```typescript
-import { NextRequest, NextResponse } from 'next/server';
-import OpenAI from 'openai';
+import { NextRequest, NextResponse } from "next/server";
+import OpenAI from "openai";
 
-const openai = new OpenAI({ 
-  apiKey: process.env.OPENAI_API_KEY 
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
 });
 
 interface ParsedAction {
-  tool: 'calendar' | 'notion' | 'todoist' | 'salesforce' | 'slack';
-  action: 'create' | 'update' | 'query';
+  tool: "calendar" | "notion" | "todoist" | "salesforce" | "slack";
+  action: "create" | "update" | "query";
   data: Record<string, any>;
   confidence: number;
 }
@@ -165,62 +163,59 @@ Output: {
 
 export async function POST(request: NextRequest) {
   try {
-    const { input, context = 'personal' } = await request.json();
-    
-    if (!input || typeof input !== 'string') {
-      return NextResponse.json(
-        { error: 'Input text is required' },
-        { status: 400 }
-      );
+    const { input, context = "personal" } = await request.json();
+
+    if (!input || typeof input !== "string") {
+      return NextResponse.json({ error: "Input text is required" }, { status: 400 });
     }
-    
+
     // Parse with OpenAI
     const completion = await openai.chat.completions.create({
-      model: 'gpt-4-turbo',
+      model: "gpt-4-turbo",
       messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: `Context: ${context}\nInput: ${input}` }
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: `Context: ${context}\nInput: ${input}` },
       ],
-      response_format: { type: 'json_object' },
+      response_format: { type: "json_object" },
       temperature: 0.3,
-      max_tokens: 1000
+      max_tokens: 1000,
     });
-    
-    const parsed = JSON.parse(completion.choices[0].message.content || '{}');
-    
+
+    const parsed = JSON.parse(completion.choices[0].message.content || "{}");
+
     // Generate preview for each action
     const preview: Record<string, any> = {};
     for (const action of parsed.actions || []) {
-      if (action.tool === 'calendar') {
+      if (action.tool === "calendar") {
         preview.calendar = {
           title: action.data.title,
           datetime: action.data.datetime,
-          icon: '📅'
+          icon: "📅",
         };
       }
-      if (action.tool === 'notion') {
+      if (action.tool === "notion") {
         preview.notion = {
           pageTitle: action.data.title,
-          type: action.data.type || 'page',
-          icon: '📝'
+          type: action.data.type || "page",
+          icon: "📝",
         };
       }
-      if (action.tool === 'todoist') {
+      if (action.tool === "todoist") {
         preview.todoist = {
           task: action.data.title || action.data.task,
-          priority: action.data.priority || 'normal',
-          icon: '✅'
+          priority: action.data.priority || "normal",
+          icon: "✅",
         };
       }
-      if (action.tool === 'salesforce') {
+      if (action.tool === "salesforce") {
         preview.salesforce = {
-          object: action.data.object || 'Task',
+          object: action.data.object || "Task",
           fields: action.data,
-          icon: '☁️'
+          icon: "☁️",
         };
       }
     }
-    
+
     return NextResponse.json({
       success: true,
       data: {
@@ -228,21 +223,18 @@ export async function POST(request: NextRequest) {
         parsed: {
           intent: parsed.intent,
           entities: parsed.entities,
-          confidence: Math.max(...(parsed.actions?.map((a: ParsedAction) => a.confidence) || [0]))
+          confidence: Math.max(...(parsed.actions?.map((a: ParsedAction) => a.confidence) || [0])),
         },
         actions: (parsed.actions || []).map((a: ParsedAction) => ({
           ...a,
-          status: 'simulated' // Demo mode - nothing actually created
+          status: "simulated", // Demo mode - nothing actually created
         })),
-        preview
-      }
+        preview,
+      },
     });
   } catch (error) {
-    console.error('AI Loader error:', error);
-    return NextResponse.json(
-      { error: 'Failed to parse input' },
-      { status: 500 }
-    );
+    console.error("AI Loader error:", error);
+    return NextResponse.json({ error: "Failed to parse input" }, { status: 500 });
   }
 }
 ```
@@ -256,104 +248,196 @@ export async function POST(request: NextRequest) {
 **Purpose**: Return mock data for dashboard preview (OS or CS context)
 
 ```typescript
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
 
 // Demo data for OS context (Personal Productivity)
 const OS_DEMO_DATA = {
   user: {
-    name: 'Demo User',
+    name: "Demo User",
     avatar: null,
-    plan: 'free'
+    plan: "free",
   },
   tasks: [
-    { id: '1', title: 'Review Q1 OKRs', status: 'in_progress', priority: 'high', due: 'Today' },
-    { id: '2', title: 'Prepare team standup notes', status: 'pending', priority: 'medium', due: 'Today' },
-    { id: '3', title: 'Update project timeline', status: 'pending', priority: 'low', due: 'Tomorrow' },
-    { id: '4', title: 'Schedule 1:1 with manager', status: 'pending', priority: 'medium', due: 'This week' },
-    { id: '5', title: 'Complete training module', status: 'completed', priority: 'low', due: 'Yesterday' }
+    { id: "1", title: "Review Q1 OKRs", status: "in_progress", priority: "high", due: "Today" },
+    {
+      id: "2",
+      title: "Prepare team standup notes",
+      status: "pending",
+      priority: "medium",
+      due: "Today",
+    },
+    {
+      id: "3",
+      title: "Update project timeline",
+      status: "pending",
+      priority: "low",
+      due: "Tomorrow",
+    },
+    {
+      id: "4",
+      title: "Schedule 1:1 with manager",
+      status: "pending",
+      priority: "medium",
+      due: "This week",
+    },
+    {
+      id: "5",
+      title: "Complete training module",
+      status: "completed",
+      priority: "low",
+      due: "Yesterday",
+    },
   ],
   meetings: [
-    { id: '1', title: 'Team Standup', time: '9:00 AM', duration: '15 min', attendees: 5 },
-    { id: '2', title: 'Product Review', time: '2:00 PM', duration: '1 hour', attendees: 8 },
-    { id: '3', title: '1:1 with Sarah', time: '4:00 PM', duration: '30 min', attendees: 2 }
+    { id: "1", title: "Team Standup", time: "9:00 AM", duration: "15 min", attendees: 5 },
+    { id: "2", title: "Product Review", time: "2:00 PM", duration: "1 hour", attendees: 8 },
+    { id: "3", title: "1:1 with Sarah", time: "4:00 PM", duration: "30 min", attendees: 2 },
   ],
   focus: {
     score: 78,
     streak: 5,
     todayMinutes: 180,
-    topCategory: 'Deep Work',
-    nextBreak: '45 min'
+    topCategory: "Deep Work",
+    nextBreak: "45 min",
   },
   insights: [
-    { type: 'productivity', message: 'You\'re 23% more focused in mornings. Consider scheduling deep work before noon.', icon: '💡' },
-    { type: 'suggestion', message: '3 tasks are overdue. Want me to help reschedule?', action: 'reschedule', icon: '📋' },
-    { type: 'achievement', message: '5-day focus streak! Keep it up!', icon: '🔥' }
+    {
+      type: "productivity",
+      message: "You're 23% more focused in mornings. Consider scheduling deep work before noon.",
+      icon: "💡",
+    },
+    {
+      type: "suggestion",
+      message: "3 tasks are overdue. Want me to help reschedule?",
+      action: "reschedule",
+      icon: "📋",
+    },
+    { type: "achievement", message: "5-day focus streak! Keep it up!", icon: "🔥" },
   ],
-  connectedTools: ['todoist', 'notion', 'calendar']
+  connectedTools: ["todoist", "notion", "calendar"],
 };
 
 // Demo data for CS context (Customer Success)
 const CS_DEMO_DATA = {
   user: {
-    name: 'Demo CSM',
+    name: "Demo CSM",
     avatar: null,
-    plan: 'pro'
+    plan: "pro",
   },
   accounts: [
-    { id: '1', name: 'Acme Corp', health: 85, mrr: 15000, status: 'healthy', lastContact: '2 days ago' },
-    { id: '2', name: 'TechStart Inc', health: 62, mrr: 8500, status: 'attention', lastContact: '1 week ago' },
-    { id: '3', name: 'GlobalFin', health: 45, mrr: 25000, status: 'at_risk', lastContact: '2 weeks ago' },
-    { id: '4', name: 'DataDrive', health: 92, mrr: 12000, status: 'healthy', lastContact: 'Yesterday' },
-    { id: '5', name: 'CloudNine', health: 78, mrr: 9500, status: 'healthy', lastContact: '3 days ago' }
+    {
+      id: "1",
+      name: "Acme Corp",
+      health: 85,
+      mrr: 15000,
+      status: "healthy",
+      lastContact: "2 days ago",
+    },
+    {
+      id: "2",
+      name: "TechStart Inc",
+      health: 62,
+      mrr: 8500,
+      status: "attention",
+      lastContact: "1 week ago",
+    },
+    {
+      id: "3",
+      name: "GlobalFin",
+      health: 45,
+      mrr: 25000,
+      status: "at_risk",
+      lastContact: "2 weeks ago",
+    },
+    {
+      id: "4",
+      name: "DataDrive",
+      health: 92,
+      mrr: 12000,
+      status: "healthy",
+      lastContact: "Yesterday",
+    },
+    {
+      id: "5",
+      name: "CloudNine",
+      health: 78,
+      mrr: 9500,
+      status: "healthy",
+      lastContact: "3 days ago",
+    },
   ],
   atRisk: [
-    { id: '3', name: 'GlobalFin', risk: 'High', reason: 'No login in 14 days', daysSinceContact: 14, mrr: 25000 },
-    { id: '2', name: 'TechStart Inc', risk: 'Medium', reason: 'Support tickets up 50%', daysSinceContact: 7, mrr: 8500 }
+    {
+      id: "3",
+      name: "GlobalFin",
+      risk: "High",
+      reason: "No login in 14 days",
+      daysSinceContact: 14,
+      mrr: 25000,
+    },
+    {
+      id: "2",
+      name: "TechStart Inc",
+      risk: "Medium",
+      reason: "Support tickets up 50%",
+      daysSinceContact: 7,
+      mrr: 8500,
+    },
   ],
   renewals: [
-    { id: '1', name: 'Acme Corp', date: '2026-02-15', value: 180000, probability: 95 },
-    { id: '4', name: 'DataDrive', date: '2026-02-28', value: 144000, probability: 88 },
-    { id: '3', name: 'GlobalFin', date: '2026-03-15', value: 300000, probability: 45 }
+    { id: "1", name: "Acme Corp", date: "2026-02-15", value: 180000, probability: 95 },
+    { id: "4", name: "DataDrive", date: "2026-02-28", value: 144000, probability: 88 },
+    { id: "3", name: "GlobalFin", date: "2026-03-15", value: 300000, probability: 45 },
   ],
   nps: {
     score: 42,
-    trend: 'up',
+    trend: "up",
     responses: 156,
     promoters: 68,
-    detractors: 12
+    detractors: 12,
   },
   insights: [
-    { type: 'alert', message: 'GlobalFin hasn\'t logged in for 14 days. Schedule check-in?', action: 'schedule', icon: '🚨' },
-    { type: 'opportunity', message: 'Acme Corp usage up 40%. Good time for expansion conversation.', action: 'expand', icon: '📈' },
-    { type: 'renewal', message: '3 renewals in next 30 days worth $624K', icon: '🔄' }
+    {
+      type: "alert",
+      message: "GlobalFin hasn't logged in for 14 days. Schedule check-in?",
+      action: "schedule",
+      icon: "🚨",
+    },
+    {
+      type: "opportunity",
+      message: "Acme Corp usage up 40%. Good time for expansion conversation.",
+      action: "expand",
+      icon: "📈",
+    },
+    { type: "renewal", message: "3 renewals in next 30 days worth $624K", icon: "🔄" },
   ],
   healthScores: {
     portfolio: 74,
-    trend: 'stable',
+    trend: "stable",
     bySegment: {
       enterprise: 82,
       midMarket: 71,
-      smb: 69
-    }
-  }
+      smb: 69,
+    },
+  },
 };
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const context = searchParams.get('context') || 'os';
-  
-  if (context === 'cs') {
+  const context = searchParams.get("context") || "os";
+
+  if (context === "cs") {
     return NextResponse.json({
       success: true,
-      context: 'cs',
-      data: CS_DEMO_DATA
+      context: "cs",
+      data: CS_DEMO_DATA,
     });
   }
-  
+
   return NextResponse.json({
     success: true,
-    context: 'os',
-    data: OS_DEMO_DATA
+    context: "os",
+    data: OS_DEMO_DATA,
   });
 }
 ```
@@ -367,12 +451,11 @@ export async function GET(request: NextRequest) {
 **Purpose**: Log loader runs and persist data to Neon PostgreSQL
 
 ```typescript
-import { neon } from '@neondatabase/serverless';
+import { neon } from "@neondatabase/serverless";
 
 const sql = neon(process.env.DATABASE_URL!);
 
 export class SpineWriter {
-  
   /**
    * Log an AI Loader run to the database
    */
@@ -382,7 +465,7 @@ export class SpineWriter {
     rawInput: string;
     parsedOutput: any;
     actionsTaken: any[];
-    context: 'os' | 'cs';
+    context: "os" | "cs";
   }) {
     const result = await sql`
       INSERT INTO iw_loader_runs (
@@ -406,7 +489,7 @@ export class SpineWriter {
     `;
     return result[0];
   }
-  
+
   /**
    * Create a task from loader output
    */
@@ -436,17 +519,17 @@ export class SpineWriter {
         ${params.orgId},
         ${params.title},
         ${params.description || null},
-        ${params.status || 'pending'},
-        ${params.priority || 'normal'},
+        ${params.status || "pending"},
+        ${params.priority || "normal"},
         ${params.dueDate || null},
-        ${params.source || 'ai_loader'},
+        ${params.source || "ai_loader"},
         NOW()
       )
       RETURNING *
     `;
     return result[0];
   }
-  
+
   /**
    * Create a note from loader output
    */
@@ -470,7 +553,7 @@ export class SpineWriter {
         ${params.userId},
         ${params.orgId},
         ${params.content},
-        ${params.source || 'ai_loader'},
+        ${params.source || "ai_loader"},
         ${params.relatedTo?.type || null},
         ${params.relatedTo?.id || null},
         NOW()
@@ -479,14 +562,14 @@ export class SpineWriter {
     `;
     return result[0];
   }
-  
+
   /**
    * Log a conversation turn
    */
   async logConversation(params: {
     userId: string;
     sessionId: string;
-    role: 'user' | 'assistant';
+    role: "user" | "assistant";
     content: string;
     metadata?: Record<string, any>;
   }) {
@@ -518,7 +601,7 @@ export const spineWriter = new SpineWriter();
 **File**: `apps/integrationwise-os/lib/integratewise/spine/index.ts`
 
 ```typescript
-export * from './spine-writer';
+export * from "./spine-writer";
 ```
 
 ---

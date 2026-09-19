@@ -5,15 +5,15 @@ Trace: `SPINE-KPI → SPINE-SIG → SPINE-WORK → SPINE-UI`.
 
 ## Test evidence
 
-| Check | Command | Result |
-| --- | --- | --- |
-| KPI evaluator + policy | `pnpm --filter @integratewise/spine-schema exec vitest run src/kpi-evaluator.test.ts` | 23/23 pass |
-| Pipeline canonical writers + chain | `pnpm --filter ./services/pipeline exec vitest run src/canonical/` | 62/62 pass |
-| Signals typecheck | `pnpm --filter ./services/signals exec tsc --noEmit` | clean |
-| Web typecheck | `pnpm --filter ./apps/web exec tsc --noEmit` | clean |
-| Spine typecheck | `pnpm --filter ./services/spine exec tsc --noEmit` | clean |
-| Pipeline typecheck | `pnpm --filter ./services/pipeline exec tsc --noEmit` | 21 pre-existing errors; 0 new (verified against HEAD) |
-| Architecture gate | `node scripts/check-architecture-boundaries.mjs --strict` | 22/22 pass |
+| Check                              | Command                                                                               | Result                                                |
+| ---------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| KPI evaluator + policy             | `pnpm --filter @integratewise/spine-schema exec vitest run src/kpi-evaluator.test.ts` | 23/23 pass                                            |
+| Pipeline canonical writers + chain | `pnpm --filter ./services/pipeline exec vitest run src/canonical/`                    | 62/62 pass                                            |
+| Signals typecheck                  | `pnpm --filter ./services/signals exec tsc --noEmit`                                  | clean                                                 |
+| Web typecheck                      | `pnpm --filter ./apps/web exec tsc --noEmit`                                          | clean                                                 |
+| Spine typecheck                    | `pnpm --filter ./services/spine exec tsc --noEmit`                                    | clean                                                 |
+| Pipeline typecheck                 | `pnpm --filter ./services/pipeline exec tsc --noEmit`                                 | 21 pre-existing errors; 0 new (verified against HEAD) |
+| Architecture gate                  | `node scripts/check-architecture-boundaries.mjs --strict`                             | 22/22 pass                                            |
 
 ## Negative coverage (proven non-behavior)
 

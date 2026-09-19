@@ -37,14 +37,22 @@ export function CampaignsContentAdapter(props: CampaignsContentAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty content library" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty content library"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized content records were returned for this view.
       </div>
     );
   }
   if (records.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Content library unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Content library unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only content asset records for this view.
       </div>
     );
@@ -100,9 +108,7 @@ export function CampaignsContentAdapter(props: CampaignsContentAdapterProps) {
                       {entity.name}
                     </button>
                     {tags !== null && (
-                      <div className="mt-0.5 text-xs text-muted-foreground">
-                        {tags.join(", ")}
-                      </div>
+                      <div className="mt-0.5 text-xs text-muted-foreground">{tags.join(", ")}</div>
                     )}
                   </td>
                   <td className="p-3 text-xs capitalize">

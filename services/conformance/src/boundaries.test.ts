@@ -93,7 +93,13 @@ describe("9.7 · the Twin proposes, never executes", () => {
     const dir = join(import.meta.dirname ?? __dirname, "../twin-orchestrator/src");
     // The Twin runtime must not fetch provider endpoints or write canonical
     // state: scan its source for the forbidden surfaces.
-    const files = ["index.ts", "proposals.ts", "reasoning.ts", "coordination.ts", "proactive-monitor.ts"];
+    const files = [
+      "index.ts",
+      "proposals.ts",
+      "reasoning.ts",
+      "coordination.ts",
+      "proactive-monitor.ts",
+    ];
     const violations: string[] = [];
     for (const file of files) {
       let src: string;
@@ -103,7 +109,11 @@ describe("9.7 · the Twin proposes, never executes", () => {
         continue;
       }
       const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-      if (/fetch\s*\(\s*[`'"]https?:\/\/(api\.(anthropic|openai)|api\.hubapi|.*\.salesforce\.com)/i.test(code)) {
+      if (
+        /fetch\s*\(\s*[`'"]https?:\/\/(api\.(anthropic|openai)|api\.hubapi|.*\.salesforce\.com)/i.test(
+          code
+        )
+      ) {
         violations.push(`${file}: direct provider call`);
       }
       if (/(INSERT\s+INTO|UPDATE\s+)(spine_|canonical_)/i.test(code)) {
@@ -122,7 +132,7 @@ describe("9.7 · authorization gate — fail closed, hash-bound", () => {
     const { join } = await import("node:path");
     const src = readFileSync(
       join(import.meta.dirname ?? __dirname, "../../../packages/capability/src/authorization.ts"),
-      "utf-8",
+      "utf-8"
     );
     // Deliberately no "warn and continue" branch (canon: fail closed).
     expect(/warn and continue/.test(src)).toBe(true); // the comment documents its absence
@@ -140,7 +150,12 @@ describe("9.7 · adapters report dispatch evidence, never completion", () => {
   it("hermes source contains no completed-status write", async () => {
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
-    const files = ["orchestrator.ts", "connector-adapter.ts", "mcp-pool-adapter.ts", "execution-engine.ts"];
+    const files = [
+      "orchestrator.ts",
+      "connector-adapter.ts",
+      "mcp-pool-adapter.ts",
+      "execution-engine.ts",
+    ];
     const violations: string[] = [];
     for (const file of files) {
       let src: string;
@@ -162,9 +177,12 @@ describe("9.7 · adapters report dispatch evidence, never completion", () => {
     const { join } = await import("node:path");
     const src = readFileSync(
       join(import.meta.dirname ?? __dirname, "../../hermes/src/types.ts"),
-      "utf-8",
+      "utf-8"
     );
-    const union = src.slice(src.indexOf("export type ExecutionStatus"), src.indexOf("export type ExecutorBackend"));
+    const union = src.slice(
+      src.indexOf("export type ExecutionStatus"),
+      src.indexOf("export type ExecutorBackend")
+    );
     expect(union.includes('"completed"')).toBe(false);
     expect(union.includes('"submitted"')).toBe(true);
     expect(union.includes('"verification_pending"')).toBe(true);

@@ -41,7 +41,11 @@ export function BiDataSourcesAdapter(props: BiDataSourcesAdapterProps) {
   }
   if (sources.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Data sources unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Data sources unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only data source records for this view.
       </div>
     );

@@ -95,7 +95,11 @@ export function PeopleTeamAdapter(props: PeopleTeamAdapterProps) {
             const assigned = metadataList(entity, "accounts_assigned", "accountsAssigned");
             const accountCount = metadataNumber(entity, "account_count", "accountCount");
             const accounts =
-              assigned !== null ? String(assigned.length) : accountCount !== null ? String(accountCount) : NOT_AVAILABLE;
+              assigned !== null
+                ? String(assigned.length)
+                : accountCount !== null
+                  ? String(accountCount)
+                  : NOT_AVAILABLE;
             const avgHealth = metadataNumber(entity, "avg_health_score", "avgHealthScore");
             const atRisk = metadataNumber(entity, "at_risk_account_count", "atRiskAccountCount");
             const relationship = metadataText(
@@ -146,8 +150,12 @@ export function PeopleTeamAdapter(props: PeopleTeamAdapterProps) {
                 </td>
                 <td className="py-2 pr-2 font-mono">{accounts}</td>
                 <td className="py-2 pr-2">
-                  {formatEntityCurrency(entity, "total_arr_managed", "totalArrManaged", "arr_managed") ??
-                    NOT_AVAILABLE}
+                  {formatEntityCurrency(
+                    entity,
+                    "total_arr_managed",
+                    "totalArrManaged",
+                    "arr_managed"
+                  ) ?? NOT_AVAILABLE}
                 </td>
                 <td className="py-2 pr-2 font-mono">
                   {avgHealth ?? NOT_AVAILABLE}

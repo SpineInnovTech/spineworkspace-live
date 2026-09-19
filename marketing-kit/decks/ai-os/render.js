@@ -34,10 +34,15 @@ function loadChromium() {
 }
 
 (async () => {
-  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, "integratewise-ai-os.slides", "manifest.json"), "utf8"));
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "integratewise-ai-os.slides", "manifest.json"), "utf8")
+  );
   const chromium = loadChromium();
   const browser = await chromium.launch({ headless: true, channel: "msedge" });
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2 });
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 720 },
+    deviceScaleFactor: 2,
+  });
   let i = 0;
   for (const file of manifest.playlist) {
     i++;

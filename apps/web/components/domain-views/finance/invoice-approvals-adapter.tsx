@@ -38,21 +38,29 @@ export function InvoiceApprovalsAdapter(props: InvoiceApprovalsAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty invoice approvals" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty invoice approvals"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized invoices were returned for this view.
       </div>
     );
   }
   if (invoices.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Invoice approvals unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Invoice approvals unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only invoice records for this view.
       </div>
     );
   }
 
   const statusOf = (entity: AuthorizedSpineEntity) =>
-    (entity.status ?? metadataText(entity, "status", "approval_status")) ?? null;
+    entity.status ?? metadataText(entity, "status", "approval_status") ?? null;
   const pending = invoices.filter((entity) => statusOf(entity) === "pending");
   const decided = invoices.filter(
     (entity) => statusOf(entity) !== null && statusOf(entity) !== "pending"
@@ -100,8 +108,13 @@ export function InvoiceApprovalsAdapter(props: InvoiceApprovalsAdapterProps) {
                       className="w-full text-left font-medium focus-visible:ring-2"
                       onClick={() => props.onSelect(entity.id)}
                     >
-                      {metadataText(entity, "invoice_number", "invoiceNumber", "invoice_id", "number") ??
-                        entity.name}
+                      {metadataText(
+                        entity,
+                        "invoice_number",
+                        "invoiceNumber",
+                        "invoice_id",
+                        "number"
+                      ) ?? entity.name}
                     </button>
                   </td>
                   <td className="p-3 text-xs">
@@ -114,7 +127,8 @@ export function InvoiceApprovalsAdapter(props: InvoiceApprovalsAdapterProps) {
                     {due !== null ? formatShortDate(due) : NOT_AVAILABLE}
                   </td>
                   <td className="p-3 text-xs">
-                    {metadataText(entity, "submitted_by", "submittedBy", "requester") ?? NOT_AVAILABLE}
+                    {metadataText(entity, "submitted_by", "submittedBy", "requester") ??
+                      NOT_AVAILABLE}
                   </td>
                   <td className="p-3 text-xs capitalize">{statusOf(entity) ?? NOT_AVAILABLE}</td>
                   <td className="p-3">

@@ -142,7 +142,8 @@ export async function evaluate(input: GovernanceInput): Promise<GovernanceDecisi
   }
   if (actor.actorId !== plan.actorId) blocked.push("actor_mismatch");
   if (resolved.semanticCapability.id !== plan.capabilityId) blocked.push("capability_mismatch");
-  if (resolved.toolCapability.id !== plan.toolCapabilityId) blocked.push("tool_capability_mismatch");
+  if (resolved.toolCapability.id !== plan.toolCapabilityId)
+    blocked.push("tool_capability_mismatch");
   if (resolved.connectionId !== plan.connectionId || binding.id !== plan.connectionId) {
     blocked.push("connection_mismatch");
   }
@@ -159,7 +160,7 @@ export async function evaluate(input: GovernanceInput): Promise<GovernanceDecisi
   if (bindingFailure) blocked.push(bindingFailure);
 
   const missingScopes = resolved.toolCapability.scopes.filter(
-    (scope) => !binding.grantedScopes.includes(scope),
+    (scope) => !binding.grantedScopes.includes(scope)
   );
   if (missingScopes.length > 0) blocked.push("insufficient_connection_scopes");
 
@@ -172,7 +173,7 @@ export async function evaluate(input: GovernanceInput): Promise<GovernanceDecisi
 
   // ── Actor authority ──────────────────────────────────────────────────────
   const missingPermissions = policy.requiredPermissions.filter(
-    (permission) => !actor.permissions.includes(permission),
+    (permission) => !actor.permissions.includes(permission)
   );
   if (mutating && missingPermissions.length > 0) blocked.push("actor_missing_permission");
 
@@ -265,7 +266,7 @@ export function canApprove(actor: ActorContext, policy: PolicySnapshot): boolean
 
 export function policySnapshot(
   tenantId: string,
-  overrides: Partial<Omit<PolicySnapshot, "tenantId">> = {},
+  overrides: Partial<Omit<PolicySnapshot, "tenantId">> = {}
 ): PolicySnapshot {
   const merged = { ...DEFAULT_POLICY_SNAPSHOT, ...overrides };
   return Object.freeze({

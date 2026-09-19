@@ -9,10 +9,7 @@
  */
 
 import { isValidTransition, ALLOWED_TRANSITIONS, type HandoffState } from "@integratewise/types";
-import {
-  mapHandoffToContinuityRun,
-  type ContinuityRunStage,
-} from "./handoff-to-continuity-run";
+import { mapHandoffToContinuityRun, type ContinuityRunStage } from "./handoff-to-continuity-run";
 
 export interface TransitionResult {
   success: boolean;

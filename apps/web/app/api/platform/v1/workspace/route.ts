@@ -34,9 +34,7 @@ import type {
 
 export async function GET(request: NextRequest) {
   const correlationId =
-    request.headers.get("x-correlation-id") ||
-    request.headers.get("x-trace-id") ||
-    createTraceId();
+    request.headers.get("x-correlation-id") || request.headers.get("x-trace-id") || createTraceId();
 
   const missing: string[] = [];
 
@@ -45,10 +43,9 @@ export async function GET(request: NextRequest) {
 
   let principalName = "Workspace";
   try {
-    const profile = await gatewayFetch<{ name?: string; email?: string }>(
-      "/api/v1/principal",
-      { headers: { "x-correlation-id": correlationId } }
-    );
+    const profile = await gatewayFetch<{ name?: string; email?: string }>("/api/v1/principal", {
+      headers: { "x-correlation-id": correlationId },
+    });
     principalName = profile?.name || profile?.email || "Workspace";
   } catch (e) {
     missing.push("principal");
@@ -253,8 +250,15 @@ export async function GET(request: NextRequest) {
 
 function normalizeSyncStatus(raw: string | undefined): ConnectorSyncStatus {
   const VALID: ConnectorSyncStatus[] = [
-    "disconnected", "pending_auth", "connected", "syncing_full",
-    "syncing_delta", "healthy", "degraded", "reauth_required", "error",
+    "disconnected",
+    "pending_auth",
+    "connected",
+    "syncing_full",
+    "syncing_delta",
+    "healthy",
+    "degraded",
+    "reauth_required",
+    "error",
   ];
   if (raw && VALID.includes(raw as ConnectorSyncStatus)) return raw as ConnectorSyncStatus;
   // Legacy "syncing_creamy" or unknown → map to syncing_full (transitional adapter)

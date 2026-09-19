@@ -43,7 +43,7 @@ describe("11.4 · agent → restricted capability fails closed", () => {
       fakeDb([{ capabilities: "[]" }]),
       "t_1",
       { actorId: "agent_1", actorType: "agent" },
-      "spine.account.delete",
+      "spine.account.delete"
     );
     expect(ok).toBe(false);
   });
@@ -53,7 +53,7 @@ describe("11.4 · agent → restricted capability fails closed", () => {
       fakeDb([{ capabilities: '["spine.account.read"]' }]),
       "t_1",
       { actorId: "agent_1", actorType: "agent" },
-      "spine.account.delete",
+      "spine.account.delete"
     );
     expect(ok).toBe(false);
   });
@@ -63,14 +63,14 @@ describe("11.4 · agent → restricted capability fails closed", () => {
       fakeDb([{ capabilities: '["spine.account.read"]' }]),
       "t_1",
       { actorId: "agent_1", actorType: "agent" },
-      "spine.account.read",
+      "spine.account.read"
     );
     expect(okAgent).toBe(true);
     const okHuman = await targetPermitsCapability(
       fakeDb([{ capabilities: '["*"]' }]),
       "t_1",
       { actorId: "user_1", actorType: "human" },
-      "spine.account.read",
+      "spine.account.read"
     );
     expect(okHuman).toBe(false);
   });
@@ -85,7 +85,7 @@ describe("11.4 · agent → restricted capability fails closed", () => {
       throwing,
       "t_1",
       { actorId: "agent_1", actorType: "agent" },
-      "spine.account.read",
+      "spine.account.read"
     );
     expect(ok).toBe(false);
   });
@@ -98,7 +98,11 @@ describe("11.4 · prohibited egress — out-of-scope context is never released",
     const boundary = {
       boundaryId: "bnd_1",
       source: { type: "account", id: "acc_B" },
-      scope: { entities: [{ type: "account", ids: ["acc_A"] }], relationships: [], memoryScopes: [] },
+      scope: {
+        entities: [{ type: "account", ids: ["acc_A"] }],
+        relationships: [],
+        memoryScopes: [],
+      },
       purpose: "summarize",
       permissions: { invoke: [] },
       policyRefs: [],
@@ -116,12 +120,22 @@ describe("11.4 · prohibited egress — out-of-scope context is never released",
     expect(projection.contextRefs).toEqual([]);
     expect(projection.facts).toEqual([]);
     // The denial is disclosed as a redaction — traceable, not silent.
-    expect((projection.redactions ?? []).some((r: string) => r.includes("did not authorize"))).toBe(true);
+    expect((projection.redactions ?? []).some((r: string) => r.includes("did not authorize"))).toBe(
+      true
+    );
   });
 
   it("relationship-only or memory-only scope is not projectable yet", () => {
-    expect(hasProjectableContextScope({ entities: [], relationships: [], memoryScopes: [] } as never)).toBe(false);
-    expect(hasProjectableContextScope({ entities: [{ type: "account" }], relationships: [], memoryScopes: [] } as never)).toBe(true);
+    expect(
+      hasProjectableContextScope({ entities: [], relationships: [], memoryScopes: [] } as never)
+    ).toBe(false);
+    expect(
+      hasProjectableContextScope({
+        entities: [{ type: "account" }],
+        relationships: [],
+        memoryScopes: [],
+      } as never)
+    ).toBe(true);
   });
 });
 
@@ -171,13 +185,13 @@ describe("11.4 · expired binding fails closed", () => {
   it("an expired connection stops resolution — it is never resolved as healthy", async () => {
     const result = await resolverWith("expired").resolve(
       { capabilityId: "crm.account.read", input: {} },
-      { tenantId: "t_1", workspaceId: "w_1" },
+      { tenantId: "t_1", workspaceId: "w_1" }
     );
     // Fail closed: an expired binding resolves to a failure, never a route.
     expect(result.state).toBe("failed");
     if (result.state === "failed") {
       expect(["connection_unhealthy", "connection_expired", "connection_revoked"]).toContain(
-        result.error.code,
+        result.error.code
       );
     }
   });
@@ -206,7 +220,8 @@ describe("11.4 · no secret-shaped material in log statements", () => {
         if (!entry.endsWith(".ts") || entry.endsWith(".test.ts")) continue;
         const src = readFileSync(p, "utf-8");
         const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
-        if (secretShaped.test(code)) violations.push(p.replace(import.meta.dirname ?? __dirname, ""));
+        if (secretShaped.test(code))
+          violations.push(p.replace(import.meta.dirname ?? __dirname, ""));
       }
     };
     for (const root of roots) {
@@ -229,7 +244,11 @@ describe("11.4 · failure states never present completion", () => {
   });
 
   it("failed() produces a structured, non-throwing refusal", () => {
-    const failure = failed<never>({ code: "insufficient_scopes", message: "no grant", retryable: false });
+    const failure = failed<never>({
+      code: "insufficient_scopes",
+      message: "no grant",
+      retryable: false,
+    });
     expect(failure.state).toBe("failed");
     if (failure.state === "failed") {
       expect(failure.error.code).toBe("insufficient_scopes");

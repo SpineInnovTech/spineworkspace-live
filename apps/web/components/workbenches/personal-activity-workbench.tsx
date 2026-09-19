@@ -189,7 +189,9 @@ export function PersonalActivityWorkbench({ destination }: { destination: Projec
                     <p className="text-sm text-foreground">
                       <span className="font-medium">{entry.action}</span>
                     </p>
-                    <span className="flex-shrink-0 text-[11px] text-muted-foreground">{entry.timestamp}</span>
+                    <span className="flex-shrink-0 text-[11px] text-muted-foreground">
+                      {entry.timestamp}
+                    </span>
                   </div>
                   <p className="mt-0.5 text-xs text-muted-foreground">{entry.detail}</p>
                   <div className="mt-1.5 flex items-center gap-2">
@@ -201,7 +203,12 @@ export function PersonalActivityWorkbench({ destination }: { destination: Projec
                       {entry.entity}
                     </span>
                     {entry.outcome && OutcomeIcon && (
-                      <span className={cn("flex items-center gap-1 text-[10px]", OUTCOME_META[entry.outcome].color)}>
+                      <span
+                        className={cn(
+                          "flex items-center gap-1 text-[10px]",
+                          OUTCOME_META[entry.outcome].color
+                        )}
+                      >
                         <OutcomeIcon className="h-3 w-3" />
                         {OUTCOME_META[entry.outcome].label}
                       </span>

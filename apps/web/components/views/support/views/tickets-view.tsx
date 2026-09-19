@@ -162,10 +162,7 @@ export function ServicesView() {
             const Icon = tier?.icon || Package;
 
             return (
-              <Card
-                key={service.id}
-                className="group hover:shadow-md transition border-border/50"
-              >
+              <Card key={service.id} className="group hover:shadow-md transition border-border/50">
                 <CardContent className="p-5">
                   {/* Header */}
                   <div className="flex items-start gap-3 mb-3">

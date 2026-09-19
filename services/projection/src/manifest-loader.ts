@@ -14,9 +14,7 @@ export class ProjectionManifestLoader {
   private manifests = new Map<string, ProjectionManifest>();
   private loaded = false;
 
-  constructor(
-    private readonly manifestDir: string = "/var/www/projections"
-  ) {}
+  constructor(private readonly manifestDir: string = "/var/www/projections") {}
 
   /**
    * Load all projection manifests from the manifest directory.
@@ -30,13 +28,14 @@ export class ProjectionManifestLoader {
       return;
     }
 
-    const files = fs.readdirSync(this.manifestDir)
-      .filter(f => f.startsWith('projection-') && f.endsWith('.json'));
+    const files = fs
+      .readdirSync(this.manifestDir)
+      .filter((f) => f.startsWith("projection-") && f.endsWith(".json"));
 
     for (const file of files) {
       try {
         const filePath = path.join(this.manifestDir, file);
-        const content = fs.readFileSync(filePath, 'utf-8');
+        const content = fs.readFileSync(filePath, "utf-8");
         const manifest = JSON.parse(content) as ProjectionManifest;
         this.manifests.set(manifest.projection_name, manifest);
         console.log(`[ProjectionManifestLoader] Loaded manifest: ${manifest.projection_name}`);
@@ -82,21 +81,21 @@ export class ProjectionManifestLoader {
    */
   private departmentSlugToProjectionName(slug: string): string | undefined {
     const map: Record<string, string> = {
-      'account-success': 'projection-account-success',
-      'technical-account-success': 'projection-technical-account-success',
-      'sales': 'projection-sales',
-      'marketing': 'projection-marketing',
-      'content': 'projection-content',
-      'service': 'projection-service',
-      'support': 'projection-support',
-      'productengineering': 'projection-product-engineering',
-      'businessops': 'projection-business-operations',
-      'finance-revops': 'projection-finance-revops',
-      'founderops': 'projection-founder-ops',
-      'ops': 'projection-operations',
-      'humanresources': 'projection-human-resources',
-      'legal': 'projection-legal',
-      'personal': 'projection-personal',
+      "account-success": "projection-account-success",
+      "technical-account-success": "projection-technical-account-success",
+      sales: "projection-sales",
+      marketing: "projection-marketing",
+      content: "projection-content",
+      service: "projection-service",
+      support: "projection-support",
+      productengineering: "projection-product-engineering",
+      businessops: "projection-business-operations",
+      "finance-revops": "projection-finance-revops",
+      founderops: "projection-founder-ops",
+      ops: "projection-operations",
+      humanresources: "projection-human-resources",
+      legal: "projection-legal",
+      personal: "projection-personal",
     };
     return map[slug];
   }

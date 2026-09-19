@@ -109,7 +109,12 @@ export function SalesSequencesAdapter(props: SalesSequencesAdapterProps) {
             const steps = metadataNumber(entity, "steps", "step_count", "stepCount");
             const enrolled = metadataNumber(entity, "enrolled", "enrolled_count", "enrolledCount");
             const replied = metadataNumber(entity, "replied", "reply_count", "replyCount");
-            const converted = metadataNumber(entity, "converted", "converted_count", "convertedCount");
+            const converted = metadataNumber(
+              entity,
+              "converted",
+              "converted_count",
+              "convertedCount"
+            );
             const avgOpen = metadataNumber(entity, "avg_open", "avgOpen", "open_rate");
             const channel = metadataText(entity, "channel", "sequence_type", "type");
             const owner = metadataText(entity, "owner", "owner_name", "ownerName");

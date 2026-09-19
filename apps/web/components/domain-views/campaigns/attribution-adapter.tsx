@@ -42,7 +42,11 @@ export function CampaignsAttributionAdapter(props: CampaignsAttributionAdapterPr
   }
   if (records.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Attribution unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Attribution unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only attribution metric records for this view.
       </div>
     );
@@ -97,8 +101,7 @@ export function CampaignsAttributionAdapter(props: CampaignsAttributionAdapterPr
                     </button>
                   </td>
                   <td className="p-3 text-xs capitalize">
-                    {metadataText(entity, "channel", "source")?.replace(/_/g, " ") ??
-                      NOT_AVAILABLE}
+                    {metadataText(entity, "channel", "source")?.replace(/_/g, " ") ?? NOT_AVAILABLE}
                   </td>
                   <td className="p-3 font-mono text-xs">
                     {formatEntityCurrency(entity, "revenue", "attributed_revenue")}

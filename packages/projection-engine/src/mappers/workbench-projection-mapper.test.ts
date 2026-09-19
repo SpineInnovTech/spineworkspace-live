@@ -156,7 +156,12 @@ function makeWorkbench(overrides: Partial<SharedWorkbench> = {}): SharedWorkbenc
       relationships: [],
       signals: [],
       memory: [],
-      knowledge: { topic_summaries: [], learnings: [], recent_conversations: [], embeddings_available: false },
+      knowledge: {
+        topic_summaries: [],
+        learnings: [],
+        recent_conversations: [],
+        embeddings_available: false,
+      },
       recent_proposals: [
         {
           id: "prop-001",
@@ -285,7 +290,14 @@ describe("mapToWorkbenchProjection — internal model → browser DTO", () => {
   it("denies action when no authorized capability exists", () => {
     const wb = makeWorkbench();
     wb.actions = [
-      { id: "act-x", capability_id: "cap-missing", label: "X", description: "", type: "button", requires_approval: false },
+      {
+        id: "act-x",
+        capability_id: "cap-missing",
+        label: "X",
+        description: "",
+        type: "button",
+        requires_approval: false,
+      },
     ];
     const p = mapToWorkbenchProjection(wb);
     expect(p.actions[0].permitted).toBe(false);

@@ -110,7 +110,9 @@ export function neonShim(env: any) {
                   summary: row.content,
                   session_count: row.confidence ? Math.round(row.confidence * 10) : 0,
                   metadata:
-                    typeof row.metadata === "string" ? JSON.parse(row.metadata) : row.metadata || {},
+                    typeof row.metadata === "string"
+                      ? JSON.parse(row.metadata)
+                      : row.metadata || {},
                 };
               }
               if (row.metadata && typeof row.metadata === "string") {

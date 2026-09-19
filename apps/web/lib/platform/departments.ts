@@ -31,8 +31,6 @@ export interface DepartmentConfig {
   briefPrompt: string;
 }
 
-
-
 /**
  * DepartmentOodaConfig — maps canonical OODA verbs to department-specific language.
  * The canonical verbs (ask_twin, assign_twin, store_in_spine, approve_twin_action)

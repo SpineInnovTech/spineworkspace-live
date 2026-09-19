@@ -37,14 +37,22 @@ export function SocialAdapter(props: SocialAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty social metrics" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty social metrics"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized social metrics were returned for this view.
       </div>
     );
   }
   if (metrics.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Social metrics unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Social metrics unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only social metric records for this view.
       </div>
     );

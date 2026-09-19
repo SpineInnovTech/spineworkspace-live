@@ -32,19 +32,25 @@ const UNSPECIFIED = "unspecified";
 // and status as independent fields and never derives lateness, urgency, or
 // completion state from dates.
 export function PersonalTasksAdapter(props: PersonalTasksAdapterProps) {
-  const tasks = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "task"
-  );
+  const tasks = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "task");
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty personal tasks" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty personal tasks"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized task records were returned for this view.
       </div>
     );
   }
   if (tasks.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Personal tasks unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Personal tasks unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only task records for this view.
       </div>
     );
@@ -52,9 +58,8 @@ export function PersonalTasksAdapter(props: PersonalTasksAdapterProps) {
 
   const groups = new Map<string, AuthorizedSpineEntity[]>();
   for (const entity of tasks) {
-    const status = (
-      entity.status ?? metadataText(entity, "status", "state")
-    )?.toLowerCase() ?? UNSPECIFIED;
+    const status =
+      (entity.status ?? metadataText(entity, "status", "state"))?.toLowerCase() ?? UNSPECIFIED;
     groups.set(status, [...(groups.get(status) ?? []), entity]);
   }
   const unspecified = groups.get(UNSPECIFIED)?.length ?? 0;
@@ -90,9 +95,7 @@ export function PersonalTasksAdapter(props: PersonalTasksAdapterProps) {
                 <span className="text-xs font-semibold capitalize">
                   {status.replace(/_/g, " ").replace(/-/g, " ")}
                 </span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {records.length}
-                </span>
+                <span className="font-mono text-xs text-muted-foreground">{records.length}</span>
               </div>
               {records.map((entity) => {
                 const due = metadataDate(entity, "due_date", "dueDate", "due");
@@ -111,14 +114,12 @@ export function PersonalTasksAdapter(props: PersonalTasksAdapterProps) {
                       <SignalPill signals={signalsForEntity(entity, props.signals)} />
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Priority:{" "}
-                      {metadataText(entity, "priority", "task_priority") ?? NOT_AVAILABLE}
+                      Priority: {metadataText(entity, "priority", "task_priority") ?? NOT_AVAILABLE}
                       {" · "}Due: {due !== null ? formatShortDate(due) : NOT_AVAILABLE}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Assignee:{" "}
-                      {metadataText(entity, "assignee", "assignee_name", "owner") ??
-                        NOT_AVAILABLE}
+                      {metadataText(entity, "assignee", "assignee_name", "owner") ?? NOT_AVAILABLE}
                     </p>
                   </article>
                 );

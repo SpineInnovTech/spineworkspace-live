@@ -144,8 +144,9 @@ Organizational continuity
 Fig. 1 — Core product hierarchy. Each layer flows down into governed execution and reconciliation; outcomes loop back as organizational continuity.
 
 I. The Problem & The Control Plane
+
 1. Three structural failures
-Enterprise context is fragmented across dozens of SaaS silos, and unanchored AI makes it worse. Each app is an isolated database of record, so staff act as manual middleware — cross-referencing and copy-pasting to reconstruct history. Bolting LLMs on introduces three failure modes:
+   Enterprise context is fragmented across dozens of SaaS silos, and unanchored AI makes it worse. Each app is an isolated database of record, so staff act as manual middleware — cross-referencing and copy-pasting to reconstruct history. Bolting LLMs on introduces three failure modes:
 
 Systemic amnesia: every session is isolated; the model must be re-briefed on account history and past decisions.
 Hallucination: without governed access to real operational data, agents rely on probability and produce confident errors.
@@ -153,7 +154,7 @@ Shadow automation: autonomous agents writing directly to SaaS apps create compli
 IntegrateWise answers all three by being an Operational Continuity Platform — a persistent memory layer beneath the SaaS apps and above the models. Foundational models are rented intelligence; enterprise business context is owned infrastructure.
 
 2. Problem → solution
-Fig. 3 — Fragmented tools and amnesiac AI on the left; the owned continuity layer that resolves them on the right.
+   Fig. 3 — Fragmented tools and amnesiac AI on the left; the owned continuity layer that resolves them on the right.
 
 Before
 Salesforce
@@ -175,8 +176,7 @@ Persistent memory · governed access
 Human-gated execution
 Rented model (swappable)
 Owned context ≠ rented intelligence
-The compounding enterprise moat
-3. Control Plane = Auth × Spine
+The compounding enterprise moat 3. Control Plane = Auth × Spine
 Identity authentication intersects the state engine directly — one control plane, not siloed auth per module. A single sign-on (Descope) establishes the trust perimeter; one authentication propagates roles, department, workspace, and permission scopes across every connected tool. The unified Spine is the single source of truth across four entity types in one lifecycle: Human Goals (intent, rules, directives), AI Proposals (drafts, recommendations), Joint Outcomes (approved executions), and System Signals (telemetry from connected tools). L2 Twin intelligence "kills hallucination" by reasoning only over verified Spine data; L3 Memory "kills amnesia" by preserving history even as employees leave and tools are swapped.
 
 One Auth · identity, tenant, scopes, scoped grants · the trust perimeter
@@ -202,69 +202,70 @@ durable history
 Fig. 4 — System map. Data flows inward asynchronously to build context; actions flow outward only through the human approval gate, then reconcile back into the Spine.
 
 II. The Governing Invariants
+
 1. Mandatory Base Spine, additive-only
-Frozen
-Every tenant starts from the same minimum operating contract; role, department, industry, connector, and tenant context may only extend it. Effective Spine = Mandatory Base Spine ∪ department ∪ industry ∪ role ∪ connector ∪ tenant ∪ contextual expansion. No expansion may delete mandatory entities/fields, create a connector-specific physical model, redefine identity/provenance/governance semantics, bypass the governed write path, or treat incomplete provider data as permission to shrink the model. Everything the user sees is a projection over this Spine — no surface owns its own database.
+   Frozen
+   Every tenant starts from the same minimum operating contract; role, department, industry, connector, and tenant context may only extend it. Effective Spine = Mandatory Base Spine ∪ department ∪ industry ∪ role ∪ connector ∪ tenant ∪ contextual expansion. No expansion may delete mandatory entities/fields, create a connector-specific physical model, redefine identity/provenance/governance semantics, bypass the governed write path, or treat incomplete provider data as permission to shrink the model. Everything the user sees is a projection over this Spine — no surface owns its own database.
 
 2. Connections are inherited, not owned
-Frozen
-IntegrateWise never creates duplicate provider connections and never distributes raw credentials. The Capability Fabric makes one Spine the center: every connector authenticates once to the Spine, so a host's connected apps become accessible without re-auth. Connections stay owned by an approved authority (Vercel team, tenant account, Descope, enterprise vault); IntegrateWise stores only a reference, provider/authority identity, tenant ownership, granted scopes, capability availability, health, expiry, and authorized hosts — then issues short-lived scoped grants.
+   Frozen
+   IntegrateWise never creates duplicate provider connections and never distributes raw credentials. The Capability Fabric makes one Spine the center: every connector authenticates once to the Spine, so a host's connected apps become accessible without re-auth. Connections stay owned by an approved authority (Vercel team, tenant account, Descope, enterprise vault); IntegrateWise stores only a reference, provider/authority identity, tenant ownership, granted scopes, capability availability, health, expiry, and authorized hosts — then issues short-lived scoped grants.
 
 3. Twin is not the source of truth
-Frozen
-The Twin observes, orients, retrieves, reasons, plans, proposes, prepares, and monitors — it does not own canonical state, self-approve, mutate providers outside the governed path, or write institutional memory without triage/promotion. It is a context-aware intelligence layer that activates per-object on click (not a persistent sidebar chat), reads all Spine layers simultaneously, surfaces structured evidence with confidence, and closes when the user moves on. Every Twin output shows its evidence; provenance is never overwritten.
+   Frozen
+   The Twin observes, orients, retrieves, reasons, plans, proposes, prepares, and monitors — it does not own canonical state, self-approve, mutate providers outside the governed path, or write institutional memory without triage/promotion. It is a context-aware intelligence layer that activates per-object on click (not a persistent sidebar chat), reads all Spine layers simultaneously, surfaces structured evidence with confidence, and closes when the user moves on. Every Twin output shows its evidence; provenance is never overwritten.
 
 4. Capabilities never bypass governance; HITL at the boundary
-Frozen
-Capabilities resolve through the Capability Fabric, are checked by Governance, orchestrated by Hermes/Execution, and closed through outcome events, verification, and reconciliation. Every AI-proposed write that touches canonical truth requires human approval (HITL) at the Govern stage; approved writes permanently carry approval_id, approved_by, origin, and confidence. Governance is risk-based, not type-based, and applies uniformly across UI, API, automation, pipelines, agents, and direct tool calls.
+   Frozen
+   Capabilities resolve through the Capability Fabric, are checked by Governance, orchestrated by Hermes/Execution, and closed through outcome events, verification, and reconciliation. Every AI-proposed write that touches canonical truth requires human approval (HITL) at the Govern stage; approved writes permanently carry approval_id, approved_by, origin, and confidence. Governance is risk-based, not type-based, and applies uniformly across UI, API, automation, pipelines, agents, and direct tool calls.
 
 5. Deterministic vs. adaptive; ack ≠ closure
-Frozen
-Deterministic parsing/normalization stays deterministic; adaptive classification/synthesis stays proposal-oriented; a provider 200 is not success. The Loader/Triage owns canonical promotion — provider adapters, agents, and UI never become canonical truth directly. Every outcome is re-ingested, verified, reconciled, and re-projected before the Workbench shows a canonical result.
+   Frozen
+   Deterministic parsing/normalization stays deterministic; adaptive classification/synthesis stays proposal-oriented; a provider 200 is not success. The Loader/Triage owns canonical promotion — provider adapters, agents, and UI never become canonical truth directly. Every outcome is re-ingested, verified, reconciled, and re-projected before the Workbench shows a canonical result.
 
 6. Stable shell, adaptive work zone
-Frozen
-Global navigation and the minimum operating structure remain stable; only the work zone adapts. Adaptation happens through navigation entitlements, default route/view, projection selection, fields and layouts, view composition, capability placement, memory surfacing, and density — never by silently redefining the product taxonomy or erasing required controls.
+   Frozen
+   Global navigation and the minimum operating structure remain stable; only the work zone adapts. Adaptation happens through navigation entitlements, default route/view, projection selection, fields and layouts, view composition, capability placement, memory surfacing, and density — never by silently redefining the product taxonomy or erasing required controls.
 
 III. One Auth + Connectors (Universal Layer)
+
 1. Not bound to the platform
-Correction
-One Auth + Connectors is the universal identity, connection, discovery, and capability-access layer — consumable by any host, not just apps/platform. Consumers: apps/web, apps/platform, Twin Orchestrator, platform agents, ChatGPT, Claude, MCP clients, plugin hosts, external applications, customer systems, agent runtimes. This is what makes "one auth" technically true: every repo calls the same layer for shared access to data and products-as-projections.
+   Correction
+   One Auth + Connectors is the universal identity, connection, discovery, and capability-access layer — consumable by any host, not just apps/platform. Consumers: apps/web, apps/platform, Twin Orchestrator, platform agents, ChatGPT, Claude, MCP clients, plugin hosts, external applications, customer systems, agent runtimes. This is what makes "one auth" technically true: every repo calls the same layer for shared access to data and products-as-projections.
 
 2. Universal surfaces
-These surfaces are host-neutral so any host platform can adopt them.
+   These surfaces are host-neutral so any host platform can adopt them.
 
 /auth, /marketplace, /connectors, /discovery, /grants, /hosts, /activity.
 /capabilities, /capability-matrix, /connected-tool-matrix, /tool-capability-matrix.
-/spine with business context and the connected/tool-capability matrices.
-3. Central Auth Portal + Connector Broker
+/spine with business context and the connected/tool-capability matrices. 3. Central Auth Portal + Connector Broker
 Descope hosted login with an approved client registry, plus a broker that issues scoped grants — not credentials.
 
 Portal: hosted Descope flow validates client_id and redirect_uri against a registry (exact match, no wildcards, no open redirects); issues a short-lived authorization code.
 Broker: reads team connections server-side (e.g. Vercel API); issues RS256 JWT grants scoped to explicit providers (e.g. ["stripe","openai"]) with short expiry; stores grant metadata for revocation.
 Shared access: already-connected providers grant scoped access to new projects without re-authenticating with the provider.
-Public vs protected: marketplace is browsable unauthenticated; managing grants, assigning access, or revoking requires auth.
-4. Host-first discovery cascade
+Public vs protected: marketplace is browsable unauthenticated; managing grants, assigning access, or revoking requires auth. 4. Host-first discovery cascade
 The activation host becomes the first node in the tenant's Spine Network; the Discovery Engine unifies all connected sources. If a host (ChatGPT, Claude) already has 50 connected apps, the Integration Manager treats the host as a canonical source and the ADK orchestrator discovers → unifies → deduplicates → shares. The same provider from different hosts is never auto-merged. Discovery yields descriptors, never credentials — descriptors grant no execution authority.
 
 5. Auth vs. connector separation
-Identity auth (who you are) and connector auth (what you've connected) stay separate concerns. Identity/session/tenant/role live in the header + profile block; the Connected Tools tray handles integration connectors only. Bindings split by layer: router-based for internal routing/shell selection; configuration-based (connector catalog, OAuth configs, feature flags, deployment targets) for everything external users configure.
+   Identity auth (who you are) and connector auth (what you've connected) stay separate concerns. Identity/session/tenant/role live in the header + profile block; the Connected Tools tray handles integration connectors only. Bindings split by layer: router-based for internal routing/shell selection; configuration-based (connector catalog, OAuth configs, feature flags, deployment targets) for everything external users configure.
 
 The Spine holds the truth, the Projection shapes what each user sees, the Continuity Loop keeps it current, the Capability Fabric makes it extensible, the Twin surfaces evidence when the user needs it, and the Evidence Chain makes every piece of intelligence traceable to its original source.
 
 The mental model in one sentence
 IV. Tenant Spine & Business Context
+
 1. The Spine must stay generic
-The Spine schema is domain-neutral; development is a first-class domain pack, not the assumed shape. No tenant is assumed to have accounts, opportunities, tickets, repositories, deployments, campaigns, or invoices. All domain entities are tenant-defined, imported, generated, or mapped. Bands: Operational Truth, Knowledge & Evidence, Memory & Continuity.
+   The Spine schema is domain-neutral; development is a first-class domain pack, not the assumed shape. No tenant is assumed to have accounts, opportunities, tickets, repositories, deployments, campaigns, or invoices. All domain entities are tenant-defined, imported, generated, or mapped. Bands: Operational Truth, Knowledge & Evidence, Memory & Continuity.
 
 2. MCP Spine incorporates the Tenant Spine
-The schema-related (MCP) Spine directly incorporates the tenant Spine schema. When a tenant imports a schema — e.g. a development tenant — it imports the tenant schema with its business context. Business context and business KPIs are primary: they cannot be hardcoded and must be prepared for arbitrary shapes.
+   The schema-related (MCP) Spine directly incorporates the tenant Spine schema. When a tenant imports a schema — e.g. a development tenant — it imports the tenant schema with its business context. Business context and business KPIs are primary: they cannot be hardcoded and must be prepared for arbitrary shapes.
 
 3. Spine contents
-The Spine holds meaning, not just records. Generic + tenant + source schemas, entity types/entities, relationships, events, business context/knowledge/processes/objectives/KPIs, capability bindings, agent bindings, schema mappings, lineage, memory, operational state. R2 holds blobs; the Spine holds references.
+   The Spine holds meaning, not just records. Generic + tenant + source schemas, entity types/entities, relationships, events, business context/knowledge/processes/objectives/KPIs, capability bindings, agent bindings, schema mappings, lineage, memory, operational state. R2 holds blobs; the Spine holds references.
 
 4. The operating sequence
-Intent flows through full context before it ever touches a tool. Intent → tenant context → business context → entity context → KPI context → knowledge context → capability resolution → policy evaluation → execution → Spine reconciliation → memory + audit.
+   Intent flows through full context before it ever touches a tool. Intent → tenant context → business context → entity context → KPI context → knowledge context → capability resolution → policy evaluation → execution → Spine reconciliation → memory + audit.
 
 Ingest · Bind Tenant / Identity
 Flow Router
@@ -283,14 +284,15 @@ Projection Engine → Workbench
 Fig. 2 — Four flows, one Spine. A and B normalize deterministically; C passes through adaptive triage and HITL before any memory write; D binds the platform. All converge on the Core Spine, then project.
 
 V. Adaptive Engine, Continuity Loop & Evidence
+
 1. The adaptive triad
-Adaptation expands availability and projection; it never forks the Core Spine or mutates physical schema ad hoc. Adaptive Spine (canonical continuity, extended through versioned additive expansions), Adaptive Workbench (the operational hub of every department as a projection family), and Adaptive AI (Twin + intelligence + capability discovery + Auto-Tuning). The effective Spine is recompiled from Core Spine + role + department + industry + connector category + active context + policy whenever any input changes.
+   Adaptation expands availability and projection; it never forks the Core Spine or mutates physical schema ad hoc. Adaptive Spine (canonical continuity, extended through versioned additive expansions), Adaptive Workbench (the operational hub of every department as a projection family), and Adaptive AI (Twin + intelligence + capability discovery + Auto-Tuning). The effective Spine is recompiled from Core Spine + role + department + industry + connector category + active context + policy whenever any input changes.
 
 2. Connector installs change the schema, by category
-The category decides the fields, not the tool name — Zendesk and Freshdesk both activate the Support module. Install resolves the primary category → activates the semantic/domain extension bundle → registers canonical mappings and source bindings (no ad hoc ALTER TABLE) → arms pipeline document types and signal detectors → recalibrates composite scores (inactive dimensions excluded, weights normalized to 100%) → invalidates hot state → re-embeds → recompiles projections. Unmapped provider fields are quarantined. Multi-connector collisions retain provenance and source priority; nothing is double-counted. Schema changes are versioned with a 30-day rollback window; after 30 days fields are permanent even if the connector is removed.
+   The category decides the fields, not the tool name — Zendesk and Freshdesk both activate the Support module. Install resolves the primary category → activates the semantic/domain extension bundle → registers canonical mappings and source bindings (no ad hoc ALTER TABLE) → arms pipeline document types and signal detectors → recalibrates composite scores (inactive dimensions excluded, weights normalized to 100%) → invalidates hot state → re-embeds → recompiles projections. Unmapped provider fields are quarantined. Multi-connector collisions retain provenance and source priority; nothing is double-counted. Schema changes are versioned with a 30-day rollback window; after 30 days fields are permanent even if the connector is removed.
 
 3. The Continuity Loop
-The system's heartbeat, running continuously in the background — not a cron job. Two 8-stage pipelines operate at different layers and must not be conflated. The normalizer write-path turns a raw record into a canonical Spine entity: Ingest → Parse → Extract → Normalize → Deduplicate → Link → Score → Write. The continuity processing path governs promotion: Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote. The full loop wraps them: Observe → Understand (normalize + process) → Propose → Govern (HITL) → Execute → Writeback (bidirectional) → Evidence → Remember (memory proposed, HITL before write) → Organize → Learn. Each cycle closes with more context than the last: the Twin reasons better, projections sharpen, the user does less work.
+   The system's heartbeat, running continuously in the background — not a cron job. Two 8-stage pipelines operate at different layers and must not be conflated. The normalizer write-path turns a raw record into a canonical Spine entity: Ingest → Parse → Extract → Normalize → Deduplicate → Link → Score → Write. The continuity processing path governs promotion: Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote. The full loop wraps them: Observe → Understand (normalize + process) → Propose → Govern (HITL) → Execute → Writeback (bidirectional) → Evidence → Remember (memory proposed, HITL before write) → Organize → Learn. Each cycle closes with more context than the last: the Twin reasons better, projections sharpen, the user does less work.
 
 3a. The ingestion pipeline
 Fig. 5 — Ingestion by runtime worker. The Loader → Normalizer → Spine Writer segment is the normalizer write-path (Ingest → Parse → Extract → Normalize → Deduplicate → Link → Score → Write); the Signal → Twin → Approval Gate segment is the continuity processing path (Classify → Enrich → Route → Govern → Promote). Data flows inward to the Spine; the Approval Gate holds all outbound actions until a human signs off.
@@ -324,61 +326,62 @@ Hard rule
 No AI-originated canonical write is complete without a corresponding evidence link — the write and the link are atomic. source_links ties every entity to the raw source that created or updated it (with confidence, primary flag, deep link to page/slide/timestamp); intelligence_evidence ties every AI output (signal, health score, Twin recommendation) to the exact source chunks that produced it, with retrieval scores and whether each chunk was actually used. Every entity carries a source badge; every AI output shows confidence and provenance, never overwritten.
 
 5. Auto-Tuning control plane
-The system compresses the journey from blank state to an optimized working state, within explicit policy bounds. Two coordinated domains: a Workbench/UI tuner (default view, field order, capability placement, notification ranking, focus modes) and a Spine/Runtime tuner (hydration sequence, cache policy, projection precompute, capability routing, model selection, retry policy). Every change follows OBSERVED → CANDIDATE → EVALUATED → POLICY_CHECKED → PROPOSED/AUTO_APPROVED → DEPLOYED_TO_COHORT → MEASURED → ACCEPTED/ROLLED_BACK → LEARNED. Low-risk changes auto-apply (visible in a "What changed" log, reversible); shared and structural changes need user or governance approval. Prohibited: deleting mandatory fields, granting permissions, lowering governance thresholds, enabling direct Twin writes to canonical truth, or bypassing the Projection Engine. Tunes the profile and versioned projection config — never canonical data.
+   The system compresses the journey from blank state to an optimized working state, within explicit policy bounds. Two coordinated domains: a Workbench/UI tuner (default view, field order, capability placement, notification ranking, focus modes) and a Spine/Runtime tuner (hydration sequence, cache policy, projection precompute, capability routing, model selection, retry policy). Every change follows OBSERVED → CANDIDATE → EVALUATED → POLICY_CHECKED → PROPOSED/AUTO_APPROVED → DEPLOYED_TO_COHORT → MEASURED → ACCEPTED/ROLLED_BACK → LEARNED. Low-risk changes auto-apply (visible in a "What changed" log, reversible); shared and structural changes need user or governance approval. Prohibited: deleting mandatory fields, granting permissions, lowering governance thresholds, enabling direct Twin writes to canonical truth, or bypassing the Projection Engine. Tunes the profile and versioned projection config — never canonical data.
 
 VI. Twin Orchestrator & Agents
+
 1. The Twin Orchestrator
-The central intelligence and coordination layer — not another chatbot. It owns intent interpretation, context resolution, agent + capability selection, connection-grant resolution, execution planning, delegation, approval coordination, run supervision, failure handling, result reconciliation, memory updates, and user explanation. Flow: request → Triage → resolve tenant + business context → governed plan → delegate bounded work → agents/capabilities execute → Twin validates and reconciles → Spine, KPIs, memory, audit update. Every agent run stays synchronized with the Twin.
+   The central intelligence and coordination layer — not another chatbot. It owns intent interpretation, context resolution, agent + capability selection, connection-grant resolution, execution planning, delegation, approval coordination, run supervision, failure handling, result reconciliation, memory updates, and user explanation. Flow: request → Triage → resolve tenant + business context → governed plan → delegate bounded work → agents/capabilities execute → Twin validates and reconciles → Spine, KPIs, memory, audit update. Every agent run stays synchronized with the Twin.
 
 2. Five bounded platform agents
-Twin + Triage face the user
-Five agents run under the Twin; only Twin and Triage communicate with the user — the other three are owned but never user-facing. Users interact with Twin (and, through it, Triage); they never talk to Schema Generator, Schema Orchestrator, or the Auto-Tuner directly.
+   Twin + Triage face the user
+   Five agents run under the Twin; only Twin and Triage communicate with the user — the other three are owned but never user-facing. Users interact with Twin (and, through it, Triage); they never talk to Schema Generator, Schema Orchestrator, or the Auto-Tuner directly.
 
 Twin (communicator + orchestrator): the single user-facing reasoning layer; interprets intent, resolves context, plans, delegates, and explains. Runs on rented cognition over verified Spine data.
 Triage (communicator + router): classifies, prioritizes, enriches, and routes incoming work (requests, emails, tickets, alerts, failures, conflicts, approvals, deploy/discovery events); surfaces to the user through the Twin/Workbench.
 Schema Generator (internal): inspects sources, detects entities/relationships/events, generates schema + mapping proposals with confidence scores — proposes, never activates.
 Schema Orchestrator (internal): owns the schema lifecycle — discovery, comparison, mappings, business-context/KPI/capability binding, breaking-change detection, review/approval, activation, rollback.
-Adaptive Auto-Tuner (internal): tunes model selection, prompts, tool ordering, retries, memory retrieval, thresholds, caching, cost under Observe → Recommend → Simulate → Canary → Approve → Apply → Monitor → Roll back; high-impact changes require approval.
-3. Category-specific business agents
+Adaptive Auto-Tuner (internal): tunes model selection, prompts, tool ordering, retries, memory retrieval, thresholds, caching, cost under Observe → Recommend → Simulate → Canary → Approve → Apply → Monitor → Roll back; high-impact changes require approval. 3. Category-specific business agents
 Beyond the five, business agents are always category-specific — there is no unrestricted generic agent. Each declares entity access, knowledge access, KPI relationships, capability assignments, policies, and runtime. Examples: Sales (Account Research, Opportunity Qualification, Forecast Review); Engineering (PR Review, Incident Triage, Deployment Verification); Finance (Revenue Reconciliation, Invoice Review, Cash Forecast); Customer Success (Account Health, Renewal Risk, Escalation). All run under Twin supervision.
 
 4. Capability model & mandatory business context
-A capability is far more than a tool name, and no capability runs on raw data alone. Each declares provider, connection requirement, input/output schema, entities read/written, business processes/objectives, related KPIs, required scopes/permissions, risk, approval requirements, supported hosts/agents, and environment availability. Effective access = declared capability ∩ tenant availability ∩ inherited connection scope ∩ user/agent permission ∩ host compatibility ∩ environment policy ∩ risk policy ∩ approval policy. Business context, terminology, and KPIs are mandatory and cannot be hardcoded: every operation resolves tenant → business context → entity → KPI → knowledge → capability → policy before execution.
+   A capability is far more than a tool name, and no capability runs on raw data alone. Each declares provider, connection requirement, input/output schema, entities read/written, business processes/objectives, related KPIs, required scopes/permissions, risk, approval requirements, supported hosts/agents, and environment availability. Effective access = declared capability ∩ tenant availability ∩ inherited connection scope ∩ user/agent permission ∩ host compatibility ∩ environment policy ∩ risk policy ∩ approval policy. Business context, terminology, and KPIs are mandatory and cannot be hardcoded: every operation resolves tenant → business context → entity → KPI → knowledge → capability → policy before execution.
 
 VII. Repository Topology & Ownership Split
+
 1. Three surfaces, one system
-The product must feel like one operating system, not three apps or twelve dashboards.
+   The product must feel like one operating system, not three apps or twelve dashboards.
 
 apps/platform: the complete platform control plane — Twin Orchestrator, five agents, Tenant Spine, business context/KPIs/knowledge, Configuration/Activation/Discovery, Capability + Agent management, Memory, Governance, Deployments, Observability.
 apps/web: public marketing + the authenticated business application (Customer Zero tenant, role-based workbenches, marketplace projections, Twin interface).
-One Auth + Connectors: the universal layer every repo calls.
-2. Microfrontends
+One Auth + Connectors: the universal layer every repo calls. 2. Microfrontends
 Three invokable microfrontends; other surfaces invoke them, as separate deployments where possible.
 
-#	Microfrontend	Role
-1	Auth + Connectors	Universal identity, grants, discovery, matrices
-2	Onboarding	Login / signup / onboarding
-3	Platform	All platform features (control plane)
+# Microfrontend Role
+
+1 Auth + Connectors Universal identity, grants, discovery, matrices
+2 Onboarding Login / signup / onboarding
+3 Platform All platform features (control plane)
 Composed surfaces: platform + web, platform + ops (each a microfrontend if not a separate deployment); plus Web (4), Marketing (5), Documentation (6), Ops.
 
 3. Inherited vs. owned
-Load-bearing
-apps/web inherits platform contracts and owns its own memory.
+   Load-bearing
+   apps/web inherits platform contracts and owns its own memory.
 
 Inherited from platform: authentication, connectors, projections, Spine schema, business context, KPIs, capability registry + matrices, host grants, policies, platform + admin feature availability. Admin/platform UI renders in apps/web but as inherited/federated modules (route slots, launch cards, embedded previews) — never a duplicated control plane.
-Owned by the repo: agentic memory, personal memory, operational memory, workbench layout preferences, notifications, personal activity.
-4. Customer Zero & role-scoped access
+Owned by the repo: agentic memory, personal memory, operational memory, workbench layout preferences, notifications, personal activity. 4. Customer Zero & role-scoped access
 Customer Zero is the full tenant-admin view — it sees everything; every other user sees a role-scoped sidebar. Customer Zero is IntegrateWise operating IntegrateWise: the first fully configured internal tenant on the same platform, with visibility across all departments, Platform, and Administration (the "tail admin" view). Standard users get the same shell but pruned by Role × Department × Industry: Home, My Work, Communications, Personal, Work (their routed views only), and Platform/Administration only when their role permits. The company is modelled by recurring lifecycle events, not only departments — departments and roles are participants and projections over those lifecycles. The half-baked Customer Zero app should surface the complete UI shells, then be ported into apps/web + shared UI packages.
 
 VIII. The Role Workbench (apps/web)
+
 1. One shell, department projections
-A single configurable shell renders role-aware department workbenches — a department is a projection family, not a separate app. Canonical departments: Account Success, Sales, Business Ops, Revenue Ops, Finance, Admin, Engineering, Product Dev, Service, Customer Support (Customer Zero is the top view, running IntegrateWise on IntegrateWise). Personal is a navigation layer (Home, My Work, Communications, Personal Knowledge), not a department. Selecting a workspace changes the projection, not the shell — same platform, different lens.
+   A single configurable shell renders role-aware department workbenches — a department is a projection family, not a separate app. Canonical departments: Account Success, Sales, Business Ops, Revenue Ops, Finance, Admin, Engineering, Product Dev, Service, Customer Support (Customer Zero is the top view, running IntegrateWise on IntegrateWise). Personal is a navigation layer (Home, My Work, Communications, Personal Knowledge), not a department. Selecting a workspace changes the projection, not the shell — same platform, different lens.
 
 2. Projection-driven, resolved server-side
-The Projection Engine is the sole Workbench composer; the frontend receives only the projected shape and never touches a table. A ProjectionRequest (user, role, department, industry, workspace, surface, optional view) returns a ProjectionResponse (entities, KPIs, signals, capabilities, twin_context, memory_refs). Resolution order: global base → department overlay → industry overlay → role overlay → connector/data availability → tenant override → user preference → active context → governance filter → compiled Workbench. Role, field, connector, and capability access are decided in that compile, never inside JSX. Each role projection defines primary entities, a 4-metric KPI strip, default + available views, capabilities, approval boundaries, signal subscriptions, Twin context, and memory scope.
+   The Projection Engine is the sole Workbench composer; the frontend receives only the projected shape and never touches a table. A ProjectionRequest (user, role, department, industry, workspace, surface, optional view) returns a ProjectionResponse (entities, KPIs, signals, capabilities, twin_context, memory_refs). Resolution order: global base → department overlay → industry overlay → role overlay → connector/data availability → tenant override → user preference → active context → governance filter → compiled Workbench. Role, field, connector, and capability access are decided in that compile, never inside JSX. Each role projection defines primary entities, a 4-metric KPI strip, default + available views, capabilities, approval boundaries, signal subscriptions, Twin context, and memory scope.
 
 3. Sidebar and shell
-A stable shell with a projection-filtered sidebar; the sidebar is a role-aware surface selector, not navigation. Home; My Work (Inbox, Tasks, My Queue, Approvals, Notifications, Recent Work, Favorites); Communications (Activity Feed, Email, Calendar, Meetings, Chat, Calls, Documents Shared); Personal Knowledge (Notes, Knowledge Base, Brainstorming Sessions, Activity); Work (routed by Role × Department × Industry, View 1…N); Platform; Administration; and Me (profile, preferences, connected accounts) at the bottom. Communications wraps Gmail/Slack rather than replacing them — every message is ingested, entity-linked, and made searchable before it renders. Global header: logo, tenant, workspace, active department + role, environment badge, global search, command palette, notifications, Twin, profile.
+   A stable shell with a projection-filtered sidebar; the sidebar is a role-aware surface selector, not navigation. Home; My Work (Inbox, Tasks, My Queue, Approvals, Notifications, Recent Work, Favorites); Communications (Activity Feed, Email, Calendar, Meetings, Chat, Calls, Documents Shared); Personal Knowledge (Notes, Knowledge Base, Brainstorming Sessions, Activity); Work (routed by Role × Department × Industry, View 1…N); Platform; Administration; and Me (profile, preferences, connected accounts) at the bottom. Communications wraps Gmail/Slack rather than replacing them — every message is ingested, entity-linked, and made searchable before it renders. Global header: logo, tenant, workspace, active department + role, environment badge, global search, command palette, notifications, Twin, profile.
 
 3a. Inline CRUD & tool capabilities — never leave the workbench
 UI requirement
@@ -387,8 +390,7 @@ To do a task, update a record, or send an email, the user must never jump to the
 Act in place: add/edit/complete a task, update a pipeline stage, draft and send a mail, approve a request — all without opening Salesforce, Gmail, or Jira.
 Capabilities are contextual: the available actions on a record are resolved by the connected-tool + capability matrix for that entity, not hardcoded buttons.
 Governed write-back: the action writes to the Spine → governance/HITL where required → the source tool via write-back, then reconciles; the row shows "Pending Sync," never "Saved," until confirmed.
-Multi-source records: expanding a record (e.g. an invoice) shows its auto-linked source rows (Stripe + QuickBooks + Razorpay) unified by the Pipeline — the user acts on the canonical entity, not on each tool.
-4. OODA grammar, honest execution
+Multi-source records: expanding a record (e.g. an invoice) shows its auto-linked source rows (Stripe + QuickBooks + Razorpay) unified by the Pipeline — the user acts on the canonical entity, not on each tool. 4. OODA grammar, honest execution
 One universal human–AI grammar governs the Twin interaction model; execution shows its full lifecycle. Observe = Store in Spine (governed write); Orient = Ask Your Twin (read context); Decide = Assign Your Twin (give an objective); Act = Approve Twin's Action (authorize a governed proposal). These are contextual on each eligible object, not four permanent buttons — and the Workbench still exposes normal deterministic product controls alongside them. Canonical actions display draft → prepared → approval_required → approved → queued → executing → provider_acknowledged → reingesting → verifying → reconciling → confirmed. Optimistic edits show "Pending Sync," never "Saved," until reconciled.
 
 Select object
@@ -414,77 +416,78 @@ reject → archive
 Fig. 6 — The OODA user flow. The human holds exclusive execution authority at the Approve step; nothing reaches a provider without it, and nothing shows as confirmed until reconciliation.
 
 IX. Hard Constraints
+
 1. Versioning & reliability
-Non-negotiable
-Immutable published versions; idempotency everywhere. Drafts and published versions are separate; dependencies resolve to explicit versions before activation; runtime records exact versions used; promotion never rebuilds the artifact. Side-effecting ops carry idempotency keys; queue messages carry tenant + trace context; timeouts, circuit breakers, bounded retries, and DLQ handling are defined; distributed workflows tolerate retries. Connector-aware routing runs independently at each connector node.
+   Non-negotiable
+   Immutable published versions; idempotency everywhere. Drafts and published versions are separate; dependencies resolve to explicit versions before activation; runtime records exact versions used; promotion never rebuilds the artifact. Side-effecting ops carry idempotency keys; queue messages carry tenant + trace context; timeouts, circuit breakers, bounded retries, and DLQ handling are defined; distributed workflows tolerate retries. Connector-aware routing runs independently at each connector node.
 
 2. Identity, authorization & tenancy
-Non-negotiable
-Deny-by-default RBAC + ABAC + capability-based authorization; tenant context propagates through async execution. Descope is the canonical identity provider; users have globally stable IDs (email is not a primary identifier); disabled users lose access immediately. Decision inputs: principal, org, role, resource, action, environment, capability, data classification, connector, model, location, time, risk, policy version. Long-running workflows revalidate access before protected side effects; a valid signed cookie never preserves revoked permissions; cross-tenant access is denied by default; no default-tenant fallback.
+   Non-negotiable
+   Deny-by-default RBAC + ABAC + capability-based authorization; tenant context propagates through async execution. Descope is the canonical identity provider; users have globally stable IDs (email is not a primary identifier); disabled users lose access immediately. Decision inputs: principal, org, role, resource, action, environment, capability, data classification, connector, model, location, time, risk, policy version. Long-running workflows revalidate access before protected side effects; a valid signed cookie never preserves revoked permissions; cross-tenant access is denied by default; no default-tenant fallback.
 
 3. Secrets, audit & observability
-Non-negotiable
-No plaintext secrets anywhere; append-only tamper-evident audit; a correlation ID on every execution. Secrets never appear in config, logs, traces, prompts, or audit payloads — connections store references, not credentials. Audit is append-only and separate from diagnostic logs; each event carries actor/action/resource/org/timestamp/outcome/correlation-ID; agent actions identify both the initiating principal and the executing service; exports are tamper-evident. A globally unique correlation ID propagates across services, connectors, agents, models, and MCP tools — this is what makes the reconciliation loop debuggable.
+   Non-negotiable
+   No plaintext secrets anywhere; append-only tamper-evident audit; a correlation ID on every execution. Secrets never appear in config, logs, traces, prompts, or audit payloads — connections store references, not credentials. Audit is append-only and separate from diagnostic logs; each event carries actor/action/resource/org/timestamp/outcome/correlation-ID; agent actions identify both the initiating principal and the executing service; exports are tamper-evident. A globally unique correlation ID propagates across services, connectors, agents, models, and MCP tools — this is what makes the reconciliation loop debuggable.
 
 4. Data governance & memory discipline
-Non-negotiable
-Classification and provenance travel with data; residency is evaluated before routing; retention propagates everywhere. Deletion and retention policies propagate to derived indexes, caches, memory, and logs; deleted or revoked knowledge leaves future retrieval. Memory has explicit ownership and scope; cognitive outputs are transient by default; inferred memory is distinguishable from user-confirmed facts; expired memory is never reintroduced from stale indexes; retrieval respects current permissions, not write-time permissions; memory never crosses tenant boundaries.
+   Non-negotiable
+   Classification and provenance travel with data; residency is evaluated before routing; retention propagates everywhere. Deletion and retention policies propagate to derived indexes, caches, memory, and logs; deleted or revoked knowledge leaves future retrieval. Memory has explicit ownership and scope; cognitive outputs are transient by default; inferred memory is distinguishable from user-confirmed facts; expired memory is never reintroduced from stale indexes; retrieval respects current permissions, not write-time permissions; memory never crosses tenant boundaries.
 
 5. Frontend boundary & CI gates
-Non-negotiable
-One SDK boundary, enforced in CI — not by convention. Frontends never touch canonical DBs, KV, R2, Vectorize, Durable Objects, queues, provider APIs/credentials, Hermes, or the internal MCP Pool. Every non-client write uses a command contract with idempotency key, correlation ID, and expected canonical version. Builds fail on: raw fetch() outside the SDK; DB/provider imports; multiple API base URLs; a direct Spine URL; cache keys missing tenant/workspace; optimistic final state on canonical writes; approval UI missing evidence or action scope; exposed internal MCP Pool tools; and premature success on reconciliation-dependent actions.
+   Non-negotiable
+   One SDK boundary, enforced in CI — not by convention. Frontends never touch canonical DBs, KV, R2, Vectorize, Durable Objects, queues, provider APIs/credentials, Hermes, or the internal MCP Pool. Every non-client write uses a command contract with idempotency key, correlation ID, and expected canonical version. Builds fail on: raw fetch() outside the SDK; DB/provider imports; multiple API base URLs; a direct Spine URL; cache keys missing tenant/workspace; optimistic final state on canonical writes; approval UI missing evidence or action scope; exposed internal MCP Pool tools; and premature success on reconciliation-dependent actions.
 
 X. Control Plane & Distribution
+
 1. Platform control-plane surfaces
-apps/platform manages the full control plane under six domains. /twin and /agents/* (the five agents); /spine/* (schema, business-context, kpis, knowledge, mappings, lineage); /configuration, /activation, /discovery, /capabilities, and the three matrices; /memory, /deployments, /governance, /approvals, /observability, /agent-communication, /tool-executions, /data-sharing. Domains: business semantics, integrations/capabilities, intelligence, continuity, governance, operations.
+   apps/platform manages the full control plane under six domains. /twin and /agents/_ (the five agents); /spine/_ (schema, business-context, kpis, knowledge, mappings, lineage); /configuration, /activation, /discovery, /capabilities, and the three matrices; /memory, /deployments, /governance, /approvals, /observability, /agent-communication, /tool-executions, /data-sharing. Domains: business semantics, integrations/capabilities, intelligence, continuity, governance, operations.
 
 2. Connector-aware routing (cross-cutting)
-Hard constraint
-Routing is a shared service used by Configuration, Integration, Activation, Discovery/Schema agents, Pipeline/Automation runtimes, MCP Pool, and model routing. Deterministic for the same inputs; never silently switches connector versions; enforces residency and policy; excludes unhealthy targets; resolves credentials only after a route is authorized; caches invalidate on any config/health/policy/version change.
+   Hard constraint
+   Routing is a shared service used by Configuration, Integration, Activation, Discovery/Schema agents, Pipeline/Automation runtimes, MCP Pool, and model routing. Deterministic for the same inputs; never silently switches connector versions; enforces residency and policy; excludes unhealthy targets; resolves credentials only after a route is authorized; caches invalidate on any config/health/policy/version change.
 
 3. MCP Pool is internal-only
-Dogfooding
-The Pool contains exactly four things: MCP server, IW-Spine-Network, ADK registry, Capability Resolver. It may discover, register, resolve, route, evaluate, observe, audit. It may not store credentials, invoke provider primitives, bypass Governance, mutate canonical truth, or become a customer-facing dependency. This separates the public IW-Spine-Network semantic surface from the internal Pool.
+   Dogfooding
+   The Pool contains exactly four things: MCP server, IW-Spine-Network, ADK registry, Capability Resolver. It may discover, register, resolve, route, evaluate, observe, audit. It may not store credentials, invoke provider primitives, bypass Governance, mutate canonical truth, or become a customer-facing dependency. This separates the public IW-Spine-Network semantic surface from the internal Pool.
 
 4. Two paths, sealed profiles
-Switching distribution paths is a surface change, not a re-platforming — one tenant, one Spine. Plugin Marketplace (host-led on ChatGPT/Claude/Perplexity) vs. MCP Marketplace (standalone Workbench, host as thin client). A profile changes exposure only — never architecture, tenant, Spine, policy, or authority chain. ChatGPT ships a sealed nine-tool surface; Claude/Perplexity lists are profile-contract work; the richer vocabulary stays behind the internal Hermes profile. Continuity travels via tenant/context/proposal/trace IDs, not the transcript.
+   Switching distribution paths is a surface change, not a re-platforming — one tenant, one Spine. Plugin Marketplace (host-led on ChatGPT/Claude/Perplexity) vs. MCP Marketplace (standalone Workbench, host as thin client). A profile changes exposure only — never architecture, tenant, Spine, policy, or authority chain. ChatGPT ships a sealed nine-tool surface; Claude/Perplexity lists are profile-contract work; the richer vocabulary stays behind the internal Hermes profile. Continuity travels via tenant/context/proposal/trace IDs, not the transcript.
 
 XI. Build Order & Definition of Done
+
 1. Current state
-Reality check
-Auth + integration + connections are cleared; the workbench app shell is the active build. The platform + OAuth connector infrastructure prompts are done. In integratewise-live: apps/web (shell, routes, workbench), apps/platform (minimal), apps/one-access (scaffold), the figma design tokens, three scaffolded microfrontend packages. Known blocker: an ESLint pre-commit hook (JSON parse EOF) failing commits; the MCP Pool control board must consume Gateway admin endpoints before showing production indicators.
+   Reality check
+   Auth + integration + connections are cleared; the workbench app shell is the active build. The platform + OAuth connector infrastructure prompts are done. In integratewise-live: apps/web (shell, routes, workbench), apps/platform (minimal), apps/one-access (scaffold), the figma design tokens, three scaffolded microfrontend packages. Known blocker: an ESLint pre-commit hook (JSON parse EOF) failing commits; the MCP Pool control board must consume Gateway admin endpoints before showing production indicators.
 
 2. Phased build order
-Contracts first, then operational UI, then network visualization, then workbench integration.
+   Contracts first, then operational UI, then network visualization, then workbench integration.
 
 Phase 1 — Contracts & shell: workspace route + switcher, projection-driven sidebar, Home, My Work, Twin drawer, command palette; freeze discovery/config/activation/capability/event/Spine schemas.
 Phase 2 — Operational UI: Configuration Manager, Activation Manager, Discovery Engine, Capability Explorer + Matrix.
 Phase 3 — Network visualization: Spine Network, Agent Communication, Tool Execution Graph, Data Sharing Map, Entity Lineage.
 Phase 4 — Workbench integration: contextual capability dock, invocation, agent delegation, approval cards, execution inspector, memory provenance.
-Phase 5 — Cross-repo SDK: ship @integratewise/* packages so channel repos consume, never copy.
-3. Definition of done
+Phase 5 — Cross-repo SDK: ship @integratewise/\* packages so channel repos consume, never copy. 3. Definition of done
 A surface is complete only when the full loop is proven end-to-end. Frontend interaction → SDK request → Gateway → platform service → canonical/operational state → response/event → rendered final state. Owner declared, contract versioned, read/write authority declared, all loading/empty/error/stale states present, tenant isolation tested, verified across development and Customer Zero before external release.
 
 XII. Supersession Ledger
-1. Resolved decisions
-Current
-Where source docs conflicted, these are the current calls — they override earlier framings.
 
-Topic	Superseded	Current
-Identity provider	Clerk (in "One Full Description")	Descope only
-Agent model	"Twin only" (Phase-6 lineage)	Twin + Triage are the user-facing communicators/orchestrators; Schema Generator, Schema Orchestrator, Auto-Tuner + category agents are owned but internal — users never talk to them
-Access model	Per-profile Dev/Zero/External split	Customer Zero = full tenant-admin view (sees all); every other user gets the same shell, role-scoped by Role × Department × Industry
-Pipeline stages	One "8-stage pipeline" conflating two paths	Two distinct 8-stage pipelines: normalizer write-path (Ingest → Parse → Extract → Normalize → Deduplicate → Link → Score → Write) and continuity processing path (Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote)
-Governance thresholds	Qualitative HITL only	≥0.85 auto-approve · 0.60–0.84 HITL queue · <0.60 reject
-Historical lineage	CSM Cockpit · 7 agents · Supabase · 974-field schema	Workbench · Twin+Triage · D1 · 4 GTM entities
-2. Still open
+1. Resolved decisions
+   Current
+   Where source docs conflicted, these are the current calls — they override earlier framings.
+
+Topic Superseded Current
+Identity provider Clerk (in "One Full Description") Descope only
+Agent model "Twin only" (Phase-6 lineage) Twin + Triage are the user-facing communicators/orchestrators; Schema Generator, Schema Orchestrator, Auto-Tuner + category agents are owned but internal — users never talk to them
+Access model Per-profile Dev/Zero/External split Customer Zero = full tenant-admin view (sees all); every other user gets the same shell, role-scoped by Role × Department × Industry
+Pipeline stages One "8-stage pipeline" conflating two paths Two distinct 8-stage pipelines: normalizer write-path (Ingest → Parse → Extract → Normalize → Deduplicate → Link → Score → Write) and continuity processing path (Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote)
+Governance thresholds Qualitative HITL only ≥0.85 auto-approve · 0.60–0.84 HITL queue · <0.60 reject
+Historical lineage CSM Cockpit · 7 agents · Supabase · 974-field schema Workbench · Twin+Triage · D1 · 4 GTM entities 2. Still open
 Unverified
 Two items remain the honest gap between "locked architecture" and "live GTM."
 
 The memory.propose write path — the specific call that closes the LOOP; open until wired.
 CF API token — the deployment gate for wrangler deploy. Readiness stays Unverified until evidence and stop-ship gates pass.
 Customize Report
-
 
 Aa
 Exposure
@@ -948,7 +951,7 @@ That leaves `memory.propose` as the only open product implementation item.
 The uploaded `final-architecture.html` already contains the corrected status:
 
 - `memory.propose` remains the **functional closure gate**.
-- The Cloudflare API token is recorded as a **deployment prerequisite supplied separately through an approved secure channel**, with production readiness remaining unverified until `wrangler deploy` and readiness checks succeed. 
+- The Cloudflare API token is recorded as a **deployment prerequisite supplied separately through an approved secure channel**, with production readiness remaining unverified until `wrangler deploy` and readiness checks succeed.
 
 The document is titled **IntegrateWise Final Architecture**.
 
@@ -958,8 +961,7 @@ The document is titled **IntegrateWise Final Architecture**.
 
 message time: 2026-08-03 03:25:48
 
-IV. Still Open
-8. What still needs a call
+IV. Still Open 8. What still needs a call
 Decide
 Content / brand / knowledge vs. docs / internal-docs / blog — the product-domain versions and the content-route versions still blur; confirm which name lives where.
 Revenue vs. RevOps — the earlier model nested Sales + Finance under "Revenue"; now you have separate sales and revops subdomains. Confirm whether Finance/Revenue is folded into RevOps or is its own domain.
@@ -976,11 +978,11 @@ Three of the four calls are already resolved in the current document. I’m isol
 
 This “Still Open” section is stale. The current architecture already resolves the first three items:
 
-- **Content, Brand, Marketing, and Knowledge Management** are external product domains with domain-scoped workbenches. **Docs, internal-docs, blog, change-log, and portfolio** are content surfaces without a product shell or projection selector. 
-- **Sales and Revenue Ops are separate external domains. Finance is a separate Customer-Zero-only internal domain**, so Finance should not be folded into RevOps. 
-- **Authentication is shared across subdomains.** Identity is singular; the subdomain selects the projection, and entering another product domain triggers additive onboarding rather than a separate account or permission escalation. 
+- **Content, Brand, Marketing, and Knowledge Management** are external product domains with domain-scoped workbenches. **Docs, internal-docs, blog, change-log, and portfolio** are content surfaces without a product shell or projection selector.
+- **Sales and Revenue Ops are separate external domains. Finance is a separate Customer-Zero-only internal domain**, so Finance should not be folded into RevOps.
+- **Authentication is shared across subdomains.** Identity is singular; the subdomain selects the projection, and entering another product domain triggers additive onboarding rather than a separate account or permission escalation.
 
-The source establishes domain-specific pricing surfaces but does not explicitly settle the billing model.  The architecture-consistent commercial decision is: **one tenant subscription and billing relationship, with domain-specific modules and entitlements**.
+The source establishes domain-specific pricing surfaces but does not explicitly settle the billing model. The architecture-consistent commercial decision is: **one tenant subscription and billing relationship, with domain-specific modules and entitlements**.
 
 Use this replacement:
 
@@ -1087,19 +1089,19 @@ I’m validating the revised domain, auth, pricing, and open-item sections in th
 
 The domain/auth/pricing revisions are present and internally consistent. I found one remaining document defect: the Evidence Chain block has a missing opening `<article>`/label wrapper, leaving an extra closing `</article>` and `</div>`.
 
-The updated **IntegrateWise Final Architecture** file now includes the resolved product-domain decisions. 
+The updated **IntegrateWise Final Architecture** file now includes the resolved product-domain decisions.
 
 Confirmed:
 
 - Product domains and content surfaces are explicitly separated.
 - Sales, Revenue Ops, and Finance are distinct; Finance is not folded into RevOps.
 - All subdomains share one Descope identity and tenant-aware control plane.
-- Pricing is one tenant subscription with domain modules and usage/capacity allowances. 
-- The only remaining operational dependencies are `memory.propose` and secure Cloudflare token provision. 
+- Pricing is one tenant subscription with domain modules and usage/capacity allowances.
+- The only remaining operational dependencies are `memory.propose` and secure Cloudflare token provision.
 
 ## One remaining HTML defect
 
-The Evidence Chain item is missing its opening `<article>` and `<div class="item-label">` structure. The file currently moves directly from the closed MCP article to the `Hard rule` badge, producing one unmatched `</article>` and one unmatched `</div>`. 
+The Evidence Chain item is missing its opening `<article>` and `<div class="item-label">` structure. The file currently moves directly from the closed MCP article to the `Hard rule` badge, producing one unmatched `</article>` and one unmatched `</div>`.
 
 Replace that transition with:
 
@@ -1121,4 +1123,5 @@ Replace that transition with:
 After this correction, the opening and closing `<article>` and `<div>` counts balance. Architecturally, the document is now consistent; the remaining issue is only this markup repair.
 
 ---
+
 Powered by [AI Exporter](https://saveai.net)

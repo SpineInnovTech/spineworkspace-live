@@ -33,9 +33,7 @@ const UNSPECIFIED = "unspecified";
 // velocity are never recomputed from them, and no sprint-health verdict is
 // inferred.
 export function SprintsAdapter(props: SprintsAdapterProps) {
-  const sprints = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "sprint"
-  );
+  const sprints = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "sprint");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty sprints" className="rounded-lg border p-4 text-sm">
@@ -53,9 +51,8 @@ export function SprintsAdapter(props: SprintsAdapterProps) {
 
   const groups = new Map<string, AuthorizedSpineEntity[]>();
   for (const entity of sprints) {
-    const status = (
-      entity.status ?? metadataText(entity, "status", "state")
-    )?.toLowerCase() ?? UNSPECIFIED;
+    const status =
+      (entity.status ?? metadataText(entity, "status", "state"))?.toLowerCase() ?? UNSPECIFIED;
     groups.set(status, [...(groups.get(status) ?? []), entity]);
   }
   const unspecified = groups.get(UNSPECIFIED)?.length ?? 0;
@@ -91,9 +88,7 @@ export function SprintsAdapter(props: SprintsAdapterProps) {
                 <span className="text-xs font-semibold capitalize">
                   {status.replace(/_/g, " ")}
                 </span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {records.length}
-                </span>
+                <span className="font-mono text-xs text-muted-foreground">{records.length}</span>
               </div>
               {records.map((entity) => {
                 const start = metadataDate(entity, "start_date", "startDate", "starts_at");

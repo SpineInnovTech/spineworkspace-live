@@ -28,21 +28,62 @@ function makeTool(overrides?: Partial<ToolSchema>): ToolSchema {
 
 function makeLargeToolSet(): ToolSchema[] {
   return [
-    makeTool({ name: "get_account_context", capabilities: ["structured_output", "tool_calling"], serverId: "spine-tools" }),
-    makeTool({ name: "get_work_context", capabilities: ["structured_output", "tool_calling"], serverId: "spine-tools" }),
+    makeTool({
+      name: "get_account_context",
+      capabilities: ["structured_output", "tool_calling"],
+      serverId: "spine-tools",
+    }),
+    makeTool({
+      name: "get_work_context",
+      capabilities: ["structured_output", "tool_calling"],
+      serverId: "spine-tools",
+    }),
     makeTool({ name: "get_kpis", capabilities: ["structured_output"], serverId: "spine-tools" }),
     makeTool({ name: "get_signals", capabilities: ["structured_output"], serverId: "spine-tools" }),
     makeTool({ name: "send_email", capabilities: ["tool_calling"], serverId: "connector-tools" }),
-    makeTool({ name: "create_ticket", capabilities: ["tool_calling", "structured_output"], serverId: "connector-tools" }),
-    makeTool({ name: "search_documents", capabilities: ["reasoning"], serverId: "knowledge-tools" }),
-    makeTool({ name: "analyze_sentiment", capabilities: ["reasoning", "structured_output"], serverId: "intelligence-tools" }),
-    makeTool({ name: "generate_report", capabilities: ["reasoning", "code"], serverId: "intelligence-tools" }),
-    makeTool({ name: "approve_proposal", capabilities: ["tool_calling"], serverId: "governance-tools", approvalRequired: false }),
-    makeTool({ name: "reject_proposal", capabilities: ["tool_calling"], serverId: "governance-tools" }),
+    makeTool({
+      name: "create_ticket",
+      capabilities: ["tool_calling", "structured_output"],
+      serverId: "connector-tools",
+    }),
+    makeTool({
+      name: "search_documents",
+      capabilities: ["reasoning"],
+      serverId: "knowledge-tools",
+    }),
+    makeTool({
+      name: "analyze_sentiment",
+      capabilities: ["reasoning", "structured_output"],
+      serverId: "intelligence-tools",
+    }),
+    makeTool({
+      name: "generate_report",
+      capabilities: ["reasoning", "code"],
+      serverId: "intelligence-tools",
+    }),
+    makeTool({
+      name: "approve_proposal",
+      capabilities: ["tool_calling"],
+      serverId: "governance-tools",
+      approvalRequired: false,
+    }),
+    makeTool({
+      name: "reject_proposal",
+      capabilities: ["tool_calling"],
+      serverId: "governance-tools",
+    }),
     makeTool({ name: "get_weather", capabilities: ["conversation"], serverId: "utility-tools" }),
     makeTool({ name: "translate_text", capabilities: ["conversation"], serverId: "utility-tools" }),
-    makeTool({ name: "debug_code", capabilities: ["code", "tool_calling"], serverId: "engineering-tools" }),
-    makeTool({ name: "run_tests", capabilities: ["code", "tool_calling"], serverId: "engineering-tools" }),
+    makeTool({
+      name: "debug_code",
+      capabilities: ["code", "tool_calling"],
+      serverId: "engineering-tools",
+    }),
+    makeTool({
+      name: "run_tests",
+      capabilities: ["code", "tool_calling"],
+      serverId: "engineering-tools",
+    }),
   ];
 }
 
@@ -115,8 +156,8 @@ describe("scopeToolSurface", () => {
     });
 
     expect(result.tools.length).toBe(2);
-    expect(result.tools.map(t => t.name)).toContain("get_account_context");
-    expect(result.tools.map(t => t.name)).toContain("send_email");
+    expect(result.tools.map((t) => t.name)).toContain("get_account_context");
+    expect(result.tools.map((t) => t.name)).toContain("send_email");
   });
 
   it("filters by denylist", () => {
@@ -126,8 +167,8 @@ describe("scopeToolSurface", () => {
       denylist: ["get_weather", "translate_text"],
     });
 
-    expect(result.tools.map(t => t.name)).not.toContain("get_weather");
-    expect(result.tools.map(t => t.name)).not.toContain("translate_text");
+    expect(result.tools.map((t) => t.name)).not.toContain("get_weather");
+    expect(result.tools.map((t) => t.name)).not.toContain("translate_text");
   });
 
   it("filters by data classification", () => {
@@ -143,10 +184,10 @@ describe("scopeToolSurface", () => {
       dataClassification: "internal",
     });
 
-    expect(result.tools.map(t => t.name)).toContain("public_tool");
-    expect(result.tools.map(t => t.name)).toContain("internal_tool");
-    expect(result.tools.map(t => t.name)).not.toContain("confidential_tool");
-    expect(result.tools.map(t => t.name)).not.toContain("restricted_tool");
+    expect(result.tools.map((t) => t.name)).toContain("public_tool");
+    expect(result.tools.map((t) => t.name)).toContain("internal_tool");
+    expect(result.tools.map((t) => t.name)).not.toContain("confidential_tool");
+    expect(result.tools.map((t) => t.name)).not.toContain("restricted_tool");
   });
 
   it("filters approval-required tools by default", () => {
@@ -160,8 +201,8 @@ describe("scopeToolSurface", () => {
       includeApprovalRequired: false,
     });
 
-    expect(result.tools.map(t => t.name)).toContain("safe_tool");
-    expect(result.tools.map(t => t.name)).not.toContain("approval_tool");
+    expect(result.tools.map((t) => t.name)).toContain("safe_tool");
+    expect(result.tools.map((t) => t.name)).not.toContain("approval_tool");
   });
 
   it("includes approval-required tools when requested", () => {
@@ -175,8 +216,8 @@ describe("scopeToolSurface", () => {
       includeApprovalRequired: true,
     });
 
-    expect(result.tools.map(t => t.name)).toContain("safe_tool");
-    expect(result.tools.map(t => t.name)).toContain("approval_tool");
+    expect(result.tools.map((t) => t.name)).toContain("safe_tool");
+    expect(result.tools.map((t) => t.name)).toContain("approval_tool");
   });
 
   it("respects default budget constant", () => {

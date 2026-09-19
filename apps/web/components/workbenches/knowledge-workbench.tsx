@@ -42,7 +42,8 @@ const ARTICLES: KnowledgeArticle[] = [
     id: "KB-001",
     title: "Renewal Risk Playbook — CSM Intervention",
     category: "playbook",
-    summary: "Step-by-step process for identifying and intervening on at-risk renewals. Usage drop thresholds, health score triggers, escalation paths, and exec sponsorship triggers.",
+    summary:
+      "Step-by-step process for identifying and intervening on at-risk renewals. Usage drop thresholds, health score triggers, escalation paths, and exec sponsorship triggers.",
     department: "Customer Success",
     updatedAt: "2 days ago",
     sourceRef: "cs/renewal-playbook-v4",
@@ -56,7 +57,8 @@ const ARTICLES: KnowledgeArticle[] = [
     id: "KB-002",
     title: "CFO Business Case Template — Enterprise SaaS",
     category: "template",
-    summary: "Financial justification template for CFO-level deal conversations. ROI calculation, TCO comparison, payback period, and phased rollout modeling.",
+    summary:
+      "Financial justification template for CFO-level deal conversations. ROI calculation, TCO comparison, payback period, and phased rollout modeling.",
     department: "Revenue Operations",
     updatedAt: "1 week ago",
     sourceRef: "revops/cfo-business-case-v2",
@@ -67,7 +69,8 @@ const ARTICLES: KnowledgeArticle[] = [
     id: "KB-003",
     title: "SAML SSO Troubleshooting Guide",
     category: "runbook",
-    summary: "Common SAML SSO configuration issues and resolution steps. Subdomain-specific endpoint 403 errors, certificate validation, and IdP configuration verification.",
+    summary:
+      "Common SAML SSO configuration issues and resolution steps. Subdomain-specific endpoint 403 errors, certificate validation, and IdP configuration verification.",
     department: "Engineering",
     updatedAt: "3 days ago",
     sourceRef: "eng/saml-sso-runbook-v3",
@@ -78,7 +81,8 @@ const ARTICLES: KnowledgeArticle[] = [
     id: "KB-004",
     title: "Tier Promotion Best Practices — Dedicated CSM Capacity",
     category: "best-practice",
-    summary: "Guidelines for evaluating CSM bandwidth before promoting accounts to Tier 1. Capacity formulas, QBR scheduling constraints, and SLA commitment thresholds.",
+    summary:
+      "Guidelines for evaluating CSM bandwidth before promoting accounts to Tier 1. Capacity formulas, QBR scheduling constraints, and SLA commitment thresholds.",
     department: "Customer Success",
     updatedAt: "5 days ago",
     sourceRef: "cs/tier-promotion-bp-v2",
@@ -89,7 +93,8 @@ const ARTICLES: KnowledgeArticle[] = [
     id: "KB-005",
     title: "Data Residency Compliance Policy — EU Hosting",
     category: "policy",
-    summary: "Standard data residency clauses for EU customers. Section 8.3 compliance requirements, hosting confirmation process, and legal sign-off workflow.",
+    summary:
+      "Standard data residency clauses for EU customers. Section 8.3 compliance requirements, hosting confirmation process, and legal sign-off workflow.",
     department: "Legal",
     updatedAt: "1 month ago",
     sourceRef: "legal/eu-data-residency-v1",
@@ -100,7 +105,8 @@ const ARTICLES: KnowledgeArticle[] = [
     id: "KB-006",
     title: "Partnership Intake Process — Strategic Alliances",
     category: "playbook",
-    summary: "Qualification criteria and intake workflow for strategic partnership requests. Co-marketing, joint GTM, and integration partnership evaluation framework.",
+    summary:
+      "Qualification criteria and intake workflow for strategic partnership requests. Co-marketing, joint GTM, and integration partnership evaluation framework.",
     department: "Business Development",
     updatedAt: "2 weeks ago",
     sourceRef: "bd/partnership-intake-v1",
@@ -109,7 +115,10 @@ const ARTICLES: KnowledgeArticle[] = [
   },
 ];
 
-const CATEGORY_META: Record<KnowledgeCategory, { icon: typeof BookOpen; label: string; color: string }> = {
+const CATEGORY_META: Record<
+  KnowledgeCategory,
+  { icon: typeof BookOpen; label: string; color: string }
+> = {
   playbook: { icon: BookOpen, label: "Playbook", color: "text-blue-400" },
   "best-practice": { icon: Lightbulb, label: "Best Practice", color: "text-amber-400" },
   runbook: { icon: Wrench, label: "Runbook", color: "text-orange-400" },
@@ -123,7 +132,12 @@ export function KnowledgeWorkbench({ destination }: { destination: ProjectionDes
 
   const filtered = ARTICLES.filter((a) => {
     if (filter !== "all" && a.category !== filter) return false;
-    if (search && !a.title.toLowerCase().includes(search.toLowerCase()) && !a.summary.toLowerCase().includes(search.toLowerCase()) && !a.department.toLowerCase().includes(search.toLowerCase()))
+    if (
+      search &&
+      !a.title.toLowerCase().includes(search.toLowerCase()) &&
+      !a.summary.toLowerCase().includes(search.toLowerCase()) &&
+      !a.department.toLowerCase().includes(search.toLowerCase())
+    )
       return false;
     return true;
   });
@@ -201,7 +215,9 @@ export function KnowledgeWorkbench({ destination }: { destination: ProjectionDes
                         {meta.label}
                       </Badge>
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{article.summary}</p>
+                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                      {article.summary}
+                    </p>
 
                     {article.twinRelevance && (
                       <div className="mt-2 flex items-start gap-1.5 rounded-md border border-primary/20 bg-primary/5 px-2 py-1.5">
@@ -211,14 +227,21 @@ export function KnowledgeWorkbench({ destination }: { destination: ProjectionDes
                     )}
 
                     <div className="mt-2 flex items-center gap-3 flex-wrap">
-                      <span className="text-[10px] text-muted-foreground">{article.department}</span>
-                      <span className="text-[10px] text-muted-foreground">Updated {article.updatedAt}</span>
+                      <span className="text-[10px] text-muted-foreground">
+                        {article.department}
+                      </span>
+                      <span className="text-[10px] text-muted-foreground">
+                        Updated {article.updatedAt}
+                      </span>
                       <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
                         <Link2 className="h-2.5 w-2.5" />
                         {article.sourceRef}
                       </span>
                       {article.linkedEntities.slice(0, 1).map((ent) => (
-                        <span key={ent.id} className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                        <span
+                          key={ent.id}
+                          className="flex items-center gap-1 text-[10px] text-muted-foreground"
+                        >
                           <Link2 className="h-2.5 w-2.5" />
                           {ent.name}
                         </span>

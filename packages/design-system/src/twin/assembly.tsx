@@ -43,7 +43,10 @@ export function TwinContextAssembly({
           {summary ?? `Based on ${sources.length} source${sources.length === 1 ? "" : "s"}`}
         </span>
         <ChevronDown
-          className={cn("h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")}
+          className={cn(
+            "h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform",
+            open && "rotate-180"
+          )}
           aria-hidden
         />
       </button>
@@ -53,7 +56,9 @@ export function TwinContextAssembly({
             <li key={s.id} className="flex items-baseline justify-between gap-3 text-xs">
               <span className="truncate text-foreground">{s.label}</span>
               {s.detail ? (
-                <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{s.detail}</span>
+                <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                  {s.detail}
+                </span>
               ) : null}
             </li>
           ))}

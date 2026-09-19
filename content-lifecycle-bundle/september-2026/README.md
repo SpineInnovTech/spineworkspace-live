@@ -9,17 +9,17 @@
 
 ## Contents
 
-| File                                       | Description                                                            | Assets                |
-| ------------------------------------------ | ---------------------------------------------------------------------- | --------------------- |
-| `00-content-calendar-september-2026.md`    | 4-week content calendar with topics, channels, and workflow            | 16 pieces across 4 weeks |
-| `01-linkedin-posts.md`                     | 8 short-form LinkedIn posts for the founder profile                    | Ready to publish      |
-| `02-linkedin-articles.md`                  | 4 long-form LinkedIn articles (700–850 words each)                     | Ready to publish      |
-| `03-newsletter-series.md`                  | Issues 5–8 of "The Continuity Brief"                                   | Ready to build in email platform |
+| File                                    | Description                                                 | Assets                           |
+| --------------------------------------- | ----------------------------------------------------------- | -------------------------------- |
+| `00-content-calendar-september-2026.md` | 4-week content calendar with topics, channels, and workflow | 16 pieces across 4 weeks         |
+| `01-linkedin-posts.md`                  | 8 short-form LinkedIn posts for the founder profile         | Ready to publish                 |
+| `02-linkedin-articles.md`               | 4 long-form LinkedIn articles (700–850 words each)          | Ready to publish                 |
+| `03-newsletter-series.md`               | Issues 5–8 of "The Continuity Brief"                        | Ready to build in email platform |
 
 ## Narrative Arc
 
 The July–August cycle named the category and introduced the product. September goes one level
-deeper — from *what* SpineWorkspace is to *why the mechanism works* — in four weekly movements:
+deeper — from _what_ SpineWorkspace is to _why the mechanism works_ — in four weekly movements:
 
 - **Week 1 — Context is the foundation.** Business context, not apps and not models, is what work runs on. "A view without business context is a table."
 - **Week 2 — The AI Workbench.** Where AI actually works: the Twin as contextual AI coworker, Spine Agents as governed digital employees, coordinated through shared work state.
@@ -48,11 +48,11 @@ deeper — from *what* SpineWorkspace is to *why the mechanism works* — in fou
 
 Same scorecard as the July cycle:
 
-| Metric                          | Target                                             | Tool               |
-| ------------------------------- | -------------------------------------------------- | ------------------ |
-| Qualified conversations sourced | ≥2/week                                            | Manual tracking    |
-| Newsletter subscriber quality   | Reply/conversation rate >5%                        | Email platform     |
-| LinkedIn engagement rate        | >2% on posts, >1.5% on articles                    | LinkedIn Analytics |
+| Metric                          | Target                                              | Tool               |
+| ------------------------------- | --------------------------------------------------- | ------------------ |
+| Qualified conversations sourced | ≥2/week                                             | Manual tracking    |
+| Newsletter subscriber quality   | Reply/conversation rate >5%                         | Email platform     |
+| LinkedIn engagement rate        | >2% on posts, >1.5% on articles                     | LinkedIn Analytics |
 | Message pull-through            | Prospects reference mechanism language in discovery | Call notes         |
 
 ## Next Steps

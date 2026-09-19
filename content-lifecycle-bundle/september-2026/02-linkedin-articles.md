@@ -32,7 +32,7 @@ That story is business context: what the organization knows about its own work �
 
 This is the principle we build SpineWorkspace on: business context isn't a feature of a workspace. It's the foundation the workspace is constituted by.
 
-The distinction matters. A workspace *with* context bolted on treats meaning as something you can retrieve, attach, and ignore. A workspace *constituted by* context makes every view, every action, and every answer state what business reality it operates on — or refuse to act.
+The distinction matters. A workspace _with_ context bolted on treats meaning as something you can retrieve, attach, and ignore. A workspace _constituted by_ context makes every view, every action, and every answer state what business reality it operates on — or refuse to act.
 
 You can run this test on any tool you own today: can it answer the business question behind what it's doing? Why does this work exist? Who is responsible? What decision does this support? What evidence proves the outcome? A dashboard that can't say why is a table. An automation that can't say why is a blind write. An AI that can't say why is a chatbot.
 
@@ -58,7 +58,7 @@ That window is the problem. Chat is an interface to a model, not an environment 
 
 We call it the AI Workbench: the AI operating environment that runs on the same business context your people work from. Not a second system with a second truth — a different projection over the same business reality, augmented with its own continuity.
 
-The principle is worth stating precisely: *the projection changes; the business reality does not.* Your workbench and the AI's workbench are different experiences over the same organizational truth — never two truths.
+The principle is worth stating precisely: _the projection changes; the business reality does not._ Your workbench and the AI's workbench are different experiences over the same organizational truth — never two truths.
 
 Two kinds of AI work inside it.
 

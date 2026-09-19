@@ -24,7 +24,13 @@ import {
   Link2,
 } from "lucide-react";
 
-type ActivityKind = "entity_update" | "deal_progress" | "signal" | "governance" | "team" | "communication";
+type ActivityKind =
+  | "entity_update"
+  | "deal_progress"
+  | "signal"
+  | "governance"
+  | "team"
+  | "communication";
 
 interface ActivityEntry {
   id: string;
@@ -49,7 +55,8 @@ const ACTIVITY_ENTRIES: ActivityEntry[] = [
     entity: "CloudMatrix Inc",
     entityType: "Account",
     timestamp: "8:31 AM",
-    detail: "Usage telemetry shows 34% drop in API calls over 14 days. Health score dropped 74 → 51.",
+    detail:
+      "Usage telemetry shows 34% drop in API calls over 14 days. Health score dropped 74 → 51.",
     linkedEntities: [
       { id: "ACC-309", name: "CloudMatrix Inc", type: "Account" },
       { id: "DEA-903", name: "Renewal $210k", type: "Deal" },
@@ -79,7 +86,8 @@ const ACTIVITY_ENTRIES: ActivityEntry[] = [
     entity: "Meridian Financial",
     entityType: "Account",
     timestamp: "7:45 AM",
-    detail: "Health score increased from 82 to 87. ARR trajectory and expansion signals driving the change.",
+    detail:
+      "Health score increased from 82 to 87. ARR trajectory and expansion signals driving the change.",
     linkedEntities: [{ id: "ACC-517", name: "Meridian Financial", type: "Account" }],
   },
   {
@@ -91,7 +99,8 @@ const ACTIVITY_ENTRIES: ActivityEntry[] = [
     entity: "Meridian Financial",
     entityType: "Account",
     timestamp: "7:45 AM",
-    detail: "Proposed Tier 1 promotion based on $580k projected ARR and 3 executive sponsors engaged.",
+    detail:
+      "Proposed Tier 1 promotion based on $580k projected ARR and 3 executive sponsors engaged.",
     linkedEntities: [
       { id: "ACC-517", name: "Meridian Financial", type: "Account" },
       { id: "DEA-644", name: "Expansion $95k", type: "Deal" },
@@ -106,7 +115,8 @@ const ACTIVITY_ENTRIES: ActivityEntry[] = [
     entity: "Acme Corp",
     entityType: "Account",
     timestamp: "9:14 AM",
-    detail: "Needs SLA sign-off and multi-year pricing discussion before board meeting on the 15th.",
+    detail:
+      "Needs SLA sign-off and multi-year pricing discussion before board meeting on the 15th.",
     linkedEntities: [
       { id: "ACC-441", name: "Acme Corp", type: "Account" },
       { id: "DEA-882", name: "Enterprise Renewal $480k", type: "Deal" },
@@ -121,7 +131,8 @@ const ACTIVITY_ENTRIES: ActivityEntry[] = [
     entity: "Vertex Systems",
     entityType: "Account",
     timestamp: "Yesterday",
-    detail: "Week 3 SAML SSO blocker — IT team needs engineering involvement. CTO wants exec update.",
+    detail:
+      "Week 3 SAML SSO blocker — IT team needs engineering involvement. CTO wants exec update.",
     linkedEntities: [{ id: "ACC-104", name: "Vertex Systems", type: "Account" }],
   },
   {
@@ -133,7 +144,8 @@ const ACTIVITY_ENTRIES: ActivityEntry[] = [
     entity: "Pinnacle Group",
     entityType: "Account",
     timestamp: "Mon",
-    detail: "Legal accepted standard terms. EU data residency and liability cap remain before signing.",
+    detail:
+      "Legal accepted standard terms. EU data residency and liability cap remain before signing.",
     linkedEntities: [
       { id: "ACC-555", name: "Pinnacle Group", type: "Account" },
       { id: "DEA-667", name: "$240k New Business", type: "Deal" },
@@ -165,7 +177,8 @@ const KIND_META: Record<ActivityKind, { icon: typeof Activity; label: string; co
 export function ActivityFeedWorkbench({ destination }: { destination: ProjectionDestination }) {
   const [filter, setFilter] = useState<"all" | ActivityKind>("all");
 
-  const filtered = filter === "all" ? ACTIVITY_ENTRIES : ACTIVITY_ENTRIES.filter((e) => e.kind === filter);
+  const filtered =
+    filter === "all" ? ACTIVITY_ENTRIES : ACTIVITY_ENTRIES.filter((e) => e.kind === filter);
 
   const FILTERS: { key: typeof filter; label: string }[] = [
     { key: "all", label: "All" },
@@ -220,7 +233,11 @@ export function ActivityFeedWorkbench({ destination }: { destination: Projection
                   <div className="flex h-7 w-7 items-center justify-center rounded-full bg-muted text-[11px] font-bold">
                     {entry.actorInitials}
                   </div>
-                  <div className={cn("flex h-5 w-5 items-center justify-center rounded-full border border-border bg-background")}>
+                  <div
+                    className={cn(
+                      "flex h-5 w-5 items-center justify-center rounded-full border border-border bg-background"
+                    )}
+                  >
                     <Icon className={cn("h-3 w-3", meta.color)} />
                   </div>
                 </div>
@@ -231,7 +248,9 @@ export function ActivityFeedWorkbench({ destination }: { destination: Projection
                       <span className="text-muted-foreground"> {entry.action} </span>
                       <span className="font-medium">{entry.entity}</span>
                     </p>
-                    <span className="flex-shrink-0 text-[11px] text-muted-foreground">{entry.timestamp}</span>
+                    <span className="flex-shrink-0 text-[11px] text-muted-foreground">
+                      {entry.timestamp}
+                    </span>
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">{entry.detail}</p>
                   <div className="mt-1.5 flex items-center gap-2">
@@ -239,7 +258,10 @@ export function ActivityFeedWorkbench({ destination }: { destination: Projection
                       {meta.label}
                     </Badge>
                     {entry.linkedEntities.slice(0, 2).map((ent) => (
-                      <span key={ent.id} className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                      <span
+                        key={ent.id}
+                        className="flex items-center gap-1 text-[10px] text-muted-foreground"
+                      >
                         <Link2 className="h-2.5 w-2.5" />
                         {ent.name}
                       </span>

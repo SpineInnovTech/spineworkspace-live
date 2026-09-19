@@ -8,14 +8,62 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Shield, Database, Activity, Wrench, Server, Globe, Cpu, FileText } from "lucide-react";
 
 const PLATFORM_MODULES = [
-  { id: "integrations", label: "Integrations", href: "/platform/integrations", icon: Database, description: "Connected systems and capability providers" },
-  { id: "connectors", label: "Connector Catalog", href: "/platform/connectors", icon: Wrench, description: "Available connectors and adapter status" },
-  { id: "health", label: "System Health", href: "/platform/health", icon: Activity, description: "Spine Fabric, database, and service health" },
-  { id: "mcp", label: "MCP Pool", href: "/platform/mcp", icon: Server, description: "Model Context Protocol pool status" },
-  { id: "capabilities", label: "Capabilities", href: "/platform/capabilities", icon: Cpu, description: "Capability registry and authorization" },
-  { id: "governance", label: "Governance", href: "/platform/governance", icon: Shield, description: "Policy engine and approval workflows" },
-  { id: "data-sources", label: "Data Sources", href: "/platform/data-sources", icon: Globe, description: "Source system registry and sync status" },
-  { id: "evidence", label: "Evidence", href: "/platform/evidence", icon: FileText, description: "Execution evidence and audit trail" },
+  {
+    id: "integrations",
+    label: "Integrations",
+    href: "/platform/integrations",
+    icon: Database,
+    description: "Connected systems and capability providers",
+  },
+  {
+    id: "connectors",
+    label: "Connector Catalog",
+    href: "/platform/connectors",
+    icon: Wrench,
+    description: "Available connectors and adapter status",
+  },
+  {
+    id: "health",
+    label: "System Health",
+    href: "/platform/health",
+    icon: Activity,
+    description: "Spine Fabric, database, and service health",
+  },
+  {
+    id: "mcp",
+    label: "MCP Pool",
+    href: "/platform/mcp",
+    icon: Server,
+    description: "Model Context Protocol pool status",
+  },
+  {
+    id: "capabilities",
+    label: "Capabilities",
+    href: "/platform/capabilities",
+    icon: Cpu,
+    description: "Capability registry and authorization",
+  },
+  {
+    id: "governance",
+    label: "Governance",
+    href: "/platform/governance",
+    icon: Shield,
+    description: "Policy engine and approval workflows",
+  },
+  {
+    id: "data-sources",
+    label: "Data Sources",
+    href: "/platform/data-sources",
+    icon: Globe,
+    description: "Source system registry and sync status",
+  },
+  {
+    id: "evidence",
+    label: "Evidence",
+    href: "/platform/evidence",
+    icon: FileText,
+    description: "Execution evidence and audit trail",
+  },
 ];
 
 export default function PlatformPage() {

@@ -30,9 +30,7 @@ export interface OpsVendorsAdapterProps {
 // and status are independent authorized fields. Spend is never aggregated and
 // no vendor-risk verdict is inferred by this surface.
 export function OpsVendorsAdapter(props: OpsVendorsAdapterProps) {
-  const vendors = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "vendor"
-  );
+  const vendors = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "vendor");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty vendors" className="rounded-lg border p-4 text-sm">

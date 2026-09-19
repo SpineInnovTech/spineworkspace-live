@@ -5,7 +5,11 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { KPICanonicalWriter, SignalCanonicalWriter, KPISignalChainWriter } from "./kpi-signal-writer";
+import {
+  KPICanonicalWriter,
+  SignalCanonicalWriter,
+  KPISignalChainWriter,
+} from "./kpi-signal-writer";
 import type { CanonicalKPIRecord, CanonicalSignalRecord } from "./kpi-signal-writer";
 
 function makeNeonSql() {
@@ -156,7 +160,12 @@ describe("KPISignalChainWriter", () => {
 
   it("links Signal to Work", async () => {
     const writer = new KPISignalChainWriter(makeNeonSql());
-    await writer.linkSignalToWork("tenant-abc", "sig-renewal-risk-001", "work-001", "renewal_review");
+    await writer.linkSignalToWork(
+      "tenant-abc",
+      "sig-renewal-risk-001",
+      "work-001",
+      "renewal_review"
+    );
   });
 
   it("marks chain as verified", async () => {
@@ -167,9 +176,8 @@ describe("KPISignalChainWriter", () => {
 
 describe("SignalCanonicalWriter.resolve", () => {
   it("resolves an existing active signal (update-only, RETURNING a row)", async () => {
-    const writer = new SignalCanonicalWriter(
-      (() => Promise.resolve([{ signal_id: "sig-1" }])) as any
-    );
+    const writer = new SignalCanonicalWriter((() =>
+      Promise.resolve([{ signal_id: "sig-1" }])) as any);
     const res = await writer.resolve("sig-1", "tenant-abc", "condition recovered");
     expect(res.resolved).toBe(true);
     expect(res.error).toBeUndefined();

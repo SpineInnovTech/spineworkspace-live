@@ -27,16 +27,14 @@ export interface LeadsAdapterProps {
 }
 
 function leadStatus(entity: AuthorizedSpineEntity): string | null {
-  return (entity.status ?? metadataText(entity, "status")) ?? null;
+  return entity.status ?? metadataText(entity, "status") ?? null;
 }
 
 // Lead records render verbatim — score, source, status, and last activity are
 // independent authorized fields. A missing score is disclosed, never treated
 // as cold; activity recency is never promoted into engagement health.
 export function LeadsAdapter(props: LeadsAdapterProps) {
-  const leads = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "lead"
-  );
+  const leads = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "lead");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty leads" className="rounded-lg border p-4 text-sm">
@@ -56,8 +54,7 @@ export function LeadsAdapter(props: LeadsAdapterProps) {
     (entity) => metadataNumber(entity, "score", "lead_score", "leadScore") === null
   ).length;
   const noActivity = leads.filter(
-    (entity) =>
-      metadataDate(entity, "last_activity", "lastActivity", "last_activity_date") === null
+    (entity) => metadataDate(entity, "last_activity", "lastActivity", "last_activity_date") === null
   ).length;
 
   return (

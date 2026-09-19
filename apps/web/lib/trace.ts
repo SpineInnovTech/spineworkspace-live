@@ -15,7 +15,9 @@ const CORRELATION_STORAGE_KEY = "iw_correlation_id";
 function randomSegment(length = 8): string {
   const bytes = new Uint8Array(length);
   crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("").slice(0, length);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0"))
+    .join("")
+    .slice(0, length);
 }
 
 /** Fresh trace id — one per request. */

@@ -33,7 +33,10 @@ const POLL_INTERVAL_MS = 4_000;
 const MAX_POLLS = 15;
 
 interface HydrationStepProps {
-  onComplete: (outcome: { entitiesTotal: number | null; honest: "hydrated" | "partial" | "empty" }) => void;
+  onComplete: (outcome: {
+    entitiesTotal: number | null;
+    honest: "hydrated" | "partial" | "empty";
+  }) => void;
   onError: (message: string | null) => void;
 }
 
@@ -52,7 +55,9 @@ export function HydrationStep({ onComplete, onError }: HydrationStepProps) {
     });
     const payload: HydrateTriggerResponse = await res.json().catch(() => ({}));
     if (!res.ok) {
-      onError(payload?.note || "Hydration trigger failed. You can retry or continue with an empty state.");
+      onError(
+        payload?.note || "Hydration trigger failed. You can retry or continue with an empty state."
+      );
       setPhase("empty");
       return;
     }
@@ -129,7 +134,8 @@ export function HydrationStep({ onComplete, onError }: HydrationStepProps) {
         )}
         <p className="text-xs text-muted-foreground">
           {phase === "triggering" && "Triggering initial sync for your connected sources…"}
-          {phase === "syncing" && !budgetExhausted &&
+          {phase === "syncing" &&
+            !budgetExhausted &&
             "Syncing through the governed pipeline. Entities appear as sources reconcile — this may take a moment."}
           {phase === "hydrated" && "Hydration complete — your Business Context Spine is populated."}
           {phase === "partial" &&
@@ -156,12 +162,14 @@ export function HydrationStep({ onComplete, onError }: HydrationStepProps) {
         )}
         <button
           type="button"
-          disabled={phase === "triggering" || (phase === "syncing" && !budgetExhausted && entitiesTotal === 0)}
+          disabled={
+            phase === "triggering" ||
+            (phase === "syncing" && !budgetExhausted && entitiesTotal === 0)
+          }
           onClick={() =>
             onComplete({
               entitiesTotal,
-              honest:
-                phase === "hydrated" ? "hydrated" : phase === "partial" ? "partial" : "empty",
+              honest: phase === "hydrated" ? "hydrated" : phase === "partial" ? "partial" : "empty",
             })
           }
           className="px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground hover:shadow disabled:opacity-50 disabled:cursor-not-allowed"

@@ -117,7 +117,7 @@ const toolMap: Record<string, ToolHandler> = {
       a.eventType,
       a.url,
       a.tenantId,
-      a.secret,
+      a.secret
     );
   },
   "webhooks.pause": (args) => {
@@ -206,7 +206,7 @@ function buildApp(_env: Bindings) {
       ok: true,
       capability_registry: c.env.DATABASE_URL ? "durable" : "unavailable",
       environment: c.env.ENVIRONMENT || "production",
-    }),
+    })
   );
 
   // Durable Capability Fabric metadata authority ──────────────────────────
@@ -394,7 +394,9 @@ function isSemanticCapability(value: unknown): value is SemanticCapability {
 function isToolCapability(value: unknown): value is ToolCapability {
   if (!value || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
-  return typeof v.id === "string" && typeof v.capabilityId === "string" && typeof v.provider === "string";
+  return (
+    typeof v.id === "string" && typeof v.capabilityId === "string" && typeof v.provider === "string"
+  );
 }
 
 function isCapabilityRoute(value: unknown): value is CapabilityRouteDescriptor {

@@ -1,7 +1,4 @@
-import {
-  createCanonicalRegistry,
-  type ToolCapability,
-} from "@integratewise/capability";
+import { createCanonicalRegistry, type ToolCapability } from "@integratewise/capability";
 
 export interface ToolRegistryEnv {
   INTEGRATION_MANAGEMENT?: Fetcher;
@@ -31,14 +28,12 @@ export async function listDurableTools(env: ToolRegistryEnv): Promise<readonly T
   }
 
   const response = await env.INTEGRATION_MANAGEMENT.fetch(
-    "http://integration-management/api/v1/capability-registry/tools",
+    "http://integration-management/api/v1/capability-registry/tools"
   ).catch(() => null);
   if (!response) throw new ToolRegistryUnavailableError(503);
   if (!response.ok) throw new ToolRegistryUnavailableError(response.status);
 
-  const body = (await response.json().catch(() => null)) as
-    | { tools?: ToolCapability[] }
-    | null;
+  const body = (await response.json().catch(() => null)) as { tools?: ToolCapability[] } | null;
   if (!body || !Array.isArray(body.tools)) {
     throw new ToolRegistryUnavailableError(502);
   }
@@ -48,7 +43,7 @@ export async function listDurableTools(env: ToolRegistryEnv): Promise<readonly T
 
 export async function getDurableTool(
   env: ToolRegistryEnv,
-  toolCapabilityId: string,
+  toolCapabilityId: string
 ): Promise<ToolCapability | undefined> {
   return (await listDurableTools(env)).find((tool) => tool.id === toolCapabilityId);
 }

@@ -21,8 +21,8 @@ withRouter("INV-02 · routing fails closed", () => {
       describeFailure(
         "FAIL_CLOSED",
         "router.ts returns an OmniRoute auto/* combo when no candidate meets the required capabilities. " +
-          "An unmet floor must return an error or queue for human decision, never a lower-capability route.",
-      ),
+          "An unmet floor must return an error or queue for human decision, never a lower-capability route."
+      )
     ).toBe(false);
   });
 
@@ -34,8 +34,8 @@ withRouter("INV-02 · routing fails closed", () => {
       describeFailure(
         "FAIL_CLOSED",
         "RouteResult echoes `required` without any field stating whether those requirements were met. " +
-          "A caller cannot distinguish a satisfied contract from an abandoned one.",
-      ),
+          "A caller cannot distinguish a satisfied contract from an abandoned one."
+      )
     ).toBe(true);
   });
 });
@@ -49,8 +49,8 @@ withRouter("INV-03 · unknown capability excludes", () => {
       describeFailure(
         "UNKNOWN_EXCLUDED",
         "the candidate filter is guarded by `model.capabilities.size > 0 &&`, so a model with no known " +
-          "capabilities bypasses the floor entirely and remains eligible — including for risk: critical work.",
-      ),
+          "capabilities bypasses the floor entirely and remains eligible — including for risk: critical work."
+      )
     ).toBe(false);
   });
 });
@@ -65,8 +65,8 @@ withRouter("INV-08 · one router", () => {
         "SINGLE_ROUTER",
         "RouteResult carries `modelId` (a concrete provider/model) and no route profile. That makes the " +
           "Capability Fabric a second model router stacked above OmniRoute, which the canon forbids. " +
-          "It should emit one of the canonical route profiles plus required capabilities.",
-      ),
+          "It should emit one of the canonical route profiles plus required capabilities."
+      )
     ).toBe(true);
   });
 });
@@ -84,8 +84,8 @@ describe("INV-06 · resolution errors are not swallowed", () => {
         describeFailure(
           "NO_SILENT_ERROR",
           `${label} contains ${bare.length} empty catch block(s). A swallowed catalog or capability error ` +
-            "becomes a silent fallback, which is how ungrounded routing reaches production undetected.",
-        ),
+            "becomes a silent fallback, which is how ungrounded routing reaches production undetected."
+        )
       ).toBe(0);
     });
   }
@@ -95,15 +95,16 @@ withCatalog("INV-06 · catalog is parsed in its real shape", () => {
   it("does not iterate the models.dev payload as an array", () => {
     const src = stripComments(catalog!);
     // models.dev/api.json is an object keyed by provider, each with a nested `models` object.
-    const iteratesAsArray = /Record<string,\s*unknown>\[\][\s\S]{0,200}?for\s*\(\s*const\s+\w+\s+of\s+data/.test(src);
+    const iteratesAsArray =
+      /Record<string,\s*unknown>\[\][\s\S]{0,200}?for\s*\(\s*const\s+\w+\s+of\s+data/.test(src);
     expect(
       iteratesAsArray,
       describeFailure(
         "NO_SILENT_ERROR",
         "catalog.ts casts the models.dev response to an array and iterates it with for...of. The endpoint " +
           "returns an object keyed by provider (213 providers / 7,555 models), so this throws on every call, " +
-          "leaving the catalog permanently empty and every request on the fallback path.",
-      ),
+          "leaving the catalog permanently empty and every request on the fallback path."
+      )
     ).toBe(false);
   });
 
@@ -116,8 +117,8 @@ withCatalog("INV-06 · catalog is parsed in its real shape", () => {
         "UNKNOWN_EXCLUDED",
         "capabilities are inferred by regex over model ids. models.dev declares tool_call, reasoning, " +
           "structured_output, attachment, modalities and limit.context directly — inference here both " +
-          "over-admits (a name match grants general_reasoning) and under-admits (no id contains 'json').",
-      ),
+          "over-admits (a name match grants general_reasoning) and under-admits (no id contains 'json')."
+      )
     ).toBe(true);
   });
 
@@ -130,8 +131,8 @@ withCatalog("INV-06 · catalog is parsed in its real shape", () => {
       describeFailure(
         "UNKNOWN_EXCLUDED",
         "long_context is matched by a regex against the model name while the real context window is " +
-          "available and already parsed but never used in selection.",
-      ),
+          "available and already parsed but never used in selection."
+      )
     ).toBe(true);
   });
 });

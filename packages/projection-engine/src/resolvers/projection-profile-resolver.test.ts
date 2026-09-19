@@ -288,9 +288,7 @@ describe("ProjectionProfileResolver", () => {
       "pipeline",
       "enterprise-forecast",
     ]);
-    expect(profile.navigation.platform.map((item) => item.id)).toContain(
-      "integration-manager"
-    );
+    expect(profile.navigation.platform.map((item) => item.id)).toContain("integration-manager");
     expect(profile.navigation.platform.every((item) => item.group === "platform")).toBe(true);
     expect(profile.navigation.platform.map((item) => item.id)).not.toContain("organizations");
     expect(profile.navigation.ecosystem).toEqual([]);

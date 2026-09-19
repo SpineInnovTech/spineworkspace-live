@@ -24,7 +24,9 @@ export function CommandBar({
   className?: string;
 }) {
   return (
-    <div className={cn("rounded-lg border bg-popover text-popover-foreground shadow-md", className)}>
+    <div
+      className={cn("rounded-lg border bg-popover text-popover-foreground shadow-md", className)}
+    >
       <div className="flex items-center gap-2 border-b px-3">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
         <input
@@ -39,23 +41,23 @@ export function CommandBar({
         {items.length === 0 ? (
           <p className="px-2.5 py-4 text-center text-sm text-muted-foreground">{emptyMessage}</p>
         ) : (
-        items.map((item) => (
-          <button
-            key={item.id}
-            role="option"
-            aria-selected="false"
-            type="button"
-            onClick={item.onSelect}
-            className="flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
-          >
-            <span className="truncate">{item.label}</span>
-            {item.hint ? (
-              <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                {item.hint}
-              </span>
-            ) : null}
-          </button>
-        ))
+          items.map((item) => (
+            <button
+              key={item.id}
+              role="option"
+              aria-selected="false"
+              type="button"
+              onClick={item.onSelect}
+              className="flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+            >
+              <span className="truncate">{item.label}</span>
+              {item.hint ? (
+                <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  {item.hint}
+                </span>
+              ) : null}
+            </button>
+          ))
         )}
       </div>
     </div>

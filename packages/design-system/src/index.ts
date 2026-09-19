@@ -28,24 +28,12 @@ export * from "./components/ui/textarea";
 export * from "./components/ui/toast";
 export { StatusDot, StatusPill } from "./core/status";
 export type { StatusTone } from "./core/status";
-export {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "./core/table";
+export { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "./core/table";
 export { CommandBar, CommandGroup } from "./core/command-bar";
 export type { CommandItem } from "./core/command-bar";
 
 // ===== Spine (Business Context primitives) =====
-export {
-  EntityCard,
-  EntityHeader,
-  ContextSection,
-  WorkSection,
-} from "./spine/entity";
+export { EntityCard, EntityHeader, ContextSection, WorkSection } from "./spine/entity";
 export { Field, FieldGroup } from "./spine/field";
 export { EvidenceRef, EvidenceList } from "./spine/evidence";
 export { EventItem, EventTimeline } from "./spine/event";

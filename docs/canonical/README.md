@@ -16,10 +16,10 @@ checked in and said "frozen source of truth" at the top. See
 
 ## The two document classes
 
-| Class | Purpose | May define architecture? | Documents |
-|---|---|---|---|
-| **Canon** | States the decided target architecture. | **Yes** — `00` only. | `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` |
-| **Alignment** | Reports the observed state of the repository at a commit. | **Never.** | `17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md` |
+| Class         | Purpose                                                   | May define architecture? | Documents                                         |
+| ------------- | --------------------------------------------------------- | ------------------------ | ------------------------------------------------- |
+| **Canon**     | States the decided target architecture.                   | **Yes** — `00` only.     | `00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`        |
+| **Alignment** | Reports the observed state of the repository at a commit. | **Never.**               | `17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md` |
 
 An alignment document is a measurement. When it disagrees with canon, that disagreement is a
 **gap to close in code**, not an amendment to canon. Alignment documents are always stamped with

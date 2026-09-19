@@ -98,15 +98,7 @@ export type StrategicObjectiveType =
   | "Product"
   | "CX";
 
-export type TimeHorizon =
-  | "Q1"
-  | "Q2"
-  | "Q3"
-  | "Q4"
-  | "H1"
-  | "H2"
-  | "Annual"
-  | "Multi-Year";
+export type TimeHorizon = "Q1" | "Q2" | "Q3" | "Q4" | "H1" | "H2" | "Annual" | "Multi-Year";
 
 export type ObjectiveStatus = "On Track" | "At Risk" | "Behind" | "Achieved";
 

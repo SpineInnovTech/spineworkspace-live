@@ -337,7 +337,8 @@ export function useWorkspaceDiscovery() {
     {
       revalidateOnFocus: false,
       dedupingInterval: 60 * 1000,
-      shouldRetryOnError: (err: Error) => (err as any).status !== 401 && (err as any).status !== 403,
+      shouldRetryOnError: (err: Error) =>
+        (err as any).status !== 401 && (err as any).status !== 403,
     }
   );
 

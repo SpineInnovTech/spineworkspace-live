@@ -35,14 +35,22 @@ export function FounderStrategyLeadershipAdapter(props: FounderStrategyLeadershi
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty strategy leadership" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty strategy leadership"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized strategic-objective records were returned for this view.
       </div>
     );
   }
   if (objectives.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Strategy leadership unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Strategy leadership unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only strategic-objective records for this view.
       </div>
     );
@@ -74,8 +82,7 @@ export function FounderStrategyLeadershipAdapter(props: FounderStrategyLeadershi
           </thead>
           <tbody className="divide-y">
             {objectives.map((entity) => {
-              const title =
-                metadataText(entity, "title", "objective") ?? entity.name;
+              const title = metadataText(entity, "title", "objective") ?? entity.name;
               const progress = metadataNumber(entity, "progress", "progress_percent");
               const owner = metadataText(entity, "owner", "owner_name");
               const target = metadataDate(entity, "target_date", "due_date");

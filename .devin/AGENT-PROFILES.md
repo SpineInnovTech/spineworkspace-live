@@ -5,36 +5,43 @@ The `agents/` directory contains custom Devin subagent profiles tailored for the
 ## Available Profiles
 
 ### 1. `cloudflare-specialist`
+
 - **Purpose**: Cloudflare Workers, edge computing, and Cloudflare infrastructure
 - **Best for**: Worker deployment, edge optimization, Cloudflare service configuration
 - **Key MCPs**: cloudflare-api, cloudflare-workers, cloudflare-bindings, cloudflare-observability
 
 ### 2. `integration-architect`
+
 - **Purpose**: Third-party integrations, APIs, and data synchronization
 - **Best for**: Connector development, OAuth flows, API integrations, data mapping
 - **Key MCPs**: openapi-integratewise, pipedrive-openapi, github, figma, notion
 
 ### 3. `spine-developer`
+
 - **Purpose**: IntegrateWise Spine architecture, schemas, and canonical data models
 - **Best for**: Schema design, migrations, account anchoring, entity relationships
 - **Key Files**: packages/spine-schema/, sql-migrations/, Universal Envelope
 
 ### 4. `ai-ml-engineer`
+
 - **Purpose**: AI/ML models, LLM integration, and intelligent automation
 - **Best for**: AI workflows, model configuration, twin orchestration, prompt engineering
 - **Key MCPs**: hugging-face, openaiDeveloperDocs, perplexity-ask, zai-mcp-server, omniroute
 
 ### 5. `devops-engineer`
+
 - **Purpose**: Infrastructure, deployment, CI/CD, and operational excellence
 - **Best for**: Deployment pipelines, infrastructure as code, monitoring, secrets management
 - **Key MCPs**: vercel, netlify, terraform, github, cloudflare-builds
 
 ### 6. `documentation-writer`
+
 - **Purpose**: Technical documentation, knowledge management, and content creation
 - **Best for**: API docs, architecture documentation, runbooks, knowledge base maintenance
 - **Key MCPs**: mintlify, deepwiki, context7, notion, google-drive
 
 ### 7. `data-analyst`
+
 - **Purpose**: Data analysis, business intelligence, and KPI management
 - **Best for**: Metrics analysis, signal detection, data modeling, business intelligence
 - **Key Concepts**: 71 KPIs, 13 KPI families, progressive data maturation
@@ -42,10 +49,13 @@ The `agents/` directory contains custom Devin subagent profiles tailored for the
 ## Usage
 
 ### Automatic Selection
+
 The agent will automatically choose the appropriate profile based on the task context and required capabilities.
 
 ### Explicit Request
+
 You can request a specific profile by name:
+
 ```
 "Review this Cloudflare Worker using the cloudflare-specialist subagent"
 "Design a new connector using the integration-architect subagent"
@@ -53,7 +63,9 @@ You can request a specific profile by name:
 ```
 
 ### In Skills
+
 You can specify an agent profile in skill definitions:
+
 ```yaml
 ---
 name: deploy-worker
@@ -71,8 +83,8 @@ Each profile follows this format:
 ---
 name: profile-name
 description: Brief description of the profile's purpose
-model: sonnet  # Optional: override default model
-allowed-tools:  # Optional: restrict available tools
+model: sonnet # Optional: override default model
+allowed-tools: # Optional: restrict available tools
   - read
   - grep
   - glob

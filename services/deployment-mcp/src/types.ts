@@ -12,12 +12,7 @@ import type { ProviderAdapter } from "./adapters";
 
 // ─── Domain model (canonical schema: entity_type "deployment") ───────────────
 
-export type DeploymentEnvironment =
-  | "development"
-  | "integration"
-  | "qa"
-  | "staging"
-  | "production";
+export type DeploymentEnvironment = "development" | "integration" | "qa" | "staging" | "production";
 
 export type DeploymentStatus =
   | "requested"

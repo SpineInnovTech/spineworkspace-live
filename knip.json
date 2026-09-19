@@ -43,15 +43,7 @@
     "apps/docs/_archive/**",
     "apps/web-backup/**"
   ],
-  "ignoreBinaries": [
-    "wrangler",
-    "tsx",
-    "turbo",
-    "lefthook",
-    "eas",
-    "mint",
-    "miyo"
-  ],
+  "ignoreBinaries": ["wrangler", "tsx", "turbo", "lefthook", "eas", "mint", "miyo"],
   "workspaces": {
     "apps/*": {},
     "apps/desktop": {

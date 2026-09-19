@@ -377,9 +377,7 @@ async function loadPromotionSchema(
       DEFAULT_SCHEMA.governanceDefaults
     );
     const fallback: SchemaFallback =
-      row.memory_categories == null || row.governance_defaults == null
-        ? "columns_unset"
-        : "tenant";
+      row.memory_categories == null || row.governance_defaults == null ? "columns_unset" : "tenant";
     return { schema: { memoryCategories, governanceDefaults }, fallback };
   } catch {
     return { schema: DEFAULT_SCHEMA, fallback: "query_failed" };
@@ -566,8 +564,7 @@ export async function handleMemoryPromoteBatch(
         JSON.stringify({
           event: "memory_promote_untranslatable",
           body_type: typeof raw,
-          has_entity_id:
-            typeof raw === "object" && raw !== null && "entity_id" in raw,
+          has_entity_id: typeof raw === "object" && raw !== null && "entity_id" in raw,
         })
       );
       msg.retry();

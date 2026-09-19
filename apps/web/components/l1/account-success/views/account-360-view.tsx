@@ -24,11 +24,8 @@ import { Account360View } from "@/components/workbench/account-360";
 
 function injectedProjection(): WorkbenchProjection | null {
   if (typeof window === "undefined") return null;
-  const candidate = (window as { __WORKBENCH_PROJECTION__?: unknown })
-    .__WORKBENCH_PROJECTION__;
-  return candidate && typeof candidate === "object"
-    ? (candidate as WorkbenchProjection)
-    : null;
+  const candidate = (window as { __WORKBENCH_PROJECTION__?: unknown }).__WORKBENCH_PROJECTION__;
+  return candidate && typeof candidate === "object" ? (candidate as WorkbenchProjection) : null;
 }
 
 export function Account360DomainView() {
@@ -51,9 +48,8 @@ export function Account360DomainView() {
     );
   }
 
-  const projection = mapToWorkbenchProjection(
-    payload.workbench as unknown as SharedWorkbench,
-    { route: { entityRef: "account" } }
-  );
+  const projection = mapToWorkbenchProjection(payload.workbench as unknown as SharedWorkbench, {
+    route: { entityRef: "account" },
+  });
   return <Account360View projection={projection} />;
 }

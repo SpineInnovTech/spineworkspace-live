@@ -10,24 +10,24 @@
 
 ## Responsibilities
 
-| Owned                    | Description                                                       |
-| ------------------------ | ----------------------------------------------------------------- |
-| `compose()`              | Assemble a `SharedWorkbench` from the Adaptive Spine              |
-| `morningContext()`       | Daily standup projection for `/desk`                              |
-| `entity360()`            | Single-entity deep view                                           |
-| `inbox()`                | Prioritized attention items                                       |
-| Entity Assembly          | Read tenant-authorized canonical entities from Neon through Spine |
-| Relationship Resolution  | Build entity relationship graph                                   |
+| Owned                    | Description                                                                  |
+| ------------------------ | ---------------------------------------------------------------------------- |
+| `compose()`              | Assemble a `SharedWorkbench` from the Adaptive Spine                         |
+| `morningContext()`       | Daily standup projection for `/desk`                                         |
+| `entity360()`            | Single-entity deep view                                                      |
+| `inbox()`                | Prioritized attention items                                                  |
+| Entity Assembly          | Read tenant-authorized canonical entities from Neon through Spine            |
+| Relationship Resolution  | Build entity relationship graph                                              |
 | Knowledge Enrichment     | Attach derived knowledge context (topic summaries, learnings, conversations) |
-| Signal Enrichment        | Attach intelligence signals (critical, high, medium, low)         |
-| Capability Resolution    | Determine available/active capabilities per tenant                |
-| Governance Evaluation    | Evaluate policy gates for each capability                         |
-| Readiness Calculation    | Compute department operational readiness                          |
-| Action Derivation        | Derive available actions from capabilities + governance           |
-| Timeline Construction    | Build entity timeline from Spine events                           |
-| Memory Assembly          | Compose memory from learnings + conversations                     |
-| Twin Context Composition | Filter workbench for AI reasoning                                 |
-| Provenance Tracking      | Record data lineage for every projection                          |
+| Signal Enrichment        | Attach intelligence signals (critical, high, medium, low)                    |
+| Capability Resolution    | Determine available/active capabilities per tenant                           |
+| Governance Evaluation    | Evaluate policy gates for each capability                                    |
+| Readiness Calculation    | Compute department operational readiness                                     |
+| Action Derivation        | Derive available actions from capabilities + governance                      |
+| Timeline Construction    | Build entity timeline from Spine events                                      |
+| Memory Assembly          | Compose memory from learnings + conversations                                |
+| Twin Context Composition | Filter workbench for AI reasoning                                            |
+| Provenance Tracking      | Record data lineage for every projection                                     |
 
 ---
 

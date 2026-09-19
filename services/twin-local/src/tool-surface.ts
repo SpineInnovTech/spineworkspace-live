@@ -86,7 +86,7 @@ export const DEFAULT_MAX_TOOLS = 50;
  */
 export function scopeToolSurface(
   allTools: ToolSchema[],
-  scope: ToolSurfaceScope,
+  scope: ToolSurfaceScope
 ): ScopedToolSurface {
   const maxBytes = scope.maxBytes ?? DEFAULT_TOOL_BUDGET_BYTES;
   const maxTools = scope.maxTools ?? DEFAULT_MAX_TOOLS;
@@ -97,18 +97,18 @@ export function scopeToolSurface(
   let candidates = allTools;
   if (scope.allowlist?.length) {
     const allowed = new Set(scope.allowlist);
-    candidates = candidates.filter(t => allowed.has(t.name));
+    candidates = candidates.filter((t) => allowed.has(t.name));
   }
   if (scope.denylist?.length) {
     const denied = new Set(scope.denylist);
-    candidates = candidates.filter(t => !denied.has(t.name));
+    candidates = candidates.filter((t) => !denied.has(t.name));
   }
 
   // Step 2: Filter by data classification
   if (scope.dataClassification) {
     const classificationLevel = { public: 0, internal: 1, confidential: 2, restricted: 3 };
     const taskLevel = classificationLevel[scope.dataClassification];
-    candidates = candidates.filter(t => {
+    candidates = candidates.filter((t) => {
       if (!t.dataClassification) return true; // Allow tools without classification
       return classificationLevel[t.dataClassification] <= taskLevel;
     });
@@ -116,13 +116,13 @@ export function scopeToolSurface(
 
   // Step 3: Filter by approval requirement
   if (!scope.includeApprovalRequired) {
-    candidates = candidates.filter(t => !t.approvalRequired);
+    candidates = candidates.filter((t) => !t.approvalRequired);
   }
 
   const filteredCount = allTools.length - candidates.length;
 
   // Step 4: Score by relevance to required capabilities
-  const scored = candidates.map(tool => {
+  const scored = candidates.map((tool) => {
     let score = 0;
 
     // Tools that support required capabilities get highest score

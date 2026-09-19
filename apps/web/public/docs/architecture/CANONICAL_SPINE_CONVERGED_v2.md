@@ -132,24 +132,24 @@ The persisted graph:
 
 Every business entity in IntegrateWise maps to one of these canonical types:
 
-| Root Concept | Prefix | What it is |
-|--------------|--------|------------|
-| `Organization` | `org_` | Legal entity owning the tenant |
-| `Workspace` | `wsp_` | Bounded context inside Organization |
-| `Person` | `usr_` | First-class human |
-| `Team` | `team_` | Durable grouping of Persons |
-| `Process` | `proc_` | Repeatable set of capabilities |
-| `Project` | `prj_` | Temporary initiative with timeline |
-| `Objective` | `obj_` | Measurable goal |
-| `Outcome` | `out_` | Evidence-verified result |
-| `Asset` | `ast_` | Durable resource |
-| `Knowledge` | `knw_` | Curated institutional memory |
-| `Decision` | `dec_` | Governance-approved choice |
-| `Policy` | `pol_` | Declarative rule |
-| `Capability` | `cap_` | Declarable action on the fabric |
-| `Signal` | `sig_` | Derived delta with score |
-| `Memory` | `mem_` | Captured observation with lifecycle |
-| `Conversation` | `conv_` | Twin ↔ User dialog |
+| Root Concept   | Prefix  | What it is                          |
+| -------------- | ------- | ----------------------------------- |
+| `Organization` | `org_`  | Legal entity owning the tenant      |
+| `Workspace`    | `wsp_`  | Bounded context inside Organization |
+| `Person`       | `usr_`  | First-class human                   |
+| `Team`         | `team_` | Durable grouping of Persons         |
+| `Process`      | `proc_` | Repeatable set of capabilities      |
+| `Project`      | `prj_`  | Temporary initiative with timeline  |
+| `Objective`    | `obj_`  | Measurable goal                     |
+| `Outcome`      | `out_`  | Evidence-verified result            |
+| `Asset`        | `ast_`  | Durable resource                    |
+| `Knowledge`    | `knw_`  | Curated institutional memory        |
+| `Decision`     | `dec_`  | Governance-approved choice          |
+| `Policy`       | `pol_`  | Declarative rule                    |
+| `Capability`   | `cap_`  | Declarable action on the fabric     |
+| `Signal`       | `sig_`  | Derived delta with score            |
+| `Memory`       | `mem_`  | Captured observation with lifecycle |
+| `Conversation` | `conv_` | Twin ↔ User dialog                  |
 
 ---
 
@@ -176,13 +176,13 @@ Every business entity in IntegrateWise maps to one of these canonical types:
         ORGANIZATIONAL MEMORY
 ```
 
-| Domain | What it holds |
-|--------|---------------|
+| Domain                               | What it holds                                                                    |
+| ------------------------------------ | -------------------------------------------------------------------------------- |
 | **Business / Organizational Memory** | What the organization knows, and what has become part of organizational reality. |
-| **Personal Contextual Memory** | What matters to the individual human **while they operate on the business**. |
-| **AI Continuity Memory** | What the AI needs to maintain continuity **while helping with business work**. |
+| **Personal Contextual Memory**       | What matters to the individual human **while they operate on the business**.     |
+| **AI Continuity Memory**             | What the AI needs to maintain continuity **while helping with business work**.   |
 
-> **Both personal and AI memory operate *on* Business Context. They do not replace it.**
+> **Both personal and AI memory operate _on_ Business Context. They do not replace it.**
 
 ---
 
@@ -223,22 +223,22 @@ Same ontology concept, different operational definitions:
 
 The typed edge graph adapts per domain:
 
-| Domain | Relationship Example |
-|--------|---------------------|
+| Domain           | Relationship Example           |
+| ---------------- | ------------------------------ |
 | Customer Success | Organization owns Success Plan |
-| Engineering | Organization owns Repository |
-| Healthcare | Patient treated_by Provider |
-| Finance | Account belongs_to Portfolio |
+| Engineering      | Organization owns Repository   |
+| Healthcare       | Patient treated_by Provider    |
+| Finance          | Account belongs_to Portfolio   |
 
 ### Connector Adaptation
 
 Connectors determine what evidence exists. Pipeline normalizes to ontology:
 
-| Connector | Source Concept | Canonical Concept |
-|-----------|----------------|-------------------|
-| Salesforce | Account | Organization |
-| HubSpot | Company | Organization |
-| Dynamics | Customer | Organization |
+| Connector  | Source Concept | Canonical Concept |
+| ---------- | -------------- | ----------------- |
+| Salesforce | Account        | Organization      |
+| HubSpot    | Company        | Organization      |
+| Dynamics   | Customer       | Organization      |
 
 The Spine never stores Salesforce concepts. It stores ontology concepts.
 
@@ -246,11 +246,11 @@ The Spine never stores Salesforce concepts. It stores ontology concepts.
 
 Memory categories adapt per domain:
 
-| Domain | Memory Categories |
-|--------|-------------------|
-| Sales | Deal Memory, Meeting Memory, Conversation Memory |
+| Domain  | Memory Categories                                    |
+| ------- | ---------------------------------------------------- |
+| Sales   | Deal Memory, Meeting Memory, Conversation Memory     |
 | Support | Incident Memory, Knowledge Memory, Resolution Memory |
-| Finance | Approval Memory, Policy Memory, Audit Memory |
+| Finance | Approval Memory, Policy Memory, Audit Memory         |
 
 ### Governance Adaptation
 
@@ -353,20 +353,20 @@ Stored in `spine_operational_definitions`. Adapts fields, relationships, connect
 
 ## Implementation Status
 
-| Component | Status | Location |
-|-----------|--------|----------|
-| Universal Ontology | ✅ Stable | 16 root concepts + 7 primitives |
-| Adaptive Resolver | ✅ Complete | `services/gateway/src/spine-schema.ts` |
-| Operational Definitions | ✅ Complete | `services/pipeline/src/canonical/operational-definitions.ts` |
-| Entity Type Mapping | ✅ Complete | `services/pipeline/src/canonical/entity-type-map.ts` |
-| Canonical Spine Writer | ✅ Complete | `services/pipeline/src/canonical/canonical-writer.ts` |
-| Adaptive Bridge | ✅ Complete | `services/gateway/src/canonical-spine-bridge.ts` |
-| SQL Schema (core) | ✅ Complete | `sql-migrations/080_canonical_spine_entities.sql` |
-| SQL Schema (operational) | ✅ Complete | `sql-migrations/081_operational_definitions.sql` |
-| D1 Database | ⏳ Pending | Create via `wrangler d1 create integratewise-canonical-spine` |
-| Pipeline Integration | ✅ Complete | `services/pipeline/src/index.ts` |
-| Projection Engine | ⏳ Pending | Assemble role-specific views |
-| Memory → Spine Reads | ⏳ Pending | Memory should consume Spine |
+| Component                | Status      | Location                                                      |
+| ------------------------ | ----------- | ------------------------------------------------------------- |
+| Universal Ontology       | ✅ Stable   | 16 root concepts + 7 primitives                               |
+| Adaptive Resolver        | ✅ Complete | `services/gateway/src/spine-schema.ts`                        |
+| Operational Definitions  | ✅ Complete | `services/pipeline/src/canonical/operational-definitions.ts`  |
+| Entity Type Mapping      | ✅ Complete | `services/pipeline/src/canonical/entity-type-map.ts`          |
+| Canonical Spine Writer   | ✅ Complete | `services/pipeline/src/canonical/canonical-writer.ts`         |
+| Adaptive Bridge          | ✅ Complete | `services/gateway/src/canonical-spine-bridge.ts`              |
+| SQL Schema (core)        | ✅ Complete | `sql-migrations/080_canonical_spine_entities.sql`             |
+| SQL Schema (operational) | ✅ Complete | `sql-migrations/081_operational_definitions.sql`              |
+| D1 Database              | ⏳ Pending  | Create via `wrangler d1 create integratewise-canonical-spine` |
+| Pipeline Integration     | ✅ Complete | `services/pipeline/src/index.ts`                              |
+| Projection Engine        | ⏳ Pending  | Assemble role-specific views                                  |
+| Memory → Spine Reads     | ⏳ Pending  | Memory should consume Spine                                   |
 
 ---
 

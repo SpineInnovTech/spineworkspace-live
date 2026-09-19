@@ -35,14 +35,22 @@ export function ReportsAdapter(props: ReportsAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty financial reports" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty financial reports"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized financial reports were returned for this view.
       </div>
     );
   }
   if (reports.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Financial reports unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Financial reports unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only financial report records for this view.
       </div>
     );

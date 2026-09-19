@@ -55,7 +55,7 @@ export class TaskStore {
         status: "idle",
         enabled: true,
       });
-      
+
       console.log(`[TaskStore] Task written to Spine Fabric: ${spineTask.canonical_id}`);
     } else {
       console.warn("[TaskStore] Pipeline not available, using direct D1 write (deprecated)");
@@ -303,7 +303,7 @@ export class TaskStore {
 
   async markRunning(id: string, tenantId: string): Promise<void> {
     const now = new Date().toISOString();
-    
+
     // Update D1 (edge cache)
     await this.db
       .prepare(
@@ -311,7 +311,7 @@ export class TaskStore {
       )
       .bind(now, now, id)
       .run();
-    
+
     // Emit event to Spine Fabric
     if (this.pipeline) {
       try {
@@ -331,7 +331,7 @@ export class TaskStore {
 
   async markCompleted(id: string, tenantId: string): Promise<void> {
     const now = new Date().toISOString();
-    
+
     // Update D1 (edge cache)
     await this.db
       .prepare(
@@ -339,7 +339,7 @@ export class TaskStore {
       )
       .bind(now, id)
       .run();
-    
+
     // Emit event to Spine Fabric
     if (this.pipeline) {
       try {
@@ -359,7 +359,7 @@ export class TaskStore {
 
   async markFailed(id: string, tenantId: string, error: string): Promise<void> {
     const now = new Date().toISOString();
-    
+
     // Update D1 (edge cache)
     await this.db
       .prepare(
@@ -367,7 +367,7 @@ export class TaskStore {
       )
       .bind(error, now, id)
       .run();
-    
+
     // Emit event to Spine Fabric
     if (this.pipeline) {
       try {

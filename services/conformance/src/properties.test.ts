@@ -53,7 +53,9 @@ const RISKS: readonly RiskClass[] = ["read", "low", "medium", "high", "critical"
 const REVERSIBILITIES: readonly Reversibility[] = ["reversible", "compensatable", "irreversible"];
 
 const arbId = (prefix: string) =>
-  fc.string({ minLength: 1, maxLength: 12, unit: "grapheme-ascii" }).map((s) => `${prefix}_${s.replace(/\s/g, "")}`);
+  fc
+    .string({ minLength: 1, maxLength: 12, unit: "grapheme-ascii" })
+    .map((s) => `${prefix}_${s.replace(/\s/g, "")}`);
 
 /** ReconciliationResult across the FULL lifecycle space, not just the happy states. */
 function arbReconciliationResult(): fc.Arbitrary<ReconciliationResult> {
@@ -212,10 +214,11 @@ describe("Property 1 · promotion is presentable-as-complete iff reconciled or p
         });
         return (
           envelope.promotable === isPresentableAsComplete(reconciliation.state) &&
-          envelope.promotable === (reconciliation.state === "reconciled" || reconciliation.state === "promoted")
+          envelope.promotable ===
+            (reconciliation.state === "reconciled" || reconciliation.state === "promoted")
         );
       }),
-      { numRuns: 300 },
+      { numRuns: 300 }
     );
   });
 
@@ -226,18 +229,22 @@ describe("Property 1 · promotion is presentable-as-complete iff reconciled or p
     const notComplete = LIFECYCLE_STATES.filter((s) => s !== "reconciled" && s !== "promoted");
 
     await fc.assert(
-      fc.asyncProperty(fc.constantFrom(...notComplete), arbReconciliationResult(), async (state, base) => {
-        const envelope = buildPromotionEnvelope({
-          plan,
-          decision,
-          reconciliation: { ...base, state },
-          executionId: "exe_1",
-          now: new Date("2026-09-13T00:00:00.000Z"),
-        });
-        // A partially reconciled or failed execution is evidence, never canonical truth.
-        return envelope.promotable === false;
-      }),
-      { numRuns: 200 },
+      fc.asyncProperty(
+        fc.constantFrom(...notComplete),
+        arbReconciliationResult(),
+        async (state, base) => {
+          const envelope = buildPromotionEnvelope({
+            plan,
+            decision,
+            reconciliation: { ...base, state },
+            executionId: "exe_1",
+            now: new Date("2026-09-13T00:00:00.000Z"),
+          });
+          // A partially reconciled or failed execution is evidence, never canonical truth.
+          return envelope.promotable === false;
+        }
+      ),
+      { numRuns: 200 }
     );
   });
 });
@@ -293,9 +300,21 @@ describe("Property 2 · governance fails closed on indeterminate authority", () 
 
           const resolved: ResolvedCapability =
             dimension === "capability"
-              ? { ...base, semanticCapability: { ...base.semanticCapability, id: `${seed.capabilityId}_other` } }
+              ? {
+                  ...base,
+                  semanticCapability: {
+                    ...base.semanticCapability,
+                    id: `${seed.capabilityId}_other`,
+                  },
+                }
               : dimension === "toolCapability"
-                ? { ...base, toolCapability: { ...base.toolCapability, id: `${seed.toolCapabilityId}_other` } }
+                ? {
+                    ...base,
+                    toolCapability: {
+                      ...base.toolCapability,
+                      id: `${seed.toolCapabilityId}_other`,
+                    },
+                  }
                 : dimension === "toolDisabled"
                   ? { ...base, toolCapability: { ...base.toolCapability, enabled: false } }
                   : base;
@@ -329,9 +348,9 @@ describe("Property 2 · governance fails closed on indeterminate authority", () 
           });
 
           return (FAIL_CLOSED as readonly string[]).includes(decision.decision);
-        },
+        }
       ),
-      { numRuns: 400 },
+      { numRuns: 400 }
     );
   });
 
@@ -363,9 +382,9 @@ describe("Property 2 · governance fails closed on indeterminate authority", () 
           });
           // The plan's effect signature is `update`, so every generated plan mutates.
           return decision.decision !== "allowed";
-        },
+        }
       ),
-      { numRuns: 150 },
+      { numRuns: 150 }
     );
   });
 });
@@ -378,7 +397,11 @@ describe("Property 3 · outcome ingestion is idempotent under redelivery", () =>
     // must satisfy — keyed on correlationId with redeliveries beyond the first
     // recorded as dedup decisions. It is NOT runtime evidence for RCC-SYNC-01; the
     // real path crosses webhook-ingress → loader → pipeline and needs a live probe.
-    const ingest = (store: Map<string, number>, correlationId: string, promotable: boolean): "promoted" | "deduped" | "held" => {
+    const ingest = (
+      store: Map<string, number>,
+      correlationId: string,
+      promotable: boolean
+    ): "promoted" | "deduped" | "held" => {
       if (!promotable) return "held";
       if (store.has(correlationId)) return "deduped";
       store.set(correlationId, 1);
@@ -394,7 +417,8 @@ describe("Property 3 · outcome ingestion is idempotent under redelivery", () =>
           const store = new Map<string, number>();
           const promotable = isPresentableAsComplete(state);
           const outcomes: string[] = [];
-          for (let i = 0; i < redeliveries; i++) outcomes.push(ingest(store, correlationId, promotable));
+          for (let i = 0; i < redeliveries; i++)
+            outcomes.push(ingest(store, correlationId, promotable));
 
           const canonicalRecords = store.size;
           const promotions = outcomes.filter((o) => o === "promoted").length;
@@ -404,9 +428,9 @@ describe("Property 3 · outcome ingestion is idempotent under redelivery", () =>
           if (!promotable && canonicalRecords !== 0) return false;
           // Every redelivery past the first is explicitly accounted for, not silently dropped.
           return outcomes.length === redeliveries;
-        },
+        }
       ),
-      { numRuns: 300 },
+      { numRuns: 300 }
     );
   });
 });
@@ -445,7 +469,7 @@ describe("Property 4 · tenant isolation denies all cross-tenant access", () => 
         });
         return decision.decision === "blocked" && decision.reasonCodes.length > 0;
       }),
-      { numRuns: 150 },
+      { numRuns: 150 }
     );
   });
 });
@@ -459,7 +483,7 @@ describe("Property 5 · ExecutionPlan is immutable and a mismatched hash is reje
         const plan = await planFrom(seed);
         return await verifyPlanIntegrity(plan);
       }),
-      { numRuns: 100 },
+      { numRuns: 100 }
     );
   });
 
@@ -471,13 +495,16 @@ describe("Property 5 · ExecutionPlan is immutable and a mismatched hash is reje
       (p) => ({ ...p, expectedEffects: [] }),
       (p) => ({
         ...p,
-        expectedEffects: [...p.expectedEffects, { ...p.expectedEffects[0], targetId: "other-target" }],
+        expectedEffects: [
+          ...p.expectedEffects,
+          { ...p.expectedEffects[0], targetId: "other-target" },
+        ],
       }),
       (p) => ({ ...p, actorId: `${p.actorId}_other` }),
       (p) => ({ ...p, connectionId: `${p.connectionId}_other` }),
       (p) => ({ ...p, idempotencyKey: `${p.idempotencyKey}_other` }),
       (p) => ({ ...p, route: p.route === "connector" ? "mcp_pool" : "connector" }),
-      (p) => ({ ...p, riskClass: p.riskClass === "critical" ? "low" : "critical" }),
+      (p) => ({ ...p, riskClass: p.riskClass === "critical" ? "low" : "critical" })
     );
 
     await fc.assert(
@@ -487,7 +514,7 @@ describe("Property 5 · ExecutionPlan is immutable and a mismatched hash is reje
         const tampered = { ...mutate(approved), planHash: approved.planHash } as ExecutionPlan;
         return (await verifyPlanIntegrity(approved)) && !(await verifyPlanIntegrity(tampered));
       }),
-      { numRuns: 200 },
+      { numRuns: 200 }
     );
   });
 
@@ -502,7 +529,7 @@ describe("Property 5 · ExecutionPlan is immutable and a mismatched hash is reje
           Object.isFrozen(deepFreeze(plan))
         );
       }),
-      { numRuns: 60 },
+      { numRuns: 60 }
     );
   });
 });
@@ -537,7 +564,7 @@ describe("planHash binds every field the canon requires", () => {
       "RCC-PLAN-01 AC1 requires planHash to bind a policy reference. ExecutionPlan carries " +
         "no policy field, so approval binds the plan and the policy snapshot only " +
         "indirectly, through GovernanceDecision. If this now fails, the plan gained a " +
-        "policy reference — delete finding F-010 and flip this assertion.",
+        "policy reference — delete finding F-010 and flip this assertion."
     ).toBe(false);
   });
 });

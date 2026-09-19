@@ -60,31 +60,16 @@
     var(--iw-primary) 0%,
     var(--iw-primary-hover) 100%
   );
-  --gradient-surface: linear-gradient(
-    180deg,
-    var(--iw-primary-soft) 0%,
-    transparent 100%
-  );
-  --gradient-glow: radial-gradient(
-    ellipse at 50% 0%,
-    var(--iw-primary-soft) 0%,
-    transparent 60%
-  );
+  --gradient-surface: linear-gradient(180deg, var(--iw-primary-soft) 0%, transparent 100%);
+  --gradient-glow: radial-gradient(ellipse at 50% 0%, var(--iw-primary-soft) 0%, transparent 60%);
   --gradient-ambient: radial-gradient(
     ellipse 80% 50% at 50% -20%,
     var(--iw-primary-soft) 0%,
     transparent 50%
   );
-  --gradient-mesh: radial-gradient(
-    ellipse 60% 40% at 80% 50%,
-    var(--iw-success-soft) 0%,
-    transparent 50%
-  ),
-  radial-gradient(
-    ellipse 60% 40% at 20% 80%,
-    var(--iw-info-soft) 0%,
-    transparent 50%
-  );
+  --gradient-mesh:
+    radial-gradient(ellipse 60% 40% at 80% 50%, var(--iw-success-soft) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 20% 80%, var(--iw-info-soft) 0%, transparent 50%);
 
   /* ===== SPACING TOKENS ===== */
   --space-xs: 4px;
@@ -253,7 +238,13 @@
   font-weight: 550;
   font-size: var(--text-sm);
   letter-spacing: var(--tracking-tight);
-  transition: color var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+  transition:
+    color var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
   white-space: nowrap;
   cursor: pointer;
   text-decoration: none;
@@ -261,15 +252,11 @@
 .spine-btn-primary {
   background: var(--gradient-primary);
   color: var(--text-inverse) !important;
-  box-shadow:
-    var(--shadow-md),
-    var(--shadow-inset);
+  box-shadow: var(--shadow-md), var(--shadow-inset);
   border: none;
 }
 .spine-btn-primary:hover {
-  box-shadow:
-    var(--shadow-lg),
-    var(--shadow-inset);
+  box-shadow: var(--shadow-lg), var(--shadow-inset);
   transform: translateY(-1px);
 }
 .spine-btn-secondary {
@@ -366,7 +353,13 @@
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   padding: var(--space-xl);
-  transition: color var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+  transition:
+    color var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
 }
 .spine-card:hover {
   border-color: var(--border-medium);
@@ -384,7 +377,13 @@
   background: var(--bg-glass);
   border: 1px solid var(--border-subtle);
   margin-bottom: 8px;
-  transition: color var(--duration-fast), background-color var(--duration-fast), border-color var(--duration-fast), box-shadow var(--duration-fast), opacity var(--duration-fast), transform var(--duration-fast);
+  transition:
+    color var(--duration-fast),
+    background-color var(--duration-fast),
+    border-color var(--duration-fast),
+    box-shadow var(--duration-fast),
+    opacity var(--duration-fast),
+    transform var(--duration-fast);
 }
 .spine-signal-dot {
   width: 6px;
@@ -409,4 +408,3 @@
   background: var(--accent-info);
   box-shadow: 0 0 6px var(--accent-info);
 }
-

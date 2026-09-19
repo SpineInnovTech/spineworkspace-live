@@ -33,9 +33,12 @@ function isGuarded(pathname: string): boolean {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/favicon") ||
     pathname.startsWith("/docs")
-  ) return false;
+  )
+    return false;
   if (/\.(ico|png|jpg|jpeg|svg|webp|css|js|map|txt|xml|woff2?)$/.test(pathname)) return false;
-  return GUARDED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  return GUARDED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
 }
 
 export async function proxy(request: NextRequest) {

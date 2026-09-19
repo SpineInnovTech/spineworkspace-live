@@ -14,10 +14,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CouchDbClient } from "./client.js";
-import {
-  ContinuityObjectStore,
-  type CreateObjectInput,
-} from "./continuity-objects.js";
+import { ContinuityObjectStore, type CreateObjectInput } from "./continuity-objects.js";
 import { buildDbName } from "./namespaces.js";
 import type {
   BusinessContextRef,
@@ -68,15 +65,10 @@ class FakeCouchDbClient {
     return (found ? ({ ...found } as unknown as T) : null) as T | null;
   }
 
-  async findDocs<T>(
-    dbName: string,
-    selector: Record<string, unknown>
-  ): Promise<{ docs: T[] }> {
+  async findDocs<T>(dbName: string, selector: Record<string, unknown>): Promise<{ docs: T[] }> {
     const all = [...this.db(dbName).values()];
     const docs = all.filter((d) =>
-      Object.entries(selector).every(
-        ([k, v]) => (d as unknown as Record<string, unknown>)[k] === v
-      )
+      Object.entries(selector).every(([k, v]) => (d as unknown as Record<string, unknown>)[k] === v)
     );
     return { docs: docs as unknown as T[] };
   }

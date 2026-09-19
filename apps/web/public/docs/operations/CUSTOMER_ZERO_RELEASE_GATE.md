@@ -9,6 +9,7 @@
 ## 1. What is verified
 
 ### Stage 1 — truth-to-workbench loop (deterministic, 11/11)
+
 Authenticated tenant -> onboarding guard -> typed `WorkspaceDiscoveryResponse`
 -> connector state (sync ≠ hydration) -> MCP capability discovery -> governed
 Twin proposal (confidence, rationale, signals, evidence, policy) -> durable
@@ -16,14 +17,15 @@ human approval -> evidence-backed execution -> reconciliation into Spine ->
 tenant isolation. Harness: `apps/web/lib/customer-zero/__tests__/proof-harness.test.ts`.
 
 ### Stage 2 — operational trustworthiness
-| Capability | Proof artifact |
-|---|---|
-| Negative-path governance (denied/expired/missing/revoked) | `failure-modes.test.ts` (16 drills) |
-| Connector lifecycle resilience (auth absent, hydration incomplete, stale) | same |
-| Correlation-ID propagation (discovery + ledger chains) | BFF routes emit/forward `x-correlation-id` |
-| Action Ledger (proposal -> approval -> execution -> reconciliation) | `lib/platform/action-ledger.ts` + 12-test state machine + `GET /api/platform/v1/actions/ledger` + Workbench UI |
-| External-profile parity / anti-leakage | `packages/connectors/src/__tests__/mcp-pool.parity.test.ts` (asserts REAL catalog artifacts: 19 tools, zero internal leakage, `approve_action` sole destructive gate) |
-| MCP pool API-key guard | `3ae07456` (guard) + `5bb5921b` (caller forwarding) — dormant until secret provisioning |
+
+| Capability                                                                | Proof artifact                                                                                                                                                        |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Negative-path governance (denied/expired/missing/revoked)                 | `failure-modes.test.ts` (16 drills)                                                                                                                                   |
+| Connector lifecycle resilience (auth absent, hydration incomplete, stale) | same                                                                                                                                                                  |
+| Correlation-ID propagation (discovery + ledger chains)                    | BFF routes emit/forward `x-correlation-id`                                                                                                                            |
+| Action Ledger (proposal -> approval -> execution -> reconciliation)       | `lib/platform/action-ledger.ts` + 12-test state machine + `GET /api/platform/v1/actions/ledger` + Workbench UI                                                        |
+| External-profile parity / anti-leakage                                    | `packages/connectors/src/__tests__/mcp-pool.parity.test.ts` (asserts REAL catalog artifacts: 19 tools, zero internal leakage, `approve_action` sole destructive gate) |
+| MCP pool API-key guard                                                    | `3ae07456` (guard) + `5bb5921b` (caller forwarding) — dormant until secret provisioning                                                                               |
 
 ## 2. Release gate (required checks)
 
@@ -50,17 +52,18 @@ gains a row that is not covered by a test.
 
 ## 4. Post-deploy smoke checks (2 minutes)
 
-| Check | Expected |
-|---|---|
-| `GET /api/platform/v1/workspace` unauthenticated | `401` — no partial tenant data |
-| `GET /api/platform/v1/workspace` authenticated | `200`, body `completeness.status` is `complete` or `partial` with `missing[]` naming degraded sources |
-| Response header `x-correlation-id` | present; tracing it spans Gateway sub-calls |
-| Workbench loads | discovery summary renders live identity/connectors/spine counts; Action Ledger renders (or honest `unavailable` reason) |
-| External MCP client `tools/list` | exactly the 19 governed tools; zero diagnostic/admin tools |
+| Check                                            | Expected                                                                                                                |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/platform/v1/workspace` unauthenticated | `401` — no partial tenant data                                                                                          |
+| `GET /api/platform/v1/workspace` authenticated   | `200`, body `completeness.status` is `complete` or `partial` with `missing[]` naming degraded sources                   |
+| Response header `x-correlation-id`               | present; tracing it spans Gateway sub-calls                                                                             |
+| Workbench loads                                  | discovery summary renders live identity/connectors/spine counts; Action Ledger renders (or honest `unavailable` reason) |
+| External MCP client `tools/list`                 | exactly the 19 governed tools; zero diagnostic/admin tools                                                              |
 
 ## 5. Rollback criteria & procedure
 
 Roll back if any of these appear post-deploy:
+
 - Discovery returns `200` with fabricated/empty data marked `complete`
   (integrity breach — worse than an honest `partial`).
 - Tenant isolation regression: any cross-tenant read/inference signal.
@@ -73,13 +76,13 @@ hot-patch forward past a red gate.
 
 ## 6. Incident runbook pointers
 
-| Symptom | First artifact to inspect |
-|---|---|
-| Execution failed | Action Ledger row: stage `failed`, guidance `investigate_failure`, idempotency key for safe replay |
-| Stuck "awaiting reconciliation" | Reconciliation queue + DLQ; verify idempotency before replay (no duplicate external writes) |
-| Workspace shows `partial` | `completeness.missing[]` names the degraded source; check that Gateway route + upstream health |
-| Connector "connected but not ready" | `onboarding.hydrationState` vs `syncStatus` — hydrate, do not re-auth |
-| 403 on internal routes | expected for external profiles; verify via parity suite, not manually |
+| Symptom                             | First artifact to inspect                                                                          |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Execution failed                    | Action Ledger row: stage `failed`, guidance `investigate_failure`, idempotency key for safe replay |
+| Stuck "awaiting reconciliation"     | Reconciliation queue + DLQ; verify idempotency before replay (no duplicate external writes)        |
+| Workspace shows `partial`           | `completeness.missing[]` names the degraded source; check that Gateway route + upstream health     |
+| Connector "connected but not ready" | `onboarding.hydrationState` vs `syncStatus` — hydrate, do not re-auth                              |
+| 403 on internal routes              | expected for external profiles; verify via parity suite, not manually                              |
 
 ## 7. P2.4 — live-tenant proof (definition of done)
 

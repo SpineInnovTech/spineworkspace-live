@@ -78,9 +78,7 @@ describe("Operational Business Field Extraction Across Connectors", () => {
             from: {
               emailAddress: { name: "Sarah Connor", address: "sarah@cyberdyne.com" },
             },
-            toRecipients: [
-              { emailAddress: { address: "nirmal@integratewise.com" } },
-            ],
+            toRecipients: [{ emailAddress: { address: "nirmal@integratewise.com" } }],
             bodyPreview: "Let's review the customer journey map tomorrow.",
             body: {
               contentType: "text",
@@ -394,7 +392,9 @@ describe("Operational Business Field Extraction Across Connectors", () => {
 
     expect(ticket.entity_type).toBe("ticket");
     expect(ticket.data.title).toBe("Fix projection engine memory cache invalidation");
-    expect(ticket.data.description).toBe("Cache keys should invalidate upon fresh normalizer publish.");
+    expect(ticket.data.description).toBe(
+      "Cache keys should invalidate upon fresh normalizer publish."
+    );
     expect(ticket.data.status).toBe("Done");
     expect(ticket.data.priority).toBe(1);
     expect(ticket.data.assignee).toBe("Lead Engineer");

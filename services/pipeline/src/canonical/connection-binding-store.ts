@@ -91,7 +91,7 @@ export class ConnectionBindingCanonicalStore implements ConnectionBindingLookup 
   async get(
     tenantId: string,
     workspaceId: string,
-    bindingId: string,
+    bindingId: string
   ): Promise<ConnectionBinding | undefined> {
     const rows = (await this.sql`
       SELECT id, tenant_id, workspace_id, host, provider, transport,

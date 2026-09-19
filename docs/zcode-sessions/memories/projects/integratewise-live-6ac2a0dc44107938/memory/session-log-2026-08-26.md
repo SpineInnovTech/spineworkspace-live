@@ -13,6 +13,7 @@ metadata:
 ## Session intent
 
 User opened with `[@Restore Legacy Sessions] CONTD CONTD` after a long Perplexity deep-scan covering:
+
 - Mac-wide Git repo inventory (27 repos)
 - Spine Fabric setup on Mac
 - Architecture diagrams (Bridge Layer, Final diagram)

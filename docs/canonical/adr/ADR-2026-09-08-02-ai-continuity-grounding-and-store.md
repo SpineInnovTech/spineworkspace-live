@@ -13,9 +13,9 @@ consumers**, `services/continuity` binds `env.DB` (D1) exclusively, and
 `apps/web/lib/core/twin-memory/store.ts` is a dev-only in-memory `Map`. Half two,
 which the gap register calls **"the decision that matters"**: even once
 persisted, nothing keeps AI continuity anchored to the authoritative Business
-Context Spine. Canon §1A frames the real question as *how AI maintains
+Context Spine. Canon §1A frames the real question as _how AI maintains
 independent continuity while remaining grounded in, and accountable to, business
-context* — a persisted memory that has drifted from the Spine is "an AI with a
+context_ — a persisted memory that has drifted from the Spine is "an AI with a
 good memory of things the organization no longer believes."
 
 Half two was previously **blocked on `G-12`**, because objectives, goals and
@@ -24,7 +24,7 @@ now carries `businessContext?: BusinessContextAlignment | null`
 (`packages/context-contracts/src/active-context.ts`), so the objective/goal chain
 and KPIs are available to bind against.
 
-The register's *Decisions needed* is explicit: decide the **grounding contract
+The register's _Decisions needed_ is explicit: decide the **grounding contract
 first**, then choose the **store** to serve grounding — not the other way round.
 
 ## Decision 1 — the grounding contract (half two)
@@ -37,13 +37,13 @@ Landed in `packages/spine-schema/src/grounding.ts` (exported from `index.ts`):
 
 - **`BusinessContextRef`** — what an item was formed against:
   `{ objectiveId?, goalId?, kpiRefs?: string[], contextSnapshotId?,
-  contextVersion?, formedAgainstAt }`. The identity fields mirror
+contextVersion?, formedAgainstAt }`. The identity fields mirror
   `BusinessContextAlignment`; `contextSnapshotId` / `contextVersion` are the
   movement markers.
 - **`GroundingState`** — honest-degradation state that **reuses the existing
   vocabulary** rather than inventing a parallel one:
   `{ freshness: 'live'|'recent'|'stale'|'historical'|'unknown', chainComplete:
-  boolean, stale: boolean, uncertainty?: string[] }`. `freshness` mirrors
+boolean, stale: boolean, uncertainty?: string[] }`. `freshness` mirrors
   `FreshnessSource.status`; `chainComplete` mirrors
   `BusinessContextAlignment.chainComplete`; `uncertainty` mirrors the bundle's
   uncertainty markers (degraded ≠ empty — never silence).

@@ -39,7 +39,11 @@ export function OpsSoftwareAdapter(props: OpsSoftwareAdapterProps) {
   }
   if (software.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Software unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Software unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only software records for this view.
       </div>
     );

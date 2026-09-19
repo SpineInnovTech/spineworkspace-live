@@ -11,11 +11,7 @@ import type {
 } from "../../provider";
 import type { MemoryLevel, MemoryRecord } from "../../types";
 import { INTERNAL_PLATFORM_TENANT_ID } from "@integratewise/types";
-import type {
-  SessionVaultBackend,
-  SessionVaultHit,
-  SessionVaultProvenance,
-} from "./types";
+import type { SessionVaultBackend, SessionVaultHit, SessionVaultProvenance } from "./types";
 
 export class SessionVaultError extends Error {
   constructor(

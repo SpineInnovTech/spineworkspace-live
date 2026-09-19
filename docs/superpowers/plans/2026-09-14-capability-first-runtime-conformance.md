@@ -23,10 +23,12 @@
 ### Task 1: Preserve trusted identity in resolver output
 
 **Files:**
+
 - Modify: `packages/capability/src/resolver.test.ts`
 - Modify: `packages/capability/src/resolver.ts`
 
 **Interfaces:**
+
 - Consumes: `resolveCapability(options, input): Promise<ResolutionResult>`
 - Produces: successful `ResolvedCapabilityEnvelope` where `resolved.tenantId === input.tenantId`, `resolved.workspaceId === input.workspaceId`, and `authority.actorId === input.actor.actorId`.
 
@@ -55,9 +57,9 @@ Expected: FAIL because `buildEnvelope()` currently writes empty strings for tena
 Change `buildEnvelope` to receive `ResolveCapabilityInput` and populate:
 
 ```ts
-resolved.tenantId = input.tenantId
-resolved.workspaceId = input.workspaceId
-authority.actorId = input.actor.actorId
+resolved.tenantId = input.tenantId;
+resolved.workspaceId = input.workspaceId;
+authority.actorId = input.actor.actorId;
 ```
 
 Call it as `buildEnvelope(best, authResult.grantedScopes ?? [], input)`.
@@ -90,9 +92,11 @@ git commit -m "fix(capability): preserve resolver authority context"
 ### Task 2: Prove three-source semantic invariance
 
 **Files:**
+
 - Create: `packages/capability/src/resolver.conformance.test.ts`
 
 **Interfaces:**
+
 - Consumes: `resolveCapability`, `CapabilitySourceProvider`, `AuthorizationChecker`, `ResolveCapabilityInput`.
 - Produces: executable proof that the same `CapabilityIntent("crm.account.update")` resolves through all three source classes with identical semantic capability and governance-relevant tool risk/reversibility while execution source/transport differs.
 
@@ -140,12 +144,14 @@ git commit -m "test(capability): prove source-independent resolution contract"
 ### Task 3: Gateway convergence design check
 
 **Files:**
+
 - Read: `services/gateway/src/index.ts`
 - Read: `packages/adk/src/resolver.ts`
 - Read: `services/gateway/src/workbench-capabilities.ts`
 - Read: `services/gateway/package.json`
 
 **Interfaces:**
+
 - Current public route: `POST /api/v1/capabilities/resolve`.
 - Target dependency: `@integratewise/capability` canonical resolver, not `@integratewise/adk` provider/connector resolver.
 

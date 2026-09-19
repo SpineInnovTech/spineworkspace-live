@@ -33,14 +33,22 @@ export function FounderCommandCenterAdapter(props: FounderCommandCenterAdapterPr
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty command center" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty command center"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized ops-metric records were returned for this view.
       </div>
     );
   }
   if (metrics.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Command center unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Command center unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only ops-metric records for this view.
       </div>
     );
@@ -110,9 +118,7 @@ export function FounderCommandCenterAdapter(props: FounderCommandCenterAdapterPr
                   </td>
                   <td className="p-3 font-mono text-xs">{formatValue(entity)}</td>
                   <td className="p-3 text-xs">
-                    {change === null
-                      ? NOT_AVAILABLE
-                      : `${change > 0 ? "+" : ""}${change}%`}
+                    {change === null ? NOT_AVAILABLE : `${change > 0 ? "+" : ""}${change}%`}
                   </td>
                   <td className="p-3 text-xs capitalize">{direction ?? NOT_AVAILABLE}</td>
                   <td className="p-3 text-xs">{source ?? NOT_AVAILABLE}</td>

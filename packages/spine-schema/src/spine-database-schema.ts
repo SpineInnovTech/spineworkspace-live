@@ -19,17 +19,17 @@
  * Maps to: spine.account
  */
 export interface SpineAccount {
-  account_id: string;              // UUID
-  tenant_id: string;               // TEXT, references tenant_spine_config
+  account_id: string; // UUID
+  tenant_id: string; // TEXT, references tenant_spine_config
   account_name: string;
   industry_vertical: string | null;
   industry_subsector: string | null;
   geography: string | null;
   country: string | null;
   status: "DRAFT" | "ACTIVE" | "PAUSED" | "ENDED";
-  created_at: string;              // TIMESTAMPTZ
-  updated_at: string;              // TIMESTAMPTZ
-  goal_refs: string[];             // UUID[]
+  created_at: string; // TIMESTAMPTZ
+  updated_at: string; // TIMESTAMPTZ
+  goal_refs: string[]; // UUID[]
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -41,9 +41,9 @@ export interface SpineAccount {
  * Maps to: spine.contact
  */
 export interface SpineContact {
-  contact_id: string;              // UUID
+  contact_id: string; // UUID
   tenant_id: string;
-  account_id: string;              // FK → spine.account
+  account_id: string; // FK → spine.account
   full_name: string;
   email: string | null;
   role: string | null;
@@ -61,16 +61,16 @@ export interface SpineContact {
  * Maps to: spine.goal
  */
 export interface SpineGoal {
-  goal_id: string;                 // UUID
+  goal_id: string; // UUID
   tenant_id: string;
   name: string;
   description: string | null;
   target_value: number | null;
   current_value: number;
   metric_name: string | null;
-  period_start: string | null;     // TIMESTAMPTZ
+  period_start: string | null; // TIMESTAMPTZ
   period_end: string | null;
-  progress_pct: number;            // GENERATED: 100 * current_value / target_value
+  progress_pct: number; // GENERATED: 100 * current_value / target_value
   status: "ON_TRACK" | "AT_RISK" | "ACHIEVED" | "OFF_TRACK";
   created_at: string;
   updated_at: string;
@@ -81,22 +81,22 @@ export interface SpineGoal {
  * Maps to: spine.metric
  */
 export interface SpineMetric {
-  metric_id: string;               // UUID
+  metric_id: string; // UUID
   tenant_id: string;
-  account_id: string;              // FK → spine.account
-  category: string;                // e.g. "Performance", "Reliability", "Business"
+  account_id: string; // FK → spine.account
+  category: string; // e.g. "Performance", "Reliability", "Business"
   name: string;
   current_value: number;
   target_value: number | null;
   threshold_warning: number | null;
   threshold_critical: number | null;
-  unit: string | null;             // e.g. "ms", "%", "USD", "count"
+  unit: string | null; // e.g. "ms", "%", "USD", "count"
   measurement_freq: string | null; // e.g. "daily", "weekly", "monthly"
-  last_measured: string | null;    // TIMESTAMPTZ
+  last_measured: string | null; // TIMESTAMPTZ
   health_status: "INFO" | "WARNING" | "CRITICAL" | null;
   trend_is_good: boolean | null;
-  linked_capability: string | null;// UUID
-  goal_id: string | null;          // FK → spine.goal
+  linked_capability: string | null; // UUID
+  goal_id: string | null; // FK → spine.goal
   created_at: string;
   updated_at: string;
 }
@@ -106,10 +106,10 @@ export interface SpineMetric {
  * Maps to: spine.signal
  */
 export interface SpineSignal {
-  signal_id: string;               // UUID
+  signal_id: string; // UUID
   tenant_id: string;
   entity_type: string;
-  entity_id: string;               // UUID
+  entity_id: string; // UUID
   signal_type: string;
   severity: "INFO" | "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
   title: string;
@@ -132,13 +132,13 @@ export interface SpineSignal {
 export interface SpineContextExtraction {
   extraction_id: string;
   tenant_id: string;
-  source_type: string;             // "email", "meeting", "chat", "document"
+  source_type: string; // "email", "meeting", "chat", "document"
   source_id: string;
   account_id: string | null;
   extracted_text: string;
   summary: string | null;
-  entities_mentioned: string[];    // JSON array
-  sentiment: number | null;        // -1.0 to 1.0
+  entities_mentioned: string[]; // JSON array
+  sentiment: number | null; // -1.0 to 1.0
   created_at: string;
 }
 
@@ -152,7 +152,7 @@ export interface SpineFile {
   filename: string;
   content_type: string;
   size_bytes: number;
-  storage_path: string;            // R2 path
+  storage_path: string; // R2 path
   uploaded_by: string | null;
   created_at: string;
 }
@@ -165,7 +165,7 @@ export interface SpineEvidenceRef {
   tenant_id: string;
   entity_type: string;
   entity_id: string;
-  evidence_type: string;           // "document", "email", "meeting", "metric"
+  evidence_type: string; // "document", "email", "meeting", "metric"
   reference_url: string | null;
   description: string | null;
   created_at: string;
@@ -179,8 +179,8 @@ export interface SpineAction {
   tenant_id: string;
   entity_type: string;
   entity_id: string;
-  action_type: string;             // "created", "updated", "escalated", "resolved"
-  actor_type: string;              // "user", "twin", "agent", "system"
+  action_type: string; // "created", "updated", "escalated", "resolved"
+  actor_type: string; // "user", "twin", "agent", "system"
   actor_id: string | null;
   description: string | null;
   metadata: Record<string, unknown>;
@@ -195,7 +195,7 @@ export interface SpineAuditLog {
   tenant_id: string;
   entity_type: string;
   entity_id: string;
-  operation: string;               // "insert", "update", "delete"
+  operation: string; // "insert", "update", "delete"
   actor_type: string;
   actor_id: string | null;
   before_state: Record<string, unknown> | null;
@@ -213,9 +213,9 @@ export interface SpineAuditLog {
  * Maps to: sales.deal
  */
 export interface SalesDeal {
-  deal_id: string;                 // UUID
+  deal_id: string; // UUID
   tenant_id: string;
-  account_id: string;              // FK → spine.account
+  account_id: string; // FK → spine.account
   deal_name: string;
   stage: string;
   amount: number;
@@ -253,7 +253,7 @@ export interface MarketingCampaign {
   campaign_id: string;
   tenant_id: string;
   name: string;
-  type: string;                    // "email", "social", "event", "webinar"
+  type: string; // "email", "social", "event", "webinar"
   status: "DRAFT" | "ACTIVE" | "PAUSED" | "ENDED";
   budget: number | null;
   spend: number;
@@ -271,7 +271,7 @@ export interface MarketingInteractionEvent {
   tenant_id: string;
   campaign_id: string;
   contact_id: string | null;
-  event_type: string;              // "opened", "clicked", "converted", "bounced"
+  event_type: string; // "opened", "clicked", "converted", "bounced"
   channel: string;
   metadata: Record<string, unknown>;
   created_at: string;
@@ -283,11 +283,11 @@ export interface MarketingInteractionEvent {
 export interface RevOpsQuota {
   quota_id: string;
   tenant_id: string;
-  period: string;                  // e.g. "Q3 2026"
+  period: string; // e.g. "Q3 2026"
   owner_id: string;
   target_amount: number;
   actual_amount: number;
-  attainment_pct: number;          // GENERATED
+  attainment_pct: number; // GENERATED
   status: "ON_TRACK" | "AT_RISK" | "ACHIEVED" | "OFF_TRACK";
   created_at: string;
   updated_at: string;
@@ -300,7 +300,7 @@ export interface RevOpsForecast {
   forecast_id: string;
   tenant_id: string;
   period: string;
-  category: string;                // "pipeline", "best_case", "commit", "closed"
+  category: string; // "pipeline", "best_case", "commit", "closed"
   amount: number;
   count: number;
   confidence: "HIGH" | "MEDIUM" | "LOW";
@@ -331,8 +331,8 @@ export interface RevOpsKPI {
 export interface CSAccountHealth {
   health_id: string;
   tenant_id: string;
-  account_id: string;              // FK → spine.account
-  health_score: number;            // 0-100
+  account_id: string; // FK → spine.account
+  health_score: number; // 0-100
   health_trend: "IMPROVING" | "STABLE" | "DECLINING";
   renewal_date: string | null;
   days_to_renewal: number | null;
@@ -356,7 +356,13 @@ export interface CSRenewal {
   renewal_date: string;
   current_arr: number;
   proposed_arr: number | null;
-  status: "NOT_STARTED" | "ENGAGED" | "PROPOSAL_SENT" | "NEGOTIATING" | "CLOSED_WON" | "CLOSED_LOST";
+  status:
+    | "NOT_STARTED"
+    | "ENGAGED"
+    | "PROPOSAL_SENT"
+    | "NEGOTIATING"
+    | "CLOSED_WON"
+    | "CLOSED_LOST";
   risk_score: number | null;
   owner_id: string | null;
   created_at: string;
@@ -390,9 +396,9 @@ export interface CSRiskRegister {
   risk_category: string;
   title: string;
   description: string | null;
-  impact_score: number;            // 1-5
-  probability_score: number;       // 1-5
-  risk_score: number;              // GENERATED: impact * probability
+  impact_score: number; // 1-5
+  probability_score: number; // 1-5
+  risk_score: number; // GENERATED: impact * probability
   risk_level: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
   mitigation_strategy: string | null;
   status: "IDENTIFIED" | "MITIGATING" | "RESOLVED";
@@ -406,11 +412,11 @@ export interface CSRiskRegister {
 export interface SupportTicket {
   ticket_id: string;
   tenant_id: string;
-  account_id: string;              // FK → spine.account
+  account_id: string; // FK → spine.account
   ticket_number: string;
   subject: string;
   description: string | null;
-  type: string;                    // "incident", "problem", "question", "feature_request"
+  type: string; // "incident", "problem", "question", "feature_request"
   status: "NEW" | "OPEN" | "PENDING" | "ON_HOLD" | "RESOLVED" | "CLOSED";
   priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
   severity: "SEV1" | "SEV2" | "SEV3" | "SEV4" | null;
@@ -432,7 +438,7 @@ export interface SupportCSAT {
   tenant_id: string;
   ticket_id: string;
   account_id: string;
-  score: number;                   // 1-5
+  score: number; // 1-5
   feedback: string | null;
   created_at: string;
 }
@@ -464,7 +470,7 @@ export interface EngIncident {
   detected_at: string;
   resolved_at: string | null;
   mttr_minutes: number | null;
-  affected_services: string[];     // JSON array
+  affected_services: string[]; // JSON array
   root_cause: string | null;
   commander_id: string | null;
   created_at: string;
@@ -523,7 +529,7 @@ export interface ProductUsageMetric {
 export interface FinanceInvoice {
   invoice_id: string;
   tenant_id: string;
-  account_id: string;              // FK → spine.account
+  account_id: string; // FK → spine.account
   invoice_number: string;
   amount: number;
   currency: string;
@@ -572,7 +578,7 @@ export interface FinanceCashFlow {
   period: string;
   inflow: number;
   outflow: number;
-  net_flow: number;                // GENERATED
+  net_flow: number; // GENERATED
   balance: number;
   created_at: string;
   updated_at: string;
@@ -584,9 +590,9 @@ export interface FinanceCashFlow {
 export interface LegalContract {
   contract_id: string;
   tenant_id: string;
-  account_id: string;              // FK → spine.account
+  account_id: string; // FK → spine.account
   contract_name: string;
-  contract_type: string;           // "MSA", "NDA", "SOW", "ORDER_FORM"
+  contract_type: string; // "MSA", "NDA", "SOW", "ORDER_FORM"
   status: "DRAFT" | "PENDING_REVIEW" | "ACTIVE" | "EXPIRED" | "TERMINATED";
   effective_date: string | null;
   end_date: string | null;
@@ -683,8 +689,8 @@ export interface HRAttritionRisk {
   risk_id: string;
   tenant_id: string;
   employee_id: string;
-  risk_score: number;              // 0-100
-  risk_factors: string[];          // JSON array
+  risk_score: number; // 0-100
+  risk_factors: string[]; // JSON array
   last_assessed: string;
   created_at: string;
   updated_at: string;
@@ -751,7 +757,7 @@ export interface IndustryPSResourceAllocation {
   employee_id: string;
   hours_allocated: number;
   hours_actual: number;
-  utilization_pct: number;         // GENERATED
+  utilization_pct: number; // GENERATED
   created_at: string;
   updated_at: string;
 }
@@ -765,24 +771,24 @@ export interface IndustryPSResourceAllocation {
  * Maps to: spine_entities
  */
 export interface SpineEntity {
-  id: string;                      // UUID
-  canonical_id: string;            // Stable identity; survives merges
-  entity_type: string;             // Root concept: 'Organization', 'Person', etc.
+  id: string; // UUID
+  canonical_id: string; // Stable identity; survives merges
+  entity_type: string; // Root concept: 'Organization', 'Person', etc.
   tenant_id: string;
   version: number;
   name: string | null;
-  status: string;                  // 'draft', 'active', 'archived', 'deleted'
+  status: string; // 'draft', 'active', 'archived', 'deleted'
   schema_version: string;
-  domain: string | null;           // 'SALES', 'CS', 'FINANCE', etc.
+  domain: string | null; // 'SALES', 'CS', 'FINANCE', etc.
   industry: string | null;
   role: string | null;
   department: string | null;
-  payload: string;                 // JSON blob
+  payload: string; // JSON blob
   source_connector: string | null;
   source_record_id: string | null;
-  evidence_refs: string;           // JSON array
-  valid_from: number;              // Unix timestamp
-  valid_until: number | null;      // NULL = current version
+  evidence_refs: string; // JSON array
+  valid_from: number; // Unix timestamp
+  valid_until: number | null; // NULL = current version
   created_at: number;
   updated_at: number;
 }
@@ -798,8 +804,8 @@ export interface SpineRelationship {
   from_type: string;
   to_canonical_id: string;
   to_type: string;
-  relation_type: string;           // 'owns', 'belongs_to', 'depends_on', etc.
-  metadata: string;                // JSON: { weight, confidence, start_date, end_date }
+  relation_type: string; // 'owns', 'belongs_to', 'depends_on', etc.
+  metadata: string; // JSON: { weight, confidence, start_date, end_date }
   valid_from: number;
   valid_until: number | null;
   created_at: number;
@@ -815,14 +821,14 @@ export interface SpineTimelineEvent {
   entity_canonical_id: string;
   entity_type: string;
   entity_version: number;
-  event_type: string;              // 'created', 'updated', 'promoted', etc.
-  operation: string;               // 'insert', 'append', 'delete'
-  actor_type: string;              // 'pipeline', 'user', 'twin', 'system', 'connector'
+  event_type: string; // 'created', 'updated', 'promoted', etc.
+  operation: string; // 'insert', 'append', 'delete'
+  actor_type: string; // 'pipeline', 'user', 'twin', 'system', 'connector'
   actor_id: string | null;
   actor_connector: string | null;
-  evidence_refs: string;           // JSON array
+  evidence_refs: string; // JSON array
   correlation_id: string | null;
-  payload: string;                 // JSON: { before, after, delta, rationale }
+  payload: string; // JSON: { before, after, delta, rationale }
   timestamp: number;
 }
 
@@ -839,9 +845,9 @@ export interface D1Connection {
   provider: string;
   credential_provider: string;
   authorization_ref: string;
-  status: string;                  // 'pending', 'connected', 'error', 'expired'
-  scopes: string;                  // JSON array
-  health_json: string;             // JSON: { healthy, lastChecked }
+  status: string; // 'pending', 'connected', 'error', 'expired'
+  scopes: string; // JSON array
+  health_json: string; // JSON: { healthy, lastChecked }
   last_validated_at: string | null;
   created_at: string;
   updated_at: string;
@@ -856,7 +862,7 @@ export interface D1Connector {
   name: string;
   provider: string;
   version: string;
-  status: string;                  // 'installed', 'active', 'error'
+  status: string; // 'installed', 'active', 'error'
   configuration_json: string;
   capabilities_json: string;
   supported_entities_json: string;
@@ -876,8 +882,8 @@ export interface D1SyncJob {
   tenant_id: string;
   connector_id: string;
   connection_id: string;
-  mode: string;                    // 'incremental', 'full'
-  status: string;                  // 'pending', 'running', 'completed', 'failed'
+  mode: string; // 'incremental', 'full'
+  status: string; // 'pending', 'running', 'completed', 'failed'
   started_at: string;
   completed_at: string | null;
   records_processed: number;

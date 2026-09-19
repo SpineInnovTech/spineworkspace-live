@@ -47,7 +47,7 @@ describe("the twelve gates are present and well-formed", () => {
     expect(
       kept,
       "The gates are additions to the register, never a replacement. Losing an INV-* would " +
-        "retire an enforced law to make room for an unproven one.",
+        "retire an enforced law to make room for an unproven one."
     ).toEqual(["INV-01", "INV-02", "INV-03", "INV-04", "INV-05", "INV-06", "INV-07", "INV-08"]);
   });
 
@@ -61,7 +61,11 @@ describe("the twelve gates are present and well-formed", () => {
   it("exactly one gate is `material`; the rest are stop-ship", () => {
     // GATE-12 (existing ecosystem first) is material per the design's gate table;
     // it escalates to stop-ship on the certification branch.
-    expect(gates().filter((g) => g.severity === "material").map((g) => g.id)).toEqual(["GATE-12"]);
+    expect(
+      gates()
+        .filter((g) => g.severity === "material")
+        .map((g) => g.id)
+    ).toEqual(["GATE-12"]);
   });
 });
 
@@ -72,7 +76,7 @@ describe("gate citations obey the precedence order", () => {
       .map((g) => `${g.id} → ${g.source}`);
     expect(
       archived,
-      "An archived document is level 4 at best and cannot control a conformance gate.",
+      "An archived document is level 4 at best and cannot control a conformance gate."
     ).toEqual([]);
   });
 
@@ -83,7 +87,7 @@ describe("gate citations obey the precedence order", () => {
     expect(
       missing,
       "A citation to a path that does not exist is unfalsifiable. Cite a real controlling " +
-        `document (${PRECEDENCE_ROOT} or the locked steering canon) or mark the gate unverified.`,
+        `document (${PRECEDENCE_ROOT} or the locked steering canon) or mark the gate unverified.`
     ).toEqual([]);
   });
 
@@ -106,7 +110,7 @@ describe("gate citations obey the precedence order", () => {
       unlocatable,
       "\n\nThese gates claim a verbatim canon quote that is not in the cited document.\n" +
         "Either the quote drifted or the gate is citing the wrong source; both make the gate\n" +
-        "unfalsifiable. Re-locate the clause, or set authority: \"unverified\".\n\nPending: ",
+        'unfalsifiable. Re-locate the clause, or set authority: "unverified".\n\nPending: '
     ).toEqual([]);
   });
 
@@ -115,7 +119,7 @@ describe("gate citations obey the precedence order", () => {
       blockingGates().map((g) => `${g.id} (${g.clause ?? "no clause"})`),
       "\n\nUnverified is BLOCKING for a stop-ship gate: a provenance gap must not become an\n" +
         "authorization bypass. Locate the clause in the controlling document, then set\n" +
-        "authority: \"verified\".\n\nPending: ",
+        'authority: "verified".\n\nPending: '
     ).toEqual([]);
   });
 });
@@ -125,26 +129,29 @@ describe("gate reuse is wired, not duplicated", () => {
     const declared = Object.fromEntries(
       gates()
         .filter((g) => g.reuses?.length)
-        .map((g) => [g.id, (g.reuses ?? []).map((k) => INVARIANTS[k].id).sort()]),
+        .map((g) => [g.id, (g.reuses ?? []).map((k) => INVARIANTS[k].id).sort()])
     );
     expect(declared["GATE-04"], "GATE-04 reuses INV-08 (SINGLE_ROUTER)").toEqual(["INV-08"]);
     expect(declared["GATE-07"], "GATE-07's credential scan reuses INV-07").toEqual(["INV-07"]);
-    expect(declared["GATE-09"], "GATE-09 fails closed via INV-02/INV-03").toEqual(["INV-02", "INV-03"]);
+    expect(declared["GATE-09"], "GATE-09 fails closed via INV-02/INV-03").toEqual([
+      "INV-02",
+      "INV-03",
+    ]);
   });
 
   it("GATE_REUSE agrees with the reuses declared on each gate", () => {
     const fromGates = Object.fromEntries(
       gates()
         .filter((g) => g.reuses?.length)
-        .map((g) => [g.id, [...(g.reuses ?? [])].map((k) => INVARIANTS[k].id).sort()]),
+        .map((g) => [g.id, [...(g.reuses ?? [])].map((k) => INVARIANTS[k].id).sort()])
     );
     const fromTable = Object.fromEntries(
-      Object.entries(GATE_REUSE).map(([id, ids]) => [id, [...ids].sort()]),
+      Object.entries(GATE_REUSE).map(([id, ids]) => [id, [...ids].sort()])
     );
     expect(
       fromTable,
       "Two descriptions of the same reuse that disagree turn one canon law into two gates " +
-        "enforcing different things.",
+        "enforcing different things."
     ).toEqual(fromGates);
   });
 
@@ -163,7 +170,7 @@ describe("gate reuse is wired, not duplicated", () => {
       .map((g) => g.id);
     expect(
       duplicated,
-      "A gate that copies the invariant it reuses will drift from it. Delegate via `reuses`.",
+      "A gate that copies the invariant it reuses will drift from it. Delegate via `reuses`."
     ).toEqual([]);
   });
 });

@@ -31,13 +31,7 @@ function maturity(entity: AuthorizedSpineEntity): string | null {
   return metadataText(entity, "digital_maturity", "digitalMaturity", "maturity");
 }
 
-function Detail({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
+function Detail({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="p-3 rounded-lg bg-secondary/20 border border-border/50">
       <p className="text-[9px] uppercase tracking-wider text-muted-foreground mb-1 font-semibold">
@@ -79,8 +73,7 @@ export function BusinessContextAdapter(props: BusinessContextAdapterProps) {
   // complexity, strategy, and challenges are evidence, never derived ratings.
   const withoutMaturity = accounts.filter((entity) => maturity(entity) === null).length;
   const withoutChallenges = accounts.filter(
-    (entity) =>
-      metadataList(entity, "key_business_challenges", "keyBusinessChallenges") === null
+    (entity) => metadataList(entity, "key_business_challenges", "keyBusinessChallenges") === null
   ).length;
 
   return (
@@ -140,8 +133,12 @@ export function BusinessContextAdapter(props: BusinessContextAdapterProps) {
                       {maturity(entity)}
                     </span>
                   )}
-                  {metadataNumber(entity, "it_complexity_score", "itComplexityScore", "it_complexity") !==
-                    null && (
+                  {metadataNumber(
+                    entity,
+                    "it_complexity_score",
+                    "itComplexityScore",
+                    "it_complexity"
+                  ) !== null && (
                     <span>
                       IT:{" "}
                       {metadataNumber(

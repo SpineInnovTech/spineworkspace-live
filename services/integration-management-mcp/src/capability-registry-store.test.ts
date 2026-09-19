@@ -100,80 +100,92 @@ const binding: ConnectionBinding = {
 describe("NeonCapabilityRegistryStore", () => {
   it("maps durable semantic, tool, route and binding rows into canonical contracts", async () => {
     const { sql } = fakeSql({
-      semantic: [{
-        id: semantic.id,
-        domain: semantic.domain,
-        name: semantic.name,
-        description: semantic.description,
-        input_schema: semantic.inputSchema,
-        output_schema: null,
-        semantic_intent: semantic.semanticIntent,
-        evidence_requirements: semantic.evidenceRequirements,
-        policy_refs: semantic.policyRefs,
-      }],
-      tools: [{
-        id: managedTool.id,
-        capability_id: managedTool.capabilityId,
-        provider: managedTool.provider,
-        version: managedTool.version,
-        connection_type: managedTool.connectionType,
-        operation: managedTool.operation,
-        input_schema: managedTool.inputSchema,
-        output_schema: null,
-        risk_class: managedTool.riskClass,
-        reversibility: managedTool.reversibility,
-        effect_signature: managedTool.effectSignature,
-        scopes: managedTool.scopes,
-        enabled: true,
-        route: managedTool.route,
-        transport: managedTool.transport,
-        source_kind: managedTool.sourceKind,
-      }],
-      routes: [{
-        route_id: route.routeId,
-        tenant_id: binding.tenantId,
-        workspace_id: binding.workspaceId,
-        capability_id: route.capabilityId,
-        connection_binding_id: route.connectionBindingId,
-        tool_or_action_name: route.toolOrActionName,
-        transport: route.transport,
-        risk_class: route.riskClass,
-        requires_approval: route.requiresApproval,
-        allowed_roles: route.allowedRoles,
-        allowed_task_types: route.allowedTaskTypes,
-        estimated_cost: route.estimatedCost,
-        latency_class: route.latencyClass,
-      }],
-      bindings: [{
-        id: binding.id,
-        tenant_id: binding.tenantId,
-        workspace_id: binding.workspaceId,
-        host: binding.host,
-        provider: binding.provider,
-        transport: binding.transport,
-        authorization_status: binding.authorizationStatus,
-        granted_scopes: binding.grantedScopes,
-        discovered_at: binding.discoveredAt,
-        expires_at: null,
-        capability_version: binding.capabilityVersion,
-        health: binding.health,
-        policy_refs: binding.policyRefs,
-      }],
+      semantic: [
+        {
+          id: semantic.id,
+          domain: semantic.domain,
+          name: semantic.name,
+          description: semantic.description,
+          input_schema: semantic.inputSchema,
+          output_schema: null,
+          semantic_intent: semantic.semanticIntent,
+          evidence_requirements: semantic.evidenceRequirements,
+          policy_refs: semantic.policyRefs,
+        },
+      ],
+      tools: [
+        {
+          id: managedTool.id,
+          capability_id: managedTool.capabilityId,
+          provider: managedTool.provider,
+          version: managedTool.version,
+          connection_type: managedTool.connectionType,
+          operation: managedTool.operation,
+          input_schema: managedTool.inputSchema,
+          output_schema: null,
+          risk_class: managedTool.riskClass,
+          reversibility: managedTool.reversibility,
+          effect_signature: managedTool.effectSignature,
+          scopes: managedTool.scopes,
+          enabled: true,
+          route: managedTool.route,
+          transport: managedTool.transport,
+          source_kind: managedTool.sourceKind,
+        },
+      ],
+      routes: [
+        {
+          route_id: route.routeId,
+          tenant_id: binding.tenantId,
+          workspace_id: binding.workspaceId,
+          capability_id: route.capabilityId,
+          connection_binding_id: route.connectionBindingId,
+          tool_or_action_name: route.toolOrActionName,
+          transport: route.transport,
+          risk_class: route.riskClass,
+          requires_approval: route.requiresApproval,
+          allowed_roles: route.allowedRoles,
+          allowed_task_types: route.allowedTaskTypes,
+          estimated_cost: route.estimatedCost,
+          latency_class: route.latencyClass,
+        },
+      ],
+      bindings: [
+        {
+          id: binding.id,
+          tenant_id: binding.tenantId,
+          workspace_id: binding.workspaceId,
+          host: binding.host,
+          provider: binding.provider,
+          transport: binding.transport,
+          authorization_status: binding.authorizationStatus,
+          granted_scopes: binding.grantedScopes,
+          discovered_at: binding.discoveredAt,
+          expires_at: null,
+          capability_version: binding.capabilityVersion,
+          health: binding.health,
+          policy_refs: binding.policyRefs,
+        },
+      ],
     });
     const store = new NeonCapabilityRegistryStore(sql);
 
     await expect(store.getSemantic(semantic.id)).resolves.toMatchObject(semantic);
     await expect(store.listTools(semantic.id)).resolves.toEqual([managedTool]);
-    await expect(store.listRoutes({
-      tenantId: binding.tenantId,
-      workspaceId: binding.workspaceId,
-      capabilityId: semantic.id,
-    })).resolves.toEqual([route]);
-    await expect(store.listBindings({
-      tenantId: binding.tenantId,
-      workspaceId: binding.workspaceId,
-      capabilityId: semantic.id,
-    })).resolves.toEqual([binding]);
+    await expect(
+      store.listRoutes({
+        tenantId: binding.tenantId,
+        workspaceId: binding.workspaceId,
+        capabilityId: semantic.id,
+      })
+    ).resolves.toEqual([route]);
+    await expect(
+      store.listBindings({
+        tenantId: binding.tenantId,
+        workspaceId: binding.workspaceId,
+        capabilityId: semantic.id,
+      })
+    ).resolves.toEqual([binding]);
   });
 
   it("forces newly discovered mutating tools disabled until explicitly approved", async () => {

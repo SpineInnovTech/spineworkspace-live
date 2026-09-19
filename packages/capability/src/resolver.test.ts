@@ -57,7 +57,7 @@ function makeTool(id: string, provider: string): ToolCapability {
 
 function makeBindingAuthority(
   source: CapabilitySource,
-  connectionId: string,
+  connectionId: string
 ): ExecutionBindingAuthority {
   if (source === "host") {
     return {
@@ -128,7 +128,7 @@ function makeInput(overrides?: Partial<ResolveCapabilityInput>): ResolveCapabili
 function makeProvider(
   source: CapabilitySource,
   discoveries: SourceDiscovery[],
-  priority: number = source === "host" ? 1 : source === "managed" ? 2 : 3,
+  priority: number = source === "host" ? 1 : source === "managed" ? 2 : 3
 ): CapabilitySourceProvider {
   return {
     source,
@@ -165,7 +165,7 @@ describe("CapabilityResolver", () => {
           ],
           authorizationChecker: PERMISSIVE_AUTH,
         },
-        makeInput(),
+        makeInput()
       );
 
       expect(result).toHaveProperty("resolved");
@@ -189,7 +189,7 @@ describe("CapabilityResolver", () => {
           ],
           authorizationChecker: PERMISSIVE_AUTH,
         },
-        makeInput(),
+        makeInput()
       );
 
       if (!("resolved" in result) || !result.resolved) throw new Error("Expected resolution");
@@ -210,7 +210,7 @@ describe("CapabilityResolver", () => {
           ],
           authorizationChecker: PERMISSIVE_AUTH,
         },
-        makeInput(),
+        makeInput()
       );
 
       if (!("resolved" in result) || !result.resolved) throw new Error("Expected resolution");
@@ -221,14 +221,10 @@ describe("CapabilityResolver", () => {
     it("returns unresolved when no source has capability", async () => {
       const result = await resolveCapability(
         {
-          providers: [
-            emptyProvider("host"),
-            emptyProvider("managed"),
-            emptyProvider("iw-native"),
-          ],
+          providers: [emptyProvider("host"), emptyProvider("managed"), emptyProvider("iw-native")],
           authorizationChecker: PERMISSIVE_AUTH,
         },
-        makeInput(),
+        makeInput()
       );
 
       expect("resolved" in result && result.resolved).toBe(false);
@@ -247,7 +243,7 @@ describe("CapabilityResolver", () => {
           providers: [makeProvider("managed", [crossTenant])],
           authorizationChecker: PERMISSIVE_AUTH,
         },
-        makeInput(),
+        makeInput()
       );
 
       expect(result).toMatchObject({
@@ -273,7 +269,7 @@ describe("CapabilityResolver", () => {
           ],
           authorizationChecker: denyForSource("host"),
         },
-        makeInput(),
+        makeInput()
       );
 
       expect(result).toMatchObject({
@@ -292,14 +288,14 @@ describe("CapabilityResolver", () => {
           providers: [makeProvider("host", [hostDiscovery])],
           authorizationChecker: PERMISSIVE_AUTH,
         },
-        makeInput(),
+        makeInput()
       );
       const managedResult = await resolveCapability(
         {
           providers: [emptyProvider("host"), makeProvider("managed", [managedDiscovery])],
           authorizationChecker: PERMISSIVE_AUTH,
         },
-        makeInput(),
+        makeInput()
       );
 
       if (
@@ -312,17 +308,17 @@ describe("CapabilityResolver", () => {
       }
 
       expect(hostResult.resolved.semanticCapability.id).toBe(
-        managedResult.resolved.semanticCapability.id,
+        managedResult.resolved.semanticCapability.id
       );
       expect(hostResult.resolved.semanticCapability.domain).toBe(
-        managedResult.resolved.semanticCapability.domain,
+        managedResult.resolved.semanticCapability.domain
       );
       expect(hostResult.execution.transport).not.toBe(managedResult.execution.transport);
       expect(hostResult.resolved.toolCapability.riskClass).toBe(
-        managedResult.resolved.toolCapability.riskClass,
+        managedResult.resolved.toolCapability.riskClass
       );
       expect(hostResult.resolved.toolCapability.reversibility).toBe(
-        managedResult.resolved.toolCapability.reversibility,
+        managedResult.resolved.toolCapability.reversibility
       );
     });
 
@@ -339,7 +335,7 @@ describe("CapabilityResolver", () => {
           ],
           authorizationChecker: denyForSource("managed"),
         },
-        makeInput(),
+        makeInput()
       );
 
       if (!("resolved" in result) || !result.resolved) {

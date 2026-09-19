@@ -10,10 +10,7 @@
  * type (F-007) and the durable writer must remain a governed Spine region.
  */
 import { describe, expect, it } from "vitest";
-import {
-  ACTIVE_CONTEXT_CONTRACT_VERSION,
-  type ActiveContextBundle,
-} from "./active-context.js";
+import { ACTIVE_CONTEXT_CONTRACT_VERSION, type ActiveContextBundle } from "./active-context.js";
 import {
   CONTEXT_GATEWAY_ASSERTION_VERSION,
   canonicalizeContextAssertionValue,
@@ -59,12 +56,15 @@ describe("7.4 · ActiveContextBundle is the single ContinuityBundle realization"
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
     const src = readFileSync(
-      join(import.meta.dirname ?? __dirname, "../../../services/continuity/src/continuity-assembler.ts"),
-      "utf-8",
+      join(
+        import.meta.dirname ?? __dirname,
+        "../../../services/continuity/src/continuity-assembler.ts"
+      ),
+      "utf-8"
     );
     expect(
       /interface\s+ContinuityBundle/.test(src),
-      "services/continuity re-declares ContinuityBundle — context proliferation (RCC-CTX-01 AC3)",
+      "services/continuity re-declares ContinuityBundle — context proliferation (RCC-CTX-01 AC3)"
     ).toBe(false);
   });
 });
@@ -89,33 +89,64 @@ const baseClaim = {
 
 describe("7.4 · truth egress fails closed without a valid gateway assertion", () => {
   it("a correctly-signed assertion verifies", async () => {
-    const assertion = await signContextGatewayAssertion("context-gateway-test-secret-0123456789", baseClaim);
+    const assertion = await signContextGatewayAssertion(
+      "context-gateway-test-secret-0123456789",
+      baseClaim
+    );
     expect(assertion).toContain(".");
-    const claim = await verifyContextGatewayAssertion("context-gateway-test-secret-0123456789", assertion);
+    const claim = await verifyContextGatewayAssertion(
+      "context-gateway-test-secret-0123456789",
+      assertion
+    );
     expect(claim).not.toBeNull();
     expect(claim!.tenantId).toBe("tenant-a");
     expect(claim!.principalId).toBe("user-1");
   });
 
   it("a tampered tenant fails verification — cross-tenant egress is denied", async () => {
-    const assertion = await signContextGatewayAssertion("context-gateway-test-secret-0123456789", baseClaim);
+    const assertion = await signContextGatewayAssertion(
+      "context-gateway-test-secret-0123456789",
+      baseClaim
+    );
     const [payload, sig] = assertion.split(".");
     const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf-8"));
-    const tampered = Buffer.from(JSON.stringify({ ...decoded, tenantId: "tenant-b" }), "utf-8").toString("base64url");
-    const claim = await verifyContextGatewayAssertion("context-gateway-test-secret-0123456789", `${tampered}.${sig}`);
+    const tampered = Buffer.from(
+      JSON.stringify({ ...decoded, tenantId: "tenant-b" }),
+      "utf-8"
+    ).toString("base64url");
+    const claim = await verifyContextGatewayAssertion(
+      "context-gateway-test-secret-0123456789",
+      `${tampered}.${sig}`
+    );
     expect(claim).toBeNull();
   });
 
   it("an expired assertion fails verification — egress is time-bounded", async () => {
-    const expired = { ...baseClaim, issuedAt: Date.now() - 120_000, expiresAt: Date.now() - 60_000 };
-    const assertion = await signContextGatewayAssertion("context-gateway-test-secret-0123456789", expired);
-    const claim = await verifyContextGatewayAssertion("context-gateway-test-secret-0123456789", assertion);
+    const expired = {
+      ...baseClaim,
+      issuedAt: Date.now() - 120_000,
+      expiresAt: Date.now() - 60_000,
+    };
+    const assertion = await signContextGatewayAssertion(
+      "context-gateway-test-secret-0123456789",
+      expired
+    );
+    const claim = await verifyContextGatewayAssertion(
+      "context-gateway-test-secret-0123456789",
+      assertion
+    );
     expect(claim).toBeNull();
   });
 
   it("an assertion signed with the wrong key fails verification", async () => {
-    const assertion = await signContextGatewayAssertion("context-gateway-test-secret-0123456789", baseClaim);
-    const claim = await verifyContextGatewayAssertion("context-gateway-other-secret-9876543210", assertion);
+    const assertion = await signContextGatewayAssertion(
+      "context-gateway-test-secret-0123456789",
+      baseClaim
+    );
+    const claim = await verifyContextGatewayAssertion(
+      "context-gateway-other-secret-9876543210",
+      assertion
+    );
     expect(claim).toBeNull();
   });
 

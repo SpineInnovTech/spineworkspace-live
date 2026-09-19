@@ -51,7 +51,9 @@ describe("BusinessContextEnricher first-class KPI sourcing", () => {
     const enricher = new BusinessContextEnricher({ PIPELINE: pipeline });
     const ctx = await enricher.enrich([], makeRequest());
 
-    const firstClass = ctx.kpis.find((k) => k.id === "firstclass_kpi-tenant-abc-nrr-acct-001-monthly");
+    const firstClass = ctx.kpis.find(
+      (k) => k.id === "firstclass_kpi-tenant-abc-nrr-acct-001-monthly"
+    );
     expect(firstClass).toBeDefined();
     expect(firstClass!.name).toBe("Net Revenue Retention");
     expect(firstClass!.current_value).toBe(96);

@@ -4,6 +4,7 @@ description: "Dynamic schema discovery, versioned mapping plane, and capability 
 ---
 
 # Connector → Schema → Capability → Continuity
+
 ## Universal Connector Mapping Specification
 
 **Status:** Canonical downstream implementation specification

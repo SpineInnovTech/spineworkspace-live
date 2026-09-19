@@ -160,7 +160,12 @@ const gmailRegistration = {
   status: "healthy",
 };
 
-async function post(path: string, body: unknown, headers = trusted, envOverride?: Record<string, unknown>) {
+async function post(
+  path: string,
+  body: unknown,
+  headers = trusted,
+  envOverride?: Record<string, unknown>
+) {
   const res = await app.request(
     path,
     { method: "POST", headers, body: JSON.stringify(body) },

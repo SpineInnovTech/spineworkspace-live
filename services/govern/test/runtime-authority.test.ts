@@ -48,7 +48,7 @@ describe("govern runtime authority errors", () => {
           evidence: [],
         }),
       },
-      env,
+      env
     );
 
     expect(res.status).toBe(503);

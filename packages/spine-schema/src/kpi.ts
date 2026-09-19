@@ -28,7 +28,14 @@ export type KPIDomain =
 
 export type KPIAggregation = "sum" | "avg" | "count" | "min" | "max" | "ratio" | "rate" | "latest";
 
-export type KPIPeriod = "realtime" | "hourly" | "daily" | "weekly" | "monthly" | "quarterly" | "annual";
+export type KPIPeriod =
+  | "realtime"
+  | "hourly"
+  | "daily"
+  | "weekly"
+  | "monthly"
+  | "quarterly"
+  | "annual";
 
 export type TargetType = "min" | "max" | "exact" | "range";
 
@@ -451,7 +458,11 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     default_lower_threshold: 3.0,
     indicator_type: "leading",
     business_question: "Do we have enough pipeline to hit our revenue targets?",
-    decision_impact: ["Demand generation investment", "Sales capacity planning", "Forecast confidence"],
+    decision_impact: [
+      "Demand generation investment",
+      "Sales capacity planning",
+      "Forecast confidence",
+    ],
     data_sources: ["salesforce", "hubspot"],
     computation_dependencies: ["pipeline_value", "quota_attainment"],
     audience: "management",
@@ -524,7 +535,11 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     target_type: "min",
     aggregation: "avg",
     formula: "weighted_avg(product_adoption, payment_status, ticket_sentiment, usage_trend)",
-    contributing_fields: ["account.health_score", "account.product_adoption", "account.usage_level"],
+    contributing_fields: [
+      "account.health_score",
+      "account.product_adoption",
+      "account.usage_level",
+    ],
     default_target: 80,
     default_lower_threshold: 60,
     indicator_type: "leading",
@@ -1127,7 +1142,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "ebitda_margin",
     metric_name: "EBITDA Margin",
     domain: "Executive",
-    description: "Earnings before interest, taxes, depreciation, and amortization as percentage of revenue.",
+    description:
+      "Earnings before interest, taxes, depreciation, and amortization as percentage of revenue.",
     unit: "%",
     direction: "higher_is_better",
     target_type: "min",
@@ -1153,7 +1169,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "magic_number",
     metric_name: "SaaS Magic Number",
     domain: "Executive",
-    description: "Sales efficiency measuring net new ARR generated per dollar of sales and marketing spend.",
+    description:
+      "Sales efficiency measuring net new ARR generated per dollar of sales and marketing spend.",
     unit: "ratio",
     direction: "higher_is_better",
     target_type: "min",
@@ -1179,7 +1196,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "rule_of_40",
     metric_name: "Rule of 40",
     domain: "Executive",
-    description: "Combined metric summing year-over-year revenue growth rate percentage and EBITDA margin percentage.",
+    description:
+      "Combined metric summing year-over-year revenue growth rate percentage and EBITDA margin percentage.",
     unit: "%",
     direction: "higher_is_better",
     target_type: "min",
@@ -1190,7 +1208,11 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     default_lower_threshold: 30.0,
     indicator_type: "lagging",
     business_question: "Are we balancing growth and profitability effectively?",
-    decision_impact: ["Strategic direction", "Investor narrative", "Growth vs profitability trade-off"],
+    decision_impact: [
+      "Strategic direction",
+      "Investor narrative",
+      "Growth vs profitability trade-off",
+    ],
     data_sources: ["quickbooks", "stripe"],
     computation_dependencies: ["ebitda_margin"],
     audience: "board",
@@ -1256,7 +1278,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "expansion_pipeline",
     metric_name: "Expansion Pipeline Value",
     domain: "Sales",
-    description: "Total pipeline value of upsell and cross-sell opportunities for existing customer accounts.",
+    description:
+      "Total pipeline value of upsell and cross-sell opportunities for existing customer accounts.",
     unit: "USD",
     direction: "higher_is_better",
     target_type: "min",
@@ -1264,7 +1287,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     formula: "sum(expansion_opportunity.amount)",
     contributing_fields: ["opportunity.type", "opportunity.amount"],
     indicator_type: "leading",
-    business_question: "How much upsell and cross-sell pipeline do we have from existing customers?",
+    business_question:
+      "How much upsell and cross-sell pipeline do we have from existing customers?",
     decision_impact: ["CS-Sales alignment", "Expansion investment", "Revenue forecast"],
     data_sources: ["salesforce", "gainsight"],
     computation_dependencies: [],
@@ -1280,7 +1304,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "pipeline_velocity",
     metric_name: "Pipeline Velocity",
     domain: "Sales",
-    description: "Daily revenue speed: (Qualified Opportunities * Win Rate * Average Deal Size) / Sales Cycle Days.",
+    description:
+      "Daily revenue speed: (Qualified Opportunities * Win Rate * Average Deal Size) / Sales Cycle Days.",
     unit: "USD/day",
     direction: "higher_is_better",
     target_type: "min",
@@ -1291,7 +1316,12 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     business_question: "How fast is revenue moving through our pipeline?",
     decision_impact: ["Sales process optimization", "Rep coaching", "Forecast timing"],
     data_sources: ["salesforce", "hubspot"],
-    computation_dependencies: ["pipeline_value", "win_rate", "average_deal_size", "sales_cycle_days"],
+    computation_dependencies: [
+      "pipeline_value",
+      "win_rate",
+      "average_deal_size",
+      "sales_cycle_days",
+    ],
     audience: "management",
     owner_role: "VP Sales",
     default_signal_type: "velocity_decline",
@@ -1332,7 +1362,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "sales_capacity_utilization",
     metric_name: "Sales Capacity Utilization",
     domain: "RevOps",
-    description: "Percentage of active account executive capacity actively carrying opportunities above threshold.",
+    description:
+      "Percentage of active account executive capacity actively carrying opportunities above threshold.",
     unit: "%",
     direction: "higher_is_better",
     target_type: "min",
@@ -1357,7 +1388,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "lead_to_opportunity_conversion_rate",
     metric_name: "Lead-to-Opportunity Conversion Rate",
     domain: "RevOps",
-    description: "Percentage of qualified inbound and outbound leads converted into pipeline opportunities.",
+    description:
+      "Percentage of qualified inbound and outbound leads converted into pipeline opportunities.",
     unit: "%",
     direction: "higher_is_better",
     target_type: "min",
@@ -1385,7 +1417,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "gross_churn_rate",
     metric_name: "Gross Churn Rate",
     domain: "CustomerSuccess",
-    description: "Percentage of recurring revenue lost to cancellations and non-renewals over period.",
+    description:
+      "Percentage of recurring revenue lost to cancellations and non-renewals over period.",
     unit: "%",
     direction: "lower_is_better",
     target_type: "max",
@@ -1437,7 +1470,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "logo_retention_rate",
     metric_name: "Logo Retention Rate",
     domain: "CustomerSuccess",
-    description: "Percentage of customer accounts retained over period, irrespective of revenue tier.",
+    description:
+      "Percentage of customer accounts retained over period, irrespective of revenue tier.",
     unit: "%",
     direction: "higher_is_better",
     target_type: "min",
@@ -1489,7 +1523,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "time_to_first_onboarding_milestone",
     metric_name: "Time to First Onboarding Milestone",
     domain: "CustomerSuccess",
-    description: "Average days elapsed from contract signature to completion of initial value milestone.",
+    description:
+      "Average days elapsed from contract signature to completion of initial value milestone.",
     unit: "days",
     direction: "lower_is_better",
     target_type: "max",
@@ -1543,7 +1578,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "first_contact_resolution_rate",
     metric_name: "First Contact Resolution Rate (FCR)",
     domain: "Support",
-    description: "Percentage of incoming support tickets resolved during the very first interaction.",
+    description:
+      "Percentage of incoming support tickets resolved during the very first interaction.",
     unit: "%",
     direction: "higher_is_better",
     target_type: "min",
@@ -1623,7 +1659,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "cac_payback_months",
     metric_name: "CAC Payback Period",
     domain: "Marketing",
-    description: "Number of months required for an average customer gross margin to recover customer acquisition cost.",
+    description:
+      "Number of months required for an average customer gross margin to recover customer acquisition cost.",
     unit: "months",
     direction: "lower_is_better",
     target_type: "max",
@@ -1649,7 +1686,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "sql_to_opportunity_rate",
     metric_name: "SQL-to-Opportunity Conversion Rate",
     domain: "Marketing",
-    description: "Percentage of Sales Qualified Leads (SQL) that turn into active pipeline opportunities.",
+    description:
+      "Percentage of Sales Qualified Leads (SQL) that turn into active pipeline opportunities.",
     unit: "%",
     direction: "higher_is_better",
     target_type: "min",
@@ -1778,7 +1816,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "context_freshness_seconds",
     metric_name: "Context Freshness Latency",
     domain: "Operations",
-    description: "Average latency in seconds between source tool event occurrence and Spine context hydration.",
+    description:
+      "Average latency in seconds between source tool event occurrence and Spine context hydration.",
     unit: "seconds",
     direction: "lower_is_better",
     target_type: "max",
@@ -1832,7 +1871,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "dau_to_mau_stickiness",
     metric_name: "DAU/MAU Product Stickiness",
     domain: "Product",
-    description: "Ratio of Daily Active Users to Monthly Active Users indicating product usage frequency.",
+    description:
+      "Ratio of Daily Active Users to Monthly Active Users indicating product usage frequency.",
     unit: "%",
     direction: "higher_is_better",
     target_type: "min",
@@ -1843,7 +1883,11 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     default_lower_threshold: 25.0,
     indicator_type: "concurrent",
     business_question: "How frequently are users engaging with our product?",
-    decision_impact: ["Product engagement strategy", "Feature prioritization", "Retention prediction"],
+    decision_impact: [
+      "Product engagement strategy",
+      "Feature prioritization",
+      "Retention prediction",
+    ],
     data_sources: ["mixpanel", "amplitude"],
     computation_dependencies: [],
     audience: "management",
@@ -1858,7 +1902,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "license_seat_utilization",
     metric_name: "License Seat Utilization Rate",
     domain: "Product",
-    description: "Percentage of provisioned / contracted user seats actively engaging in the product monthly.",
+    description:
+      "Percentage of provisioned / contracted user seats actively engaging in the product monthly.",
     unit: "%",
     direction: "higher_is_better",
     target_type: "min",
@@ -1923,7 +1968,11 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     default_upper_threshold: 4.0,
     indicator_type: "lagging",
     business_question: "How quickly do we resolve the most critical production incidents?",
-    decision_impact: ["Incident response process", "Monitoring investment", "Architecture resilience"],
+    decision_impact: [
+      "Incident response process",
+      "Monitoring investment",
+      "Architecture resilience",
+    ],
     data_sources: ["pagerduty", "github"],
     computation_dependencies: ["mttr_hours"],
     audience: "team",
@@ -1968,7 +2017,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "redline_turnaround_days",
     metric_name: "Contract Redline Turnaround Time",
     domain: "Legal",
-    description: "Average working days required by legal counsel to return negotiated contract redlines.",
+    description:
+      "Average working days required by legal counsel to return negotiated contract redlines.",
     unit: "days",
     direction: "lower_is_better",
     target_type: "max",
@@ -1996,7 +2046,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "ai_proposal_acceptance_rate",
     metric_name: "AI Proposal Acceptance Rate",
     domain: "Platform",
-    description: "Percentage of Twin / Co-worker proposals reviewed and accepted by human operators.",
+    description:
+      "Percentage of Twin / Co-worker proposals reviewed and accepted by human operators.",
     unit: "%",
     direction: "higher_is_better",
     target_type: "min",
@@ -2022,7 +2073,8 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     metric_key: "reconciliation_match_rate",
     metric_name: "Hermes Reconciliation Match Rate",
     domain: "Platform",
-    description: "Percentage of executed actions whose provider re-ingestion matches expected state exactly.",
+    description:
+      "Percentage of executed actions whose provider re-ingestion matches expected state exactly.",
     unit: "%",
     direction: "higher_is_better",
     target_type: "min",
@@ -2044,15 +2096,18 @@ export const ENTERPRISE_KPI_CATALOG: Record<string, EnterpriseKPIDefinition> = {
     review_cadence: "daily",
     computation_cadence: "hourly",
   },
-
 };
 
 /**
  * Calculates variance and variance percentage for a KPI.
  */
-export function computeKPIVariance(value: number, target: number): { variance: number; variance_percent: number } {
+export function computeKPIVariance(
+  value: number,
+  target: number
+): { variance: number; variance_percent: number } {
   const variance = value - target;
-  const variance_percent = target === 0 ? 0 : Number(((variance / Math.abs(target)) * 100).toFixed(2));
+  const variance_percent =
+    target === 0 ? 0 : Number(((variance / Math.abs(target)) * 100).toFixed(2));
   return { variance, variance_percent };
 }
 

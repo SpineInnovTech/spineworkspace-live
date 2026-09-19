@@ -281,7 +281,12 @@ export class ContinuityBundleCompiler {
     const startTime = Date.now();
     const traceId = input.trace_id;
     const warnings: string[] = [];
-    const queries: Array<{ source: string; query: string; result_count: number; latency_ms: number }> = [];
+    const queries: Array<{
+      source: string;
+      query: string;
+      result_count: number;
+      latency_ms: number;
+    }> = [];
 
     // 1. Fetch entities
     const entityStart = Date.now();
@@ -307,7 +312,7 @@ export class ContinuityBundleCompiler {
 
     // 3. Fetch signals
     const signalsStart = Date.now();
-    const entityIds = input.entity_refs.map(e => e.entity_id);
+    const entityIds = input.entity_refs.map((e) => e.entity_id);
     const signals = await this.fetchSignals(input.tenant_id, entityIds, input.max_signals ?? 10);
     queries.push({
       source: "spine.signal_records",
@@ -397,14 +402,14 @@ export class ContinuityBundleCompiler {
     ];
 
     // 10. Build entity anchors
-    const entityAnchors = entities.map(e => ({
+    const entityAnchors = entities.map((e) => ({
       entity_type: e.entity_type,
       entity_id: e.id,
       entity_name: e.name,
     }));
 
     // 11. Build work anchors
-    const workAnchors = workItems.map(w => ({
+    const workAnchors = workItems.map((w) => ({
       work_id: w.work_id,
       work_type: w.work_type,
       title: w.title,
@@ -418,9 +423,9 @@ export class ContinuityBundleCompiler {
       compiled_at: now,
       oldest_fact_at: facts.length > 0 ? facts[facts.length - 1].verified_at : undefined,
       newest_fact_at: facts.length > 0 ? facts[0].verified_at : undefined,
-      stale_count: facts.filter(f => f.freshness === "stale").length,
-      unverified_count: facts.filter(f => f.freshness === "unknown").length,
-      overall: facts.every(f => f.freshness === "current") ? "current" : "recent",
+      stale_count: facts.filter((f) => f.freshness === "stale").length,
+      unverified_count: facts.filter((f) => f.freshness === "unknown").length,
+      overall: facts.every((f) => f.freshness === "current") ? "current" : "recent",
     };
 
     // 13. Build retrieval trace
@@ -445,21 +450,21 @@ export class ContinuityBundleCompiler {
       work_anchors: workAnchors,
       facts: facts.slice(0, input.max_facts ?? 100),
       evidence_refs: [],
-      decisions: decisions.map(d => ({
+      decisions: decisions.map((d) => ({
         decision_id: d.decision_id,
         title: d.title,
         decision: d.decision,
         decided_at: d.decided_at,
         status: d.status,
       })),
-      signals: signals.map(s => ({
+      signals: signals.map((s) => ({
         signal_id: s.signal_id,
         signal_type: s.signal_type,
         severity: s.severity,
         status: s.status,
         entity_ref: s.entity_id ? `${s.entity_type}:${s.entity_id}` : undefined,
       })),
-      commitments: commitments.map(c => ({
+      commitments: commitments.map((c) => ({
         commitment_id: c.commitment_id,
         statement: c.statement,
         due_at: c.due_at,
@@ -482,9 +487,12 @@ export class ContinuityBundleCompiler {
 
   // ─── Private helpers ─────────────────────────────────────────────────────
 
-  private async fetchEntities(tenantId: string, refs: Array<{ entity_type: string; entity_id: string }>) {
+  private async fetchEntities(
+    tenantId: string,
+    refs: Array<{ entity_type: string; entity_id: string }>
+  ) {
     if (refs.length === 0) return [];
-    const ids = refs.map(r => r.entity_id);
+    const ids = refs.map((r) => r.entity_id);
     const rows = await this.neonSql`
       SELECT id, entity_type, name, status, canonical_fields
       FROM spine_entities
@@ -563,8 +571,8 @@ export class ContinuityBundleCompiler {
   private assessFreshness(freshnessAt?: string): FreshnessLabel {
     if (!freshnessAt) return "unknown";
     const age = Date.now() - new Date(freshnessAt).getTime();
-    if (age < 3600000) return "current";      // < 1 hour
-    if (age < 86400000) return "recent";       // < 1 day
+    if (age < 3600000) return "current"; // < 1 hour
+    if (age < 86400000) return "recent"; // < 1 day
     return "stale";
   }
 }

@@ -156,13 +156,23 @@ export async function dispatchTool(
       };
     }
     case "iw_kb_get": {
-      const r = await svc(env.KNOWLEDGE, "KNOWLEDGE", "GET", "/v1/knowledge/documents", principal, env);
+      const r = await svc(
+        env.KNOWLEDGE,
+        "KNOWLEDGE",
+        "GET",
+        "/v1/knowledge/documents",
+        principal,
+        env
+      );
       if (r.error) return r;
       const doc = ((r as any).data ?? []).find((d: any) => d.id === args.article_id);
       if (!doc) return { error: `article not found: ${args.article_id}` };
       return {
         title: doc.title,
-        content_md: doc.metadata?.content_md ?? doc.metadata?.content ?? "(metadata only — full body not exposed by document list)",
+        content_md:
+          doc.metadata?.content_md ??
+          doc.metadata?.content ??
+          "(metadata only — full body not exposed by document list)",
         topics: doc.metadata?.topics ?? [],
         tags: doc.metadata?.tags ?? [],
         updated_at: doc.created_at,
@@ -224,15 +234,23 @@ export async function dispatchTool(
       };
     }
     case "iw_memory_write": {
-      const r = await svc(env.CONTINUITY, "CONTINUITY", "POST", "/v1/continuity/events", principal, env, {
-        session_id: args.session_id,
-        type: "cognition.event",
-        user_id: str(args.user_id) ?? principal.userId,
-        account_id: principal.accountId,
-        content: { role: args.role ?? "assistant", text: args.content },
-        source: "spinetools-mcp",
-        metadata: { role: args.role ?? "assistant", ...(args.metadata as object) },
-      });
+      const r = await svc(
+        env.CONTINUITY,
+        "CONTINUITY",
+        "POST",
+        "/v1/continuity/events",
+        principal,
+        env,
+        {
+          session_id: args.session_id,
+          type: "cognition.event",
+          user_id: str(args.user_id) ?? principal.userId,
+          account_id: principal.accountId,
+          content: { role: args.role ?? "assistant", text: args.content },
+          source: "spinetools-mcp",
+          metadata: { role: args.role ?? "assistant", ...(args.metadata as object) },
+        }
+      );
       if (r.error) return r;
       const ev = (r as any).data?.event ?? (r as any).data ?? r;
       return { id: ev.id ?? ev.event_id, created_at: ev.created_at };
@@ -298,7 +316,7 @@ export async function dispatchTool(
         env
       );
       if (r.error) return r;
-      const rows = Array.isArray(r) ? r : (r as any).signals ?? (r as any).data ?? [];
+      const rows = Array.isArray(r) ? r : ((r as any).signals ?? (r as any).data ?? []);
       return {
         signals: (Array.isArray(rows) ? rows : []).map((s: any) => ({
           id: s.id,
@@ -469,11 +487,19 @@ export async function dispatchTool(
     // ── Workflows / AI ──
     case "iw_workflow_trigger": {
       const workflow = str(args.workflow) ?? "twin-session";
-      return svc(env.WORKFLOW, "WORKFLOW", "POST", `/trigger/${encodeURIComponent(workflow)}`, principal, env, {
-        ...(args.params as object),
-        tenant_id: principal.tenantId,
-        user_id: principal.userId,
-      });
+      return svc(
+        env.WORKFLOW,
+        "WORKFLOW",
+        "POST",
+        `/trigger/${encodeURIComponent(workflow)}`,
+        principal,
+        env,
+        {
+          ...(args.params as object),
+          tenant_id: principal.tenantId,
+          user_id: principal.userId,
+        }
+      );
     }
     case "ai_chat": {
       const r = await svc(env.TWIN, "TWIN", "POST", "/v1/chat/completions", principal, env, {
@@ -502,7 +528,8 @@ export async function dispatchTool(
       if (!env.AI) return { error: "Workers AI binding unavailable" };
       const model = str(args.model) ?? "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
       const messages: Array<{ role: string; content: string }> = [];
-      if (args.system_prompt) messages.push({ role: "system", content: String(args.system_prompt) });
+      if (args.system_prompt)
+        messages.push({ role: "system", content: String(args.system_prompt) });
       messages.push({ role: "user", content: String(args.message) });
       const res = (await env.AI.run(model as any, {
         messages,
@@ -556,11 +583,16 @@ export async function dispatchTool(
         aiGateway: env.AI_GATEWAY_ID ?? null,
       };
       const probe = async (key: string, f: ServiceBinding | undefined, path: string) => {
-        if (!f) { probes[key] = "unbound"; return; }
+        if (!f) {
+          probes[key] = "unbound";
+          return;
+        }
         try {
-          const r = await f.fetch(new Request(`https://internal${path}`, {
-            headers: internalHeaders(principal, env),
-          }));
+          const r = await f.fetch(
+            new Request(`https://internal${path}`, {
+              headers: internalHeaders(principal, env),
+            })
+          );
           probes[key] = r.ok ? `ok (${r.status})` : `error (${r.status})`;
         } catch (e) {
           probes[key] = `error: ${e instanceof Error ? e.message : String(e)}`;
@@ -592,12 +624,20 @@ export async function dispatchTool(
       );
     }
     case "spine_connector_call": {
-      return svc(env.CONNECTOR, "CONNECTOR", "POST", "/internal/capability/dispatch", principal, env, {
-        tenant_id: principal.tenantId,
-        provider: args.provider,
-        capability: args.capability,
-        params: args.params ?? {},
-      });
+      return svc(
+        env.CONNECTOR,
+        "CONNECTOR",
+        "POST",
+        "/internal/capability/dispatch",
+        principal,
+        env,
+        {
+          tenant_id: principal.tenantId,
+          provider: args.provider,
+          capability: args.capability,
+          params: args.params ?? {},
+        }
+      );
     }
     case "govern_list_approvals": {
       return svc(
@@ -655,7 +695,18 @@ export const TOOL_CATALOG = [
         entity_type: { type: "string" },
         scopes: {
           type: "array",
-          items: { type: "string", enum: ["entity", "relationships", "knowledge", "memory", "evidence", "capabilities", "entity360"] },
+          items: {
+            type: "string",
+            enum: [
+              "entity",
+              "relationships",
+              "knowledge",
+              "memory",
+              "evidence",
+              "capabilities",
+              "entity360",
+            ],
+          },
         },
         relationship_depth: { type: "number", description: "0–32, default 1" },
         projection_id: { type: "string", description: "Default spine.workbench" },
@@ -700,7 +751,8 @@ export const TOOL_CATALOG = [
   },
   {
     name: "iw_kb_write",
-    description: "Create or update a KB article (Markdown). WRITE — capture decisions and learnings.",
+    description:
+      "Create or update a KB article (Markdown). WRITE — capture decisions and learnings.",
     inputSchema: {
       type: "object",
       properties: {
@@ -758,11 +810,16 @@ export const TOOL_CATALOG = [
   },
   {
     name: "iw_proposal_list",
-    description: "List memory proposals in the governance queue (candidate → staging → approved/rejected).",
+    description:
+      "List memory proposals in the governance queue (candidate → staging → approved/rejected).",
     inputSchema: {
       type: "object",
       properties: {
-        status: { type: "string", enum: ["pending", "approved", "rejected", "all"], default: "pending" },
+        status: {
+          type: "string",
+          enum: ["pending", "approved", "rejected", "all"],
+          default: "pending",
+        },
         limit: { type: "number", default: 20 },
       },
     },
@@ -774,7 +831,11 @@ export const TOOL_CATALOG = [
     inputSchema: {
       type: "object",
       properties: {
-        status: { type: "string", enum: ["pending_review", "reviewed", "all"], default: "pending_review" },
+        status: {
+          type: "string",
+          enum: ["pending_review", "reviewed", "all"],
+          default: "pending_review",
+        },
         limit: { type: "number", default: 20 },
       },
     },
@@ -910,7 +971,10 @@ export const TOOL_CATALOG = [
       type: "object",
       properties: {
         message: { type: "string" },
-        model: { type: "string", description: "Workers AI model (default @cf/meta/llama-3.3-70b-instruct-fp8-fast)" },
+        model: {
+          type: "string",
+          description: "Workers AI model (default @cf/meta/llama-3.3-70b-instruct-fp8-fast)",
+        },
         system_prompt: { type: "string" },
         max_tokens: { type: "number", default: 1024 },
         temperature: { type: "number", default: 0.7 },
@@ -948,7 +1012,8 @@ export const TOOL_CATALOG = [
   },
   {
     name: "fabric_health",
-    description: "Probe fabric bindings (Workers AI, Vectorize, AI Search, context-fetch, spine, continuity, signals).",
+    description:
+      "Probe fabric bindings (Workers AI, Vectorize, AI Search, context-fetch, spine, continuity, signals).",
     inputSchema: { type: "object", properties: {} },
     annotations: { category: "fabric", readOnlyHint: true, riskLevel: "low" },
   },
@@ -1018,9 +1083,7 @@ export const TOOL_CATALOG = [
 ] as const;
 
 /** Tool names handled by the dispatch table (spinetools + fabric surface). */
-export const DISPATCHED_TOOLS: ReadonlySet<string> = new Set(
-  TOOL_CATALOG.map((t) => t.name)
-);
+export const DISPATCHED_TOOLS: ReadonlySet<string> = new Set(TOOL_CATALOG.map((t) => t.name));
 
 // ─── REST compatibility map (iw-mcppool /api/* contract) ─────────────────────
 
@@ -1043,7 +1106,10 @@ export const API_ROUTES: Record<string, string> = {
   "POST /api/workflows/trigger": "iw_workflow_trigger",
 };
 
-export function apiRouteToTool(method: string, pathname: string): { tool: string; pathId?: string } | null {
+export function apiRouteToTool(
+  method: string,
+  pathname: string
+): { tool: string; pathId?: string } | null {
   const exact = API_ROUTES[`${method} ${pathname}`];
   if (exact) return { tool: exact };
   if (method === "GET" && pathname.startsWith("/api/kb/article/")) {

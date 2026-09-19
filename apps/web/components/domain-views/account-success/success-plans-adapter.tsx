@@ -30,13 +30,17 @@ export interface SuccessPlansAdapterProps {
 const UNSPECIFIED = "Unspecified";
 
 function planStatus(entity: AuthorizedSpineEntity): string {
-  return (
-    metadataText(entity, "plan_status", "planStatus", "stage") ?? entity.status ?? UNSPECIFIED
-  );
+  return metadataText(entity, "plan_status", "planStatus", "stage") ?? entity.status ?? UNSPECIFIED;
 }
 
 function planProgress(entity: AuthorizedSpineEntity): number | null {
-  const value = metadataNumber(entity, "progress", "percent_complete", "percentComplete", "completion");
+  const value = metadataNumber(
+    entity,
+    "progress",
+    "percent_complete",
+    "percentComplete",
+    "completion"
+  );
   if (value === null) return null;
   return Math.min(100, Math.max(0, value));
 }

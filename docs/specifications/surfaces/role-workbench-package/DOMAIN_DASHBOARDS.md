@@ -19,16 +19,18 @@ The key principle: **Every role sees what matters to THEM first.**
 **Department**: Executive / Company
 
 ### Home / Role Brief KPIs
-| KPI | Source | Refresh |
-|-----|--------|---------|
-| MRR | Finance → Stripe | Real-time |
-| ARR | Finance → Stripe | Real-time |
-| Burn Rate | Finance → QuickBooks | Daily |
-| Runway (months) | Finance → QuickBooks | Daily |
-| Team Size | HR → BambooHR | Weekly |
-| NPS | CS → Delighted | Weekly |
+
+| KPI             | Source               | Refresh   |
+| --------------- | -------------------- | --------- |
+| MRR             | Finance → Stripe     | Real-time |
+| ARR             | Finance → Stripe     | Real-time |
+| Burn Rate       | Finance → QuickBooks | Daily     |
+| Runway (months) | Finance → QuickBooks | Daily     |
+| Team Size       | HR → BambooHR        | Weekly    |
+| NPS             | CS → Delighted       | Weekly    |
 
 ### Signals & Alerts
+
 - Revenue trend vs forecast (deviation > 10% = urgent)
 - Churn rate spike (> 2% monthly = urgent)
 - Funding milestone approaching (runway < 6 months)
@@ -36,6 +38,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Department health score drop (any dept < 7/10)
 
 ### Priority Tasks
+
 - Board preparation (quarterly)
 - Strategic hiring approvals
 - Partnership decisions
@@ -43,6 +46,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Product milestone reviews
 
 ### Twin Context
+
 - Company health score (composite of all dept scores)
 - Department performance comparison
 - Market position and competitive landscape
@@ -56,16 +60,18 @@ The key principle: **Every role sees what matters to THEM first.**
 **Department**: Sales
 
 ### Home / Role Brief KPIs
-| KPI | Source | Refresh |
-|-----|--------|---------|
-| Pipeline Value | CRM → Salesforce/HubSpot | Real-time |
-| Win Rate | CRM | Weekly |
-| Avg Deal Size | CRM | Monthly |
-| Sales Cycle Length | CRM | Monthly |
-| Quota Attainment | CRM | Monthly |
-| Deals Closing This Week | CRM | Real-time |
+
+| KPI                     | Source                   | Refresh   |
+| ----------------------- | ------------------------ | --------- |
+| Pipeline Value          | CRM → Salesforce/HubSpot | Real-time |
+| Win Rate                | CRM                      | Weekly    |
+| Avg Deal Size           | CRM                      | Monthly   |
+| Sales Cycle Length      | CRM                      | Monthly   |
+| Quota Attainment        | CRM                      | Monthly   |
+| Deals Closing This Week | CRM                      | Real-time |
 
 ### Signals & Alerts
+
 - Deals at risk (no activity > 7 days)
 - Stalled opportunities (stage > 14 days)
 - Competitor mentions in deals
@@ -73,6 +79,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Forecast variance > 15%
 
 ### Priority Tasks
+
 - Follow-ups due today
 - Demos scheduled
 - Proposals pending approval
@@ -80,6 +87,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Pipeline reviews
 
 ### Twin Context
+
 - Pipeline health by stage
 - Rep performance comparison
 - Territory coverage analysis
@@ -93,16 +101,18 @@ The key principle: **Every role sees what matters to THEM first.**
 **Department**: Marketing
 
 ### Home / Role Brief KPIs
-| KPI | Source | Refresh |
-|-----|--------|---------|
-| MQLs | Marketing Automation → HubSpot | Real-time |
-| CAC | Finance + Marketing | Monthly |
-| LTV | Finance | Monthly |
-| Campaign ROI | Marketing Automation | Daily |
-| Brand Sentiment | Social Monitoring | Daily |
-| Website Traffic | Analytics → GA4 | Real-time |
+
+| KPI             | Source                         | Refresh   |
+| --------------- | ------------------------------ | --------- |
+| MQLs            | Marketing Automation → HubSpot | Real-time |
+| CAC             | Finance + Marketing            | Monthly   |
+| LTV             | Finance                        | Monthly   |
+| Campaign ROI    | Marketing Automation           | Daily     |
+| Brand Sentiment | Social Monitoring              | Daily     |
+| Website Traffic | Analytics → GA4                | Real-time |
 
 ### Signals & Alerts
+
 - Campaign performance anomaly (spend > 2x return)
 - Content engagement spike (viral potential)
 - Competitor campaign detected
@@ -110,6 +120,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Budget utilization > 80%
 
 ### Priority Tasks
+
 - Campaign launches this week
 - Content approvals pending
 - Budget reviews
@@ -117,6 +128,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Creative brief reviews
 
 ### Twin Context
+
 - Campaign performance by channel
 - Lead quality score trends
 - Content effectiveness metrics
@@ -130,16 +142,18 @@ The key principle: **Every role sees what matters to THEM first.**
 **Department**: Customer Success
 
 ### Home / Role Brief KPIs
-| KPI | Source | Refresh |
-|-----|--------|---------|
-| NRR | Finance → Stripe | Monthly |
-| Gross Retention | Finance → Stripe | Monthly |
+
+| KPI              | Source            | Refresh   |
+| ---------------- | ----------------- | --------- |
+| NRR              | Finance → Stripe  | Monthly   |
+| Gross Retention  | Finance → Stripe  | Monthly   |
 | Health Score Avg | Product Analytics | Real-time |
-| CSAT | Support → Zendesk | Real-time |
-| Time to Value | Product Analytics | Monthly |
-| Renewal Pipeline | CRM | Real-time |
+| CSAT             | Support → Zendesk | Real-time |
+| Time to Value    | Product Analytics | Monthly   |
+| Renewal Pipeline | CRM               | Real-time |
 
 ### Signals & Alerts
+
 - At-risk accounts (health score < 60)
 - Renewal deadlines (next 90 days)
 - Usage drops (> 30% decline)
@@ -147,6 +161,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Expansion signal detected
 
 ### Priority Tasks
+
 - QBRs scheduled this week
 - Renewal conversations
 - Onboarding check-ins
@@ -154,6 +169,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Executive business reviews
 
 ### Twin Context
+
 - Account health heatmap
 - Renewal pipeline by quarter
 - Expansion opportunity tracking
@@ -167,16 +183,18 @@ The key principle: **Every role sees what matters to THEM first.**
 **Department**: Support
 
 ### Home / Role Brief KPIs
-| KPI | Source | Refresh |
-|-----|--------|---------|
-| Ticket Volume | Ticketing → Zendesk | Real-time |
-| First Response Time | Ticketing | Real-time |
-| Resolution Time | Ticketing | Real-time |
-| CSAT | Ticketing | Real-time |
-| SLA Compliance | Ticketing | Real-time |
-| Escalation Count | Ticketing | Real-time |
+
+| KPI                 | Source              | Refresh   |
+| ------------------- | ------------------- | --------- |
+| Ticket Volume       | Ticketing → Zendesk | Real-time |
+| First Response Time | Ticketing           | Real-time |
+| Resolution Time     | Ticketing           | Real-time |
+| CSAT                | Ticketing           | Real-time |
+| SLA Compliance      | Ticketing           | Real-time |
+| Escalation Count    | Ticketing           | Real-time |
 
 ### Signals & Alerts
+
 - SLA breach imminent (response > threshold)
 - Ticket volume spike (> 2x normal)
 - Recurring issue detected (same root cause)
@@ -184,6 +202,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Agent overload (utilization > 90%)
 
 ### Priority Tasks
+
 - Escalations requiring attention
 - Knowledge base updates needed
 - Process improvement opportunities
@@ -191,6 +210,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Shift coverage gaps
 
 ### Twin Context
+
 - Queue health by priority
 - Agent performance comparison
 - Issue trend analysis
@@ -204,16 +224,18 @@ The key principle: **Every role sees what matters to THEM first.**
 **Department**: Finance
 
 ### Home / Role Brief KPIs
-| KPI | Source | Refresh |
-|-----|--------|---------|
-| Cash Flow | Accounting → QuickBooks | Daily |
-| Burn Rate | Accounting | Daily |
-| Runway (months) | Accounting | Daily |
-| Revenue Growth | Accounting | Monthly |
-| Gross Margin | Accounting | Monthly |
-| DSO (Days Sales Outstanding) | Accounting | Monthly |
+
+| KPI                          | Source                  | Refresh |
+| ---------------------------- | ----------------------- | ------- |
+| Cash Flow                    | Accounting → QuickBooks | Daily   |
+| Burn Rate                    | Accounting              | Daily   |
+| Runway (months)              | Accounting              | Daily   |
+| Revenue Growth               | Accounting              | Monthly |
+| Gross Margin                 | Accounting              | Monthly |
+| DSO (Days Sales Outstanding) | Accounting              | Monthly |
 
 ### Signals & Alerts
+
 - Cash position below threshold
 - Expense anomaly detected
 - Invoice overdue (> 30 days)
@@ -221,6 +243,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Compliance deadline approaching
 
 ### Priority Tasks
+
 - Invoice approvals pending
 - Budget reviews
 - Audit preparation
@@ -228,6 +251,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Financial report generation
 
 ### Twin Context
+
 - Cash position and forecast
 - Budget vs actual comparison
 - Revenue and expense trends
@@ -241,16 +265,18 @@ The key principle: **Every role sees what matters to THEM first.**
 **Department**: People / HR
 
 ### Home / Role Brief KPIs
-| KPI | Source | Refresh |
-|-----|--------|---------|
-| Headcount | HRIS → BambooHR | Real-time |
-| Time to Hire | ATS → Greenhouse | Weekly |
-| Attrition Rate | HRIS | Monthly |
+
+| KPI              | Source               | Refresh   |
+| ---------------- | -------------------- | --------- |
+| Headcount        | HRIS → BambooHR      | Real-time |
+| Time to Hire     | ATS → Greenhouse     | Weekly    |
+| Attrition Rate   | HRIS                 | Monthly   |
 | Engagement Score | Survey → Culture Amp | Quarterly |
-| Training Hours | LMS | Monthly |
-| Open Positions | ATS | Real-time |
+| Training Hours   | LMS                  | Monthly   |
+| Open Positions   | ATS                  | Real-time |
 
 ### Signals & Alerts
+
 - High performer at risk (engagement drop)
 - Open position aging (> 45 days)
 - Policy violation detected
@@ -258,6 +284,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Team conflict escalation
 
 ### Priority Tasks
+
 - Interviews scheduled
 - Performance reviews due
 - Onboarding check-ins
@@ -265,6 +292,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Training completions
 
 ### Twin Context
+
 - Team health heatmap
 - Hiring pipeline status
 - Retention risk prediction
@@ -278,16 +306,18 @@ The key principle: **Every role sees what matters to THEM first.**
 **Department**: Legal / Compliance
 
 ### Home / Role Brief KPIs
-| KPI | Source | Refresh |
-|-----|--------|---------|
-| Contracts Pending Review | CLM → Ironclad | Real-time |
-| Compliance Score | Compliance Tool | Weekly |
-| Risk Exposure | Risk Register | Monthly |
-| Days to Close | CLM | Monthly |
-| Review Cycle Time | CLM | Monthly |
-| Policy Compliance | Compliance Tool | Weekly |
+
+| KPI                      | Source          | Refresh   |
+| ------------------------ | --------------- | --------- |
+| Contracts Pending Review | CLM → Ironclad  | Real-time |
+| Compliance Score         | Compliance Tool | Weekly    |
+| Risk Exposure            | Risk Register   | Monthly   |
+| Days to Close            | CLM             | Monthly   |
+| Review Cycle Time        | CLM             | Monthly   |
+| Policy Compliance        | Compliance Tool | Weekly    |
 
 ### Signals & Alerts
+
 - Contract expiration (next 30 days)
 - Compliance deadline approaching
 - Regulatory change detected
@@ -295,6 +325,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Risk score increase
 
 ### Priority Tasks
+
 - Contract reviews pending
 - Policy updates required
 - Compliance audits
@@ -302,6 +333,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Legal research requests
 
 ### Twin Context
+
 - Contract pipeline status
 - Compliance status dashboard
 - Risk register overview
@@ -315,16 +347,18 @@ The key principle: **Every role sees what matters to THEM first.**
 **Department**: Business Operations
 
 ### Home / Role Brief KPIs
-| KPI | Source | Refresh |
-|-----|--------|---------|
-| Process Efficiency | Operations Tool | Weekly |
-| Utilization Rate | Time Tracking | Real-time |
-| Bottleneck Count | Operations Tool | Real-time |
-| Project Health Score | Project Management | Weekly |
-| On-Time Delivery | Project Management | Weekly |
-| Cost per Process | Finance + Operations | Monthly |
+
+| KPI                  | Source               | Refresh   |
+| -------------------- | -------------------- | --------- |
+| Process Efficiency   | Operations Tool      | Weekly    |
+| Utilization Rate     | Time Tracking        | Real-time |
+| Bottleneck Count     | Operations Tool      | Real-time |
+| Project Health Score | Project Management   | Weekly    |
+| On-Time Delivery     | Project Management   | Weekly    |
+| Cost per Process     | Finance + Operations | Monthly   |
 
 ### Signals & Alerts
+
 - Process delay detected (SLA breach)
 - Resource conflict (over-allocation)
 - Capacity issue (> 85% utilization)
@@ -332,6 +366,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Vendor performance issue
 
 ### Priority Tasks
+
 - Process improvement initiatives
 - Resource allocation decisions
 - Capacity planning reviews
@@ -339,6 +374,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Vendor management
 
 ### Twin Context
+
 - Operational health dashboard
 - Resource utilization heatmap
 - Process bottleneck analysis
@@ -352,16 +388,18 @@ The key principle: **Every role sees what matters to THEM first.**
 **Department**: Product / Engineering / IT
 
 ### Home / Role Brief KPIs
-| KPI | Source | Refresh |
-|-----|--------|---------|
-| Deployment Frequency | CI/CD → GitHub Actions | Real-time |
-| Mean Time to Recovery | Monitoring → Datadog | Real-time |
-| Change Failure Rate | CI/CD | Weekly |
-| System Uptime | Monitoring → Datadog | Real-time |
-| Tech Debt Score | Code Analysis | Monthly |
-| Open PRs | Git → GitHub | Real-time |
+
+| KPI                   | Source                 | Refresh   |
+| --------------------- | ---------------------- | --------- |
+| Deployment Frequency  | CI/CD → GitHub Actions | Real-time |
+| Mean Time to Recovery | Monitoring → Datadog   | Real-time |
+| Change Failure Rate   | CI/CD                  | Weekly    |
+| System Uptime         | Monitoring → Datadog   | Real-time |
+| Tech Debt Score       | Code Analysis          | Monthly   |
+| Open PRs              | Git → GitHub           | Real-time |
 
 ### Signals & Alerts
+
 - System outage detected (uptime < 99.9%)
 - Performance degradation (latency > threshold)
 - Security vulnerability discovered
@@ -369,6 +407,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Build failure spike
 
 ### Priority Tasks
+
 - Code reviews pending
 - Deployments scheduled
 - Incident response
@@ -376,6 +415,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Technical debt reduction
 
 ### Twin Context
+
 - System health dashboard
 - Deployment pipeline status
 - Security posture overview
@@ -389,16 +429,18 @@ The key principle: **Every role sees what matters to THEM first.**
 **Department**: Project / Program Management
 
 ### Home / Role Brief KPIs
-| KPI | Source | Refresh |
-|-----|--------|---------|
-| Sprint Velocity | Project Mgmt → Jira | Real-time |
-| On-Time Completion | Project Mgmt | Weekly |
-| Scope Change % | Project Mgmt | Monthly |
-| Resource Utilization | Time Tracking | Real-time |
-| Blocker Count | Project Mgmt | Real-time |
-| Milestone Progress | Project Mgmt | Real-time |
+
+| KPI                  | Source              | Refresh   |
+| -------------------- | ------------------- | --------- |
+| Sprint Velocity      | Project Mgmt → Jira | Real-time |
+| On-Time Completion   | Project Mgmt        | Weekly    |
+| Scope Change %       | Project Mgmt        | Monthly   |
+| Resource Utilization | Time Tracking       | Real-time |
+| Blocker Count        | Project Mgmt        | Real-time |
+| Milestone Progress   | Project Mgmt        | Real-time |
 
 ### Signals & Alerts
+
 - Sprint at risk (velocity < 80% of average)
 - Milestone delay (> 3 days)
 - Dependency conflict detected
@@ -406,6 +448,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Resource bottleneck
 
 ### Priority Tasks
+
 - Sprint planning
 - Status updates
 - Blocker resolution
@@ -413,6 +456,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Risk mitigation
 
 ### Twin Context
+
 - Project health heatmap
 - Team velocity trend
 - Risk register
@@ -426,16 +470,18 @@ The key principle: **Every role sees what matters to THEM first.**
 **Department**: Personal
 
 ### Home / Role Brief KPIs
-| KPI | Source | Refresh |
-|-----|--------|---------|
-| Tasks Completed | Task Manager | Real-time |
-| Goals Progress | Personal Goals | Weekly |
-| Focus Hours | Calendar | Daily |
-| Meeting Load | Calendar | Real-time |
-| Learning Hours | LMS | Weekly |
-| Habit Streak | Habit Tracker | Daily |
+
+| KPI             | Source         | Refresh   |
+| --------------- | -------------- | --------- |
+| Tasks Completed | Task Manager   | Real-time |
+| Goals Progress  | Personal Goals | Weekly    |
+| Focus Hours     | Calendar       | Daily     |
+| Meeting Load    | Calendar       | Real-time |
+| Learning Hours  | LMS            | Weekly    |
+| Habit Streak    | Habit Tracker  | Daily     |
 
 ### Signals & Alerts
+
 - Overdue tasks (> 3 days)
 - Goal gap detected (progress < 50%)
 - Calendar density (> 6 hours meetings)
@@ -443,6 +489,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Habit streak broken
 
 ### Priority Tasks
+
 - Personal goals review
 - Habit tracking
 - Learning plan updates
@@ -450,6 +497,7 @@ The key principle: **Every role sees what matters to THEM first.**
 - Skill development
 
 ### Twin Context
+
 - Personal productivity dashboard
 - Goal alignment status
 - Energy management insights
@@ -517,20 +565,20 @@ Every role gets the same **16 canonical sections** in their sidebar, but the **H
 
 ## Role-Specific Portfolio Mapping
 
-| Role | Portfolio Section | Portfolio View | Primary Entity | Key Entities |
-|------|-------------------|----------------|----------------|--------------|
-| Founder | Strategic Objective Portfolio | `work/strategy` | Strategic Objective | Initiative; KPI; Company Risk |
-| Sales | Opportunity Portfolio | `work/sales` | Opportunity | Lead; Account; Contact; Pipeline Stage |
-| Marketing | Campaign Portfolio | `work/marketing` | Campaign | Audience; Lead; Content Asset; Channel |
-| Customer Success | Account Portfolio | `work/customer-success` | Account | Contact; Health Snapshot; Renewal |
-| Support | Ticket Portfolio | `work/support` | Ticket | Account; Contact; Incident; SLA |
-| Finance | Invoice Portfolio | `work/finance` | Invoice | Financial Account; Customer; Vendor |
-| Human Resources | Employee Portfolio | `work/hr` | Employee | Candidate; Position; Department |
-| Legal | Contract Portfolio | `work/legal` | Contract | Matter; Clause; Obligation |
-| Business Operations | Process Portfolio | `work/operations` | Process | Workflow; Request; Task |
-| Technology | Service Portfolio | `work/engineering` | Service | Application; Repository; Pull Request |
-| Project Management | Project Portfolio | `work/projects` | Project | Program; Milestone; Work Item |
-| Personal | Personal Task Portfolio | `personal` | Personal Task | Personal Goal; Note; Personal Document |
+| Role                | Portfolio Section             | Portfolio View          | Primary Entity      | Key Entities                           |
+| ------------------- | ----------------------------- | ----------------------- | ------------------- | -------------------------------------- |
+| Founder             | Strategic Objective Portfolio | `work/strategy`         | Strategic Objective | Initiative; KPI; Company Risk          |
+| Sales               | Opportunity Portfolio         | `work/sales`            | Opportunity         | Lead; Account; Contact; Pipeline Stage |
+| Marketing           | Campaign Portfolio            | `work/marketing`        | Campaign            | Audience; Lead; Content Asset; Channel |
+| Customer Success    | Account Portfolio             | `work/customer-success` | Account             | Contact; Health Snapshot; Renewal      |
+| Support             | Ticket Portfolio              | `work/support`          | Ticket              | Account; Contact; Incident; SLA        |
+| Finance             | Invoice Portfolio             | `work/finance`          | Invoice             | Financial Account; Customer; Vendor    |
+| Human Resources     | Employee Portfolio            | `work/hr`               | Employee            | Candidate; Position; Department        |
+| Legal               | Contract Portfolio            | `work/legal`            | Contract            | Matter; Clause; Obligation             |
+| Business Operations | Process Portfolio             | `work/operations`       | Process             | Workflow; Request; Task                |
+| Technology          | Service Portfolio             | `work/engineering`      | Service             | Application; Repository; Pull Request  |
+| Project Management  | Project Portfolio             | `work/projects`         | Project             | Program; Milestone; Work Item          |
+| Personal            | Personal Task Portfolio       | `personal`              | Personal Task       | Personal Goal; Note; Personal Document |
 
 ---
 

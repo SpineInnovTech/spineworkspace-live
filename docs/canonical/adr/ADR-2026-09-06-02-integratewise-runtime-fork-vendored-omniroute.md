@@ -5,7 +5,7 @@
 
 ## Context
 
-ADR-01 accepted *containment*: keep `iw-mcp` as the public product surface and treat upstream
+ADR-01 accepted _containment_: keep `iw-mcp` as the public product surface and treat upstream
 OmniRoute as an internal, replaceable dependency. It deferred forking as "a platform investment,
 not a migration," and listed the preconditions that would make a single-runtime architecture sound:
 IW-owned fork and release process, a native MCP registration contract, multi-tenancy with isolation
@@ -49,7 +49,7 @@ Canonical IntegrateWise Spine
 Boundary: **runtime, composition, interaction, execution** inside the fork;
 **business truth, continuity, governance, durable memory** in the Spine.
 
-Clarification: this moves *capabilities and runtime hosting* into the fork. It does **not** move
+Clarification: this moves _capabilities and runtime hosting_ into the fork. It does **not** move
 canonical Spine data, organizational truth, customer identity, permissions, decision records, or
 governance authority out of the Spine.
 
@@ -64,7 +64,7 @@ localhost:20128  →  IntegrateWise Runtime (context: local)  →  Spine APIs
 ```
 
 Local persistent config, a development tenant, full `iw_*` tool family, no public exposure.
-Loss of strict production tenancy is acceptable here; loss of tenant *propagation* is not.
+Loss of strict production tenancy is acceptable here; loss of tenant _propagation_ is not.
 
 ### Type 2 — Cloud (production)
 
@@ -77,30 +77,30 @@ rollback. Replaces the upstream single-instance/local-SQLite assumption.
 
 ### Running profile sync
 
-| Layer | Mechanism | Direction |
-|---|---|---|
+| Layer                                                    | Mechanism                                                                                                                                       | Direction                        |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
 | Runtime config (providers, routing, combos, compression) | `omniroute config contexts` profiles + `omniroute sync push/pull/diff/resolve`, `bundle`/`import` for portable transfer, `sync tokens` for auth | local ↔ cloud, conflict-resolved |
-| IW capability bundle (tools, agents, skills, workflows) | versioned package in the fork; one artifact deployed to both postures | fork → both |
-| Desk/global registries | `spine-desk/config` + continuity engine; per-machine overrides via the existing `mcp-global.local.json` pattern | global → per-machine |
-| Desk state | existing HMAC webhook sync + `com.integratewise.spine-sync` poller | both ways |
-| **Secrets** | **never synced** — `${VAR}` refs only; values in Keychain / `~/.iw-env.sh` per machine, production secret manager in cloud | per-environment |
+| IW capability bundle (tools, agents, skills, workflows)  | versioned package in the fork; one artifact deployed to both postures                                                                           | fork → both                      |
+| Desk/global registries                                   | `spine-desk/config` + continuity engine; per-machine overrides via the existing `mcp-global.local.json` pattern                                 | global → per-machine             |
+| Desk state                                               | existing HMAC webhook sync + `com.integratewise.spine-sync` poller                                                                              | both ways                        |
+| **Secrets**                                              | **never synced** — `${VAR}` refs only; values in Keychain / `~/.iw-env.sh` per machine, production secret manager in cloud                      | per-environment                  |
 
 Rule: profiles and capability bundles sync; **credentials and tenant data do not**.
 
 ## What moves into the fork
 
-| Existing capability | New home | Becomes usable as |
-|---|---|---|
-| `iw_spine_tools_mcp` wrappers | native MCP tool registry | first-class typed tools under `iw_*` |
-| Continuity assembler | runtime plugin calling Spine APIs | `iw_get_continuity_bundle` |
-| Context retrieval | Spine context plugin | scoped retrieval + context assembly |
-| Entity/business-context logic | entity + relationship plugin | entity 360, resolution, relationships, account activity |
-| Memory promotion / KB ops | governed Spine-memory plugin | direct writes converted to propose→approve→execute |
-| Hermes / domain agents | A2A agent registry | agent cards invoked via runtime orchestrator |
-| IW skills | skill packages | runtime-native, calling back to Spine for authoritative context |
-| Workflows | orchestrator workflow registry | resumable, with policy + audit hooks |
-| Cognitive stack | context/cognition adapters | interpretation in runtime, validated outputs persisted to Spine |
-| Model/provider config | native OmniRoute facilities | reused, never duplicated |
+| Existing capability           | New home                          | Becomes usable as                                               |
+| ----------------------------- | --------------------------------- | --------------------------------------------------------------- |
+| `iw_spine_tools_mcp` wrappers | native MCP tool registry          | first-class typed tools under `iw_*`                            |
+| Continuity assembler          | runtime plugin calling Spine APIs | `iw_get_continuity_bundle`                                      |
+| Context retrieval             | Spine context plugin              | scoped retrieval + context assembly                             |
+| Entity/business-context logic | entity + relationship plugin      | entity 360, resolution, relationships, account activity         |
+| Memory promotion / KB ops     | governed Spine-memory plugin      | direct writes converted to propose→approve→execute              |
+| Hermes / domain agents        | A2A agent registry                | agent cards invoked via runtime orchestrator                    |
+| IW skills                     | skill packages                    | runtime-native, calling back to Spine for authoritative context |
+| Workflows                     | orchestrator workflow registry    | resumable, with policy + audit hooks                            |
+| Cognitive stack               | context/cognition adapters        | interpretation in runtime, validated outputs persisted to Spine |
+| Model/provider config         | native OmniRoute facilities       | reused, never duplicated                                        |
 
 ## What stays in the Spine
 
@@ -196,25 +196,25 @@ reconciliation and canonical memory stay in the Spine.
 
 Not complete when components compile or render. Complete when all pass:
 
-| Area | Acceptance condition |
-|---|---|
-| Local runtime | a developer starts the owned runtime locally and an MCP client connects |
-| Tool discovery | client discovers authorized `iw_*` tools and does **not** discover admin tools |
-| Context | a scoped request returns a sourced, tenant-correct continuity bundle |
-| Entity intelligence | resolution and entity-360 return current relationships and work context |
-| Agents | an A2A task delegates to an IW agent and returns traceable artifacts |
-| Model routing | runtime uses OmniRoute provider routing with no duplicate IW routing logic |
-| Governance | a write transitions propose → approval → execution → verification |
-| Security | cross-tenant calls fail; token/scope checks enforced; admin tools externally inaccessible |
-| Audit | every action carries principal, tenant, correlation ID, model/agent/tool trace, input provenance, outcome |
-| Deployment | `mcp.integratewise.ai` reaches the owned runtime via Cloudflare with health checks and rollback |
-| Reliability | restart/retry preserves durable workflow/action state in the Spine, not local runtime memory |
-| **Dual posture** | **Mac local and cloud run the same bundle; profile sync converges; secrets never sync** |
+| Area                | Acceptance condition                                                                                      |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| Local runtime       | a developer starts the owned runtime locally and an MCP client connects                                   |
+| Tool discovery      | client discovers authorized `iw_*` tools and does **not** discover admin tools                            |
+| Context             | a scoped request returns a sourced, tenant-correct continuity bundle                                      |
+| Entity intelligence | resolution and entity-360 return current relationships and work context                                   |
+| Agents              | an A2A task delegates to an IW agent and returns traceable artifacts                                      |
+| Model routing       | runtime uses OmniRoute provider routing with no duplicate IW routing logic                                |
+| Governance          | a write transitions propose → approval → execution → verification                                         |
+| Security            | cross-tenant calls fail; token/scope checks enforced; admin tools externally inaccessible                 |
+| Audit               | every action carries principal, tenant, correlation ID, model/agent/tool trace, input provenance, outcome |
+| Deployment          | `mcp.integratewise.ai` reaches the owned runtime via Cloudflare with health checks and rollback           |
+| Reliability         | restart/retry preserves durable workflow/action state in the Spine, not local runtime memory              |
+| **Dual posture**    | **Mac local and cloud run the same bundle; profile sync converges; secrets never sync**                   |
 
 ## Consequences
 
 - ADR-2026-09-06-01 is **superseded**. Containment was correct while the fork was unfunded; it is
-  no longer the target. `iw-mcp` becomes the curated customer catalog *within* the owned runtime
+  no longer the target. `iw-mcp` becomes the curated customer catalog _within_ the owned runtime
   rather than a separate gateway.
 - `mcp.integratewise.ai` is repointed **only after** the six primitives exist and the acceptance
   table passes. Until then it continues to terminate at the current IW-owned service, and the fork

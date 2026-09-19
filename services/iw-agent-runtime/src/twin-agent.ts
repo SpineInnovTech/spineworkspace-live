@@ -362,8 +362,7 @@ export class TwinAgent extends Agent<Env, TwinState> {
           {
             role: "user",
             content:
-              params?.focus ||
-              "daily priorities, open signals, recent decisions, founder context",
+              params?.focus || "daily priorities, open signals, recent decisions, founder context",
           },
         ],
       },

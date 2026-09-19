@@ -30,8 +30,6 @@ describe("projection-engine barrel re-exports (context-fetch drift guard)", () =
 
   it("re-exports computePriorityRank from the package entry", () => {
     expect(typeof (barrel as Record<string, unknown>).computePriorityRank).toBe("function");
-    expect((barrel as Record<string, unknown>).computePriorityRank).toBe(
-      directComputePriorityRank
-    );
+    expect((barrel as Record<string, unknown>).computePriorityRank).toBe(directComputePriorityRank);
   });
 });

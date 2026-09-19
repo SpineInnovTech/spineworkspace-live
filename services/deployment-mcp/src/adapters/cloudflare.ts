@@ -6,7 +6,13 @@
  * Deploys run through the Cloudflare REST API — Workers cannot exec `wrangler`.
  */
 
-import type { ProviderAdapter, DeploySpec, DeployResult, VerifyResult, RollbackResult } from "./index";
+import type {
+  ProviderAdapter,
+  DeploySpec,
+  DeployResult,
+  VerifyResult,
+  RollbackResult,
+} from "./index";
 
 const API_BASE = "https://api.cloudflare.com/client/v4";
 
@@ -20,7 +26,9 @@ export class CloudflareAdapter implements ProviderAdapter {
 
   private assertConfigured(): void {
     if (!this.apiToken || !this.accountId) {
-      throw new Error("CREDENTIALS_UNAVAILABLE: Cloudflare credentials are held by the Deployment MCP; set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID via wrangler secret put");
+      throw new Error(
+        "CREDENTIALS_UNAVAILABLE: Cloudflare credentials are held by the Deployment MCP; set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID via wrangler secret put"
+      );
     }
   }
 

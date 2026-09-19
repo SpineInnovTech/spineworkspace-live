@@ -36,7 +36,7 @@ The canon's description was accurate: `services/gateway/src/adk-middleware.ts` f
 runtime (lines 114–128) with no Governance call, no Hermes and no authority check in 362 lines.
 
 But it was **dead code** — nothing imported it outside its own test, and it was absent from the
-Gateway's `index.ts` and `runtime-wiring.ts`. It was a *latent* bypass waiting to be wired by
+Gateway's `index.ts` and `runtime-wiring.ts`. It was a _latent_ bypass waiting to be wired by
 someone who assumed it worked, not an active hole.
 
 The correct action was therefore deletion, not redesign. The file and its test were removed; no
@@ -49,7 +49,7 @@ dangling references remain.
 orchestration node bypasses Pipeline promotion; an arbitrary HTTP node bypasses capability
 resolution and Governance. The n8n-first path is gone from the orchestrator.
 
-*Loose end:* the string `n8n` still appears in `services/hermes/src/types.ts` and `index.ts`.
+_Loose end:_ the string `n8n` still appears in `services/hermes/src/types.ts` and `index.ts`.
 Probably inert handoff-adapter typing, but unread — it should be removed or explicitly scoped so
 the next audit does not re-flag it.
 
@@ -58,12 +58,12 @@ the next audit does not re-flag it.
 Not a drift. This is the strongest part of the codebase and matches the canon's authority boundary
 precisely.
 
-- `services/capability/src/index.ts:51` — *"Descriptive catalogue only. Resolution, governance and
-  approval happen in the Governance service."*
+- `services/capability/src/index.ts:51` — _"Descriptive catalogue only. Resolution, governance and
+  approval happen in the Governance service."_
 - `services/govern/src/index.ts` — owns `/v1/capability/prepare`, `/v1/approvals`,
   `/v1/authority/{decisions, approvals/consume, idempotency/claim, reconciliations}`
-- `services/hermes/src/authority.ts:2` — *"Hermes reads its authority from Governance, never from
-  itself."* Line 115 **fails closed**: a Governance outage is refused rather than read as
+- `services/hermes/src/authority.ts:2` — _"Hermes reads its authority from Governance, never from
+  itself."_ Line 115 **fails closed**: a Governance outage is refused rather than read as
   "not replayed."
 - `services/gateway/src/workbench-capabilities.ts:928,462` — plans are prepared and signed before
   reaching an approval surface; status `pending_approval`.
@@ -72,7 +72,7 @@ precisely.
 
 ### MCP Pool staying out of the core data path — NOT VERIFIED
 
-The *shape* is right: `services/mcp-pool/src/` is built as a registry and router
+The _shape_ is right: `services/mcp-pool/src/` is built as a registry and router
 (`registry.ts`, `pool.ts`, `invocation-router.ts`, `manifest-loader.ts`, `health-monitor.ts`),
 and the Workbench data plane runs through Projection and context-fetch on separate Gateway routes.
 `services/gateway/src/index.ts:1687` confirms `/api/v1/capabilities/resolve` is introspection, not
@@ -87,24 +87,24 @@ document exists to prevent.
 
 ## Nine planes → code
 
-| # | Plane | Status | Implementation |
-|---|---|---|---|
-| 1 | **Identity & Authority** | Question | `packages/auth`, `packages/rbac`, `packages/tenancy`, `services/tenants`, `apps/one-access`, `apps/one-access-console`, `apps/auth` |
-| 2 | **Ecosystem & Integration** | Aligned | `services/connector`, `connector-sync`, `mcp-connector`, `webhook-ingress`, `marketplace-installation`, `packages/connectors`, `packages/connector-contracts` |
-| 3 | **Discovery & Activation** | **Gap** | `apps/activation` (UI), `gateway/platform-discovery.ts`, `gateway/platform-catalog.ts` |
-| 4 | **Ingestion & Normalization** | Aligned | `services/gateway`, `loader`, `normalizer`, `pipeline`, `store`, `folder-watcher`, `packages/loader`, `packages/normalizer` |
-| 5 | **Spine & Continuity** | **Gap** | `services/spine`, `knowledge`, `continuity`, `context`, `signals`, `packages/spine-schema`, `spine-entities`, `hermes-spine-memory` |
-| 6 | **Projection & Experience** | Naming | `packages/projection-engine`, `projection-contracts`, `services/projection`, `context-fetch`, `packages/workbenches`, `apps/web`, `apps/workspace` |
-| 7 | **Cognitive & Agent Runtime** | Partial | `services/twin-orchestrator`, `iw-agent-runtime`, `agent-registry`, `intelligence`, `packages/adk`, `packages/model-gateway` |
-| 8 | **Capability & Governance** | Strongest | `services/capability`, `govern`, `mcp-pool`, `packages/lib/capability-fabric`, `packages/spine-network` |
-| 9 | **Execution & Closure** | Aligned | `services/hermes`, `services/pipeline/promotion`, `packages/core/execution-orchestrator`, `services/workflow` |
+| #   | Plane                         | Status    | Implementation                                                                                                                                                |
+| --- | ----------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Identity & Authority**      | Question  | `packages/auth`, `packages/rbac`, `packages/tenancy`, `services/tenants`, `apps/one-access`, `apps/one-access-console`, `apps/auth`                           |
+| 2   | **Ecosystem & Integration**   | Aligned   | `services/connector`, `connector-sync`, `mcp-connector`, `webhook-ingress`, `marketplace-installation`, `packages/connectors`, `packages/connector-contracts` |
+| 3   | **Discovery & Activation**    | **Gap**   | `apps/activation` (UI), `gateway/platform-discovery.ts`, `gateway/platform-catalog.ts`                                                                        |
+| 4   | **Ingestion & Normalization** | Aligned   | `services/gateway`, `loader`, `normalizer`, `pipeline`, `store`, `folder-watcher`, `packages/loader`, `packages/normalizer`                                   |
+| 5   | **Spine & Continuity**        | **Gap**   | `services/spine`, `knowledge`, `continuity`, `context`, `signals`, `packages/spine-schema`, `spine-entities`, `hermes-spine-memory`                           |
+| 6   | **Projection & Experience**   | Naming    | `packages/projection-engine`, `projection-contracts`, `services/projection`, `context-fetch`, `packages/workbenches`, `apps/web`, `apps/workspace`            |
+| 7   | **Cognitive & Agent Runtime** | Partial   | `services/twin-orchestrator`, `iw-agent-runtime`, `agent-registry`, `intelligence`, `packages/adk`, `packages/model-gateway`                                  |
+| 8   | **Capability & Governance**   | Strongest | `services/capability`, `govern`, `mcp-pool`, `packages/lib/capability-fabric`, `packages/spine-network`                                                       |
+| 9   | **Execution & Closure**       | Aligned   | `services/hermes`, `services/pipeline/promotion`, `packages/core/execution-orchestrator`, `services/workflow`                                                 |
 
 ### Plane notes
 
 **1 — Identity & Authority.** Well covered, with one open question: the Gateway carries **both**
 `clerk-auth.ts` and `descope-auth.ts`. "One Auth" with two identity providers wired needs a stated
-reason — mid-migration, or deliberate IdP layering — or it becomes a drift by accident. *Needs a
-founder or engineering answer, not a code change.*
+reason — mid-migration, or deliberate IdP layering — or it becomes a drift by accident. _Needs a
+founder or engineering answer, not a code change._
 
 **3 — Discovery & Activation.** The weakest plane. **Activation Bridge** — the canon's runtime
 configuration compiler, distinct from the human-facing Activation Manager — has zero presence by
@@ -119,7 +119,7 @@ not labelled as such in code — a vocabulary gap, not a capability one.
 not: only **two** memory scopes exist where canon mandates three. See `G-01`, `G-02`.
 
 **6 — Projection.** Projection Engine and Active Context Bundle both exist and are wired.
-"Workbench Contract" does not exist under that name. The word *Workbench* is overloaded — see
+"Workbench Contract" does not exist under that name. The word _Workbench_ is overloaded — see
 `G-04`.
 
 **7 — Cognitive & Agent Runtime.** Twin, ADK and model routing are present. **Spine Agents** as
@@ -157,7 +157,7 @@ Ranked by structural consequence, not by effort.
 
 **Was:** `packages/hermes-spine-memory/src/types.ts:29` defined
 `MemoryScope = "personal" | "org"`, and the namespace header described `personal:user:{id}` as
-holding *"twin chat history, personal notes"* — one namespace, two participants. `routeTwinMemory()`
+holding _"twin chat history, personal notes"_ — one namespace, two participants. `routeTwinMemory()`
 could only route Twin into `personal` or `org`; AI had no namespace of its own.
 
 **Now:** three scopes — `org` (tenant-addressed), `personal` (user-addressed), `ai`
@@ -201,14 +201,15 @@ Two live documents, two different models — and this is the drift that caused t
 problem.
 
 **Code / docs:**
-- `apps/web/public/docs/architecture/PRODUCT_FRAMING_LOCK.md` §8, §15 — defines *Twin Workbench*
+
+- `apps/web/public/docs/architecture/PRODUCT_FRAMING_LOCK.md` §8, §15 — defines _Twin Workbench_
   as "the agentic work environment used by the user's Twin." Per-user, Twin-owned. Was still
   marked **CURRENT PRODUCT FRAMING**.
-- `docs/architecture/SPINEWORKSPACE_CANONICAL_PRODUCT_MANUAL.md` — headed *"THE DEFINITIVE
-  END-STATE MODEL… frozen source of truth."* Lists **Twin Workbench** as architectural layer 10
+- `docs/architecture/SPINEWORKSPACE_CANONICAL_PRODUCT_MANUAL.md` — headed _"THE DEFINITIVE
+  END-STATE MODEL… frozen source of truth."_ Lists **Twin Workbench** as architectural layer 10
   and **Coworker** as layer 9.
 
-**Canon:** *Twin is not the AI Workbench.* Twin is the human-facing AI coworker operating inside
+**Canon:** _Twin is not the AI Workbench._ Twin is the human-facing AI coworker operating inside
 the AI Workbench, which hosts Twin **and** Spine Agents.
 
 **Decision:** [ADR-2026-08-31-01](adr/ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md).
@@ -216,11 +217,11 @@ Both documents have been stamped superseded.
 
 **Coworker — RESOLVED against the Founder Canon.** This was previously recorded as needing a
 founder decision. The Founder Canon settles it: "coworker" appears only as a **common noun
-describing Twin** — *"Twin is the human-facing contextual AI coworker operating within the AI
-Workbench"* (§0.3 item 6, §32) — never as a distinct layer or component. Appendix C item 5 names
+describing Twin** — _"Twin is the human-facing contextual AI coworker operating within the AI
+Workbench"_ (§0.3 item 6, §32) — never as a distinct layer or component. Appendix C item 5 names
 the human-AI interface as **Twin**, with no Coworker beside it.
 
-So the Product Manual's layer-9 *Coworker* is **retired, absorbed into Twin**. Not a separate
+So the Product Manual's layer-9 _Coworker_ is **retired, absorbed into Twin**. Not a separate
 concept, not a second orchestration authority.
 
 ---
@@ -247,11 +248,11 @@ deployment change.
 
 **There are at least three senses in play, not two:**
 
-| Sense | Where | Example values |
-|---|---|---|
-| Participant class *(canon)* | `00-INTEGRATEWISE-CANON.md` | Human Workbench, AI Workbench |
-| Department / domain *(live)* | `packages/workbench-config`, `packages/workbenches` | cs, finance, engineering, founder |
-| Surface / modality *(live)* | `apps/web/components/workbenches/` | email, calendar, tasks, inbox, approvals |
+| Sense                        | Where                                               | Example values                           |
+| ---------------------------- | --------------------------------------------------- | ---------------------------------------- |
+| Participant class _(canon)_  | `00-INTEGRATEWISE-CANON.md`                         | Human Workbench, AI Workbench            |
+| Department / domain _(live)_ | `packages/workbench-config`, `packages/workbenches` | cs, finance, engineering, founder        |
+| Surface / modality _(live)_  | `apps/web/components/workbenches/`                  | email, calendar, tasks, inbox, approvals |
 
 ### Action taken
 
@@ -269,7 +270,7 @@ all pre-existing unresolved imports in an unbuilt workspace).
 
 **The live departmental surface keeps its name.** Renaming it would touch ~315 files plus Gateway
 CORS and hostname routing, to resolve a vocabulary concern. That is a bad trade, and the canon does
-not require it — canon requires that *Workbench* mean participant class in canonical documents and
+not require it — canon requires that _Workbench_ mean participant class in canonical documents and
 new work, not that every existing identifier be rewritten.
 
 Note the live app layer already disambiguates better than the dead type did:
@@ -352,18 +353,19 @@ Largely a **topology** gap — most contracts exist, they are simply not collect
 
 ---
 
-## G-10 · The continuity substrate is designed but unwired — **HIGH** *(new, found 2026-08-31)*
+## G-10 · The continuity substrate is designed but unwired — **HIGH** _(new, found 2026-08-31)_
 
 AI continuity has no persistent home. Neither candidate substrate is live.
 
 **Code:**
+
 - `packages/hermes-spine-memory` — a complete CouchDB substrate (client, namespaces, continuity
   object CRUD) with **zero consumers**. Nothing imports it.
 - `services/continuity` — binds `env.DB` (D1) exclusively. Its `wrangler.toml` carries the note
-  *"SUPABASE_* secrets removed — service uses env.DB (D1) exclusively (DECISION 22)"*, and
+  _"SUPABASE\__ secrets removed — service uses env.DB (D1) exclusively (DECISION 22)"\*, and
   `src/couchdb.ts` no longer exists.
-- `apps/web/lib/core/twin-memory/store.ts` — in-memory `Map` implementation, headed *"Production:
-  Replace with Supabase or database backend."*
+- `apps/web/lib/core/twin-memory/store.ts` — in-memory `Map` implementation, headed _"Production:
+  Replace with Supabase or database backend."_
 
 **Consequence:** the three-domain model now exists correctly in types (`G-01`), but nothing writes
 through it. Twin's working memory does not survive a process restart.
@@ -380,12 +382,12 @@ alongside `services/continuity`, or something else. This is an architecture choi
 
 ## A note on "memory scope" meaning three different things
 
-Not a gap, but a trap for the next reader. Three unrelated axes share the word *scope*:
+Not a gap, but a trap for the next reader. Three unrelated axes share the word _scope_:
 
-| Location | Axis | Values |
-|---|---|---|
-| `packages/hermes-spine-memory` | **Ownership / continuity domain** | `org`, `personal`, `ai` |
-| `apps/web/lib/core/twin-memory/types.ts` | **Durability / lifetime** | `SESSION`, `WORKING`, `LONG_TERM`, `ORGANIZATIONAL` |
+| Location                                           | Axis                                        | Values                                              |
+| -------------------------------------------------- | ------------------------------------------- | --------------------------------------------------- |
+| `packages/hermes-spine-memory`                     | **Ownership / continuity domain**           | `org`, `personal`, `ai`                             |
+| `apps/web/lib/core/twin-memory/types.ts`           | **Durability / lifetime**                   | `SESSION`, `WORKING`, `LONG_TERM`, `ORGANIZATIONAL` |
 | `packages/context-contracts/src/active-context.ts` | **Retrieval facet** (Active Context Bundle) | `session`, `user`, `work`, `entity`, `organization` |
 
 Only the first is the canonical three-domain model. The other two are legitimate but differently
@@ -398,9 +400,9 @@ identical to `org`. Renaming is deferred — recorded so nobody "fixes" the wron
 
 Recorded because they need an answer from someone, not a code change from anyone.
 
-| # | Question |
-|---|---|
+| #   | Question                                                                                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Q-1 | The Gateway carries both `clerk-auth.ts` and `descope-auth.ts`. Is "One Auth" with two IdPs a migration in flight, deliberate layering, or accidental drift? |
-| Q-2 | Is MCP Pool in the L1 read path? Requires tracing, not opinion. |
+| Q-2 | Is MCP Pool in the L1 read path? Requires tracing, not opinion.                                                                                              |
 
-**Closed:** *"Is Coworker an aspect of Twin, or retired?"* — answered by the Founder Canon. Retired, absorbed into Twin. See `G-03`.
+**Closed:** _"Is Coworker an aspect of Twin, or retired?"_ — answered by the Founder Canon. Retired, absorbed into Twin. See `G-03`.

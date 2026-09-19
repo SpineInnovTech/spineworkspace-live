@@ -32,9 +32,7 @@ const UNSPECIFIED = "unspecified";
 // without a status land in an explicit unspecified column rather than being
 // assigned one. Quarter, theme, owner, priority, and effort render verbatim.
 export function RoadmapAdapter(props: RoadmapAdapterProps) {
-  const items = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "feature"
-  );
+  const items = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "feature");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty roadmap" className="rounded-lg border p-4 text-sm">
@@ -52,9 +50,8 @@ export function RoadmapAdapter(props: RoadmapAdapterProps) {
 
   const groups = new Map<string, AuthorizedSpineEntity[]>();
   for (const entity of items) {
-    const status = (
-      entity.status ?? metadataText(entity, "status", "stage")
-    )?.toLowerCase() ?? UNSPECIFIED;
+    const status =
+      (entity.status ?? metadataText(entity, "status", "stage"))?.toLowerCase() ?? UNSPECIFIED;
     groups.set(status, [...(groups.get(status) ?? []), entity]);
   }
   const unspecified = groups.get(UNSPECIFIED)?.length ?? 0;
@@ -90,9 +87,7 @@ export function RoadmapAdapter(props: RoadmapAdapterProps) {
                 <span className="text-xs font-semibold capitalize">
                   {status.replace(/_/g, " ")}
                 </span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {records.length}
-                </span>
+                <span className="font-mono text-xs text-muted-foreground">{records.length}</span>
               </div>
               {records.map((entity) => {
                 const quarter = metadataText(entity, "quarter", "cycle");

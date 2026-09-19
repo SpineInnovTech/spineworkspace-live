@@ -465,9 +465,21 @@ const BASE_MCP_TOOL_DEFINITIONS: Tool[] = [
       type: "object",
       required: ["intent"],
       properties: {
-        intent: { type: "string", minLength: 1, description: "Natural-language intent, e.g. 'customer renewal'" },
-        domain: { type: "string", description: "Optional: restrict to a capability domain (crm, communication, engineering…)" },
-        include_unavailable: { type: "boolean", default: false, description: "Include candidates whose integrations are not lifecycle-eligible" },
+        intent: {
+          type: "string",
+          minLength: 1,
+          description: "Natural-language intent, e.g. 'customer renewal'",
+        },
+        domain: {
+          type: "string",
+          description:
+            "Optional: restrict to a capability domain (crm, communication, engineering…)",
+        },
+        include_unavailable: {
+          type: "boolean",
+          default: false,
+          description: "Include candidates whose integrations are not lifecycle-eligible",
+        },
         limit: { type: "integer", minimum: 1, maximum: 25, default: 10 },
       },
     },
@@ -482,7 +494,10 @@ const BASE_MCP_TOOL_DEFINITIONS: Tool[] = [
       properties: {
         tenant_id: { type: "string", minLength: 1 },
         state: { type: "string", description: "Optional: filter by lifecycle state" },
-        owner_plane: { type: "string", description: "Optional: filter by plane (spine-capability, engineering, workflow…)" },
+        owner_plane: {
+          type: "string",
+          description: "Optional: filter by plane (spine-capability, engineering, workflow…)",
+        },
         include_deprecated: { type: "boolean", default: false },
         limit: { type: "integer", minimum: 1, maximum: 200, default: 100 },
       },

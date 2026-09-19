@@ -27,7 +27,11 @@ interface ConfigureStepProps {
   onComplete: (preferences: ConfigurePreferences) => void;
 }
 
-const POSTURES: Array<{ id: ConfigurePreferences["governancePosture"]; label: string; detail: string }> = [
+const POSTURES: Array<{
+  id: ConfigurePreferences["governancePosture"];
+  label: string;
+  detail: string;
+}> = [
   {
     id: "standard",
     label: "Standard",
@@ -45,7 +49,11 @@ const POSTURES: Array<{ id: ConfigurePreferences["governancePosture"]; label: st
   },
 ];
 
-const DEPTHS: Array<{ id: ConfigurePreferences["projectionDepth"]; label: string; detail: string }> = [
+const DEPTHS: Array<{
+  id: ConfigurePreferences["projectionDepth"];
+  label: string;
+  detail: string;
+}> = [
   { id: "summary", label: "Summary", detail: "Headline metrics and queues only." },
   { id: "standard", label: "Standard", detail: "Metrics, lists, and entity context." },
   { id: "deep", label: "Deep", detail: "Full relationship graphs and histories." },
@@ -114,7 +122,13 @@ export function ConfigureStep({ department, initial, onComplete }: ConfigureStep
       <div className="flex justify-end">
         <button
           type="button"
-          onClick={() => onComplete({ governancePosture: posture, projectionDepth: depth, primaryDomain: department })}
+          onClick={() =>
+            onComplete({
+              governancePosture: posture,
+              projectionDepth: depth,
+              primaryDomain: department,
+            })
+          }
           className="px-4 py-2 text-sm rounded-lg bg-primary text-primary-foreground hover:shadow"
         >
           Save and continue

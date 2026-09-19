@@ -28,9 +28,7 @@ export interface CampaignsFormsAdapterProps {
 // rate are independent authorized fields. Conversion rate is never
 // recomputed from submissions and no form-effectiveness verdict is inferred.
 export function CampaignsFormsAdapter(props: CampaignsFormsAdapterProps) {
-  const records = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "form"
-  );
+  const records = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "form");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty forms" className="rounded-lg border p-4 text-sm">
@@ -93,8 +91,7 @@ export function CampaignsFormsAdapter(props: CampaignsFormsAdapterProps) {
                     </button>
                   </td>
                   <td className="p-3 text-xs capitalize">
-                    {metadataText(entity, "type", "form_type")?.replace(/_/g, " ") ??
-                      NOT_AVAILABLE}
+                    {metadataText(entity, "type", "form_type")?.replace(/_/g, " ") ?? NOT_AVAILABLE}
                   </td>
                   <td className="p-3 text-xs capitalize">
                     {(entity.status ?? metadataText(entity, "status"))?.replace(/_/g, " ") ??

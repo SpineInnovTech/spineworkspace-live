@@ -34,14 +34,22 @@ export function BrandstoreContentAdapter(props: BrandstoreContentAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty brand content library" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty brand content library"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized content asset records were returned for this view.
       </div>
     );
   }
   if (assets.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Brand content library unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Brand content library unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only content asset records for this view.
       </div>
     );
@@ -93,10 +101,12 @@ export function BrandstoreContentAdapter(props: BrandstoreContentAdapterProps) {
                     </button>
                   </td>
                   <td className="p-3 text-xs capitalize">
-                    {metadataText(entity, "type", "asset_type")?.replace(/_/g, " ") ?? NOT_AVAILABLE}
+                    {metadataText(entity, "type", "asset_type")?.replace(/_/g, " ") ??
+                      NOT_AVAILABLE}
                   </td>
                   <td className="p-3 text-xs capitalize">
-                    {metadataText(entity, "platform", "channel")?.replace(/_/g, " ") ?? NOT_AVAILABLE}
+                    {metadataText(entity, "platform", "channel")?.replace(/_/g, " ") ??
+                      NOT_AVAILABLE}
                   </td>
                   <td className="p-3 text-xs capitalize">
                     {(entity.status ?? metadataText(entity, "status"))?.replace(/_/g, " ") ??

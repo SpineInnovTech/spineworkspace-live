@@ -6,19 +6,19 @@
 
 ## Classification
 
-| File | Count | Category | Reason | Action |
-|---|---|---|---|---|
-| `services/pipeline/src/normalizer/schema-accessor.test.ts` | 136 | Integration test not runnable locally | Schema resolution moved from normalizer to `services/schema-ai`. The local stub accessor returns `{}` so matrix assertions cannot pass as unit tests. | Re-enable as e2e suite against schema-ai once its resolve endpoint is stable. |
+| File                                                       | Count | Category                              | Reason                                                                                                                                                | Action                                                                        |
+| ---------------------------------------------------------- | ----- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `services/pipeline/src/normalizer/schema-accessor.test.ts` | 136   | Integration test not runnable locally | Schema resolution moved from normalizer to `services/schema-ai`. The local stub accessor returns `{}` so matrix assertions cannot pass as unit tests. | Re-enable as e2e suite against schema-ai once its resolve endpoint is stable. |
 
 ## Summary
 
-| Category | Count |
-|---|---|
-| Integration test not runnable locally | 136 |
-| Deliberately deferred feature | 0 |
-| Obsolete test | 0 |
-| Flaky test needing remediation | 0 |
-| External credential/environment dependency | 0 |
+| Category                                   | Count |
+| ------------------------------------------ | ----- |
+| Integration test not runnable locally      | 136   |
+| Deliberately deferred feature              | 0     |
+| Obsolete test                              | 0     |
+| Flaky test needing remediation             | 0     |
+| External credential/environment dependency | 0     |
 
 ## Notes
 

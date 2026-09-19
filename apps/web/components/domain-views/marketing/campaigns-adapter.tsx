@@ -50,7 +50,11 @@ export function CampaignsAdapter(props: CampaignsAdapterProps) {
   }
   if (campaigns.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Campaigns unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Campaigns unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only campaign records for this view.
       </div>
     );
@@ -92,9 +96,7 @@ export function CampaignsAdapter(props: CampaignsAdapterProps) {
             >
               <div className="flex items-center justify-between border-b pb-2">
                 <span className="text-xs font-semibold capitalize">{status}</span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {records.length}
-                </span>
+                <span className="font-mono text-xs text-muted-foreground">{records.length}</span>
               </div>
               {records.map((entity) => {
                 const start = metadataDate(entity, "start_date", "startDate");

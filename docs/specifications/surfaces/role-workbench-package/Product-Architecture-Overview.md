@@ -4,9 +4,9 @@
 
 message time: 2026-08-06 03:16:16
 
-One Auth is the Entry to the ecosystem  - Host Controlled Auth - the connectors are projections of the connectors in the host connected ones 
-Product Package - Discovery + capabilities  + spine cache + adK + orchestrator  + business  context + loader + normalizer + MCP Connector + tool capability
-Product - User Workbench 
+One Auth is the Entry to the ecosystem  - Host Controlled Auth - the connectors are projections of the connectors in the host connected ones
+Product Package - Discovery + capabilities + spine cache + adK + orchestrator + business context + loader + normalizer + MCP Connector + tool capability
+Product - User Workbench
 Platform Backend - Package + Services + AI + Agents + Memory + Pipelines
 
 ---
@@ -378,4 +378,5 @@ User Workbench
 The key distinction is: **One Auth controls entry, the host controls identity and connections, the Product Package converts those connections into usable capabilities, the Platform Backend operates them, and the User Workbench exposes them to humans.**
 
 ---
+
 Powered by [AI Exporter](https://saveai.net)

@@ -2,11 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  buildCustomerZeroManifest,
-  buildDevManifest,
-  getEnabledServers,
-} from "../mcp-pool";
+import { buildCustomerZeroManifest, buildDevManifest, getEnabledServers } from "../mcp-pool";
 
 /**
  * P2.5 — External-profile parity and anti-leakage guardrails.
@@ -26,10 +22,7 @@ interface CatalogTool {
 }
 
 function loadPublicCatalog(): { name: string; tools: CatalogTool[] } {
-  const raw = readFileSync(
-    resolve(REPO_ROOT, "services/mcp-connector/server.json"),
-    "utf-8"
-  );
+  const raw = readFileSync(resolve(REPO_ROOT, "services/mcp-connector/server.json"), "utf-8");
   return JSON.parse(raw);
 }
 
@@ -84,9 +77,7 @@ describe("P2.5: external-profile parity and anti-leakage", () => {
   });
 
   it("Twin tools never grant direct execution authority", () => {
-    const twinTools = catalog.tools.filter((t) =>
-      ["ask_twin", "assign_twin"].includes(t.name)
-    );
+    const twinTools = catalog.tools.filter((t) => ["ask_twin", "assign_twin"].includes(t.name));
     expect(twinTools).toHaveLength(2);
     // Both must be non-destructive — Twin prepares, never executes.
     for (const tool of twinTools) {

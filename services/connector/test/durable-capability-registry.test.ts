@@ -61,13 +61,24 @@ class FakeD1 {
       async first<T>(): Promise<T | null> {
         if (sql.includes("from tenant_connections")) {
           const [id, tenantId] = bindings;
-          return (self.connections.find((row) => row.id === id && row.tenant_id === tenantId) ?? null) as T | null;
+          return (self.connections.find((row) => row.id === id && row.tenant_id === tenantId) ??
+            null) as T | null;
         }
         throw new Error(`FakeD1 cannot select: ${query}`);
       },
       async run() {
         if (sql.startsWith("insert into tenant_connections")) {
-          const [id, tenant_id, workspace_id, connector_id, connection_type, provider, granted_scopes, status, owner_actor_id] = bindings;
+          const [
+            id,
+            tenant_id,
+            workspace_id,
+            connector_id,
+            connection_type,
+            provider,
+            granted_scopes,
+            status,
+            owner_actor_id,
+          ] = bindings;
           self.connections.push({
             id,
             tenant_id,
@@ -125,7 +136,7 @@ describe("Connector durable capability metadata", () => {
           status: "healthy",
         }),
       },
-      env,
+      env
     );
 
     expect(registration.status).toBe(201);
@@ -143,13 +154,13 @@ describe("Connector durable capability metadata", () => {
           execution_plan_id: "xpl_durable_001",
         }),
       },
-      env,
+      env
     );
 
     expect(dispatch.status).toBe(200);
     expect(loader.request).not.toBeNull();
     expect(loader.request?.url).toContain(
-      `/operations/${encodeURIComponent(durableOnlyTool.operation)}`,
+      `/operations/${encodeURIComponent(durableOnlyTool.operation)}`
     );
     const dispatched = (await loader.request?.json()) as Record<string, unknown>;
     expect(dispatched.provider).toBe(durableOnlyTool.provider);

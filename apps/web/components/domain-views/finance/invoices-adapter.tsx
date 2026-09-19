@@ -43,7 +43,11 @@ export function InvoicesAdapter(props: InvoicesAdapterProps) {
   }
   if (invoices.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Invoices unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Invoices unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only invoice records for this view.
       </div>
     );
@@ -97,7 +101,8 @@ export function InvoicesAdapter(props: InvoicesAdapterProps) {
                       className="w-full text-left font-medium focus-visible:ring-2"
                       onClick={() => props.onSelect(entity.id)}
                     >
-                      {metadataText(entity, "invoice_number", "invoiceNumber", "number") ?? entity.name}
+                      {metadataText(entity, "invoice_number", "invoiceNumber", "number") ??
+                        entity.name}
                     </button>
                   </td>
                   <td className="p-3 text-xs">

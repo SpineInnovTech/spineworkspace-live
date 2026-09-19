@@ -29,19 +29,25 @@ export interface FounderMetricsAdapterProps {
 // effort verbatim. ROI is an authorized field on the record — it is never
 // recomputed from investment/revenue, and no initiative is scored.
 export function FounderMetricsAdapter(props: FounderMetricsAdapterProps) {
-  const kpis = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "kpi"
-  );
+  const kpis = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "kpi");
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty founder metrics" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty founder metrics"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized KPI records were returned for this view.
       </div>
     );
   }
   if (kpis.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Founder metrics unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Founder metrics unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only KPI records for this view.
       </div>
     );

@@ -3,8 +3,8 @@
  * Syncs documentation between integratewise-live/docs (WIP) and integratewise-docs (production)
  */
 
-import { DocumentTriageAgent } from '../core/triage-agent';
-import { DocumentRepository } from '../database/repositories';
+import { DocumentTriageAgent } from "../core/triage-agent";
+import { DocumentRepository } from "../database/repositories";
 
 interface GitHubSyncConfig {
   wipRepo: string;
@@ -36,8 +36,8 @@ export class GitHubSync {
       enhancementThreshold: 0.85,
       sources: {
         wip: config.wipRepo,
-        production: config.productionRepo
-      }
+        production: config.productionRepo,
+      },
     });
     this.documentRepo = new DocumentRepository();
   }
@@ -52,7 +52,7 @@ export class GitHubSync {
       enhancements: 0,
       new: 0,
       replacements: 0,
-      errors: []
+      errors: [],
     };
 
     try {
@@ -70,28 +70,28 @@ export class GitHubSync {
             title: doc.title,
             content: doc.content,
             sourceRepo: this.config.wipRepo,
-            sourcePath: doc.path
+            sourcePath: doc.path,
           });
 
           result.processed++;
 
           switch (triageResult.action) {
-            case 'duplicate':
+            case "duplicate":
               result.duplicates++;
               break;
-            case 'enhance':
+            case "enhance":
               result.enhancements++;
               break;
-            case 'new':
+            case "new":
               result.new++;
               break;
-            case 'replace':
+            case "replace":
               result.replacements++;
               break;
           }
 
           // If approved, sync to production repo
-          if (triageResult.action !== 'duplicate') {
+          if (triageResult.action !== "duplicate") {
             await this.syncToProduction(doc, triageResult);
           }
         } catch (error) {
@@ -116,11 +116,11 @@ export class GitHubSync {
   ): Promise<Array<{ title: string; content: string; path: string }>> {
     // In production, this would use GitHub API
     // For now, return placeholder
-    const [owner, repoName] = repo.split('/');
-    
+    const [owner, repoName] = repo.split("/");
+
     // GitHub API endpoint
     const apiUrl = `https://api.github.com/repos/${owner}/${repoName}/contents/${path}?ref=${branch}`;
-    
+
     // This would need actual GitHub API implementation
     // For now, return empty array
     return [];
@@ -137,10 +137,10 @@ export class GitHubSync {
     // 1. Get the triaged content from database
     // 2. Commit to production repo
     // 3. Trigger Mintlify deployment
-    
-    const [owner, repoName] = this.config.productionRepo.split('/');
+
+    const [owner, repoName] = this.config.productionRepo.split("/");
     const targetPath = `${this.config.productionPath}/${document.path}`;
-    
+
     // GitHub API call to create/update file
     // This would need actual GitHub API implementation
   }
@@ -150,12 +150,15 @@ export class GitHubSync {
    */
   async watchAndSync(intervalMinutes: number = 60): Promise<void> {
     console.log(`Watching ${this.config.wipRepo} for changes...`);
-    
-    setInterval(async () => {
-      console.log('Running sync...');
-      const result = await this.syncWIPToProduction();
-      console.log('Sync result:', result);
-    }, intervalMinutes * 60 * 1000);
+
+    setInterval(
+      async () => {
+        console.log("Running sync...");
+        const result = await this.syncWIPToProduction();
+        console.log("Sync result:", result);
+      },
+      intervalMinutes * 60 * 1000
+    );
   }
 
   /**
@@ -170,7 +173,7 @@ export class GitHubSync {
     return {
       lastSync: new Date(),
       pendingDocuments: 0,
-      approvedDocuments: 0
+      approvedDocuments: 0,
     };
   }
 }

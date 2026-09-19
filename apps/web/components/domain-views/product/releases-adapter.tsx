@@ -42,7 +42,11 @@ export function ProductReleasesAdapter(props: ProductReleasesAdapterProps) {
   }
   if (releases.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Releases unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Releases unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only release records for this view.
       </div>
     );

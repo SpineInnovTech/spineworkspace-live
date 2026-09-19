@@ -105,10 +105,10 @@ iw-export/
 
 ## Key files for immediate context
 
-| File | Purpose |
-|------|---------|
-| `settings/AGENTS.md` | Agent operating guide — read this first |
-| `settings/KNOWLEDGEBASE.md` | Complete knowledgebase — 19 sections |
-| `lessons/LESSONS.md` | What worked, what didn't, priority gaps |
-| `canonical-docs/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` | The full canon |
-| `canonical-docs/18-CANONICAL-GLOSSARY.md` | Terminology |
+| File                                                      | Purpose                                 |
+| --------------------------------------------------------- | --------------------------------------- |
+| `settings/AGENTS.md`                                      | Agent operating guide — read this first |
+| `settings/KNOWLEDGEBASE.md`                               | Complete knowledgebase — 19 sections    |
+| `lessons/LESSONS.md`                                      | What worked, what didn't, priority gaps |
+| `canonical-docs/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md` | The full canon                          |
+| `canonical-docs/18-CANONICAL-GLOSSARY.md`                 | Terminology                             |

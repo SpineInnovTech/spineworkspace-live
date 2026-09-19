@@ -44,7 +44,9 @@ function signal(overrides: Partial<AuthorizedSignal> = {}): AuthorizedSignal {
   };
 }
 
-function provenance(overrides: Partial<AuthorizedWorkbenchProvenance> = {}): AuthorizedWorkbenchProvenance {
+function provenance(
+  overrides: Partial<AuthorizedWorkbenchProvenance> = {}
+): AuthorizedWorkbenchProvenance {
   return {
     spine_read_at: new Date(now.getTime() - 5 * 60_000).toISOString(),
     knowledge_read_at: new Date(now.getTime() - 5 * 60_000).toISOString(),
@@ -120,7 +122,9 @@ describe("CanonicalOperationalView", () => {
         view={tableView}
         entities={[entity()]}
         signals={[]}
-        provenance={provenance({ spine_read_at: new Date(now.getTime() - 3 * hourMs).toISOString() })}
+        provenance={provenance({
+          spine_read_at: new Date(now.getTime() - 3 * hourMs).toISOString(),
+        })}
         now={now}
         selectedId={null}
         onSelect={() => {}}

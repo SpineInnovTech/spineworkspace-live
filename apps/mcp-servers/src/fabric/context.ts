@@ -87,24 +87,21 @@ export async function assembleSpineContext(
   if (env.CONTEXT_FETCH && env.CONTEXT_FETCH_ASSERTION_SECRET) {
     const path = `/v1/tenants/${encodeURIComponent(principal.tenantId)}/context:fetch`;
     const now = Math.floor(Date.now() / 1000);
-    const assertion = await signContextGatewayAssertion(
-      env.CONTEXT_FETCH_ASSERTION_SECRET,
-      {
-        version: "context-gateway.v1",
-        nonce: crypto.randomUUID(),
-        issuedAt: now,
-        expiresAt: now + 55,
-        method: "POST",
-        path,
-        bodyDigest: await digestContextRequestBody(body),
-        tenantId: principal.tenantId,
-        principalId: principal.userId,
-        sessionId: principal.sessionId ?? principal.requestId,
-        ...(principal.orgId ? { workspaceId: principal.orgId } : {}),
-        roles: principal.roles,
-        permissions: principal.permissions,
-      }
-    );
+    const assertion = await signContextGatewayAssertion(env.CONTEXT_FETCH_ASSERTION_SECRET, {
+      version: "context-gateway.v1",
+      nonce: crypto.randomUUID(),
+      issuedAt: now,
+      expiresAt: now + 55,
+      method: "POST",
+      path,
+      bodyDigest: await digestContextRequestBody(body),
+      tenantId: principal.tenantId,
+      principalId: principal.userId,
+      sessionId: principal.sessionId ?? principal.requestId,
+      ...(principal.orgId ? { workspaceId: principal.orgId } : {}),
+      roles: principal.roles,
+      permissions: principal.permissions,
+    });
 
     const res = await env.CONTEXT_FETCH.fetch(
       new Request(`https://context-fetch.internal${path}`, {
@@ -123,9 +120,7 @@ export async function assembleSpineContext(
       return (await res.json()) as Record<string, unknown>;
     }
     // Fall through to degraded assembly — log for diagnosis.
-    console.warn(
-      `[spine-fabric] context:fetch failed ${res.status}; degrading to fan-out bundle`
-    );
+    console.warn(`[spine-fabric] context:fetch failed ${res.status}; degrading to fan-out bundle`);
   }
 
   return degradedContext(principal, args, requestedScopes, env);

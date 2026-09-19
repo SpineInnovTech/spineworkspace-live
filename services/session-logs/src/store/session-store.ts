@@ -3,10 +3,10 @@
  * D1-backed session log storage with R2 for raw content
  */
 
-import type { D1Database } from '@cloudflare/workers-types';
-import type { R2Bucket } from '@cloudflare/workers-types';
-import type { KVNamespace } from '@cloudflare/workers-types';
-import { v4 as uuidv4 } from 'uuid';
+import type { D1Database } from "@cloudflare/workers-types";
+import type { R2Bucket } from "@cloudflare/workers-types";
+import type { KVNamespace } from "@cloudflare/workers-types";
+import { v4 as uuidv4 } from "uuid";
 import type {
   SessionMetadata,
   SessionMessage,
@@ -16,7 +16,7 @@ import type {
   IngestSessionResult,
   SessionIndex,
   SessionTimelineEntry,
-} from '../types';
+} from "../types";
 
 // =============================================================================
 // Session Store Class
@@ -42,7 +42,7 @@ export class SessionStore {
    */
   async storeSession(metadata: SessionMetadata): Promise<SessionMetadata> {
     const now = new Date().toISOString();
-    
+
     const record: D1SessionRecord = {
       id: metadata.id,
       source: metadata.source,
@@ -63,13 +63,15 @@ export class SessionStore {
     };
 
     await this.db
-      .prepare(`
+      .prepare(
+        `
         INSERT OR REPLACE INTO session_registry (
           id, source, date, datetime, timestamp, title, message_count,
           participants_json, duration_seconds, path, original_path,
           tags_json, summary, metadata_json, created_at, updated_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `
+      )
       .bind(
         record.id,
         record.source,
@@ -105,7 +107,7 @@ export class SessionStore {
   async getSession(id: string): Promise<SessionMetadata | null> {
     // Try KV cache first
     try {
-      const cached = await this.kv.get(`session:${id}`, { type: 'json' });
+      const cached = await this.kv.get(`session:${id}`, { type: "json" });
       if (cached) {
         return cached as SessionMetadata;
       }
@@ -114,9 +116,11 @@ export class SessionStore {
     }
 
     const result = await this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT * FROM session_registry WHERE id = ?
-      `)
+      `
+      )
       .bind(id)
       .first();
 
@@ -126,7 +130,7 @@ export class SessionStore {
 
     const session: SessionMetadata = {
       id: result.id,
-      source: result.source as SessionMetadata['source'],
+      source: result.source as SessionMetadata["source"],
       date: result.date,
       datetime: result.datetime,
       timestamp: result.timestamp,
@@ -137,7 +141,7 @@ export class SessionStore {
       path: result.path,
       original_path: result.original_path,
       tags: JSON.parse(result.tags_json),
-      summary: result.summary || '',
+      summary: result.summary || "",
       metadata: result.metadata_json ? JSON.parse(result.metadata_json) : {},
       created_at: result.created_at,
       updated_at: result.updated_at,
@@ -156,13 +160,15 @@ export class SessionStore {
   /**
    * List sessions with optional filters
    */
-  async listSessions(options: {
-    source?: string;
-    date_from?: string;
-    date_to?: string;
-    limit?: number;
-    offset?: number;
-  } = {}): Promise<{ sessions: SessionMetadata[]; total: number }> {
+  async listSessions(
+    options: {
+      source?: string;
+      date_from?: string;
+      date_to?: string;
+      limit?: number;
+      offset?: number;
+    } = {}
+  ): Promise<{ sessions: SessionMetadata[]; total: number }> {
     const { source, date_from, date_to, limit = 100, offset = 0 } = options;
 
     let query = `
@@ -187,24 +193,31 @@ export class SessionStore {
     }
 
     if (conditions.length > 0) {
-      query += ` WHERE ${conditions.join(' AND ')}`;
+      query += ` WHERE ${conditions.join(" AND ")}`;
     }
 
     query += ` ORDER BY timestamp DESC LIMIT ? OFFSET ?`;
     params.push(limit, offset);
 
-    const countQuery = conditions.length > 0
-      ? `SELECT COUNT(*) as count FROM session_registry WHERE ${conditions.join(' AND ')}`
-      : `SELECT COUNT(*) as count FROM session_registry`;
+    const countQuery =
+      conditions.length > 0
+        ? `SELECT COUNT(*) as count FROM session_registry WHERE ${conditions.join(" AND ")}`
+        : `SELECT COUNT(*) as count FROM session_registry`;
 
     const [results, countResult] = await Promise.all([
-      this.db.prepare(query).bind(...params).all(),
-      this.db.prepare(countQuery).bind(...params.slice(0, -2)).first(),
+      this.db
+        .prepare(query)
+        .bind(...params)
+        .all(),
+      this.db
+        .prepare(countQuery)
+        .bind(...params.slice(0, -2))
+        .first(),
     ]);
 
     const sessions: SessionMetadata[] = results.map((row: Record<string, unknown>) => ({
       id: row.id as string,
-      source: row.source as SessionMetadata['source'],
+      source: row.source as SessionMetadata["source"],
       date: row.date as string,
       datetime: row.datetime as string,
       timestamp: row.timestamp as number,
@@ -215,13 +228,13 @@ export class SessionStore {
       path: row.path as string,
       original_path: row.original_path as string | undefined,
       tags: JSON.parse(row.tags_json as string),
-      summary: row.summary as string | '',
+      summary: row.summary as string | "",
       metadata: row.metadata_json ? JSON.parse(row.metadata_json as string) : {},
       created_at: row.created_at as string,
       updated_at: row.updated_at as string,
     }));
 
-    const total = countResult?.count as number || 0;
+    const total = (countResult?.count as number) || 0;
 
     return { sessions, total };
   }
@@ -252,12 +265,14 @@ export class SessionStore {
       };
 
       await this.db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO session_messages (
             id, session_id, role, content, reasoning_content,
             tool_calls_json, message_id, timestamp, sequence, created_at
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `)
+        `
+        )
         .bind(
           record.id,
           record.session_id,
@@ -301,7 +316,7 @@ export class SessionStore {
     return results.map((row: Record<string, unknown>) => ({
       id: row.id as string,
       session_id: row.session_id as string,
-      role: row.role as SessionMessage['role'],
+      role: row.role as SessionMessage["role"],
       content: row.content as string,
       reasoning_content: row.reasoning_content as string | undefined,
       tool_calls: row.tool_calls_json ? JSON.parse(row.tool_calls_json as string) : undefined,
@@ -318,7 +333,11 @@ export class SessionStore {
   /**
    * Store raw session content in R2
    */
-  async storeRawContent(sessionId: string, content: string, contentType: string = 'application/json'): Promise<string> {
+  async storeRawContent(
+    sessionId: string,
+    content: string,
+    contentType: string = "application/json"
+  ): Promise<string> {
     const key = `sessions/${sessionId}.jsonl`;
     await this.r2.put(key, content, { httpMetadata: { contentType } });
     return key;
@@ -343,11 +362,13 @@ export class SessionStore {
 
   private async updateTimelineEntry(metadata: SessionMetadata): Promise<void> {
     await this.db
-      .prepare(`
+      .prepare(
+        `
         INSERT OR REPLACE INTO session_timeline (
           date, datetime, session_id, source, title, path, message_count, timestamp
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `)
+      `
+      )
       .bind(
         metadata.date,
         metadata.datetime,
@@ -364,15 +385,19 @@ export class SessionStore {
   /**
    * Get timeline entries
    */
-  async getTimeline(options: { limit?: number; offset?: number } = {}): Promise<SessionTimelineEntry[]> {
+  async getTimeline(
+    options: { limit?: number; offset?: number } = {}
+  ): Promise<SessionTimelineEntry[]> {
     const { limit = 100, offset = 0 } = options;
 
     const results = await this.db
-      .prepare(`
+      .prepare(
+        `
         SELECT * FROM session_timeline
         ORDER BY timestamp DESC
         LIMIT ? OFFSET ?
-      `)
+      `
+      )
       .bind(limit, offset)
       .all();
 
@@ -380,7 +405,7 @@ export class SessionStore {
       date: row.date as string,
       datetime: row.datetime as string,
       session_id: row.session_id as string,
-      source: row.source as SessionTimelineEntry['source'],
+      source: row.source as SessionTimelineEntry["source"],
       title: row.title as string,
       path: row.path as string,
       message_count: row.message_count as number,
@@ -401,26 +426,30 @@ export class SessionStore {
 
     if (existing) {
       await this.db
-        .prepare(`
+        .prepare(
+          `
           UPDATE session_index 
           SET value_json = ?, generated_at = ? 
           WHERE key = 'global'
-        `)
+        `
+        )
         .bind(JSON.stringify(index), new Date().toISOString())
         .run();
     } else {
       await this.db
-        .prepare(`
+        .prepare(
+          `
           INSERT INTO session_index (key, value_json, generated_at)
           VALUES ('global', ?, ?)
-        `)
+        `
+        )
         .bind(JSON.stringify(index), new Date().toISOString())
         .run();
     }
 
     // Also cache in KV
     try {
-      await this.kv.put('index:global', JSON.stringify(index), { expirationTtl: 86400 });
+      await this.kv.put("index:global", JSON.stringify(index), { expirationTtl: 86400 });
     } catch {
       // Ignore KV errors
     }
@@ -432,7 +461,7 @@ export class SessionStore {
   async getIndex(): Promise<SessionIndex | null> {
     // Try KV cache first
     try {
-      const cached = await this.kv.get('index:global', { type: 'json' });
+      const cached = await this.kv.get("index:global", { type: "json" });
       if (cached) {
         return cached as SessionIndex;
       }
@@ -466,17 +495,17 @@ export class SessionStore {
     const metadata: SessionMetadata = {
       id: sessionId,
       source: request.source,
-      date: new Date(request.metadata.datetime || now).toISOString().split('T')[0],
+      date: new Date(request.metadata.datetime || now).toISOString().split("T")[0],
       datetime: request.metadata.datetime || now,
       timestamp: request.metadata.timestamp || Date.now(),
       title: request.metadata.title || sessionId,
       message_count: request.messages.length,
-      participants: request.metadata.participants || ['user', 'agent'],
+      participants: request.metadata.participants || ["user", "agent"],
       duration_seconds: request.metadata.duration_seconds,
       path: `sessions/${request.source}/${sessionId}`,
-      original_path: request.metadata.original_path || '',
+      original_path: request.metadata.original_path || "",
       tags: request.metadata.tags || [],
-      summary: request.metadata.summary || '',
+      summary: request.metadata.summary || "",
       metadata: request.metadata.metadata || {},
       created_at: now,
       updated_at: now,
@@ -515,15 +544,27 @@ export class SessionStore {
     earliest: string | null;
     latest: string | null;
   }> {
-    const [countResult, messageCountResult, bySourceResults, byDateResults, earliestResult, latestResult] = 
-      await Promise.all([
-        this.db.prepare(`SELECT COUNT(*) as count FROM session_registry`).first(),
-        this.db.prepare(`SELECT COUNT(*) as count FROM session_messages`).first(),
-        this.db.prepare(`SELECT source, COUNT(*) as count FROM session_registry GROUP BY source`).all(),
-        this.db.prepare(`SELECT date, COUNT(*) as count FROM session_registry GROUP BY date`).all(),
-        this.db.prepare(`SELECT datetime FROM session_registry ORDER BY timestamp ASC LIMIT 1`).first(),
-        this.db.prepare(`SELECT datetime FROM session_registry ORDER BY timestamp DESC LIMIT 1`).first(),
-      ]);
+    const [
+      countResult,
+      messageCountResult,
+      bySourceResults,
+      byDateResults,
+      earliestResult,
+      latestResult,
+    ] = await Promise.all([
+      this.db.prepare(`SELECT COUNT(*) as count FROM session_registry`).first(),
+      this.db.prepare(`SELECT COUNT(*) as count FROM session_messages`).first(),
+      this.db
+        .prepare(`SELECT source, COUNT(*) as count FROM session_registry GROUP BY source`)
+        .all(),
+      this.db.prepare(`SELECT date, COUNT(*) as count FROM session_registry GROUP BY date`).all(),
+      this.db
+        .prepare(`SELECT datetime FROM session_registry ORDER BY timestamp ASC LIMIT 1`)
+        .first(),
+      this.db
+        .prepare(`SELECT datetime FROM session_registry ORDER BY timestamp DESC LIMIT 1`)
+        .first(),
+    ]);
 
     const bySource: Record<string, number> = {};
     for (const row of bySourceResults) {
@@ -536,8 +577,8 @@ export class SessionStore {
     }
 
     return {
-      total_sessions: countResult?.count as number || 0,
-      total_messages: messageCountResult?.count as number || 0,
+      total_sessions: (countResult?.count as number) || 0,
+      total_messages: (messageCountResult?.count as number) || 0,
       by_source: bySource,
       by_date: byDate,
       earliest: earliestResult?.datetime || null,

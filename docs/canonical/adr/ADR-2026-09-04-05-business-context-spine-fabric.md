@@ -15,7 +15,7 @@ inconsistently as "a database," an ESB, or a per-role schema.
   → Goals → KPIs → Initiatives → Work → Decisions → Actions → Outcomes → Learning link back
   through the Spine.
 - The **Business Contextual Spine Fabric** is the tenant-scoped governed canonical context
-  network: *tools connect once, governed context becomes reusable.* It preserves semantic and
+  network: _tools connect once, governed context becomes reusable._ It preserves semantic and
   temporal context (work, decisions, evidence, authority, outcomes over time) — which a
   transport bus does not.
 - The Spine is a **logical contract**, not a vendor database: physical storage (D1, Postgres/Neon,

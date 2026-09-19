@@ -1390,16 +1390,18 @@ Respond with ONLY a JSON object:
     try {
       await sql`
         INSERT INTO org_memory (id, tenant_id, topic, category, content, governance_state, confidence, metadata, created_at, updated_at)
-        VALUES (${memoryId}, ${tenantId}, ${category}, ${consolidationType}, ${summary}, 'approved', ${items.length}, ${JSON.stringify({
-          consolidation_type: consolidationType,
-          key_insights: keyInsights,
-          recurring_themes: recurringThemes,
-          action_patterns: [],
-          session_count: items.length,
-          time_range_start: startTime.toISOString(),
-          time_range_end: now.toISOString(),
-          source: "knowledge_consolidate_api",
-        })}, ${now.toISOString()}, ${now.toISOString()})
+        VALUES (${memoryId}, ${tenantId}, ${category}, ${consolidationType}, ${summary}, 'approved', ${items.length}, ${JSON.stringify(
+          {
+            consolidation_type: consolidationType,
+            key_insights: keyInsights,
+            recurring_themes: recurringThemes,
+            action_patterns: [],
+            session_count: items.length,
+            time_range_start: startTime.toISOString(),
+            time_range_end: now.toISOString(),
+            source: "knowledge_consolidate_api",
+          }
+        )}, ${now.toISOString()}, ${now.toISOString()})
       `;
       consolidatedCount++;
     } catch (storeErr: any) {
@@ -1968,7 +1970,7 @@ app.post("/v1/knowledge/ingest", async (c) => {
 
     // 5. Generate embeddings
     const embeddings: Array<{ index: number; embedding: number[]; content: string }> = [];
-    
+
     for (let i = 0; i < chunks.length; i++) {
       let embedding: number[];
       const openRouterKey = (c.env as any).OPENROUTER_API_KEY;

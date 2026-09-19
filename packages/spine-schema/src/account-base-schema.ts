@@ -164,7 +164,10 @@ export interface BaseAccount {
  * Validation error thrown when base schema invariants are breached.
  */
 export class SchemaInvarianceViolationError extends Error {
-  constructor(public readonly violation: string, public readonly details?: unknown) {
+  constructor(
+    public readonly violation: string,
+    public readonly details?: unknown
+  ) {
     super(`[SchemaInvarianceViolation] ${violation}`);
     this.name = "SchemaInvarianceViolationError";
   }

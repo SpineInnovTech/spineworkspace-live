@@ -46,7 +46,11 @@ import {
 } from "@integratewise/types";
 
 import type { QuarantineReasonCode, RecordIdentity } from "@integratewise/types";
-import { CanonicalSpineWriter, resolveDatabaseUrl, type NormalizedRecord } from "../canonical/canonical-writer";
+import {
+  CanonicalSpineWriter,
+  resolveDatabaseUrl,
+  type NormalizedRecord,
+} from "../canonical/canonical-writer";
 
 // NEW: Schema Accessor for S3, S5, S6 stages
 import {
@@ -157,11 +161,12 @@ function readSchema(payload: Record<string, any>): ResolvedSchema | null {
 
 function stripInternalPayload(payload: Record<string, any>): Record<string, any> {
   return Object.fromEntries(
-    Object.entries(payload).filter(([key]) => 
-      !key.startsWith("_") || 
-      key === "_lineage" || 
-      key === "_adaptive_schema" ||
-      key === "_schema_pruned_fields"
+    Object.entries(payload).filter(
+      ([key]) =>
+        !key.startsWith("_") ||
+        key === "_lineage" ||
+        key === "_adaptive_schema" ||
+        key === "_schema_pruned_fields"
     )
   );
 }
@@ -171,7 +176,18 @@ function stripInternalPayload(payload: Record<string, any>): Record<string, any>
  * Converts the normalizer's FieldProvenance[] into the canonical writer's FieldSource map.
  */
 function buildFieldSources(
-  lineage: { field_provenance?: Array<{ field: string; source_field: string; source_system: string; observed_at: string; transform?: string; confidence?: number }> } | undefined,
+  lineage:
+    | {
+        field_provenance?: Array<{
+          field: string;
+          source_field: string;
+          source_system: string;
+          observed_at: string;
+          transform?: string;
+          confidence?: number;
+        }>;
+      }
+    | undefined,
   fallbackSource: string
 ): Record<string, import("../canonical/canonical-writer").FieldSource> | undefined {
   if (!lineage?.field_provenance || lineage.field_provenance.length === 0) {
@@ -1072,7 +1088,12 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   }
 
   const writeResponse = writeOk
-    ? Response.json({ success: true, written: 1, via: "d1-primary", results: [{ id: spineEntityId }] })
+    ? Response.json({
+        success: true,
+        written: 1,
+        via: "d1-primary",
+        results: [{ id: spineEntityId }],
+      })
     : new Response(writeError, { status: 500 });
 
   if (!writeResponse.ok) {
@@ -1125,7 +1146,9 @@ async function sectorize(msg: PipelineMessage, env: Env): Promise<void> {
   // D1 is the best-effort edge cache for fast reads — written but never fatal.
   if (env.DATABASE_URL) {
     try {
-      const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
+      const neonSql = (await import("@neondatabase/serverless")).neon(
+        (await resolveDatabaseUrl(env)) as string
+      );
 
       const canonicalWriter = new CanonicalSpineWriter(neonSql, env.CANONICAL_SPINE_DB);
 

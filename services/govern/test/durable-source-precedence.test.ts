@@ -117,10 +117,16 @@ class RegistryFetcher {
       return Response.json({ tools: [hostTool, managedTool, nativeTool], total: 3 });
     }
     if (url.pathname.endsWith("/routes")) {
-      return Response.json({ routes: this.hostAvailable ? [hostRoute] : [], total: this.hostAvailable ? 1 : 0 });
+      return Response.json({
+        routes: this.hostAvailable ? [hostRoute] : [],
+        total: this.hostAvailable ? 1 : 0,
+      });
     }
     if (url.pathname.endsWith("/bindings")) {
-      return Response.json({ bindings: this.hostAvailable ? [hostBinding] : [], total: this.hostAvailable ? 1 : 0 });
+      return Response.json({
+        bindings: this.hostAvailable ? [hostBinding] : [],
+        total: this.hostAvailable ? 1 : 0,
+      });
     }
 
     return Response.json({ error: "not_found" }, { status: 404 });
@@ -164,7 +170,7 @@ function seedConnection(db: FakeD1, source: "managed" | "iw-native") {
           status: "healthy",
           owner_actor_id: null,
           last_checked_at: "2026-09-14T00:00:00.000Z",
-        },
+        }
   );
 }
 
@@ -196,7 +202,7 @@ async function prepare(options: {
         evidence: [],
       }),
     },
-    env,
+    env
   );
 
   return { response, body: (await response.json()) as any };

@@ -170,7 +170,11 @@ export function DocumentsWorkbench({ destination }: { destination: ProjectionDes
 
   const filtered = DOC_ITEMS.filter((doc) => {
     if (filter !== "all" && doc.type !== filter) return false;
-    if (search && !doc.name.toLowerCase().includes(search.toLowerCase()) && !doc.entity.toLowerCase().includes(search.toLowerCase()))
+    if (
+      search &&
+      !doc.name.toLowerCase().includes(search.toLowerCase()) &&
+      !doc.entity.toLowerCase().includes(search.toLowerCase())
+    )
       return false;
     return true;
   });
@@ -250,13 +254,18 @@ export function DocumentsWorkbench({ destination }: { destination: ProjectionDes
                 const meta = TYPE_META[doc.type];
                 const Icon = meta.icon;
                 return (
-                  <tr key={doc.id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
+                  <tr
+                    key={doc.id}
+                    className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors"
+                  >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <Icon className={cn("h-4 w-4 flex-shrink-0", meta.color)} />
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-foreground truncate">{doc.name}</p>
-                          <p className="text-[10px] text-muted-foreground">{doc.size} · {doc.version}</p>
+                          <p className="text-[10px] text-muted-foreground">
+                            {doc.size} · {doc.version}
+                          </p>
                         </div>
                       </div>
                     </td>

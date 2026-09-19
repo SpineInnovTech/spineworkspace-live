@@ -124,7 +124,8 @@ async function persistEvaluationResult(
 ): Promise<{ emitted: boolean; resolved: boolean; error?: string }> {
   if (!result.signal) {
     if (!result.resolution) return { emitted: false, resolved: false };
-    const res = await pipelineFetch(env,
+    const res = await pipelineFetch(
+      env,
       new Request("http://pipeline/v1/spine/signal/canonical", {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
@@ -147,9 +148,7 @@ async function persistEvaluationResult(
   }
 
   const s = result.signal;
-  const variance = s.variance as
-    | { variance?: number; variance_percent?: number }
-    | undefined;
+  const variance = s.variance as { variance?: number; variance_percent?: number } | undefined;
   const canonicalSignal: CanonicalSignalRecordInput = {
     signal_id: s.signalId,
     tenant_id: s.tenantId,
@@ -161,12 +160,9 @@ async function persistEvaluationResult(
     status: s.lifecycle,
     baseline_value: typeof s.priorValue === "number" ? s.priorValue : undefined,
     current_value: typeof s.observedValue === "number" ? s.observedValue : undefined,
-    delta:
-      typeof variance?.variance === "number" ? variance.variance : undefined,
+    delta: typeof variance?.variance === "number" ? variance.variance : undefined,
     delta_percent:
-      typeof variance?.variance_percent === "number"
-        ? variance.variance_percent
-        : undefined,
+      typeof variance?.variance_percent === "number" ? variance.variance_percent : undefined,
     evidence: s.evidenceRefs.map((r) => ({
       source: "kpi_evaluation",
       record_id: r,
@@ -195,7 +191,8 @@ async function persistEvaluationResult(
     },
   };
 
-  const canonicalRes = await pipelineFetch(env,
+  const canonicalRes = await pipelineFetch(
+    env,
     new Request("http://pipeline/v1/spine/signal/canonical", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
@@ -250,7 +247,8 @@ async function assembleEntityKpiContext(
   evidenceRefs: string[];
   sourceFreshness: Record<string, string>;
 }> {
-  const readRes = await pipelineFetch(env,
+  const readRes = await pipelineFetch(
+    env,
     new Request(
       `http://pipeline/api/v1/pipeline/entities?type=${encodeURIComponent(entityType)}&id=${encodeURIComponent(entityId)}&limit=5`,
       { headers: { "x-tenant-id": tenantId } }
@@ -288,9 +286,10 @@ async function assembleEntityKpiContext(
   console.log(
     `[signals] entities read ${entityType}:${entityId} status=${readRes.status} count=${readBody.entities?.length ?? 0} ids=${(readBody.entities ?? []).map((e) => e.id).join(",")}`
   );
-  const record = (readBody.entities ?? []).find(
-    (e) => e.id === entityId || e.entity_id === entityId || e.canonical_id === entityId
-  ) ?? readBody.entities?.[0];
+  const record =
+    (readBody.entities ?? []).find(
+      (e) => e.id === entityId || e.entity_id === entityId || e.canonical_id === entityId
+    ) ?? readBody.entities?.[0];
 
   if (!record) {
     return assembleAccountContext({ account: null });
@@ -314,9 +313,7 @@ async function assembleEntityKpiContext(
       failedDomains.add(domain);
       continue;
     }
-    const linked = rows.filter((r) =>
-      isAccountLinked(r, entityId, record, linkIds)
-    );
+    const linked = rows.filter((r) => isAccountLinked(r, entityId, record, linkIds));
     switch (type) {
       case "renewal":
         related.renewals = [...(related.renewals ?? []), ...linked];
@@ -353,7 +350,8 @@ async function fetchTenantEntities(
   type: string
 ): Promise<AssembledRecord[] | null> {
   try {
-    const res = await pipelineFetch(env,
+    const res = await pipelineFetch(
+      env,
       new Request(
         `http://pipeline/api/v1/pipeline/entities?type=${encodeURIComponent(type)}&limit=50`,
         { headers: { "x-tenant-id": tenantId } }
@@ -397,7 +395,8 @@ async function readAccountLinkHints(
   try {
     await Promise.all(
       anchors.map(async (anchor) => {
-        const res = await pipelineFetch(env,
+        const res = await pipelineFetch(
+          env,
           new Request(
             `http://pipeline/api/v1/pipeline/relationships?entity_id=${encodeURIComponent(anchor)}&limit=100`,
             { headers: { "x-tenant-id": tenantId } }
@@ -422,7 +421,8 @@ async function readAccountLinkHints(
     await Promise.all(
       anchors.flatMap((anchor) =>
         ["source_id", "target_id"].map(async (param) => {
-          const res = await pipelineFetch(env,
+          const res = await pipelineFetch(
+            env,
             new Request(
               `http://pipeline/api/v1/pipeline/links?${param}=${encodeURIComponent(anchor)}&limit=50`,
               { headers: { "x-tenant-id": tenantId } }
@@ -504,7 +504,8 @@ async function readSignalChain(
   signalId: string
 ): Promise<SignalChainLink | null> {
   try {
-    const res = await pipelineFetch(env,
+    const res = await pipelineFetch(
+      env,
       new Request(
         `http://pipeline/v1/spine/signal/chain?signal_id=${encodeURIComponent(signalId)}`,
         { headers: { "x-tenant-id": tenantId } }
@@ -538,8 +539,7 @@ async function applySignalWorkPolicy(
   const signalId = s?.signalId ?? result.resolution?.dedupeKey;
   if (!signalId) return { action: "none" };
 
-  const hasActiveWorkLink =
-    !!priorLink?.work_id && priorLink.chain_state !== "verified";
+  const hasActiveWorkLink = !!priorLink?.work_id && priorLink.chain_state !== "verified";
 
   // Derive the honest transition from the pre-write chain state.
   let transition: "new" | "escalated" | "de_escalated" | "resolved" | "unchanged" = "unchanged";
@@ -556,7 +556,7 @@ async function applySignalWorkPolicy(
   const decision = decideSignalWorkAction({
     signalStatus: s?.status ?? "unknown",
     severity: s?.severity ?? "low",
-    lifecycle: (result.resolution ? "resolved" : s?.lifecycle ?? "active") as any,
+    lifecycle: (result.resolution ? "resolved" : (s?.lifecycle ?? "active")) as any,
     transition,
     hasActiveWorkLink,
   });
@@ -572,16 +572,17 @@ async function applySignalWorkPolicy(
       ? "active"
       : decision.action === "propose_work"
         ? "proposed"
-        : priorLink?.work_status ?? "active"; // update actions preserve human state
+        : (priorLink?.work_status ?? "active"); // update actions preserve human state
 
   const nextAction =
     decision.action === "review_closure"
       ? "Condition resolved by current evidence — review for closure"
       : decision.action === "flag_basis_refresh"
         ? "Evidence basis is stale or unavailable — refresh required"
-        : rec?.objective ?? requirement.name;
+        : (rec?.objective ?? requirement.name);
 
-  const workRes = await pipelineFetch(env,
+  const workRes = await pipelineFetch(
+    env,
     new Request("http://pipeline/v1/spine/work", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-tenant-id": tenantId },
@@ -595,8 +596,7 @@ async function applySignalWorkPolicy(
           objective: rec?.objective ?? requirement.name,
           status: statusForAction,
           priority: decision.suggestedPriority ?? priorLink?.work_priority ?? "medium",
-          owner_id:
-            priorLink?.work_owner_id ?? rec?.suggestedOwner ?? "unassigned",
+          owner_id: priorLink?.work_owner_id ?? rec?.suggestedOwner ?? "unassigned",
           initiator: "signals-kpi-evaluator",
           current_holder: priorLink?.work_owner_id ?? rec?.suggestedOwner ?? "unassigned",
           related_entity_ids: [entityRef.split(":")[1] ?? entityRef],
@@ -667,9 +667,7 @@ router.post("/signals/evaluate", async (request, env) => {
     });
 
     const dedupeKey = result.signal?.signalId ?? result.resolution?.dedupeKey;
-    const priorLink = dedupeKey
-      ? await readSignalChain(env, body.tenantId, dedupeKey)
-      : null;
+    const priorLink = dedupeKey ? await readSignalChain(env, body.tenantId, dedupeKey) : null;
 
     const persisted = await persistEvaluationResult(result, requirement, body.tenantId, env);
     if (persisted.error) {
@@ -753,7 +751,8 @@ router.post("/signals", async (request, env) => {
       // Enforce tenant on the payload from the authoritative message field.
       canonicalSignal.tenant_id = signal.tenant_id;
 
-      const canonicalRes = await pipelineFetch(env,
+      const canonicalRes = await pipelineFetch(
+        env,
         new Request("http://pipeline/v1/spine/signal/canonical", {
           method: "POST",
           headers: {
@@ -785,7 +784,8 @@ router.post("/signals", async (request, env) => {
     }
 
     // MANDATORY: Route through Pipeline for canonical Spine write
-    const pipelineRes = await pipelineFetch(env,
+    const pipelineRes = await pipelineFetch(
+      env,
       new Request("http://pipeline/v1/spine/signal", {
         method: "POST",
         headers: {
@@ -1013,17 +1013,9 @@ export default {
               // Read the chain BEFORE persisting — the prior link is the only
               // honest way to know whether linked Work exists or the signal
               // escalated. A failed read yields "cannot confirm", never a guess.
-              const dedupeKey =
-                result.signal?.signalId ?? result.resolution?.dedupeKey;
-              const priorLink = dedupeKey
-                ? await readSignalChain(env, tenantId, dedupeKey)
-                : null;
-              const persisted = await persistEvaluationResult(
-                result,
-                requirement,
-                tenantId,
-                env
-              );
+              const dedupeKey = result.signal?.signalId ?? result.resolution?.dedupeKey;
+              const priorLink = dedupeKey ? await readSignalChain(env, tenantId, dedupeKey) : null;
+              const persisted = await persistEvaluationResult(result, requirement, tenantId, env);
               if (persisted.emitted || persisted.resolved || result.resolution) {
                 await applySignalWorkPolicy(
                   env,
@@ -1071,9 +1063,7 @@ export default {
     ctx.waitUntil(
       (async () => {
         try {
-          const res = await pipelineFetch(env,
-            new Request("http://pipeline/v1/spine/signal/due")
-          );
+          const res = await pipelineFetch(env, new Request("http://pipeline/v1/spine/signal/due"));
           if (!res.ok) {
             console.warn("[signals] freshness_check due-read failed:", res.status);
             return;

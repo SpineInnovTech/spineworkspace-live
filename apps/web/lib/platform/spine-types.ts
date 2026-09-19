@@ -231,7 +231,6 @@ export interface TwinProposal {
   tenantId: string;
   workspaceId: string;
 
-
   title: string;
   summary: string;
   proposedAction: {
@@ -241,20 +240,17 @@ export interface TwinProposal {
     executionMode: "dry_run" | "live";
   };
 
-
-  confidenceScore: number;       // constrained: 0 <= value <= 1
-  reasoning: string;             // user-readable rationale
-  relatedSignals: string[];      // preferably migrate to signal IDs over time
-  evidenceRefs: string[];        // documents, records, connector items
+  confidenceScore: number; // constrained: 0 <= value <= 1
+  reasoning: string; // user-readable rationale
+  relatedSignals: string[]; // preferably migrate to signal IDs over time
+  evidenceRefs: string[]; // documents, records, connector items
   assumptions: string[];
   alternatives?: Array<{
     title: string;
     tradeoff: string;
   }>;
 
-
   status: "pending" | "approved" | "rejected" | "executed" | "failed" | "expired";
-
 
   governance: {
     policyDecision: import("@integratewise/capability").GovernanceDecisionOutcome;
@@ -264,7 +260,6 @@ export interface TwinProposal {
     expiresAt?: string;
   };
 
-
   decision?: {
     status: "approved" | "rejected";
     decidedBy: string;
@@ -272,17 +267,15 @@ export interface TwinProposal {
     comment?: string;
   };
 
-
   execution?: {
     status: "queued" | "running" | "succeeded" | "failed";
     evidenceRefs: string[];
     reconciliationStatus?: "pending" | "reconciled" | "mismatch";
   };
 
-
   createdAt: string;
   updatedAt: string;
-};
+}
 
 // Capability (action that can be performed)
 export interface Capability {

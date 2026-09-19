@@ -31,9 +31,7 @@ export interface FormsAdapterProps {
 // last-submission are independent authorized fields. Conversion is never
 // recomputed from views ÷ submissions, and missing rates disclose.
 export function FormsAdapter(props: FormsAdapterProps) {
-  const forms = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "form"
-  );
+  const forms = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "form");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty forms" className="rounded-lg border p-4 text-sm">
@@ -50,8 +48,7 @@ export function FormsAdapter(props: FormsAdapterProps) {
   }
 
   const noRate = forms.filter(
-    (entity) =>
-      metadataNumber(entity, "conversion_rate", "conversionRate") === null
+    (entity) => metadataNumber(entity, "conversion_rate", "conversionRate") === null
   ).length;
   const noCrm = forms.filter(
     (entity) => metadataText(entity, "crm_connected", "crmConnected") === null
@@ -91,11 +88,7 @@ export function FormsAdapter(props: FormsAdapterProps) {
               const views = metadataNumber(entity, "views", "view_count");
               const submissions = metadataNumber(entity, "submissions", "submission_count");
               const rate = metadataNumber(entity, "conversion_rate", "conversionRate");
-              const lastSubmission = metadataDate(
-                entity,
-                "last_submission",
-                "lastSubmission"
-              );
+              const lastSubmission = metadataDate(entity, "last_submission", "lastSubmission");
               const fields = metadataCount(entity, "fields", "field_count");
               const crm = metadataText(entity, "crm_connected", "crmConnected");
               return (
@@ -116,7 +109,7 @@ export function FormsAdapter(props: FormsAdapterProps) {
                   </td>
                   <td className="p-3 text-xs">{metadataText(entity, "type") ?? NOT_AVAILABLE}</td>
                   <td className="p-3 text-xs capitalize">
-                    {(entity.status ?? metadataText(entity, "status")) ?? NOT_AVAILABLE}
+                    {entity.status ?? metadataText(entity, "status") ?? NOT_AVAILABLE}
                   </td>
                   <td className="p-3 font-mono text-xs">
                     {views !== null ? views.toLocaleString() : NOT_AVAILABLE}

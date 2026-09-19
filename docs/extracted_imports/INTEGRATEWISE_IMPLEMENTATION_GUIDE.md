@@ -1,29 +1,32 @@
 # IntegrateWise Implementation Guide
+
 ## How to Set Up Each Step — Plain Language
 
 ---
 
 # Step 1: CONNECT
+
 ## Link Your Existing Tools
 
 ### What This Step Does
+
 Plug in the apps you already use. IntegrateWise connects to them securely — you don't move any data, you just give permission to read (and optionally write).
 
 ---
 
 ### Tools You Can Connect Today
 
-| Category | Tools | Status |
-|----------|-------|--------|
-| **Chat & Messages** | Slack | ✅ Ready |
-| **CRM & Sales** | HubSpot | ✅ Ready |
-| **Notes & Docs** | Notion | ✅ Ready |
-| **Email** | Gmail | ✅ Ready |
-| **Spreadsheets** | Google Sheets | ✅ Ready |
-| **CRM & Sales** | Salesforce | 🔜 Coming Soon |
-| **Support** | Zendesk, Intercom | 🔜 Coming Soon |
-| **Dev Tools** | GitHub, Jira | 🔜 Coming Soon |
-| **Billing** | Stripe, Chargebee | 🔜 Coming Soon |
+| Category            | Tools             | Status         |
+| ------------------- | ----------------- | -------------- |
+| **Chat & Messages** | Slack             | ✅ Ready       |
+| **CRM & Sales**     | HubSpot           | ✅ Ready       |
+| **Notes & Docs**    | Notion            | ✅ Ready       |
+| **Email**           | Gmail             | ✅ Ready       |
+| **Spreadsheets**    | Google Sheets     | ✅ Ready       |
+| **CRM & Sales**     | Salesforce        | 🔜 Coming Soon |
+| **Support**         | Zendesk, Intercom | 🔜 Coming Soon |
+| **Dev Tools**       | GitHub, Jira      | 🔜 Coming Soon |
+| **Billing**         | Stripe, Chargebee | 🔜 Coming Soon |
 
 ---
 
@@ -39,16 +42,16 @@ Plug in the apps you already use. IntegrateWise connects to them securely — yo
 6. Click **Allow**
 7. Done! Slack is now connected.
 
-*Same process for all other tools — about 2 minutes each.*
+_Same process for all other tools — about 2 minutes each._
 
 ---
 
 ### What Permissions Mean
 
-| Permission Level | What It Does | When to Use |
-|------------------|--------------|-------------|
-| **Read Only** | Can see your data, can't change anything | Start here — safest option |
-| **Read + Write** | Can see AND update your data | When you want automation to take action |
+| Permission Level | What It Does                             | When to Use                             |
+| ---------------- | ---------------------------------------- | --------------------------------------- |
+| **Read Only**    | Can see your data, can't change anything | Start here — safest option              |
+| **Read + Write** | Can see AND update your data             | When you want automation to take action |
 
 **Our recommendation:** Start with Read Only. Add Write access later when you're comfortable.
 
@@ -56,22 +59,22 @@ Plug in the apps you already use. IntegrateWise connects to them securely — yo
 
 ### Connection Settings You Control
 
-| Setting | Options | Default |
-|---------|---------|---------|
-| **Sync Frequency** | Real-time, Every 15 min, Hourly, Daily | Every 15 min |
-| **Data Range** | Last 30 days, Last 90 days, Last year, All time | Last 90 days |
-| **Permission** | Read Only, Read + Write | Read Only |
+| Setting            | Options                                         | Default      |
+| ------------------ | ----------------------------------------------- | ------------ |
+| **Sync Frequency** | Real-time, Every 15 min, Hourly, Daily          | Every 15 min |
+| **Data Range**     | Last 30 days, Last 90 days, Last year, All time | Last 90 days |
+| **Permission**     | Read Only, Read + Write                         | Read Only    |
 
 ---
 
 ### Troubleshooting Connections
 
-| Problem | Solution |
-|---------|----------|
-| "Authorization failed" | Check if you're logged into the right account |
-| "Insufficient permissions" | You may need admin access in that tool |
-| "Connection timeout" | Try again in a few minutes |
-| "Data not syncing" | Check if the tool's API is working (status page) |
+| Problem                    | Solution                                         |
+| -------------------------- | ------------------------------------------------ |
+| "Authorization failed"     | Check if you're logged into the right account    |
+| "Insufficient permissions" | You may need admin access in that tool           |
+| "Connection timeout"       | Try again in a few minutes                       |
+| "Data not syncing"         | Check if the tool's API is working (status page) |
 
 ---
 
@@ -87,9 +90,11 @@ Plug in the apps you already use. IntegrateWise connects to them securely — yo
 ---
 
 # Step 2: ORGANIZE
+
 ## Route Data to the Right Teams
 
 ### What This Step Does
+
 Once your tools are connected, data starts flowing in. This step makes sure the right information goes to the right people — Sales data to Sales, Support tickets to Support, etc.
 
 ---
@@ -113,18 +118,18 @@ Data comes in from your tools
 
 ### Teams You Can Set Up
 
-| Team | What Data Goes Here |
-|------|---------------------|
-| **Sales** | Leads, deals, revenue, pipeline |
-| **Marketing** | Campaigns, content, social mentions |
-| **Support** | Tickets, customer issues, escalations |
-| **Customer Success** | Health scores, renewals, churn risk |
-| **Finance** | Invoices, payments, billing |
-| **Product** | Feature requests, bugs, feedback |
-| **HR** | Team info, hiring, onboarding |
-| **Tech/Engineering** | Incidents, deployments, code changes |
-| **Legal** | Contracts, compliance, approvals |
-| **Operations** | Processes, workflows, efficiency |
+| Team                 | What Data Goes Here                   |
+| -------------------- | ------------------------------------- |
+| **Sales**            | Leads, deals, revenue, pipeline       |
+| **Marketing**        | Campaigns, content, social mentions   |
+| **Support**          | Tickets, customer issues, escalations |
+| **Customer Success** | Health scores, renewals, churn risk   |
+| **Finance**          | Invoices, payments, billing           |
+| **Product**          | Feature requests, bugs, feedback      |
+| **HR**               | Team info, hiring, onboarding         |
+| **Tech/Engineering** | Incidents, deployments, code changes  |
+| **Legal**            | Contracts, compliance, approvals      |
+| **Operations**       | Processes, workflows, efficiency      |
 
 ---
 
@@ -145,12 +150,12 @@ Data comes in from your tools
 
 ### Routing Rules — How Data Finds Its Team
 
-| Rule Type | Example | What Happens |
-|-----------|---------|--------------|
-| **By Source** | "Anything from HubSpot Deals" | → Goes to Sales team |
-| **By Keyword** | "Contains 'refund' or 'cancel'" | → Goes to Support team |
-| **By Person** | "Emails from @bigclient.com" | → Goes to Customer Success |
-| **By Amount** | "Deals over $50,000" | → Goes to Sales + Leadership |
+| Rule Type      | Example                         | What Happens                 |
+| -------------- | ------------------------------- | ---------------------------- |
+| **By Source**  | "Anything from HubSpot Deals"   | → Goes to Sales team         |
+| **By Keyword** | "Contains 'refund' or 'cancel'" | → Goes to Support team       |
+| **By Person**  | "Emails from @bigclient.com"    | → Goes to Customer Success   |
+| **By Amount**  | "Deals over $50,000"            | → Goes to Sales + Leadership |
 
 ---
 
@@ -173,46 +178,49 @@ Now all Zendesk tickets automatically appear in Support team's view.
 
 ### Access Control — Who Sees What
 
-| Access Level | Can See | Can Edit | Best For |
-|--------------|---------|----------|----------|
-| **Admin** | Everything | Everything | Founders, Ops leads |
-| **Manager** | Team + cross-team | Team only | Team leads |
-| **Member** | Own team only | Assigned items | Team members |
-| **Viewer** | Dashboards only | Nothing | Executives, stakeholders |
+| Access Level | Can See           | Can Edit       | Best For                 |
+| ------------ | ----------------- | -------------- | ------------------------ |
+| **Admin**    | Everything        | Everything     | Founders, Ops leads      |
+| **Manager**  | Team + cross-team | Team only      | Team leads               |
+| **Member**   | Own team only     | Assigned items | Team members             |
+| **Viewer**   | Dashboards only   | Nothing        | Executives, stakeholders |
 
 ---
 
 ### Audit Log — Track Everything
 
 Every action is logged:
+
 - Who accessed what data
 - When they accessed it
 - What changes were made
 - From which device/location
 
-*Find this in Settings → Audit Log*
+_Find this in Settings → Audit Log_
 
 ---
 
 ---
 
 # Step 3: IMPORT
+
 ## Pull Your Data In
 
 ### What This Step Does
+
 After connecting tools and setting up teams, this step actually brings your data into IntegrateWise. Think of it as the "sync" that keeps everything up to date.
 
 ---
 
 ### What Gets Imported
 
-| From This Tool | We Import |
-|----------------|-----------|
-| **Slack** | Messages, channels, threads, mentions |
-| **HubSpot** | Contacts, companies, deals, activities |
-| **Gmail** | Emails, threads, labels, attachments (metadata) |
-| **Notion** | Pages, databases, comments |
-| **Google Sheets** | Rows, columns, named ranges |
+| From This Tool    | We Import                                       |
+| ----------------- | ----------------------------------------------- |
+| **Slack**         | Messages, channels, threads, mentions           |
+| **HubSpot**       | Contacts, companies, deals, activities          |
+| **Gmail**         | Emails, threads, labels, attachments (metadata) |
+| **Notion**        | Pages, databases, comments                      |
+| **Google Sheets** | Rows, columns, named ranges                     |
 
 ---
 
@@ -254,11 +262,11 @@ Your Tool                IntegrateWise              Your Dashboard
 
 ### Import Options
 
-| Option | What It Does | Recommendation |
-|--------|--------------|----------------|
-| **Full Import** | Everything from all time | First time only |
-| **Incremental** | Only new/changed items | Daily updates |
-| **Selective** | Only specific types | When you need specific data |
+| Option          | What It Does             | Recommendation              |
+| --------------- | ------------------------ | --------------------------- |
+| **Full Import** | Everything from all time | First time only             |
+| **Incremental** | Only new/changed items   | Daily updates               |
+| **Selective**   | Only specific types      | When you need specific data |
 
 ---
 
@@ -266,12 +274,12 @@ Your Tool                IntegrateWise              Your Dashboard
 
 When data comes in, we automatically:
 
-| Problem | What We Do |
-|---------|------------|
-| **Duplicate contacts** | Merge into one record |
-| **Missing emails** | Flag for review |
-| **Wrong formats** | Fix phone numbers, dates |
-| **Broken links** | Flag for manual fix |
+| Problem                | What We Do                                   |
+| ---------------------- | -------------------------------------------- |
+| **Duplicate contacts** | Merge into one record                        |
+| **Missing emails**     | Flag for review                              |
+| **Wrong formats**      | Fix phone numbers, dates                     |
+| **Broken links**       | Flag for manual fix                          |
 | **Inconsistent names** | Standardize (e.g., "USA" vs "United States") |
 
 ---
@@ -292,32 +300,34 @@ Now HubSpot data syncs automatically every 15 minutes.
 
 ### Import Status Dashboard
 
-| Status | Meaning |
-|--------|---------|
-| 🟢 **Synced** | Up to date, no issues |
-| 🟡 **Syncing** | Import in progress |
+| Status         | Meaning                   |
+| -------------- | ------------------------- |
+| 🟢 **Synced**  | Up to date, no issues     |
+| 🟡 **Syncing** | Import in progress        |
 | 🟠 **Warning** | Some items need attention |
-| 🔴 **Error** | Import failed, needs fix |
+| 🔴 **Error**   | Import failed, needs fix  |
 
 ---
 
 ### Handling Import Errors
 
-| Error | Cause | Fix |
-|-------|-------|-----|
-| "Rate limit exceeded" | Too many requests | Wait 15 min, try again |
-| "Authentication expired" | Token expired | Reconnect the tool |
-| "Data too large" | Too much history | Reduce date range |
-| "Field not found" | Tool schema changed | Refresh connection |
+| Error                    | Cause               | Fix                    |
+| ------------------------ | ------------------- | ---------------------- |
+| "Rate limit exceeded"    | Too many requests   | Wait 15 min, try again |
+| "Authentication expired" | Token expired       | Reconnect the tool     |
+| "Data too large"         | Too much history    | Reduce date range      |
+| "Field not found"        | Tool schema changed | Refresh connection     |
 
 ---
 
 ---
 
 # Step 4: REMEMBER
+
 ## Your Second Brain
 
 ### What This Step Does
+
 Captures all your AI conversations (ChatGPT, Claude, Gemini, etc.) in one searchable place. Never lose an idea again — and finally reuse them.
 
 ---
@@ -325,11 +335,13 @@ Captures all your AI conversations (ChatGPT, Claude, Gemini, etc.) in one search
 ### Why This Matters
 
 **Before IntegrateWise:**
+
 - Great idea in ChatGPT last week? Gone.
 - That perfect solution Claude gave you? Can't find it.
 - Brainstorm from 3 months ago? Lost forever.
 
 **After IntegrateWise:**
+
 - Everything searchable
 - Ideas connected across tools
 - Brainstorms become action plans
@@ -338,14 +350,14 @@ Captures all your AI conversations (ChatGPT, Claude, Gemini, etc.) in one search
 
 ### AI Tools You Can Connect
 
-| AI Tool | How to Connect | Status |
-|---------|----------------|--------|
-| **ChatGPT** | Browser extension | ✅ Ready |
-| **Claude** | Browser extension | ✅ Ready |
-| **Gemini** | Browser extension | ✅ Ready |
-| **Grok** | Browser extension | 🔜 Coming |
-| **Perplexity** | Browser extension | 🔜 Coming |
-| **Your own AI** | API webhook | ✅ Ready |
+| AI Tool         | How to Connect    | Status    |
+| --------------- | ----------------- | --------- |
+| **ChatGPT**     | Browser extension | ✅ Ready  |
+| **Claude**      | Browser extension | ✅ Ready  |
+| **Gemini**      | Browser extension | ✅ Ready  |
+| **Grok**        | Browser extension | 🔜 Coming |
+| **Perplexity**  | Browser extension | 🔜 Coming |
+| **Your own AI** | API webhook       | ✅ Ready  |
 
 ---
 
@@ -378,32 +390,36 @@ Captures all your AI conversations (ChatGPT, Claude, Gemini, etc.) in one search
 ### How to Search Your Brain
 
 **Simple Search:**
+
 - Type keywords in search bar
 - Results show all matching conversations
 
 **Advanced Search:**
 
-| Search | What It Finds |
-|--------|---------------|
-| `from:chatgpt` | Only ChatGPT conversations |
-| `from:claude` | Only Claude conversations |
-| `tag:marketing` | Items tagged "marketing" |
-| `date:last-week` | From the last 7 days |
-| `"exact phrase"` | Exact match |
+| Search           | What It Finds              |
+| ---------------- | -------------------------- |
+| `from:chatgpt`   | Only ChatGPT conversations |
+| `from:claude`    | Only Claude conversations  |
+| `tag:marketing`  | Items tagged "marketing"   |
+| `date:last-week` | From the last 7 days       |
+| `"exact phrase"` | Exact match                |
 
 ---
 
 ### Organizing Your Brain
 
 **Tags:**
+
 - Add tags to conversations: #marketing, #product, #ideas
 - Filter by tags later
 
 **Folders:**
+
 - Create folders: Work, Personal, Projects
 - Drag conversations to organize
 
 **Stars:**
+
 - Star important items
 - Quick access to favorites
 
@@ -425,21 +441,23 @@ Captures all your AI conversations (ChatGPT, Claude, Gemini, etc.) in one search
 
 ### Privacy & Security
 
-| Feature | How It Works |
-|---------|--------------|
-| **Encryption** | All conversations encrypted |
-| **Your data** | We never train AI on your conversations |
-| **Delete anytime** | Remove any conversation permanently |
-| **Export** | Download all your data anytime |
+| Feature            | How It Works                            |
+| ------------------ | --------------------------------------- |
+| **Encryption**     | All conversations encrypted             |
+| **Your data**      | We never train AI on your conversations |
+| **Delete anytime** | Remove any conversation permanently     |
+| **Export**         | Download all your data anytime          |
 
 ---
 
 ---
 
 # Step 5: AUTOMATE
+
 ## AI Suggests — You Approve
 
 ### What This Step Does
+
 Smart automations watch your data and suggest actions. You stay in control — nothing runs without your approval.
 
 ---
@@ -462,14 +480,14 @@ comes in         ───▶      like a good    ───▶  Assign to    ─
 
 ### Types of Automations
 
-| Automation | What It Watches | What It Suggests |
-|------------|-----------------|------------------|
-| **Lead Scoring** | New leads from forms, ads | Score + who to assign |
-| **Email Sorting** | Incoming emails | Category + priority + actions |
-| **Ticket Routing** | Support requests | Priority + team + suggested answer |
-| **Health Alerts** | Customer activity | Risk level + recommended action |
-| **Follow-up Reminders** | Stale deals, old tickets | "Time to reach out?" |
-| **Document Summary** | Long threads, docs | Key points + action items |
+| Automation              | What It Watches           | What It Suggests                   |
+| ----------------------- | ------------------------- | ---------------------------------- |
+| **Lead Scoring**        | New leads from forms, ads | Score + who to assign              |
+| **Email Sorting**       | Incoming emails           | Category + priority + actions      |
+| **Ticket Routing**      | Support requests          | Priority + team + suggested answer |
+| **Health Alerts**       | Customer activity         | Risk level + recommended action    |
+| **Follow-up Reminders** | Stale deals, old tickets  | "Time to reach out?"               |
+| **Document Summary**    | Long threads, docs        | Key points + action items          |
 
 ---
 
@@ -492,11 +510,11 @@ comes in         ───▶      like a good    ───▶  Assign to    ─
 
 ### Approval Modes Explained
 
-| Mode | What Happens | Best For |
-|------|--------------|----------|
-| **Suggest Only** | AI suggests, you approve each one | Starting out, high-stakes actions |
-| **Auto-run + Notify** | AI runs it, tells you after | Routine tasks you trust |
-| **Auto-run Silent** | AI runs it, no notification | Low-risk, high-volume tasks |
+| Mode                  | What Happens                      | Best For                          |
+| --------------------- | --------------------------------- | --------------------------------- |
+| **Suggest Only**      | AI suggests, you approve each one | Starting out, high-stakes actions |
+| **Auto-run + Notify** | AI runs it, tells you after       | Routine tasks you trust           |
+| **Auto-run Silent**   | AI runs it, no notification       | Low-risk, high-volume tasks       |
 
 **Our recommendation:** Start with "Suggest Only" for everything. Move to auto-run once you trust the suggestions.
 
@@ -554,16 +572,19 @@ All AI suggestions land here:
 ### Example Automations
 
 **#1: High-Value Deal Alert**
+
 - Trigger: New deal created in HubSpot
 - Condition: Deal amount > $50,000
 - Action: Notify sales manager + create follow-up task
 
 **#2: Support Escalation**
+
 - Trigger: Ticket open > 24 hours
 - Condition: Priority = High
 - Action: Alert team lead + suggest response
 
 **#3: Churn Risk Detection**
+
 - Trigger: Daily check
 - Condition: No login in 30 days + no support contact
 - Action: Flag customer + suggest outreach email
@@ -572,35 +593,37 @@ All AI suggestions land here:
 
 ### Automation Dashboard
 
-| Metric | What It Shows |
-|--------|---------------|
+| Metric               | What It Shows                   |
+| -------------------- | ------------------------------- |
 | **Suggestions Made** | How many AI suggested this week |
-| **Approved** | How many you approved |
-| **Skipped** | How many you skipped |
-| **Time Saved** | Estimated hours saved |
+| **Approved**         | How many you approved           |
+| **Skipped**          | How many you skipped            |
+| **Time Saved**       | Estimated hours saved           |
 
 ---
 
 ---
 
 # Step 6: CREATE
+
 ## Turn Data Into Documents
 
 ### What This Step Does
+
 Take any data from IntegrateWise and turn it into documents, reports, slides, emails, or plans — in one click.
 
 ---
 
 ### What You Can Create
 
-| Format | Use Case | Example |
-|--------|----------|---------|
-| **Document** | Written reports, proposals | Weekly status report |
-| **Slides** | Presentations, decks | Quarterly business review |
-| **Email** | Outreach, follow-ups | Customer check-in |
-| **Report** | Data analysis, charts | Revenue by region |
-| **Plan** | Project timelines | Q1 launch plan |
-| **SOP** | Process documentation | Onboarding checklist |
+| Format       | Use Case                   | Example                   |
+| ------------ | -------------------------- | ------------------------- |
+| **Document** | Written reports, proposals | Weekly status report      |
+| **Slides**   | Presentations, decks       | Quarterly business review |
+| **Email**    | Outreach, follow-ups       | Customer check-in         |
+| **Report**   | Data analysis, charts      | Revenue by region         |
+| **Plan**     | Project timelines          | Q1 launch plan            |
+| **SOP**      | Process documentation      | Onboarding checklist      |
 
 ---
 
@@ -638,14 +661,14 @@ activity, notes
 
 **Pre-built templates:**
 
-| Template | What It Creates |
-|----------|-----------------|
-| Weekly Status Report | Summary of week's activities |
-| Quarterly Business Review | QBR deck with metrics |
-| Customer Health Summary | Per-customer health report |
-| Pipeline Report | Sales pipeline analysis |
-| Support Summary | Ticket trends and resolution |
-| Executive Dashboard | High-level metrics |
+| Template                  | What It Creates              |
+| ------------------------- | ---------------------------- |
+| Weekly Status Report      | Summary of week's activities |
+| Quarterly Business Review | QBR deck with metrics        |
+| Customer Health Summary   | Per-customer health report   |
+| Pipeline Report           | Sales pipeline analysis      |
+| Support Summary           | Ticket trends and resolution |
+| Executive Dashboard       | High-level metrics           |
 
 **Custom templates:**
 
@@ -661,28 +684,28 @@ activity, notes
 
 In templates, use placeholders that auto-fill:
 
-| Placeholder | What It Fills |
-|-------------|---------------|
-| `{{customer.name}}` | Customer name |
+| Placeholder                 | What It Fills        |
+| --------------------------- | -------------------- |
+| `{{customer.name}}`         | Customer name        |
 | `{{customer.health_score}}` | Current health score |
-| `{{customer.mrr}}` | Monthly revenue |
-| `{{date.today}}` | Today's date |
-| `{{date.range}}` | Selected date range |
-| `{{user.name}}` | Your name |
+| `{{customer.mrr}}`          | Monthly revenue      |
+| `{{date.today}}`            | Today's date         |
+| `{{date.range}}`            | Selected date range  |
+| `{{user.name}}`             | Your name            |
 
 ---
 
 ### Export Options
 
-| Format | Best For |
-|--------|----------|
-| **PDF** | Final documents, sending to clients |
-| **Word (.docx)** | Editable documents |
-| **Google Docs** | Collaborative editing |
-| **PowerPoint** | Presentations |
-| **Google Slides** | Collaborative presentations |
-| **Excel** | Data exports |
-| **Markdown** | Technical documentation |
+| Format            | Best For                            |
+| ----------------- | ----------------------------------- |
+| **PDF**           | Final documents, sending to clients |
+| **Word (.docx)**  | Editable documents                  |
+| **Google Docs**   | Collaborative editing               |
+| **PowerPoint**    | Presentations                       |
+| **Google Slides** | Collaborative presentations         |
+| **Excel**         | Data exports                        |
+| **Markdown**      | Technical documentation             |
 
 ---
 
@@ -723,21 +746,23 @@ From any data view, click **Create** to instantly generate:
 ---
 
 # Step 7: VIEW
+
 ## See What Matters to You
 
 ### What This Step Does
+
 Your personalized dashboard. See all your data — from all your tools — in one place. Choose the view that matches how you work.
 
 ---
 
 ### Four Views Available
 
-| View | Who It's For | What You See |
-|------|--------------|--------------|
-| **Personal** | Everyone | Your tasks, ideas, calendar, notes |
-| **Team** | Team members | Shared projects, team tasks, documents |
-| **Business** | Managers, execs | Revenue, KPIs, reports, analytics |
-| **Customer Success** | CSMs | Health scores, renewals, at-risk accounts |
+| View                 | Who It's For    | What You See                              |
+| -------------------- | --------------- | ----------------------------------------- |
+| **Personal**         | Everyone        | Your tasks, ideas, calendar, notes        |
+| **Team**             | Team members    | Shared projects, team tasks, documents    |
+| **Business**         | Managers, execs | Revenue, KPIs, reports, analytics         |
+| **Customer Success** | CSMs            | Health scores, renewals, at-risk accounts |
 
 ---
 
@@ -855,6 +880,7 @@ CSM command center:
 ### Customizing Your View
 
 **Add widgets:**
+
 1. Click **+ Add Widget**
 2. Choose from:
    - Tasks, Calendar, Metrics, Charts, Lists, Notes
@@ -862,12 +888,14 @@ CSM command center:
 4. Resize as needed
 
 **Filter data:**
+
 - By date range
 - By team
 - By status
 - By custom fields
 
 **Save layouts:**
+
 - Create multiple layouts
 - Switch between them
 - Share with team
@@ -889,6 +917,7 @@ Click any tab to switch. Your last view is remembered.
 ### Mobile View
 
 Everything works on mobile:
+
 - Same data, responsive layout
 - Quick actions on the go
 - Push notifications
@@ -900,15 +929,15 @@ Everything works on mobile:
 
 # Quick Reference: All 7 Steps
 
-| Step | What to Do | Time |
-|------|------------|------|
-| **1. Connect** | Link your tools (Slack, HubSpot, etc.) | 5-10 min |
-| **2. Organize** | Set up teams and routing rules | 15-20 min |
-| **3. Import** | Run first sync, set up schedules | 10-15 min |
-| **4. Remember** | Install browser extension for AI capture | 5 min |
-| **5. Automate** | Start with 1-2 simple automations | 10-15 min |
-| **6. Create** | Try one template (weekly report) | 5 min |
-| **7. View** | Customize your dashboard | 10 min |
+| Step            | What to Do                               | Time      |
+| --------------- | ---------------------------------------- | --------- |
+| **1. Connect**  | Link your tools (Slack, HubSpot, etc.)   | 5-10 min  |
+| **2. Organize** | Set up teams and routing rules           | 15-20 min |
+| **3. Import**   | Run first sync, set up schedules         | 10-15 min |
+| **4. Remember** | Install browser extension for AI capture | 5 min     |
+| **5. Automate** | Start with 1-2 simple automations        | 10-15 min |
+| **6. Create**   | Try one template (weekly report)         | 5 min     |
+| **7. View**     | Customize your dashboard                 | 10 min    |
 
 **Total setup time: About 1 hour**
 
@@ -916,16 +945,16 @@ Everything works on mobile:
 
 # Need Help?
 
-| Question | Where to Go |
-|----------|-------------|
-| **General questions** | help.integratewise.com |
-| **Technical issues** | support@integratewise.com |
-| **Feature requests** | feedback.integratewise.com |
-| **Community** | community.integratewise.com |
+| Question              | Where to Go                 |
+| --------------------- | --------------------------- |
+| **General questions** | help.integratewise.com      |
+| **Technical issues**  | support@integratewise.com   |
+| **Feature requests**  | feedback.integratewise.com  |
+| **Community**         | community.integratewise.com |
 
 ---
 
 **IntegrateWise**  
-*Normalize Once. Render Anywhere.*
+_Normalize Once. Render Anywhere._
 
 One workspace. All your tools. AI-powered.

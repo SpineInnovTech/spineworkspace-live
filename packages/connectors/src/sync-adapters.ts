@@ -279,7 +279,9 @@ export async function syncStripe(connector: any, opts: SyncOptions): Promise<Syn
           status: i.status,
           due_date: i.due_date ? new Date(i.due_date * 1000).toISOString() : undefined,
           due_at: i.due_date ? new Date(i.due_date * 1000).toISOString() : undefined,
-          paid_at: i.status_transitions?.paid_at ? new Date(i.status_transitions.paid_at * 1000).toISOString() : undefined,
+          paid_at: i.status_transitions?.paid_at
+            ? new Date(i.status_transitions.paid_at * 1000).toISOString()
+            : undefined,
           line_items: (i.lines?.data || []).map((l: any) => ({
             description: l.description,
             amount: (l.amount || 0) / 100,
@@ -551,7 +553,9 @@ export async function syncSlack(connector: any, opts: SyncOptions): Promise<Sync
     for (const channel of activeChannels.slice(0, channelLimit)) {
       if (typeof connector.getMessages === "function") {
         try {
-          const msgRes = await connector.getMessages(channel.id, { limit: opts.phase === "creamy" ? 10 : 30 });
+          const msgRes = await connector.getMessages(channel.id, {
+            limit: opts.phase === "creamy" ? 10 : 30,
+          });
           const messages = msgRes.messages || [];
           for (const m of messages) {
             entities.push({
@@ -575,7 +579,9 @@ export async function syncSlack(connector: any, opts: SyncOptions): Promise<Sync
                   users: r.users || [],
                 })),
                 attachments: m.files || m.attachments || [],
-                sent_at: m.ts ? new Date(Number(m.ts.split(".")[0]) * 1000).toISOString() : undefined,
+                sent_at: m.ts
+                  ? new Date(Number(m.ts.split(".")[0]) * 1000).toISOString()
+                  : undefined,
               },
             });
           }

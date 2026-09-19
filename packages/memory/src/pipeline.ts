@@ -8,7 +8,10 @@ import { assertLevelInvariants, LevelViolationError } from "./levels";
  * before reaching governed/native stores.
  */
 export interface TriageSink {
-  accept(record: MemoryRecord, episode?: OodaEpisode): Promise<{ accepted: boolean; reason?: string }>;
+  accept(
+    record: MemoryRecord,
+    episode?: OodaEpisode
+  ): Promise<{ accepted: boolean; reason?: string }>;
 }
 
 /** Port to the Spine-governed memory tables (L5–L6): memory_evidence, memory_knowledge, memory_risk, memory_signal, memory_forecast, memory_kpi. */
@@ -58,7 +61,10 @@ export class PromotionPipeline {
         const verdict = await this.triage.accept(current, episode);
         step("triage", verdict.accepted ? "accepted" : `rejected: ${verdict.reason ?? ""}`);
         if (!verdict.accepted) {
-          throw new LevelViolationError("APPROVAL_REQUIRED", `Triage refused promotion: ${verdict.reason ?? "policy"}`);
+          throw new LevelViolationError(
+            "APPROVAL_REQUIRED",
+            `Triage refused promotion: ${verdict.reason ?? "policy"}`
+          );
         }
       }
 

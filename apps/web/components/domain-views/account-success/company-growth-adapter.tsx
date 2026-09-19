@@ -87,7 +87,8 @@ export function CompanyGrowthAdapter(props: CompanyGrowthAdapterProps) {
     if (metadataText(entity, "trend", "direction", "delta_direction") === null) withoutTrend += 1;
   }
   const ordered = [...groups.entries()].sort(
-    (a, b) => Number(a[0] === "Uncategorized") - Number(b[0] === "Uncategorized") ||
+    (a, b) =>
+      Number(a[0] === "Uncategorized") - Number(b[0] === "Uncategorized") ||
       a[0].localeCompare(b[0])
   );
 
@@ -115,8 +116,21 @@ export function CompanyGrowthAdapter(props: CompanyGrowthAdapterProps) {
               const unit = metadataText(entity, "unit", "unit_label", "unitLabel");
               const trend = metadataText(entity, "trend", "direction", "delta_direction");
               const delta = metadataText(entity, "delta", "change", "change_value", "changeValue");
-              const period = metadataText(entity, "period", "period_label", "periodLabel", "quarter");
-              const asOf = metadataDate(entity, "as_of", "asOf", "measured_at", "measuredAt", "date");
+              const period = metadataText(
+                entity,
+                "period",
+                "period_label",
+                "periodLabel",
+                "quarter"
+              );
+              const asOf = metadataDate(
+                entity,
+                "as_of",
+                "asOf",
+                "measured_at",
+                "measuredAt",
+                "date"
+              );
               const source = metadataText(entity, "source", "data_source", "dataSource");
               return (
                 <div key={entity.id} className="rounded-lg border bg-card p-4">

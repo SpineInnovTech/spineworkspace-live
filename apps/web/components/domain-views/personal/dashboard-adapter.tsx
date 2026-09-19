@@ -36,14 +36,22 @@ export function PersonalDashboardAdapter(props: PersonalDashboardAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty personal dashboard" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty personal dashboard"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized personal metric records were returned for this view.
       </div>
     );
   }
   if (metrics.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Personal dashboard unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Personal dashboard unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only personal metric records for this view.
       </div>
     );

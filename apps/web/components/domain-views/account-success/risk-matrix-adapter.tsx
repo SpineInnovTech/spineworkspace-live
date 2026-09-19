@@ -56,10 +56,7 @@ function axisOrder(values: Iterable<string>): string[] {
   const rest = unique
     .filter((value) => !knownSet.has(value.toLowerCase()))
     .sort((a, b) => a.localeCompare(b));
-  return [
-    ...known.map((axis) => unique.find((value) => value.toLowerCase() === axis)!),
-    ...rest,
-  ];
+  return [...known.map((axis) => unique.find((value) => value.toLowerCase() === axis)!), ...rest];
 }
 
 function RiskCard({
@@ -133,9 +130,7 @@ function RiskCard({
 }
 
 export function RiskMatrixAdapter(props: RiskMatrixAdapterProps) {
-  const risks = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "risk"
-  );
+  const risks = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "risk");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty risk matrix" className="rounded-lg border p-4 text-sm">
@@ -177,8 +172,7 @@ export function RiskMatrixAdapter(props: RiskMatrixAdapterProps) {
           <p className="text-sm">
             <span className="font-mono font-semibold">{risks.length}</span> authorized{" "}
             {risks.length === 1 ? "risk" : "risks"}
-            {uncoordinated.length > 0 &&
-              ` · ${uncoordinated.length} outside the matrix`}
+            {uncoordinated.length > 0 && ` · ${uncoordinated.length} outside the matrix`}
           </p>
         </div>
       </div>
@@ -217,8 +211,8 @@ export function RiskMatrixAdapter(props: RiskMatrixAdapterProps) {
             ))}
           </div>
           <p className="mt-1 text-[10px] text-muted-foreground">
-            Likelihood ↓ × Impact → · verbatim authorized coordinates only — no severity is
-            derived from position.
+            Likelihood ↓ × Impact → · verbatim authorized coordinates only — no severity is derived
+            from position.
           </p>
         </section>
       )}
@@ -242,12 +236,10 @@ export function RiskMatrixAdapter(props: RiskMatrixAdapterProps) {
 
       {uncoordinated.length > 0 && (
         <section aria-label="Risks outside the matrix" className="space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider">
-            Outside the matrix
-          </h3>
+          <h3 className="text-xs font-semibold uppercase tracking-wider">Outside the matrix</h3>
           <p className="text-xs text-muted-foreground">
-            {uncoordinated.length === 1 ? "This risk is" : "These risks are"} missing an
-            authorized likelihood or impact coordinate.{" "}
+            {uncoordinated.length === 1 ? "This risk is" : "These risks are"} missing an authorized
+            likelihood or impact coordinate.{" "}
             {uncoordinated.length === 1 ? "It remains" : "They remain"} visible here — missing
             coordinates are disclosed, not inferred.
           </p>

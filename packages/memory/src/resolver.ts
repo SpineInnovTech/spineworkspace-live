@@ -57,7 +57,14 @@ export class ResolutionContextError extends Error {
 }
 
 const LEVEL_RANK: Record<MemoryLevel, number> = {
-  L8: 800, L7: 700, L6: 600, L5: 500, L4: 400, L3: 300, L2: 200, L1: 100,
+  L8: 800,
+  L7: 700,
+  L6: 600,
+  L5: 500,
+  L4: 400,
+  L3: 300,
+  L2: 200,
+  L1: 100,
 };
 
 const TERMINAL_STATUSES = new Set(["superseded", "rejected", "expired"]);

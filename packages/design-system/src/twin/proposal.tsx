@@ -58,7 +58,9 @@ export function TwinProposalCard({
       </div>
       <div className="px-4 py-2.5 pl-[42px] text-sm text-muted-foreground">{rationale}</div>
       {proposedWork ? (
-        <div className="mx-4 mb-2.5 rounded-md border bg-muted/50 px-3 py-2 text-sm">{proposedWork}</div>
+        <div className="mx-4 mb-2.5 rounded-md border bg-muted/50 px-3 py-2 text-sm">
+          {proposedWork}
+        </div>
       ) : null}
       {resolved === "proposed" ? (
         <div className="flex items-center justify-end gap-2 border-t px-4 py-2.5">

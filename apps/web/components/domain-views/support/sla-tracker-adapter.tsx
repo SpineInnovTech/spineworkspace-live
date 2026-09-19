@@ -40,7 +40,11 @@ export function SupportSlaTrackerAdapter(props: SupportSlaTrackerAdapterProps) {
   }
   if (metrics.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="SLA tracker unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="SLA tracker unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only SLA metric records for this view.
       </div>
     );

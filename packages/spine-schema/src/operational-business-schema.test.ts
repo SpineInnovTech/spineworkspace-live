@@ -47,7 +47,10 @@ describe("Operational Business Schema (Real Ground Truth Models)", () => {
       received_at: "2026-03-05T14:30:00Z",
       extracted_intent: "purchase_interest",
       extracted_sentiment: "positive",
-      extracted_action_items: ["Schedule follow-up call this week", "Clarify implementation timeline"],
+      extracted_action_items: [
+        "Schedule follow-up call this week",
+        "Clarify implementation timeline",
+      ],
     };
 
     expect(email.sender_email).toBe("john@techcorp.com");
@@ -67,7 +70,8 @@ describe("Operational Business Schema (Real Ground Truth Models)", () => {
       user_id: "U09999",
       user_name: "Rajesh Kumar",
       user_email: "rajesh@techcorp.in",
-      content: "@Nirmal Prince Can we push the staging deployment to 4 PM IST? Blocking on API certs.",
+      content:
+        "@Nirmal Prince Can we push the staging deployment to 4 PM IST? Blocking on API certs.",
       is_bot: false,
       attachments: [],
       reactions: [{ emoji: "white_check_mark", count: 2, users: ["U01111", "U02222"] }],
@@ -102,7 +106,8 @@ describe("Operational Business Schema (Real Ground Truth Models)", () => {
       attendees: ["priya.sharma@finserve.com", "nirmal@integratewise.co"],
       organizer: "nirmal@integratewise.co",
       is_all_day: false,
-      transcript_summary: "Discussed 6-month retainer scope. Focus on CI/CD and API-led connectivity.",
+      transcript_summary:
+        "Discussed 6-month retainer scope. Focus on CI/CD and API-led connectivity.",
       action_items: ["Send proposal template by Monday"],
     };
 

@@ -1,13 +1,12 @@
 # Twin Constitution
 
-
 > **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
-Status: CANONICAL
-Scope: Twin runtime behavior, OODA loop, context binding, memory, learning, and proposal grammar.
-Canonical Owner: IntegrateWise Platform
-Last Verified: 2026-07-20
+> Status: CANONICAL
+> Scope: Twin runtime behavior, OODA loop, context binding, memory, learning, and proposal grammar.
+> Canonical Owner: IntegrateWise Platform
+> Last Verified: 2026-07-20
 
 ---
 

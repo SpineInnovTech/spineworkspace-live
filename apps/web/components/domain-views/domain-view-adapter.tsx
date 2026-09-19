@@ -497,7 +497,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "productengineering.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "productengineering.dashboard": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <EngineeringDashboardAdapter
       entities={entities}
       signals={signals}
@@ -537,7 +544,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "productengineering.deployments": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "productengineering.deployments": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <DeploymentsAdapter
       entities={entities}
       signals={signals}
@@ -547,7 +561,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "productengineering.code-reviews": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "productengineering.code-reviews": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <CodeReviewsAdapter
       entities={entities}
       signals={signals}
@@ -997,7 +1018,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "knowledge-management.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "knowledge-management.dashboard": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <KnowledgeDashboardAdapter
       entities={entities}
       signals={signals}
@@ -1007,7 +1035,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "knowledge-management.knowledge-hub": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "knowledge-management.knowledge-hub": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <KnowledgeHubAdapter
       entities={entities}
       signals={signals}
@@ -1017,7 +1052,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "knowledge-management.articles": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "knowledge-management.articles": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <KnowledgeArticlesAdapter
       entities={entities}
       signals={signals}
@@ -1027,7 +1069,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "knowledge-management.documents": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "knowledge-management.documents": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <KnowledgeDocumentsAdapter
       entities={entities}
       signals={signals}
@@ -1037,7 +1086,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "knowledge-management.policies": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "knowledge-management.policies": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <KnowledgePoliciesAdapter
       entities={entities}
       signals={signals}
@@ -1047,7 +1103,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "knowledge-management.procedures": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "knowledge-management.procedures": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <KnowledgeProceduresAdapter
       entities={entities}
       signals={signals}
@@ -1057,7 +1120,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "business-intelligence.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "business-intelligence.dashboard": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <BiDashboardAdapter
       entities={entities}
       signals={signals}
@@ -1067,7 +1137,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "business-intelligence.data-sources": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "business-intelligence.data-sources": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <BiDataSourcesAdapter
       entities={entities}
       signals={signals}
@@ -1077,7 +1154,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "business-intelligence.metrics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "business-intelligence.metrics": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <BiMetricsAdapter
       entities={entities}
       signals={signals}
@@ -1087,7 +1171,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "business-intelligence.analytics": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "business-intelligence.analytics": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <BiAnalyticsAdapter
       entities={entities}
       signals={signals}
@@ -1297,7 +1388,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "founder.strategic-priorities": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "founder.strategic-priorities": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <FounderStrategicPrioritiesAdapter
       entities={entities}
       signals={signals}
@@ -1337,7 +1435,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "technical-account-success.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "technical-account-success.dashboard": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <TasDashboardAdapter
       entities={entities}
       signals={signals}
@@ -1347,7 +1452,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "technical-account-success.accounts": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "technical-account-success.accounts": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <TasAccountsAdapter
       entities={entities}
       signals={signals}
@@ -1357,7 +1469,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "technical-account-success.tasks": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "technical-account-success.tasks": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <TasTasksAdapter
       entities={entities}
       signals={signals}
@@ -1512,14 +1631,7 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.initiatives": ({
-    entities,
-    signals,
-    provenance,
-    selectedId,
-    onSelect,
-    now,
-  }) => (
+  "account-success.initiatives": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <InitiativesAdapter
       entities={entities}
       signals={signals}
@@ -1563,14 +1675,7 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.risk-matrix": ({
-    entities,
-    signals,
-    provenance,
-    selectedId,
-    onSelect,
-    now,
-  }) => (
+  "account-success.risk-matrix": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <RiskMatrixAdapter
       entities={entities}
       signals={signals}
@@ -1580,14 +1685,7 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.insights": ({
-    entities,
-    signals,
-    provenance,
-    selectedId,
-    onSelect,
-    now,
-  }) => (
+  "account-success.insights": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <InsightsAdapter
       entities={entities}
       signals={signals}
@@ -1597,14 +1695,7 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.dashboard": ({
-    entities,
-    signals,
-    provenance,
-    selectedId,
-    onSelect,
-    now,
-  }) => (
+  "account-success.dashboard": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <DashboardAdapter
       entities={entities}
       signals={signals}
@@ -1614,14 +1705,7 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.accounts": ({
-    entities,
-    signals,
-    provenance,
-    selectedId,
-    onSelect,
-    now,
-  }) => (
+  "account-success.accounts": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <AccountsAdapter
       entities={entities}
       signals={signals}
@@ -1648,14 +1732,7 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.projects": ({
-    entities,
-    signals,
-    provenance,
-    selectedId,
-    onSelect,
-    now,
-  }) => (
+  "account-success.projects": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <ProjectsAdapter
       entities={entities}
       signals={signals}
@@ -1665,14 +1742,7 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.documents": ({
-    entities,
-    signals,
-    provenance,
-    selectedId,
-    onSelect,
-    now,
-  }) => (
+  "account-success.documents": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <DocumentsAdapter
       entities={entities}
       signals={signals}
@@ -1699,14 +1769,7 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.people-team": ({
-    entities,
-    signals,
-    provenance,
-    selectedId,
-    onSelect,
-    now,
-  }) => (
+  "account-success.people-team": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
     <PeopleTeamAdapter
       entities={entities}
       signals={signals}
@@ -1733,7 +1796,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.business-context": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "account-success.business-context": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <BusinessContextAdapter
       entities={entities}
       signals={signals}
@@ -1760,7 +1830,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.company-growth": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "account-success.company-growth": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <CompanyGrowthAdapter
       entities={entities}
       signals={signals}
@@ -1770,7 +1847,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.value-streams": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "account-success.value-streams": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <ValueStreamsAdapter
       entities={entities}
       signals={signals}
@@ -1780,7 +1864,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.cs-accounts-hub": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "account-success.cs-accounts-hub": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <CsAccountsHubAdapter
       entities={entities}
       signals={signals}
@@ -1790,7 +1881,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.cs-account-detail": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "account-success.cs-account-detail": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <CsAccountDetailAdapter
       entities={entities}
       signals={signals}
@@ -1800,7 +1898,14 @@ export const DONOR_ADAPTER_COMPONENTS: Record<DonorRuntimeAdapterId, DonorAdapte
       now={now}
     />
   ),
-  "account-success.task-manager": ({ entities, signals, provenance, selectedId, onSelect, now }) => (
+  "account-success.task-manager": ({
+    entities,
+    signals,
+    provenance,
+    selectedId,
+    onSelect,
+    now,
+  }) => (
     <TaskManagerAdapter
       entities={entities}
       signals={signals}

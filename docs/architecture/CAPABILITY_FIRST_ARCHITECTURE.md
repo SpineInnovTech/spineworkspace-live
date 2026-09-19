@@ -175,20 +175,20 @@ Source
 
 The 41 deployed Workers are **not** 41 architectural concepts. They normalize to:
 
-| # | Concept | Services |
-|---|---------|----------|
-| 1 | **Gateway / Identity** | gateway, auth, tenants |
-| 2 | **Spine** | spine, store — business context, canonical state, relationships, evidence |
-| 3 | **Context / Continuity / Memory** | context, context-fetch, continuity |
-| 4 | **Capability** | capability, connector, connector-sync, mcp-connector, mcp-pool — discovery, resolution, binding |
-| 5 | **Governance** | govern — policy, authority, approvals |
-| 6 | **Execution** | hermes, workflow, iw-agent-runtime — Hermes, workflow, agent execution |
-| 7 | **Ingestion** | webhook-ingress, loader, pipeline, normalizer — ingress, loader, normalization, mapping |
-| 8 | **Intelligence** | intelligence, twin-orchestrator, twin-local, ai-provider-mcp — Twin, agents, models, reasoning |
-| 9 | **Projection** | projection — workspace, workbench, contextual UI |
-| 10 | **Knowledge** | knowledge, knowledge-management |
-| 11 | **Signals / Work** | signals, task-management |
-| 12 | **Operations** | billing, telemetry, admin, schema-ai, folder-watcher, marketplace-installation, provider-management-mcp, integration-management-mcp, vercel-mcp, huggingface-inference, core-engine |
+| #   | Concept                           | Services                                                                                                                                                                            |
+| --- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Gateway / Identity**            | gateway, auth, tenants                                                                                                                                                              |
+| 2   | **Spine**                         | spine, store — business context, canonical state, relationships, evidence                                                                                                           |
+| 3   | **Context / Continuity / Memory** | context, context-fetch, continuity                                                                                                                                                  |
+| 4   | **Capability**                    | capability, connector, connector-sync, mcp-connector, mcp-pool — discovery, resolution, binding                                                                                     |
+| 5   | **Governance**                    | govern — policy, authority, approvals                                                                                                                                               |
+| 6   | **Execution**                     | hermes, workflow, iw-agent-runtime — Hermes, workflow, agent execution                                                                                                              |
+| 7   | **Ingestion**                     | webhook-ingress, loader, pipeline, normalizer — ingress, loader, normalization, mapping                                                                                             |
+| 8   | **Intelligence**                  | intelligence, twin-orchestrator, twin-local, ai-provider-mcp — Twin, agents, models, reasoning                                                                                      |
+| 9   | **Projection**                    | projection — workspace, workbench, contextual UI                                                                                                                                    |
+| 10  | **Knowledge**                     | knowledge, knowledge-management                                                                                                                                                     |
+| 11  | **Signals / Work**                | signals, task-management                                                                                                                                                            |
+| 12  | **Operations**                    | billing, telemetry, admin, schema-ai, folder-watcher, marketplace-installation, provider-management-mcp, integration-management-mcp, vercel-mcp, huggingface-inference, core-engine |
 
 Individual Workers remain physically separate for deployment reasons.
 
@@ -196,23 +196,23 @@ Individual Workers remain physically separate for deployment reasons.
 
 ## 6. App positioning
 
-| App | Position |
-|-----|----------|
-| **apps/web** | SpineWorkspace — primary human surface |
-| **apps/platform** | IntegrateWise operator surface |
-| **apps/platform-console** | IntegrateWise administration surface |
-| **apps/auth** | Identity subsystem surface |
-| **apps/one-access** | Identity subsystem surface |
-| **apps/one-access-console** | Identity subsystem surface |
-| **apps/activation** | Activation experience |
-| **apps/connector** | Capability / connection administration |
-| **apps/mcp-servers** | Host interface |
-| **apps/marketing** | External informational surface |
-| **apps/docs** | External informational surface |
-| **apps/mobile** | Future client projection |
-| **apps/desktop** | Future client projection |
-| **apps/workspace** | Probably absorb, repurpose, or retire |
-| **apps/portfolio** | Personal portfolio (not product) |
+| App                         | Position                               |
+| --------------------------- | -------------------------------------- |
+| **apps/web**                | SpineWorkspace — primary human surface |
+| **apps/platform**           | IntegrateWise operator surface         |
+| **apps/platform-console**   | IntegrateWise administration surface   |
+| **apps/auth**               | Identity subsystem surface             |
+| **apps/one-access**         | Identity subsystem surface             |
+| **apps/one-access-console** | Identity subsystem surface             |
+| **apps/activation**         | Activation experience                  |
+| **apps/connector**          | Capability / connection administration |
+| **apps/mcp-servers**        | Host interface                         |
+| **apps/marketing**          | External informational surface         |
+| **apps/docs**               | External informational surface         |
+| **apps/mobile**             | Future client projection               |
+| **apps/desktop**            | Future client projection               |
+| **apps/workspace**          | Probably absorb, repurpose, or retire  |
+| **apps/portfolio**          | Personal portfolio (not product)       |
 
 The main product must not appear fragmented because multiple app directories exist.
 
@@ -235,11 +235,11 @@ The main product must not appear fragmented because multiple app directories exi
 
 ### Three representative proofs
 
-| Proof | Source | Capability path |
-|-------|--------|-----------------|
-| **Host-controlled** | ChatGPT / MCP host | → CRM action |
-| **Managed** | Pipedream | → business application action |
-| **IW-native** | One exceptional native provider adapter | → provider action |
+| Proof               | Source                                  | Capability path               |
+| ------------------- | --------------------------------------- | ----------------------------- |
+| **Host-controlled** | ChatGPT / MCP host                      | → CRM action                  |
+| **Managed**         | Pipedream                               | → business application action |
+| **IW-native**       | One exceptional native provider adapter | → provider action             |
 
 All three execute the **same semantic capability contract**.
 
@@ -252,6 +252,7 @@ All three execute the **same semantic capability contract**.
 5. **App positioning** — clear role per app directory
 
 Don't merge services until runtime behavior follows:
+
 - `intent → resolve → govern → execute → reconcile`
 - `source → ingest → normalize → spine → project`
 

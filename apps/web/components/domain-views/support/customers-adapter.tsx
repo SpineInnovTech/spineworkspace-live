@@ -34,14 +34,22 @@ export function SupportCustomersAdapter(props: SupportCustomersAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty support customers" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty support customers"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized customer records were returned for this view.
       </div>
     );
   }
   if (customers.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Support customers unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Support customers unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only customer records for this view.
       </div>
     );

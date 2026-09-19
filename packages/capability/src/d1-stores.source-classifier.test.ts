@@ -13,7 +13,7 @@ function connection(
   id: string,
   connectorId: string,
   connectionType: string,
-  provider: string,
+  provider: string
 ): Connection {
   return { ...base, id, connectorId, connectionType, provider };
 }
@@ -26,10 +26,10 @@ describe("createConnectionSourceClassifier", () => {
     });
 
     expect(classify(connection("a", "pipedream-connect", "salesforce", "salesforce"))).toBe(
-      "managed",
+      "managed"
     );
     expect(classify(connection("b", "iw-salesforce", "salesforce", "salesforce"))).toBe(
-      "iw-native",
+      "iw-native"
     );
   });
 
@@ -40,11 +40,9 @@ describe("createConnectionSourceClassifier", () => {
     });
 
     expect(classify(connection("a", "connector-a", "managed_action_runtime", "crm-a"))).toBe(
-      "managed",
+      "managed"
     );
-    expect(classify(connection("b", "connector-b", "native_oauth", "crm-b"))).toBe(
-      "iw-native",
-    );
+    expect(classify(connection("b", "connector-b", "native_oauth", "crm-b"))).toBe("iw-native");
   });
 
   it("fails closed for unclassified connections", () => {
@@ -61,7 +59,7 @@ describe("createConnectionSourceClassifier", () => {
       createConnectionSourceClassifier({
         managedConnectorIds: ["same"],
         nativeConnectorIds: ["same"],
-      }),
+      })
     ).toThrow(/ambiguous/i);
   });
 });

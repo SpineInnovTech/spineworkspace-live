@@ -27,9 +27,7 @@ export interface OperationsSlaAdapterProps {
 // independent authorized fields. Breach is never re-derived by comparing
 // target against actual; only the authorized status renders.
 export function OperationsSlaAdapter(props: OperationsSlaAdapterProps) {
-  const records = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "sla"
-  );
+  const records = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "sla");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty SLA records" className="rounded-lg border p-4 text-sm">
@@ -39,7 +37,11 @@ export function OperationsSlaAdapter(props: OperationsSlaAdapterProps) {
   }
   if (records.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="SLA records unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="SLA records unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only SLA records for this view.
       </div>
     );

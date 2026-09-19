@@ -32,9 +32,7 @@ export interface PayrollAdapterProps {
 // recomputed as gross − deductions, and no headcount or payroll-cost
 // roll-up is fabricated from partial records.
 export function PayrollAdapter(props: PayrollAdapterProps) {
-  const records = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "payroll"
-  );
+  const records = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "payroll");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty payroll" className="rounded-lg border p-4 text-sm">

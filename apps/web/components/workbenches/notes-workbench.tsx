@@ -13,16 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { ProjectionShell } from "@/components/projections/projection-shell";
 import type { ProjectionDestination } from "@/lib/projections";
-import {
-  StickyNote,
-  Search,
-  Plus,
-  Link2,
-  Tag,
-  Save,
-  Trash2,
-  Clock,
-} from "lucide-react";
+import { StickyNote, Search, Plus, Link2, Tag, Save, Trash2, Clock } from "lucide-react";
 
 interface NoteItem {
   id: string;
@@ -206,7 +197,12 @@ export function NotesWorkbench({ destination }: { destination: ProjectionDestina
                   Add tag
                 </Button>
                 <div className="flex gap-2">
-                  <Button variant="ghost" size="sm" className="text-xs" onClick={() => setIsEditing(false)}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-xs"
+                    onClick={() => setIsEditing(false)}
+                  >
                     Cancel
                   </Button>
                   <Button size="sm" className="gap-1.5 text-xs">

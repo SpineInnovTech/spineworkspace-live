@@ -80,11 +80,14 @@ function asStringArray(v: unknown): string[] | undefined {
  */
 export function normalizedRecordToWork(
   record: NormalizedWorkInput,
-  fallbackTenantId?: string,
+  fallbackTenantId?: string
 ): CanonicalWorkRecord & { resolves_signal_id?: string } {
   const data = (record.data ?? {}) as Record<string, unknown>;
   const workId =
-    asString(data.work_id) ?? asString(record.source_id) ?? asString(record.id) ?? crypto.randomUUID();
+    asString(data.work_id) ??
+    asString(record.source_id) ??
+    asString(record.id) ??
+    crypto.randomUUID();
   const tenantId = asString(record.tenant_id) ?? asString(data.tenant_id) ?? fallbackTenantId ?? "";
   const ownerId = asString(data.owner_id) ?? asString(data.owner) ?? "system";
   const initiator = asString(data.initiator) ?? asString(record.source) ?? "system";
@@ -114,8 +117,7 @@ export function normalizedRecordToWork(
     next_action: asString(data.next_action),
     due_at: asString(data.due_at),
     metadata: (data.metadata as Record<string, unknown> | undefined) ?? {},
-    resolves_signal_id:
-      asString(data.resolves_signal_id) ?? asString(data.source_signal_id),
+    resolves_signal_id: asString(data.resolves_signal_id) ?? asString(data.source_signal_id),
   };
 }
 
@@ -192,9 +194,7 @@ export async function ingestWork(
       await chainWriter.markChainVerified(work.tenant_id, signalId);
       result.chain_verified = true;
     } catch (err: any) {
-      console.warn(
-        `[work-ingestion] chain verify failed for signal ${signalId}: ${err?.message}`
-      );
+      console.warn(`[work-ingestion] chain verify failed for signal ${signalId}: ${err?.message}`);
     }
   }
 
@@ -217,9 +217,7 @@ export async function verifyWorkChain(
     await chainWriter.markChainVerified(tenantId, signalId);
     return true;
   } catch (err: any) {
-    console.warn(
-      `[work-ingestion] chain verify failed for signal ${signalId}: ${err?.message}`
-    );
+    console.warn(`[work-ingestion] chain verify failed for signal ${signalId}: ${err?.message}`);
     return false;
   }
 }

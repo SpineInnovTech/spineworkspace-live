@@ -29,9 +29,7 @@ export interface OpsAuditsAdapterProps {
 // independent authorized fields. No audit-readiness or findings verdict is
 // inferred by this surface.
 export function OpsAuditsAdapter(props: OpsAuditsAdapterProps) {
-  const audits = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "audit"
-  );
+  const audits = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "audit");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty audits" className="rounded-lg border p-4 text-sm">
@@ -93,7 +91,8 @@ export function OpsAuditsAdapter(props: OpsAuditsAdapterProps) {
                     </button>
                   </td>
                   <td className="p-3 text-xs capitalize">
-                    {metadataText(entity, "type", "audit_type")?.replace(/_/g, " ") ?? NOT_AVAILABLE}
+                    {metadataText(entity, "type", "audit_type")?.replace(/_/g, " ") ??
+                      NOT_AVAILABLE}
                   </td>
                   <td className="p-3 text-xs">
                     {metadataText(entity, "auditor", "firm") ?? NOT_AVAILABLE}

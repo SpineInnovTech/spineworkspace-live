@@ -41,7 +41,11 @@ export function OpsAccessAdapter(props: OpsAccessAdapterProps) {
   }
   if (grants.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Access grants unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Access grants unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only access grant records for this view.
       </div>
     );

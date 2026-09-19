@@ -38,7 +38,9 @@ async function assertShellContract(page: Page, breakpoint?: string) {
   // The stable left navigation must be present on every Workbench surface.
   // On mobile viewports the sidebar correctly collapses behind a nav toggle —
   // the contract there is that the affordance exists and the nav is in the DOM.
-  const sidebar = page.locator("[data-testid=ia-sidebar], nav[data-testid=ia-sidebar], [data-testid=shell-sidebar]").first();
+  const sidebar = page
+    .locator("[data-testid=ia-sidebar], nav[data-testid=ia-sidebar], [data-testid=shell-sidebar]")
+    .first();
   if (breakpoint === "mobile") {
     await expect(page.locator("[data-testid=mobile-nav-toggle]")).toBeVisible({ timeout: 10_000 });
     await expect(sidebar).toBeAttached({ timeout: 10_000 });
@@ -97,10 +99,13 @@ test.describe("Account screenshot matrix", () => {
 
         // Inject the full WorkbenchProjection so the Account 360 route renders
         // only from the compiled projection — never from raw API calls.
-        await page.addInitScript((projection) => {
-          window.__WORKBENCH_PROJECTION__ = projection;
-          window.__WORKBENCH_QA_MODE__ = true;
-        }, fixture.projection as unknown as Record<string, unknown>);
+        await page.addInitScript(
+          (projection) => {
+            window.__WORKBENCH_PROJECTION__ = projection;
+            window.__WORKBENCH_QA_MODE__ = true;
+          },
+          fixture.projection as unknown as Record<string, unknown>
+        );
 
         await page.goto("/accounts/acme-corp");
         await page.waitForLoadState("networkidle");
@@ -122,10 +127,13 @@ test.describe("Account screenshot matrix", () => {
 test.describe("Workbench Visual Contract — DOM invariants", () => {
   test("account-360 exposes KPI strip and work surface testids", async ({ page }) => {
     const fixture = getProjectionFixture("account-at-risk");
-    await page.addInitScript((projection) => {
-      window.__WORKBENCH_PROJECTION__ = projection;
-      window.__WORKBENCH_QA_MODE__ = true;
-    }, fixture!.projection as unknown as Record<string, unknown>);
+    await page.addInitScript(
+      (projection) => {
+        window.__WORKBENCH_PROJECTION__ = projection;
+        window.__WORKBENCH_QA_MODE__ = true;
+      },
+      fixture!.projection as unknown as Record<string, unknown>
+    );
 
     await page.goto("/accounts/acme-corp");
     await page.waitForLoadState("networkidle");
@@ -139,10 +147,13 @@ test.describe("Workbench Visual Contract — DOM invariants", () => {
 
   test("freshness indicator is visible", async ({ page }) => {
     const fixture = getProjectionFixture("account-stale-context");
-    await page.addInitScript((projection) => {
-      window.__WORKBENCH_PROJECTION__ = projection;
-      window.__WORKBENCH_QA_MODE__ = true;
-    }, fixture!.projection as unknown as Record<string, unknown>);
+    await page.addInitScript(
+      (projection) => {
+        window.__WORKBENCH_PROJECTION__ = projection;
+        window.__WORKBENCH_QA_MODE__ = true;
+      },
+      fixture!.projection as unknown as Record<string, unknown>
+    );
 
     await page.goto("/accounts/acme-corp");
     await page.waitForLoadState("networkidle");
@@ -153,19 +164,20 @@ test.describe("Workbench Visual Contract — DOM invariants", () => {
 
   test("action lifecycle states render distinctly, not color-only", async ({ page }) => {
     const fixture = getProjectionFixture("account-awaiting-approval");
-    await page.addInitScript((projection) => {
-      window.__WORKBENCH_PROJECTION__ = projection;
-      window.__WORKBENCH_QA_MODE__ = true;
-    }, fixture!.projection as unknown as Record<string, unknown>);
+    await page.addInitScript(
+      (projection) => {
+        window.__WORKBENCH_PROJECTION__ = projection;
+        window.__WORKBENCH_QA_MODE__ = true;
+      },
+      fixture!.projection as unknown as Record<string, unknown>
+    );
 
     await page.goto("/accounts/acme-corp");
     await page.waitForLoadState("networkidle");
 
     // The awaiting_approval state must render with a readable label + icon,
     // not color alone.
-    await expect(
-      page.locator("[data-testid=action-state-awaiting_approval]"),
-    ).toBeVisible();
+    await expect(page.locator("[data-testid=action-state-awaiting_approval]")).toBeVisible();
     await expect(page.locator("[data-testid=action-bar]")).toBeVisible();
   });
 });

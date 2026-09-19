@@ -71,11 +71,9 @@ describe("CapabilityFabric async metadata surface", () => {
       connections,
       new StaticPolicySource(policySnapshot(actor.tenantId)),
       {
-        providers: [
-          new ManagedCapabilitySourceProvider(metadata, connections, () => "managed"),
-        ],
+        providers: [new ManagedCapabilitySourceProvider(metadata, connections, () => "managed")],
         authorizationChecker: BINDING_AUTHORIZATION,
-      },
+      }
     );
 
     const surface = await fabric.describeAvailableActions(actor);

@@ -63,8 +63,8 @@ export function ProjectionsStep({ onComplete, onError }: ProjectionsStepProps) {
           </p>
         ) : (
           <p className="text-sm text-muted-foreground">
-            The projection path responds but no entities are present yet — your Workbench will
-            show honest empty states and fill in as syncs complete.
+            The projection path responds but no entities are present yet — your Workbench will show
+            honest empty states and fill in as syncs complete.
           </p>
         )}
       </div>

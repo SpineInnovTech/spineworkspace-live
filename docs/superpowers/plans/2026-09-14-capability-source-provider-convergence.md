@@ -26,10 +26,12 @@
 ### Task 1: Repair canonical resolver authority context
 
 **Files:**
+
 - Modify: `packages/capability/src/resolver.test.ts`
 - Modify: `packages/capability/src/resolver.ts`
 
 **Interfaces:**
+
 - Consumes: `resolveCapability(options, input): Promise<ResolutionResult>`
 - Produces: successful `ResolvedCapabilityEnvelope` preserving `input.tenantId`, `input.workspaceId`, and `input.actor.actorId`.
 
@@ -94,11 +96,13 @@ git commit -m "fix(capability): preserve resolver authority context"
 ### Task 2: Add source-provider ports and shared discovery projection
 
 **Files:**
+
 - Create: `packages/capability/src/source-providers.ts`
 - Create: `packages/capability/src/source-providers.test.ts`
 - Modify: `packages/capability/src/index.ts`
 
 **Interfaces:**
+
 - Consumes: `CapabilityRegistry`, `ConnectionLookup`, `ConnectionBinding`, `CapabilityRouteDescriptor`, `ResolveCapabilityInput`.
 - Produces:
   - `ConnectionBindingLookup`
@@ -112,9 +116,9 @@ git commit -m "fix(capability): preserve resolver authority context"
 Cover these exact behaviors:
 
 ```ts
-hostProvider.discover(INPUT) // only active + healthy host bindings/routes matching capability
-managedProvider.discover(INPUT) // only managed runtime connections matching registered tool capability
-nativeProvider.discover(INPUT) // only IW-native runtime connections matching registered tool capability
+hostProvider.discover(INPUT); // only active + healthy host bindings/routes matching capability
+managedProvider.discover(INPUT); // only managed runtime connections matching registered tool capability
+nativeProvider.discover(INPUT); // only IW-native runtime connections matching registered tool capability
 ```
 
 The tests must assert that each `SourceDiscovery` contains the semantic capability, tool capability, connection id/reference, scopes, transport, and a non-secret handler reference.
@@ -156,6 +160,7 @@ These ports keep the canonical `ConnectionBinding` lifecycle distinct from `tena
 - [ ] **Step 4: Implement `HostCapabilitySourceProvider`**
 
 Behavior:
+
 - source=`host`, priority=`1`
 - read matching `ConnectionBinding` + `CapabilityRouteDescriptor`
 - reject bindings unless `authorizationStatus === "active"` and `health === "healthy"`
@@ -167,10 +172,7 @@ Behavior:
 Use `ConnectionLookup` plus a managed-connection classifier injected as:
 
 ```ts
-export type ConnectionSourceClassifier = (connection: Connection) =>
-  | "managed"
-  | "iw-native"
-  | null;
+export type ConnectionSourceClassifier = (connection: Connection) => "managed" | "iw-native" | null;
 ```
 
 The default managed classifier must be metadata/config driven at composition time; it must not hardcode Pipedream into business contracts. A Pipedream-backed connection is classified as managed by the runtime composition layer, while the source provider only consumes the classification.
@@ -202,10 +204,12 @@ git commit -m "feat(capability): add production source provider ports"
 ### Task 3: Add D1 operational connection composition without duplicating host bindings
 
 **Files:**
+
 - Modify: `packages/capability/src/d1-stores.ts`
 - Create or modify test: `packages/capability/src/d1-stores.test.ts`
 
 **Interfaces:**
+
 - Consumes: existing `D1ConnectionLookup` over `tenant_connections`.
 - Produces: source classification helpers for managed and IW-native operational connections; no new host-binding persistence table.
 
@@ -248,16 +252,19 @@ git commit -m "feat(capability): classify operational connection sources"
 ### Task 4: Converge `CapabilityFabric` on the canonical resolver
 
 **Files:**
+
 - Modify: `packages/capability/src/fabric.ts`
 - Modify/Create: `packages/capability/src/fabric.test.ts`
 
 **Interfaces:**
+
 - Consumes: `CapabilitySourceProvider[]`, `AuthorizationChecker`, existing `PolicySource`, `ConnectionLookup` for retrieving the chosen operational connection.
 - Produces: `CapabilityFabric.prepareAction()` using the canonical `resolveCapability()` result rather than `FabricCapabilityResolver`.
 
 - [ ] **Step 1: Write failing conformance tests**
 
 Test the same semantic intent through host, managed, and IW-native provider sets and assert:
+
 - identical semantic capability id
 - identical governance-relevant risk/reversibility
 - different source/provenance allowed
@@ -302,17 +309,20 @@ git commit -m "refactor(capability): converge fabric on canonical resolver"
 ### Task 5: Compose canonical source providers in Governance
 
 **Files:**
+
 - Modify: `services/govern/src/index.ts`
 - Modify/Create: `services/govern/src/index.test.ts`
 - Modify if required: `services/govern/wrangler.toml` or equivalent service-binding config
 
 **Interfaces:**
+
 - Consumes: canonical source-provider factories from `@integratewise/capability` and existing `CONNECTIONS_DB`.
 - Produces: Governance `fabricFor(...)` using exactly one canonical resolver path.
 
 - [ ] **Step 1: Write route-level failing tests**
 
 For `/v1/capability/prepare`, prove that:
+
 - caller provides semantic capability only
 - host provider wins over managed/native
 - host denial does not fall through
@@ -358,10 +368,12 @@ git commit -m "refactor(govern): use canonical capability resolver"
 ### Task 6: Prove resolver convergence and document the remaining live blockers
 
 **Files:**
+
 - Create: `packages/capability/src/source-conformance.test.ts`
 - Modify: `docs/architecture/CAPABILITY_FIRST_CONFORMANCE.md`
 
 **Interfaces:**
+
 - Consumes: production source-provider classes and canonical `CapabilityFabric` composition.
 - Produces: executable source-conformance proof and an evidence-backed status update.
 
@@ -372,6 +384,7 @@ Prove the same `CapabilityIntent("crm.account.update")` resolves through host, m
 - [ ] **Step 2: Add negative tests**
 
 Prove:
+
 - revoked/degraded host binding is not executable
 - host authorization denial is terminal
 - missing managed connection falls through to native

@@ -70,7 +70,9 @@ export class DomainInteractionEngine {
    */
   public processEvent(account: BaseAccount, event: DomainEvent): DomainInteractionResult {
     if (account.id !== event.account_id) {
-      throw new Error(`Event account_id (${event.account_id}) does not match Account id (${account.id})`);
+      throw new Error(
+        `Event account_id (${event.account_id}) does not match Account id (${account.id})`
+      );
     }
 
     const handler = this.rules.get(event.event_type);
@@ -115,7 +117,8 @@ export class DomainInteractionEngine {
   private registerDefaultRules(): void {
     // 1. Support -> CS & Revenue (Ticket Escalated)
     this.registerRule("SUPPORT_TICKET_ESCALATED", (account, event) => {
-      const isCritical = event.payload.priority === "urgent" || event.payload.priority === "critical";
+      const isCritical =
+        event.payload.priority === "urgent" || event.payload.priority === "critical";
       const openCount = account.kpis.open_tickets_count + 1;
       const criticalCount = isCritical
         ? account.kpis.unresolved_critical_incidents + 1

@@ -247,7 +247,6 @@ export interface Notification {
   createdAt: string;
 }
 
-
 // ─── Workspace Discovery Response ──────────────────────────────────────────
 
 export type ConnectorSyncStatus =

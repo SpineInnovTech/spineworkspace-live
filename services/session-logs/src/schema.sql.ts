@@ -1,7 +1,7 @@
 /**
  * Session Logs Service - D1 Schema
  * Spine Fabric D1 database schema for session log storage
- * 
+ *
  * Tables:
  * - session_registry: Session metadata (indexed, queryable)
  * - session_messages: Individual messages (for deep querying)
@@ -9,7 +9,7 @@
  * - session_timeline: Chronological view
  */
 
-import type { D1Database } from '@cloudflare/workers-types';
+import type { D1Database } from "@cloudflare/workers-types";
 
 // =============================================================================
 // Session Registry Table
@@ -123,17 +123,17 @@ export async function ensureSchema(db: D1Database): Promise<void> {
   for (const schema of schemas) {
     // Split into individual statements and execute
     const statements = schema
-      .split(';')
-      .map(s => s.trim())
-      .filter(s => s.length > 0);
-    
+      .split(";")
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0);
+
     for (const statement of statements) {
       try {
         await db.prepare(statement).run();
       } catch (error) {
         // Ignore errors for already-existing tables/indexes
         const errorMessage = error instanceof Error ? error.message : String(error);
-        if (!errorMessage.includes('already exists')) {
+        if (!errorMessage.includes("already exists")) {
           throw error;
         }
       }

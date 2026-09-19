@@ -26,7 +26,11 @@ beforeAll(async () => {
   if (!LIVE) return;
   up = await reachable();
   if (!up) return;
-  [combos, connections, settings] = await Promise.all([getCombos(), getConnections(), getSettings()]);
+  [combos, connections, settings] = await Promise.all([
+    getCombos(),
+    getConnections(),
+    getSettings(),
+  ]);
 });
 
 const live = LIVE ? describe : describe.skip;
@@ -42,7 +46,10 @@ live("INV-01 · a named route keeps its model contract", () => {
       if (strays.length > 0) {
         breaches.push(
           `${combo.name} asserts "${family}" but holds ${strays.length}/${combo.models.length} ` +
-            `non-family members (e.g. ${strays.slice(0, 3).map((m) => m.model).join(", ")})`,
+            `non-family members (e.g. ${strays
+              .slice(0, 3)
+              .map((m) => m.model)
+              .join(", ")})`
         );
       }
     }
@@ -75,7 +82,7 @@ live("INV-04 · the resolved model is disclosed, not substituted silently", () =
     if (!up) return;
     const res = await fetch(
       `${process.env.OMNIROUTE_BASE_URL ?? "http://127.0.0.1:20128"}/api/usage/call-logs?limit=500`,
-      { signal: AbortSignal.timeout(15_000) },
+      { signal: AbortSignal.timeout(15_000) }
     );
     if (!res.ok) return;
     const rows = Object.values((await res.json()) as Record<string, any>);
@@ -110,7 +117,7 @@ live("INV-05 · the tool surface stays inside its budget", () => {
     });
     if (!list.ok) return;
     const rows = Object.values((await list.json()) as Record<string, any>).filter(
-      (r: any) => r?.detailState === "ready" && r?.hasRequestBody,
+      (r: any) => r?.detailState === "ready" && r?.hasRequestBody
     );
 
     const offenders: string[] = [];
@@ -119,12 +126,12 @@ live("INV-05 · the tool surface stays inside its budget", () => {
         signal: AbortSignal.timeout(15_000),
       });
       if (!detail.ok) continue;
-      const body = (await detail.json() as { requestBody?: { tools?: unknown[] } })?.requestBody;
+      const body = ((await detail.json()) as { requestBody?: { tools?: unknown[] } })?.requestBody;
       if (!Array.isArray(body?.tools)) continue;
       const bytes = JSON.stringify(body.tools).length;
       if (bytes > TOOL_SURFACE_BUDGET_BYTES) {
         offenders.push(
-          `${row.requestedModel ?? row.model}: ${body.tools.length} tools, ${bytes.toLocaleString()} bytes`,
+          `${row.requestedModel ?? row.model}: ${body.tools.length} tools, ${bytes.toLocaleString()} bytes`
         );
       }
     }
@@ -134,8 +141,8 @@ live("INV-05 · the tool surface stays inside its budget", () => {
       describeFailure(
         "TOOL_BUDGET",
         `budget is ${TOOL_SURFACE_BUDGET_BYTES.toLocaleString()} bytes. ` +
-          `Over budget: ${offenders.join("; ")}. Scope the surface to the task's declared capabilities.`,
-      ),
+          `Over budget: ${offenders.join("; ")}. Scope the surface to the task's declared capabilities.`
+      )
     ).toEqual([]);
   });
 });
@@ -162,8 +169,8 @@ live("INV-07 · credentials are redacted before artifacts are written", () => {
       describeFailure(
         "CREDENTIAL_REDACTION",
         "credentialRedactionEnabled is false, so full request payloads — including shell environment " +
-          "values carried in prompts — are persisted unredacted to the call-log artifact store.",
-      ),
+          "values carried in prompts — are persisted unredacted to the call-log artifact store."
+      )
     ).toBe(true);
   });
 });

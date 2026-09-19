@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ConnectionBinding } from "@integratewise/capability";
-import {
-  ConnectionBindingCanonicalStore,
-  type NeonSqlFunction,
-} from "./connection-binding-store";
+import { ConnectionBindingCanonicalStore, type NeonSqlFunction } from "./connection-binding-store";
 
 interface SqlCall {
   text: string;
@@ -57,21 +54,23 @@ describe("ConnectionBindingCanonicalStore", () => {
   });
 
   it("maps separate authorization and operational-health axes from Neon", async () => {
-    const { sql } = fakeSql([{ 
-      id: binding.id,
-      tenant_id: binding.tenantId,
-      workspace_id: binding.workspaceId,
-      host: binding.host,
-      provider: binding.provider,
-      transport: binding.transport,
-      authorization_status: "revoked",
-      granted_scopes: binding.grantedScopes,
-      discovered_at: binding.discoveredAt,
-      expires_at: binding.expiresAt,
-      capability_version: binding.capabilityVersion,
-      health: "healthy",
-      policy_refs: binding.policyRefs,
-    }]);
+    const { sql } = fakeSql([
+      {
+        id: binding.id,
+        tenant_id: binding.tenantId,
+        workspace_id: binding.workspaceId,
+        host: binding.host,
+        provider: binding.provider,
+        transport: binding.transport,
+        authorization_status: "revoked",
+        granted_scopes: binding.grantedScopes,
+        discovered_at: binding.discoveredAt,
+        expires_at: binding.expiresAt,
+        capability_version: binding.capabilityVersion,
+        health: "healthy",
+        policy_refs: binding.policyRefs,
+      },
+    ]);
     const store = new ConnectionBindingCanonicalStore(sql);
 
     const values = await store.listBindings({

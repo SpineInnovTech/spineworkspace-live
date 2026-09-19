@@ -1,7 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Check, Cloud, DollarSign, HeartHandshake, Megaphone, Plug, Users, Zap } from "lucide-react";
+import {
+  Check,
+  Cloud,
+  DollarSign,
+  HeartHandshake,
+  Megaphone,
+  Plug,
+  Users,
+  Zap,
+} from "lucide-react";
 
 import { traceHeaders } from "@/lib/trace";
 import { onboardingStepMeta } from "@/lib/onboarding/steps";
@@ -181,8 +190,8 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
         <div>
           <h2 className="text-xl font-semibold text-foreground mb-2">{meta.title}</h2>
           <p className="text-muted-foreground">
-            The connector catalog is not reachable right now. You can continue — the workspace
-            will show an honest empty state until a source is connected — or try again.
+            The connector catalog is not reachable right now. You can continue — the workspace will
+            show an honest empty state until a source is connected — or try again.
           </p>
         </div>
         <button
@@ -236,11 +245,15 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
                     } ${connectingId === connector.id ? "opacity-60" : ""}`}
                   >
                     <div className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-secondary">
-                      {CATEGORY_ICON[connector.category?.toLowerCase()] ?? <Plug className="size-4" />}
+                      {CATEGORY_ICON[connector.category?.toLowerCase()] ?? (
+                        <Plug className="size-4" />
+                      )}
                     </div>
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-medium text-foreground">{connector.name}</span>
+                        <span className="text-sm font-medium text-foreground">
+                          {connector.name}
+                        </span>
                         <span
                           className={`rounded-full px-1.5 py-0.5 text-[10px] uppercase tracking-wider ${
                             isConnected
@@ -280,8 +293,8 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
         <div className="rounded-lg border border-border bg-secondary/50 px-4 py-3">
           <p className="text-sm text-foreground">
             {selected.size} selected. OAuth sources open a secure connection window; key-based
-            sources are queued for key entry after onboarding — this is shown honestly, not
-            silently skipped.
+            sources are queued for key entry after onboarding — this is shown honestly, not silently
+            skipped.
           </p>
         </div>
       )}

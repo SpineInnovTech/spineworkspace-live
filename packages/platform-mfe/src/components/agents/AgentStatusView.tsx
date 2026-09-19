@@ -58,7 +58,8 @@ const AGENTS = [
     id: "collaboration-log",
     label: "Collaboration Log",
     role: "Execution Worker",
-    description: "Records agent collaboration threads and summarizes outcomes. Does not execute actions.",
+    description:
+      "Records agent collaboration threads and summarizes outcomes. Does not execute actions.",
     facing: "internal",
     icon: "⚙️",
   },

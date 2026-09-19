@@ -118,7 +118,18 @@ export class GatewayClient {
     return data.entities || data.result || [];
   }
 
-  async approveProposal(proposalId: string, rationale?: string): Promise<{ success: boolean; proposal: TwinProposal; execution?: { started: boolean; jobId?: string; status?: "queued" | "running" | "succeeded" | "failed" } }> {
+  async approveProposal(
+    proposalId: string,
+    rationale?: string
+  ): Promise<{
+    success: boolean;
+    proposal: TwinProposal;
+    execution?: {
+      started: boolean;
+      jobId?: string;
+      status?: "queued" | "running" | "succeeded" | "failed";
+    };
+  }> {
     const body = JSON.stringify({ rationale: rationale || "Approved via Workbench" });
     const result = await this.request<TwinProposal>(`/api/v1/proposals/${proposalId}/approve`, {
       method: "POST",
@@ -137,7 +148,14 @@ export class GatewayClient {
     };
   }
 
-  async rejectProposal(proposalId: string, rationale: string): Promise<{ success: boolean; proposal: TwinProposal; execution?: { status: "queued" | "running" | "succeeded" | "failed"; evidenceRefs: string[] } }> {
+  async rejectProposal(
+    proposalId: string,
+    rationale: string
+  ): Promise<{
+    success: boolean;
+    proposal: TwinProposal;
+    execution?: { status: "queued" | "running" | "succeeded" | "failed"; evidenceRefs: string[] };
+  }> {
     const body = JSON.stringify({ rationale });
     const result = await this.request<TwinProposal>(`/api/v1/proposals/${proposalId}/reject`, {
       method: "POST",

@@ -143,6 +143,7 @@ The previous analysis in `CODEBASE_ISSUES_AND_CONFUSIONS.md` needs to be split:
 The Platform-to-Frontend contract specification has been documented in `PLATFORM_TO_FRONTEND_CONTRACT.md`. This defines the clear frontend contract that the Platform (integratewise-live) must expose to the Product (customerzero).
 
 Key points:
+
 - Frontend should call only one base URL: `NEXT_PUBLIC_IW_API_URL`
 - First API call should be `GET /api/v1/workspace/discovery`
 - Platform must expose: identity context, navigation contract, projection contract, connector catalog, connection management, sync contract, capability contract, governance/approvals, Twin contract, signals/attention

@@ -32,9 +32,7 @@ export interface RevOpsHealthAdapterProps {
 // when authorized; it is never computed from stage, age, or activity fields,
 // and no at-risk verdict is inferred.
 export function RevOpsHealthAdapter(props: RevOpsHealthAdapterProps) {
-  const deals = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "deal"
-  );
+  const deals = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "deal");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty deal health" className="rounded-lg border p-4 text-sm">
@@ -44,7 +42,11 @@ export function RevOpsHealthAdapter(props: RevOpsHealthAdapterProps) {
   }
   if (deals.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Deal health unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Deal health unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only deal records for this view.
       </div>
     );

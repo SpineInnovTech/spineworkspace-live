@@ -1,7 +1,7 @@
 {
   "name": "@integratewise/signals",
   "version": "1.0.0",
-  "description": "Signal event bus with observe() + replay() pattern \u2014 standalone replayable service",
+  "description": "Signal event bus with observe() + replay() pattern — standalone replayable service",
   "main": "src/index.ts",
   "type": "module",
   "scripts": {

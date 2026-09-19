@@ -64,23 +64,38 @@
     "services": {
       "services/continuity (@integratewise/continuity)": {
         "scripts": "typecheck (tsc --noEmit); NO test script.",
-        "typecheck": { "command": "pnpm --filter ./services/continuity run typecheck", "result": "PASS — 0 errors." },
+        "typecheck": {
+          "command": "pnpm --filter ./services/continuity run typecheck",
+          "result": "PASS — 0 errors."
+        },
         "test": "N/A — no test script."
       },
       "services/agent-registry (@integratewise/agent-registry)": {
         "scripts": "typecheck (tsc --noEmit); NO test script.",
-        "typecheck": { "command": "pnpm --filter ./services/agent-registry run typecheck", "result": "PASS — 0 errors." },
+        "typecheck": {
+          "command": "pnpm --filter ./services/agent-registry run typecheck",
+          "result": "PASS — 0 errors."
+        },
         "test": "N/A — no test script."
       },
       "services/iw-agent-runtime (@integratewise/agent-runtime)": {
         "scripts": "typecheck (tsc --noEmit); NO test script.",
-        "typecheck": { "command": "pnpm --filter ./services/iw-agent-runtime run typecheck", "result": "BASELINE-RED (pre-existing, NOT a regression). MEASURED 10 `error TS` lines, all in src/ai-sdk-adapter.ts (7: TS2741 defaultObjectGenerationMode missing on BatchLanguageModelV4; TS2339 toolCallId/result on never) and src/runtime.ts (3: TS2305 AISDKProvider not exported; 2x TS18046 unknown). Rooted in an ai-sdk version/type mismatch, unrelated to this wave. Subsequent features MUST NOT ADD to this count." },
+        "typecheck": {
+          "command": "pnpm --filter ./services/iw-agent-runtime run typecheck",
+          "result": "BASELINE-RED (pre-existing, NOT a regression). MEASURED 10 `error TS` lines, all in src/ai-sdk-adapter.ts (7: TS2741 defaultObjectGenerationMode missing on BatchLanguageModelV4; TS2339 toolCallId/result on never) and src/runtime.ts (3: TS2305 AISDKProvider not exported; 2x TS18046 unknown). Rooted in an ai-sdk version/type mismatch, unrelated to this wave. Subsequent features MUST NOT ADD to this count."
+        },
         "test": "N/A — no test script."
       },
       "services/intelligence (@integratewise/intelligence)": {
         "scripts": "typecheck (tsc --noEmit); test (vitest run); test:watch.",
-        "typecheck": { "command": "pnpm --filter @integratewise/intelligence run typecheck", "result": "PASS — 0 errors." },
-        "test": { "command": "pnpm --filter @integratewise/intelligence run test", "result": "BASELINE — 100 passed, 1 FAILED across 15 files. The single failing test is src/chatgpt-brainstorm.vertical.integration.test.ts:419 ('proves the closed-loop governed canonical promotion ... Hermes -> Canonical Spine persistence') expecting writeResult.success === true; fails with `fetch failed` because there is NO live CouchDB/Neon/D1/pipeline in-sandbox (env constraint). Pre-existing infra-dependent failure, NOT a regression. Subsequent features MUST keep this at exactly 100 pass / 1 fail (or fewer failures)." }
+        "typecheck": {
+          "command": "pnpm --filter @integratewise/intelligence run typecheck",
+          "result": "PASS — 0 errors."
+        },
+        "test": {
+          "command": "pnpm --filter @integratewise/intelligence run test",
+          "result": "BASELINE — 100 passed, 1 FAILED across 15 files. The single failing test is src/chatgpt-brainstorm.vertical.integration.test.ts:419 ('proves the closed-loop governed canonical promotion ... Hermes -> Canonical Spine persistence') expecting writeResult.success === true; fails with `fetch failed` because there is NO live CouchDB/Neon/D1/pipeline in-sandbox (env constraint). Pre-existing infra-dependent failure, NOT a regression. Subsequent features MUST keep this at exactly 100 pass / 1 fail (or fewer failures)."
+        }
       }
     },
     "pre_existing_red_summary": [

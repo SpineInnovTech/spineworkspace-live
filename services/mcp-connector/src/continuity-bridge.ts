@@ -1673,24 +1673,27 @@ export async function dispatchBridgeTool(
       const input = PrepareActionSchema.parse(rawArgs);
       const active = await activeContextOrThrow(env, actor);
 
-      const prepared = (await prepareGovernedAction(env.GOVERN, governanceActor(actor), {
-        capabilityId: input.capability_id,
-        input: input.input,
-        expectedEffects: [{ description: input.intent }],
-        evidence: [
-          {
-            id: active.eventId,
-            kind: "projection",
-            capturedAt: active.updatedAt,
-            summary: `Active work context: ${active.contextId}`,
-          },
-        ],
-        origin: "mcp",
-        workId: active.workId,
-        entityId: active.entityId,
-        entityType: active.entityType,
-      },
-      env.GOVERN_SERVICE_SECRET
+      const prepared = (await prepareGovernedAction(
+        env.GOVERN,
+        governanceActor(actor),
+        {
+          capabilityId: input.capability_id,
+          input: input.input,
+          expectedEffects: [{ description: input.intent }],
+          evidence: [
+            {
+              id: active.eventId,
+              kind: "projection",
+              capturedAt: active.updatedAt,
+              summary: `Active work context: ${active.contextId}`,
+            },
+          ],
+          origin: "mcp",
+          workId: active.workId,
+          entityId: active.entityId,
+          entityType: active.entityType,
+        },
+        env.GOVERN_SERVICE_SECRET
       ).catch(governanceFailure)) as {
         execution_plan?: { id?: string };
         governance_decision?: { id?: string; decision?: string; reasonCodes?: string[] };
@@ -1730,12 +1733,15 @@ export async function dispatchBridgeTool(
 
       // Approval issues a single-use token bound to this plan's content hash.
       // It does not execute: Hermes still verifies the whole authority chain.
-      const approval = (await approveGovernedAction(env.GOVERN, governanceActor(actor), {
-        governanceDecisionId: input.governance_decision_ref,
-        executionPlanId: input.execution_plan_ref,
-        reviewNotes: input.review_notes,
-      },
-      env.GOVERN_SERVICE_SECRET
+      const approval = (await approveGovernedAction(
+        env.GOVERN,
+        governanceActor(actor),
+        {
+          governanceDecisionId: input.governance_decision_ref,
+          executionPlanId: input.execution_plan_ref,
+          reviewNotes: input.review_notes,
+        },
+        env.GOVERN_SERVICE_SECRET
       ).catch(governanceFailure)) as Record<string, unknown>;
 
       return {

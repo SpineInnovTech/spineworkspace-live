@@ -15,12 +15,12 @@ const ROOT = join(import.meta.dirname ?? __dirname, "..", "..", "..");
 describe("citations obey the precedence order", () => {
   it("no invariant cites a document under an archive path", () => {
     const archived = Object.values(INVARIANTS).filter((i) =>
-      ARCHIVE_PATHS.some((a) => i.source.includes(a)),
+      ARCHIVE_PATHS.some((a) => i.source.includes(a))
     );
     expect(
       archived.map((i) => `${i.id} → ${i.source}`),
       "An archived document is level 4 at best under FOUNDER-CANON § 0.1 and cannot be " +
-        "the controlling source for a stop-ship invariant.",
+        "the controlling source for a stop-ship invariant."
     ).toEqual([]);
   });
 
@@ -32,7 +32,8 @@ describe("citations obey the precedence order", () => {
     expect(
       missing,
       "A citation to a path that does not exist is unfalsifiable. Cite a real file under " +
-        PRECEDENCE_ROOT + " or mark the invariant authority: \"unverified\".",
+        PRECEDENCE_ROOT +
+        ' or mark the invariant authority: "unverified".'
     ).toEqual([]);
   });
 
@@ -43,10 +44,11 @@ describe("citations obey the precedence order", () => {
     expect(
       blocking,
       "\n\nThese stop-ship invariants are believed correct but their controlling document under " +
-        PRECEDENCE_ROOT + " has not been confirmed.\n" +
+        PRECEDENCE_ROOT +
+        " has not been confirmed.\n" +
         "Unverified is BLOCKING for stop-ship: a provenance gap must not become an authorization bypass.\n" +
         "Resolve each by locating the clause in docs/canonical/ (checking docs/canonical/adr/ for a later\n" +
-        "decision that supersedes it), then set authority: \"verified\".\n\nPending: ",
+        'decision that supersedes it), then set authority: "verified".\n\nPending: '
     ).toEqual([]);
   });
 });

@@ -10,11 +10,11 @@
 `packages/hermes-spine-memory` models memory as two scopes:
 
 ```ts
-export type MemoryScope = "personal" | "org";   // types.ts:29
+export type MemoryScope = "personal" | "org"; // types.ts:29
 ```
 
-The namespace header describes `personal:user:{id}` as holding *"twin chat history, personal
-notes"* — one namespace holding two participants' continuity. `routeTwinMemory()` can only route
+The namespace header describes `personal:user:{id}` as holding _"twin chat history, personal
+notes"_ — one namespace holding two participants' continuity. `routeTwinMemory()` can only route
 Twin into `personal` or `org`, so **AI has no continuity of its own**: its working memory is
 stored inside the human's private namespace.
 
@@ -29,11 +29,11 @@ namespaces while the scope enumeration has no slot for a non-human participant.
 
 Memory has **three** scopes, matching the three continuity domains:
 
-| Scope | Holds | Owner |
-|---|---|---|
-| `org` | Business Context / Organizational Memory — shared organizational reality and durable knowledge | Organization |
-| `personal` | Personal Contextual Memory — the human's private continuity | Human |
-| `ai` | AI Continuity Memory — AI's own continuing working memory | Twin, Spine Agents |
+| Scope      | Holds                                                                                          | Owner              |
+| ---------- | ---------------------------------------------------------------------------------------------- | ------------------ |
+| `org`      | Business Context / Organizational Memory — shared organizational reality and durable knowledge | Organization       |
+| `personal` | Personal Contextual Memory — the human's private continuity                                    | Human              |
+| `ai`       | AI Continuity Memory — AI's own continuing working memory                                      | Twin, Spine Agents |
 
 **Twin's continuity moves out of the human's private namespace into its own.**
 
@@ -77,7 +77,7 @@ was wrong.** Verified:
   exclusively, and `src/couchdb.ts` no longer exists. The `COUCHDB_*` secrets in its `README.md`
   and in `SERVICE_ARCHITECTURE_REPORT.md` are **stale documentation**.
 - `apps/web/lib/core/twin-memory/store.ts` is an in-memory `Map` implementation, headed
-  *"Production: Replace with Supabase or database backend."*
+  _"Production: Replace with Supabase or database backend."_
 
 So no CouchDB memory databases are provisioned, and **AI continuity has no persistent home today
 at all**. This substrate is designed but unwired.
@@ -94,12 +94,12 @@ into a substrate that was never wired, with only two domains in it."
 - Unblocks [`G-05`](../17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md) — Spine Agents can hold identity plus an addressable
   memory namespace.
 - **A migration becomes required the moment this substrate is wired to a live store.** This ADR
-  records that it is not required *now*; that changes as soon as anything writes through it.
+  records that it is not required _now_; that changes as soon as anything writes through it.
 - Stale CouchDB references in `services/continuity/README.md` and `SERVICE_ARCHITECTURE_REPORT.md`
   should be corrected, so the next reader does not conclude a CouchDB deployment exists.
 
 ## Not decided here
 
-Promotion *rules* between the three scopes — what qualifies AI continuity or personal context for
+Promotion _rules_ between the three scopes — what qualifies AI continuity or personal context for
 promotion into organizational memory, and under whose authority. The existing seven promotion
 signals cover Spine → Org Memory. Scope-to-scope promotion needs its own decision.

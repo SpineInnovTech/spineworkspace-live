@@ -17,10 +17,7 @@
  * KPICanonicalWriter / SignalCanonicalWriter / KPISignalChainWriter.
  */
 
-import type {
-  CanonicalKPIRecord,
-  CanonicalSignalRecord,
-} from "./kpi-signal-writer";
+import type { CanonicalKPIRecord, CanonicalSignalRecord } from "./kpi-signal-writer";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -35,10 +32,7 @@ export interface KpiEvaluationResult {
    * Honest-degradation reason when NOT breached. Lets callers distinguish
    * "evaluated, healthy" from "could not evaluate (no thresholds)".
    */
-  reason?:
-    | "no_thresholds"
-    | "within_thresholds"
-    | "no_direction";
+  reason?: "no_thresholds" | "within_thresholds" | "no_direction";
   /** The canonical Signal to write, present only when breached. */
   signal?: CanonicalSignalRecord;
   /** The current value vs the breached threshold, for diagnostics. */
@@ -168,8 +162,7 @@ export function buildSignalFromKpi(
   breach: KpiBreachSeverity,
   options: KpiEvaluationOptions = {}
 ): CanonicalSignalRecord {
-  const baseline =
-    typeof kpi.previous_value === "number" ? kpi.previous_value : kpi.target_value;
+  const baseline = typeof kpi.previous_value === "number" ? kpi.previous_value : kpi.target_value;
   const current = kpi.value;
 
   let delta: number | undefined;

@@ -8,7 +8,7 @@ describe("capability registry internal auth", () => {
 
     const res = await worker.fetch(
       new Request("https://integration-management/api/v1/capability-registry/tools"),
-      env,
+      env
     );
 
     expect(res.status).toBe(403);
@@ -22,7 +22,7 @@ describe("capability registry internal auth", () => {
       new Request("https://integration-management/api/v1/capability-registry/tools", {
         headers: { "x-service-secret": "svc-secret" },
       }),
-      env,
+      env
     );
 
     expect(res.status).toBe(503);
@@ -38,7 +38,7 @@ describe("capability registry internal auth", () => {
       new Request("https://integration-management/api/v1/capability-registry/tools", {
         headers: { "cf-worker": "integratewise-govern-worker" },
       }),
-      env,
+      env
     );
 
     expect(res.status).toBe(503);

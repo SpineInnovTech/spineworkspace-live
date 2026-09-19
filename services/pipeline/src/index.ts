@@ -1554,10 +1554,7 @@ async function handleCompatSpineRoutes(request: Request, env: Env): Promise<Resp
  * so the accelerator path produces first-class canonical KPI records rather
  * than only ephemeral intelligence-queue payloads.
  */
-export function buildAcceleratorKpiMetrics(
-  tenantId: string,
-  entities: any[]
-): ComputedMetric[] {
+export function buildAcceleratorKpiMetrics(tenantId: string, entities: any[]): ComputedMetric[] {
   const byType = entities.reduce((acc: Record<string, number>, e: any) => {
     const t = String(e?.entity_type || e?.object_type || e?.type || "unknown").toLowerCase();
     acc[t] = (acc[t] || 0) + 1;
@@ -2148,7 +2145,10 @@ export default {
           }>();
         // Cross-tenant ids are indistinguishable from missing ones.
         if (!row || row.tenant_id !== tenantId) {
-          return json({ error: "memory candidate not found", memory_id: body.memory_id }, { status: 404 });
+          return json(
+            { error: "memory candidate not found", memory_id: body.memory_id },
+            { status: 404 }
+          );
         }
         if (row.governance_state !== "staging") {
           return json(
@@ -2280,7 +2280,9 @@ export default {
         // Enforce tenant isolation — the header is authoritative.
         kpi.tenant_id = tenantId;
 
-        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
+        const neonSql = (await import("@neondatabase/serverless")).neon(
+          (await resolveDatabaseUrl(env)) as string
+        );
         const service = new KpiSignalChainService(neonSql as any, env.CANONICAL_SPINE_DB);
         const result = await service.writeKpiAndEvaluate(kpi, {
           signalId: body.signal_id,
@@ -2366,7 +2368,9 @@ export default {
           if (!target?.signal_id) {
             return json({ error: "resolve.signal_id required" }, { status: 400 });
           }
-          const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
+          const neonSql = (await import("@neondatabase/serverless")).neon(
+            (await resolveDatabaseUrl(env)) as string
+          );
           const writer = new SignalCanonicalWriter(neonSql as any, env.CANONICAL_SPINE_DB);
           const res = await writer.resolve(
             target.signal_id,
@@ -2390,7 +2394,9 @@ export default {
         // Enforce tenant isolation — the header is authoritative.
         signal.tenant_id = tenantId;
 
-        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
+        const neonSql = (await import("@neondatabase/serverless")).neon(
+          (await resolveDatabaseUrl(env)) as string
+        );
         const writer = new SignalCanonicalWriter(neonSql as any, env.CANONICAL_SPINE_DB);
         const result = await writer.write(signal);
 
@@ -2438,7 +2444,9 @@ export default {
       if (!signalId) return json({ error: "signal_id required" }, { status: 400 });
 
       try {
-        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
+        const neonSql = (await import("@neondatabase/serverless")).neon(
+          (await resolveDatabaseUrl(env)) as string
+        );
         const rows = await neonSql`
           SELECT l.signal_id, l.kpi_id, l.work_id, l.chain_state,
                  s.severity AS signal_severity, s.status AS signal_status,
@@ -2488,12 +2496,17 @@ export default {
         }
         if (!CONTINUITY_RUN_STAGES.has(body.stage)) {
           return json(
-            { error: `Unknown continuity stage: ${body.stage}`, allowed: [...CONTINUITY_RUN_STAGES] },
+            {
+              error: `Unknown continuity stage: ${body.stage}`,
+              allowed: [...CONTINUITY_RUN_STAGES],
+            },
             { status: 400 }
           );
         }
 
-        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
+        const neonSql = (await import("@neondatabase/serverless")).neon(
+          (await resolveDatabaseUrl(env)) as string
+        );
         const writer = new ContinuityRunCanonicalWriter(neonSql as any);
         const advanced = await writer.appendStage(
           body.run_id,
@@ -2509,10 +2522,7 @@ export default {
           console.warn(
             `[pipeline] continuity-run advance denied — no run ${body.run_id} (tenant ${tenantId}, stage ${body.stage})`
           );
-          return json(
-            { error: "Continuity run not found", run_id: body.run_id },
-            { status: 404 }
-          );
+          return json({ error: "Continuity run not found", run_id: body.run_id }, { status: 404 });
         }
 
         return json({ success: true, run_id: body.run_id, stage: body.stage });
@@ -2564,7 +2574,9 @@ export default {
           ];
         }
 
-        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
+        const neonSql = (await import("@neondatabase/serverless")).neon(
+          (await resolveDatabaseUrl(env)) as string
+        );
         // Fail closed: a run may only be opened against a canonical Work
         // row owned by this tenant — never a dangling work_id reference.
         const workRows = await neonSql`
@@ -2627,7 +2639,9 @@ export default {
         // Enforce tenant isolation — the header is authoritative.
         work.tenant_id = tenantId;
 
-        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
+        const neonSql = (await import("@neondatabase/serverless")).neon(
+          (await resolveDatabaseUrl(env)) as string
+        );
         const service = new WorkSignalChainService(neonSql as any);
         const result = await service.createWorkForSignal(work, body.source_signal_id);
 
@@ -2668,7 +2682,9 @@ export default {
         return json({ error: "DATABASE_URL (canonical Neon) not configured" }, { status: 503 });
       }
       try {
-        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
+        const neonSql = (await import("@neondatabase/serverless")).neon(
+          (await resolveDatabaseUrl(env)) as string
+        );
         const rows = await neonSql`
           SELECT DISTINCT tenant_id, entity_id, entity_type
           FROM spine.signal_records
@@ -2698,7 +2714,9 @@ export default {
           return json({ error: "source_signal_id required" }, { status: 400 });
         }
 
-        const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
+        const neonSql = (await import("@neondatabase/serverless")).neon(
+          (await resolveDatabaseUrl(env)) as string
+        );
         const service = new WorkSignalChainService(neonSql as any);
         await service.verifyWorkForSignal(tenantId, body.source_signal_id);
 
@@ -2730,7 +2748,11 @@ export default {
           }
         }
 
-        return json({ success: true, source_signal_id: body.source_signal_id, chain_state: "verified" });
+        return json({
+          success: true,
+          source_signal_id: body.source_signal_id,
+          chain_state: "verified",
+        });
       } catch (err: any) {
         return json({ error: err.message }, { status: 500 });
       }
@@ -2843,9 +2865,8 @@ export default {
             let promotedToWork = false;
             try {
               const { getCanonicalType } = await import("./canonical/entity-type-map");
-              const { ingestWork, normalizedRecordToWork } = await import(
-                "./canonical/work-ingestion"
-              );
+              const { ingestWork, normalizedRecordToWork } =
+                await import("./canonical/work-ingestion");
               if (rec.type && getCanonicalType(rec.type) === "Work") {
                 promotedToWork = true;
                 const workResult = await ingestWork(
@@ -2921,48 +2942,54 @@ export default {
     }
 
     // ── Canonical ConnectionBinding routes ──
-  if (url.pathname === "/api/v1/connection-bindings" && request.method === "GET") {
-    const tenantId = request.headers.get("x-tenant-id");
-    const workspaceId = request.headers.get("x-workspace-id");
-    if (!tenantId || !workspaceId) {
-      return json({ error: "x-tenant-id and x-workspace-id required" }, { status: 400 });
-    }
-    if (!env.DATABASE_URL) {
-      return json({ error: "DATABASE_URL not configured" }, { status: 503 });
-    }
-    const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
-    const { ConnectionBindingCanonicalStore } = await import("./canonical/connection-binding-store");
-    const store = new ConnectionBindingCanonicalStore(neonSql as any);
-    const capabilityId = url.searchParams.get("capabilityId") || undefined;
-    const bindings = await store.listBindings({ tenantId, workspaceId, capabilityId });
-    return json({ bindings, total: bindings.length });
-  }
-
-  if (url.pathname === "/api/v1/connection-bindings" && request.method === "POST") {
-    const tenantId = request.headers.get("x-tenant-id");
-    const workspaceId = request.headers.get("x-workspace-id");
-    if (!tenantId || !workspaceId) {
-      return json({ error: "x-tenant-id and x-workspace-id required" }, { status: 400 });
-    }
-    if (!env.DATABASE_URL) {
-      return json({ error: "DATABASE_URL not configured" }, { status: 503 });
-    }
-    try {
-      const body = (await request.json()) as {
-        binding?: import("@integratewise/capability").ConnectionBinding;
-      };
-      if (!body?.binding?.id) {
-        return json({ error: "binding with id required" }, { status: 400 });
+    if (url.pathname === "/api/v1/connection-bindings" && request.method === "GET") {
+      const tenantId = request.headers.get("x-tenant-id");
+      const workspaceId = request.headers.get("x-workspace-id");
+      if (!tenantId || !workspaceId) {
+        return json({ error: "x-tenant-id and x-workspace-id required" }, { status: 400 });
       }
-      const neonSql = (await import("@neondatabase/serverless")).neon((await resolveDatabaseUrl(env)) as string);
-      const { ConnectionBindingCanonicalStore } = await import("./canonical/connection-binding-store");
+      if (!env.DATABASE_URL) {
+        return json({ error: "DATABASE_URL not configured" }, { status: 503 });
+      }
+      const neonSql = (await import("@neondatabase/serverless")).neon(
+        (await resolveDatabaseUrl(env)) as string
+      );
+      const { ConnectionBindingCanonicalStore } =
+        await import("./canonical/connection-binding-store");
       const store = new ConnectionBindingCanonicalStore(neonSql as any);
-      await store.upsert(body.binding);
-      return json({ persisted: true, id: body.binding.id }, { status: 201 });
-    } catch (err: any) {
-      return json({ error: err.message }, { status: 500 });
+      const capabilityId = url.searchParams.get("capabilityId") || undefined;
+      const bindings = await store.listBindings({ tenantId, workspaceId, capabilityId });
+      return json({ bindings, total: bindings.length });
     }
-  }
+
+    if (url.pathname === "/api/v1/connection-bindings" && request.method === "POST") {
+      const tenantId = request.headers.get("x-tenant-id");
+      const workspaceId = request.headers.get("x-workspace-id");
+      if (!tenantId || !workspaceId) {
+        return json({ error: "x-tenant-id and x-workspace-id required" }, { status: 400 });
+      }
+      if (!env.DATABASE_URL) {
+        return json({ error: "DATABASE_URL not configured" }, { status: 503 });
+      }
+      try {
+        const body = (await request.json()) as {
+          binding?: import("@integratewise/capability").ConnectionBinding;
+        };
+        if (!body?.binding?.id) {
+          return json({ error: "binding with id required" }, { status: 400 });
+        }
+        const neonSql = (await import("@neondatabase/serverless")).neon(
+          (await resolveDatabaseUrl(env)) as string
+        );
+        const { ConnectionBindingCanonicalStore } =
+          await import("./canonical/connection-binding-store");
+        const store = new ConnectionBindingCanonicalStore(neonSql as any);
+        await store.upsert(body.binding);
+        return json({ persisted: true, id: body.binding.id }, { status: 201 });
+      } catch (err: any) {
+        return json({ error: err.message }, { status: 500 });
+      }
+    }
 
     // G-19: first-class KPI read route. Surfaces canonical spine.kpi_records so
     // downstream readers (projection-engine business context) can source an
@@ -2972,7 +2999,8 @@ export default {
       (url.pathname === "/v1/spine/kpis" || url.pathname === "/api/kpis") &&
       request.method === "GET";
     if (isKpiRead) {
-      const tenantId = request.headers.get("x-tenant-id") || url.searchParams.get("tenant_id") || "";
+      const tenantId =
+        request.headers.get("x-tenant-id") || url.searchParams.get("tenant_id") || "";
       if (!tenantId) {
         return json({ kpis: [] });
       }
@@ -3169,9 +3197,7 @@ export default {
     try {
       const r = await drainPromotionOutbox(env.CACHE_DB, env.MEMORY_PROMOTE);
       if (r.sent || r.failed || r.orphaned) {
-        console.log(
-          JSON.stringify({ event: "outbox_drain", ...r, ts: new Date().toISOString() })
-        );
+        console.log(JSON.stringify({ event: "outbox_drain", ...r, ts: new Date().toISOString() }));
       }
     } catch (err: any) {
       console.error(`[pipeline] scheduled outbox drain failed: ${err?.message || err}`);

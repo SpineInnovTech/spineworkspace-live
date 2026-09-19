@@ -41,7 +41,11 @@ export function RevOpsForecastAdapter(props: RevOpsForecastAdapterProps) {
   }
   if (records.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Forecasts unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Forecasts unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only forecast records for this view.
       </div>
     );

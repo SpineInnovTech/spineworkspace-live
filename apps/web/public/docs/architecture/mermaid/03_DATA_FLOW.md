@@ -16,15 +16,15 @@ flowchart TB
         WORK --> SC[SHARED CONTEXT]
         SC --> SPINE[SPINE]
         SPINE --> TWIN[TWIN]
-        
+
         TWIN --> UNDERSTAND[UNDERSTAND]
         TWIN --> ALLOCATE[ALLOCATE]
-        
+
         UNDERSTAND & ALLOCATE --> HA[HUMAN + AI]
-        
+
         HA --> DECIDE[DECIDE]
         HA --> EXECUTE[EXECUTE]
-        
+
         DECIDE & EXECUTE --> VERIFY[VERIFY]
         VERIFY --> RECONCILE[RECONCILIATION]
         RECONCILE --> OUTCOME[OUTCOME]
@@ -33,13 +33,13 @@ flowchart TB
         CONTINUITY --> NEXT[NEXT WORK]
         NEXT --> WORK
     end
-    
+
     subgraph VALUE_CHAIN["The Business Value Chain"]
         SC2[Shared Context] --> CA[Correct Work Allocation] --> HJ[Human Judgment] --> AL[AI Leverage] --> GE[Governed Execution] --> OC[Operational Continuity] --> MVW[More Valuable Work Completed] --> HP[Higher Productivity] --> BS[Better Operating Standards] --> BO[Better Business Outcomes] --> IE[Improved Economics]
     end
-    
+
     LOOP --> VALUE_CHAIN
-    
+
     style LOOP fill:#f96,stroke:#333
     style VALUE_CHAIN fill:#9f9,stroke:#333
 ```
@@ -54,7 +54,7 @@ flowchart TB
         CAP[Capability] --> EXEC[Execution]
         EXEC --> SC2[Spine Commit]
         SC2 --> EB[Event Bus]
-        
+
         EB --> SE[Sync Engine]
         EB --> PE[Projection Engine]
         EB --> IE[Intelligence Engine]
@@ -62,7 +62,7 @@ flowchart TB
         EB --> AE[Automation Engine]
         EB --> ANE[Analytics Engine]
     end
-    
+
     style EVENT_FLOW fill:#bbf,stroke:#333
 ```
 
@@ -83,7 +83,7 @@ flowchart TB
         WAITING --> VERIFYING[VERIFYING]
         VERIFYING --> RECONCILING[RECONCILING]
         RECONCILING --> COMPLETED[COMPLETED]
-        
+
         subgraph SIDE_STATES["Side States"]
             READY --> BLOCKED[BLOCKED]
             EXECUTING --> FAILED[FAILED]
@@ -93,12 +93,13 @@ flowchart TB
             WAITING --> EXPIRED[EXPIRED]
         end
     end
-    
+
     style WORK_LIFECYCLE fill:#f96,stroke:#333
     style SIDE_STATES fill:#f99,stroke:#333
 ```
 
 **Waiting is not failure.** Work may legitimately wait for:
+
 - Human decision
 - Manager approval
 - External response
@@ -125,7 +126,7 @@ flowchart TB
         CS --> EVID[Evidence]
         EVID --> CB[Context Bundle]
     end
-    
+
     subgraph CONTEXT_BUNDLE["Context Bundle Contents"]
         WORK[Work] --> CB2[Context Bundle]
         OBJ[Objective] --> CB2
@@ -141,9 +142,9 @@ flowchart TB
         AVAILABLE_CAPABILITIES[Available Capabilities] --> CB2
         CONSTRAINTS[Constraints] --> CB2
     end
-    
+
     CONTEXT_ASSEMBLY --> CONTEXT_BUNDLE
-    
+
     style CONTEXT_ASSEMBLY fill:#bbf,stroke:#333
     style CONTEXT_BUNDLE fill:#9f9,stroke:#333
 ```
@@ -175,7 +176,7 @@ flowchart TB
         PROMOTE --> HYDRATE[HYDRATE
         Build Spine Cache, Entity 360]
     end
-    
+
     subgraph DELTA_LOAD["Delta Load - Continuous Hydration"]
         DETECT[DETECT CHANGE] --> CAPTURE[CAPTURE DELTA]
         CAPTURE --> RESOLVE[RESOLVE SOURCE AND ENTITY]
@@ -185,7 +186,7 @@ flowchart TB
         GPQ --> INVALIDATE[INVALIDATE / REFRESH CACHE]
         INVALIDATE --> REHYDRATE[REHYDRATE ACTIVE CONTEXT]
     end
-    
+
     subgraph SIGNALS["Signal Sources"]
         WH[Webhooks] --> DETECT
         PE2[Provider Events] --> DETECT
@@ -198,14 +199,14 @@ flowchart TB
         AGENT[Agent Outcomes] --> DETECT
         TOOL[Tool-to-Tool Actions] --> DETECT
     end
-    
+
     CREAMY_LOAD --> CommonConnectedSurface
     DELTA_LOAD --> CommonConnectedSurface
-    
+
     subgraph CommonConnectedSurface["Common Connected Surface"]
         CS2[CRM · Support · Communication · Billing · Product · Projects · Finance · Engineering · Hiring · Legal · Marketing · Operations · Files · AI systems · MCP tools · Internal services · Knowledge bases]
     end
-    
+
     style CREAMY_LOAD fill:#9f9,stroke:#333
     style DELTA_LOAD fill:#9f9,stroke:#333
     style SIGNALS fill:#ff9,stroke:#333
@@ -227,7 +228,7 @@ graph TD
         C --> D[Tool D]
         D --> E[Tool E]
     end
-    
+
     subgraph SPINE_NETWORK["Spine Network (With IntegrateWise)"]
         A2[Tool A] --> IW[IW CONNECTED SURFACE / SPINE NETWORK]
         B2[Tool B] --> IW
@@ -235,7 +236,7 @@ graph TD
         D2[Tool D] --> IW
         E2[Tool E] --> IW
     end
-    
+
     subgraph BENEFITS["What Spine Network Enables"]
         CTTE[Cross-tool entity resolution]
         CTFC[Cross-tool field composition]
@@ -246,15 +247,16 @@ graph TD
         CTM[Cross-tool memory]
         CTC[Cross-tool continuity]
     end
-    
+
     SPINE_NETWORK --> BENEFITS
-    
+
     style POINT_TO_POINT fill:#f99,stroke:#333
     style SPINE_NETWORK fill:#9f9,stroke:#333
     style BENEFITS fill:#9f9,stroke:#333
 ```
 
 **Formula:**
+
 ```
 CONNECTED SYSTEMS + CREAMY LOAD + DELTA LOAD + ADAPTIVE SPINE
 + SPINE NETWORKING + GOVERNED DATA SHARING + CAPABILITY FABRIC
@@ -276,7 +278,7 @@ flowchart TB
         DECIDE --> ACT[Act → Proposal
         Emit proposal for human approval or auto-approve within policy]
     end
-    
+
     subgraph DATA_SOURCES["Data Sources"]
         CONNECTORS[Connectors] --> OBSERVE
         SPINE2[Spine] --> OBSERVE
@@ -286,7 +288,7 @@ flowchart TB
         ENTITIES2[Entities] --> ORIENT
         RELATIONSHIPS2[Relationships] --> ORIENT
     end
-    
+
     subgraph PROPOSAL_FLOW["Proposal Flow"]
         ACT --> PROPOSAL[Proposal Generated]
         PROPOSAL --> HITL[Human in the Loop]
@@ -297,7 +299,7 @@ flowchart TB
         VERIFICATION --> OUTCOME2[Outcome]
         OUTCOME2 --> LEARNING[Learning]
     end
-    
+
     style OODA_LOOP fill:#bbf,stroke:#333
     style DATA_SOURCES fill:#9f9,stroke:#333
     style PROPOSAL_FLOW fill:#9f9,stroke:#333
@@ -325,17 +327,17 @@ flowchart TB
         WI --> HRR[Human Relationship Requirement]
         WI --> JUD[Judgment Need]
         WI --> ACC[Accountability Need]
-        
+
         CA & AU & RR & RI & CO & CTX & UR & COST & AV & PF & HP & POL & HRR & JUD & ACC --> SCORING[Scoring Engine]
-        
+
         SCORING --> PARTICIPANTS[Participants:
         Human, Twin, Domain Agent, General Worker,
         External Agent, Workflow, System, Human+AI]
-        
+
         PARTICIPANTS --> SELECTION[Optimal Participant Selected]
         SELECTION --> ALLOCATION[Work Allocated]
     end
-    
+
     subgraph SCORING_ALGORITHM["Scoring Algorithm"]
         CAP_SCORE[Capability Score: 0-100] --> WS[Weighted Sum]
         AUTH_SCORE[Authority Score: 0-100] --> WS
@@ -343,10 +345,10 @@ flowchart TB
         COST_SCORE[Cost Score: 0-100, inverted] --> WS
         CTX_SCORE[Context Fit Score: 0-100] --> WS
         PERF_SCORE[Performance Score: 0-100] --> WS
-        
+
         WS --> TOTAL[TOTAL SCORE]
     end
-    
+
     style ALLOCATION_FLOW fill:#9f9,stroke:#333
     style SCORING_ALGORITHM fill:#bbf,stroke:#333
 ```
@@ -359,21 +361,21 @@ flowchart TB
 flowchart TB
     subgraph GOVERNANCE_FLOW["Governance Flow"]
         CI[Capability Invocation] --> GATE1[Gate 1: Pre-Proposal Evaluation]
-        
+
         subgraph GATE1["Gate 1: Pre-Proposal"]
             RL[role/scopes/allowlists/denylists] --> DEC1[Output: ALLOW_PROCEED | DENY | REQUIRE_PRE_APPROVAL]
         end
-        
+
         GATE1 --> TP[Twins Processing / Execution Plan Generation]
         TP --> GATE2[Gate 2: Post-Proposal Evaluation]
-        
+
         subgraph GATE2["Gate 2: Post-Proposal"]
             RS[risk scoring, evidence linking, confidence floors] --> DEC2[Output: AUTO_APPROVE | REQUIRE_HUMAN_APPROVAL | DENY]
         end
-        
+
         GATE2 --> EXEC[Execution]
     end
-    
+
     subgraph PROPOSAL_LIFECYCLE["Proposal Lifecycle"]
         PROPOSAL[Proposal] --> EVIDENCE[Evidence]
         EVIDENCE --> RISK[Risk]
@@ -381,7 +383,7 @@ flowchart TB
         AUTH_CHECK --> HUMAN_APPR[Human Approval]
         HUMAN_APPR --> EXECUTION[Execution]
     end
-    
+
     subgraph REJECTION_FLOW["Rejection Flow"]
         REJECT[Reject] --> WHY[Why?]
         WHY --> WRONG_ACTION[Wrong action]
@@ -390,10 +392,10 @@ flowchart TB
         WHY --> WRONG_ASSUMPTION[Wrong assumption]
         WHY --> NEED_APPROVAL[Need approval]
         WHY --> NEED_ALTERNATIVE[Need alternative]
-        
+
         WRONG_ACTION & MISSING_CONTEXT & WRONG_TIMING & WRONG_ASSUMPTION & NEED_APPROVAL & NEED_ALTERNATIVE --> RE_ENTER[Re-enter OODA Loop]
     end
-    
+
     style GOVERNANCE_FLOW fill:#f96,stroke:#333
     style PROPOSAL_LIFECYCLE fill:#9f9,stroke:#333
     style REJECTION_FLOW fill:#f99,stroke:#333
@@ -411,7 +413,7 @@ flowchart TB
         TOOL_SELECT --> EXECUTE[Execute]
         EXECUTE --> RECEIPT_GEN[Receipt Generated]
     end
-    
+
     subgraph RECEIPT["Receipt Contents"]
         CAPABILITY[Capability]
         REQUEST_ID[Request ID]
@@ -424,25 +426,25 @@ flowchart TB
         STATUS[Status]
         EVIDENCE[Evidence]
     end
-    
+
     subgraph RECONCILIATION_FLOW["Reconciliation Flow"]
         RECEIPT_GEN --> RECONCILE[Reconciliation]
         RECONCILE --> CHECK[Did the intended action produce the expected business state?]
-        
+
         CHECK --> |Yes| SUCCESS[Technical Success = Business Success]
         CHECK --> |No| FAILURE[Technical Success ≠ Business Success]
-        
+
         FAILURE --> RETRY[Retry?]
         RETRY --> |Safe| RETRY_EXEC[Retry Execution]
         RETRY --> |Not Safe| ESCALATE[Escalate]
-        
+
         SUCCESS --> OUTCOME[Outcome Achieved]
         OUTCOME --> LEARNING[Learning]
     end
-    
+
     EXECUTION_FLOW --> RECEIPT
     RECEIPT --> RECONCILIATION_FLOW
-    
+
     style EXECUTION_FLOW fill:#9f9,stroke:#333
     style RECEIPT fill:#bbf,stroke:#333
     style RECONCILIATION_FLOW fill:#f96,stroke:#333
@@ -457,7 +459,7 @@ flowchart TB
     subgraph CONTINUITY["Operational Continuity"]
         CD[Preservation of work identity, context, state, decisions, responsibility, evidence and progress as work moves through people, AI and systems]
     end
-    
+
     subgraph CONTINUITY_COMPONENTS["Continuity Components"]
         WORK_ID[Work Identity] --> CONTINUITY
         CONTEXT[Context] --> CONTINUITY
@@ -467,7 +469,7 @@ flowchart TB
         EVIDENCE2[Evidence] --> CONTINUITY
         PROGRESS[Progress] --> CONTINUITY
     end
-    
+
     subgraph CONTINUITY_ACROSS["Continuity Across"]
         TIME[Time] --> CONTINUITY
         APPLICATIONS[Applications] --> CONTINUITY
@@ -479,7 +481,7 @@ flowchart TB
         INTERRUPTIONS[Interruptions] --> CONTINUITY
         FAILURES[Failures] --> CONTINUITY
     end
-    
+
     subgraph EVENT_DRIVEN["Event-Driven Continuity"]
         STRIPE[Stripe
         payment_failed event] --> SPINE_EVENT[Spine Event]
@@ -487,7 +489,7 @@ flowchart TB
         TWIN2 --> WORK_CREATED[Work Created/Updated]
         WORK_CREATED --> WORKBENCH[Workbench Projection]
     end
-    
+
     style CONTINUITY fill:#bbf,stroke:#333
     style CONTINUITY_COMPONENTS fill:#9f9,stroke:#333
     style CONTINUITY_ACROSS fill:#9f9,stroke:#333
@@ -504,7 +506,7 @@ flowchart TB
 flowchart TB
     subgraph MEMORY_TYPES["Memory Types"]
         MEMORY[Memory = Retained knowledge from prior events]
-        
+
         subgraph EXAMPLES["Examples"]
             EX1[User prefers escalation before retry]
             EX2[Customer previously rejected payment retry]
@@ -512,17 +514,17 @@ flowchart TB
             EX4[This account has a special commercial agreement]
         end
     end
-    
+
     subgraph CURRENT_STATE["Current State"]
         CS[Current State = What is true now?]
-        
+
         subgraph DISTINCTION["Must be distinguishable from"]
             MEMORY2[Historical Memory]
         end
     end
-    
+
     MEMORY_TYPES --> CURRENT_STATE
-    
+
     style MEMORY_TYPES fill:#bbf,stroke:#333
     style CURRENT_STATE fill:#9f9,stroke:#333
 ```
@@ -542,6 +544,6 @@ flowchart TB
 ✅ **Governance Flow** (Capability Invocation → Gate 1 → Twin Processing → Gate 2 → Execution + Proposal Lifecycle + Rejection Flow)  
 ✅ **Execution and Reconciliation Flow** (Approved Proposal → Agent/Tool Selected → Execute → Receipt Generated → Reconciliation → Check → Success/Failure → Retry/Escalate/Outcome → Learning)  
 ✅ **Continuity Model** (Operational Continuity Definition + Components + Across Dimensions + Event-Driven)  
-✅ **Memory Model** (Memory vs Current State + Examples)  
+✅ **Memory Model** (Memory vs Current State + Examples)
 
 **Next:** [Level 4: Component Deep Dives](./04_COMPONENT_DEEP_DIVES.md)

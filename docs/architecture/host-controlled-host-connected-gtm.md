@@ -45,6 +45,7 @@ apps, stores credentials, and dispatches actions on behalf of tenants.
 ```
 
 **Characteristics:**
+
 - IntegrateWise registers OAuth apps in each provider (Salesforce Connected App, HubSpot App, etc.)
 - Pipedream Connect handles OAuth flow, token storage, token refresh
 - Tenant connects via Pipedream Connect UI (hosted by IntegrateWise)
@@ -53,6 +54,7 @@ apps, stores credentials, and dispatches actions on behalf of tenants.
 - Tenant never sees credentials
 
 **Credential flow:**
+
 ```
 Tenant clicks "Connect Salesforce"
   → IntegrateWise creates Pipedream Connect token (POST /tokens)
@@ -63,6 +65,7 @@ Tenant clicks "Connect Salesforce"
 ```
 
 **Dispatch flow:**
+
 ```
 Hermes plans execution
   → Connector dispatches via Pipedream (POST /actions/run)
@@ -74,6 +77,7 @@ Hermes plans execution
 ```
 
 **When to use:**
+
 - SaaS deployment (IntegrateWise Cloud)
 - Multi-tenant with shared infrastructure
 - Tenant doesn't want to manage credentials
@@ -122,6 +126,7 @@ brings their own connector runtime (Pipedream project, Composio account, or cust
 ```
 
 **Characteristics:**
+
 - Tenant creates their own Pipedream project (or uses Composio, Paragon, etc.)
 - Tenant registers their own OAuth apps in each provider
 - IntegrateWise connects to tenant's connector via API key or webhook
@@ -130,6 +135,7 @@ brings their own connector runtime (Pipedream project, Composio account, or cust
 - Platform enforces governance regardless of connector
 
 **Credential flow:**
+
 ```
 Tenant creates Pipedream project
   → Tenant registers OAuth app in Salesforce
@@ -140,6 +146,7 @@ Tenant creates Pipedream project
 ```
 
 **Dispatch flow:**
+
 ```
 Hermes plans execution
   → Connector dispatches via tenant's Pipedream (POST /actions/run with tenant's key)
@@ -151,6 +158,7 @@ Hermes plans execution
 ```
 
 **When to use:**
+
 - Self-hosted / on-premise deployment
 - Enterprise tenants with existing connector infrastructure
 - Tenant requires full credential control
@@ -173,14 +181,15 @@ export interface ToolRuntimePort {
 
 **Adapter implementations:**
 
-| Adapter | Model | Credential Owner | Dispatch Target |
-|---------|-------|-----------------|-----------------|
-| `PipedreamHostAdapter` | Host-Controlled | Platform (IntegrateWise) | Platform's Pipedream project |
-| `PipedreamTenantAdapter` | Host-Connected | Tenant | Tenant's Pipedream project |
-| `ComposioAdapter` | Host-Connected | Tenant | Tenant's Composio account |
-| `CustomAdapter` | Host-Connected | Tenant | Tenant's custom endpoint |
+| Adapter                  | Model           | Credential Owner         | Dispatch Target              |
+| ------------------------ | --------------- | ------------------------ | ---------------------------- |
+| `PipedreamHostAdapter`   | Host-Controlled | Platform (IntegrateWise) | Platform's Pipedream project |
+| `PipedreamTenantAdapter` | Host-Connected  | Tenant                   | Tenant's Pipedream project   |
+| `ComposioAdapter`        | Host-Connected  | Tenant                   | Tenant's Composio account    |
+| `CustomAdapter`          | Host-Connected  | Tenant                   | Tenant's custom endpoint     |
 
 **Binding at runtime:**
+
 ```typescript
 // services/connector/src/index.ts
 const adapter = createAdapter(connection.connection_type, {
@@ -285,14 +294,15 @@ and transformations.
 
 ### 3.3 Plugin GTM Strategy
 
-| Phase | Action | Outcome |
-|-------|--------|---------|
-| **Seed** | Build 5 canonical plugins (Salesforce, HubSpot, Slack, Jira, Gmail) | Prove the model |
-| **Open** | Publish plugin SDK + docs + marketplace | Third-party developers build |
-| **Curate** | Trust tiers (verified → community → experimental) | Quality control |
-| **Monetize** | Revenue share on premium plugins | Sustainable ecosystem |
+| Phase        | Action                                                              | Outcome                      |
+| ------------ | ------------------------------------------------------------------- | ---------------------------- |
+| **Seed**     | Build 5 canonical plugins (Salesforce, HubSpot, Slack, Jira, Gmail) | Prove the model              |
+| **Open**     | Publish plugin SDK + docs + marketplace                             | Third-party developers build |
+| **Curate**   | Trust tiers (verified → community → experimental)                   | Quality control              |
+| **Monetize** | Revenue share on premium plugins                                    | Sustainable ecosystem        |
 
 **Plugin distribution:**
+
 ```
 Developer publishes plugin
   → Marketplace reviews (automated + manual)
@@ -416,14 +426,15 @@ AI Agent calls MCP tool
 
 ### 4.4 MCP GTM Strategy
 
-| Phase | Action | Outcome |
-|-------|--------|---------|
-| **Core** | Build MCP gateway + 5 core connectors | Prove agent-to-action pipeline |
-| **Publish** | List on Pipedream MCP marketplace + npm | Discovery by AI developers |
-| **Integrate** | Wire into Claude, GPT, Gemini as MCP servers | Native agent support |
-| **Expand** | Community MCP server submissions | Ecosystem growth |
+| Phase         | Action                                       | Outcome                        |
+| ------------- | -------------------------------------------- | ------------------------------ |
+| **Core**      | Build MCP gateway + 5 core connectors        | Prove agent-to-action pipeline |
+| **Publish**   | List on Pipedream MCP marketplace + npm      | Discovery by AI developers     |
+| **Integrate** | Wire into Claude, GPT, Gemini as MCP servers | Native agent support           |
+| **Expand**    | Community MCP server submissions             | Ecosystem growth               |
 
 **MCP distribution channels:**
+
 - Pipedream MCP Marketplace (already exists)
 - npm (`@iw-mcp/*`)
 - Smithery.ai
@@ -502,6 +513,7 @@ Both deployment models and both GTM channels share the same Spine contracts:
 ### 6.3 Evidence Requirements (Phase N Verification)
 
 Each execution must produce:
+
 - ✅ execution identifier (UUID)
 - ✅ actor/principal (tenant + user)
 - ✅ tenant (tenant_id)
@@ -517,28 +529,28 @@ Each execution must produce:
 
 ## 7. Security Boundary
 
-| Concern | Host-Controlled | Host-Connected |
-|---------|----------------|----------------|
-| Credential storage | Pipedream (managed) | Tenant's Pipedream (self-managed) |
-| Credential exposure | Never leaves Pipedream | Never leaves tenant's infra |
-| API key rotation | Platform manages | Tenant manages |
-| OAuth app registration | Platform registers | Tenant registers |
-| Scope control | Platform defines | Tenant defines |
-| Audit trail | Spine (platform) | Spine (platform) + tenant logs |
+| Concern                | Host-Controlled        | Host-Connected                    |
+| ---------------------- | ---------------------- | --------------------------------- |
+| Credential storage     | Pipedream (managed)    | Tenant's Pipedream (self-managed) |
+| Credential exposure    | Never leaves Pipedream | Never leaves tenant's infra       |
+| API key rotation       | Platform manages       | Tenant manages                    |
+| OAuth app registration | Platform registers     | Tenant registers                  |
+| Scope control          | Platform defines       | Tenant defines                    |
+| Audit trail            | Spine (platform)       | Spine (platform) + tenant logs    |
 
 ---
 
 ## 8. Implementation Status
 
-| Component | Status | Notes |
-|-----------|--------|-------|
-| `ToolRuntimePort` (GATE-13) | ✅ Done | `packages/model-gateway/src/tool-runtime-port.ts` |
-| `ConnectorCapabilityAdapter` | ✅ Done | `services/hermes/src/connector-adapter.ts` |
-| Capability dispatch route | ✅ Done | `services/connector/src/routes/capability.ts` |
-| Loader dispatch route | ✅ Done | `services/loader/src/index.ts` |
-| Nango adapter | ✅ Done | `services/loader/src/lib/nango.ts` |
-| Pipedream adapter | 🔲 Pending | Needs: clientId, clientSecret, projectId |
-| Pipedream webhook receiver | 🔲 Pending | Needs: webhook secret (have it) |
-| Phase N test harness | 🔲 Pending | End-to-end: dispatch → observe → promote |
-| Plugin SDK | 🔲 Pending | `@integratewise/plugin-sdk` |
-| MCP Gateway | 🔲 Pending | `@iw-mcp/gateway` |
+| Component                    | Status     | Notes                                             |
+| ---------------------------- | ---------- | ------------------------------------------------- |
+| `ToolRuntimePort` (GATE-13)  | ✅ Done    | `packages/model-gateway/src/tool-runtime-port.ts` |
+| `ConnectorCapabilityAdapter` | ✅ Done    | `services/hermes/src/connector-adapter.ts`        |
+| Capability dispatch route    | ✅ Done    | `services/connector/src/routes/capability.ts`     |
+| Loader dispatch route        | ✅ Done    | `services/loader/src/index.ts`                    |
+| Nango adapter                | ✅ Done    | `services/loader/src/lib/nango.ts`                |
+| Pipedream adapter            | 🔲 Pending | Needs: clientId, clientSecret, projectId          |
+| Pipedream webhook receiver   | 🔲 Pending | Needs: webhook secret (have it)                   |
+| Phase N test harness         | 🔲 Pending | End-to-end: dispatch → observe → promote          |
+| Plugin SDK                   | 🔲 Pending | `@integratewise/plugin-sdk`                       |
+| MCP Gateway                  | 🔲 Pending | `@iw-mcp/gateway`                                 |

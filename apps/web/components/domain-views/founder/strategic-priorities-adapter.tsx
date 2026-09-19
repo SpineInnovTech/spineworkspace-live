@@ -32,14 +32,22 @@ export function FounderStrategicPrioritiesAdapter(props: FounderStrategicPriorit
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty strategic priorities" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty strategic priorities"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized strategic-objective records were returned for this view.
       </div>
     );
   }
   if (objectives.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Strategic priorities unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Strategic priorities unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only strategic-objective records for this view.
       </div>
     );

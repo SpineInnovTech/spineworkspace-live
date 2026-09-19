@@ -21,7 +21,7 @@ This script copies the most recent 15 sessions from your iCloud Codex directory 
 - `2026-09-02` - Latest session
 - `2026-09-01` - Previous day
 - `2026-08-27` - Earlier sessions
-- `2026-08-26` - Earlier sessions  
+- `2026-08-26` - Earlier sessions
 - `2026-08-25` - Earlier sessions
 - `2026-08-24` - Earlier sessions
 - `2026-08-23` - Earlier sessions

@@ -44,7 +44,7 @@ export const DEFAULT_PROVIDER_OBJECT_CLASS: ProviderObjectClass = "BUSINESS_ENTI
  */
 export type ProviderObjectClassifier = (
   provider: string,
-  providerObjectName: string,
+  providerObjectName: string
 ) => ProviderObjectClass | undefined;
 
 /**
@@ -211,7 +211,7 @@ export const PROVIDER_OBJECT_CLASS_MAP: Record<string, Record<string, ProviderOb
  */
 export function classifyProviderObject(
   provider: string,
-  providerObjectName: string,
+  providerObjectName: string
 ): ProviderObjectClass | undefined {
   if (!provider || !providerObjectName) return undefined;
   const providerKey = provider.toLowerCase();
@@ -226,7 +226,7 @@ export function classifyProviderObject(
 export function classifyProviderObjectOrDefault(
   provider: string,
   providerObjectName: string,
-  fallback: ProviderObjectClass = DEFAULT_PROVIDER_OBJECT_CLASS,
+  fallback: ProviderObjectClass = DEFAULT_PROVIDER_OBJECT_CLASS
 ): ProviderObjectClass {
   return classifyProviderObject(provider, providerObjectName) ?? fallback;
 }

@@ -135,7 +135,10 @@ async function stageNA2_SSOTBinder(data: any, _ctx: NormalizerContext) {
   return data;
 }
 
-async function stageNA3_LineageManager(data: any, ctx: NormalizerContext): Promise<{ [key: string]: any; _lineage: LineageMetadata }> {
+async function stageNA3_LineageManager(
+  data: any,
+  ctx: NormalizerContext
+): Promise<{ [key: string]: any; _lineage: LineageMetadata }> {
   // LINKAGE: Create the lineage metadata with field-level provenance
   return {
     ...data,

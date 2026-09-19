@@ -15,6 +15,7 @@ metadata:
 **Twin as sole orchestrator** (Option A confirmed) — all agent coordination through Twin. Gives single point of control, complete audit trail, simplified security, consistent UX.
 
 **Agent hierarchy**:
+
 ```
 Twin (Orchestrator)
 ├── Triage Agent (Priority Interrupter) — triggers: confidence < 70% OR urgency = High
@@ -25,12 +26,12 @@ External Agents — registered via Spine tokens, all comms through Twin
 
 ## Four Operational Semantics (not buttons)
 
-| Semantic | Implementation |
-|----------|----------------|
-| **Store in Spine** | All context/events/receipts → Spine Fabric |
-| **Ask your Twin** | Workbench click → Twin OODA → Spine query → projection |
+| Semantic              | Implementation                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| **Store in Spine**    | All context/events/receipts → Spine Fabric                                                  |
+| **Ask your Twin**     | Workbench click → Twin OODA → Spine query → projection                                      |
 | **Approve your Twin** | Human decision → governance check → capability resolution → execution → receipt → reconcile |
-| **Reject/Rework** | Feedback into next OODA cycle (not terminal) |
+| **Reject/Rework**     | Feedback into next OODA cycle (not terminal)                                                |
 
 ## Three Continuous Loops
 
@@ -60,6 +61,7 @@ External Agents — registered via Spine tokens, all comms through Twin
 ## Tracing Mapping
 
 The custom spans in `iw-agent-runtime` map directly:
+
 - `invoke_agent` = Twin's OODA turn (one per user decision cycle)
 - `chat` = `gatewayChat` → `env.AI.run()` model invocation
 - `execute_tool` / `tool_approval` = capability execution / governance gates
@@ -71,6 +73,7 @@ The custom spans in `iw-agent-runtime` map directly:
 **Location**: `/Users/nirmal/Github/Integratewise-docs-wiki.zip` → extracted at `/tmp/iw-docs-wiki/Integratewise-docs-wiki/`
 
 **Three-View Abstraction Model** (from wiki README):
+
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                    USER VISIBILITY PYRAMID                      │
@@ -95,6 +98,7 @@ The custom spans in `iw-agent-runtime` map directly:
 ```
 
 **Internal agents documentation** (`internal/agents/`):
+
 - `spine-agent-network.mdx` — Complete architecture: Twin-centric, 3-level hierarchy (~120+ agents), context-first handoffs, governed execution
 - `core-agents.mdx` — 5 always-active foundation agents: Twin (Orchestrator), Schema (Librarian), Coworker (Sidekick), Discovery (Scout), Triage (Traffic Cop). Shared 3-layer architecture: Control → Execution → Integration
 - `domain-agents.mdx` — 7 categories (Research 4, Browser 4, Coding 4, Software Factory 8, Marketing 4, Content 3, Personal 3) = 30+ specialists. Domain contract → Capability layer → Workflow engine → Integration layer

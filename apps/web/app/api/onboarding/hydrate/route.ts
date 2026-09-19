@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import {
-  ONBOARDING_COOKIE,
-  decodeOnboardingState,
-} from "@/lib/onboarding/server-state";
+import { ONBOARDING_COOKIE, decodeOnboardingState } from "@/lib/onboarding/server-state";
 import { traceHeaders } from "@/lib/trace";
 
 export const runtime = "nodejs";
@@ -78,7 +75,10 @@ export async function POST(request: NextRequest) {
     results.push({
       provider,
       triggered: outcome.ok,
-      error: outcome.ok ? null : (outcome.payload as { error?: string } | null)?.error ?? `sync trigger failed (${outcome.status})`,
+      error: outcome.ok
+        ? null
+        : ((outcome.payload as { error?: string } | null)?.error ??
+          `sync trigger failed (${outcome.status})`),
     });
   }
 

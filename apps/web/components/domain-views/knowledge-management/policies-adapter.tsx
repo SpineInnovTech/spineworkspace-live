@@ -29,9 +29,7 @@ export interface KnowledgePoliciesAdapterProps {
 // date are independent authorized fields. No compliance or enforcement
 // verdict is inferred from dates and no policy action is performed.
 export function KnowledgePoliciesAdapter(props: KnowledgePoliciesAdapterProps) {
-  const policies = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "policy"
-  );
+  const policies = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "policy");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty policies" className="rounded-lg border p-4 text-sm">
@@ -41,7 +39,11 @@ export function KnowledgePoliciesAdapter(props: KnowledgePoliciesAdapterProps) {
   }
   if (policies.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Policies unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Policies unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only policy records for this view.
       </div>
     );

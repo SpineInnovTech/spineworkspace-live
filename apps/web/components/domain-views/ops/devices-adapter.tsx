@@ -27,9 +27,7 @@ export interface OpsDevicesAdapterProps {
 // independent authorized fields. No patch or compliance verdict is inferred
 // and no fleet action is performed by this surface.
 export function OpsDevicesAdapter(props: OpsDevicesAdapterProps) {
-  const devices = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "device"
-  );
+  const devices = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "device");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty devices" className="rounded-lg border p-4 text-sm">
@@ -91,9 +89,7 @@ export function OpsDevicesAdapter(props: OpsDevicesAdapterProps) {
                 <td className="p-3 text-xs">
                   {metadataText(entity, "user", "assigned_to") ?? NOT_AVAILABLE}
                 </td>
-                <td className="p-3 text-xs">
-                  {metadataText(entity, "model") ?? NOT_AVAILABLE}
-                </td>
+                <td className="p-3 text-xs">{metadataText(entity, "model") ?? NOT_AVAILABLE}</td>
                 <td className="p-3 text-xs">
                   {metadataText(entity, "os", "os_version") ?? NOT_AVAILABLE}
                 </td>

@@ -29,19 +29,25 @@ export interface TasTasksAdapterProps {
 // date verbatim. Overdue is never re-derived from the due date — the donor's
 // grouping vocabulary discloses authorized fields, not computed lateness.
 export function TasTasksAdapter(props: TasTasksAdapterProps) {
-  const tasks = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "task"
-  );
+  const tasks = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "task");
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty technical tasks" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty technical tasks"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized task records were returned for this view.
       </div>
     );
   }
   if (tasks.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Technical tasks unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Technical tasks unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only task records for this view.
       </div>
     );
@@ -96,9 +102,7 @@ export function TasTasksAdapter(props: TasTasksAdapterProps) {
                   <td className="p-3 text-xs capitalize">{priority ?? NOT_AVAILABLE}</td>
                   <td className="p-3 text-xs">{assignee ?? NOT_AVAILABLE}</td>
                   <td className="p-3 text-xs">{account ?? NOT_AVAILABLE}</td>
-                  <td className="p-3 text-xs">
-                    {due ? formatShortDate(due) : NOT_AVAILABLE}
-                  </td>
+                  <td className="p-3 text-xs">{due ? formatShortDate(due) : NOT_AVAILABLE}</td>
                   <td className="p-3">
                     <SignalPill signals={signalsForEntity(entity, props.signals)} />
                   </td>

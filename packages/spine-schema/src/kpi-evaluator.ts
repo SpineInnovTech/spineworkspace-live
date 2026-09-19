@@ -55,7 +55,7 @@ export function assessEvaluationGate(
   const required = new Set(requirement.requiredDomains);
   const relevant = domains.filter((d) => required.has(d.domain));
   const worst = relevant.reduce<ContextCoverageStatus>(
-    (w, d) => order.indexOf(d.coverage) > order.indexOf(w) ? d.coverage : w,
+    (w, d) => (order.indexOf(d.coverage) > order.indexOf(w) ? d.coverage : w),
     "met"
   );
   const anyConflicting = relevant.some((d) => d.quality === "conflicting");
@@ -70,7 +70,8 @@ export function assessEvaluationGate(
       mayEmitSignal: false,
       mayCreateWork: "context_work_only",
       confidenceCap: 0,
-      reason: "Sources disagree — flag uncertainty and reconcile rather than silently choosing a value.",
+      reason:
+        "Sources disagree — flag uncertainty and reconcile rather than silently choosing a value.",
     };
   }
   switch (worst) {
@@ -96,7 +97,8 @@ export function assessEvaluationGate(
         mayEmitSignal: false,
         mayCreateWork: "context_work_only",
         confidenceCap: 0,
-        reason: "Required context exists but needs permission — no business-risk claim from unavailable data.",
+        reason:
+          "Required context exists but needs permission — no business-risk claim from unavailable data.",
       };
     case "partially_met":
       return {
@@ -122,7 +124,8 @@ export function assessEvaluationGate(
           mayEmitSignal: !strict,
           mayCreateWork: "review_only",
           confidenceCap: 0.6,
-          reason: "Required context is covered but stale — mark the value stale; prefer refresh/review work.",
+          reason:
+            "Required context is covered but stale — mark the value stale; prefer refresh/review work.",
         };
       }
       return {
@@ -135,7 +138,13 @@ export function assessEvaluationGate(
   }
 }
 
-const order: ContextCoverageStatus[] = ["met", "partially_met", "restricted", "unmet", "unresolved"];
+const order: ContextCoverageStatus[] = [
+  "met",
+  "partially_met",
+  "restricted",
+  "unmet",
+  "unresolved",
+];
 
 // ── KPI evaluation ──────────────────────────────────────────────────────────
 
@@ -206,14 +215,11 @@ export function evaluateKPI(params: {
       : undefined;
 
   const baseConfidence =
-    missingRequiredInputs.length === 0 && gate.confidenceCap === 1
-      ? 0.9
-      : gate.confidenceCap * 0.9;
+    missingRequiredInputs.length === 0 && gate.confidenceCap === 1 ? 0.9 : gate.confidenceCap * 0.9;
   const confidence = Math.min(baseConfidence, gate.confidenceCap);
 
   const thresholdCrossed = kpiStatus === "at_risk" || kpiStatus === "breached";
-  const materialChange =
-    variance !== undefined && Math.abs(variance.variance_percent) >= 20;
+  const materialChange = variance !== undefined && Math.abs(variance.variance_percent) >= 20;
   const shouldEmit =
     gate.mayEmitSignal &&
     ((thresholdCrossed && requirement.signalPolicy.emitOn.some((s) => s !== "material_change")) ||
@@ -412,8 +418,7 @@ function buildExplanation(
         parts.push(`Usage changed ${value.toFixed(0)}% over the baseline period.`);
       break;
     case "acct.escalation_exposure":
-      if (value !== undefined)
-        parts.push(`${value} open case(s) meet the escalation threshold.`);
+      if (value !== undefined) parts.push(`${value} open case(s) meet the escalation threshold.`);
       break;
     case "acct.payment_risk":
       if (value !== undefined) parts.push(`Payment exposure is at ${value}.`);

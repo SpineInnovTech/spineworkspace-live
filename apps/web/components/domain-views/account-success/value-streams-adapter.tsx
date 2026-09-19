@@ -36,11 +36,7 @@ export function ValueStreamsAdapter(props: ValueStreamsAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div
-        role="status"
-        aria-label="Empty value streams"
-        className="rounded-lg border p-4 text-sm"
-      >
+      <div role="status" aria-label="Empty value streams" className="rounded-lg border p-4 text-sm">
         No authorized value stream records were returned for this view.
       </div>
     );
@@ -62,8 +58,7 @@ export function ValueStreamsAdapter(props: ValueStreamsAdapterProps) {
   // authorized — never recomputed from the hour fields.
   const withReduction = streams.filter(
     (entity) =>
-      metadataNumber(entity, "cycle_time_reduction_percent", "cycleTimeReductionPercent") !==
-      null
+      metadataNumber(entity, "cycle_time_reduction_percent", "cycleTimeReductionPercent") !== null
   );
   const avgReduction =
     withReduction.length > 0
@@ -71,19 +66,20 @@ export function ValueStreamsAdapter(props: ValueStreamsAdapterProps) {
           withReduction.reduce(
             (sum, entity) =>
               sum +
-              metadataNumber(
-                entity,
-                "cycle_time_reduction_percent",
-                "cycleTimeReductionPercent"
-              )!,
+              metadataNumber(entity, "cycle_time_reduction_percent", "cycleTimeReductionPercent")!,
             0
           ) / withReduction.length
         )
       : null;
   const withValue = streams.filter(
     (entity) =>
-      metadataNumber(entity, "total_business_value_usd", "totalBusinessValueUsd", "business_value", "businessValue") !==
-      null
+      metadataNumber(
+        entity,
+        "total_business_value_usd",
+        "totalBusinessValueUsd",
+        "business_value",
+        "businessValue"
+      ) !== null
   );
   const totalValue = withValue.reduce(
     (sum, entity) =>
@@ -211,16 +207,28 @@ export function ValueStreamsAdapter(props: ValueStreamsAdapterProps) {
                       NOT_AVAILABLE}
                   </td>
                   <td className="p-3 font-mono">
-                    {hours(entity, "cycle_time_baseline_hours", "cycleTimeBaselineHours", "baseline_hours") ??
-                      NOT_AVAILABLE}
+                    {hours(
+                      entity,
+                      "cycle_time_baseline_hours",
+                      "cycleTimeBaselineHours",
+                      "baseline_hours"
+                    ) ?? NOT_AVAILABLE}
                   </td>
                   <td className="p-3 font-mono">
-                    {hours(entity, "cycle_time_current_hours", "cycleTimeCurrentHours", "current_hours") ??
-                      NOT_AVAILABLE}
+                    {hours(
+                      entity,
+                      "cycle_time_current_hours",
+                      "cycleTimeCurrentHours",
+                      "current_hours"
+                    ) ?? NOT_AVAILABLE}
                   </td>
                   <td className="p-3 font-mono">
-                    {hours(entity, "cycle_time_target_hours", "cycleTimeTargetHours", "target_hours") ??
-                      NOT_AVAILABLE}
+                    {hours(
+                      entity,
+                      "cycle_time_target_hours",
+                      "cycleTimeTargetHours",
+                      "target_hours"
+                    ) ?? NOT_AVAILABLE}
                   </td>
                   <td className="p-3 font-mono">
                     {metadataNumber(

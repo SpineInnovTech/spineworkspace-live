@@ -6,28 +6,28 @@
 
 ### Canonical Fields
 
-| Field                | Type                    | Description                                       |
-| -------------------- | ----------------------- | ------------------------------------------------- |
-| `workspace_id`       | `string`                | Workspace identifier                              |
-| `tenant_id`          | `string`                | Tenant identifier                                 |
-| `department`         | `string`                | Department (CUSTOMER_SUCCESS, SALES, etc.)        |
-| `domain`             | `string`                | Domain identifier                                 |
-| `user`               | `WorkbenchUser?`        | Authenticated user context                        |
-| `entities`           | `Map<string, Entity[]>` | Canonical Spine entities grouped by type          |
-| `relationships`      | `Relationship[]`        | Entity relationship graph                         |
-| `timeline`           | `TimelineEvent[]`       | Entity activity timeline                          |
-| `memory`             | `Memory[]`              | Derived memory (learnings, conversations)         |
+| Field                | Type                    | Description                                                  |
+| -------------------- | ----------------------- | ------------------------------------------------------------ |
+| `workspace_id`       | `string`                | Workspace identifier                                         |
+| `tenant_id`          | `string`                | Tenant identifier                                            |
+| `department`         | `string`                | Department (CUSTOMER_SUCCESS, SALES, etc.)                   |
+| `domain`             | `string`                | Domain identifier                                            |
+| `user`               | `WorkbenchUser?`        | Authenticated user context                                   |
+| `entities`           | `Map<string, Entity[]>` | Canonical Spine entities grouped by type                     |
+| `relationships`      | `Relationship[]`        | Entity relationship graph                                    |
+| `timeline`           | `TimelineEvent[]`       | Entity activity timeline                                     |
+| `memory`             | `Memory[]`              | Derived memory (learnings, conversations)                    |
 | `knowledge`          | `Knowledge`             | Derived knowledge context (topics, learnings, conversations) |
-| `signals`            | `Signal[]`              | Intelligence signals                              |
-| `capabilities`       | `Capability[]`          | Available workspace capabilities                  |
-| `governance`         | `GovernanceDecision[]`  | Policy gate decisions                             |
-| `actions`            | `Action[]`              | Executable operations                             |
-| `twinContext`        | `TwinContext`           | Twin-facing projection                            |
-| `readiness`          | `Readiness`             | Department operational readiness                  |
-| `provenance`         | `Provenance`            | Data lineage and composition metadata             |
-| `composed_at`        | `string`                | ISO timestamp of composition                      |
-| `composed_by`        | `string`                | Always `"projection-engine"`                      |
-| `projection_version` | `string`                | Contract version                                  |
+| `signals`            | `Signal[]`              | Intelligence signals                                         |
+| `capabilities`       | `Capability[]`          | Available workspace capabilities                             |
+| `governance`         | `GovernanceDecision[]`  | Policy gate decisions                                        |
+| `actions`            | `Action[]`              | Executable operations                                        |
+| `twinContext`        | `TwinContext`           | Twin-facing projection                                       |
+| `readiness`          | `Readiness`             | Department operational readiness                             |
+| `provenance`         | `Provenance`            | Data lineage and composition metadata                        |
+| `composed_at`        | `string`                | ISO timestamp of composition                                 |
+| `composed_by`        | `string`                | Always `"projection-engine"`                                 |
+| `projection_version` | `string`                | Contract version                                             |
 
 ### Design Decisions
 

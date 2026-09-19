@@ -84,11 +84,7 @@ export const REVIEWED_CONTENT_VIEW_IDS = ["dashboard", "articles"] as const;
 
 export const REVIEWED_PERSONAL_VIEW_IDS = ["dashboard", "tasks"] as const;
 
-export const REVIEWED_HUMANRESOURCES_VIEW_IDS = [
-  "dashboard",
-  "employees",
-  "positions",
-] as const;
+export const REVIEWED_HUMANRESOURCES_VIEW_IDS = ["dashboard", "employees", "positions"] as const;
 
 export const REVIEWED_LEGAL_VIEW_IDS = [
   "dashboard",
@@ -155,11 +151,7 @@ export const REVIEWED_OPS_VIEW_IDS = [
   "data-flow",
   "analytics",
 ] as const;
-export const REVIEWED_BRANDSTORE_VIEW_IDS = [
-  "content-library",
-  "assets",
-  "campaigns",
-] as const;
+export const REVIEWED_BRANDSTORE_VIEW_IDS = ["content-library", "assets", "campaigns"] as const;
 export const REVIEWED_FOUNDER_VIEW_IDS = [
   "strategic-hub",
   "strategy-leadership",
@@ -284,39 +276,38 @@ export interface AccountSuccessDispositionRecord {
   readonly rationale: string;
 }
 
-export const ACCOUNT_SUCCESS_VIEW_DISPOSITIONS: readonly AccountSuccessDispositionRecord[] =
-  [
-    {
-      viewId: "account-360",
-      disposition: "preserve",
-      rationale:
-        "account-360-view is the reference WorkbenchProjection surface: it renders only the versioned, browser-safe projection contract. A normalized donor adapter would reduce canonical fidelity, so the existing surface remains the renderer.",
-    },
-    {
-      viewId: "csm-accounts-hub",
-      disposition: "defer",
-      rationale:
-        "Donor evidence domain (account + task + engagement + risk) is a subset of the cs-today multi-kind surface. Deferred unless the canonical contract distinguishes a separate role for this hub.",
-    },
-    {
-      viewId: "capabilities",
-      disposition: "platform-link",
-      rationale:
-        "capability records are platform configuration state, not business context. Capability Manager lives in the shared platform layer every subdomain shares (platform.spineworkspace.com); the projection links to it rather than duplicating it.",
-    },
-    {
-      viewId: "platform-health",
-      disposition: "platform-link",
-      rationale:
-        "integration_health is infrastructure state. Platform Observability lives in the shared platform layer every subdomain shares; the projection links to it rather than duplicating platform monitoring.",
-    },
-    {
-      viewId: "expansion",
-      disposition: "defer",
-      rationale:
-        "No donor source exists in the registry to verify. Requires canonical contract verification before any binding decision.",
-    },
-  ];
+export const ACCOUNT_SUCCESS_VIEW_DISPOSITIONS: readonly AccountSuccessDispositionRecord[] = [
+  {
+    viewId: "account-360",
+    disposition: "preserve",
+    rationale:
+      "account-360-view is the reference WorkbenchProjection surface: it renders only the versioned, browser-safe projection contract. A normalized donor adapter would reduce canonical fidelity, so the existing surface remains the renderer.",
+  },
+  {
+    viewId: "csm-accounts-hub",
+    disposition: "defer",
+    rationale:
+      "Donor evidence domain (account + task + engagement + risk) is a subset of the cs-today multi-kind surface. Deferred unless the canonical contract distinguishes a separate role for this hub.",
+  },
+  {
+    viewId: "capabilities",
+    disposition: "platform-link",
+    rationale:
+      "capability records are platform configuration state, not business context. Capability Manager lives in the shared platform layer every subdomain shares (platform.spineworkspace.com); the projection links to it rather than duplicating it.",
+  },
+  {
+    viewId: "platform-health",
+    disposition: "platform-link",
+    rationale:
+      "integration_health is infrastructure state. Platform Observability lives in the shared platform layer every subdomain shares; the projection links to it rather than duplicating platform monitoring.",
+  },
+  {
+    viewId: "expansion",
+    disposition: "defer",
+    rationale:
+      "No donor source exists in the registry to verify. Requires canonical contract verification before any binding decision.",
+  },
+];
 
 /**
  * Manifest entries that are not views: skills, agents, workflows,
@@ -324,46 +315,44 @@ export const ACCOUNT_SUCCESS_VIEW_DISPOSITIONS: readonly AccountSuccessDispositi
  * capability layer by construction — recorded here so the audit accounts
  * for every manifest surface without pretending they are view bindings.
  */
-export const ACCOUNT_SUCCESS_CAPABILITY_DISPOSITIONS: readonly AccountSuccessDispositionRecord[] =
-  [
-    "health-analysis",
-    "qbr-prep",
-    "account-review",
-    "expansion-analysis",
-    "account-twin",
-    "churn-agent",
-    "renewal-reminder",
-    "health-alert",
-    "expansion-signal",
-    "risk-escalation",
-    "domain-context",
-    "domain-assistant",
-  ].map((id) => ({
-    viewId: id,
-    disposition: "platform-link" as const,
-    rationale:
-      "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
-  }));
+export const ACCOUNT_SUCCESS_CAPABILITY_DISPOSITIONS: readonly AccountSuccessDispositionRecord[] = [
+  "health-analysis",
+  "qbr-prep",
+  "account-review",
+  "expansion-analysis",
+  "account-twin",
+  "churn-agent",
+  "renewal-reminder",
+  "health-alert",
+  "expansion-signal",
+  "risk-escalation",
+  "domain-context",
+  "domain-assistant",
+].map((id) => ({
+  viewId: id,
+  disposition: "platform-link" as const,
+  rationale:
+    "Manifest capability surface (skills/agents/workflows/contextAssembly/aiModels) — resolves through the governed Twin/capability layer, not a projection-rendered donor view.",
+}));
 
 /**
  * Named audit candidates that are NOT views in the Account Success manifest.
  * Recorded so the audit answers the question without inventing manifest views.
  */
-export const ACCOUNT_SUCCESS_AUDIT_EXTRAS: readonly AccountSuccessDispositionRecord[] =
-  [
-    {
-      viewId: "qbrs",
-      disposition: "defer",
-      rationale:
-        "No canonical manifest view named 'qbrs' exists in the Account Success projection. The closest surface is qbr-prep, a manifest skill classified platform-link. Deferred until a canonical view contract is declared.",
-    },
-    {
-      viewId: "bizops",
-      disposition: "defer",
-      rationale:
-        "bizops is a separate projection (bizops.spineworkspace.com) with its own donor catalog — outside the Account Success audit scope. Its views need their own disposition pass.",
-    },
-  ];
+export const ACCOUNT_SUCCESS_AUDIT_EXTRAS: readonly AccountSuccessDispositionRecord[] = [
+  {
+    viewId: "qbrs",
+    disposition: "defer",
+    rationale:
+      "No canonical manifest view named 'qbrs' exists in the Account Success projection. The closest surface is qbr-prep, a manifest skill classified platform-link. Deferred until a canonical view contract is declared.",
+  },
+  {
+    viewId: "bizops",
+    disposition: "defer",
+    rationale:
+      "bizops is a separate projection (bizops.spineworkspace.com) with its own donor catalog — outside the Account Success audit scope. Its views need their own disposition pass.",
+  },
+];
 
 /**
  * Marketing closure — remaining-view disposition audit.
@@ -1501,8 +1490,14 @@ export const PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBi
     receivingAdapter: "productengineering.dashboard",
     readQuery: "projection.productengineering.dashboard",
     governedCommands: ["productengineering.metric.update.propose"],
-    capabilityIds: ["productengineering.dashboard.read", "productengineering.metric.update.propose"],
-    canvasBlockIds: ["productengineering.dashboard.metrics", "productengineering.dashboard.continuity"],
+    capabilityIds: [
+      "productengineering.dashboard.read",
+      "productengineering.metric.update.propose",
+    ],
+    canvasBlockIds: [
+      "productengineering.dashboard.metrics",
+      "productengineering.dashboard.continuity",
+    ],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "productengineering.dashboard.authorized-dashboard",
   },
@@ -1549,7 +1544,10 @@ export const PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBi
     receivingAdapter: "productengineering.features",
     readQuery: "projection.productengineering.features",
     governedCommands: ["productengineering.feature.update.propose"],
-    capabilityIds: ["productengineering.features.read", "productengineering.feature.update.propose"],
+    capabilityIds: [
+      "productengineering.features.read",
+      "productengineering.feature.update.propose",
+    ],
     canvasBlockIds: ["productengineering.features.table", "productengineering.features.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "productengineering.features.authorized-table",
@@ -1597,8 +1595,14 @@ export const PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBi
     receivingAdapter: "productengineering.deployments",
     readQuery: "projection.productengineering.deployments",
     governedCommands: ["productengineering.deployment.update.propose"],
-    capabilityIds: ["productengineering.deployments.read", "productengineering.deployment.update.propose"],
-    canvasBlockIds: ["productengineering.deployments.table", "productengineering.deployments.continuity"],
+    capabilityIds: [
+      "productengineering.deployments.read",
+      "productengineering.deployment.update.propose",
+    ],
+    canvasBlockIds: [
+      "productengineering.deployments.table",
+      "productengineering.deployments.continuity",
+    ],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "productengineering.deployments.authorized-table",
   },
@@ -1635,8 +1639,7 @@ export const PRODUCT_ENGINEERING_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBi
  * disposition, same law as Account Success, Marketing, and Finance.
  */
 export type ProductEngineeringDisposition = AccountSuccessDisposition;
-export interface ProductEngineeringDispositionRecord
-  extends AccountSuccessDispositionRecord {}
+export interface ProductEngineeringDispositionRecord extends AccountSuccessDispositionRecord {}
 
 export const PRODUCT_ENGINEERING_VIEW_DISPOSITIONS: readonly ProductEngineeringDispositionRecord[] =
   [
@@ -3000,14 +3003,21 @@ export const CAMPAIGNS_VIEW_DISPOSITIONS: readonly CampaignsDispositionRecord[] 
     rationale:
       "No donor source carries audience-record vocabulary in components/l1 at a21b905 — the same gap that deferred marketing.audiences applies here; no audience entity surface exists in the marketing donor pool. Deferred until a canonical audience contract or donor evidence exists; the view fails closed rather than fabricating segments from campaign or form records.",
   },
-  ...["campaigns", "content", "audiences", "experiments", "analytics", "calendar", "assets", "approvals"].map(
-    (viewId) => ({
-      viewId,
-      disposition: "defer" as const,
-      rationale:
-        "Donor-catalog-appended id, not a canonical manifest view — appended by the marketing donor catalog but the canonical Campaigns manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
-    })
-  ),
+  ...[
+    "campaigns",
+    "content",
+    "audiences",
+    "experiments",
+    "analytics",
+    "calendar",
+    "assets",
+    "approvals",
+  ].map((viewId) => ({
+    viewId,
+    disposition: "defer" as const,
+    rationale:
+      "Donor-catalog-appended id, not a canonical manifest view — appended by the marketing donor catalog but the canonical Campaigns manifest declares no such surface. Deferred until the canonical manifest declares the view; catalog vocabulary alone does not create product surface identity.",
+  })),
 ];
 
 /**
@@ -3080,10 +3090,7 @@ export const KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeB
     receivingAdapter: "knowledge-management.knowledge-hub",
     readQuery: "projection.knowledge-management.knowledge-hub",
     governedCommands: ["knowledge-management.article.propose-update"],
-    capabilityIds: [
-      "knowledge-management.hub.read",
-      "knowledge-management.article.update.propose",
-    ],
+    capabilityIds: ["knowledge-management.hub.read", "knowledge-management.article.update.propose"],
     canvasBlockIds: [
       "knowledge-management.knowledge-hub.canvas",
       "knowledge-management.knowledge-hub.continuity",
@@ -3213,8 +3220,7 @@ export const KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeB
   },
 ] as const;
 
-export interface KnowledgeManagementDispositionRecord
-  extends AccountSuccessDispositionRecord {}
+export interface KnowledgeManagementDispositionRecord extends AccountSuccessDispositionRecord {}
 
 export const KNOWLEDGE_MANAGEMENT_VIEW_DISPOSITIONS: readonly KnowledgeManagementDispositionRecord[] =
   [
@@ -3389,8 +3395,7 @@ export const BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntime
   },
 ] as const;
 
-export interface BusinessIntelligenceDispositionRecord
-  extends AccountSuccessDispositionRecord {}
+export interface BusinessIntelligenceDispositionRecord extends AccountSuccessDispositionRecord {}
 
 export const BUSINESS_INTELLIGENCE_VIEW_DISPOSITIONS: readonly BusinessIntelligenceDispositionRecord[] =
   [
@@ -3697,14 +3702,8 @@ export const BRANDSTORE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] =
     receivingAdapter: "brandstore.content-library",
     readQuery: "projection.brandstore.content-library",
     governedCommands: ["brandstore.content.propose-update"],
-    capabilityIds: [
-      "brandstore.content-library.read",
-      "brandstore.content.update.propose",
-    ],
-    canvasBlockIds: [
-      "brandstore.content-library.table",
-      "brandstore.content-library.continuity",
-    ],
+    capabilityIds: ["brandstore.content-library.read", "brandstore.content.update.propose"],
+    canvasBlockIds: ["brandstore.content-library.table", "brandstore.content-library.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "brandstore.content-library.authorized-table",
   },
@@ -3751,10 +3750,7 @@ export const BRANDSTORE_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] =
     receivingAdapter: "brandstore.campaigns",
     readQuery: "projection.brandstore.campaigns",
     governedCommands: ["brandstore.campaign.propose-update"],
-    capabilityIds: [
-      "brandstore.campaigns.read",
-      "brandstore.campaign.update.propose",
-    ],
+    capabilityIds: ["brandstore.campaigns.read", "brandstore.campaign.update.propose"],
     canvasBlockIds: ["brandstore.campaigns.board", "brandstore.campaigns.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "brandstore.campaigns.authorized-board",
@@ -3883,10 +3879,7 @@ export const FOUNDER_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBinding[] = [
     readQuery: "projection.founder.strategy-leadership",
     governedCommands: ["founder.objective.propose-update"],
     capabilityIds: ["founder.objectives.read", "founder.objective.update.propose"],
-    canvasBlockIds: [
-      "founder.strategy-leadership.table",
-      "founder.strategy-leadership.continuity",
-    ],
+    canvasBlockIds: ["founder.strategy-leadership.table", "founder.strategy-leadership.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "founder.strategy-leadership.authorized-table",
   },
@@ -4600,7 +4593,11 @@ export const ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS: readonly DonorRuntimeBindin
     receivingAdapter: "account-success.cs-today",
     readQuery: "projection.account-success.cs-today",
     governedCommands: ["cs.account.propose-engagement"],
-    capabilityIds: ["cs.cs-today.read", "cs.cs-today.synthesis.read", "cs.account.engagement.propose"],
+    capabilityIds: [
+      "cs.cs-today.read",
+      "cs.cs-today.synthesis.read",
+      "cs.account.engagement.propose",
+    ],
     canvasBlockIds: ["cs.cs-today.synthesis", "cs.cs-today.attention", "cs.cs-today.continuity"],
     contextualActionPlacements: ["section", "record", "selection", "signal", "proposal"],
     acceptanceTest: "account-success.cs-today.authorized-dashboard",
@@ -5235,10 +5232,7 @@ function validateDonorRuntimeBinding(binding: DonorRuntimeBinding): void {
       throw new Error(`${key} synthesis allowed kinds must include the primary kind`);
     }
     const declared = new Set(binding.entityKinds);
-    if (
-      allowedKinds.length !== declared.size ||
-      allowedKinds.some((kind) => !declared.has(kind))
-    ) {
+    if (allowedKinds.length !== declared.size || allowedKinds.some((kind) => !declared.has(kind))) {
       throw new Error(`${key} synthesis allowed kinds must equal the declared entity kinds`);
     }
   }
@@ -5371,8 +5365,7 @@ const reviewedProductEngineeringViews = REVIEWED_PRODUCT_ENGINEERING_VIEW_IDS.ma
 const revopsManifest = getProjection("revops");
 const reviewedRevopsViews = REVIEWED_REVOPS_VIEW_IDS.map((viewId) => {
   const view = revopsManifest.views.find((candidate) => candidate.id === viewId);
-  if (!view)
-    throw new Error(`Reviewed RevOps view is not in the canonical manifest: ${viewId}`);
+  if (!view) throw new Error(`Reviewed RevOps view is not in the canonical manifest: ${viewId}`);
   return {
     projectionId: "revops" as const,
     viewId,
@@ -5385,8 +5378,7 @@ const reviewedRevopsViews = REVIEWED_REVOPS_VIEW_IDS.map((viewId) => {
 const contentManifest = getProjection("content");
 const reviewedContentViews = REVIEWED_CONTENT_VIEW_IDS.map((viewId) => {
   const view = contentManifest.views.find((candidate) => candidate.id === viewId);
-  if (!view)
-    throw new Error(`Reviewed Content view is not in the canonical manifest: ${viewId}`);
+  if (!view) throw new Error(`Reviewed Content view is not in the canonical manifest: ${viewId}`);
   return {
     projectionId: "content" as const,
     viewId,
@@ -5399,8 +5391,7 @@ const reviewedContentViews = REVIEWED_CONTENT_VIEW_IDS.map((viewId) => {
 const personalManifest = getProjection("personal");
 const reviewedPersonalViews = REVIEWED_PERSONAL_VIEW_IDS.map((viewId) => {
   const view = personalManifest.views.find((candidate) => candidate.id === viewId);
-  if (!view)
-    throw new Error(`Reviewed Personal view is not in the canonical manifest: ${viewId}`);
+  if (!view) throw new Error(`Reviewed Personal view is not in the canonical manifest: ${viewId}`);
   return {
     projectionId: "personal" as const,
     viewId,
@@ -5414,9 +5405,7 @@ const humanresourcesManifest = getProjection("humanresources");
 const reviewedHumanresourcesViews = REVIEWED_HUMANRESOURCES_VIEW_IDS.map((viewId) => {
   const view = humanresourcesManifest.views.find((candidate) => candidate.id === viewId);
   if (!view)
-    throw new Error(
-      `Reviewed Human Resources view is not in the canonical manifest: ${viewId}`
-    );
+    throw new Error(`Reviewed Human Resources view is not in the canonical manifest: ${viewId}`);
   return {
     projectionId: "humanresources" as const,
     viewId,
@@ -5429,8 +5418,7 @@ const reviewedHumanresourcesViews = REVIEWED_HUMANRESOURCES_VIEW_IDS.map((viewId
 const legalManifest = getProjection("legal");
 const reviewedLegalViews = REVIEWED_LEGAL_VIEW_IDS.map((viewId) => {
   const view = legalManifest.views.find((candidate) => candidate.id === viewId);
-  if (!view)
-    throw new Error(`Reviewed Legal view is not in the canonical manifest: ${viewId}`);
+  if (!view) throw new Error(`Reviewed Legal view is not in the canonical manifest: ${viewId}`);
   return {
     projectionId: "legal" as const,
     viewId,
@@ -5443,8 +5431,7 @@ const reviewedLegalViews = REVIEWED_LEGAL_VIEW_IDS.map((viewId) => {
 const productManifest = getProjection("product");
 const reviewedProductViews = REVIEWED_PRODUCT_VIEW_IDS.map((viewId) => {
   const view = productManifest.views.find((candidate) => candidate.id === viewId);
-  if (!view)
-    throw new Error(`Reviewed Product view is not in the canonical manifest: ${viewId}`);
+  if (!view) throw new Error(`Reviewed Product view is not in the canonical manifest: ${viewId}`);
   return {
     projectionId: "product" as const,
     viewId,
@@ -5471,8 +5458,7 @@ const reviewedOperationsViews = REVIEWED_OPERATIONS_VIEW_IDS.map((viewId) => {
 const campaignsManifest = getProjection("campaigns");
 const reviewedCampaignsViews = REVIEWED_CAMPAIGNS_VIEW_IDS.map((viewId) => {
   const view = campaignsManifest.views.find((candidate) => candidate.id === viewId);
-  if (!view)
-    throw new Error(`Reviewed Campaigns view is not in the canonical manifest: ${viewId}`);
+  if (!view) throw new Error(`Reviewed Campaigns view is not in the canonical manifest: ${viewId}`);
   return {
     projectionId: "campaigns" as const,
     viewId,
@@ -5483,50 +5469,41 @@ const reviewedCampaignsViews = REVIEWED_CAMPAIGNS_VIEW_IDS.map((viewId) => {
 });
 
 const knowledgeManagementManifest = getProjection("knowledge-management");
-const reviewedKnowledgeManagementViews = REVIEWED_KNOWLEDGE_MANAGEMENT_VIEW_IDS.map(
-  (viewId) => {
-    const view = knowledgeManagementManifest.views.find(
-      (candidate) => candidate.id === viewId
+const reviewedKnowledgeManagementViews = REVIEWED_KNOWLEDGE_MANAGEMENT_VIEW_IDS.map((viewId) => {
+  const view = knowledgeManagementManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(
+      `Reviewed Knowledge Management view is not in the canonical manifest: ${viewId}`
     );
-    if (!view)
-      throw new Error(
-        `Reviewed Knowledge Management view is not in the canonical manifest: ${viewId}`
-      );
-    return {
-      projectionId: "knowledge-management" as const,
-      viewId,
-      host: `${knowledgeManagementManifest.host}.spineworkspace.com`,
-      viewKind: view.kind,
-      viewEntity: view.entity,
-    };
-  }
-);
+  return {
+    projectionId: "knowledge-management" as const,
+    viewId,
+    host: `${knowledgeManagementManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
 
 const businessIntelligenceManifest = getProjection("business-intelligence");
-const reviewedBusinessIntelligenceViews = REVIEWED_BUSINESS_INTELLIGENCE_VIEW_IDS.map(
-  (viewId) => {
-    const view = businessIntelligenceManifest.views.find(
-      (candidate) => candidate.id === viewId
+const reviewedBusinessIntelligenceViews = REVIEWED_BUSINESS_INTELLIGENCE_VIEW_IDS.map((viewId) => {
+  const view = businessIntelligenceManifest.views.find((candidate) => candidate.id === viewId);
+  if (!view)
+    throw new Error(
+      `Reviewed Business Intelligence view is not in the canonical manifest: ${viewId}`
     );
-    if (!view)
-      throw new Error(
-        `Reviewed Business Intelligence view is not in the canonical manifest: ${viewId}`
-      );
-    return {
-      projectionId: "business-intelligence" as const,
-      viewId,
-      host: `${businessIntelligenceManifest.host}.spineworkspace.com`,
-      viewKind: view.kind,
-      viewEntity: view.entity,
-    };
-  }
-);
+  return {
+    projectionId: "business-intelligence" as const,
+    viewId,
+    host: `${businessIntelligenceManifest.host}.spineworkspace.com`,
+    viewKind: view.kind,
+    viewEntity: view.entity,
+  };
+});
 
 const opsManifest = getProjection("ops");
 const reviewedOpsViews = REVIEWED_OPS_VIEW_IDS.map((viewId) => {
   const view = opsManifest.views.find((candidate) => candidate.id === viewId);
-  if (!view)
-    throw new Error(`Reviewed Ops view is not in the canonical manifest: ${viewId}`);
+  if (!view) throw new Error(`Reviewed Ops view is not in the canonical manifest: ${viewId}`);
   return {
     projectionId: "ops" as const,
     viewId,
@@ -5553,8 +5530,7 @@ const reviewedBrandstoreViews = REVIEWED_BRANDSTORE_VIEW_IDS.map((viewId) => {
 const founderManifest = getProjection("founder");
 const reviewedFounderViews = REVIEWED_FOUNDER_VIEW_IDS.map((viewId) => {
   const view = founderManifest.views.find((candidate) => candidate.id === viewId);
-  if (!view)
-    throw new Error(`Reviewed Founder view is not in the canonical manifest: ${viewId}`);
+  if (!view) throw new Error(`Reviewed Founder view is not in the canonical manifest: ${viewId}`);
   return {
     projectionId: "founder" as const,
     viewId,
@@ -5568,9 +5544,7 @@ const bookOfRecordsManifest = getProjection("book-of-records");
 const reviewedBookOfRecordsViews = REVIEWED_BOOK_OF_RECORDS_VIEW_IDS.map((viewId) => {
   const view = bookOfRecordsManifest.views.find((candidate) => candidate.id === viewId);
   if (!view)
-    throw new Error(
-      `Reviewed Book-of-Records view is not in the canonical manifest: ${viewId}`
-    );
+    throw new Error(`Reviewed Book-of-Records view is not in the canonical manifest: ${viewId}`);
   return {
     projectionId: "book-of-records" as const,
     viewId,
@@ -5581,11 +5555,9 @@ const reviewedBookOfRecordsViews = REVIEWED_BOOK_OF_RECORDS_VIEW_IDS.map((viewId
 });
 
 const technicalAccountSuccessManifest = getProjection("technical-account-success");
-const reviewedTechnicalAccountSuccessViews =
-  REVIEWED_TECHNICAL_ACCOUNT_SUCCESS_VIEW_IDS.map((viewId) => {
-    const view = technicalAccountSuccessManifest.views.find(
-      (candidate) => candidate.id === viewId
-    );
+const reviewedTechnicalAccountSuccessViews = REVIEWED_TECHNICAL_ACCOUNT_SUCCESS_VIEW_IDS.map(
+  (viewId) => {
+    const view = technicalAccountSuccessManifest.views.find((candidate) => candidate.id === viewId);
     if (!view)
       throw new Error(
         `Reviewed Technical-Account-Success view is not in the canonical manifest: ${viewId}`
@@ -5597,7 +5569,8 @@ const reviewedTechnicalAccountSuccessViews =
       viewKind: view.kind,
       viewEntity: view.entity,
     };
-  });
+  }
+);
 
 const BINDING_MAP = compileDonorRuntimeBindings(
   [

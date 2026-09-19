@@ -30,19 +30,25 @@ export interface SupportTicketsAdapterProps {
 // priority render only as authorized values; breach or urgency is never
 // derived from dates or labels.
 export function SupportTicketsAdapter(props: SupportTicketsAdapterProps) {
-  const tickets = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "ticket"
-  );
+  const tickets = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "ticket");
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty support tickets" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty support tickets"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized ticket records were returned for this view.
       </div>
     );
   }
   if (tickets.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Support tickets unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Support tickets unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only ticket records for this view.
       </div>
     );

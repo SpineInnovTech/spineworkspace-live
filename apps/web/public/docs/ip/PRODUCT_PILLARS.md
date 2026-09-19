@@ -1,13 +1,12 @@
 # IntegrateWise — 7 Pillars of Governed Continuity
 
-
 > **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
-**v3.0 · May 28, 2026**
-**Author:** Nirmal, Founder
-**Status:** CANONICAL — Supersedes v2.0 and all prior pillar descriptions
-**Scope:** Product, marketing, sales, engineering, architecture. Every feature maps to one of these.
+> **v3.0 · May 28, 2026**
+> **Author:** Nirmal, Founder
+> **Status:** CANONICAL — Supersedes v2.0 and all prior pillar descriptions
+> **Scope:** Product, marketing, sales, engineering, architecture. Every feature maps to one of these.
 
 ---
 

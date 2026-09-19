@@ -263,17 +263,26 @@ export function MyWorkWorkbench({ destination }: { destination: ProjectionDestin
                     </span>
                   </div>
                   <div className="mt-2 flex items-center gap-1.5 flex-wrap">
-                    <Badge variant="outline" className={cn("px-1.5 py-0 text-[10px]", priMeta.className)}>
+                    <Badge
+                      variant="outline"
+                      className={cn("px-1.5 py-0 text-[10px]", priMeta.className)}
+                    >
                       {priMeta.label}
                     </Badge>
-                    <Badge variant="outline" className={cn("px-1.5 py-0 text-[10px]", stMeta.className)}>
+                    <Badge
+                      variant="outline"
+                      className={cn("px-1.5 py-0 text-[10px]", stMeta.className)}
+                    >
                       {stMeta.label}
                     </Badge>
                     <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
                       {kindMeta.label}
                     </Badge>
                     {item.linkedEntities.slice(0, 2).map((ent) => (
-                      <span key={ent.id} className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                      <span
+                        key={ent.id}
+                        className="flex items-center gap-1 text-[10px] text-muted-foreground"
+                      >
                         <Link2 className="h-2.5 w-2.5" />
                         {ent.name}
                       </span>

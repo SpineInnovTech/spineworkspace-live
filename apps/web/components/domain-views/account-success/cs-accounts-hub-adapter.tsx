@@ -48,7 +48,11 @@ export function CsAccountsHubAdapter(props: CsAccountsHubAdapterProps) {
   }
   if (accounts.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Accounts hub unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Accounts hub unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only account records for this view.
       </div>
     );
@@ -84,8 +88,7 @@ export function CsAccountsHubAdapter(props: CsAccountsHubAdapterProps) {
           <p className="text-sm">
             <span className="font-mono font-semibold">{accounts.length}</span> authorized{" "}
             {accounts.length === 1 ? "account" : "accounts"} ·{" "}
-            <span className="font-mono font-semibold">{atRisk.length}</span> explicitly
-            at-risk
+            <span className="font-mono font-semibold">{atRisk.length}</span> explicitly at-risk
             {unstatused > 0 ? ` · ${unstatused} without a status` : ""}
           </p>
         </div>
@@ -208,8 +211,8 @@ export function CsAccountsHubAdapter(props: CsAccountsHubAdapterProps) {
 
       {noLastTouch > 0 ? (
         <p className="text-xs text-muted-foreground">
-          {noLastTouch} of {accounts.length} without a last-touch record — engagement
-          recency is unknown for them.
+          {noLastTouch} of {accounts.length} without a last-touch record — engagement recency is
+          unknown for them.
         </p>
       ) : null}
 

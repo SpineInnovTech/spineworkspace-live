@@ -1,7 +1,7 @@
 # Runtime Flows — How SpineWorkspace Actually Works
 
 **Status:** OPERATIONAL MAP — downstream of `docs/canonical/`
-**Answers:** *"How does SpineWorkspace actually work, end to end?"*
+**Answers:** _"How does SpineWorkspace actually work, end to end?"_
 **Companion:** `docs/canonical/01-SPINEWORKSPACE-OPERATING-MODEL.md` (full
 operating model), `docs/canonical/adr/` (accepted decisions).
 

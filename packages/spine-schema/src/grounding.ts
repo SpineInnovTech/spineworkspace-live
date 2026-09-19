@@ -151,7 +151,7 @@ function arraysEqualAsSets(a?: readonly string[], b?: readonly string[]): boolea
  */
 export function assessGrounding(
   ref: BusinessContextRef,
-  current: CurrentBusinessContext,
+  current: CurrentBusinessContext
 ): GroundingAssessment {
   const reasons: GroundingStaleReason[] = [];
 
@@ -162,11 +162,7 @@ export function assessGrounding(
   ) {
     reasons.push("objective_changed");
   }
-  if (
-    ref.goalId !== undefined &&
-    current.goalId !== undefined &&
-    ref.goalId !== current.goalId
-  ) {
+  if (ref.goalId !== undefined && current.goalId !== undefined && ref.goalId !== current.goalId) {
     reasons.push("goal_changed");
   }
   if (
@@ -196,22 +192,18 @@ export function assessGrounding(
 
   const uncertainty: string[] = [];
   if (stale) {
-    uncertainty.push(
-      `Grounding stale: business context moved (${reasons.join(", ")}).`,
-    );
+    uncertainty.push(`Grounding stale: business context moved (${reasons.join(", ")}).`);
   }
   if (!chainComplete) {
     uncertainty.push(
-      "Objective→goal→KPI chain is not fully populated for current context (chainComplete=false).",
+      "Objective→goal→KPI chain is not fully populated for current context (chainComplete=false)."
     );
   }
 
   // A stale item is at best `historical`; otherwise it inherits the current
   // context's freshness, defaulting to `unknown` when not asserted (never
   // silently `live`).
-  const freshness: GroundingFreshness = stale
-    ? "historical"
-    : current.freshness ?? "unknown";
+  const freshness: GroundingFreshness = stale ? "historical" : (current.freshness ?? "unknown");
 
   return {
     state: {
@@ -230,7 +222,7 @@ export function assessGrounding(
  */
 export function isGroundingStale(
   ref: BusinessContextRef,
-  current: CurrentBusinessContext,
+  current: CurrentBusinessContext
 ): boolean {
   return assessGrounding(ref, current).state.stale;
 }

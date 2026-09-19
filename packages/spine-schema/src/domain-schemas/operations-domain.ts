@@ -618,10 +618,7 @@ export function getOperationsHealthSummary(hub: OperationsDomainHub): {
   // Vendor concerns: high/critical risk or poor performance
   const vendor_concerns = hub.vendor_management
     .filter(
-      (v) =>
-        v.risk_level === "high" ||
-        v.risk_level === "critical" ||
-        v.performance_score <= 5,
+      (v) => v.risk_level === "high" || v.risk_level === "critical" || v.performance_score <= 5
     )
     .map((v) => `${v.vendor_name} (risk: ${v.risk_level}, perf: ${v.performance_score}/10)`);
 

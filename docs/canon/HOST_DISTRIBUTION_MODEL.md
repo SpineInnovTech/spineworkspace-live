@@ -4,9 +4,9 @@
 founder-stated distribution model (2026-09-17); runtime conformance is
 unproven. Capability federation semantics are owned by
 `docs/canonical/09-CAPABILITY-FABRIC-AND-ADK.md` and ADR-2026-09-11-01 —
-this document describes *packaging and placement*, not a second capability
+this document describes _packaging and placement_, not a second capability
 model.
-**Answers:** *"How does the product reach a user, and where does it run?"*
+**Answers:** _"How does the product reach a user, and where does it run?"_
 
 ---
 
@@ -61,10 +61,10 @@ reach behind another host's delegation boundary.
 
 ## Ownership split across repos
 
-| Repo | Manages |
-|---|---|
-| `integratewise-live` (this repo) | Operational memory, operational DBs, agent memory, continuity, Spine Fabric surfaces |
-| Platform repo | Shared platform concerns — identity, connector lifecycle, capability/tool registries, MCP infrastructure, model management, governance, observability |
+| Repo                             | Manages                                                                                                                                               |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `integratewise-live` (this repo) | Operational memory, operational DBs, agent memory, continuity, Spine Fabric surfaces                                                                  |
+| Platform repo                    | Shared platform concerns — identity, connector lifecycle, capability/tool registries, MCP infrastructure, model management, governance, observability |
 
 Operational → canonical synchronization happens between the two planes:
 the operational stores feed governed promotion into canonical Spine truth;

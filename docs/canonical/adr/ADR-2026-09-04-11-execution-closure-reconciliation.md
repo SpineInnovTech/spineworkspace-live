@@ -21,8 +21,8 @@ Intent → Proposal/Command → Governance Decision → Authorized Execution Pla
 ```
 
 - Every continuity run retains traceability: `trace_id, correlation_id, causation_id, event_id,
-  approval_id, capability_run_id, execution_id, idempotency_key, verification_id,
-  reconciliation_id, continuity_run_id`.
+approval_id, capability_run_id, execution_id, idempotency_key, verification_id,
+reconciliation_id, continuity_run_id`.
 - Writes remain incomplete until the external outcome is observed, re-ingested, reconciled and
   reflected in a refreshed projection with evidence.
 - Host-native execution outcomes enter the same closure path as IntegrateWise-native outcomes —

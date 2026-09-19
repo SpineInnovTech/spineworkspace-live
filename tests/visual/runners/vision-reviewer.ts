@@ -108,7 +108,7 @@ interface ReviewManifest {
 async function reviewScreenshot(
   screenshotPath: string,
   promptText: string,
-  dryRun: boolean,
+  dryRun: boolean
 ): Promise<VisionReviewResult> {
   const screenName = basename(screenshotPath, extname(screenshotPath));
 
@@ -220,8 +220,7 @@ async function main() {
       const reviewPath = join(outDir, `${screenName}.json`);
       writeFileSync(reviewPath, JSON.stringify(review, null, 2));
 
-      const hasBlocking =
-        Array.isArray(review.blockingIssues) && review.blockingIssues.length > 0;
+      const hasBlocking = Array.isArray(review.blockingIssues) && review.blockingIssues.length > 0;
       if (review.overallScore >= 0) totalScore += review.overallScore;
 
       entries.push({
@@ -230,9 +229,7 @@ async function main() {
         hasBlockingIssues: hasBlocking,
       });
 
-      console.log(
-        `    score: ${review.overallScore}, blocking: ${review.blockingIssues.length}`,
-      );
+      console.log(`    score: ${review.overallScore}, blocking: ${review.blockingIssues.length}`);
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       console.error(`    ERROR: ${message}`);
@@ -260,18 +257,13 @@ async function main() {
     generatedAt: new Date().toISOString(),
     totalReviews: entries.length,
     reviewsWithBlockingIssues: entries.filter((e) => e.hasBlockingIssues).length,
-    averageScore:
-      validScores.length > 0
-        ? Math.round(totalScore / validScores.length)
-        : -1,
+    averageScore: validScores.length > 0 ? Math.round(totalScore / validScores.length) : -1,
     entries,
   };
 
   writeFileSync(join(outDir, "manifest.json"), JSON.stringify(manifest, null, 2));
   console.log(`\nManifest: ${join(outDir, "manifest.json")}`);
-  console.log(
-    `Blocking: ${manifest.reviewsWithBlockingIssues}/${manifest.totalReviews}`,
-  );
+  console.log(`Blocking: ${manifest.reviewsWithBlockingIssues}/${manifest.totalReviews}`);
   if (manifest.averageScore >= 0) {
     console.log(`Average score: ${manifest.averageScore}`);
   }

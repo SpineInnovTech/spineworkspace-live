@@ -12,8 +12,8 @@
 
 Two documents in the repository defined the AI-side operating environment as **Twin Workbench** —
 "the agentic work environment used by the user's Twin." Both read as authoritative: the Framing
-Lock was marked *CURRENT PRODUCT FRAMING*, and the Product Manual was headed *"THE DEFINITIVE
-END-STATE MODEL… frozen source of truth."*
+Lock was marked _CURRENT PRODUCT FRAMING_, and the Product Manual was headed _"THE DEFINITIVE
+END-STATE MODEL… frozen source of truth."_
 
 That model makes the environment per-user and Twin-owned. It has two consequences the founder
 decisions reject:
@@ -29,11 +29,11 @@ decisions reject:
 same Business Context Spine that the Human Workbench projects.
 
 **Twin is not the AI Workbench.** Twin is the human-facing contextual AI coworker operating
-*inside* the AI Workbench.
+_inside_ the AI Workbench.
 
 **The AI Workbench hosts Twin and Spine Agents.** It is not scoped to a single user's Twin.
 
-The term *Twin Workbench* is retired.
+The term _Twin Workbench_ is retired.
 
 ## Consequences
 
@@ -41,10 +41,10 @@ The term *Twin Workbench* is retired.
   surface) and **AI Workbench** (AI operating surface).
 - Spine Agents gain a defined place to operate, which unblocks [`G-05`](../17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md).
 - Both superseding documents are stamped and remain in the tree as lineage.
-- **Coworker — resolved as retired.** *Coworker* was a sibling layer to Twin Workbench in the
+- **Coworker — resolved as retired.** _Coworker_ was a sibling layer to Twin Workbench in the
   Product Manual (layer 9). An earlier revision of this ADR left its fate open pending a founder
   decision. The Founder Canon settles it: "coworker" appears only as a **common noun describing
-  Twin** — *"Twin is the human-facing contextual AI coworker operating within the AI Workbench"*
+  Twin** — _"Twin is the human-facing contextual AI coworker operating within the AI Workbench"_
   (§0.3 item 6, §32) — and Appendix C item 5 names the human-AI interface as **Twin**, with no
   Coworker beside it. It is therefore **absorbed into Twin**, not a separate concept.
 - No code changes follow directly from this ADR. Its effect is on naming, and on

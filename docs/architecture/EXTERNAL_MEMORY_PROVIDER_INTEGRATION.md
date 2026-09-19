@@ -111,10 +111,7 @@ The memory provider receives something closer to:
     "kpi_id": "net_retention",
     "work_id": "renewal_acme_2026"
   },
-  "evidence": [
-    "zendesk_ticket_1842",
-    "slack_thread_9281"
-  ],
+  "evidence": ["zendesk_ticket_1842", "slack_thread_9281"],
   "temporal": {
     "valid_from": "2026-08-28"
   },
@@ -368,7 +365,7 @@ interface ContextualMemoryProvider {
 ```typescript
 interface ContextualMemoryInput {
   content: string;
-  
+
   // Business context
   businessContext: {
     type: string; // 'customer_renewal', 'feature_development', etc.
@@ -380,28 +377,28 @@ interface ContextualMemoryInput {
     risk_refs?: string[];
     decision_refs?: string[];
   };
-  
+
   // Entity references
   entity_refs: {
     entity_type: string;
     canonical_id: string;
     role: string; // 'primary', 'related', 'affected'
   }[];
-  
+
   // Evidence
   evidence_refs: string[];
-  
+
   // Temporal
   temporal: {
     valid_from: string;
     valid_until?: string;
     relevance_window?: string;
   };
-  
+
   // Metadata
   confidence: number;
   importance: number; // 0-1
-  sensitivity: 'public' | 'internal' | 'confidential';
+  sensitivity: "public" | "internal" | "confidential";
   source: string;
   provenance: {
     created_by: string;
@@ -417,13 +414,13 @@ interface ContextualMemoryInput {
 
 ### Business Context-Aware Retrieval
 
-| Business Context | Provider Capability | Required Relationships |
-|-----------------|-------------------|----------------------|
-| **Customer Renewal** | Customer history, sentiment, past interactions | Customer → Account → Renewal → KPI → Risk |
-| **Feature Development** | Feature requirements, user feedback, dependencies | Feature → Objective → Customer → Impact |
-| **Risk Assessment** | Historical risks, mitigation outcomes, patterns | Risk → Evidence → Work → Decision → Outcome |
-| **Decision History** | Past decisions, context, outcomes, learnings | Decision → Work → Action → Outcome → Memory |
-| **KPI Performance** | Historical KPIs, trends, forecasts, drivers | KPI → Evidence → Risk → Work → Action |
+| Business Context        | Provider Capability                               | Required Relationships                      |
+| ----------------------- | ------------------------------------------------- | ------------------------------------------- |
+| **Customer Renewal**    | Customer history, sentiment, past interactions    | Customer → Account → Renewal → KPI → Risk   |
+| **Feature Development** | Feature requirements, user feedback, dependencies | Feature → Objective → Customer → Impact     |
+| **Risk Assessment**     | Historical risks, mitigation outcomes, patterns   | Risk → Evidence → Work → Decision → Outcome |
+| **Decision History**    | Past decisions, context, outcomes, learnings      | Decision → Work → Action → Outcome → Memory |
+| **KPI Performance**     | Historical KPIs, trends, forecasts, drivers       | KPI → Evidence → Risk → Work → Action       |
 
 ---
 
@@ -467,21 +464,25 @@ Spine Graph
 ## Benefits of Contextual Memory
 
 ### 1. **Business-Aware Retrieval**
+
 - Memory retrieved in business context, not isolation
 - Relationships preserved (Customer → Account → Renewal → KPI)
 - Temporal validity tracked per business context
 
 ### 2. **Rich Context Packages**
+
 - Twin receives full context packages, not chat history
 - Agentic Home can request "What context does this work require?"
 - Context includes business context, memory, evidence, KPI, risk, work
 
 ### 3. **Provider Swapability**
+
 - Business meaning lives in Spine's canonical model
 - Provider can change without changing business memory meaning
 - "AI rented. Memory owned. Context retained. Truth governed."
 
 ### 4. **Semantic Business Intelligence**
+
 - Providers can reason over business relationships
 - Graph traversal for causal chains
 - Temporal analysis for business patterns
@@ -491,6 +492,7 @@ Spine Graph
 ## Implementation Phases
 
 ### Phase 1: Contextual Memory Interface
+
 1. Define ContextualMemoryProvider interface
 2. Implement context projection from D1
 3. Create business context ingestion layer
@@ -498,6 +500,7 @@ Spine Graph
 5. Implement temporal validity tracking
 
 ### Phase 2: Provider Adapters
+
 1. Implement Mem0 contextual adapter
 2. Implement Zep contextual adapter
 3. Implement Letta contextual adapter
@@ -505,6 +508,7 @@ Spine Graph
 5. Build provider routing with context awareness
 
 ### Phase 3: Agentic Home Integration
+
 1. Implement context package assembly
 2. Build "What context does this work require?" API
 3. Integrate with Twin context delivery
@@ -512,6 +516,7 @@ Spine Graph
 5. Implement evidence-based context selection
 
 ### Phase 4: Memory Fabric
+
 1. Build Memory Fabric UI/infrastructure
 2. Configure contextual memory monitoring
 3. Implement business relationship visualization
@@ -523,24 +528,28 @@ Spine Graph
 ## Governance Considerations
 
 ### Security
+
 - Business context propagation governed by tenant isolation
 - Context access controlled by workspace permissions
 - Sensitive context marked and tracked
 - Regular security audits of context propagation
 
 ### Privacy
+
 - User consent for contextual memory storage
 - Context retention policies by sensitivity level
 - Right to be forgotten (context + canonical)
 - Compliance with GDPR, CCPA
 
 ### Reliability
+
 - Context propagation monitoring
 - Fallback to canonical context if provider fails
 - Context versioning and rollback
 - Backup and disaster recovery
 
 ### Compliance
+
 - Audit logging of contextual memory operations
 - Immutable context records in Spine
 - Data sovereignty for business context
@@ -551,18 +560,21 @@ Spine Graph
 ## Success Metrics
 
 ### Performance
+
 - Context package assembly < 500ms (p95)
 - Contextual retrieval < 300ms (p95)
 - End-to-end context delivery < 1s
 - Provider context availability > 99.5%
 
 ### Business Impact
+
 - Improved context relevance for Twins
 - Better business relationship understanding
 - Enhanced causal chain visibility
 - More informed Twin proposals
 
 ### Operational
+
 - Context quality tracking
 - Provider context performance comparison
 - Reduced context fragmentation
@@ -573,6 +585,7 @@ Spine Graph
 ## Current Status
 
 ### ✅ Completed (2026-09-03)
+
 - Memory table TTL standardization
 - Business context and KPI integration
 - Evidence restructure with causal observations
@@ -580,11 +593,13 @@ Spine Graph
 - **Corrected architecture definition (Contextual Memory with Business Context)**
 
 ### 🔄 In Progress
+
 - Subdomain architecture definition
 - Common sidebar structure specification
 - Platform component documentation
 
 ### 📋 Pending
+
 - Contextual Memory Interface implementation
 - Provider adapters with business context support
 - Agentic Home context package assembly
@@ -596,12 +611,14 @@ Spine Graph
 ## Architectural Decision Record
 
 ### Decision
+
 - **Spine owns canonical business context and truth**
 - **Memory Fabric makes that context recallable, relational, temporal, and usable**
 - **Memory providers ingest, preserve, retrieve, and reason over business context**
 - **Memory records carry business context (tenant_id, workspace_id, entity_refs, business_context_id, work_id, objective_id, kpi_refs, evidence_refs)**
 
 ### Rationale
+
 - Enables business-aware retrieval, not generic conversation memory
 - Preserves business relationships (Customer → Account → Renewal → KPI → Risk)
 - Allows provider swapability without changing business memory meaning
@@ -609,11 +626,13 @@ Spine Graph
 - Aligns with "AI rented. Memory owned. Context retained. Truth governed"
 
 ### Alternatives Considered
+
 - Generic conversation memory without business context (rejected - cannot support Spine's purpose)
 - Providers as retrieval-only mechanisms (rejected - loses business relationship intelligence)
 - Business context only in Spine, not in providers (rejected - limits provider capabilities)
 
 ### Impact
+
 - Memory providers become contextual memory engines
 - Agentic Home can request context packages
 - Twins receive full business context, not chat history
@@ -627,6 +646,7 @@ Spine Graph
 > **Spine owns canonical business context and truth. Memory Fabric makes that context recallable, relational, temporal, and usable by humans, Twins, and agents.**
 
 This doctrine ensures:
+
 - **AI rented** - providers are replaceable intelligence infrastructure
 - **Memory owned** - canonical business memory remains owned by Spine
 - **Context retained** - business context preserved and contextualized in memory

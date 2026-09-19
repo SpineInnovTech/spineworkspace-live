@@ -5,13 +5,16 @@
 
 import { type CatalogModel, DynamicCatalog } from "./catalog.js";
 
-export const AGENT_MODES: Record<string, {
-  category: string;
-  channel: "human" | "agent";
-  capabilities: string[];
-  risk: string;
-  description: string;
-}> = {
+export const AGENT_MODES: Record<
+  string,
+  {
+    category: string;
+    channel: "human" | "agent";
+    capabilities: string[];
+    risk: string;
+    description: string;
+  }
+> = {
   chat: {
     category: "conversation",
     channel: "human",
@@ -83,7 +86,12 @@ export interface RouteResult {
   risk: string;
   required: string[];
   candidates: Array<{ id: string; provider: string; score: number }>;
-  metadata: { mode: string; catalogSize: number; eligibleCount: number; routeProfile: RouteProfile };
+  metadata: {
+    mode: string;
+    catalogSize: number;
+    eligibleCount: number;
+    routeProfile: RouteProfile;
+  };
 }
 
 const PROVIDER_COST: Record<string, "free" | "paid" | "freemium"> = {
@@ -106,7 +114,10 @@ function inferRouteProfile(model: { id: string; capabilities: Set<string> }): Ro
   const caps = model.capabilities;
 
   // Deep reasoning models
-  if (caps.has("reasoning") && (id.includes("opus") || id.includes("r1") || id.includes("deep") || id.includes("thinking"))) {
+  if (
+    caps.has("reasoning") &&
+    (id.includes("opus") || id.includes("r1") || id.includes("deep") || id.includes("thinking"))
+  ) {
     return "reasoning-deep";
   }
 
@@ -121,7 +132,13 @@ function inferRouteProfile(model: { id: string; capabilities: Set<string> }): Ro
   }
 
   // Fast/lightweight models
-  if (caps.has("fast_reasoning") || id.includes("flash") || id.includes("lite") || id.includes("mini") || id.includes("nano")) {
+  if (
+    caps.has("fast_reasoning") ||
+    id.includes("flash") ||
+    id.includes("lite") ||
+    id.includes("mini") ||
+    id.includes("nano")
+  ) {
     return "fast-interactive";
   }
 
@@ -160,7 +177,7 @@ export class CapabilityRouter {
       // INV-02: Unmet capability floor must fail closed, not silently substitute
       throw new Error(
         `NO_ELIGIBLE_MODEL: No model satisfies the required capability floor. ` +
-        `Required: [${req.required.join(", ")}]. Channel: ${req.channel}. Risk: ${req.risk}.`
+          `Required: [${req.required.join(", ")}]. Channel: ${req.channel}. Risk: ${req.risk}.`
       );
     }
 
@@ -178,7 +195,7 @@ export class CapabilityRouter {
       channel: req.channel,
       risk: req.risk,
       required: req.required,
-      candidates: candidates.slice(0, 10).map(c => ({
+      candidates: candidates.slice(0, 10).map((c) => ({
         id: c.model.id,
         provider: c.model.provider,
         score: c.score,
@@ -201,7 +218,7 @@ export class CapabilityRouter {
 
     if (request.mode && AGENT_MODES[request.mode]) {
       const m = AGENT_MODES[request.mode];
-      m.capabilities.forEach(c => required.add(c));
+      m.capabilities.forEach((c) => required.add(c));
       channel = request.channel || m.channel;
       risk = request.risk || m.risk;
     }
@@ -213,25 +230,28 @@ export class CapabilityRouter {
     return {
       required: Array.from(required).filter(Boolean),
       preferred: Array.from(preferred),
-      channel, risk, mode,
+      channel,
+      risk,
+      mode,
     };
   }
 
   private score(
     models: Map<string, CatalogModel>,
     req: { required: string[]; preferred: string[]; channel: string },
-    request: RouteRequest,
+    request: RouteRequest
   ) {
     const candidates: Array<{ model: CatalogModel; score: number }> = [];
     for (const model of models.values()) {
-      if (request.allowProviders?.length && !request.allowProviders.includes(model.provider)) continue;
+      if (request.allowProviders?.length && !request.allowProviders.includes(model.provider))
+        continue;
       // INV-03: Unknown capabilities never satisfy a requirement.
       // Models with no capability metadata are excluded, not admitted.
-      const missing = req.required.filter(c => !model.capabilities.has(c));
+      const missing = req.required.filter((c) => !model.capabilities.has(c));
       if (missing.length > 0) continue;
       let score = 0;
-      score += req.required.filter(c => model.capabilities.has(c)).length * 20;
-      score += req.preferred.filter(c => model.capabilities.has(c)).length * 8;
+      score += req.required.filter((c) => model.capabilities.has(c)).length * 20;
+      score += req.preferred.filter((c) => model.capabilities.has(c)).length * 8;
       if (request.preferProviders?.includes(model.provider)) score += 15;
       const cost = PROVIDER_COST[model.provider];
       if (cost === "free" && request.preferFree !== false) score += 25;

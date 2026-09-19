@@ -80,7 +80,10 @@ function inferCapabilities(raw: Record<string, unknown>): Set<string> {
 
   for (const [cap, patterns] of Object.entries(CAPABILITY_PATTERNS)) {
     for (const pat of patterns) {
-      if (pat.test(id)) { caps.add(cap); break; }
+      if (pat.test(id)) {
+        caps.add(cap);
+        break;
+      }
     }
   }
 
@@ -143,8 +146,11 @@ export class DynamicCatalog {
     }
     if (this.fetchPromise) return this.fetchPromise;
     this.fetchPromise = this.fetch();
-    try { return await this.fetchPromise; }
-    finally { this.fetchPromise = null; }
+    try {
+      return await this.fetchPromise;
+    } finally {
+      this.fetchPromise = null;
+    }
   }
 
   async findCandidates(requirements: {
@@ -156,15 +162,16 @@ export class DynamicCatalog {
     const candidates: Array<{ model: CatalogModel; score: number }> = [];
     for (const model of catalog.models.values()) {
       if (requirements.provider && model.provider !== requirements.provider) continue;
-      const missing = requirements.required.filter(c => !model.capabilities.has(c));
+      const missing = requirements.required.filter((c) => !model.capabilities.has(c));
       if (missing.length > 0) continue;
       const preferred = requirements.preferred || [];
-      const score = preferred.filter(c => model.capabilities.has(c)).length * 10
-        + (model.capabilities.has("tool_calling") ? 5 : 0)
-        + (model.capabilities.has("reasoning") ? 5 : 0);
+      const score =
+        preferred.filter((c) => model.capabilities.has(c)).length * 10 +
+        (model.capabilities.has("tool_calling") ? 5 : 0) +
+        (model.capabilities.has("reasoning") ? 5 : 0);
       candidates.push({ model, score });
     }
-    return candidates.sort((a, b) => b.score - a.score).map(c => c.model);
+    return candidates.sort((a, b) => b.score - a.score).map((c) => c.model);
   }
 
   private async fetch(): Promise<CatalogSnapshot> {
@@ -201,12 +208,15 @@ export class DynamicCatalog {
         modelCount: this.snapshot!.modelCount,
         models: Object.fromEntries(
           Array.from(this.snapshot!.models.entries()).map(([k, v]) => [
-            k, { ...v, capabilities: Array.from(v.capabilities) },
+            k,
+            { ...v, capabilities: Array.from(v.capabilities) },
           ])
         ),
       };
       fs.writeFileSync(this.cachePath, JSON.stringify(serializable, null, 2));
-    } catch { /* best effort */ }
+    } catch {
+      /* best effort */
+    }
   }
 
   private readCache(): CatalogSnapshot | null {
@@ -218,6 +228,8 @@ export class DynamicCatalog {
         models.set(k, { ...v, capabilities: new Set(v.capabilities) });
       }
       return { fetchedAt: raw.fetchedAt, modelCount: raw.modelCount, models };
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   }
 }

@@ -9,16 +9,16 @@
 
 ## Existing sources reviewed
 
-| Source | Current role | Status under v3.1 |
-|---|---|---|
-| `services/iw-agent-runtime/src/agents/triage-agent.ts` | Runtime intake/classification | Retain; align output with candidate/staging semantics |
-| `services/intelligence/src/agents/specialized/triage.ts` | Cognitive triage | Retain; remove `AUTO_APPROVE` as an authority outcome |
-| `services/intelligence/src/workflows/triage-workflow.ts` | Durable triage workflow | Refactor; remove direct auto-promotion and direct multi-store canonical writes |
-| `services/knowledge/src/triage-bot.ts` | AI extraction + Slack review | Retain as extraction adapter; all outputs remain pending candidates |
-| `apps/web/public/docs/ip/tech/FLOW_C_AI_MEMORY_AND_TRIAGE.md` | Flow C doctrine | Update to operational sandbox → triage → staging → governance → promotion |
-| `apps/web/public/docs/ip/tech/TRIAGE_BOT_SPEC.md` | Older institutional-memory doctrine | Retain only as historical source; supersede its direct-writer/auto-approve semantics |
-| `sql-migrations/058_triage_approval_status.sql` | Approval state | Retain; it already matches the required review state model |
-| `apps/web/public/docs/domains/platform/sql/memory/memory_triage.sql` | Memory triage schema | Reconcile against the canonical staging contract |
+| Source                                                               | Current role                        | Status under v3.1                                                                    |
+| -------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------ |
+| `services/iw-agent-runtime/src/agents/triage-agent.ts`               | Runtime intake/classification       | Retain; align output with candidate/staging semantics                                |
+| `services/intelligence/src/agents/specialized/triage.ts`             | Cognitive triage                    | Retain; remove `AUTO_APPROVE` as an authority outcome                                |
+| `services/intelligence/src/workflows/triage-workflow.ts`             | Durable triage workflow             | Refactor; remove direct auto-promotion and direct multi-store canonical writes       |
+| `services/knowledge/src/triage-bot.ts`                               | AI extraction + Slack review        | Retain as extraction adapter; all outputs remain pending candidates                  |
+| `apps/web/public/docs/ip/tech/FLOW_C_AI_MEMORY_AND_TRIAGE.md`        | Flow C doctrine                     | Update to operational sandbox → triage → staging → governance → promotion            |
+| `apps/web/public/docs/ip/tech/TRIAGE_BOT_SPEC.md`                    | Older institutional-memory doctrine | Retain only as historical source; supersede its direct-writer/auto-approve semantics |
+| `sql-migrations/058_triage_approval_status.sql`                      | Approval state                      | Retain; it already matches the required review state model                           |
+| `apps/web/public/docs/domains/platform/sql/memory/memory_triage.sql` | Memory triage schema                | Reconcile against the canonical staging contract                                     |
 
 ## Deprecated terminology
 

@@ -43,7 +43,11 @@ export function EmailStudioAdapter(props: EmailStudioAdapterProps) {
   }
   if (campaigns.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Email studio unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Email studio unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only email campaign records for this view.
       </div>
     );
@@ -95,7 +99,7 @@ export function EmailStudioAdapter(props: EmailStudioAdapterProps) {
                     {metadataText(entity, "type", "campaign_type") ?? NOT_AVAILABLE}
                     {" · "}
                     <span className="capitalize">
-                      {(entity.status ?? metadataText(entity, "status")) ?? NOT_AVAILABLE}
+                      {entity.status ?? metadataText(entity, "status") ?? NOT_AVAILABLE}
                     </span>
                     {date !== null ? ` · ${formatShortDate(date)}` : ""}
                   </p>

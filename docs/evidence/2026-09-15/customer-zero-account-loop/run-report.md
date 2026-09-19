@@ -38,30 +38,30 @@ POST gateway.test.integratewise.ai/webhooks/salesforce?tenantId=iw-customer-zero
 
 ## Neon canonical rows verified (`ep-polished-meadow` / `neondb`)
 
-| Table | Rows (tenant) | Notes |
-|---|---|---|
-| `public.spine_entities` | 1 | `canon_3y9j5a` Account, version 1 |
-| `public.spine_timeline` | 1 | created event, correlation-linked |
-| `spine.signal_records` | 5 | 4 KPI-derived + 1 ingress probe |
-| `spine.kpi_signal_links` | 4 | KPI→Signal chain rows |
-| `spine.work_records` | 4 | renewal_review (proposed), escalation_owner / payment_followup / commitment_followup (active, critical) |
+| Table                    | Rows (tenant) | Notes                                                                                                   |
+| ------------------------ | ------------- | ------------------------------------------------------------------------------------------------------- |
+| `public.spine_entities`  | 1             | `canon_3y9j5a` Account, version 1                                                                       |
+| `public.spine_timeline`  | 1             | created event, correlation-linked                                                                       |
+| `spine.signal_records`   | 5             | 4 KPI-derived + 1 ingress probe                                                                         |
+| `spine.kpi_signal_links` | 4             | KPI→Signal chain rows                                                                                   |
+| `spine.work_records`     | 4             | renewal_review (proposed), escalation_owner / payment_followup / commitment_followup (active, critical) |
 
 Signal ids are stable dedupe keys (`tenant:entity:kpi:version`) — re-evaluation
 upserts rather than duplicates (verified across two eval runs).
 
 ## Defects found and fixed during certification
 
-| # | Defect | Fix |
-|---|---|---|
-| 1 | `webhook-ingress-test` deployed as zero-binding stub | Deployed real test env; `PIPELINE_QUEUE → pipeline-process-test` |
-| 2 | sectorize preferred `MCP.invoke` (401 Bearer token) then `SPINE` self-fetch (401 internal-only — `cf-worker` not injected on same-worker binding calls) | In-process `writeToEntityCache` call (normalizer/index.ts) |
-| 3 | `env.DATABASE_URL` is a Secrets Store binding (`Fetcher`), passed to `neon()` as a string | Added `resolveDatabaseUrl(env)` helper (`canonical-writer.ts`); rewired 12 call sites |
-| 4 | Secrets-store `DATABASE_URL` value was literal `"not-configured"` | Updated store secret to the real `ep-polished-meadow` URL |
-| 5 | `entity360_cache` table missing in test D1 | Created table (matches write contract) |
-| 6 | `ON CONFLICT` targets missing unique guards on `signal_records.signal_id`, `kpi_records.kpi_id`, `kpi_signal_links(tenant_id,signal_id)` | Created unique indexes on live DB |
-| 7 | `public.spine_entities` was legacy 001 shape (uuid tenant_id, timestamptz, missing writer columns) | Reconciled columns/types to writer contract |
-| 8 | sectorize legacy signal shape lacked `signal_type`/`tenant_id` → D1 bind error → retry/DLQ | Added canonical signal fields to emitted object |
-| 9 | `itty-router` v5 `router.handle()` hangs worker runtime | `router.fetch()` (earlier session) |
+| #   | Defect                                                                                                                                                  | Fix                                                                                   |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 1   | `webhook-ingress-test` deployed as zero-binding stub                                                                                                    | Deployed real test env; `PIPELINE_QUEUE → pipeline-process-test`                      |
+| 2   | sectorize preferred `MCP.invoke` (401 Bearer token) then `SPINE` self-fetch (401 internal-only — `cf-worker` not injected on same-worker binding calls) | In-process `writeToEntityCache` call (normalizer/index.ts)                            |
+| 3   | `env.DATABASE_URL` is a Secrets Store binding (`Fetcher`), passed to `neon()` as a string                                                               | Added `resolveDatabaseUrl(env)` helper (`canonical-writer.ts`); rewired 12 call sites |
+| 4   | Secrets-store `DATABASE_URL` value was literal `"not-configured"`                                                                                       | Updated store secret to the real `ep-polished-meadow` URL                             |
+| 5   | `entity360_cache` table missing in test D1                                                                                                              | Created table (matches write contract)                                                |
+| 6   | `ON CONFLICT` targets missing unique guards on `signal_records.signal_id`, `kpi_records.kpi_id`, `kpi_signal_links(tenant_id,signal_id)`                | Created unique indexes on live DB                                                     |
+| 7   | `public.spine_entities` was legacy 001 shape (uuid tenant_id, timestamptz, missing writer columns)                                                      | Reconciled columns/types to writer contract                                           |
+| 8   | sectorize legacy signal shape lacked `signal_type`/`tenant_id` → D1 bind error → retry/DLQ                                                              | Added canonical signal fields to emitted object                                       |
+| 9   | `itty-router` v5 `router.handle()` hangs worker runtime                                                                                                 | `router.fetch()` (earlier session)                                                    |
 
 ## Governed action — renewal review (phase 2)
 
@@ -91,14 +91,14 @@ the writer's 091 contract via `sql-migrations/098_continuity_runs_schema_reconci
 Post-certification gap closure, verified live on `pipeline-test`
 (version `ab26c4e7`):
 
-| Gap | Resolution | Live evidence |
-|---|---|---|
-| No continuity-run creation endpoint | `POST /v1/spine/continuity-run` added; requires `run` envelope (`run_id`, `work_id`, `intent_source`, `intent_description`) + `actor`; derives `trace_id`/`correlation_id` when absent; seeds `stage_history` with the created event | `run-cz-renewal-003` created 200 → `intent` stage, `trace-cz-renewal-003`, history carries actor `user-cz-cert-operator` |
-| `appendStage` silent no-op on missing `run_id` | `appendStage` now returns match result (`RETURNING run_id`); `/advance` returns **404** when no run matches | `run-does-not-exist-999` → 404 `Continuity run not found` |
-| Run creation against dangling `work_id` | Create endpoint verifies `work_id` exists in `spine.work_records` for the request tenant before writing | `wrk-nonexistent` → 404 `Work not found for tenant` |
-| `wrk-renewal-review-001` missing canonical row | Created via canonical `POST /v1/spine/work` with `source_signal_id` → `kpi_signal_links` row `chain_state=work_created` | Row exists: `status=proposed`, `owner_id=user-cz-cert-operator` |
-| Axe `incomplete` contrast item | Manual contrast measured for all states of the sidebar collapse button | `a11y-contrast-manual-check.md` |
-| Untracked `_probe{2,3,4}.ts` debug files | Deleted from `services/signals/src/` | `git status` clean |
+| Gap                                            | Resolution                                                                                                                                                                                                                           | Live evidence                                                                                                            |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| No continuity-run creation endpoint            | `POST /v1/spine/continuity-run` added; requires `run` envelope (`run_id`, `work_id`, `intent_source`, `intent_description`) + `actor`; derives `trace_id`/`correlation_id` when absent; seeds `stage_history` with the created event | `run-cz-renewal-003` created 200 → `intent` stage, `trace-cz-renewal-003`, history carries actor `user-cz-cert-operator` |
+| `appendStage` silent no-op on missing `run_id` | `appendStage` now returns match result (`RETURNING run_id`); `/advance` returns **404** when no run matches                                                                                                                          | `run-does-not-exist-999` → 404 `Continuity run not found`                                                                |
+| Run creation against dangling `work_id`        | Create endpoint verifies `work_id` exists in `spine.work_records` for the request tenant before writing                                                                                                                              | `wrk-nonexistent` → 404 `Work not found for tenant`                                                                      |
+| `wrk-renewal-review-001` missing canonical row | Created via canonical `POST /v1/spine/work` with `source_signal_id` → `kpi_signal_links` row `chain_state=work_created`                                                                                                              | Row exists: `status=proposed`, `owner_id=user-cz-cert-operator`                                                          |
+| Axe `incomplete` contrast item                 | Manual contrast measured for all states of the sidebar collapse button                                                                                                                                                               | `a11y-contrast-manual-check.md`                                                                                          |
+| Untracked `_probe{2,3,4}.ts` debug files       | Deleted from `services/signals/src/`                                                                                                                                                                                                 | `git status` clean                                                                                                       |
 
 Test runs `run-cz-renewal-002`/`003` remain in the test tenant as endpoint
 evidence. `run-cz-renewal-002` predates the stage_history seeding (created

@@ -1,4 +1,5 @@
 # IntegrateWise Core Platform - Complete Implementation Prompt
+
 ## For Genspark Opus AI Agent
 
 ---
@@ -177,37 +178,37 @@ CREATE TABLE accounts (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
     hub_id UUID REFERENCES hubs(id) ON DELETE SET NULL,
-    
+
     -- Core fields
     name TEXT NOT NULL,
     domain TEXT,
     industry TEXT,
     company_size TEXT,
     status TEXT NOT NULL DEFAULT 'prospect' CHECK (status IN ('prospect', 'onboarding', 'active', 'at_risk', 'churned')),
-    
+
     -- Financial
     mrr DECIMAL(12,2) DEFAULT 0,
     arr DECIMAL(12,2) DEFAULT 0,
     contract_start DATE,
     contract_end DATE,
-    
+
     -- Health
     health_score INTEGER DEFAULT 50 CHECK (health_score >= 0 AND health_score <= 100),
     health_status TEXT DEFAULT 'neutral' CHECK (health_status IN ('healthy', 'neutral', 'at_risk', 'critical')),
     health_components JSONB DEFAULT '{}',
     health_updated_at TIMESTAMPTZ,
-    
+
     -- Assignment
     owner_id UUID REFERENCES users(id),
-    
+
     -- External references
     external_ids JSONB DEFAULT '{}',
-    
+
     -- Metadata
     tags TEXT[] DEFAULT '{}',
     custom_fields JSONB DEFAULT '{}',
     metadata JSONB DEFAULT '{}',
-    
+
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -225,7 +226,7 @@ CREATE TABLE contacts (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
     account_id UUID REFERENCES accounts(id) ON DELETE CASCADE,
-    
+
     -- Core fields
     email TEXT NOT NULL,
     first_name TEXT,
@@ -234,7 +235,7 @@ CREATE TABLE contacts (
     phone TEXT,
     title TEXT,
     department TEXT,
-    
+
     -- Engagement
     is_primary BOOLEAN DEFAULT FALSE,
     is_champion BOOLEAN DEFAULT FALSE,
@@ -242,15 +243,15 @@ CREATE TABLE contacts (
     engagement_score INTEGER DEFAULT 0,
     last_contacted_at TIMESTAMPTZ,
     last_activity_at TIMESTAMPTZ,
-    
+
     -- External references
     external_ids JSONB DEFAULT '{}',
-    
+
     -- Metadata
     tags TEXT[] DEFAULT '{}',
     custom_fields JSONB DEFAULT '{}',
     metadata JSONB DEFAULT '{}',
-    
+
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -266,29 +267,29 @@ CREATE TABLE deals (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
     account_id UUID REFERENCES accounts(id) ON DELETE CASCADE,
-    
+
     -- Core fields
     name TEXT NOT NULL,
     value DECIMAL(12,2) DEFAULT 0,
     currency TEXT DEFAULT 'USD',
     stage TEXT NOT NULL DEFAULT 'discovery',
     probability INTEGER DEFAULT 0 CHECK (probability >= 0 AND probability <= 100),
-    
+
     -- Dates
     expected_close_date DATE,
     actual_close_date DATE,
-    
+
     -- Assignment
     owner_id UUID REFERENCES users(id),
-    
+
     -- External references
     external_ids JSONB DEFAULT '{}',
-    
+
     -- Metadata
     tags TEXT[] DEFAULT '{}',
     custom_fields JSONB DEFAULT '{}',
     metadata JSONB DEFAULT '{}',
-    
+
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -299,33 +300,33 @@ CREATE TABLE deals (
 CREATE TABLE tasks (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-    
+
     -- Polymorphic relation
     related_type TEXT CHECK (related_type IN ('account', 'contact', 'deal')),
     related_id UUID,
-    
+
     -- Core fields
     title TEXT NOT NULL,
     description TEXT,
     status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'in_progress', 'completed', 'cancelled')),
     priority TEXT DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high', 'urgent')),
-    
+
     -- Dates
     due_date TIMESTAMPTZ,
     completed_at TIMESTAMPTZ,
-    
+
     -- Assignment
     assignee_id UUID REFERENCES users(id),
     created_by UUID REFERENCES users(id),
-    
+
     -- Automation
     is_automated BOOLEAN DEFAULT FALSE,
     automation_id UUID,
-    
+
     -- Metadata
     tags TEXT[] DEFAULT '{}',
     metadata JSONB DEFAULT '{}',
-    
+
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -341,25 +342,25 @@ CREATE INDEX idx_tasks_status ON tasks(status);
 CREATE TABLE activities (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-    
+
     -- Polymorphic relation
     related_type TEXT NOT NULL CHECK (related_type IN ('account', 'contact', 'deal', 'task')),
     related_id UUID NOT NULL,
-    
+
     -- Activity details
     type TEXT NOT NULL,
     title TEXT NOT NULL,
     description TEXT,
     data JSONB DEFAULT '{}',
-    
+
     -- Source tracking
     source TEXT DEFAULT 'manual' CHECK (source IN ('manual', 'integration', 'automation', 'system')),
     source_integration TEXT,
     external_id TEXT,
-    
+
     -- Actor
     performed_by UUID REFERENCES users(id),
-    
+
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -374,31 +375,31 @@ CREATE INDEX idx_activities_created ON activities(created_at DESC);
 CREATE TABLE integrations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-    
+
     -- Integration identity
     provider TEXT NOT NULL,
     name TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'disconnected' CHECK (status IN ('connected', 'disconnected', 'error', 'syncing')),
-    
+
     -- OAuth credentials (encrypted)
     credentials_encrypted TEXT,
-    
+
     -- Sync configuration
     sync_enabled BOOLEAN DEFAULT TRUE,
     sync_frequency TEXT DEFAULT '15min',
     last_sync_at TIMESTAMPTZ,
     last_sync_status TEXT,
     last_sync_error TEXT,
-    
+
     -- Field mappings
     field_mappings JSONB DEFAULT '{}',
-    
+
     -- Settings
     settings JSONB DEFAULT '{}',
-    
+
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW(),
-    
+
     UNIQUE(organization_id, provider)
 );
 
@@ -409,30 +410,30 @@ CREATE TABLE automations (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
     hub_id UUID REFERENCES hubs(id) ON DELETE SET NULL,
-    
+
     -- Automation details
     name TEXT NOT NULL,
     description TEXT,
     status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'active', 'paused', 'error')),
-    
+
     -- Trigger configuration
     trigger_type TEXT NOT NULL,
     trigger_config JSONB NOT NULL DEFAULT '{}',
-    
+
     -- Conditions (optional filter)
     conditions JSONB DEFAULT '[]',
-    
+
     -- Actions
     actions JSONB NOT NULL DEFAULT '[]',
-    
+
     -- Execution tracking
     last_triggered_at TIMESTAMPTZ,
     trigger_count INTEGER DEFAULT 0,
     error_count INTEGER DEFAULT 0,
-    
+
     -- Metadata
     created_by UUID REFERENCES users(id),
-    
+
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -442,13 +443,13 @@ CREATE TABLE automation_logs (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     automation_id UUID NOT NULL REFERENCES automations(id) ON DELETE CASCADE,
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-    
+
     -- Execution details
     status TEXT NOT NULL CHECK (status IN ('started', 'completed', 'failed', 'skipped')),
     trigger_data JSONB,
     actions_executed JSONB DEFAULT '[]',
     error_message TEXT,
-    
+
     -- Timing
     started_at TIMESTAMPTZ DEFAULT NOW(),
     completed_at TIMESTAMPTZ,
@@ -464,36 +465,36 @@ CREATE INDEX idx_automation_logs_status ON automation_logs(status);
 CREATE TABLE documents (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-    
+
     -- Document identity
     name TEXT NOT NULL,
     type TEXT NOT NULL,
     format TEXT NOT NULL DEFAULT 'markdown' CHECK (format IN ('markdown', 'html', 'pdf', 'docx')),
-    
+
     -- Content
     content TEXT,
     content_html TEXT,
-    
+
     -- Versioning
     version INTEGER DEFAULT 1,
-    
+
     -- Relations
     related_type TEXT,
     related_id UUID,
     template_id UUID,
-    
+
     -- AI generation
     ai_prompt TEXT,
     ai_model TEXT,
     ai_tokens_used INTEGER,
-    
+
     -- Storage
     file_url TEXT,
     file_size INTEGER,
-    
+
     -- Metadata
     created_by UUID REFERENCES users(id),
-    
+
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -504,27 +505,27 @@ CREATE TABLE documents (
 CREATE TABLE templates (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID REFERENCES organizations(id) ON DELETE CASCADE,
-    
+
     -- Template details
     name TEXT NOT NULL,
     description TEXT,
     category TEXT,
     type TEXT NOT NULL,
-    
+
     -- Content
     content TEXT NOT NULL,
     variables JSONB DEFAULT '[]',
-    
+
     -- AI configuration
     ai_prompt TEXT,
     ai_instructions TEXT,
-    
+
     -- Access
     is_system BOOLEAN DEFAULT FALSE,
     is_public BOOLEAN DEFAULT FALSE,
-    
+
     created_by UUID REFERENCES users(id),
-    
+
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -535,23 +536,23 @@ CREATE TABLE templates (
 CREATE TABLE webhooks (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-    
+
     -- Webhook configuration
     name TEXT NOT NULL,
     url TEXT NOT NULL,
     secret TEXT NOT NULL,
-    
+
     -- Events
     events TEXT[] NOT NULL DEFAULT '{}',
-    
+
     -- Status
     status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'paused', 'error')),
-    
+
     -- Delivery tracking
     last_triggered_at TIMESTAMPTZ,
     last_status_code INTEGER,
     failure_count INTEGER DEFAULT 0,
-    
+
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -562,25 +563,25 @@ CREATE TABLE webhooks (
 CREATE TABLE api_keys (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-    
+
     -- Key details
     name TEXT NOT NULL,
     key_hash TEXT NOT NULL UNIQUE,
     key_prefix TEXT NOT NULL,
-    
+
     -- Permissions
     scopes TEXT[] DEFAULT '{}',
-    
+
     -- Status
     status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'revoked')),
-    
+
     -- Usage
     last_used_at TIMESTAMPTZ,
     usage_count INTEGER DEFAULT 0,
-    
+
     -- Expiry
     expires_at TIMESTAMPTZ,
-    
+
     created_by UUID REFERENCES users(id),
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -591,24 +592,24 @@ CREATE TABLE api_keys (
 CREATE TABLE audit_logs (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     organization_id UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
-    
+
     -- Event details
     event_type TEXT NOT NULL,
     resource_type TEXT NOT NULL,
     resource_id UUID,
-    
+
     -- Actor
     actor_type TEXT NOT NULL CHECK (actor_type IN ('user', 'api_key', 'system', 'integration')),
     actor_id TEXT,
-    
+
     -- Change data
     old_data JSONB,
     new_data JSONB,
-    
+
     -- Context
     ip_address INET,
     user_agent TEXT,
-    
+
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -678,17 +679,17 @@ DECLARE
     total_score INTEGER;
 BEGIN
     -- Get component scores from health_components JSONB
-    SELECT 
+    SELECT
         COALESCE((health_components->>'engagement')::INTEGER, 50),
         COALESCE((health_components->>'support')::INTEGER, 50),
         COALESCE((health_components->>'billing')::INTEGER, 50),
         COALESCE((health_components->>'relationship')::INTEGER, 50)
     INTO engagement_score, support_score, billing_score, relationship_score
     FROM accounts WHERE id = account_id;
-    
+
     -- Weighted calculation
     total_score := (engagement_score * 30 + support_score * 25 + billing_score * 25 + relationship_score * 20) / 100;
-    
+
     RETURN GREATEST(0, LEAST(100, total_score));
 END;
 $$ LANGUAGE plpgsql;
@@ -698,34 +699,37 @@ $$ LANGUAGE plpgsql;
 
 ```typescript
 // packages/shared/src/config/env.ts
-import { z } from 'zod';
+import { z } from "zod";
 
 const envSchema = z.object({
   // Environment
-  NODE_ENV: z.enum(['development', 'staging', 'production']).default('development'),
-  
+  NODE_ENV: z.enum(["development", "staging", "production"]).default("development"),
+
   // URLs
   APP_URL: z.string().url(),
   API_URL: z.string().url(),
-  
+
   // Supabase
   SUPABASE_URL: z.string().url(),
   SUPABASE_ANON_KEY: z.string(),
   SUPABASE_SERVICE_KEY: z.string(),
-  
+
   // Cloudflare
   CF_ACCOUNT_ID: z.string(),
   CF_API_TOKEN: z.string(),
-  
+
   // AI Providers
   OPENAI_API_KEY: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
-  
+
   // Auth
   JWT_SECRET: z.string().min(32),
-  
+
   // Feature flags
-  ENABLE_AI_FEATURES: z.string().transform(v => v === 'true').default('true'),
+  ENABLE_AI_FEATURES: z
+    .string()
+    .transform((v) => v === "true")
+    .default("true"),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -740,60 +744,63 @@ export const validateEnv = (env: Record<string, string | undefined>) => envSchem
 
 ```typescript
 // apps/api/src/index.ts
-import { Hono } from 'hono';
-import { cors } from 'hono/cors';
-import { logger } from 'hono/logger';
-import { secureHeaders } from 'hono/secure-headers';
-import { authMiddleware } from './middleware/auth';
-import { rateLimiter } from './middleware/rate-limit';
-import { errorHandler } from './middleware/error';
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { logger } from "hono/logger";
+import { secureHeaders } from "hono/secure-headers";
+import { authMiddleware } from "./middleware/auth";
+import { rateLimiter } from "./middleware/rate-limit";
+import { errorHandler } from "./middleware/error";
 
 // Route imports
-import { authRoutes } from './routes/auth';
-import { accountRoutes } from './routes/accounts';
-import { contactRoutes } from './routes/contacts';
-import { dealRoutes } from './routes/deals';
-import { taskRoutes } from './routes/tasks';
-import { integrationRoutes } from './routes/integrations';
-import { automationRoutes } from './routes/automations';
-import { documentRoutes } from './routes/documents';
-import { webhookRoutes } from './routes/webhooks';
-import { healthRoutes } from './routes/health';
+import { authRoutes } from "./routes/auth";
+import { accountRoutes } from "./routes/accounts";
+import { contactRoutes } from "./routes/contacts";
+import { dealRoutes } from "./routes/deals";
+import { taskRoutes } from "./routes/tasks";
+import { integrationRoutes } from "./routes/integrations";
+import { automationRoutes } from "./routes/automations";
+import { documentRoutes } from "./routes/documents";
+import { webhookRoutes } from "./routes/webhooks";
+import { healthRoutes } from "./routes/health";
 
 const app = new Hono<{ Bindings: Env }>();
 
 // Global middleware
-app.use('*', logger());
-app.use('*', secureHeaders());
-app.use('*', cors({
-  origin: ['https://app.integratewise.com', 'http://localhost:3000'],
-  credentials: true,
-}));
+app.use("*", logger());
+app.use("*", secureHeaders());
+app.use(
+  "*",
+  cors({
+    origin: ["https://app.integratewise.com", "http://localhost:3000"],
+    credentials: true,
+  })
+);
 
 // Health check (no auth)
-app.route('/health', healthRoutes);
+app.route("/health", healthRoutes);
 
 // Auth routes
-app.route('/v1/auth', authRoutes);
+app.route("/v1/auth", authRoutes);
 
 // Protected routes
-app.use('/v1/*', authMiddleware);
-app.use('/v1/*', rateLimiter);
+app.use("/v1/*", authMiddleware);
+app.use("/v1/*", rateLimiter);
 
-app.route('/v1/accounts', accountRoutes);
-app.route('/v1/contacts', contactRoutes);
-app.route('/v1/deals', dealRoutes);
-app.route('/v1/tasks', taskRoutes);
-app.route('/v1/integrations', integrationRoutes);
-app.route('/v1/automations', automationRoutes);
-app.route('/v1/documents', documentRoutes);
-app.route('/v1/webhooks', webhookRoutes);
+app.route("/v1/accounts", accountRoutes);
+app.route("/v1/contacts", contactRoutes);
+app.route("/v1/deals", dealRoutes);
+app.route("/v1/tasks", taskRoutes);
+app.route("/v1/integrations", integrationRoutes);
+app.route("/v1/automations", automationRoutes);
+app.route("/v1/documents", documentRoutes);
+app.route("/v1/webhooks", webhookRoutes);
 
 // Error handler
 app.onError(errorHandler);
 
 // 404 handler
-app.notFound((c) => c.json({ error: { code: 'NOT_FOUND', message: 'Endpoint not found' } }, 404));
+app.notFound((c) => c.json({ error: { code: "NOT_FOUND", message: "Endpoint not found" } }, 404));
 
 export default app;
 ```
@@ -802,8 +809,8 @@ export default app;
 
 ```typescript
 // apps/api/src/services/account.service.ts
-import { createClient } from '@supabase/supabase-js';
-import { z } from 'zod';
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
 
 // Validation schemas
 export const createAccountSchema = z.object({
@@ -811,7 +818,7 @@ export const createAccountSchema = z.object({
   domain: z.string().optional(),
   industry: z.string().optional(),
   company_size: z.string().optional(),
-  status: z.enum(['prospect', 'onboarding', 'active', 'at_risk', 'churned']).default('prospect'),
+  status: z.enum(["prospect", "onboarding", "active", "at_risk", "churned"]).default("prospect"),
   mrr: z.number().min(0).optional(),
   arr: z.number().min(0).optional(),
   contract_start: z.string().datetime().optional(),
@@ -827,14 +834,16 @@ export const updateAccountSchema = createAccountSchema.partial();
 export const listAccountsSchema = z.object({
   limit: z.coerce.number().min(1).max(100).default(20),
   offset: z.coerce.number().min(0).default(0),
-  status: z.enum(['prospect', 'onboarding', 'active', 'at_risk', 'churned']).optional(),
+  status: z.enum(["prospect", "onboarding", "active", "at_risk", "churned"]).optional(),
   health_min: z.coerce.number().min(0).max(100).optional(),
   health_max: z.coerce.number().min(0).max(100).optional(),
   owner_id: z.string().uuid().optional(),
   hub_id: z.string().uuid().optional(),
   search: z.string().optional(),
-  sort_by: z.enum(['name', 'health_score', 'mrr', 'created_at', 'updated_at']).default('updated_at'),
-  sort_order: z.enum(['asc', 'desc']).default('desc'),
+  sort_by: z
+    .enum(["name", "health_score", "mrr", "created_at", "updated_at"])
+    .default("updated_at"),
+  sort_order: z.enum(["asc", "desc"]).default("desc"),
 });
 
 export class AccountService {
@@ -845,20 +854,21 @@ export class AccountService {
 
   async list(params: z.infer<typeof listAccountsSchema>) {
     let query = this.db
-      .from('accounts')
-      .select('*, owner:users!owner_id(id, name, email, avatar_url)', { count: 'exact' })
-      .eq('organization_id', this.orgId);
+      .from("accounts")
+      .select("*, owner:users!owner_id(id, name, email, avatar_url)", { count: "exact" })
+      .eq("organization_id", this.orgId);
 
     // Apply filters
-    if (params.status) query = query.eq('status', params.status);
-    if (params.health_min) query = query.gte('health_score', params.health_min);
-    if (params.health_max) query = query.lte('health_score', params.health_max);
-    if (params.owner_id) query = query.eq('owner_id', params.owner_id);
-    if (params.hub_id) query = query.eq('hub_id', params.hub_id);
-    if (params.search) query = query.or(`name.ilike.%${params.search}%,domain.ilike.%${params.search}%`);
+    if (params.status) query = query.eq("status", params.status);
+    if (params.health_min) query = query.gte("health_score", params.health_min);
+    if (params.health_max) query = query.lte("health_score", params.health_max);
+    if (params.owner_id) query = query.eq("owner_id", params.owner_id);
+    if (params.hub_id) query = query.eq("hub_id", params.hub_id);
+    if (params.search)
+      query = query.or(`name.ilike.%${params.search}%,domain.ilike.%${params.search}%`);
 
     // Apply sorting
-    query = query.order(params.sort_by, { ascending: params.sort_order === 'asc' });
+    query = query.order(params.sort_by, { ascending: params.sort_order === "asc" });
 
     // Apply pagination
     query = query.range(params.offset, params.offset + params.limit - 1);
@@ -880,16 +890,18 @@ export class AccountService {
 
   async getById(id: string) {
     const { data, error } = await this.db
-      .from('accounts')
-      .select(`
+      .from("accounts")
+      .select(
+        `
         *,
         owner:users!owner_id(id, name, email, avatar_url),
         hub:hubs(id, name),
         contacts:contacts(id, email, full_name, is_primary),
         deals:deals(id, name, value, stage)
-      `)
-      .eq('id', id)
-      .eq('organization_id', this.orgId)
+      `
+      )
+      .eq("id", id)
+      .eq("organization_id", this.orgId)
       .single();
 
     if (error) throw error;
@@ -898,7 +910,7 @@ export class AccountService {
 
   async create(input: z.infer<typeof createAccountSchema>) {
     const { data, error } = await this.db
-      .from('accounts')
+      .from("accounts")
       .insert({
         ...input,
         organization_id: this.orgId,
@@ -909,34 +921,34 @@ export class AccountService {
     if (error) throw error;
 
     // Create activity
-    await this.createActivity(data.id, 'account.created', 'Account created');
+    await this.createActivity(data.id, "account.created", "Account created");
 
     return data;
   }
 
   async update(id: string, input: z.infer<typeof updateAccountSchema>) {
     const { data, error } = await this.db
-      .from('accounts')
+      .from("accounts")
       .update(input)
-      .eq('id', id)
-      .eq('organization_id', this.orgId)
+      .eq("id", id)
+      .eq("organization_id", this.orgId)
       .select()
       .single();
 
     if (error) throw error;
 
     // Create activity
-    await this.createActivity(id, 'account.updated', 'Account updated');
+    await this.createActivity(id, "account.updated", "Account updated");
 
     return data;
   }
 
   async delete(id: string) {
     const { error } = await this.db
-      .from('accounts')
+      .from("accounts")
       .delete()
-      .eq('id', id)
-      .eq('organization_id', this.orgId);
+      .eq("id", id)
+      .eq("organization_id", this.orgId);
 
     if (error) throw error;
     return { success: true };
@@ -945,10 +957,10 @@ export class AccountService {
   async calculateHealthScore(id: string) {
     // Fetch account with related data
     const { data: account, error } = await this.db
-      .from('accounts')
-      .select('*, activities(type, created_at)')
-      .eq('id', id)
-      .eq('organization_id', this.orgId)
+      .from("accounts")
+      .select("*, activities(type, created_at)")
+      .eq("id", id)
+      .eq("organization_id", this.orgId)
       .single();
 
     if (error) throw error;
@@ -962,7 +974,7 @@ export class AccountService {
     };
 
     // Weighted total
-    const weights = { engagement: 0.30, support: 0.25, billing: 0.25, relationship: 0.20 };
+    const weights = { engagement: 0.3, support: 0.25, billing: 0.25, relationship: 0.2 };
     const totalScore = Math.round(
       Object.entries(components).reduce((sum, [key, value]) => {
         return sum + value * weights[key as keyof typeof weights];
@@ -970,21 +982,25 @@ export class AccountService {
     );
 
     // Determine status
-    const healthStatus = 
-      totalScore >= 70 ? 'healthy' :
-      totalScore >= 50 ? 'neutral' :
-      totalScore >= 30 ? 'at_risk' : 'critical';
+    const healthStatus =
+      totalScore >= 70
+        ? "healthy"
+        : totalScore >= 50
+          ? "neutral"
+          : totalScore >= 30
+            ? "at_risk"
+            : "critical";
 
     // Update account
     await this.db
-      .from('accounts')
+      .from("accounts")
       .update({
         health_score: totalScore,
         health_status: healthStatus,
         health_components: components,
         health_updated_at: new Date().toISOString(),
       })
-      .eq('id', id);
+      .eq("id", id);
 
     return { score: totalScore, status: healthStatus, components };
   }
@@ -1010,13 +1026,13 @@ export class AccountService {
   }
 
   private async createActivity(accountId: string, type: string, title: string) {
-    await this.db.from('activities').insert({
+    await this.db.from("activities").insert({
       organization_id: this.orgId,
-      related_type: 'account',
+      related_type: "account",
       related_id: accountId,
       type,
       title,
-      source: 'system',
+      source: "system",
     });
   }
 }
@@ -1026,79 +1042,82 @@ export class AccountService {
 
 ```typescript
 // apps/api/src/routes/accounts.ts
-import { Hono } from 'hono';
-import { zValidator } from '@hono/zod-validator';
-import { 
-  AccountService, 
-  createAccountSchema, 
-  updateAccountSchema, 
-  listAccountsSchema 
-} from '../services/account.service';
+import { Hono } from "hono";
+import { zValidator } from "@hono/zod-validator";
+import {
+  AccountService,
+  createAccountSchema,
+  updateAccountSchema,
+  listAccountsSchema,
+} from "../services/account.service";
 
-export const accountRoutes = new Hono<{ Bindings: Env; Variables: { orgId: string; userId: string } }>();
+export const accountRoutes = new Hono<{
+  Bindings: Env;
+  Variables: { orgId: string; userId: string };
+}>();
 
 // List accounts
-accountRoutes.get('/', zValidator('query', listAccountsSchema), async (c) => {
-  const params = c.req.valid('query');
-  const service = new AccountService(c.get('db'), c.get('orgId'));
+accountRoutes.get("/", zValidator("query", listAccountsSchema), async (c) => {
+  const params = c.req.valid("query");
+  const service = new AccountService(c.get("db"), c.get("orgId"));
   const result = await service.list(params);
   return c.json(result);
 });
 
 // Get account by ID
-accountRoutes.get('/:id', async (c) => {
-  const id = c.req.param('id');
-  const service = new AccountService(c.get('db'), c.get('orgId'));
+accountRoutes.get("/:id", async (c) => {
+  const id = c.req.param("id");
+  const service = new AccountService(c.get("db"), c.get("orgId"));
   const account = await service.getById(id);
-  if (!account) return c.json({ error: { code: 'NOT_FOUND', message: 'Account not found' } }, 404);
+  if (!account) return c.json({ error: { code: "NOT_FOUND", message: "Account not found" } }, 404);
   return c.json({ data: account });
 });
 
 // Create account
-accountRoutes.post('/', zValidator('json', createAccountSchema), async (c) => {
-  const input = c.req.valid('json');
-  const service = new AccountService(c.get('db'), c.get('orgId'));
+accountRoutes.post("/", zValidator("json", createAccountSchema), async (c) => {
+  const input = c.req.valid("json");
+  const service = new AccountService(c.get("db"), c.get("orgId"));
   const account = await service.create(input);
   return c.json({ data: account }, 201);
 });
 
 // Update account
-accountRoutes.patch('/:id', zValidator('json', updateAccountSchema), async (c) => {
-  const id = c.req.param('id');
-  const input = c.req.valid('json');
-  const service = new AccountService(c.get('db'), c.get('orgId'));
+accountRoutes.patch("/:id", zValidator("json", updateAccountSchema), async (c) => {
+  const id = c.req.param("id");
+  const input = c.req.valid("json");
+  const service = new AccountService(c.get("db"), c.get("orgId"));
   const account = await service.update(id, input);
   return c.json({ data: account });
 });
 
 // Delete account
-accountRoutes.delete('/:id', async (c) => {
-  const id = c.req.param('id');
-  const service = new AccountService(c.get('db'), c.get('orgId'));
+accountRoutes.delete("/:id", async (c) => {
+  const id = c.req.param("id");
+  const service = new AccountService(c.get("db"), c.get("orgId"));
   await service.delete(id);
   return c.json({ data: { deleted: true } });
 });
 
 // Calculate health score
-accountRoutes.post('/:id/health/calculate', async (c) => {
-  const id = c.req.param('id');
-  const service = new AccountService(c.get('db'), c.get('orgId'));
+accountRoutes.post("/:id/health/calculate", async (c) => {
+  const id = c.req.param("id");
+  const service = new AccountService(c.get("db"), c.get("orgId"));
   const health = await service.calculateHealthScore(id);
   return c.json({ data: health });
 });
 
 // Get account activities
-accountRoutes.get('/:id/activities', async (c) => {
-  const id = c.req.param('id');
-  const db = c.get('db');
+accountRoutes.get("/:id/activities", async (c) => {
+  const id = c.req.param("id");
+  const db = c.get("db");
   const { data, error } = await db
-    .from('activities')
-    .select('*')
-    .eq('related_type', 'account')
-    .eq('related_id', id)
-    .order('created_at', { ascending: false })
+    .from("activities")
+    .select("*")
+    .eq("related_type", "account")
+    .eq("related_id", id)
+    .order("created_at", { ascending: false })
     .limit(50);
-  
+
   if (error) throw error;
   return c.json({ data });
 });
@@ -1112,12 +1131,18 @@ accountRoutes.get('/:id/activities', async (c) => {
 
 ```typescript
 // apps/api/src/services/integration/manager.ts
-import { HubSpotProvider } from './providers/hubspot';
-import { SalesforceProvider } from './providers/salesforce';
-import { SlackProvider } from './providers/slack';
-import { IntercomProvider } from './providers/intercom';
+import { HubSpotProvider } from "./providers/hubspot";
+import { SalesforceProvider } from "./providers/salesforce";
+import { SlackProvider } from "./providers/slack";
+import { IntercomProvider } from "./providers/intercom";
 
-export type IntegrationProvider = 'hubspot' | 'salesforce' | 'slack' | 'intercom' | 'zendesk' | 'stripe';
+export type IntegrationProvider =
+  | "hubspot"
+  | "salesforce"
+  | "slack"
+  | "intercom"
+  | "zendesk"
+  | "stripe";
 
 export interface IntegrationConfig {
   provider: IntegrationProvider;
@@ -1128,7 +1153,7 @@ export interface IntegrationConfig {
 export abstract class BaseIntegrationProvider {
   abstract readonly provider: IntegrationProvider;
   abstract readonly requiredScopes: string[];
-  
+
   abstract getAuthUrl(state: string): string;
   abstract exchangeCode(code: string): Promise<{ access_token: string; refresh_token?: string }>;
   abstract refreshToken(refreshToken: string): Promise<{ access_token: string }>;
@@ -1158,10 +1183,10 @@ export class IntegrationManager {
 
   constructor() {
     // Register providers
-    this.providers.set('hubspot', new HubSpotProvider());
-    this.providers.set('salesforce', new SalesforceProvider());
-    this.providers.set('slack', new SlackProvider());
-    this.providers.set('intercom', new IntercomProvider());
+    this.providers.set("hubspot", new HubSpotProvider());
+    this.providers.set("salesforce", new SalesforceProvider());
+    this.providers.set("slack", new SlackProvider());
+    this.providers.set("intercom", new IntercomProvider());
   }
 
   getProvider(name: IntegrationProvider): BaseIntegrationProvider {
@@ -1183,11 +1208,11 @@ export class IntegrationManager {
 
   private generateState(orgId: string, provider: string): string {
     const data = { orgId, provider, timestamp: Date.now() };
-    return Buffer.from(JSON.stringify(data)).toString('base64');
+    return Buffer.from(JSON.stringify(data)).toString("base64");
   }
 
   private parseState(state: string): { orgId: string; provider: string } {
-    return JSON.parse(Buffer.from(state, 'base64').toString());
+    return JSON.parse(Buffer.from(state, "base64").toString());
   }
 }
 ```
@@ -1196,12 +1221,16 @@ export class IntegrationManager {
 
 ```typescript
 // apps/api/src/services/integration/providers/hubspot.ts
-import { BaseIntegrationProvider, SyncConfig, SyncResult } from '../manager';
+import { BaseIntegrationProvider, SyncConfig, SyncResult } from "../manager";
 
 export class HubSpotProvider extends BaseIntegrationProvider {
-  readonly provider = 'hubspot' as const;
-  readonly requiredScopes = ['crm.objects.contacts.read', 'crm.objects.companies.read', 'crm.objects.deals.read'];
-  
+  readonly provider = "hubspot" as const;
+  readonly requiredScopes = [
+    "crm.objects.contacts.read",
+    "crm.objects.companies.read",
+    "crm.objects.deals.read",
+  ];
+
   private clientId = process.env.HUBSPOT_CLIENT_ID!;
   private clientSecret = process.env.HUBSPOT_CLIENT_SECRET!;
   private redirectUri = process.env.HUBSPOT_REDIRECT_URI!;
@@ -1210,18 +1239,18 @@ export class HubSpotProvider extends BaseIntegrationProvider {
     const params = new URLSearchParams({
       client_id: this.clientId,
       redirect_uri: this.redirectUri,
-      scope: this.requiredScopes.join(' '),
+      scope: this.requiredScopes.join(" "),
       state,
     });
     return `https://app.hubspot.com/oauth/authorize?${params}`;
   }
 
   async exchangeCode(code: string): Promise<{ access_token: string; refresh_token: string }> {
-    const response = await fetch('https://api.hubapi.com/oauth/v1/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    const response = await fetch("https://api.hubapi.com/oauth/v1/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
-        grant_type: 'authorization_code',
+        grant_type: "authorization_code",
         client_id: this.clientId,
         client_secret: this.clientSecret,
         redirect_uri: this.redirectUri,
@@ -1232,11 +1261,11 @@ export class HubSpotProvider extends BaseIntegrationProvider {
   }
 
   async refreshToken(refreshToken: string): Promise<{ access_token: string }> {
-    const response = await fetch('https://api.hubapi.com/oauth/v1/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    const response = await fetch("https://api.hubapi.com/oauth/v1/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
-        grant_type: 'refresh_token',
+        grant_type: "refresh_token",
         client_id: this.clientId,
         client_secret: this.clientSecret,
         refresh_token: refreshToken,
@@ -1258,13 +1287,13 @@ export class HubSpotProvider extends BaseIntegrationProvider {
 
     for (const objectType of config.objects) {
       switch (objectType) {
-        case 'contacts':
+        case "contacts":
           await this.syncContacts(result, config);
           break;
-        case 'companies':
+        case "companies":
           await this.syncCompanies(result, config);
           break;
-        case 'deals':
+        case "deals":
           await this.syncDeals(result, config);
           break;
       }
@@ -1276,28 +1305,28 @@ export class HubSpotProvider extends BaseIntegrationProvider {
   private async syncContacts(result: SyncResult, config: SyncConfig): Promise<void> {
     // Fetch contacts from HubSpot
     let after: string | undefined;
-    
+
     do {
       const response = await this.fetchContacts(after, config.since);
       const contacts = response.results;
-      
+
       for (const contact of contacts) {
         // Transform and upsert to database
         // ... implementation
         result.records.created++;
       }
-      
+
       after = response.paging?.next?.after;
     } while (after);
   }
 
   private async fetchContacts(after?: string, since?: Date): Promise<any> {
     const params = new URLSearchParams({
-      limit: '100',
-      properties: 'email,firstname,lastname,phone,jobtitle',
+      limit: "100",
+      properties: "email,firstname,lastname,phone,jobtitle",
     });
-    if (after) params.set('after', after);
-    
+    if (after) params.set("after", after);
+
     const response = await fetch(`https://api.hubapi.com/crm/v3/objects/contacts?${params}`, {
       headers: { Authorization: `Bearer ${this.accessToken}` },
     });
@@ -1312,7 +1341,7 @@ export class HubSpotProvider extends BaseIntegrationProvider {
     // Similar implementation for deals
   }
 
-  private accessToken: string = '';
+  private accessToken: string = "";
 }
 ```
 
@@ -1320,8 +1349,8 @@ export class HubSpotProvider extends BaseIntegrationProvider {
 
 ```typescript
 // apps/api/src/services/integration/sync-engine.ts
-import { createClient } from '@supabase/supabase-js';
-import { IntegrationManager } from './manager';
+import { createClient } from "@supabase/supabase-js";
+import { IntegrationManager } from "./manager";
 
 export class SyncEngine {
   constructor(
@@ -1332,55 +1361,51 @@ export class SyncEngine {
   async runSync(integrationId: string): Promise<void> {
     // Get integration config
     const { data: integration, error } = await this.db
-      .from('integrations')
-      .select('*')
-      .eq('id', integrationId)
+      .from("integrations")
+      .select("*")
+      .eq("id", integrationId)
       .single();
 
-    if (error || !integration) throw new Error('Integration not found');
+    if (error || !integration) throw new Error("Integration not found");
 
     // Update status to syncing
-    await this.db
-      .from('integrations')
-      .update({ status: 'syncing' })
-      .eq('id', integrationId);
+    await this.db.from("integrations").update({ status: "syncing" }).eq("id", integrationId);
 
     try {
       const provider = this.integrationManager.getProvider(integration.provider);
-      
+
       // Decrypt credentials
       const credentials = this.decryptCredentials(integration.credentials_encrypted);
-      
+
       // Run sync
       const result = await provider.sync({
-        objects: ['contacts', 'companies', 'deals'],
+        objects: ["contacts", "companies", "deals"],
         since: integration.last_sync_at ? new Date(integration.last_sync_at) : undefined,
       });
 
       // Update integration status
       await this.db
-        .from('integrations')
+        .from("integrations")
         .update({
-          status: 'connected',
+          status: "connected",
           last_sync_at: new Date().toISOString(),
-          last_sync_status: 'success',
+          last_sync_status: "success",
           last_sync_error: null,
         })
-        .eq('id', integrationId);
+        .eq("id", integrationId);
 
       // Log sync result
       console.log(`Sync completed for ${integrationId}:`, result);
-
     } catch (error) {
       // Update integration with error
       await this.db
-        .from('integrations')
+        .from("integrations")
         .update({
-          status: 'error',
-          last_sync_status: 'error',
+          status: "error",
+          last_sync_status: "error",
           last_sync_error: (error as Error).message,
         })
-        .eq('id', integrationId);
+        .eq("id", integrationId);
 
       throw error;
     }
@@ -1401,36 +1426,36 @@ export class SyncEngine {
 
 ```typescript
 // apps/api/src/services/automation/automation.service.ts
-import { z } from 'zod';
+import { z } from "zod";
 
 // Trigger types
 export const triggerTypes = [
-  'health_score.changed',
-  'health_score.below_threshold',
-  'account.status_changed',
-  'account.created',
-  'account.updated',
-  'deal.stage_changed',
-  'deal.won',
-  'deal.lost',
-  'task.due_soon',
-  'task.overdue',
-  'contact.activity',
-  'schedule.daily',
-  'schedule.weekly',
-  'webhook.received',
+  "health_score.changed",
+  "health_score.below_threshold",
+  "account.status_changed",
+  "account.created",
+  "account.updated",
+  "deal.stage_changed",
+  "deal.won",
+  "deal.lost",
+  "task.due_soon",
+  "task.overdue",
+  "contact.activity",
+  "schedule.daily",
+  "schedule.weekly",
+  "webhook.received",
 ] as const;
 
 // Action types
 export const actionTypes = [
-  'task.create',
-  'email.send',
-  'slack.message',
-  'webhook.call',
-  'account.update',
-  'contact.update',
-  'document.generate',
-  'notification.send',
+  "task.create",
+  "email.send",
+  "slack.message",
+  "webhook.call",
+  "account.update",
+  "contact.update",
+  "document.generate",
+  "notification.send",
 ] as const;
 
 export const automationSchema = z.object({
@@ -1438,15 +1463,31 @@ export const automationSchema = z.object({
   description: z.string().optional(),
   trigger_type: z.enum(triggerTypes),
   trigger_config: z.record(z.any()),
-  conditions: z.array(z.object({
-    field: z.string(),
-    operator: z.enum(['equals', 'not_equals', 'contains', 'greater_than', 'less_than', 'in', 'not_in']),
-    value: z.any(),
-  })).optional(),
-  actions: z.array(z.object({
-    type: z.enum(actionTypes),
-    config: z.record(z.any()),
-  })).min(1),
+  conditions: z
+    .array(
+      z.object({
+        field: z.string(),
+        operator: z.enum([
+          "equals",
+          "not_equals",
+          "contains",
+          "greater_than",
+          "less_than",
+          "in",
+          "not_in",
+        ]),
+        value: z.any(),
+      })
+    )
+    .optional(),
+  actions: z
+    .array(
+      z.object({
+        type: z.enum(actionTypes),
+        config: z.record(z.any()),
+      })
+    )
+    .min(1),
 });
 
 export class AutomationService {
@@ -1457,11 +1498,11 @@ export class AutomationService {
 
   async create(input: z.infer<typeof automationSchema>) {
     const { data, error } = await this.db
-      .from('automations')
+      .from("automations")
       .insert({
         ...input,
         organization_id: this.orgId,
-        status: 'draft',
+        status: "draft",
       })
       .select()
       .single();
@@ -1472,10 +1513,10 @@ export class AutomationService {
 
   async activate(id: string) {
     const { data, error } = await this.db
-      .from('automations')
-      .update({ status: 'active' })
-      .eq('id', id)
-      .eq('organization_id', this.orgId)
+      .from("automations")
+      .update({ status: "active" })
+      .eq("id", id)
+      .eq("organization_id", this.orgId)
       .select()
       .single();
 
@@ -1485,10 +1526,10 @@ export class AutomationService {
 
   async pause(id: string) {
     const { data, error } = await this.db
-      .from('automations')
-      .update({ status: 'paused' })
-      .eq('id', id)
-      .eq('organization_id', this.orgId)
+      .from("automations")
+      .update({ status: "paused" })
+      .eq("id", id)
+      .eq("organization_id", this.orgId)
       .select()
       .single();
 
@@ -1502,7 +1543,7 @@ export class AutomationService {
 
 ```typescript
 // apps/api/src/services/automation/triggers.ts
-import { AutomationExecutor } from './executor';
+import { AutomationExecutor } from "./executor";
 
 export interface TriggerEvent {
   type: string;
@@ -1523,11 +1564,11 @@ export class TriggerSystem {
   async processTrigger(event: TriggerEvent): Promise<void> {
     // Find matching automations
     const { data: automations, error } = await this.db
-      .from('automations')
-      .select('*')
-      .eq('organization_id', event.metadata.orgId)
-      .eq('status', 'active')
-      .eq('trigger_type', event.type);
+      .from("automations")
+      .select("*")
+      .eq("organization_id", event.metadata.orgId)
+      .eq("status", "active")
+      .eq("trigger_type", event.type);
 
     if (error) throw error;
 
@@ -1544,23 +1585,23 @@ export class TriggerSystem {
   private checkConditions(conditions: any[], data: Record<string, any>): boolean {
     if (!conditions || conditions.length === 0) return true;
 
-    return conditions.every(condition => {
+    return conditions.every((condition) => {
       const value = this.getNestedValue(data, condition.field);
-      
+
       switch (condition.operator) {
-        case 'equals':
+        case "equals":
           return value === condition.value;
-        case 'not_equals':
+        case "not_equals":
           return value !== condition.value;
-        case 'contains':
+        case "contains":
           return String(value).includes(condition.value);
-        case 'greater_than':
+        case "greater_than":
           return Number(value) > Number(condition.value);
-        case 'less_than':
+        case "less_than":
           return Number(value) < Number(condition.value);
-        case 'in':
+        case "in":
           return condition.value.includes(value);
-        case 'not_in':
+        case "not_in":
           return !condition.value.includes(value);
         default:
           return false;
@@ -1569,7 +1610,7 @@ export class TriggerSystem {
   }
 
   private getNestedValue(obj: any, path: string): any {
-    return path.split('.').reduce((current, key) => current?.[key], obj);
+    return path.split(".").reduce((current, key) => current?.[key], obj);
   }
 }
 ```
@@ -1578,7 +1619,7 @@ export class TriggerSystem {
 
 ```typescript
 // apps/api/src/services/automation/executor.ts
-import { TriggerEvent } from './triggers';
+import { TriggerEvent } from "./triggers";
 
 export class AutomationExecutor {
   constructor(
@@ -1603,25 +1644,24 @@ export class AutomationExecutor {
         actionsExecuted.push({ ...action, result });
       }
 
-      await this.completeLog(logId, 'completed', actionsExecuted);
+      await this.completeLog(logId, "completed", actionsExecuted);
 
       // Update automation stats
       await this.db
-        .from('automations')
+        .from("automations")
         .update({
           last_triggered_at: new Date().toISOString(),
           trigger_count: automation.trigger_count + 1,
         })
-        .eq('id', automation.id);
-
+        .eq("id", automation.id);
     } catch (error) {
-      await this.completeLog(logId, 'failed', [], (error as Error).message);
-      
+      await this.completeLog(logId, "failed", [], (error as Error).message);
+
       // Update error count
       await this.db
-        .from('automations')
+        .from("automations")
         .update({ error_count: automation.error_count + 1 })
-        .eq('id', automation.id);
+        .eq("id", automation.id);
 
       throw error;
     }
@@ -1632,21 +1672,21 @@ export class AutomationExecutor {
     const config = this.interpolateVariables(action.config, data);
 
     switch (action.type) {
-      case 'task.create':
+      case "task.create":
         return this.services.task.create(config);
-      
-      case 'email.send':
+
+      case "email.send":
         return this.services.email.send(config);
-      
-      case 'slack.message':
+
+      case "slack.message":
         return this.services.slack.sendMessage(config);
-      
-      case 'webhook.call':
+
+      case "webhook.call":
         return this.services.webhook.call(config);
-      
-      case 'document.generate':
+
+      case "document.generate":
         return this.services.document.generate(config);
-      
+
       default:
         throw new Error(`Unknown action type: ${action.type}`);
     }
@@ -1655,41 +1695,41 @@ export class AutomationExecutor {
   private interpolateVariables(config: any, data: Record<string, any>): any {
     const json = JSON.stringify(config);
     const interpolated = json.replace(/\{\{(\w+(?:\.\w+)*)\}\}/g, (_, path) => {
-      const value = path.split('.').reduce((obj: any, key: string) => obj?.[key], data);
-      return value !== undefined ? String(value) : '';
+      const value = path.split(".").reduce((obj: any, key: string) => obj?.[key], data);
+      return value !== undefined ? String(value) : "";
     });
     return JSON.parse(interpolated);
   }
 
   private async startLog(automationId: string, event: TriggerEvent): Promise<string> {
     const { data } = await this.db
-      .from('automation_logs')
+      .from("automation_logs")
       .insert({
         automation_id: automationId,
         organization_id: event.metadata.orgId,
-        status: 'started',
+        status: "started",
         trigger_data: event.data,
       })
-      .select('id')
+      .select("id")
       .single();
     return data.id;
   }
 
   private async completeLog(
-    logId: string, 
-    status: 'completed' | 'failed', 
-    actionsExecuted: any[], 
+    logId: string,
+    status: "completed" | "failed",
+    actionsExecuted: any[],
     errorMessage?: string
   ): Promise<void> {
     await this.db
-      .from('automation_logs')
+      .from("automation_logs")
       .update({
         status,
         actions_executed: actionsExecuted,
         error_message: errorMessage,
         completed_at: new Date().toISOString(),
       })
-      .eq('id', logId);
+      .eq("id", logId);
   }
 }
 ```
@@ -1702,11 +1742,11 @@ export class AutomationExecutor {
 
 ```typescript
 // packages/ai/src/ai-service.ts
-import OpenAI from 'openai';
-import Anthropic from '@anthropic-ai/sdk';
+import OpenAI from "openai";
+import Anthropic from "@anthropic-ai/sdk";
 
 export interface AIConfig {
-  provider: 'openai' | 'anthropic';
+  provider: "openai" | "anthropic";
   model: string;
   apiKey: string;
   temperature?: number;
@@ -1714,7 +1754,7 @@ export interface AIConfig {
 }
 
 export interface AIMessage {
-  role: 'system' | 'user' | 'assistant';
+  role: "system" | "user" | "assistant";
   content: string;
 }
 
@@ -1732,7 +1772,7 @@ export class AIService {
   private anthropic?: Anthropic;
 
   constructor(private config: AIConfig) {
-    if (config.provider === 'openai') {
+    if (config.provider === "openai") {
       this.openai = new OpenAI({ apiKey: config.apiKey });
     } else {
       this.anthropic = new Anthropic({ apiKey: config.apiKey });
@@ -1740,7 +1780,7 @@ export class AIService {
   }
 
   async complete(messages: AIMessage[]): Promise<AIResponse> {
-    if (this.config.provider === 'openai') {
+    if (this.config.provider === "openai") {
       return this.completeOpenAI(messages);
     } else {
       return this.completeAnthropic(messages);
@@ -1750,13 +1790,13 @@ export class AIService {
   private async completeOpenAI(messages: AIMessage[]): Promise<AIResponse> {
     const response = await this.openai!.chat.completions.create({
       model: this.config.model,
-      messages: messages.map(m => ({ role: m.role, content: m.content })),
+      messages: messages.map((m) => ({ role: m.role, content: m.content })),
       temperature: this.config.temperature ?? 0.7,
       max_tokens: this.config.maxTokens ?? 2000,
     });
 
     return {
-      content: response.choices[0]?.message?.content || '',
+      content: response.choices[0]?.message?.content || "",
       usage: {
         promptTokens: response.usage?.prompt_tokens || 0,
         completionTokens: response.usage?.completion_tokens || 0,
@@ -1766,20 +1806,23 @@ export class AIService {
   }
 
   private async completeAnthropic(messages: AIMessage[]): Promise<AIResponse> {
-    const systemMessage = messages.find(m => m.role === 'system');
-    const userMessages = messages.filter(m => m.role !== 'system');
+    const systemMessage = messages.find((m) => m.role === "system");
+    const userMessages = messages.filter((m) => m.role !== "system");
 
     const response = await this.anthropic!.messages.create({
       model: this.config.model,
       system: systemMessage?.content,
-      messages: userMessages.map(m => ({ role: m.role as 'user' | 'assistant', content: m.content })),
+      messages: userMessages.map((m) => ({
+        role: m.role as "user" | "assistant",
+        content: m.content,
+      })),
       max_tokens: this.config.maxTokens ?? 2000,
     });
 
-    const textContent = response.content.find(c => c.type === 'text');
+    const textContent = response.content.find((c) => c.type === "text");
 
     return {
-      content: textContent?.text || '',
+      content: textContent?.text || "",
       usage: {
         promptTokens: response.usage.input_tokens,
         completionTokens: response.usage.output_tokens,
@@ -1794,7 +1837,7 @@ export class AIService {
 
 ```typescript
 // packages/ai/src/document-generator.ts
-import { AIService, AIMessage } from './ai-service';
+import { AIService, AIMessage } from "./ai-service";
 
 export interface DocumentContext {
   account?: any;
@@ -1807,7 +1850,7 @@ export interface DocumentContext {
 export interface GenerateOptions {
   templateId?: string;
   customPrompt?: string;
-  format: 'markdown' | 'html';
+  format: "markdown" | "html";
   maxLength?: number;
 }
 
@@ -1822,14 +1865,13 @@ export class DocumentGenerator {
     context: DocumentContext,
     options: GenerateOptions
   ): Promise<{ content: string; tokensUsed: number }> {
-    
     // Get template if specified
     let template = null;
     if (options.templateId) {
       const { data } = await this.db
-        .from('templates')
-        .select('*')
-        .eq('id', options.templateId)
+        .from("templates")
+        .select("*")
+        .eq("id", options.templateId)
         .single();
       template = data;
     }
@@ -1856,23 +1898,23 @@ export class DocumentGenerator {
 
     // System message
     messages.push({
-      role: 'system',
+      role: "system",
       content: `You are an expert business writer for IntegrateWise, a customer success platform. 
 Generate professional ${type} documents in ${options.format} format.
 Be concise, data-driven, and actionable.
-${template?.ai_instructions || ''}`,
+${template?.ai_instructions || ""}`,
     });
 
     // Context message
     const contextStr = this.formatContext(context);
     messages.push({
-      role: 'user',
+      role: "user",
       content: `Generate a ${type} document based on the following context:
 
 ${contextStr}
 
-${template ? `Use this template structure:\n${template.content}` : ''}
-${options.customPrompt ? `Additional instructions: ${options.customPrompt}` : ''}`,
+${template ? `Use this template structure:\n${template.content}` : ""}
+${options.customPrompt ? `Additional instructions: ${options.customPrompt}` : ""}`,
     });
 
     return messages;
@@ -1887,25 +1929,28 @@ ${options.customPrompt ? `Additional instructions: ${options.customPrompt}` : ''
 - Status: ${context.account.status}
 - Health Score: ${context.account.health_score}
 - MRR: $${context.account.mrr || 0}
-- Industry: ${context.account.industry || 'N/A'}`);
+- Industry: ${context.account.industry || "N/A"}`);
     }
 
     if (context.contacts?.length) {
       parts.push(`## Key Contacts
-${context.contacts.map(c => `- ${c.full_name} (${c.title || 'N/A'}) - ${c.email}`).join('\n')}`);
+${context.contacts.map((c) => `- ${c.full_name} (${c.title || "N/A"}) - ${c.email}`).join("\n")}`);
     }
 
     if (context.deals?.length) {
       parts.push(`## Active Deals
-${context.deals.map(d => `- ${d.name}: $${d.value} (${d.stage})`).join('\n')}`);
+${context.deals.map((d) => `- ${d.name}: $${d.value} (${d.stage})`).join("\n")}`);
     }
 
     if (context.activities?.length) {
       parts.push(`## Recent Activity
-${context.activities.slice(0, 10).map(a => `- ${a.type}: ${a.title}`).join('\n')}`);
+${context.activities
+  .slice(0, 10)
+  .map((a) => `- ${a.type}: ${a.title}`)
+  .join("\n")}`);
     }
 
-    return parts.join('\n\n');
+    return parts.join("\n\n");
   }
 }
 ```
@@ -1990,7 +2035,7 @@ export function App() {
 
 ```typescript
 // apps/web/src/lib/api.ts
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient } from "@tanstack/react-query";
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -2012,7 +2057,7 @@ class APIClient {
     options?: RequestInit
   ): Promise<T> {
     const headers: HeadersInit = {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       ...(this.token && { Authorization: `Bearer ${this.token}` }),
     };
 
@@ -2025,7 +2070,7 @@ class APIClient {
 
     if (!response.ok) {
       const error = await response.json();
-      throw new Error(error.error?.message || 'API Error');
+      throw new Error(error.error?.message || "API Error");
     }
 
     return response.json();
@@ -2033,32 +2078,24 @@ class APIClient {
 
   // Accounts
   accounts = {
-    list: (params?: Record<string, any>) => 
-      this.request<any>('GET', `/v1/accounts?${new URLSearchParams(params)}`),
-    get: (id: string) => 
-      this.request<any>('GET', `/v1/accounts/${id}`),
-    create: (data: any) => 
-      this.request<any>('POST', '/v1/accounts', data),
-    update: (id: string, data: any) => 
-      this.request<any>('PATCH', `/v1/accounts/${id}`, data),
-    delete: (id: string) => 
-      this.request<any>('DELETE', `/v1/accounts/${id}`),
+    list: (params?: Record<string, any>) =>
+      this.request<any>("GET", `/v1/accounts?${new URLSearchParams(params)}`),
+    get: (id: string) => this.request<any>("GET", `/v1/accounts/${id}`),
+    create: (data: any) => this.request<any>("POST", "/v1/accounts", data),
+    update: (id: string, data: any) => this.request<any>("PATCH", `/v1/accounts/${id}`, data),
+    delete: (id: string) => this.request<any>("DELETE", `/v1/accounts/${id}`),
     calculateHealth: (id: string) =>
-      this.request<any>('POST', `/v1/accounts/${id}/health/calculate`),
+      this.request<any>("POST", `/v1/accounts/${id}/health/calculate`),
   };
 
   // Contacts
   contacts = {
-    list: (params?: Record<string, any>) => 
-      this.request<any>('GET', `/v1/contacts?${new URLSearchParams(params)}`),
-    get: (id: string) => 
-      this.request<any>('GET', `/v1/contacts/${id}`),
-    create: (data: any) => 
-      this.request<any>('POST', '/v1/contacts', data),
-    update: (id: string, data: any) => 
-      this.request<any>('PATCH', `/v1/contacts/${id}`, data),
-    delete: (id: string) => 
-      this.request<any>('DELETE', `/v1/contacts/${id}`),
+    list: (params?: Record<string, any>) =>
+      this.request<any>("GET", `/v1/contacts?${new URLSearchParams(params)}`),
+    get: (id: string) => this.request<any>("GET", `/v1/contacts/${id}`),
+    create: (data: any) => this.request<any>("POST", "/v1/contacts", data),
+    update: (id: string, data: any) => this.request<any>("PATCH", `/v1/contacts/${id}`, data),
+    delete: (id: string) => this.request<any>("DELETE", `/v1/contacts/${id}`),
   };
 
   // Similar methods for deals, tasks, automations, etc.
@@ -2255,8 +2292,8 @@ jobs:
       - uses: pnpm/action-setup@v2
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
+          node-version: "20"
+          cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
@@ -2271,8 +2308,8 @@ jobs:
       - uses: pnpm/action-setup@v2
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
+          node-version: "20"
+          cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - uses: cloudflare/wrangler-action@v3
@@ -2290,8 +2327,8 @@ jobs:
       - uses: pnpm/action-setup@v2
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
+          node-version: "20"
+          cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - uses: cloudflare/wrangler-action@v3
@@ -2305,6 +2342,7 @@ jobs:
 ## SUCCESS CRITERIA
 
 ### Functional Requirements
+
 - [ ] Multi-tenant organization isolation with RLS
 - [ ] Complete CRUD for all entities (Accounts, Contacts, Deals, Tasks)
 - [ ] Health score calculation with 4 components
@@ -2317,6 +2355,7 @@ jobs:
 - [ ] Audit logging
 
 ### Non-Functional Requirements
+
 - [ ] API response time < 200ms (p95)
 - [ ] 99.9% uptime
 - [ ] SOC 2 compliant architecture
@@ -2325,6 +2364,7 @@ jobs:
 - [ ] Zero-downtime deployments
 
 ### Deliverables
+
 1. Complete monorepo with all packages
 2. Deployed API on Cloudflare Workers
 3. Deployed web app on Cloudflare Pages
@@ -2348,4 +2388,4 @@ jobs:
 
 ---
 
-*IntegrateWise LLP — Building the Universal AI Workspace*
+_IntegrateWise LLP — Building the Universal AI Workspace_

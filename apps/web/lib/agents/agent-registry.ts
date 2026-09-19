@@ -11,7 +11,11 @@
  */
 
 import { registerBuiltinConnectors, omniRouter } from "@integratewise/omni-router";
-import type { ToolInvocationRequest, ToolInvocationResult, ToolRuntimePort } from "@integratewise/model-gateway";
+import type {
+  ToolInvocationRequest,
+  ToolInvocationResult,
+  ToolRuntimePort,
+} from "@integratewise/model-gateway";
 import { ToolRuntimeAdapter } from "@integratewise/model-gateway";
 import type { RouteProfile } from "@integratewise/types";
 

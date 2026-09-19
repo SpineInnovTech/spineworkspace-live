@@ -61,9 +61,7 @@ function ratedScale(
 }
 
 export function RiskRegisterAdapter(props: RiskRegisterAdapterProps) {
-  const risks = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "risk"
-  );
+  const risks = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "risk");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty Risk Register" className="rounded-lg border p-4 text-sm">
@@ -186,7 +184,12 @@ export function RiskRegisterAdapter(props: RiskRegisterAdapterProps) {
                     {ratedScale(
                       entity,
                       ["likelihood", "probability"],
-                      ["likelihood_score", "likelihoodScore", "probability_score", "probabilityScore"]
+                      [
+                        "likelihood_score",
+                        "likelihoodScore",
+                        "probability_score",
+                        "probabilityScore",
+                      ]
                     )}
                   </td>
                   <td className="p-3 text-xs">

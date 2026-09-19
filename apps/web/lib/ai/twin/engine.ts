@@ -60,13 +60,7 @@ export interface TwinProposal {
     title: string;
     tradeoff: string;
   }>;
-  status:
-    | "pending"
-    | "approved"
-    | "rejected"
-    | "executed"
-    | "failed"
-    | "expired";
+  status: "pending" | "approved" | "rejected" | "executed" | "failed" | "expired";
   governance: {
     policyDecision: import("@integratewise/capability").GovernanceDecisionOutcome;
     policyRefs: string[];

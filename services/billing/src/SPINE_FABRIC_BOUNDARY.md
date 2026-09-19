@@ -8,20 +8,20 @@ The Billing service handles subscription management, usage tracking, payment pro
 
 ### External Source System State (Outside Spine Fabric)
 
-| Table | Purpose | Spine Fabric? |
-|-------|---------|---------------|
-| `subscriptions` | Subscription records | **NO** — External source system (Stripe/Razorpay) |
-| `tenant_subscriptions` | Tenant subscription bindings | **NO** — External source system |
-| `usage_records` | Usage tracking | **NO** — External source system |
-| `payment_transactions` | Payment records | **NO** — External source system |
-| `invoices` | Invoice records | **NO** — External source system |
-| `product_skus` | Product catalog | **NO** — External source system |
+| Table                  | Purpose                      | Spine Fabric?                                     |
+| ---------------------- | ---------------------------- | ------------------------------------------------- |
+| `subscriptions`        | Subscription records         | **NO** — External source system (Stripe/Razorpay) |
+| `tenant_subscriptions` | Tenant subscription bindings | **NO** — External source system                   |
+| `usage_records`        | Usage tracking               | **NO** — External source system                   |
+| `payment_transactions` | Payment records              | **NO** — External source system                   |
+| `invoices`             | Invoice records              | **NO** — External source system                   |
+| `product_skus`         | Product catalog              | **NO** — External source system                   |
 
 ### Spine Fabric Entities (Inside Spine Fabric)
 
-| Table | Purpose | Spine Fabric? |
-|-------|---------|---------------|
-| (none currently) | — | — |
+| Table            | Purpose | Spine Fabric? |
+| ---------------- | ------- | ------------- |
+| (none currently) | —       | —             |
 
 ## Architectural Principle
 
@@ -50,7 +50,7 @@ The Billing service handles subscription management, usage tracking, payment pro
 
 ## Summary
 
-| Category | Tables | Write Path |
-|----------|--------|------------|
+| Category                   | Tables                                                                                           | Write Path                      |
+| -------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------- |
 | **External Source System** | subscriptions, tenant_subscriptions, usage_records, payment_transactions, invoices, product_skus | Direct Supabase (billing-owned) |
-| **Spine Fabric Entities** | (none currently) | Route through Pipeline |
+| **Spine Fabric Entities**  | (none currently)                                                                                 | Route through Pipeline          |

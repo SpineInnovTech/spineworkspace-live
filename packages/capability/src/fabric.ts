@@ -95,7 +95,7 @@ export class CapabilityFabric {
     readonly registry: CapabilityMetadataLookup,
     private readonly connections: ConnectionLookup,
     private readonly policies: PolicySource,
-    resolution?: CapabilityFabricResolutionOptions,
+    resolution?: CapabilityFabricResolutionOptions
   ) {
     if (resolution) {
       this.providers = resolution.providers;
@@ -128,7 +128,7 @@ export class CapabilityFabric {
           correlationId: context.correlationId,
           origin: context.origin,
         },
-      },
+      }
     );
 
     if (resolution.resolved === false) {
@@ -136,7 +136,7 @@ export class CapabilityFabric {
         structuredError(resolution.reason, resolution.detail ?? "Capability resolution failed", {
           retryable: false,
           detail: resolution.source ? { source: resolution.source } : undefined,
-        }),
+        })
       );
     }
 
@@ -156,20 +156,16 @@ export class CapabilityFabric {
 
       if (!connection) {
         return failed(
-          structuredError("connection_unavailable", "Resolved connection is no longer available"),
+          structuredError("connection_unavailable", "Resolved connection is no longer available")
         );
       }
 
       if (connection.status !== "healthy") {
         return failed(
-          structuredError(
-            "connection_unhealthy",
-            `Resolved connection is ${connection.status}`,
-            {
-              retryable: connection.status === "degraded" || connection.status === "unavailable",
-              detail: { status: connection.status },
-            },
-          ),
+          structuredError("connection_unhealthy", `Resolved connection is ${connection.status}`, {
+            retryable: connection.status === "degraded" || connection.status === "unavailable",
+            detail: { status: connection.status },
+          })
         );
       }
 
@@ -219,7 +215,7 @@ export class CapabilityFabric {
    */
   async describeAvailableActions(
     actor: ActorContext,
-    options: { capabilityIds?: readonly string[] } = {},
+    options: { capabilityIds?: readonly string[] } = {}
   ): Promise<readonly CapabilitySurfaceItem[]> {
     const policy = await this.policies.snapshotFor(actor.tenantId, actor.workspaceId);
     const wanted = await listSurfaceSemantics(this.registry, options.capabilityIds);
@@ -248,7 +244,7 @@ export class CapabilityFabric {
             correlationId: `surface:${actor.actorId}:${semantic.id}`,
             origin: "workbench",
           },
-        },
+        }
       );
 
       if (resolution.resolved === false) {
@@ -257,8 +253,7 @@ export class CapabilityFabric {
           name: semantic.name,
           description: semantic.description,
           policyState: resolution.reason === "authorization_denied" ? "blocked" : "unavailable",
-          reason:
-            resolution.reason === "no_capability_found" ? "no_connection" : resolution.reason,
+          reason: resolution.reason === "no_capability_found" ? "no_connection" : resolution.reason,
         });
         continue;
       }
@@ -310,19 +305,17 @@ export class CapabilityFabric {
 
 async function listSurfaceSemantics(
   metadata: CapabilityMetadataLookup,
-  requestedIds?: readonly string[],
+  requestedIds?: readonly string[]
 ): Promise<readonly SemanticCapability[]> {
   if (requestedIds) {
     const semantics = await Promise.all(
-      [...new Set(requestedIds)].map((capabilityId) => metadata.getSemantic(capabilityId)),
+      [...new Set(requestedIds)].map((capabilityId) => metadata.getSemantic(capabilityId))
     );
     return semantics.filter((value): value is SemanticCapability => Boolean(value));
   }
 
   const withCatalog = metadata as CapabilityMetadataLookup & {
-    listSemantic?: () =>
-      | readonly SemanticCapability[]
-      | Promise<readonly SemanticCapability[]>;
+    listSemantic?: () => readonly SemanticCapability[] | Promise<readonly SemanticCapability[]>;
   };
   if (typeof withCatalog.listSemantic === "function") {
     return await withCatalog.listSemantic();
@@ -331,7 +324,7 @@ async function listSurfaceSemantics(
   const tools = await metadata.listTools();
   const capabilityIds = [...new Set(tools.map((tool) => tool.capabilityId))];
   const semantics = await Promise.all(
-    capabilityIds.map((capabilityId) => metadata.getSemantic(capabilityId)),
+    capabilityIds.map((capabilityId) => metadata.getSemantic(capabilityId))
   );
   return semantics.filter((value): value is SemanticCapability => Boolean(value));
 }
@@ -359,7 +352,7 @@ export class StaticConnectionLookup implements ConnectionLookup {
         connection.tenantId === query.tenantId &&
         connection.workspaceId === query.workspaceId &&
         (!query.connectionType || connection.connectionType === query.connectionType) &&
-        (!query.provider || connection.provider === query.provider),
+        (!query.provider || connection.provider === query.provider)
     );
   }
 }

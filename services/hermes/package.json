@@ -2,7 +2,7 @@
   "name": "@integratewise/hermes",
   "version": "1.0.0",
   "private": true,
-  "description": "Hermes \u2014 Orchestration intelligence worker for IntegrateWise execution layer",
+  "description": "Hermes — Orchestration intelligence worker for IntegrateWise execution layer",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --inspector-port=0",

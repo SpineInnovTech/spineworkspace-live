@@ -16,7 +16,7 @@ into shared context break privacy and poison organizational truth alike.
   is an explicit governed transition), **AI Continuity Memory** (AI working continuity; never
   canonical truth).
 - Promotion is the only bridge: `raw → parsed → normalized → triaged → candidate → review
-  (reject | approve) → promoted → canonical`. Promotion records origin, confidence, proposed_by,
+(reject | approve) → promoted → canonical`. Promotion records origin, confidence, proposed_by,
   reviewer, authority basis and timestamps.
 - **Flow C boundary:** AI-origin writes never auto-approve — regardless of tenant autoPromote
   policy or signal strength.

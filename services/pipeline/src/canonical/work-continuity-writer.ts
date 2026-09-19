@@ -210,7 +210,13 @@ export class WorkCanonicalWriter {
 
       return { success: true, record_type: "work", record_id: work.work_id, neon_written: true };
     } catch (err: any) {
-      return { success: false, record_type: "work", record_id: work.work_id, neon_written: false, error: err.message };
+      return {
+        success: false,
+        record_type: "work",
+        record_id: work.work_id,
+        neon_written: false,
+        error: err.message,
+      };
     }
   }
 }
@@ -251,9 +257,20 @@ export class DecisionCanonicalWriter {
           updated_at = EXCLUDED.updated_at
       `;
 
-      return { success: true, record_type: "decision", record_id: decision.decision_id, neon_written: true };
+      return {
+        success: true,
+        record_type: "decision",
+        record_id: decision.decision_id,
+        neon_written: true,
+      };
     } catch (err: any) {
-      return { success: false, record_type: "decision", record_id: decision.decision_id, neon_written: false, error: err.message };
+      return {
+        success: false,
+        record_type: "decision",
+        record_id: decision.decision_id,
+        neon_written: false,
+        error: err.message,
+      };
     }
   }
 }
@@ -291,9 +308,20 @@ export class CommitmentCanonicalWriter {
           updated_at = EXCLUDED.updated_at
       `;
 
-      return { success: true, record_type: "commitment", record_id: commitment.commitment_id, neon_written: true };
+      return {
+        success: true,
+        record_type: "commitment",
+        record_id: commitment.commitment_id,
+        neon_written: true,
+      };
     } catch (err: any) {
-      return { success: false, record_type: "commitment", record_id: commitment.commitment_id, neon_written: false, error: err.message };
+      return {
+        success: false,
+        record_type: "commitment",
+        record_id: commitment.commitment_id,
+        neon_written: false,
+        error: err.message,
+      };
     }
   }
 }
@@ -357,9 +385,20 @@ export class ContinuityRunCanonicalWriter {
           updated_at = EXCLUDED.updated_at
       `;
 
-      return { success: true, record_type: "continuity_run", record_id: run.run_id, neon_written: true };
+      return {
+        success: true,
+        record_type: "continuity_run",
+        record_id: run.run_id,
+        neon_written: true,
+      };
     } catch (err: any) {
-      return { success: false, record_type: "continuity_run", record_id: run.run_id, neon_written: false, error: err.message };
+      return {
+        success: false,
+        record_type: "continuity_run",
+        record_id: run.run_id,
+        neon_written: false,
+        error: err.message,
+      };
     }
   }
 
@@ -380,13 +419,15 @@ export class ContinuityRunCanonicalWriter {
     const rows = await this.neonSql`
       UPDATE spine.continuity_runs
       SET current_stage = ${stage},
-          stage_history = stage_history || ${JSON.stringify([{
-            stage,
-            entered_at: now,
-            actor,
-            outcome,
-            metadata,
-          }])}::jsonb,
+          stage_history = stage_history || ${JSON.stringify([
+            {
+              stage,
+              entered_at: now,
+              actor,
+              outcome,
+              metadata,
+            },
+          ])}::jsonb,
           updated_at = ${now}
       WHERE run_id = ${runId}
       RETURNING run_id

@@ -135,11 +135,7 @@ export type FieldResolutionState =
  * plane is read by both the connector (when promoting) and the pipeline (when
  * ingesting). Only `governed_canonical` is allowed to touch canonical state.
  */
-export type WriteMode =
-  | "governed_canonical"
-  | "staging_only"
-  | "read_only"
-  | "evidence_only";
+export type WriteMode = "governed_canonical" | "staging_only" | "read_only" | "evidence_only";
 
 // ─── Mapping Field Record ──────────────────────────────────────────────────
 

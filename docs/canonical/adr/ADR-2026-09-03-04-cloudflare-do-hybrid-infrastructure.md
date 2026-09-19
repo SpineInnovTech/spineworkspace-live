@@ -29,10 +29,10 @@ AI/RETRIEVAL PLANE  CLOUDFLARE       (Vectorize, AI Search, Workers AI,
 
 ## The four principles
 
-1. `Cloudflare ≠ Spine`   — Cloudflare is the edge/AI plane.
+1. `Cloudflare ≠ Spine` — Cloudflare is the edge/AI plane.
 2. `DigitalOcean ≠ Spine` — DigitalOcean is the stateful app plane.
-3. `AI SDK ≠ Spine`       — AI SDK is the agent orchestration plane.
-4. `PostgreSQL ≠ Spine`   — the database is the canonical store substrate.
+3. `AI SDK ≠ Spine` — AI SDK is the agent orchestration plane.
+4. `PostgreSQL ≠ Spine` — the database is the canonical store substrate.
 
 **Spine = architectural ownership of business truth/context/work.**
 The product ontology survives the infrastructure choice.

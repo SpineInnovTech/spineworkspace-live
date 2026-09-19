@@ -85,7 +85,7 @@ describe("async capability metadata lookup", () => {
     const provider = new ManagedCapabilitySourceProvider(
       new AsyncMetadataLookup(),
       connections,
-      classifier,
+      classifier
     );
 
     const { discoveries } = await provider.discover(input);

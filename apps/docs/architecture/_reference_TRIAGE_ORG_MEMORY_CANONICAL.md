@@ -1,12 +1,11 @@
 # IntegrateWise / SpineWorkspace — Triage & Organizational Memory Canonical
 
-
 > **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
-**Status:** CANONICAL TARGET
-**Date:** 2026-08-24
-**Scope:** Triage, Flow C, organizational memory, promotion, AI operational boundary
+> **Status:** CANONICAL TARGET
+> **Date:** 2026-08-24
+> **Scope:** Triage, Flow C, organizational memory, promotion, AI operational boundary
 
 ## 1. Purpose
 
@@ -95,13 +94,13 @@ Those changes must pass through governed promotion / canonical writers.
 
 ## 5. Memory scopes
 
-| Scope | Meaning | Promotion |
-|---|---|---|
-| Personal | Private user memory | Never widens automatically |
-| Conversational | Session/thread working memory | Evidence only |
-| Agent | Agent/Twin working memory | Evidence only |
-| Organizational staging | Candidate organizational memory | Human/governed review required |
-| Organizational published | Approved tenant-wide memory | Canonical governed state |
+| Scope                    | Meaning                         | Promotion                      |
+| ------------------------ | ------------------------------- | ------------------------------ |
+| Personal                 | Private user memory             | Never widens automatically     |
+| Conversational           | Session/thread working memory   | Evidence only                  |
+| Agent                    | Agent/Twin working memory       | Evidence only                  |
+| Organizational staging   | Candidate organizational memory | Human/governed review required |
+| Organizational published | Approved tenant-wide memory     | Canonical governed state       |
 
 ## 6. Triage decision model
 

@@ -3,10 +3,16 @@
  * REST API endpoints for session log queries
  */
 
-import type { Env } from '../types';
-import type { APIResponse, QuerySessionsOptions, SessionMetadata, SessionMessage, HealthCheckResponse } from '../types';
-import { createSessionStore } from '../store/session-store';
-import { ensureSchema } from '../schema.sql';
+import type { Env } from "../types";
+import type {
+  APIResponse,
+  QuerySessionsOptions,
+  SessionMetadata,
+  SessionMessage,
+  HealthCheckResponse,
+} from "../types";
+import { createSessionStore } from "../store/session-store";
+import { ensureSchema } from "../schema.sql";
 
 // =============================================================================
 // Helper Functions
@@ -20,7 +26,7 @@ function createResponse<T>(data: T, duration: number): Response {
     duration_ms: duration,
   };
   return new Response(JSON.stringify(response), {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { "Content-Type": "application/json" },
   });
 }
 
@@ -32,7 +38,7 @@ function createErrorResponse(error: string, duration: number, status = 400): Res
     duration_ms: duration,
   };
   return new Response(JSON.stringify(response), {
-    headers: { 'Content-Type': 'application/json' },
+    headers: { "Content-Type": "application/json" },
     status,
   });
 }
@@ -44,22 +50,25 @@ function createErrorResponse(error: string, duration: number, status = 400): Res
 
 export async function handleListSessions(request: Request, env: Env): Promise<Response> {
   const start = Date.now();
-  
+
   try {
     // Parse query params
     const url = new URL(request.url);
     const options: QuerySessionsOptions = {
-      source: url.searchParams.get('source') as QuerySessionsOptions['source'],
-      date_from: url.searchParams.get('date_from'),
-      date_to: url.searchParams.get('date_to'),
-      limit: url.searchParams.get('limit') ? Number(url.searchParams.get('limit')) : 100,
-      offset: url.searchParams.get('offset') ? Number(url.searchParams.get('offset')) : 0,
+      source: url.searchParams.get("source") as QuerySessionsOptions["source"],
+      date_from: url.searchParams.get("date_from"),
+      date_to: url.searchParams.get("date_to"),
+      limit: url.searchParams.get("limit") ? Number(url.searchParams.get("limit")) : 100,
+      offset: url.searchParams.get("offset") ? Number(url.searchParams.get("offset")) : 0,
     };
 
     const store = createSessionStore(env.SESSION_LOGS_DB, env.SESSION_LOGS_R2, env.SESSION_LOGS_KV);
     const { sessions, total } = await store.listSessions(options);
 
-    return createResponse({ sessions, total, limit: options.limit, offset: options.offset }, Date.now() - start);
+    return createResponse(
+      { sessions, total, limit: options.limit, offset: options.offset },
+      Date.now() - start
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return createErrorResponse(message, Date.now() - start);
@@ -73,20 +82,20 @@ export async function handleListSessions(request: Request, env: Env): Promise<Re
 
 export async function handleGetSession(request: Request, env: Env): Promise<Response> {
   const start = Date.now();
-  
+
   try {
     const url = new URL(request.url);
-    const id = url.pathname.split('/').pop();
-    
+    const id = url.pathname.split("/").pop();
+
     if (!id) {
-      return createErrorResponse('Session ID is required', Date.now() - start, 400);
+      return createErrorResponse("Session ID is required", Date.now() - start, 400);
     }
 
     const store = createSessionStore(env.SESSION_LOGS_DB, env.SESSION_LOGS_R2, env.SESSION_LOGS_KV);
     const session = await store.getSession(id);
 
     if (!session) {
-      return createErrorResponse('Session not found', Date.now() - start, 404);
+      return createErrorResponse("Session not found", Date.now() - start, 404);
     }
 
     return createResponse(session, Date.now() - start);
@@ -103,14 +112,14 @@ export async function handleGetSession(request: Request, env: Env): Promise<Resp
 
 export async function handleGetSessionMessages(request: Request, env: Env): Promise<Response> {
   const start = Date.now();
-  
+
   try {
     const url = new URL(request.url);
-    const id = url.pathname.split('/').pop();
-    const limit = url.searchParams.get('limit') ? Number(url.searchParams.get('limit')) : undefined;
-    
+    const id = url.pathname.split("/").pop();
+    const limit = url.searchParams.get("limit") ? Number(url.searchParams.get("limit")) : undefined;
+
     if (!id) {
-      return createErrorResponse('Session ID is required', Date.now() - start, 400);
+      return createErrorResponse("Session ID is required", Date.now() - start, 400);
     }
 
     const store = createSessionStore(env.SESSION_LOGS_DB, env.SESSION_LOGS_R2, env.SESSION_LOGS_KV);
@@ -130,11 +139,11 @@ export async function handleGetSessionMessages(request: Request, env: Env): Prom
 
 export async function handleGetTimeline(request: Request, env: Env): Promise<Response> {
   const start = Date.now();
-  
+
   try {
     const url = new URL(request.url);
-    const limit = url.searchParams.get('limit') ? Number(url.searchParams.get('limit')) : 100;
-    const offset = url.searchParams.get('offset') ? Number(url.searchParams.get('offset')) : 0;
+    const limit = url.searchParams.get("limit") ? Number(url.searchParams.get("limit")) : 100;
+    const offset = url.searchParams.get("offset") ? Number(url.searchParams.get("offset")) : 0;
 
     const store = createSessionStore(env.SESSION_LOGS_DB, env.SESSION_LOGS_R2, env.SESSION_LOGS_KV);
     const timeline = await store.getTimeline({ limit, offset });
@@ -153,7 +162,7 @@ export async function handleGetTimeline(request: Request, env: Env): Promise<Res
 
 export async function handleGetStats(request: Request, env: Env): Promise<Response> {
   const start = Date.now();
-  
+
   try {
     const store = createSessionStore(env.SESSION_LOGS_DB, env.SESSION_LOGS_R2, env.SESSION_LOGS_KV);
     const stats = await store.getStats();
@@ -172,13 +181,13 @@ export async function handleGetStats(request: Request, env: Env): Promise<Respon
 
 export async function handleGetIndex(request: Request, env: Env): Promise<Response> {
   const start = Date.now();
-  
+
   try {
     const store = createSessionStore(env.SESSION_LOGS_DB, env.SESSION_LOGS_R2, env.SESSION_LOGS_KV);
     const index = await store.getIndex();
 
     if (!index) {
-      return createErrorResponse('Index not found', Date.now() - start, 404);
+      return createErrorResponse("Index not found", Date.now() - start, 404);
     }
 
     return createResponse(index, Date.now() - start);
@@ -195,10 +204,10 @@ export async function handleGetIndex(request: Request, env: Env): Promise<Respon
 
 export async function handleIngestSession(request: Request, env: Env): Promise<Response> {
   const start = Date.now();
-  
+
   try {
     const body = await request.json();
-    
+
     const store = createSessionStore(env.SESSION_LOGS_DB, env.SESSION_LOGS_R2, env.SESSION_LOGS_KV);
     const result = await store.ingestSession(body);
 
@@ -216,7 +225,7 @@ export async function handleIngestSession(request: Request, env: Env): Promise<R
 
 export async function handleHealthCheck(request: Request, env: Env): Promise<Response> {
   const start = Date.now();
-  
+
   const checks = {
     d1: false,
     r2: false,
@@ -226,7 +235,7 @@ export async function handleHealthCheck(request: Request, env: Env): Promise<Res
 
   try {
     // Check D1
-    await env.SESSION_LOGS_DB.prepare('SELECT 1').run();
+    await env.SESSION_LOGS_DB.prepare("SELECT 1").run();
     checks.d1 = true;
   } catch {
     // D1 not available
@@ -251,28 +260,31 @@ export async function handleHealthCheck(request: Request, env: Env): Promise<Res
   try {
     // Check Spine binding
     if (env.SPINE) {
-      const resp = await env.SPINE.fetch('http://localhost/health');
+      const resp = await env.SPINE.fetch("http://localhost/health");
       checks.spine = resp.ok;
     }
   } catch {
     // Spine not available
   }
 
-  const status = Object.values(checks).every(v => v) ? 'healthy' : 
-    Object.values(checks).some(v => v) ? 'degraded' : 'unhealthy';
+  const status = Object.values(checks).every((v) => v)
+    ? "healthy"
+    : Object.values(checks).some((v) => v)
+      ? "degraded"
+      : "unhealthy";
 
   const response: HealthCheckResponse = {
     status,
     checks,
-    version: '1.0.0',
+    version: "1.0.0",
     environment: env.ENVIRONMENT,
   };
 
   const duration = Date.now() - start;
-  
+
   return new Response(JSON.stringify(response), {
-    headers: { 'Content-Type': 'application/json' },
-    status: status === 'healthy' ? 200 : status === 'degraded' ? 200 : 503,
+    headers: { "Content-Type": "application/json" },
+    status: status === "healthy" ? 200 : status === "degraded" ? 200 : 503,
   });
 }
 
@@ -283,24 +295,24 @@ export async function handleHealthCheck(request: Request, env: Env): Promise<Res
 
 export async function handleGetRawContent(request: Request, env: Env): Promise<Response> {
   const start = Date.now();
-  
+
   try {
     const url = new URL(request.url);
-    const id = url.pathname.split('/').pop();
-    
+    const id = url.pathname.split("/").pop();
+
     if (!id) {
-      return createErrorResponse('Session ID is required', Date.now() - start, 400);
+      return createErrorResponse("Session ID is required", Date.now() - start, 400);
     }
 
     const store = createSessionStore(env.SESSION_LOGS_DB, env.SESSION_LOGS_R2, env.SESSION_LOGS_KV);
     const content = await store.getRawContent(id);
 
     if (!content) {
-      return createErrorResponse('Raw content not found', Date.now() - start, 404);
+      return createErrorResponse("Raw content not found", Date.now() - start, 404);
     }
 
     return new Response(content, {
-      headers: { 'Content-Type': 'application/json' },
+      headers: { "Content-Type": "application/json" },
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -315,10 +327,10 @@ export async function handleGetRawContent(request: Request, env: Env): Promise<R
 export function handleOptions(): Response {
   return new Response(null, {
     headers: {
-      'Allow': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
+      Allow: "GET, POST, OPTIONS",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
     },
   });
 }

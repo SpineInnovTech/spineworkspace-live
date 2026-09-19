@@ -203,7 +203,10 @@ export function RecentWorkWorkbench({ destination }: { destination: ProjectionDe
                       {item.resumePoint}
                     </span>
                     {item.linkedEntities.slice(0, 2).map((ent) => (
-                      <span key={ent.id} className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                      <span
+                        key={ent.id}
+                        className="flex items-center gap-1 text-[10px] text-muted-foreground"
+                      >
                         <Link2 className="h-2.5 w-2.5" />
                         {ent.name}
                       </span>

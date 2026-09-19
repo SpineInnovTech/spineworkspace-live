@@ -11,9 +11,9 @@
 
 **Your architecture defines THREE DISTINCT WORLDS that must NEVER be conflated:**
 
-1. **Canonical Organizational World (SPINE)** - *What is actually true?*
-2. **Operational Working World (SANDBOX)** - *What are we working with?*
-3. **Human Operational World (WORKBENCH)** - *What does this user need to see/do?*
+1. **Canonical Organizational World (SPINE)** - _What is actually true?_
+2. **Operational Working World (SANDBOX)** - _What are we working with?_
+3. **Human Operational World (WORKBENCH)** - _What does this user need to see/do?_
 
 **This is the single most important architectural decision.**
 
@@ -26,7 +26,7 @@ flowchart TB
     subgraph WORLD1["World 1: Canonical Organizational World"]
         SPINE[SPINE
         The authoritative source of truth]
-        
+
         subgraph CONTAINS["Contains:"]
             ORG[Organizations]
             PEOPLE[People]
@@ -44,7 +44,7 @@ flowchart TB
             ORG_STATE[Organizational State]
             HISTORY[Historical Continuity]
         end
-        
+
         subgraph PRINCIPLE["Key Principle:"]
             P1[This is NOT an LLM memory]
             P2[This is the organizational continuity substrate]
@@ -52,18 +52,20 @@ flowchart TB
             P4[AI does NOT directly own or mutate this]
         end
     end
-    
+
     SPINE --> |answers| QUESTION1["What is actually true about the organization?"]
-    
+
     style WORLD1 fill:#f96,stroke:#333,stroke-width:4px
     style CONTAINS fill:#f96,stroke:#333
     style PRINCIPLE fill:#ff9,stroke:#333
 ```
 
 **Definition:**
+
 > The Canonical Organizational World is the **authoritative representation** of everything that is **actually true** about the organization. It contains the **durable, versioned, provenance-tracked** records that define the business.
 
 **Characteristics:**
+
 - ✅ **Authoritative**: This is the source of truth
 - ✅ **Durable**: Records persist indefinitely
 - ✅ **Versioned**: Every change is tracked
@@ -81,7 +83,7 @@ flowchart TB
     subgraph WORLD2["World 2: Operational Working World"]
         SANDBOX[OPERATIONAL PLANE / SANDBOX
         Governed working context]
-        
+
         subgraph CONTAINS["Contains:"]
             RE[Relevant Entities]
             RH[Relevant History]
@@ -95,7 +97,7 @@ flowchart TB
             IRA[Intermediate Reasoning Artifacts]
             TES[Temporary Execution State]
         end
-        
+
         subgraph PRINCIPLE["Key Principle:"]
             P1[AI works with a PROJECTION of organizational reality]
             P2[AI does NOT own organizational reality]
@@ -103,18 +105,20 @@ flowchart TB
             P4[Derived from Canonical Spine through controlled context assembly]
         end
     end
-    
+
     SANDBOX --> |answers| QUESTION2["What does the human and AI need to work on right now?"]
-    
+
     style WORLD2 fill:#bbf,stroke:#333,stroke-width:4px
     style CONTAINS fill:#bbf,stroke:#333
     style PRINCIPLE fill:#9f9,stroke:#333
 ```
 
 **Definition:**
+
 > The Operational Working World is the **governed sandbox** where humans and AI **actually perform work**. It contains the **relevant, context-filtered, policy-bounded** information needed to complete tasks.
 
 **Characteristics:**
+
 - ✅ **Contextual**: Only what's relevant to current work
 - ✅ **Governed**: Access controlled by policies and permissions
 - ✅ **Temporary**: State may be ephemeral
@@ -132,7 +136,7 @@ flowchart TB
     subgraph WORLD3["World 3: Human Operational World"]
         WORKBENCH[USER WORKBENCH
         Role-specific operational surface]
-        
+
         subgraph CONTAINS["Contains:"]
             ROLE[Role-Specific Views]
             DOMAIN[Domain-Specific Data]
@@ -142,23 +146,23 @@ flowchart TB
             MON[Monitoring]
             COMM[Communications]
         end
-        
+
         subgraph PRINCIPLE["Key Principle:"]
             P1[One organization, one canonical reality]
             P2[Many governed projections]
             P3[Same underlying truth, different operational views]
             P4[RBAC + Context + Current Work determine the view]
         end
-        
+
         subgraph EXAMPLE["Example:"]
             CFO[CFO sees: Financial projections, risk metrics, approval queues]
             CSM[CSM sees: Account health, renewal status, engagement history]
             SALES[Sales Rep sees: Pipeline, opportunities, customer communications]
         end
     end
-    
+
     WORKBENCH --> |answers| QUESTION3["What does this particular human need to see and do?"]
-    
+
     style WORLD3 fill:#9f9,stroke:#333,stroke-width:4px
     style CONTAINS fill:#9f9,stroke:#333
     style PRINCIPLE fill:#ff9,stroke:#333
@@ -166,9 +170,11 @@ flowchart TB
 ```
 
 **Definition:**
+
 > The Human Operational World is the **role-specific, domain-specific, responsibility-specific** view that each human sees. It is the **operational surface** where work actually gets done.
 
 **Characteristics:**
+
 - ✅ **Personalized**: Tailored to the user's role and responsibilities
 - ✅ **Contextual**: Shows only what's relevant to the user
 - ✅ **Actionable**: Enables the user to perform their work
@@ -189,12 +195,12 @@ flowchart TB
         Governed Sandbox]
         W3[World 3: User Workbench
         Role-Specific View]
-        
+
         W1 --> |Projection Engine| W2
         W2 --> |Context Assembly| W3
         W3 --> |User Actions| W2
         W2 --> |Promotion Gate| W1
-        
+
         subgraph FLOW["The Flow:"]
             F1[Canonical Spine holds truth]
             F2[Projection Engine creates operational context]
@@ -205,7 +211,7 @@ flowchart TB
             F7[Results reconciled back to Canonical Spine]
         end
     end
-    
+
     style RELATIONSHIP fill:#f96,stroke:#333
     style FLOW fill:#bbf,stroke:#333
 ```
@@ -219,27 +225,27 @@ flowchart TB
     subgraph BOUNDARY["The AI Authority Boundary"]
         CANONICAL[Canonical Spine
         Organizational Truth]
-        
+
         OPERATIONAL[Operational Plane
         Working Context]
-        
+
         AI[AI / Twin / Agents
         Operate here only]
-        
+
         CANONICAL --> |read-only, governed| OPERATIONAL
         OPERATIONAL --> |writes| CANONICAL
         AI --> |operates on| OPERATIONAL
         AI -.- |CANNOT directly access| CANONICAL
-        
+
         subgraph RULE["The Rule:"]
             R[AI does NOT directly own or mutate
             canonical organizational truth.
-            
+
             AI operates on governed operational
             projections derived from Spine.]
         end
     end
-    
+
     style BOUNDARY fill:#f96,stroke:#333
     style RULE fill:#ff9,stroke:#333,stroke-width:4px
 ```
@@ -250,17 +256,17 @@ flowchart TB
 
 ## 📊 COMPARISON TABLE
 
-| Aspect | Canonical Organizational World | Operational Working World | Human Operational World |
-|--------|--------------------------------|---------------------------|-------------------------|
-| **Purpose** | What is actually true? | What are we working with? | What does this user need? |
-| **Ownership** | Organization | Work session | User |
-| **Scope** | Complete business truth | Current work context | Role-specific view |
-| **Persistence** | Permanent, versioned | Temporary, bounded | Session-based |
-| **Authority** | Governed writes only | Derived from canonical | RBAC-controlled |
-| **Access** | Pipeline only | Policy-filtered | Role-filtered |
-| **Truth Status** | Authoritative | Derived | Projected |
-| **AI Access** | Read-only (governed) | Read/write (governed) | Read-only |
-| **Human Access** | Through projections | Through workbench | Direct |
+| Aspect           | Canonical Organizational World | Operational Working World | Human Operational World   |
+| ---------------- | ------------------------------ | ------------------------- | ------------------------- |
+| **Purpose**      | What is actually true?         | What are we working with? | What does this user need? |
+| **Ownership**    | Organization                   | Work session              | User                      |
+| **Scope**        | Complete business truth        | Current work context      | Role-specific view        |
+| **Persistence**  | Permanent, versioned           | Temporary, bounded        | Session-based             |
+| **Authority**    | Governed writes only           | Derived from canonical    | RBAC-controlled           |
+| **Access**       | Pipeline only                  | Policy-filtered           | Role-filtered             |
+| **Truth Status** | Authoritative                  | Derived                   | Projected                 |
+| **AI Access**    | Read-only (governed)           | Read/write (governed)     | Read-only                 |
+| **Human Access** | Through projections            | Through workbench         | Direct                    |
 
 ---
 

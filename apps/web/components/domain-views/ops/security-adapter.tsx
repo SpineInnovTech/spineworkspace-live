@@ -33,14 +33,22 @@ export function OpsSecurityAdapter(props: OpsSecurityAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty vulnerabilities" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty vulnerabilities"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized vulnerability records were returned for this view.
       </div>
     );
   }
   if (vulnerabilities.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Vulnerabilities unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Vulnerabilities unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only vulnerability records for this view.
       </div>
     );

@@ -37,14 +37,22 @@ export function ContentAdapter(props: ContentAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty content library" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty content library"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized content assets were returned for this view.
       </div>
     );
   }
   if (assets.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Content library unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Content library unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only content asset records for this view.
       </div>
     );
@@ -54,8 +62,7 @@ export function ContentAdapter(props: ContentAdapterProps) {
     (entity) => (entity.status ?? metadataText(entity, "status")) === null
   ).length;
   const unpublished = assets.filter(
-    (entity) =>
-      metadataDate(entity, "published_at", "publishedAt", "publish_date") === null
+    (entity) => metadataDate(entity, "published_at", "publishedAt", "publish_date") === null
   ).length;
 
   return (
@@ -89,12 +96,7 @@ export function ContentAdapter(props: ContentAdapterProps) {
           </thead>
           <tbody className="divide-y">
             {assets.map((entity) => {
-              const published = metadataDate(
-                entity,
-                "published_at",
-                "publishedAt",
-                "publish_date"
-              );
+              const published = metadataDate(entity, "published_at", "publishedAt", "publish_date");
               const views = metadataNumber(entity, "views", "view_count");
               const shares = metadataNumber(entity, "shares", "share_count");
               const engagement = metadataNumber(entity, "engagement", "engagement_rate");
@@ -112,9 +114,7 @@ export function ContentAdapter(props: ContentAdapterProps) {
                       {entity.name}
                     </button>
                     {tags !== null && tags.length > 0 ? (
-                      <div className="mt-0.5 text-xs text-muted-foreground">
-                        {tags.join(" · ")}
-                      </div>
+                      <div className="mt-0.5 text-xs text-muted-foreground">{tags.join(" · ")}</div>
                     ) : null}
                   </td>
                   <td className="p-3 text-xs">{metadataText(entity, "type") ?? NOT_AVAILABLE}</td>
@@ -122,7 +122,7 @@ export function ContentAdapter(props: ContentAdapterProps) {
                     {metadataText(entity, "platform") ?? NOT_AVAILABLE}
                   </td>
                   <td className="p-3 text-xs capitalize">
-                    {(entity.status ?? metadataText(entity, "status")) ?? NOT_AVAILABLE}
+                    {entity.status ?? metadataText(entity, "status") ?? NOT_AVAILABLE}
                   </td>
                   <td className="p-3 text-xs text-muted-foreground">
                     {published !== null ? formatShortDate(published) : NOT_AVAILABLE}

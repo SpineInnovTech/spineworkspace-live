@@ -3,9 +3,7 @@
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": "../../",
-    "types": [
-      "@cloudflare/workers-types"
-    ]
+    "types": ["@cloudflare/workers-types"]
   },
   "include": [
     "src/**/*.ts",
@@ -16,8 +14,5 @@
     "../../packages/types/src/schema.ts",
     "test/**/*.ts"
   ],
-  "exclude": [
-    "src/normalizer/**/*.test.ts",
-    "../spine-v2/src/**/*.test.ts"
-  ]
+  "exclude": ["src/normalizer/**/*.test.ts", "../spine-v2/src/**/*.test.ts"]
 }

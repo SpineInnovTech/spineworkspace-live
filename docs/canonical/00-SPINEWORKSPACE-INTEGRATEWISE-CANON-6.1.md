@@ -4,7 +4,9 @@ description: "Supreme architectural canon governing the Business Context Spine, 
 ---
 
 # SpineWorkspace — IntegrateWise Canonical Architecture
+
 ## Founder Canon-aligned documentation update
+
 **Version:** 6.1.0 — Schema/SSOT expansion  
 **Date:** 3 September 2026  
 **Status:** Canonical downstream documentation update
@@ -121,34 +123,34 @@ Physical storage is an implementation detail. The logical contract must remain s
 
 Every canonical entity MUST carry a common envelope.
 
-| Field | Type | Purpose |
-|---|---|---|
-| `id` | UUID/string | Spine identity |
-| `tenant_id` | UUID/string | Tenant boundary |
-| `workspace_id` | UUID/string | Workspace boundary |
-| `entity_type` | enum | Canonical entity type |
-| `external_ids` | object | Provider/source identifiers |
-| `source_systems` | array | Systems contributing data |
-| `source_primary` | string | Current authoritative source where defined |
-| `source_record_refs` | array | Exact provider record references |
-| `source_links` | array | Human/AI traceable source links |
-| `schema_version` | string | Canonical schema version |
-| `source_version` | string | Provider/source version where available |
-| `created_at` | timestamp | Creation time |
-| `updated_at` | timestamp | Last canonical update |
-| `first_seen_at` | timestamp | First ingestion |
-| `last_seen_at` | timestamp | Last observed in source |
-| `deleted_at` | timestamp/null | Soft deletion/tombstone |
-| `record_state` | enum | active/inactive/deleted/unknown |
-| `confidence` | decimal | Data confidence; never authority |
-| `freshness_at` | timestamp | Freshness reference |
-| `provenance` | object | Source, transformation and lineage |
-| `evidence_refs` | array | Supporting evidence |
-| `visibility_scope` | enum | tenant/team/private/restricted |
-| `classification` | enum | sensitivity/data class |
-| `owner_id` | UUID/string | Responsible human/role |
-| `tags` | array | Controlled classification |
-| `custom_fields` | object | Tenant extension without changing core semantics |
+| Field                | Type           | Purpose                                          |
+| -------------------- | -------------- | ------------------------------------------------ |
+| `id`                 | UUID/string    | Spine identity                                   |
+| `tenant_id`          | UUID/string    | Tenant boundary                                  |
+| `workspace_id`       | UUID/string    | Workspace boundary                               |
+| `entity_type`        | enum           | Canonical entity type                            |
+| `external_ids`       | object         | Provider/source identifiers                      |
+| `source_systems`     | array          | Systems contributing data                        |
+| `source_primary`     | string         | Current authoritative source where defined       |
+| `source_record_refs` | array          | Exact provider record references                 |
+| `source_links`       | array          | Human/AI traceable source links                  |
+| `schema_version`     | string         | Canonical schema version                         |
+| `source_version`     | string         | Provider/source version where available          |
+| `created_at`         | timestamp      | Creation time                                    |
+| `updated_at`         | timestamp      | Last canonical update                            |
+| `first_seen_at`      | timestamp      | First ingestion                                  |
+| `last_seen_at`       | timestamp      | Last observed in source                          |
+| `deleted_at`         | timestamp/null | Soft deletion/tombstone                          |
+| `record_state`       | enum           | active/inactive/deleted/unknown                  |
+| `confidence`         | decimal        | Data confidence; never authority                 |
+| `freshness_at`       | timestamp      | Freshness reference                              |
+| `provenance`         | object         | Source, transformation and lineage               |
+| `evidence_refs`      | array          | Supporting evidence                              |
+| `visibility_scope`   | enum           | tenant/team/private/restricted                   |
+| `classification`     | enum           | sensitivity/data class                           |
+| `owner_id`           | UUID/string    | Responsible human/role                           |
+| `tags`               | array          | Controlled classification                        |
+| `custom_fields`      | object         | Tenant extension without changing core semantics |
 
 `confidence` MUST NOT authorize mutation. Authority comes from Governance.
 
@@ -683,21 +685,21 @@ KnowledgeRecord
 
 The Spine is domain-neutral, but projections are domain-aware.
 
-| Domain | Primary entities | Representative business fields |
-|---|---|---|
-| Executive | Organization, Goal, KPI, Risk, Decision | mission, objectives, targets, actuals, variance, strategic priority, owner |
-| Sales | Lead, Contact, Account, Opportunity, Quote, Contract | stage, amount, probability, close date, owner, next step, forecast |
-| RevOps | Funnel, Pipeline, Forecast, KPI | conversion rates, velocity, coverage, win rate, CAC, ARR, MRR |
-| Customer Success | Account, Subscription, Renewal, Health | health, adoption, renewal date, NRR, risk, success plan |
-| Support | Ticket, Incident, SLA, Account | severity, priority, SLA, backlog, resolution time, escalation |
-| Marketing | Campaign, Lead, Attribution, Content | spend, leads, pipeline, conversion, CAC, ROI, channel |
-| Finance | Invoice, Payment, Subscription, Budget | revenue, MRR, ARR, AR, DSO, cash, burn, runway, variance |
-| Operations | Process, Task, SLA, Workflow | owner, state, cycle time, SLA, throughput, exceptions |
-| Product | Product, Feature, Roadmap, Release | status, value, adoption, roadmap, dependencies, target date |
-| Engineering | Repository, Issue, PR, Release, Deployment | velocity, cycle time, deployment frequency, change failure |
-| People | Employee, Team, Position | headcount, role, manager, capacity, location, employment status |
-| Legal | Contract, Obligation, Policy, Matter | term, renewal, obligation, status, risk, owner |
-| Platform/Admin | Tenant, Connection, Capability, Policy, Audit | health, scopes, grants, schema, policy, audit, lifecycle |
+| Domain           | Primary entities                                     | Representative business fields                                             |
+| ---------------- | ---------------------------------------------------- | -------------------------------------------------------------------------- |
+| Executive        | Organization, Goal, KPI, Risk, Decision              | mission, objectives, targets, actuals, variance, strategic priority, owner |
+| Sales            | Lead, Contact, Account, Opportunity, Quote, Contract | stage, amount, probability, close date, owner, next step, forecast         |
+| RevOps           | Funnel, Pipeline, Forecast, KPI                      | conversion rates, velocity, coverage, win rate, CAC, ARR, MRR              |
+| Customer Success | Account, Subscription, Renewal, Health               | health, adoption, renewal date, NRR, risk, success plan                    |
+| Support          | Ticket, Incident, SLA, Account                       | severity, priority, SLA, backlog, resolution time, escalation              |
+| Marketing        | Campaign, Lead, Attribution, Content                 | spend, leads, pipeline, conversion, CAC, ROI, channel                      |
+| Finance          | Invoice, Payment, Subscription, Budget               | revenue, MRR, ARR, AR, DSO, cash, burn, runway, variance                   |
+| Operations       | Process, Task, SLA, Workflow                         | owner, state, cycle time, SLA, throughput, exceptions                      |
+| Product          | Product, Feature, Roadmap, Release                   | status, value, adoption, roadmap, dependencies, target date                |
+| Engineering      | Repository, Issue, PR, Release, Deployment           | velocity, cycle time, deployment frequency, change failure                 |
+| People           | Employee, Team, Position                             | headcount, role, manager, capacity, location, employment status            |
+| Legal            | Contract, Obligation, Policy, Matter                 | term, renewal, obligation, status, risk, owner                             |
+| Platform/Admin   | Tenant, Connection, Capability, Policy, Audit        | health, scopes, grants, schema, policy, audit, lifecycle                   |
 
 This domain matrix is a **projection map**, not separate disconnected schemas.
 
@@ -757,42 +759,55 @@ KPI
 ## 6.2 Enterprise KPI families
 
 ### Executive
+
 `ARR`, `MRR`, `NRR`, `GRR`, `Revenue`, `Gross Margin`, `Burn`, `Runway`, `Cash`, `Pipeline`, `Forecast`, `Customer Count`, `Churn`, `Strategic Goal Attainment`.
 
 ### Sales
+
 `Pipeline Value`, `Pipeline Coverage`, `Win Rate`, `Conversion Rate`, `Average Deal Size`, `Sales Cycle`, `Quota Attainment`, `Forecast Accuracy`, `Stage Aging`.
 
 ### RevOps
+
 `Lead-to-Opportunity`, `Opportunity-to-Win`, `Funnel Velocity`, `Pipeline Coverage`, `CAC`, `LTV`, `ARR Growth`, `Expansion`, `Contraction`, `Churn`.
 
 ### Customer Success
+
 `Health Score`, `Renewal Rate`, `NRR`, `GRR`, `Adoption`, `Usage`, `Time-to-Value`, `Open Risks`, `Renewal Coverage`, `NPS`, `CSAT`.
 
 ### Support
+
 `Ticket Volume`, `Backlog`, `First Response Time`, `Resolution Time`, `SLA Compliance`, `Escalation Rate`, `Reopen Rate`, `CSAT`, `Incident Frequency`.
 
 ### Marketing
+
 `Spend`, `Leads`, `MQL`, `SQL`, `Pipeline`, `Revenue`, `CAC`, `Conversion Rate`, `CTR`, `CPL`, `ROI`, `ROAS`.
 
 ### Finance
+
 `Revenue`, `MRR`, `ARR`, `AR`, `DSO`, `Cash`, `Burn`, `Runway`, `Gross Margin`, `Budget Variance`, `Invoice Aging`, `Collections`.
 
 ### Operations
+
 `Throughput`, `Cycle Time`, `SLA`, `Exception Rate`, `Backlog`, `Automation Rate`, `Workflow Success`.
 
 ### Product
+
 `Feature Adoption`, `Activation`, `Retention`, `Usage`, `Roadmap Attainment`, `Release Frequency`, `Customer Impact`.
 
 ### Engineering
+
 `Deployment Frequency`, `Lead Time`, `Change Failure Rate`, `MTTR`, `Cycle Time`, `PR Throughput`, `Issue Aging`, `Incident Rate`.
 
 ### People
+
 `Headcount`, `Hiring Plan`, `Time-to-Hire`, `Attrition`, `Capacity`, `Utilization`, `Open Roles`.
 
 ### Legal
+
 `Open Matters`, `Contract Cycle Time`, `Renewals`, `Obligation Status`, `Compliance Exceptions`, `Risk`.
 
 ### Platform
+
 `Connector Health`, `Sync Success`, `Freshness`, `Queue Depth`, `Pipeline Failures`, `Capability Availability`, `Execution Success`, `Verification Success`, `Reconciliation Exceptions`, `Governance Approval Time`.
 
 ---
@@ -1126,22 +1141,22 @@ A provider never defines the Spine schema. The provider contributes data to the 
 
 # 12. Connector Category → Canonical Domain Coverage
 
-| Connector category | Typical systems | Primary Spine contributions |
-|---|---|---|
-| CRM | Salesforce, HubSpot, Dynamics | Account, Person, Lead, Opportunity, Activity |
-| ERP | NetSuite, SAP, Dynamics | Customer, Vendor, Product, Order, Invoice, Inventory |
-| Finance/Billing | Stripe, QuickBooks, Xero, Chargebee | Customer, Subscription, Invoice, Payment, Revenue |
-| Support | Zendesk, Freshdesk, Intercom | Ticket, SLA, Incident, Interaction, Customer Health |
-| Communication | Gmail, Outlook, Slack, Teams, Zoom | Interaction, Commitment, Decision, Evidence |
-| Calendar | Google Calendar, Microsoft Calendar | Meeting, Interaction, Task, Commitment |
-| Productivity | Notion, Confluence, Drive, OneDrive, Dropbox | Knowledge, Document, Project, Evidence |
-| Project/Product | Jira, Linear, GitHub | Project, Feature, EngineeringIssue, Release |
-| Marketing | HubSpot, Mailchimp, GA4, LinkedIn Ads, Meta | Campaign, Lead, Attribution, KPI |
-| HRIS | Workday, BambooHR, Greenhouse, Deel, Gusto | Employee, Team, Position, Capacity |
-| Legal | DocuSign, Ironclad, Drive, Notion | Contract, Obligation, Policy, Matter |
-| Infrastructure | Cloudflare, Vercel, AWS, Azure, GCP | Service, Deployment, Incident, Platform KPI |
-| AI | OpenAI, Anthropic, Gemini, other providers | Model execution, AI runtime metrics, proposals, AI continuity metadata |
-| Identity | Descope, Entra ID, Google, GitHub | Identity, principal, grants, consent, authority |
+| Connector category | Typical systems                              | Primary Spine contributions                                            |
+| ------------------ | -------------------------------------------- | ---------------------------------------------------------------------- |
+| CRM                | Salesforce, HubSpot, Dynamics                | Account, Person, Lead, Opportunity, Activity                           |
+| ERP                | NetSuite, SAP, Dynamics                      | Customer, Vendor, Product, Order, Invoice, Inventory                   |
+| Finance/Billing    | Stripe, QuickBooks, Xero, Chargebee          | Customer, Subscription, Invoice, Payment, Revenue                      |
+| Support            | Zendesk, Freshdesk, Intercom                 | Ticket, SLA, Incident, Interaction, Customer Health                    |
+| Communication      | Gmail, Outlook, Slack, Teams, Zoom           | Interaction, Commitment, Decision, Evidence                            |
+| Calendar           | Google Calendar, Microsoft Calendar          | Meeting, Interaction, Task, Commitment                                 |
+| Productivity       | Notion, Confluence, Drive, OneDrive, Dropbox | Knowledge, Document, Project, Evidence                                 |
+| Project/Product    | Jira, Linear, GitHub                         | Project, Feature, EngineeringIssue, Release                            |
+| Marketing          | HubSpot, Mailchimp, GA4, LinkedIn Ads, Meta  | Campaign, Lead, Attribution, KPI                                       |
+| HRIS               | Workday, BambooHR, Greenhouse, Deel, Gusto   | Employee, Team, Position, Capacity                                     |
+| Legal              | DocuSign, Ironclad, Drive, Notion            | Contract, Obligation, Policy, Matter                                   |
+| Infrastructure     | Cloudflare, Vercel, AWS, Azure, GCP          | Service, Deployment, Incident, Platform KPI                            |
+| AI                 | OpenAI, Anthropic, Gemini, other providers   | Model execution, AI runtime metrics, proposals, AI continuity metadata |
+| Identity           | Descope, Entra ID, Google, GitHub            | Identity, principal, grants, consent, authority                        |
 
 ---
 

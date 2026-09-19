@@ -35,10 +35,10 @@ Spine Fabric    →  the fabric    →  SSOT for business context and connection
 
 ### Two databases
 
-| Database | Purpose | Technology | Key migration |
-|----------|---------|------------|---------------|
+| Database        | Purpose                                       | Technology    | Key migration                       |
+| --------------- | --------------------------------------------- | ------------- | ----------------------------------- |
 | Canonical Spine | Real data, account-centric, department tables | Neon Postgres | `055_adaptive_spine_12x11_full.sql` |
-| Edge Cache | Fast reads, generic entity store, operational | D1/SQLite | `080_canonical_spine_entities.sql` |
+| Edge Cache      | Fast reads, generic entity store, operational | D1/SQLite     | `080_canonical_spine_entities.sql`  |
 
 ### Data flow
 
@@ -94,69 +94,69 @@ Every department table references `account_id`. This is the universal anchor.
 
 #### Core spine tables
 
-| Table | Purpose | Key fields |
-|-------|---------|------------|
-| `spine.account` | Root business entity | account_id, tenant_id, account_name, industry_vertical, status |
-| `spine.contact` | People attached to account | contact_id, account_id, full_name, email, role, department |
-| `spine.goal` | Strategic/operational targets | goal_id, name, target_value, current_value, progress_pct |
-| `spine.metric` | Central KPI store | metric_id, account_id, category, name, current_value, target_value |
-| `spine.signal` | Derived deltas with scores | signal_id, entity_type, entity_id, severity, delta_value |
-| `spine.context_extraction` | Extracted from emails/meetings | extraction_id, source_type, extracted_text, sentiment |
-| `spine.file` | File storage references | file_id, account_id, filename, storage_path |
-| `spine.evidence_ref` | Evidence citations | evidence_id, entity_type, entity_id, evidence_type |
-| `spine.action` | Audit trail of actions | action_id, entity_type, entity_id, actor_type, action_type |
-| `spine.audit_log` | Full mutation audit | audit_id, operation, before_state, after_state |
+| Table                      | Purpose                        | Key fields                                                         |
+| -------------------------- | ------------------------------ | ------------------------------------------------------------------ |
+| `spine.account`            | Root business entity           | account_id, tenant_id, account_name, industry_vertical, status     |
+| `spine.contact`            | People attached to account     | contact_id, account_id, full_name, email, role, department         |
+| `spine.goal`               | Strategic/operational targets  | goal_id, name, target_value, current_value, progress_pct           |
+| `spine.metric`             | Central KPI store              | metric_id, account_id, category, name, current_value, target_value |
+| `spine.signal`             | Derived deltas with scores     | signal_id, entity_type, entity_id, severity, delta_value           |
+| `spine.context_extraction` | Extracted from emails/meetings | extraction_id, source_type, extracted_text, sentiment              |
+| `spine.file`               | File storage references        | file_id, account_id, filename, storage_path                        |
+| `spine.evidence_ref`       | Evidence citations             | evidence_id, entity_type, entity_id, evidence_type                 |
+| `spine.action`             | Audit trail of actions         | action_id, entity_type, entity_id, actor_type, action_type         |
+| `spine.audit_log`          | Full mutation audit            | audit_id, operation, before_state, after_state                     |
 
 #### Department tables
 
-| Schema | Tables | Account FK |
-|--------|--------|:----------:|
-| `sales.*` | deal, opportunity | ✓ |
-| `marketing.*` | campaign, campaign_block, audience, interaction_event, delivery | |
-| `revops.*` | quota, forecast, kpi | |
-| `cs.*` | account_health, renewal, outcome, risk_register | ✓ |
-| `support.*` | ticket, csat | ✓ |
-| `eng.*` | sprint, incident, deploy | |
-| `product.*` | feature, usage_metric | |
-| `finance.*` | invoice, payment, rev_rec_schedule, cash_flow | ✓ |
-| `legal.*` | contract, clause, obligation | ✓ |
-| `hr.*` | employee, comp_band, engagement, attrition_risk | |
-| `sc.*` | order, inventory, supplier, fulfilment | |
-| `svc.*` | work_order, asset, field_technician | |
+| Schema        | Tables                                                          | Account FK |
+| ------------- | --------------------------------------------------------------- | :--------: |
+| `sales.*`     | deal, opportunity                                               |     ✓      |
+| `marketing.*` | campaign, campaign_block, audience, interaction_event, delivery |            |
+| `revops.*`    | quota, forecast, kpi                                            |            |
+| `cs.*`        | account_health, renewal, outcome, risk_register                 |     ✓      |
+| `support.*`   | ticket, csat                                                    |     ✓      |
+| `eng.*`       | sprint, incident, deploy                                        |            |
+| `product.*`   | feature, usage_metric                                           |            |
+| `finance.*`   | invoice, payment, rev_rec_schedule, cash_flow                   |     ✓      |
+| `legal.*`     | contract, clause, obligation                                    |     ✓      |
+| `hr.*`        | employee, comp_band, engagement, attrition_risk                 |            |
+| `sc.*`        | order, inventory, supplier, fulfilment                          |            |
+| `svc.*`       | work_order, asset, field_technician                             |            |
 
 #### Industry extensions
 
-| Schema | Tables |
-|--------|--------|
-| `industry_saas.*` | product_usage, subscription |
-| `industry_ps.*` | project, resource_allocation |
-| `industry_hc.*` | patient, claim, provider |
-| `industry_edu.*` | student, enrollment |
-| `industry_mfg.*` | bom, production_order |
-| `industry_auto.*` | (vehicle, recall) |
-| `industry_retail.*` | (inventory, channel) |
-| `industry_financial.*` | (account, transaction) |
-| `industry_logistics.*` | (shipment, route) |
-| `industry_media.*` | (content, audience) |
-| `industry_public.*` | (case, program) |
+| Schema                 | Tables                       |
+| ---------------------- | ---------------------------- |
+| `industry_saas.*`      | product_usage, subscription  |
+| `industry_ps.*`        | project, resource_allocation |
+| `industry_hc.*`        | patient, claim, provider     |
+| `industry_edu.*`       | student, enrollment          |
+| `industry_mfg.*`       | bom, production_order        |
+| `industry_auto.*`      | (vehicle, recall)            |
+| `industry_retail.*`    | (inventory, channel)         |
+| `industry_financial.*` | (account, transaction)       |
+| `industry_logistics.*` | (shipment, route)            |
+| `industry_media.*`     | (content, audience)          |
+| `industry_public.*`    | (case, program)              |
 
 ### D1/SQLite — Edge Cache
 
-| Table | Purpose |
-|-------|---------|
-| `spine_entities` | Generic entity store (JSONB payload) |
-| `spine_relationships` | Typed directed edges between entities |
-| `spine_timeline` | Append-only mutation history |
-| `spine_entity_resolution` | External ID → canonical ID mapping |
-| `spine_tenant_config` | Tenant domains, industry, connectors |
-| `spine_root_concepts` | 16 root concepts + 7 primitives |
-| `connections` | OAuth connection state |
-| `connectors` | Installed connector metadata |
-| `sync-jobs` | Sync job tracking |
-| `webhooks` | Webhook registrations |
-| `schemas` | Schema registry |
-| `capabilities` | Capability registry |
-| `timeline_events` | Event log |
+| Table                     | Purpose                               |
+| ------------------------- | ------------------------------------- |
+| `spine_entities`          | Generic entity store (JSONB payload)  |
+| `spine_relationships`     | Typed directed edges between entities |
+| `spine_timeline`          | Append-only mutation history          |
+| `spine_entity_resolution` | External ID → canonical ID mapping    |
+| `spine_tenant_config`     | Tenant domains, industry, connectors  |
+| `spine_root_concepts`     | 16 root concepts + 7 primitives       |
+| `connections`             | OAuth connection state                |
+| `connectors`              | Installed connector metadata          |
+| `sync-jobs`               | Sync job tracking                     |
+| `webhooks`                | Webhook registrations                 |
+| `schemas`                 | Schema registry                       |
+| `capabilities`            | Capability registry                   |
+| `timeline_events`         | Event log                             |
 
 ---
 
@@ -166,12 +166,12 @@ Every department table references `account_id`. This is the universal anchor.
 
 **Purpose:** Entity store, workbench discovery, activities, knowledge, memories.
 
-| File | What it does |
-|------|-------------|
-| `schema.sql.ts` | D1 schema for connections, connectors, sync-jobs, webhooks |
-| `canonical-store.ts` | Entity CRUD, relationships, timeline, entity resolution on D1 |
-| `entity-store.ts` | Generic entity store backed by D1 |
-| `neon-workbench.ts` | Neon routes for discovery, activities, entities, knowledge, memories |
+| File                 | What it does                                                         |
+| -------------------- | -------------------------------------------------------------------- |
+| `schema.sql.ts`      | D1 schema for connections, connectors, sync-jobs, webhooks           |
+| `canonical-store.ts` | Entity CRUD, relationships, timeline, entity resolution on D1        |
+| `entity-store.ts`    | Generic entity store backed by D1                                    |
+| `neon-workbench.ts`  | Neon routes for discovery, activities, entities, knowledge, memories |
 
 **Key pattern:** `canonical-store.ts` uses append-only versioning. Every update creates a new version, never mutates in place.
 
@@ -179,14 +179,14 @@ Every department table references `account_id`. This is the universal anchor.
 
 **Purpose:** OAuth, sync routing, capability dispatch.
 
-| File | What it does |
-|------|-------------|
-| `index.ts` | Routes to loader, MCP, store via service bindings |
-| `routes/internal.ts` | Internal routes for connector management |
-| `routes/capability.ts` | Governed capability dispatch |
-| `lib/nango.ts` | Nango OAuth integration |
-| `sync-producer.ts` | Produces sync jobs |
-| `sync-consumer.ts` | Consumes sync results |
+| File                   | What it does                                      |
+| ---------------------- | ------------------------------------------------- |
+| `index.ts`             | Routes to loader, MCP, store via service bindings |
+| `routes/internal.ts`   | Internal routes for connector management          |
+| `routes/capability.ts` | Governed capability dispatch                      |
+| `lib/nango.ts`         | Nango OAuth integration                           |
+| `sync-producer.ts`     | Produces sync jobs                                |
+| `sync-consumer.ts`     | Consumes sync results                             |
 
 **Key pattern:** Connector service is a router. It delegates to loader, MCP, and store via service bindings. It doesn't do the work itself.
 
@@ -194,15 +194,15 @@ Every department table references `account_id`. This is the universal anchor.
 
 **Purpose:** Validates, normalizes, deduplicates, promotes entities.
 
-| File | What it does |
-|------|-------------|
-| `normalizer/normalize.ts` | Core normalization: validate, dedup, version, trust score |
-| `normalizer/schemas/` | Entity type schemas for validation |
-| `normalizer/dlq.ts` | Dead letter queue for failed normalizations |
-| `normalizer/identity-mapper.ts` | Maps external IDs to canonical IDs |
-| `canonical/canonical-writer.ts` | Promotes normalized data to canonical Spine |
-| `memory-promoter.ts` | Promotes memory through triage → governance → publish |
-| `spine/entity360-assembler.ts` | Assembles360° entity view |
+| File                            | What it does                                              |
+| ------------------------------- | --------------------------------------------------------- |
+| `normalizer/normalize.ts`       | Core normalization: validate, dedup, version, trust score |
+| `normalizer/schemas/`           | Entity type schemas for validation                        |
+| `normalizer/dlq.ts`             | Dead letter queue for failed normalizations               |
+| `normalizer/identity-mapper.ts` | Maps external IDs to canonical IDs                        |
+| `canonical/canonical-writer.ts` | Promotes normalized data to canonical Spine               |
+| `memory-promoter.ts`            | Promotes memory through triage → governance → publish     |
+| `spine/entity360-assembler.ts`  | Assembles360° entity view                                 |
 
 **Key pattern:** Normalizer uses `generateDedupKey()` for content-based deduplication. Every entity gets a deterministic dedup key.
 
@@ -222,13 +222,13 @@ Every department table references `account_id`. This is the universal anchor.
 
 **Purpose:** Reasoning, proposals, proactive monitoring.
 
-| File | What it does |
-|------|-------------|
-| `reasoning.ts` | OODA loop implementation |
-| `proposals.ts` | Proposal generation and management |
-| `proactive-monitor.ts` | Proactive monitoring and alerts |
-| `context.ts` | Context assembly for Twin |
-| `coordination.ts` | Multi-agent coordination |
+| File                   | What it does                       |
+| ---------------------- | ---------------------------------- |
+| `reasoning.ts`         | OODA loop implementation           |
+| `proposals.ts`         | Proposal generation and management |
+| `proactive-monitor.ts` | Proactive monitoring and alerts    |
+| `context.ts`           | Context assembly for Twin          |
+| `coordination.ts`      | Multi-agent coordination           |
 
 ### `services/intelligence/` — AI Agents
 
@@ -266,21 +266,21 @@ Every department table references `account_id`. This is the universal anchor.
 
 **Purpose:** TypeScript types, KPIs, field definitions.
 
-| File | What it is |
-|------|-----------|
-| `spine-database-schema.ts` | Maps 1:1 to Neon + D1 tables (60+ interfaces) |
-| `account-anchor.ts` | Universal Account Anchor, BridgeKeys, ActivityCounters, Connector governance |
-| `universal-envelope.ts` | Universal Spine Record Envelope (26 fields) |
-| `entities.ts` | Root concepts (Organization, Person, Team, etc.) |
-| `business-context.ts` | 10 Universal Field Groups + 13 Domain Context interfaces |
-| `kpi.ts` | 71 KPIs with 12 business context fields each |
-| `kpi-families.ts` | 13 KPI families with signal→work chains |
-| `signal.ts` | Signal contract (26 fields) |
-| `work.ts` | Work contract (32 fields) |
-| `canonical-object-inventory.ts` | Full field definitions for 32 canonical objects |
-| `business-domain-coverage.ts` | 13 domain coverage registrations |
-| `account-intelligence.ts` | 14 tables, 233 fields (Accounts Intelligence) |
-| `domain-schemas/*.ts` | All 15 domains (77 interfaces, 1,373 fields) |
+| File                            | What it is                                                                   |
+| ------------------------------- | ---------------------------------------------------------------------------- |
+| `spine-database-schema.ts`      | Maps 1:1 to Neon + D1 tables (60+ interfaces)                                |
+| `account-anchor.ts`             | Universal Account Anchor, BridgeKeys, ActivityCounters, Connector governance |
+| `universal-envelope.ts`         | Universal Spine Record Envelope (26 fields)                                  |
+| `entities.ts`                   | Root concepts (Organization, Person, Team, etc.)                             |
+| `business-context.ts`           | 10 Universal Field Groups + 13 Domain Context interfaces                     |
+| `kpi.ts`                        | 71 KPIs with 12 business context fields each                                 |
+| `kpi-families.ts`               | 13 KPI families with signal→work chains                                      |
+| `signal.ts`                     | Signal contract (26 fields)                                                  |
+| `work.ts`                       | Work contract (32 fields)                                                    |
+| `canonical-object-inventory.ts` | Full field definitions for 32 canonical objects                              |
+| `business-domain-coverage.ts`   | 13 domain coverage registrations                                             |
+| `account-intelligence.ts`       | 14 tables, 233 fields (Accounts Intelligence)                                |
+| `domain-schemas/*.ts`           | All 15 domains (77 interfaces, 1,373 fields)                                 |
 
 ### `packages/spine-entities/` — Entity Type Definitions
 
@@ -333,28 +333,28 @@ Account (root anchor)
 
 Every table should carry these foreign keys to connect across domains:
 
-| Bridge key | Connects to |
-|-----------|-------------|
-| `account_id` | Root anchor |
-| `linked_initiative_id` | Strategic initiative |
-| `linked_feature_id` | Product feature |
-| `linked_opportunity_id` | Sales opportunity |
-| `linked_ticket_id` | Support ticket |
-| `linked_issue_id` | Engineering issue |
-| `linked_contract_id` | Legal contract |
-| `linked_invoice_id` | Finance invoice |
-| `linked_campaign_id` | Marketing campaign |
-| `linked_value_stream_id` | Value stream |
-| `linked_capability_id` | Capability |
-| `linked_engagement_id` | Engagement |
-| `linked_risk_id` | Risk |
-| `linked_decision_id` | Decision |
-| `linked_work_id` | Work unit |
-| `linked_person_id` | Person/contact |
-| `linked_employee_id` | Employee |
-| `linked_vendor_id` | Vendor |
-| `linked_process_id` | Process |
-| `linked_success_plan_id` | Success plan |
+| Bridge key               | Connects to          |
+| ------------------------ | -------------------- |
+| `account_id`             | Root anchor          |
+| `linked_initiative_id`   | Strategic initiative |
+| `linked_feature_id`      | Product feature      |
+| `linked_opportunity_id`  | Sales opportunity    |
+| `linked_ticket_id`       | Support ticket       |
+| `linked_issue_id`        | Engineering issue    |
+| `linked_contract_id`     | Legal contract       |
+| `linked_invoice_id`      | Finance invoice      |
+| `linked_campaign_id`     | Marketing campaign   |
+| `linked_value_stream_id` | Value stream         |
+| `linked_capability_id`   | Capability           |
+| `linked_engagement_id`   | Engagement           |
+| `linked_risk_id`         | Risk                 |
+| `linked_decision_id`     | Decision             |
+| `linked_work_id`         | Work unit            |
+| `linked_person_id`       | Person/contact       |
+| `linked_employee_id`     | Employee             |
+| `linked_vendor_id`       | Vendor               |
+| `linked_process_id`      | Process              |
+| `linked_success_plan_id` | Success plan         |
 
 ### Activity counters
 
@@ -420,38 +420,38 @@ CRM, Support, Billing, ERP, Identity, Email, Calendar, Data Warehouse, Product A
 
 Each KPI has 12 business context fields:
 
-| Field | Purpose | Example (ARR) |
-|-------|---------|---------------|
-| `indicator_type` | Leading/lagging/concurrent | `"lagging"` |
-| `business_question` | What it answers | `"What is our total ARR?"` |
-| `decision_impact` | What decisions it drives | `["Board reporting", "Valuation"]` |
-| `data_sources` | Where data comes from | `["stripe", "salesforce"]` |
-| `computation_dependencies` | Which KPIs feed it | `["mrr"]` |
-| `audience` | Who sees it | `"board"` |
-| `owner_role` | Who owns it | `"CFO"` |
-| `default_signal_type` | Signal on breach | `undefined` |
-| `good_looks_like` | What good looks like | `"Growing 20%+ YoY"` |
-| `bad_looks_like` | What bad looks like | `"Flat or declining"` |
-| `review_cadence` | How often to review | `"monthly"` |
-| `computation_cadence` | How often to compute | `"daily"` |
+| Field                      | Purpose                    | Example (ARR)                      |
+| -------------------------- | -------------------------- | ---------------------------------- |
+| `indicator_type`           | Leading/lagging/concurrent | `"lagging"`                        |
+| `business_question`        | What it answers            | `"What is our total ARR?"`         |
+| `decision_impact`          | What decisions it drives   | `["Board reporting", "Valuation"]` |
+| `data_sources`             | Where data comes from      | `["stripe", "salesforce"]`         |
+| `computation_dependencies` | Which KPIs feed it         | `["mrr"]`                          |
+| `audience`                 | Who sees it                | `"board"`                          |
+| `owner_role`               | Who owns it                | `"CFO"`                            |
+| `default_signal_type`      | Signal on breach           | `undefined`                        |
+| `good_looks_like`          | What good looks like       | `"Growing 20%+ YoY"`               |
+| `bad_looks_like`           | What bad looks like        | `"Flat or declining"`              |
+| `review_cadence`           | How often to review        | `"monthly"`                        |
+| `computation_cadence`      | How often to compute       | `"daily"`                          |
 
 ### 13 KPI families
 
-| Family | Domain | Members | Signals |
-|--------|--------|:-------:|---------|
-| Executive | Executive | 9 | cash_runway_change, unusual_burn |
-| Revenue | Sales | 8 | deal_stalled, pipeline_drop, quota_at_risk |
-| RevOps | RevOps | 6 | — |
-| CustomerSuccess | CS | 8 | renewal_risk, health_drop, usage_decline |
-| Support | Support | 7 | sla_breach, support_spike |
-| Marketing | Marketing | 6 | campaign_underperformance |
-| Finance | Finance | 6 | — |
-| Operations | Operations | 4 | — |
-| Product | Product | 5 | usage_decline |
-| Engineering | Engineering | 4 | deployment_regression |
-| People | People | 3 | — |
-| Legal | Legal | 3 | contract_renewal_due |
-| Platform | Platform | 4 | — |
+| Family          | Domain      | Members | Signals                                    |
+| --------------- | ----------- | :-----: | ------------------------------------------ |
+| Executive       | Executive   |    9    | cash_runway_change, unusual_burn           |
+| Revenue         | Sales       |    8    | deal_stalled, pipeline_drop, quota_at_risk |
+| RevOps          | RevOps      |    6    | —                                          |
+| CustomerSuccess | CS          |    8    | renewal_risk, health_drop, usage_decline   |
+| Support         | Support     |    7    | sla_breach, support_spike                  |
+| Marketing       | Marketing   |    6    | campaign_underperformance                  |
+| Finance         | Finance     |    6    | —                                          |
+| Operations      | Operations  |    4    | —                                          |
+| Product         | Product     |    5    | usage_decline                              |
+| Engineering     | Engineering |    4    | deployment_regression                      |
+| People          | People      |    3    | —                                          |
+| Legal           | Legal       |    3    | contract_renewal_due                       |
+| Platform        | Platform    |    4    | —                                          |
 
 ### KPI → Signal → Work chain
 
@@ -502,23 +502,23 @@ human_holding → delegated_to_twin → delegated_to_agent → agent_proposing �
 
 ### 15 domains
 
-| Domain | Primary objects | Key KPIs |
-|--------|----------------|----------|
-| Account Success | CustomerHealthProfile, RenewalTracker, ExpansionOpportunity | health_score, nrr, renewal_rate |
+| Domain                    | Primary objects                                                     | Key KPIs                                   |
+| ------------------------- | ------------------------------------------------------------------- | ------------------------------------------ |
+| Account Success           | CustomerHealthProfile, RenewalTracker, ExpansionOpportunity         | health_score, nrr, renewal_rate            |
 | Technical Account Success | TechnicalAccountProfile, IntegrationLandscape, SolutionArchitecture | technical_maturity, integration_complexity |
-| Sales | SalesPipeline, SalesActivity, LeadManagement | pipeline_value, win_rate, sales_cycle |
-| Marketing | CampaignPerformance, ContentPerformance, ABMTargetAccount | mql, pipeline_generated, roas |
-| Content | ContentCalendar, ContentAsset | views, leads_generated |
-| Finance/RevOps | RevenueOperations, FinancialSummary, BillingAndCollections | dso, gross_margin, arr |
-| Business Ops | ProcessRegistry, OperationalMetric, VendorManagement | cycle_time, automation_rate |
-| Ops | InternalOperations, SecurityPosture, ComplianceTracker | uptime, compliance_status |
-| Product Engineering | ProductRoadmap, EngineeringMetrics, ReleaseTracker | deployment_frequency, change_failure_rate |
-| Service | ServiceProject, ServiceDelivery, ResourceUtilization | utilization, margin |
-| Support | SupportTicket, SupportMetrics, KnowledgeBase | sla_compliance, first_response_time |
-| Personal | PersonalTask, PersonalGoal, PersonalNote | — |
-| Human Resources | EmployeeProfile, HiringPipeline, PerformanceReview | headcount, time_to_hire |
-| Legal | ContractRegistry, ComplianceTracker, LegalMatter | contract_cycle_time |
-| Founder Ops | CompanyOKR, BoardGovernance, StrategicInitiative | okr_attainment |
+| Sales                     | SalesPipeline, SalesActivity, LeadManagement                        | pipeline_value, win_rate, sales_cycle      |
+| Marketing                 | CampaignPerformance, ContentPerformance, ABMTargetAccount           | mql, pipeline_generated, roas              |
+| Content                   | ContentCalendar, ContentAsset                                       | views, leads_generated                     |
+| Finance/RevOps            | RevenueOperations, FinancialSummary, BillingAndCollections          | dso, gross_margin, arr                     |
+| Business Ops              | ProcessRegistry, OperationalMetric, VendorManagement                | cycle_time, automation_rate                |
+| Ops                       | InternalOperations, SecurityPosture, ComplianceTracker              | uptime, compliance_status                  |
+| Product Engineering       | ProductRoadmap, EngineeringMetrics, ReleaseTracker                  | deployment_frequency, change_failure_rate  |
+| Service                   | ServiceProject, ServiceDelivery, ResourceUtilization                | utilization, margin                        |
+| Support                   | SupportTicket, SupportMetrics, KnowledgeBase                        | sla_compliance, first_response_time        |
+| Personal                  | PersonalTask, PersonalGoal, PersonalNote                            | —                                          |
+| Human Resources           | EmployeeProfile, HiringPipeline, PerformanceReview                  | headcount, time_to_hire                    |
+| Legal                     | ContractRegistry, ComplianceTracker, LegalMatter                    | contract_cycle_time                        |
+| Founder Ops               | CompanyOKR, BoardGovernance, StrategicInitiative                    | okr_attainment                             |
 
 ---
 
@@ -529,6 +529,7 @@ human_holding → delegated_to_twin → delegated_to_agent → agent_proposing �
 Organization, Account, Person, Lead, Opportunity, Contact, Contract, Subscription, Product, Order, Invoice, Ticket, Interaction, Task, Work, Project, Campaign, Employee, Feature, EngineeringIssue, Release, KnowledgeRecord, KPI, Signal, Decision, Commitment, Team, Process, Objective, Outcome, Asset, Workspace
 
 Each object has:
+
 - Fields with types, required/optional, domain, field_group
 - Lifecycle stages
 - Related KPIs
@@ -542,25 +543,25 @@ Each object has:
 
 ### Key migrations
 
-| # | Migration | What it does |
-|---|-----------|-------------|
-| 001 | supabase_schema | Initial Supabase schema |
-| 002 | accounts_intelligence_os | Account intelligence tables |
-| 003 | signal_model | Signal model |
-| 006 | connector_robustness | Connector hardening |
-| 007 | entity360 | Entity360 view |
-| 009 | spine_ssot | Spine SSOT tables |
-| 018 | governance | Governance tables |
-| 033 | spine_accounts_intelligence | Account intelligence on Spine |
-| 050 | adaptive_spine_12_domains | 12 department domains |
-| 051 | tenant_spine_config | Tenant configuration |
-| 055 | adaptive_spine_12x11_full | Complete Neon schema: 12 departments × 11 industries |
-| 080 | canonical_spine_entities | D1 entity store, relationships, timeline |
-| 081 | neon_workbench_spine_v1 | Neon workbench views |
-| 084 | spine_memory_continuity_reconciliation | Memory and continuity |
-| 085 | spine_mapping_plane | Versioned field mapping |
-| 086 | spine_operational_business_expected_fields | Expected fields per entity |
-| 087 | neon_operational_business_views | Neon operational views |
+| #   | Migration                                  | What it does                                         |
+| --- | ------------------------------------------ | ---------------------------------------------------- |
+| 001 | supabase_schema                            | Initial Supabase schema                              |
+| 002 | accounts_intelligence_os                   | Account intelligence tables                          |
+| 003 | signal_model                               | Signal model                                         |
+| 006 | connector_robustness                       | Connector hardening                                  |
+| 007 | entity360                                  | Entity360 view                                       |
+| 009 | spine_ssot                                 | Spine SSOT tables                                    |
+| 018 | governance                                 | Governance tables                                    |
+| 033 | spine_accounts_intelligence                | Account intelligence on Spine                        |
+| 050 | adaptive_spine_12_domains                  | 12 department domains                                |
+| 051 | tenant_spine_config                        | Tenant configuration                                 |
+| 055 | adaptive_spine_12x11_full                  | Complete Neon schema: 12 departments × 11 industries |
+| 080 | canonical_spine_entities                   | D1 entity store, relationships, timeline             |
+| 081 | neon_workbench_spine_v1                    | Neon workbench views                                 |
+| 084 | spine_memory_continuity_reconciliation     | Memory and continuity                                |
+| 085 | spine_mapping_plane                        | Versioned field mapping                              |
+| 086 | spine_operational_business_expected_fields | Expected fields per entity                           |
+| 087 | neon_operational_business_views            | Neon operational views                               |
 
 ---
 
@@ -580,26 +581,26 @@ Each object has:
 
 ### What's defined but not wired
 
-| Schema | Defined in | Not wired to |
-|--------|-----------|-------------|
-| `spine-database-schema.ts` | 60+ interfaces | Neon queries return untyped rows |
-| `account-anchor.ts` | BridgeKeys, ActivityCounters | Nothing populates or queries them |
-| `domain-schemas/*.ts` | 77 interfaces | No service reads/writes through them |
-| `canonical-object-inventory.ts` | 32 objects | Normalizer uses its own schemas |
-| `kpi-families.ts` | 13 families | Signal engine doesn't reference them |
-| `business-domain-coverage.ts` | 13 domains | Projection engine doesn't use them |
-| `account-intelligence.ts` | 14 tables | No service uses these types |
+| Schema                          | Defined in                   | Not wired to                         |
+| ------------------------------- | ---------------------------- | ------------------------------------ |
+| `spine-database-schema.ts`      | 60+ interfaces               | Neon queries return untyped rows     |
+| `account-anchor.ts`             | BridgeKeys, ActivityCounters | Nothing populates or queries them    |
+| `domain-schemas/*.ts`           | 77 interfaces                | No service reads/writes through them |
+| `canonical-object-inventory.ts` | 32 objects                   | Normalizer uses its own schemas      |
+| `kpi-families.ts`               | 13 families                  | Signal engine doesn't reference them |
+| `business-domain-coverage.ts`   | 13 domains                   | Projection engine doesn't use them   |
+| `account-intelligence.ts`       | 14 tables                    | No service uses these types          |
 
 ### What's missing entirely
 
-| Gap | Impact |
-|-----|--------|
-| Account activity event table | No event counting at account level |
-| Connector duplicate-blocking | Agents can reconnect already-connected connectors |
-| Cross-domain trace building | Can't follow events across departments |
-| Domain maturation calculation | Can't track data completeness |
-| Rollup tables | No aggregated KPI snapshots |
-| Type-safe Neon queries | Runtime returns untyped data |
+| Gap                           | Impact                                            |
+| ----------------------------- | ------------------------------------------------- |
+| Account activity event table  | No event counting at account level                |
+| Connector duplicate-blocking  | Agents can reconnect already-connected connectors |
+| Cross-domain trace building   | Can't follow events across departments            |
+| Domain maturation calculation | Can't track data completeness                     |
+| Rollup tables                 | No aggregated KPI snapshots                       |
+| Type-safe Neon queries        | Runtime returns untyped data                      |
 
 ---
 
@@ -650,30 +651,30 @@ Each object has:
 
 ## 17. Terminology
 
-| Term | Meaning |
-|------|---------|
-| SpineWorkspace | The product — human+AI workspace |
-| IntegrateWise | The platform — infrastructure |
-| Spine Fabric | The data fabric — SSOT |
-| Account | Root business entity — the universal anchor |
-| Domain | Business area (Sales, Support, Finance, etc.) |
-| Connector | Integration with an external system |
-| Connection | Active link between account and connector |
-| Bridge Key | Foreign key connecting tables across domains |
-| Entity | Any canonical object in the Spine |
-| Relationship | Typed directed edge between entities |
-| Timeline | Append-only mutation history |
-| Signal | Derived delta with score |
-| KPI | Key Performance Indicator |
-| Work | Human-AI coordination unit |
-| Twin | User's AI work partner |
-| Projection | Role/domain/context-specific view |
-| Capability | Declarable action on the fabric |
-| Governance | Authority, risk, approval evaluation |
-| Hermes | Execution runtime |
-| Triage | Cognitive intake and classification |
-| Memory | Curated institutional knowledge |
-| Continuity | Preserved operational story |
+| Term           | Meaning                                       |
+| -------------- | --------------------------------------------- |
+| SpineWorkspace | The product — human+AI workspace              |
+| IntegrateWise  | The platform — infrastructure                 |
+| Spine Fabric   | The data fabric — SSOT                        |
+| Account        | Root business entity — the universal anchor   |
+| Domain         | Business area (Sales, Support, Finance, etc.) |
+| Connector      | Integration with an external system           |
+| Connection     | Active link between account and connector     |
+| Bridge Key     | Foreign key connecting tables across domains  |
+| Entity         | Any canonical object in the Spine             |
+| Relationship   | Typed directed edge between entities          |
+| Timeline       | Append-only mutation history                  |
+| Signal         | Derived delta with score                      |
+| KPI            | Key Performance Indicator                     |
+| Work           | Human-AI coordination unit                    |
+| Twin           | User's AI work partner                        |
+| Projection     | Role/domain/context-specific view             |
+| Capability     | Declarable action on the fabric               |
+| Governance     | Authority, risk, approval evaluation          |
+| Hermes         | Execution runtime                             |
+| Triage         | Cognitive intake and classification           |
+| Memory         | Curated institutional knowledge               |
+| Continuity     | Preserved operational story                   |
 
 ---
 

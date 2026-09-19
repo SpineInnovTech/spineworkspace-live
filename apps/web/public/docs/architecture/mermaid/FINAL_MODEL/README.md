@@ -1,6 +1,5 @@
 # 🏆 FINAL SPINEWORKSPACE ARCHITECTURE MODEL (FROZEN)
 
-
 > **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
@@ -30,14 +29,16 @@ This is the core problem your entire architecture converges around.
 This directory contains the **FINAL, FROZEN** architecture model organized into **clear hierarchies**:
 
 ### 🎯 **The Three Worlds (Fundamental Distinction)**
-1. **Canonical Organizational World** (Spine) - *What is actually true?*
-2. **Operational Working World** (Sandbox) - *What are we working with?*
-3. **Human Operational World** (Workbench) - *What does this user need to see/do?*
+
+1. **Canonical Organizational World** (Spine) - _What is actually true?_
+2. **Operational Working World** (Sandbox) - _What are we working with?_
+3. **Human Operational World** (Workbench) - _What does this user need to see/do?_
 
 ### 📐 **The Strict Hierarchy (12 Levels)**
+
 ```
 LEVEL 1:  ORGANIZATION
-LEVEL 2:  HUMAN WORK  
+LEVEL 2:  HUMAN WORK
 LEVEL 3:  ORGANIZATIONAL REALITY (Canonical Spine)
 LEVEL 4:  PROJECTION
 LEVEL 5:  USER EXPERIENCE (User Workbench)
@@ -51,6 +52,7 @@ LEVEL 12: PLATFORM (IntegrateWise Substrate)
 ```
 
 ### 📁 **File Structure**
+
 ```
 mermaid/FINAL_MODEL/
 ├── README.md                    # This file - overview
@@ -77,21 +79,24 @@ mermaid/FINAL_MODEL/
 ## 🌐 THE THREE WORLDS (The Critical Distinction)
 
 ### World 1: Canonical Organizational World (SPINE)
-> **Answers:** *What is actually true about the organization?*
+
+> **Answers:** _What is actually true about the organization?_
 
 **Contains:** Authoritative representation of organizations, people, customers, accounts, products, contracts, transactions, work, relationships, decisions, events, evidence, policies, organizational state, historical continuity.
 
 **Key Principle:** This is NOT an LLM memory. It is the organizational continuity substrate.
 
 ### World 2: Operational Working World (SANDBOX / OPERATIONAL PLANE)
-> **Answers:** *What does the human and AI need to work on right now?*
+
+> **Answers:** _What does the human and AI need to work on right now?_
 
 **Contains:** Governed sandbox with relevant entities, relevant history, current work, task state, retrieved documents, communication context, tool results, agent outputs, proposed changes, intermediate reasoning artifacts, temporary execution state.
 
 **Key Principle:** AI works with a projection of organizational reality, NOT ownership of organizational reality.
 
 ### World 3: Human Operational World (WORKBENCH)
-> **Answers:** *What does this particular human need to see and do?*
+
+> **Answers:** _What does this particular human need to see and do?_
 
 **Contains:** Role-specific, domain-specific, responsibility-specific operational reality. Same organization → different projections for CFO, CSM, Sales Rep.
 
@@ -101,22 +106,23 @@ mermaid/FINAL_MODEL/
 
 ## 🔢 THE 12-LEVEL HIERARCHY (Strict & Non-Overlapping)
 
-| Level | Name | Purpose | Key Components |
-|-------|------|---------|-----------------|
-| 1 | **ORGANIZATION** | Defines what the organization is trying to achieve | Goals, Needs, Objectives, Standards, Policies, Responsibilities, Priorities |
-| 2 | **HUMAN WORK** | Translates organizational objectives into human work | Roles, Responsibilities, Domains, Assigned Work |
-| 3 | **ORGANIZATIONAL REALITY** | The authoritative source of truth | Canonical Spine, Entities, State, Memory, Events |
-| 4 | **PROJECTION** | Creates role/domain-specific views | Projection Engine, RBAC, Context Assembly |
-| 5 | **USER EXPERIENCE** | The human's operational surface | User Workbench, Decisions, Approvals, Monitoring |
-| 6 | **AI WORK** | The AI's operational environment | User Twin, Twin Workbench, Reasoning, Planning |
-| 7 | **WORK COORDINATION** | Manages the work lifecycle | Work Graph, Work Allocation, Assignments |
-| 8 | **SPECIALIZED INTELLIGENCE** | Domain-specific capabilities | Coworker, Domain Agents, Specialist Agents |
-| 9 | **EXECUTION** | Performs the actual work | Capabilities, Workflows, Pipelines, APIs, MCP, Tools |
-| 10 | **SOURCE SYSTEMS** | Where actual business state exists | CRM, ERP, Billing, Communications, Other Platforms |
-| 11 | **RECONCILIATION** | Brings reality back into continuity | State Comparison, Verification, Sync |
-| 12 | **PLATFORM** | The enabling substrate | Identity, Connectivity, AI, Execution, Governance, Infrastructure |
+| Level | Name                         | Purpose                                              | Key Components                                                              |
+| ----- | ---------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------- |
+| 1     | **ORGANIZATION**             | Defines what the organization is trying to achieve   | Goals, Needs, Objectives, Standards, Policies, Responsibilities, Priorities |
+| 2     | **HUMAN WORK**               | Translates organizational objectives into human work | Roles, Responsibilities, Domains, Assigned Work                             |
+| 3     | **ORGANIZATIONAL REALITY**   | The authoritative source of truth                    | Canonical Spine, Entities, State, Memory, Events                            |
+| 4     | **PROJECTION**               | Creates role/domain-specific views                   | Projection Engine, RBAC, Context Assembly                                   |
+| 5     | **USER EXPERIENCE**          | The human's operational surface                      | User Workbench, Decisions, Approvals, Monitoring                            |
+| 6     | **AI WORK**                  | The AI's operational environment                     | User Twin, Twin Workbench, Reasoning, Planning                              |
+| 7     | **WORK COORDINATION**        | Manages the work lifecycle                           | Work Graph, Work Allocation, Assignments                                    |
+| 8     | **SPECIALIZED INTELLIGENCE** | Domain-specific capabilities                         | Coworker, Domain Agents, Specialist Agents                                  |
+| 9     | **EXECUTION**                | Performs the actual work                             | Capabilities, Workflows, Pipelines, APIs, MCP, Tools                        |
+| 10    | **SOURCE SYSTEMS**           | Where actual business state exists                   | CRM, ERP, Billing, Communications, Other Platforms                          |
+| 11    | **RECONCILIATION**           | Brings reality back into continuity                  | State Comparison, Verification, Sync                                        |
+| 12    | **PLATFORM**                 | The enabling substrate                               | Identity, Connectivity, AI, Execution, Governance, Infrastructure           |
 
 **Visual Hierarchy:**
+
 ```
 ORGANIZATION (L1)
     ↓
@@ -186,9 +192,11 @@ CONTINUITY / MEMORY
 ## 🏛️ THE PRODUCT-Platform DISTINCTION (NON-NEGOTIABLE)
 
 ### IntegrateWise (The Company + Platform Provider)
+
 **Provides:** The substrate required to operate SpineWorkspace
 
 **Components:**
+
 - Identity & Authentication
 - Connectivity (APIs, MCP, Connectors, OAuth)
 - AI Infrastructure (Model routing, Twin runtime, Agent execution)
@@ -200,9 +208,11 @@ CONTINUITY / MEMORY
 - Operational metering and **cost-of-work** infrastructure
 
 ### SpineWorkspace (The Product)
+
 **Provides:** The human-AI work environment
 
 **Components:**
+
 - **Spine Fabric** (Contextual business memory layer)
 - **Projection Layer** (Role/domain-specific views)
 - **User Workbench** (Human operational surface)
@@ -212,45 +222,54 @@ CONTINUITY / MEMORY
 - **Specialized Intelligence** (Coworker, Domain Agents)
 
 ### Spine Fabric (The Core Proposition)
+
 **Provides:** Contextual business memory and operational continuity
 
-**Definition:** *The contextual business memory layer that gives an organization a continuously connected, governed representation of its business context, work, entities, relationships, state, decisions and history.*
+**Definition:** _The contextual business memory layer that gives an organization a continuously connected, governed representation of its business context, work, entities, relationships, state, decisions and history._
 
-**Simpler:** *We provide the contextual business memory on which human-AI work operates.*
+**Simpler:** _We provide the contextual business memory on which human-AI work operates._
 
 ---
 
 ## 🔑 KEY ARCHITECTURAL DOCTRINES (FROZEN)
 
 ### Doctrine 1: Three Worlds Separation
+
 > **Canonical Spine ≠ Operational Plane ≠ User Workbench**
 > Each world has distinct purposes and boundaries that must never be violated.
 
 ### Doctrine 2: AI Authority Boundary
+
 > **AI does NOT directly own or mutate canonical organizational truth.**
 > AI operates on governed operational projections derived from Spine.
 
 ### Doctrine 3: Single Twin Per User
+
 > **Each user gets exactly ONE Twin** (not multiple domain-specific AIs).
 > The Twin understands the user's role, domains, responsibilities, and active work.
 
 ### Doctrine 4: Work Allocation as First-Class
+
 > **Work Allocation is a core product capability**, not an afterthought.
 > It determines who (human, Twin, agent) should do what, based on capability, authority, responsibility, risk, complexity, context, urgency, cost, availability, preference, policy, and historical performance.
 
 ### Doctrine 5: Projection as First-Class
+
 > **Projection is a first-class concept.**
 > One organization → One canonical reality → Many governed projections.
 
 ### Doctrine 6: Work as the Central Object
+
 > **Work is the central abstraction**, not tasks, not agents, not tools.
 > Everything revolves around moving work from current state to desired outcome.
 
 ### Doctrine 7: Platform as Enabling Substrate
+
 > **The platform enables the product**, but is conceptually separate.
 > IntegrateWise provides the infrastructure; SpineWorkspace provides the experience.
 
 ### Doctrine 8: Cost of Work as Economic Unit
+
 > **The platform measures and monetizes the cost of operational work**, not just token consumption.
 > "What did it cost to move this piece of business work from state A to state B?"
 
@@ -287,12 +306,15 @@ WORK
 ## 🎯 THE FINAL POSITIONING
 
 ### For IntegrateWise (Company):
+
 > **IntegrateWise provides the identity, connectivity, AI, execution, communication, governance and infrastructure substrate required to run operational work at the cost of each unit of work.**
 
 ### For SpineWorkspace (Product):
+
 > **SpineWorkspace is the human-AI work environment built on Spine Fabric, which brings fragmented business context together into a shared, governed operational reality.**
 
 ### For Spine Fabric (Core Asset):
+
 > **Spine Fabric is the contextual business memory layer that gives an organization a continuously connected, governed representation of its business context, work, entities, relationships, state, decisions and history.**
 
 ---
@@ -328,6 +350,7 @@ WORK
 ## 📞 CONTACT & FEEDBACK
 
 For questions, clarifications, or refinements:
+
 - Reference the specific level (1-12)
 - Reference the specific world (Canonical/Operational/Human)
 - Reference the specific doctrine (1-8)

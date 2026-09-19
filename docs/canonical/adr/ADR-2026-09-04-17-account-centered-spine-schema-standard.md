@@ -10,10 +10,13 @@ supersedes: []
 # ADR-2026-09-04-17: Account-Centered Spine Schema & Adaptive Growth Standard
 
 ## Status
+
 **APPROVED / FOUNDER-CANONICAL**
 
 ## Context
+
 As IntegrateWise ingests data from dozens of disconnected enterprise tools across multiple functional departments (Sales, Customer Success, Support, Product/Engineering, Finance, Communications), the system required a formal architectural standard governing:
+
 1. How schemas are organized for the entire tenant org and across departments.
 2. How functional domains connect and interact without becoming an unmaintainable peer-to-peer web.
 3. How to balance a stable, predictable base schema with the need for continuous adaptive growth as new tools and custom fields are plugged in.
@@ -36,6 +39,7 @@ As IntegrateWise ingests data from dozens of disconnected enterprise tools acros
    All entities, relations, extensions, and KPIs are strictly partitioned by immutable `tenant_id`. Cross-tenant data references are architecturally prohibited.
 
 ## Consequences
+
 - Guarantees stability for UI projections, AI reasoning, and analytics queries.
 - Connectors can be dynamically added or upgraded without breaking existing schemas.
 - Cross-system data is automatically correlated around the customer story.

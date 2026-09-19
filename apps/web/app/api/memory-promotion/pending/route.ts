@@ -9,17 +9,13 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
-const PIPELINE_URL =
-  process.env.PIPELINE_URL || "https://pipeline.test.integratewise.ai";
+const PIPELINE_URL = process.env.PIPELINE_URL || "https://pipeline.test.integratewise.ai";
 const DEFAULT_TENANT = process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero";
 
 export async function GET(request: NextRequest) {
   const secret = process.env.PIPELINE_SERVICE_SECRET;
   if (!secret) {
-    return NextResponse.json(
-      { error: "PIPELINE_SERVICE_SECRET not configured" },
-      { status: 503 }
-    );
+    return NextResponse.json({ error: "PIPELINE_SERVICE_SECRET not configured" }, { status: 503 });
   }
 
   const tenantId = request.headers.get("x-tenant-id") || DEFAULT_TENANT;
@@ -38,9 +34,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(data, { status: response.status });
   } catch (error) {
     console.error("[memory-promotion pending] Error:", error);
-    return NextResponse.json(
-      { error: "Memory promotion request failed" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Memory promotion request failed" }, { status: 500 });
   }
 }

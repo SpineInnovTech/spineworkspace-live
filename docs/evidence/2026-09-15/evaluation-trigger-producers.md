@@ -4,11 +4,11 @@
 
 All three declared trigger producers for `KPIEvaluationRequested` now exist:
 
-| Trigger | Producer | Where |
-| --- | --- | --- |
-| `sync_completed` | Normalizer post-`sectorize` emit onto `SIGNAL_QUEUE` | services/pipeline normalizer (prior work) |
-| `freshness_check` | `scheduled()` cron in the signals worker every 15 min; enumerates `(tenant, entity)` pairs holding non-terminal canonical signals via `GET /v1/spine/signal/due` and re-requests evaluation per entity | services/signals scheduled handler; new pipeline route |
-| `reconciliation_completed` | `POST /v1/spine/work/verify` emits a re-evaluation request for the verified signal's entity after the chain reaches `verified` | services/pipeline |
+| Trigger                    | Producer                                                                                                                                                                                               | Where                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `sync_completed`           | Normalizer post-`sectorize` emit onto `SIGNAL_QUEUE`                                                                                                                                                   | services/pipeline normalizer (prior work)              |
+| `freshness_check`          | `scheduled()` cron in the signals worker every 15 min; enumerates `(tenant, entity)` pairs holding non-terminal canonical signals via `GET /v1/spine/signal/due` and re-requests evaluation per entity | services/signals scheduled handler; new pipeline route |
+| `reconciliation_completed` | `POST /v1/spine/work/verify` emits a re-evaluation request for the verified signal's entity after the chain reaches `verified`                                                                         | services/pipeline                                      |
 
 The due-signals route is guarded to trusted service bindings only (cf-worker
 allowlist) because it enumerates across tenants — a shared `SERVICE_SECRET`
@@ -33,7 +33,7 @@ is not sufficient, matching the resolver-guard pattern.
 ## Boundary — what this does NOT prove
 
 - `freshness_check` only re-evaluates entities that already hold a
-  non-terminal signal — it cannot detect a *new* condition on an entity with
+  non-terminal signal — it cannot detect a _new_ condition on an entity with
   no signal history (e.g. a renewal window approaching on a quiet account).
   Tenant-wide entity enumeration is intentionally not done on a 15-minute
   cron; that requires a scheduled account-scan lane not yet built.

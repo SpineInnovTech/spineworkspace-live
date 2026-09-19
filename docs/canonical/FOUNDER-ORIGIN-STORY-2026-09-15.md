@@ -56,7 +56,7 @@ The founding insight is not incidental history — it explains the canonical mod
 
 1. **Account is the root anchor** — because the founder's own breakthrough was that account-level traceability is what made the $8M save possible.
 2. **We do not replace tools — we assemble the work** — because the pain was never the tools; it was the absence of a shared, governed picture across them.
-3. **Business Context over connectors** — the master Excel worked because of the *context it held*, not the imports it ran.
+3. **Business Context over connectors** — the master Excel worked because of the _context it held_, not the imports it ran.
 4. **Human/AI work division is the product's core question** — the workspace exists to answer "which work is whose," which is why Work, authority, and governed handoffs are first-class rather than features.
 5. **Self-use as proof** — the product was built for the founder's own business first (21 apps, real flow), which is why "Customer Zero" remains the standard of proof for go-live.
 

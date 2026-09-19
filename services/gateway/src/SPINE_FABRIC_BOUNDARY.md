@@ -12,29 +12,29 @@ This document clarifies the boundary between gateway infrastructure and Spine Fa
 
 These tables are **not** Spine Fabric entities. They are governance infrastructure that supports the platform:
 
-| Table | Purpose | Spine Fabric? |
-|-------|---------|---------------|
-| `tenants` | Tenant identity and configuration | **NO** — Governance infrastructure |
-| `tenant_users` | Tenant membership and roles | **NO** — Governance infrastructure |
-| `workspaces` | Workspace definitions | **NO** — Governance infrastructure |
-| `users` | User identity | **NO** — Governance infrastructure |
-| `audit_logs` | Audit trail for governance decisions | **NO** — Governance infrastructure |
-| `tenant_integrations` | Connector installation state | **NO** — Governance infrastructure |
-| `tenant_mcp_servers` | MCP server configuration | **NO** — Governance infrastructure |
-| `action_proposals` | Twin proposals | **NO** — Governance infrastructure |
-| `action_audit` | Action audit trail | **NO** — Governance infrastructure |
-| `action_runs` | Execution tracking | **NO** — Governance infrastructure |
-| `twin_sessions` | Twin handoff sessions | **NO** — Governance infrastructure |
-| `twin_audit_events` | Twin audit trail | **NO** — Governance infrastructure |
+| Table                 | Purpose                              | Spine Fabric?                      |
+| --------------------- | ------------------------------------ | ---------------------------------- |
+| `tenants`             | Tenant identity and configuration    | **NO** — Governance infrastructure |
+| `tenant_users`        | Tenant membership and roles          | **NO** — Governance infrastructure |
+| `workspaces`          | Workspace definitions                | **NO** — Governance infrastructure |
+| `users`               | User identity                        | **NO** — Governance infrastructure |
+| `audit_logs`          | Audit trail for governance decisions | **NO** — Governance infrastructure |
+| `tenant_integrations` | Connector installation state         | **NO** — Governance infrastructure |
+| `tenant_mcp_servers`  | MCP server configuration             | **NO** — Governance infrastructure |
+| `action_proposals`    | Twin proposals                       | **NO** — Governance infrastructure |
+| `action_audit`        | Action audit trail                   | **NO** — Governance infrastructure |
+| `action_runs`         | Execution tracking                   | **NO** — Governance infrastructure |
+| `twin_sessions`       | Twin handoff sessions                | **NO** — Governance infrastructure |
+| `twin_audit_events`   | Twin audit trail                     | **NO** — Governance infrastructure |
 
 ### Spine Fabric Entities (Inside Spine Fabric)
 
 These tables are Spine Fabric entities that should be routed through Pipeline:
 
-| Table | Purpose | Spine Fabric? |
-|-------|---------|---------------|
+| Table                 | Purpose                          | Spine Fabric?                 |
+| --------------------- | -------------------------------- | ----------------------------- |
 | `tenant_spine_config` | Projection definition for tenant | **YES** — Spine Fabric config |
-| `spine_events` | Event log for Spine mutations | **YES** — Spine Fabric events |
+| `spine_events`        | Event log for Spine mutations    | **YES** — Spine Fabric events |
 
 ## Architectural Principle
 
@@ -86,7 +86,7 @@ await pipeline.fetch("http://pipeline/api/write", {
 
 ## Summary
 
-| Category | Tables | Write Path |
-|----------|--------|------------|
-| **Governance Infrastructure** | tenants, tenant_users, workspaces, users, audit_logs, tenant_integrations, tenant_mcp_servers, action_*, twin_* | Direct D1 (gateway-owned) |
-| **Spine Fabric Entities** | tenant_spine_config, spine_events | Route through Pipeline |
+| Category                      | Tables                                                                                                           | Write Path                |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| **Governance Infrastructure** | tenants, tenant*users, workspaces, users, audit_logs, tenant_integrations, tenant_mcp_servers, action*_, twin\__ | Direct D1 (gateway-owned) |
+| **Spine Fabric Entities**     | tenant_spine_config, spine_events                                                                                | Route through Pipeline    |

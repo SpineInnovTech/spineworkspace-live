@@ -19,16 +19,16 @@ The Spine Bridge is **not** a future build-out. It is **already implemented** as
 
 ## Service map (all in integratewise-live/services/)
 
-| Service | Role | Status |
-|---|---|---|
-| `services/spine` | Canonical Spine (D1 + Neon hybrid) — entity/relationship/timeline store | ✅ Built |
-| `services/webhook-ingress` | Bridge webhooks (HubSpot, Salesforce, Stripe, GitHub, Slack, Nango, Vercel) | ✅ Built |
-| `services/normalizer` | 6-stage normalization (NA0-NA5: SchemaDetector → CanonicalTransformer → SSOTBinder → LineageManager → RelationBinder → SpinePublisher) | ✅ Built |
-| `services/connector` | Compatibility router forwarding to loader/mcp-connector/store via service bindings | ✅ Built |
-| `services/pipeline` | 8-stage queue-driven pipeline | ✅ Built |
-| `services/loader` | OAuth, manual uploads, sync | ✅ Built |
-| `services/capability` | Governed capability resolution (Hermes reaches providers only through here) | ✅ Built |
-| `services/mcp-pool` | MCP tool routing pool | ✅ Built |
+| Service                    | Role                                                                                                                                   | Status   |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `services/spine`           | Canonical Spine (D1 + Neon hybrid) — entity/relationship/timeline store                                                                | ✅ Built |
+| `services/webhook-ingress` | Bridge webhooks (HubSpot, Salesforce, Stripe, GitHub, Slack, Nango, Vercel)                                                            | ✅ Built |
+| `services/normalizer`      | 6-stage normalization (NA0-NA5: SchemaDetector → CanonicalTransformer → SSOTBinder → LineageManager → RelationBinder → SpinePublisher) | ✅ Built |
+| `services/connector`       | Compatibility router forwarding to loader/mcp-connector/store via service bindings                                                     | ✅ Built |
+| `services/pipeline`        | 8-stage queue-driven pipeline                                                                                                          | ✅ Built |
+| `services/loader`          | OAuth, manual uploads, sync                                                                                                            | ✅ Built |
+| `services/capability`      | Governed capability resolution (Hermes reaches providers only through here)                                                            | ✅ Built |
+| `services/mcp-pool`        | MCP tool routing pool                                                                                                                  | ✅ Built |
 
 ## Key architectural decisions
 

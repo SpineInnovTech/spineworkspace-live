@@ -133,8 +133,12 @@ export function AccountAttentionPanel({ accountId }: { accountId: string }) {
 
   if (!data) return null;
 
-  const active = data.signals.filter((s) => !["resolved", "expired", "invalidated"].includes(s.lifecycle));
-  const closed = data.signals.filter((s) => ["resolved", "expired", "invalidated"].includes(s.lifecycle));
+  const active = data.signals.filter(
+    (s) => !["resolved", "expired", "invalidated"].includes(s.lifecycle)
+  );
+  const closed = data.signals.filter((s) =>
+    ["resolved", "expired", "invalidated"].includes(s.lifecycle)
+  );
 
   return (
     <div className="space-y-4">
@@ -150,8 +154,8 @@ export function AccountAttentionPanel({ accountId }: { accountId: string }) {
       {data.signals.length === 0 && (
         <div className="rounded-lg border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
           <CheckCircle2 className="mb-1 h-4 w-4 text-green-600" />
-          No active conditions for this account. Signals appear here when evaluated KPIs
-          cross their declared thresholds on current evidence.
+          No active conditions for this account. Signals appear here when evaluated KPIs cross their
+          declared thresholds on current evidence.
         </div>
       )}
 
@@ -167,7 +171,10 @@ export function AccountAttentionPanel({ accountId }: { accountId: string }) {
                 {s.confidence != null && ` · Confidence ${Math.round(s.confidence * 100)}%`}
               </p>
             </div>
-            <Badge variant={SEVERITY_VARIANT[s.severity] ?? "secondary"} className="text-[10px] uppercase">
+            <Badge
+              variant={SEVERITY_VARIANT[s.severity] ?? "secondary"}
+              className="text-[10px] uppercase"
+            >
               {s.severity}
             </Badge>
           </div>
@@ -178,7 +185,12 @@ export function AccountAttentionPanel({ accountId }: { accountId: string }) {
             <div className="mt-2 flex gap-4 text-xs text-muted-foreground">
               {s.observed_value != null && <span>Observed {s.observed_value}</span>}
               {s.baseline_value != null && <span>Baseline {s.baseline_value}</span>}
-              {s.delta_percent != null && <span>{s.delta_percent > 0 ? "+" : ""}{s.delta_percent}%</span>}
+              {s.delta_percent != null && (
+                <span>
+                  {s.delta_percent > 0 ? "+" : ""}
+                  {s.delta_percent}%
+                </span>
+              )}
             </div>
           )}
 
@@ -187,9 +199,7 @@ export function AccountAttentionPanel({ accountId }: { accountId: string }) {
               <Eye className="h-3 w-3" />
               Quality: {String(s.quality)}
               {s.source_freshness && Object.keys(s.source_freshness).length > 0 && (
-                <span>
-                  · last update {freshnessLabel(Object.values(s.source_freshness)[0])}
-                </span>
+                <span>· last update {freshnessLabel(Object.values(s.source_freshness)[0])}</span>
               )}
             </p>
           )}
@@ -205,13 +215,12 @@ export function AccountAttentionPanel({ accountId }: { accountId: string }) {
                 {s.work.status && <>Status: {s.work.status}</>}
                 {s.work.due_at && <> · Due {new Date(s.work.due_at).toLocaleDateString()}</>}
               </p>
-              {s.work.next_action && (
-                <p className="mt-1 text-xs">Next: {s.work.next_action}</p>
-              )}
+              {s.work.next_action && <p className="mt-1 text-xs">Next: {s.work.next_action}</p>}
               {s.work.verification_state && s.work.verification_state !== "unverified" && (
                 <p className="mt-1 text-xs text-muted-foreground">
                   Verification: {s.work.verification_state}
-                  {s.work.reconciliation_state && ` · Reconciliation: ${s.work.reconciliation_state}`}
+                  {s.work.reconciliation_state &&
+                    ` · Reconciliation: ${s.work.reconciliation_state}`}
                 </p>
               )}
             </div>

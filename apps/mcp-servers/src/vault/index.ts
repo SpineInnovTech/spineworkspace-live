@@ -117,7 +117,11 @@ async function audit(env: SpineGatewayEnv, entry: AuditEntry): Promise<void> {
 
 // ─── GitHub helpers ─────────────────────────────────────────────────────────
 
-async function githubFetch(env: SpineGatewayEnv, url: string, accept = "application/vnd.github+json") {
+async function githubFetch(
+  env: SpineGatewayEnv,
+  url: string,
+  accept = "application/vnd.github+json"
+) {
   const r = await fetch(url, {
     headers: {
       Authorization: `Bearer ${env.GITHUB_TOKEN}`,
@@ -156,8 +160,7 @@ async function verifyGithubSignature(request: Request, env: SpineGatewayEnv, raw
   );
   const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(rawBody));
   const expected =
-    "sha256=" +
-    [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    "sha256=" + [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
   return expected === sig;
 }
 
@@ -254,8 +257,7 @@ export async function handleVaultRequest(
   // Everything below requires either a resolved principal or the admin bearer
   const bearer = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
   const adminOk =
-    bearer &&
-    (bearer === env.GATEWAY_CONNECTOR_AUTH_SECRET || bearer === env.VAULT_ADMIN_TOKEN);
+    bearer && (bearer === env.GATEWAY_CONNECTOR_AUTH_SECRET || bearer === env.VAULT_ADMIN_TOKEN);
   if (!adminOk) {
     try {
       await resolveRequestContext(request, env);

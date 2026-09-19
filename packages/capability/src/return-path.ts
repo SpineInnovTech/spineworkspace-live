@@ -117,9 +117,15 @@ export function ingestOutcome(
 }
 
 /** The sync mutation to re-ingest through Loader → Normalizer → promotion. */
-export function toSyncMutation(evt: OutcomeEvent, reconciliation: ReconciliationResult): SyncMutation {
+export function toSyncMutation(
+  evt: OutcomeEvent,
+  reconciliation: ReconciliationResult
+): SyncMutation {
   return Object.freeze({
     correlationId: evt.correlationId,
-    observedEffects: Object.freeze([...reconciliation.matches, ...reconciliation.unexpectedEffects]),
+    observedEffects: Object.freeze([
+      ...reconciliation.matches,
+      ...reconciliation.unexpectedEffects,
+    ]),
   });
 }

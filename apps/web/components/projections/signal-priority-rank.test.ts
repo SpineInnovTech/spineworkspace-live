@@ -13,7 +13,11 @@ import type { ActiveContextBundle } from "@integratewise/context-contracts";
 import { signalPriorityRank, type AuthorizedSignal } from "./domain-view-shell";
 import { orderByBusinessPriority } from "../context-actions/context-action-slot";
 
-function sig(id: string, entityId: string, severity: AuthorizedSignal["severity"]): AuthorizedSignal {
+function sig(
+  id: string,
+  entityId: string,
+  severity: AuthorizedSignal["severity"]
+): AuthorizedSignal {
   return {
     id,
     type: "renewal_review",

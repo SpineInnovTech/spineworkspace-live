@@ -57,9 +57,7 @@ export function StrategicAccountSuccessAdapter(props: StrategicAccountSuccessAda
     keys.some(
       (kind) =>
         !ALLOWED_KINDS.includes(kind as (typeof ALLOWED_KINDS)[number]) ||
-        byKind[kind].some(
-          (entity) => entity.entity_type.toLowerCase() !== kind.toLowerCase()
-        )
+        byKind[kind].some((entity) => entity.entity_type.toLowerCase() !== kind.toLowerCase())
     )
   ) {
     return (
@@ -103,8 +101,8 @@ export function StrategicAccountSuccessAdapter(props: StrategicAccountSuccessAda
   const withArr = accounts.filter((entity) => arrValue(entity) !== null);
   const totalArr = withArr.reduce((sum, entity) => sum + arrValue(entity)!, 0);
   const statused = accounts.filter((entity) => authorizedStatus(entity) !== null);
-  const activeAccounts = statused.filter(
-    (entity) => ACTIVE_STATUSES.has(authorizedStatus(entity)!.toLowerCase())
+  const activeAccounts = statused.filter((entity) =>
+    ACTIVE_STATUSES.has(authorizedStatus(entity)!.toLowerCase())
   );
   const unstatusedAccounts = accounts.length - statused.length;
 
@@ -159,12 +157,9 @@ export function StrategicAccountSuccessAdapter(props: StrategicAccountSuccessAda
   const statusedObjectives = objectives.filter(
     (entity) => authorizedStatus(entity) !== null
   ).length;
-  const statusedOutcomes = outcomes.filter(
-    (entity) => authorizedStatus(entity) !== null
-  ).length;
+  const statusedOutcomes = outcomes.filter((entity) => authorizedStatus(entity) !== null).length;
 
-  const missingEvidence =
-    unscored + unstatusedAccounts + withoutIndustry + unstatusedInitiatives;
+  const missingEvidence = unscored + unstatusedAccounts + withoutIndustry + unstatusedInitiatives;
 
   return (
     <div className="space-y-4" data-authorized-record-count={flat.length}>
@@ -236,9 +231,7 @@ export function StrategicAccountSuccessAdapter(props: StrategicAccountSuccessAda
                     <span>{industry}</span>
                     <span className="font-mono text-xs text-muted-foreground">
                       {group.count} ·{" "}
-                      {group.arrCoverage > 0
-                        ? `$${group.arr.toLocaleString()}`
-                        : NOT_AVAILABLE}
+                      {group.arrCoverage > 0 ? `$${group.arr.toLocaleString()}` : NOT_AVAILABLE}
                     </span>
                   </div>
                   {maxIndustryArr > 0 && group.arr > 0 && (
@@ -261,9 +254,7 @@ export function StrategicAccountSuccessAdapter(props: StrategicAccountSuccessAda
         </section>
 
         <section aria-label="Execution posture" className="rounded-lg border p-3">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider">
-            Execution posture
-          </h3>
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider">Execution posture</h3>
           <ul className="space-y-1 text-sm">
             <li className="flex items-center justify-between">
               <span>Initiatives — active</span>

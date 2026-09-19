@@ -14,7 +14,13 @@
 import { useEffect } from "react";
 import { useTwin } from "@/lib/twin-context";
 
-export function TwinPlacement({ surface }: { surface?: string; anchor?: string; maxItems?: number }) {
+export function TwinPlacement({
+  surface,
+}: {
+  surface?: string;
+  anchor?: string;
+  maxItems?: number;
+}) {
   const twin = useTwin();
 
   useEffect(() => {

@@ -55,7 +55,7 @@ export const CANONICAL_OBJECT_TYPES = [
   "Capability",
 ] as const;
 
-export type CanonicalObjectType = typeof CANONICAL_OBJECT_TYPES[number];
+export type CanonicalObjectType = (typeof CANONICAL_OBJECT_TYPES)[number];
 
 // ─────────────────────────────────────────────────────────────────────────────
 // 1. Organization
@@ -63,7 +63,14 @@ export type CanonicalObjectType = typeof CANONICAL_OBJECT_TYPES[number];
 export interface OrganizationEntity {
   legal_name: string;
   display_name: string;
-  organization_type?: "enterprise" | "smb" | "startup" | "subsidiary" | "holding" | "government" | "ngo";
+  organization_type?:
+    | "enterprise"
+    | "smb"
+    | "startup"
+    | "subsidiary"
+    | "holding"
+    | "government"
+    | "ngo";
   industry?: string;
   industry_subsegment?: string;
   website?: string;
@@ -140,7 +147,13 @@ export interface PersonEntity {
   seniority?: "c_level" | "vp" | "director" | "manager" | "individual_contributor" | "other";
   account_id?: string;
   manager_id?: string;
-  decision_role?: "decision_maker" | "champion" | "influencer" | "blocker" | "user" | "economic_buyer";
+  decision_role?:
+    | "decision_maker"
+    | "champion"
+    | "influencer"
+    | "blocker"
+    | "user"
+    | "economic_buyer";
   influence_level?: "high" | "medium" | "low";
   contact_status?: "active" | "inactive" | "bounced" | "unsubscribed";
   lifecycle_stage?: "lead" | "marketing_qualified" | "sales_qualified" | "opportunity" | "customer";
@@ -332,7 +345,12 @@ export interface InvoiceEntity {
   total: number;
   balance_due: number;
   payment_status: "draft" | "open" | "paid" | "uncollectible" | "void" | "overdue";
-  collection_status?: "normal" | "first_reminder" | "second_reminder" | "collections" | "written_off";
+  collection_status?:
+    | "normal"
+    | "first_reminder"
+    | "second_reminder"
+    | "collections"
+    | "written_off";
   paid_at?: string;
   aging_days?: number;
   payment_method?: string;
@@ -456,7 +474,14 @@ export interface ProjectEntity {
 // ─────────────────────────────────────────────────────────────────────────────
 export interface CampaignEntity {
   campaign_name: string;
-  campaign_type: "email" | "webinar" | "paid_ads" | "event" | "content" | "partner" | "product_launch";
+  campaign_type:
+    | "email"
+    | "webinar"
+    | "paid_ads"
+    | "event"
+    | "content"
+    | "partner"
+    | "product_launch";
   status: "planning" | "active" | "paused" | "completed" | "archived";
   start_date: string;
   end_date?: string;
@@ -507,7 +532,14 @@ export interface FeatureEntity {
   feature_name: string;
   description?: string;
   product_id: string;
-  status: "backlog" | "discovery" | "in_development" | "in_qa" | "in_release" | "shipped" | "abandoned";
+  status:
+    | "backlog"
+    | "discovery"
+    | "in_development"
+    | "in_qa"
+    | "in_release"
+    | "shipped"
+    | "abandoned";
   priority: "low" | "medium" | "high" | "critical";
   product_owner_id: string;
   engineering_owner_id?: string;
@@ -570,7 +602,14 @@ export interface ReleaseEntity {
 // ─────────────────────────────────────────────────────────────────────────────
 export interface KnowledgeRecordEntity {
   title: string;
-  document_type: "sop" | "guide" | "policy" | "architecture" | "decision_log" | "meeting_notes" | "customer_brief";
+  document_type:
+    | "sop"
+    | "guide"
+    | "policy"
+    | "architecture"
+    | "decision_log"
+    | "meeting_notes"
+    | "customer_brief";
   source_system: string;
   source_record_id?: string;
   author_id: string;

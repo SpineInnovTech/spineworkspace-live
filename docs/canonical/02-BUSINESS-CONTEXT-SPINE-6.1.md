@@ -4,6 +4,7 @@ description: "Universal tenant spine schema, multi-engine persistence, and opera
 ---
 
 # 02 — Business Context Spine
+
 ## Complete Logical Schema, SSOT and Connector Mapping Contract
 
 **Status:** Canonical downstream schema specification  
@@ -42,16 +43,16 @@ Connector
 
 # A. Logical Spine Layers
 
-| Layer | Meaning | Canonical examples |
-|---|---|---|
-| 1. Identity & Authority | Who/where/under whose authority | tenant, workspace, principal, role, grants |
-| 2. Business Entities | What the organization operates | accounts, people, opportunities, contracts, tickets |
-| 3. Relationships | How entities connect | account-contact, account-opportunity, feature-release |
-| 4. Operational State | Current business state | status, stage, health, risk, SLA, owner |
-| 5. KPI & Signals | Measurement and detected change | ARR, pipeline, churn risk, SLA breach |
-| 6. Work & Continuity | Human/AI coordination | Work, decisions, commitments, handoffs |
-| 7. Knowledge & Evidence | Supporting information | documents, conversations, source links |
-| 8. Derived Context | Authorized runtime representation | Human projection, AI context, Work context |
+| Layer                   | Meaning                           | Canonical examples                                    |
+| ----------------------- | --------------------------------- | ----------------------------------------------------- |
+| 1. Identity & Authority | Who/where/under whose authority   | tenant, workspace, principal, role, grants            |
+| 2. Business Entities    | What the organization operates    | accounts, people, opportunities, contracts, tickets   |
+| 3. Relationships        | How entities connect              | account-contact, account-opportunity, feature-release |
+| 4. Operational State    | Current business state            | status, stage, health, risk, SLA, owner               |
+| 5. KPI & Signals        | Measurement and detected change   | ARR, pipeline, churn risk, SLA breach                 |
+| 6. Work & Continuity    | Human/AI coordination             | Work, decisions, commitments, handoffs                |
+| 7. Knowledge & Evidence | Supporting information            | documents, conversations, source links                |
+| 8. Derived Context      | Authorized runtime representation | Human projection, AI context, Work context            |
 
 These are logical layers; physical storage can differ.
 

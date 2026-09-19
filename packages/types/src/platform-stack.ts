@@ -31,7 +31,11 @@ export interface BrowserRunBinding {
  * document parsing (Docling, OCR), and specialized tools.
  */
 export interface ContainersBinding {
-  execute(containerName: string, command: string[], options?: Record<string, unknown>): Promise<{
+  execute(
+    containerName: string,
+    command: string[],
+    options?: Record<string, unknown>
+  ): Promise<{
     exitCode: number;
     stdout: string;
     stderr: string;
@@ -54,7 +58,10 @@ export interface DurableObjectNamespaceBinding<T = unknown> {
  * user-defined transformations, and custom connector plugins.
  */
 export interface SandboxesBinding {
-  run(code: string, context?: Record<string, unknown>): Promise<{
+  run(
+    code: string,
+    context?: Record<string, unknown>
+  ): Promise<{
     result: unknown;
     executionTimeMs: number;
   }>;
@@ -91,7 +98,11 @@ export interface WorkflowsBinding {
  */
 export interface ArtifactsBinding {
   getArtifact(key: string, version?: string): Promise<{ content: string; hash: string } | null>;
-  putArtifact(key: string, content: string, metadata?: Record<string, string>): Promise<{ hash: string }>;
+  putArtifact(
+    key: string,
+    content: string,
+    metadata?: Record<string, string>
+  ): Promise<{ hash: string }>;
 }
 
 /**
@@ -142,7 +153,9 @@ export interface StatefulAgentBinding {
  */
 export interface AIGatewayBinding {
   route(provider: string, endpoint: string, payload: unknown): Promise<unknown>;
-  getMetrics(timeframe: string): Promise<{ totalTokens: number; latencyP95Ms: number; cacheHitRate: number }>;
+  getMetrics(
+    timeframe: string
+  ): Promise<{ totalTokens: number; latencyP95Ms: number; cacheHitRate: number }>;
 }
 
 /**
@@ -150,12 +163,17 @@ export interface AIGatewayBinding {
  * and historical communications.
  */
 export interface AISearchBinding {
-  search(query: string, options?: { limit?: number; filter?: Record<string, unknown> }): Promise<Array<{
-    id: string;
-    score: number;
-    content: string;
-    metadata: Record<string, unknown>;
-  }>>;
+  search(
+    query: string,
+    options?: { limit?: number; filter?: Record<string, unknown> }
+  ): Promise<
+    Array<{
+      id: string;
+      score: number;
+      content: string;
+      metadata: Record<string, unknown>;
+    }>
+  >;
 }
 
 /**
@@ -163,10 +181,15 @@ export interface AISearchBinding {
  * deduplication, and context clustering.
  */
 export interface VectorizeBinding {
-  query(vector: number[], options?: { topK?: number; namespace?: string; returnMetadata?: boolean }): Promise<{
+  query(
+    vector: number[],
+    options?: { topK?: number; namespace?: string; returnMetadata?: boolean }
+  ): Promise<{
     matches: Array<{ id: string; score: number; metadata?: Record<string, unknown> }>;
   }>;
-  insert(vectors: Array<{ id: string; values: number[]; metadata?: Record<string, unknown> }>): Promise<{
+  insert(
+    vectors: Array<{ id: string; values: number[]; metadata?: Record<string, unknown> }>
+  ): Promise<{
     count: number;
   }>;
   deleteByIds(ids: string[]): Promise<{ count: number }>;
@@ -202,10 +225,10 @@ export interface HolisticSpinePlatformStack {
   DATA_PLATFORM?: DataPlatformBinding;
   HYPERDRIVE_FORTRESS?: HyperdriveBinding; // Connects edge to Neon Postgres Fortress
   QUEUE_INGESTION?: unknown; // Ingestion buffer
-  QUEUE_OUTBOX?: unknown;    // Hermes capability outbox
-  R2_BLOBS?: unknown;        // Raw evidence and attachments
-  KV_SESSIONS?: unknown;     // Fast auth & active sessions
-  KV_CONTEXT_CACHE?: unknown;// Sub-50ms operational context
+  QUEUE_OUTBOX?: unknown; // Hermes capability outbox
+  R2_BLOBS?: unknown; // Raw evidence and attachments
+  KV_SESSIONS?: unknown; // Fast auth & active sessions
+  KV_CONTEXT_CACHE?: unknown; // Sub-50ms operational context
 
   // AI
   AGENTS?: StatefulAgentBinding;
@@ -228,7 +251,9 @@ export function validateSpinePlatformCapabilities(env: Record<string, unknown>):
   isFullyHolistic: boolean;
 } {
   const hasEdgeStorage = Boolean(env.DB || env.SPINE_DB);
-  const hasFortressBridge = Boolean(env.HYPERDRIVE_FORTRESS || env.DATABASE_URL || env.FORTRESS_DATABASE_URL);
+  const hasFortressBridge = Boolean(
+    env.HYPERDRIVE_FORTRESS || env.DATABASE_URL || env.FORTRESS_DATABASE_URL
+  );
   const hasBlobStorage = Boolean(env.R2_BLOBS || env.FILES || env.R2_BUCKET);
   const hasVectorSearch = Boolean(env.VECTORIZE_SPINE || env.VECTOR_INDEX || env.VECTORIZE);
   const hasWorkflowOrchestration = Boolean(env.WORKFLOWS || env.PIPELINE);
@@ -239,6 +264,10 @@ export function validateSpinePlatformCapabilities(env: Record<string, unknown>):
     hasBlobStorage,
     hasVectorSearch,
     hasWorkflowOrchestration,
-    isFullyHolistic: hasEdgeStorage && hasFortressBridge && hasBlobStorage && (hasVectorSearch || hasWorkflowOrchestration),
+    isFullyHolistic:
+      hasEdgeStorage &&
+      hasFortressBridge &&
+      hasBlobStorage &&
+      (hasVectorSearch || hasWorkflowOrchestration),
   };
 }

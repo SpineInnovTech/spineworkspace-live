@@ -486,7 +486,13 @@ export interface RiskRegisterEntry {
   /** Foreign key to AccountMaster. */
   account_id: string;
   /** Category of risk. */
-  risk_category: "technical" | "business" | "operational" | "financial" | "compliance" | "relationship";
+  risk_category:
+    | "technical"
+    | "business"
+    | "operational"
+    | "financial"
+    | "compliance"
+    | "relationship";
   /** Short title of the risk. */
   risk_title: string;
   /** Detailed description of the risk and its context. */
@@ -766,7 +772,7 @@ export function computeCycleTimeReduction(baseline: number, current: number): nu
 export function computeTargetAchievement(
   current: number,
   baseline: number,
-  target: number,
+  target: number
 ): number {
   const range = target - baseline;
   if (range === 0) return 0;
@@ -805,7 +811,7 @@ export function getAccountHealthSummary(hub: AccountIntelligenceHub): {
       (t) =>
         t.status !== "done" &&
         t.status !== "cancelled" &&
-        (t.priority === "urgent" || new Date(t.due_date) < new Date()),
+        (t.priority === "urgent" || new Date(t.due_date) < new Date())
     )
     .sort((a, b) => new Date(a.due_date).getTime() - new Date(b.due_date).getTime())
     .slice(0, 3);
@@ -817,7 +823,7 @@ export function getAccountHealthSummary(hub: AccountIntelligenceHub): {
   // Renewal reminder if within 90 days
   if (account.days_to_renewal <= 90 && account.days_to_renewal > 0) {
     next_actions.push(
-      `Renewal approaching in ${account.days_to_renewal} days (${account.renewal_date})`,
+      `Renewal approaching in ${account.days_to_renewal} days (${account.renewal_date})`
     );
   }
 
