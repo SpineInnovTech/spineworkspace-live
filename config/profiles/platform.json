@@ -1,0 +1,96 @@
+{
+  "$schema": "./profile.schema.json",
+  "version": "2026-09-18.freeze",
+  "profile": "platform",
+  "description": "L3 domain projection — Connector governance, identity, health and platform administration. Authored capabilities; derived surface via project-profiles.mjs.",
+  "selection": "capabilities-first — required_capabilities are authored; the MCP surface is derived by scripts/project-profiles.mjs and never hand-maintained.",
+  "source_capability_registry": "../capabilities/capability-registry.json",
+  "source_registry": "../capabilities/mcp-global.json",
+  "always_loaded": [
+    "iw-spine"
+  ],
+  "required_capabilities": [
+    "connector.discover",
+    "connector.report",
+    "capability.discover",
+    "observability.*",
+    "secrets.metadata.read",
+    "identity.*",
+    "infrastructure.inspect",
+    "db.*",
+    "context.business.read",
+    "evidence.get"
+  ],
+  "lifecycle_policy": {
+    "eligible_states": [
+      "available",
+      "authenticated",
+      "configured"
+    ],
+    "activation": "instant_when_eligible",
+    "credentials": "references only — never stored in profiles"
+  },
+  "secrets_rule": "Config files carry ${VAR} references only. Values resolve from Infisical iw-providers (server-side) or the client's own env. No literal secrets in any generated file.",
+  "derived": {
+    "generated_by": "scripts/project-profiles.mjs — regenerate; do not hand-edit",
+    "capability_registry_version": "2026-09-18.1",
+    "expanded_capabilities": [
+      "capability.discover",
+      "connector.discover",
+      "connector.report",
+      "context.business.read",
+      "db.branch.manage",
+      "db.project.manage",
+      "evidence.get",
+      "identity.project.manage",
+      "identity.user.manage",
+      "infrastructure.inspect",
+      "observability.analytics.query",
+      "observability.audit.read",
+      "observability.dashboard.read",
+      "observability.error.read",
+      "observability.query",
+      "secrets.metadata.read"
+    ],
+    "lifecycle_eligible_states": [
+      "authenticated",
+      "available",
+      "configured"
+    ],
+    "mcp_surface": {
+      "eligible": [
+        "cloudflare-api",
+        "cloudflare-audit-logs",
+        "cloudflare-observability",
+        "descope",
+        "infisical",
+        "iw-spine",
+        "mcp-server-neon",
+        "terraform"
+      ],
+      "ineligible": [
+        {
+          "integration_id": "aws-mcp",
+          "state": "disabled"
+        },
+        {
+          "integration_id": "clerk",
+          "state": "disabled"
+        },
+        {
+          "integration_id": "grafana",
+          "state": "disabled"
+        },
+        {
+          "integration_id": "posthog",
+          "state": "disabled"
+        },
+        {
+          "integration_id": "sentry",
+          "state": "disabled"
+        }
+      ]
+    },
+    "credential_policy": "Candidate references only. Credential values resolve server-side inside the trust boundary at governed execution time — never stored in profiles."
+  }
+}

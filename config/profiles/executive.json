@@ -1,0 +1,71 @@
+{
+  "$schema": "./profile.schema.json",
+  "version": "2026-09-18.freeze",
+  "profile": "executive",
+  "description": "L3 domain projection — Board-level visibility and governed approvals across all business domains. Authored capabilities; derived surface via project-profiles.mjs.",
+  "selection": "capabilities-first — required_capabilities are authored; the MCP surface is derived by scripts/project-profiles.mjs and never hand-maintained.",
+  "source_capability_registry": "../capabilities/capability-registry.json",
+  "source_registry": "../capabilities/mcp-global.json",
+  "always_loaded": [
+    "iw-spine"
+  ],
+  "required_capabilities": [
+    "context.business.read",
+    "context.memory.read",
+    "observability.dashboard.read",
+    "observability.analytics.query",
+    "capability.discover",
+    "action.prepare",
+    "action.execute",
+    "evidence.get"
+  ],
+  "lifecycle_policy": {
+    "eligible_states": [
+      "available",
+      "authenticated",
+      "configured"
+    ],
+    "activation": "instant_when_eligible",
+    "credentials": "references only — never stored in profiles"
+  },
+  "secrets_rule": "Config files carry ${VAR} references only. Values resolve from Infisical iw-providers (server-side) or the client's own env. No literal secrets in any generated file.",
+  "derived": {
+    "generated_by": "scripts/project-profiles.mjs — regenerate; do not hand-edit",
+    "capability_registry_version": "2026-09-18.1",
+    "expanded_capabilities": [
+      "action.execute",
+      "action.prepare",
+      "capability.discover",
+      "context.business.read",
+      "context.memory.read",
+      "evidence.get",
+      "observability.analytics.query",
+      "observability.dashboard.read"
+    ],
+    "lifecycle_eligible_states": [
+      "authenticated",
+      "available",
+      "configured"
+    ],
+    "mcp_surface": {
+      "eligible": [
+        "iw-spine"
+      ],
+      "ineligible": [
+        {
+          "integration_id": "grafana",
+          "state": "disabled"
+        },
+        {
+          "integration_id": "memory",
+          "state": "deprecated"
+        },
+        {
+          "integration_id": "posthog",
+          "state": "disabled"
+        }
+      ]
+    },
+    "credential_policy": "Candidate references only. Credential values resolve server-side inside the trust boundary at governed execution time — never stored in profiles."
+  }
+}
