@@ -160,7 +160,7 @@ export class ConfigurationAgent extends Agent<Env, ConfigurationAgentState> {
     const learned = this.state.learned_runtime;
 
     if (!learned) {
-      return this.result("BLOCKED", [], [...REQUIRED_HERMES_TWIN_CAPABILITIES], [
+      return this.compileResult("BLOCKED", [], [...REQUIRED_HERMES_TWIN_CAPABILITIES], [
         "Hermes runtime capability evidence has not been learned from Connected Ecosystem discovery.",
       ]);
     }
@@ -176,7 +176,7 @@ export class ConfigurationAgent extends Agent<Env, ConfigurationAgentState> {
       ? [`Recommended Hermes capabilities not yet verified: ${missingRecommended.join(", ")}`]
       : [];
 
-    return this.result(readiness, [...verified], [...missing], warnings);
+    return this.compileResult(readiness, [...verified], [...missing], warnings);
   }
 
   @callable()
@@ -189,7 +189,7 @@ export class ConfigurationAgent extends Agent<Env, ConfigurationAgentState> {
     return this.state.learned_runtime || null;
   }
 
-  private result(
+  private compileResult(
     readiness: HermesTwinReadiness,
     verifiedCapabilities: string[],
     missingRequiredCapabilities: string[],
