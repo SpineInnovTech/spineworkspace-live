@@ -10,7 +10,8 @@
     "host-connectors",
     "projection-surface",
     "jsonb-canvas",
-    "agent-roles"
+    "agent-roles",
+    "hermes-twin-runtime"
   ],
   "dependencies": {
     "spine-schema": "^1.0.0",
@@ -20,6 +21,7 @@
     "host-connectors": "^1.0.0",
     "projection-surface": "^1.0.0",
     "jsonb-canvas": "^1.0.0",
-    "agent-roles": "^1.0.0"
+    "agent-roles": "^1.0.0",
+    "hermes-twin-runtime": "^1.0.0"
   }
 }
