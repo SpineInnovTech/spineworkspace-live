@@ -1,16 +1,16 @@
 # Connected Ecosystem Control Plane: Actionable Architecture and Implementation Plan
 
-**Status:** Canonical implementation plan for `21-CONNECTED-ECOSYSTEM-FABRIC.md`
-**Authority:** Founder Canon and canonical contracts in `docs/canonical/`
+**Status:** Canonical implementation contract  
+**Authority:** Founder Canon and canonical contracts in `docs/canonical/` — extends `21-CONNECTED-ECOSYSTEM-FABRIC.md`  
 **Date:** 2026-09-19
 
 ## Executive summary and assumptions
 
-The central architectural recommendation is to **stop treating Platform Manager, Configuration Manager, Integration Manager, Activation Hub, Capability Manager, MCP Pool, AI Models/OmniRoute, Knowledge, Memory, Automation, Pipelines, Governance, Observability, and Administration as independent product silos**. They should be **control functions over one logical Connected Ecosystem Fabric**.
+The central architectural recommendation is to **stop treating Platform Manager, Configuration Manager, Integration Manager, Activation Hub, Capability Manager, MCP Pool, AI Models/OmniRoute, Knowledge, Memory, Automation, Pipelines, Governance, Observability, and Administration as independent product silos**. They are **control functions over one logical Connected Ecosystem Fabric**.
 
-That conclusion is consistent with the architecture already established in the internal canon: One Auth supplies principal authority; the Connected Ecosystem contains connections, MCPs, tools, Skills, Agents, Plugins, Workflows and Automations; Capability Fabric provides semantic execution abstraction; Govern and Hermes control consequential execution; Spine owns operational truth; Memory owns continuity; Storage owns physical persistence; and Spine Tools expose first-party governed capabilities. The internal Perplexity architecture further establishes that Perplexity MCP can discover and compose this ecosystem, but must not become the owner of identity, credentials, business truth, policy, memory authority or execution; `iw-spine` remains the governed capability gateway.
+One Auth supplies principal authority; the Connected Ecosystem contains connections, MCPs, tools, Skills, Agents, Plugins, Workflows and Automations; Capability Fabric provides semantic execution abstraction; Govern and Hermes control consequential execution; Spine owns operational truth; Memory owns continuity; Storage owns physical persistence; Spine Tools expose first-party governed capabilities. Perplexity MCP can discover and compose this ecosystem, but must not become the owner of identity, credentials, business truth, policy, memory authority or execution; `iw-spine` remains the governed capability gateway.
 
-The architectural unit should therefore be:
+The architectural unit:
 
 ```text
                          CONNECTED ECOSYSTEM FABRIC
@@ -66,9 +66,9 @@ Plugins
                                             SPINE
 ```
 
-The important consequence is that **"single fabric" does not mean "single database" or "single service"**. It means one semantic identity model, one graph of objects and relationships, one lifecycle model, one event vocabulary, one principal model, one capability abstraction and one runtime projection model. The internal canon already calls for "one logical catalogue, many authoritative registries"; the implementation below preserves that principle.
+**"Single fabric" does not mean "single database" or "single service".** It means one semantic identity model, one graph of objects and relationships, one lifecycle model, one event vocabulary, one principal model, one capability abstraction and one runtime projection model — one logical catalogue, many authoritative registries.
 
-Seven hard invariants:
+### Seven hard invariants
 
 | Invariant | Architectural consequence |
 |---|---|
@@ -82,19 +82,17 @@ Seven hard invariants:
 
 ### Assumptions
 
-The following are treated as architectural assumptions rather than independently verified repository facts: `iw-spine` remains the single public governed capability gateway; the existing `/mcp/{server-id}` gateway continues to project the HTTP subset of `mcp-global.json`; stdio/self/disabled/deprecated entries remain excluded from that proxy; vendor credential placeholders are currently resolved server-side; `MCP_CACHE` is presently used for hot proxy telemetry; and the Perplexity Web OmniRoute connection remains a browser-session-backed Customer Zero route. These assumptions follow the current state supplied in this conversation.
+`iw-spine` remains the single public governed capability gateway; the `/mcp/{server-id}` gateway continues to project the HTTP subset of `mcp-global.json`; stdio/self/disabled/deprecated entries remain excluded; vendor credential placeholders resolve server-side; `MCP_CACHE` is hot proxy telemetry; and the Perplexity Web OmniRoute connection remains a browser-session-backed Customer Zero route.
 
-I also assume One Auth can issue or validate a principal containing at least `tenant_id`, `workspace_id`, `subject_id`, roles/scopes and session/workload identity; the current platform remains predominantly Cloudflare Workers-based; and no requirement exists to migrate every existing registry into one physical store before the new control plane can operate.
+One Auth can issue or validate a principal containing at least `tenant_id`, `workspace_id`, `subject_id`, roles/scopes and session/workload identity; the platform remains predominantly Cloudflare Workers-based; no requirement exists to migrate every existing registry into one physical store before the new control plane can operate.
 
-One time-sensitive correction is important for MCP implementation in September 2026: MCP `2026-07-28` has retired the `initialize`/`initialized` handshake and protocol-level sessions for modern clients, added `server/discover`, and requires self-describing requests; official SDKs can still support older handshake-era clients concurrently. A production gateway should therefore support **modern discovery first and legacy `initialize` compatibility**, rather than designing new infrastructure exclusively around the March 2025 handshake.
+MCP `2026-07-28` retired the `initialize`/`initialized` handshake and protocol-level sessions for modern clients, added `server/discover`, and requires self-describing requests; official SDKs support older handshake-era clients concurrently. A production gateway therefore supports **modern discovery first and legacy `initialize` compatibility**.
 
 ## Unified fabric and capability graph
 
 ### Canonical graph model
 
-Do **not** make `Integration Manager.connector`, `Activation Hub.connector`, `MCP Pool.server` and `Capability Manager.provider` separate identities for the same GitHub connection.
-
-Use a small, stable graph core with typed extensions.
+Do **not** make `Integration Manager.connector`, `Activation Hub.connector`, `MCP Pool.server` and `Capability Manager.provider` separate identities for the same connection.
 
 ```text
 ecosystem_resource
@@ -110,7 +108,7 @@ ecosystem_resource
 ecosystem_resource ─── resource_edge ─── ecosystem_resource
 ```
 
-The recommended core identity is:
+Core identity:
 
 ```text
 resource_id          immutable ULID/UUID
@@ -131,9 +129,7 @@ updated_at
 revision
 ```
 
-This gives every control function the same object to operate upon without forcing all object-specific properties into one giant table.
-
-### Key entities and attributes
+### Key entities
 
 | Entity | Canonical purpose | Key attributes | Typical relationships | Authority |
 |---|---|---|---|---|
@@ -157,34 +153,15 @@ This gives every control function the same object to operate upon without forcin
 | **Provenance** | How the system knows an object exists | discoverer, source fingerprint, manifest hash, observed time, confidence, verification | `PROVES resource/version` | Ecosystem |
 | **Activation Projection** | Minimal runtime surface for one Work/context | principal, Work ID, selected Agents/Skills/capabilities/bindings, expiry, config revision | `ACTIVATES resource` | Activation Hub |
 
-The graph relationships should be a controlled vocabulary rather than unconstrained labels:
+Controlled edge vocabulary:
 
 ```text
-PROVIDES
-IMPLEMENTS
-REQUIRES
-PACKAGES
-BINDS_TO
-AUTHORIZED_BY
-AVAILABLE_TO
-DELEGATES_TO
-TRIGGERS
-READS
-WRITES
-PERSISTS_IN
-ROUTES_TO
-PROJECTS_AS
-DERIVED_FROM
-SUPERSEDES
+PROVIDES  IMPLEMENTS  REQUIRES  PACKAGES  BINDS_TO  AUTHORIZED_BY
+AVAILABLE_TO  DELEGATES_TO  TRIGGERS  READS  WRITES  PERSISTS_IN
+ROUTES_TO  PROJECTS_AS  DERIVED_FROM  SUPERSEDES
 ```
 
-The core semantic distinction should remain the one already present in the internal architecture: Capability = WHAT, Skill = HOW, MCP = ACCESS, Plugin = PACKAGING, Agent = WHO, Workflow = SEQUENCE, Automation = WHEN, One Auth = WHO MAY, Memory = WHAT CARRIES FORWARD, Storage = WHERE and Spine = WHAT IS TRUE.
-
 ### Lifecycle needs multiple independent dimensions
-
-A single `status` field will become unusable. A connection can be healthy but dormant; a Skill can be installed but blocked by a missing capability; an MCP can be authenticated but quarantined.
-
-Use independent state dimensions:
 
 ```text
 Discovery:
@@ -216,11 +193,9 @@ Health:
   quarantined
 ```
 
-Every transition should carry `event_id`, `tenant_id`, `actor`, `resource_id`, old/new state, reason, correlation/causation IDs and config revision.
+Every transition carries `event_id`, `tenant_id`, `actor`, `resource_id`, old/new state, reason, correlation/causation IDs and config revision.
 
 ### Deduplication must preserve alternatives
-
-Deduplication should operate at several levels:
 
 ```text
 Same tenant + endpoint + provider identity
@@ -237,11 +212,7 @@ Different tools with equivalent business meaning
   but preserve BOTH bindings
 ```
 
-Thus Salesforce, HubSpot and Attio implementations of `crm.account.read` are alternatives, not objects to merge destructively. This follows the internal Connected Ecosystem principle that multiple execution sources should converge on semantic capability identity without losing legitimate provider bindings.
-
-### Provenance should be first-class
-
-For each discovered object retain:
+### Provenance is first-class
 
 ```json
 {
@@ -257,68 +228,32 @@ For each discovered object retain:
 }
 ```
 
-That gives Configuration Manager, Capability Manager and Administration a deterministic answer to "why does this exist?" and allows rediscovery to update freshness rather than create duplicates.
-
-The graph should store only credential **references** such as `credential_ref`, lease metadata and required variable names. Cloudflare explicitly recommends secrets rather than Wrangler `vars` for API keys/tokens, and Workers can declare required secrets so deployments fail when required secret bindings are absent.
+The graph stores only credential **references** (`credential_ref`, lease metadata, required variable names). Workers secrets — not Wrangler `vars` — carry sensitive values; required-secret declarations make deployments fail when bindings are absent.
 
 ## Control-plane contracts and event flows
 
-The managers should be **logical API/function boundaries**, not necessarily individually deployed microservices. In the first implementation they can live inside one control-plane Worker/package while sharing the same graph, event envelope and policy libraries.
-
-The decisive anti-pattern is:
-
-```text
-Platform Manager DB
-Config Manager DB
-Integration Manager DB
-Activation Hub DB
-Capability Manager DB
-MCP Registry DB
-Agent Registry DB
-Workflow Registry DB
-```
-
-with duplicated identities and asynchronous guesses about each other.
-
-Prefer:
-
-```text
-                         Control Plane
-                              │
-     ┌─────────────── shared ecosystem APIs ───────────────┐
-     │                         │                           │
- configuration             binding                     activation
-  functions               functions                    functions
-     │                         │                           │
-     └────────────────── Connected Fabric ────────────────┘
-                              │
-             relational state + event backbone
-```
+Managers are **logical API/function boundaries**, not individually deployed microservices. The anti-pattern is fourteen separate manager databases with duplicated identities; the pattern is shared ecosystem APIs over one Connected Fabric with relational state + event backbone.
 
 ### Responsibility and API map
 
-| Control function | Owns | Does **not** own | Suggested internal API surface | Principal events |
+| Control function | Owns | Does **not** own | API surface | Principal events |
 |---|---|---|---|---|
-| **Platform Manager** | Unified tenant/platform read model, readiness, entitlement-composed platform state | Separate resource truth | `GET /control/ecosystem`, `/readiness`, `/health`, `/platform-state` | consumes all; emits `platform.readiness.changed` |
+| **Platform Manager** | Unified tenant/platform read model, readiness, entitlement-composed state | Separate resource truth | `GET /control/ecosystem`, `/readiness`, `/health`, `/platform-state` | consumes all; `platform.readiness.changed` |
 | **Configuration Manager** | Desired-state revisions and effective config | Connection credentials/runtime state | `GET/POST /control/configs`, `/configs/effective`, `/configs/{scope}/revisions`, `/publish` | `config.revision.published`, `config.rollback.requested` |
 | **Integration Manager** | Discovery, external bindings, OAuth/auth refs, sync, health, resync, revocation | Semantic business meaning | `/integrations/discover`, `/bindings`, `/bindings/{id}/auth`, `/resync`, `/health` | `resource.discovered`, `binding.authenticated`, `binding.health.changed`, `binding.revoked` |
 | **Activation Hub** | Runtime readiness and minimal active projection | Capability ontology or credentials | `/activation/plan`, `/activation/apply`, `/runtime/{work_id}`, `/deactivate` | `activation.planned`, `activation.applied`, `activation.expired` |
 | **Capability Manager** | Semantic capability graph and resolution candidates | Raw secret resolution | `/capabilities/search`, `/describe`, `/bindings`, `/resolve` | `capability.mapped`, `capability.binding.changed` |
-| **MCP Pool** | MCP discovery/compatibility/proxy/invocation/health | Business authorization or capability semantics | `/mcp`, `/mcp/{server-id}`, internal discovery/health surfaces | `mcp.discovered`, `mcp.call.started/completed/failed` |
+| **MCP Pool** | MCP discovery/compatibility/proxy/invocation/health | Business authorization or capability semantics | `/mcp`, `/mcp/{server-id}`, internal discovery/health | `mcp.discovered`, `mcp.call.started/completed/failed` |
 | **OmniRoute** | Cognitive capability matching and model/provider routing | Agent/Twin identity; external actions | `/intelligence/route`, `/routes/explain`, `/providers/health` | `model.route.selected`, `model.fallback`, `model.call.completed` |
 | **Knowledge** | Index/search/context capabilities | Canonical business truth | Capability endpoints and indexing pipelines | `knowledge.indexed`, `knowledge.stale` |
 | **Memory** | Continuity, recall, promotion | Provider topology; business truth | `memory.search`, `memory.submit`, `memory.promote` | `memory.promoted`, `memory.expired` |
-| **Automation** | Trigger/condition/target execution | Business logic that belongs in Skills/Workflows | `/automations`, `/trigger`, `/runs` | `automation.triggered`, `automation.run.*` |
+| **Automation** | Trigger/condition/target execution | Business logic in Skills/Workflows | `/automations`, `/trigger`, `/runs` | `automation.triggered`, `automation.run.*` |
 | **Pipelines** | Load/normalize/map/validate/enrich/sync/index/publish | Business decision authority | `/pipelines`, `/runs`, `/checkpoints` | `pipeline.run.*`, `entity.normalized` |
 | **Governance** | Policy decisions, approvals, risk, compliance evidence | Provider execution | `/policy/evaluate`, `/approvals`, `/decisions` | `policy.decision`, `approval.*` |
 | **Observability** | Logs/metrics/traces/usage/health projections | Operational source of truth | `/observability/*`, internal telemetry exporters | consumes all operational events |
-| **Administration** | Permission-aware management projection | A second control plane | UI/API façade over One Auth + control functions | administrative actions produce normal audited events |
-
-The API namespaces are contracts, not an instruction to deploy fourteen services.
+| **Administration** | Permission-aware management projection | A second control plane | UI/API façade over One Auth + control functions | administrative actions → audited events |
 
 ### Event envelope
-
-Every event emitted by these functions should use the same envelope:
 
 ```json
 {
@@ -326,29 +261,24 @@ Every event emitted by these functions should use the same envelope:
   "event_type": "binding.health.changed",
   "event_version": 1,
   "occurred_at": "2026-09-19T00:00:00Z",
-
   "tenant_id": "ten_...",
   "workspace_id": "ws_...",
   "principal_id": "usr_or_workload_...",
-
   "resource_id": "res_...",
   "work_id": "work_...",
-
   "correlation_id": "corr_...",
   "causation_id": "evt_previous_...",
   "trace_id": "...",
-
   "config_revision": "cfg_...",
   "schema_revision": "eco-v1",
-
   "payload": {},
   "payload_hash": "sha256:..."
 }
 ```
 
-If Cloudflare Queues are used for asynchronous projection, consumers must be idempotent because queue delivery should be treated as at-least-once; event IDs and write idempotency keys should therefore be enforced at the durable store.
+Queue consumers must be idempotent — delivery is at-least-once; enforce event IDs and write idempotency keys at the durable store.
 
-### Discovery to persist to activation
+### Discovery → persist → activation
 
 ```mermaid
 sequenceDiagram
@@ -387,11 +317,11 @@ sequenceDiagram
     RT-->>PM: activation.applied
 ```
 
-The most important property of this flow is that discovery does **not** immediately put every object into the Twin or every Agent's context. Discovery persists knowledge; Activation Hub creates a Work-specific projection. This implements the internal rule "persist broadly, load only what is needed."
+Discovery does **not** immediately put every object into the Twin or every Agent's context. Discovery persists knowledge; Activation Hub creates a Work-specific projection — "persist broadly, load only what is needed."
 
-For MCP specifically, modern `2026-07-28` servers can expose capabilities via `server/discover`; list responses also provide cache hints, and the protocol is stateless at its core, which makes registry discovery and horizontal proxying simpler than the older session-bound design.
+For MCP specifically, `2026-07-28` servers expose capabilities via `server/discover`; list responses provide cache hints, and the protocol is stateless at its core.
 
-### Runtime activation to resolution to reconciliation
+### Runtime activation → resolution → reconciliation
 
 ```mermaid
 sequenceDiagram
@@ -414,7 +344,6 @@ sequenceDiagram
     U->>T: Express Work / intent
     T->>AH: Request active runtime projection
     AH-->>T: Relevant Agents + Skills + capabilities + memory refs
-
     T->>A: Delegate bounded responsibility
 
     A->>OR: CognitiveIntent(abilities, context, latency, policy)
@@ -449,17 +378,14 @@ sequenceDiagram
     end
 ```
 
-This preserves the Twin/Agent law reached earlier: the Twin remains the user's coordinator; Agents are delegated responsibilities; Agent and Twin identities are not model identities; model routing occurs automatically through OmniRoute; and external actions resolve separately through the Capability Fabric.
+The Twin remains the user's coordinator; Agents are delegated responsibilities; Agent and Twin identities are not model identities; model routing occurs automatically through OmniRoute; external actions resolve separately through the Capability Fabric.
 
 ## Security, integration and credential boundaries
 
 ### Credential architecture
 
-The credential path should be:
-
 ```text
 Agent / Twin / Skill / Client
-          │
           │ semantic request only
           ▼
 Capability / MCP gateway
@@ -475,33 +401,14 @@ bootstrap/service identity         provider credential
     └──────── just-in-time resolution ──┘
                         │
                         ▼
-                  outbound request
-                        │
-                        ▼
-                     vendor
+                  outbound request → vendor
 ```
 
-Cloudflare Workers secrets are encrypted bindings intended for API keys and tokens, and Cloudflare explicitly says not to put sensitive values in ordinary Wrangler variables. Required-secret declarations can also make deployment fail before production if a required binding is absent.
+Favour short-lived machine identity over static bootstrap credentials wherever possible (Infisical machine identities; Vault leases/TTL/renewal/revocation).
 
-For the vault side, favour short-lived machine identity over static bootstrap credentials wherever possible. Infisical documents cloud/machine identity exchanges that return short-lived access tokens, while HashiCorp Vault uses leases, TTLs, renewal and revocation for dynamic credentials.
+### Cache rule (corrected)
 
-### Change the current cache rule
-
-The reported current resolver:
-
-```text
-Worker secret
-   ↓
-KV cache ~5 min
-   ↓
-Infisical fallback
-```
-
-is operationally reasonable only if **raw vendor credentials are not placed in the shared `MCP_CACHE` namespace**.
-
-Workers KV is deliberately eventually consistent and optimised for read-heavy/cache workloads; changes can remain stale in other locations for 60 seconds or more, and Cloudflare explicitly advises against KV where atomic read/write transactions or strong consistency are required.
-
-Recommended progression:
+The earlier resolver (`Worker secret → KV cache ~5min → Infisical fallback`) is **not** permitted to place raw vendor credentials in the shared `MCP_CACHE` namespace. KV is eventually consistent and not a secrets store.
 
 ```text
 BEST
@@ -529,20 +436,18 @@ error bodies
 generated config
 ```
 
-If a secret needs coordinated mutable state, Durable Objects provide per-object transactional, strongly consistent storage and are a much better coordination primitive than KV, though the ideal remains to avoid persistently caching secret material at all.
+Where coordinated mutable state is unavoidable, Durable Objects provide per-object transactional strongly consistent storage — but the ideal remains avoiding persistent secret caching entirely.
 
 ### Fail closed
 
-The credential and binding resolver should deny execution when any of these are true:
+Deny execution when any is true:
 
 ```text
 credential reference missing
 required ${VAR} unresolved
 vault unavailable AND no valid permitted lease/cache exists
-credential expired
-credential revoked
-tenant mismatch
-workspace mismatch
+credential expired / revoked
+tenant mismatch / workspace mismatch
 requested scope not granted
 binding disabled/quarantined
 provider redirect leaves approved origin
@@ -550,89 +455,38 @@ policy decision missing
 audit precondition fails for high-risk action
 ```
 
-There must never be a fallback such as:
+Never fall back from a missing tenant credential to a global/provider credential unless the binding is explicitly an IW-managed global service with policy authorising it.
 
-```text
-Tenant credential missing
-        ↓
-use global/provider credential
-```
-
-unless the binding is explicitly defined as an IW-managed global service with a policy authorising that usage.
-
-Vault provides a useful standard for security-critical audit semantics: when audit devices are enabled and it cannot persist an audit record to at least one device, Vault refuses the associated request; HashiCorp also recommends multiple audit devices. For IntegrateWise, apply that strict behaviour to P0/high-risk writes and approvals, while allowing explicitly classified low-risk reads to follow a documented degraded-mode policy if necessary.
+Apply Vault-style audit strictness to P0/high-risk writes and approvals: when no audit device can persist the record, refuse the request. Classified low-risk reads may follow a documented degraded-mode policy.
 
 ### Tenant and workload isolation
 
-Do not infer trust from being "inside Cloudflare", "behind ngrok", "local" or "inside the mesh". NIST's Zero Trust Architecture explicitly rejects implicit trust based on network location or asset ownership and calls for authentication and authorization before access to resources.
-
-Every binding, activation plan, memory object, config revision, audit event and capability resolution should therefore carry tenant scope derived from the verified One Auth principal—not from a user-controlled request field.
-
-For non-Workers host runtimes or Kubernetes-based services, workload identity and mTLS are useful defence-in-depth. SPIFFE SVIDs provide workload identities and short-lived X.509 material that can establish mTLS channels; Istio similarly separates workload identity/mTLS from fine-grained authorization and recommends strict mTLS plus authorization policy rather than assuming mTLS alone grants access.
+Never infer trust from "inside Cloudflare", "behind ngrok", "local" or "inside the mesh". Every binding, activation plan, memory object, config revision, audit event and capability resolution carries tenant scope from the verified One Auth principal — not from a user-controlled request field. Workload identity and mTLS are defence-in-depth for non-Workers host runtimes.
 
 ### Hot telemetry versus durable audit
 
-The reported `mcp:proxy:*` records in `MCP_CACHE` are valuable **hot operational telemetry**, but KV should not be the authoritative audit ledger because of its eventual-consistency semantics.
-
-Use:
+`mcp:proxy:*` records in `MCP_CACHE` are **hot operational telemetry** — not the authoritative ledger (KV is eventually consistent).
 
 ```text
-MCP_CACHE / KV
-=
-recent health
-fast status projection
-dedupe hints
-temporary read-optimised summaries
-
-D1 durable audit
-=
-authoritative proxy/action event rows
-
-R2 archive
-=
-periodic audit exports / large evidence blobs
+MCP_CACHE / KV   = recent health, fast status, dedupe hints, read-optimised summaries
+D1 durable audit = authoritative proxy/action event rows
+R2 archive       = periodic audit exports / large evidence blobs
 ```
 
-Recommended durable audit row:
+Durable audit row:
 
 ```text
-event_id
-occurred_at
-tenant_id
-workspace_id
-principal_id
-workload_id
-work_id
-
-resource_id
-binding_id
-server_id
-capability_id
-mcp_method
-tool_name
-
-policy_decision_id
-approval_id
-credential_ref_id       # NOT secret
-credential_source       # e.g. worker/infisical/vault
-credential_version      # safe logical version only
-
-status
-error_class
-latency_ms
-upstream_status
-missing_variable_names  # never values
-
-correlation_id
-causation_id
-trace_id
-request_hash
-response_metadata_hash
+event_id · occurred_at · tenant_id · workspace_id · principal_id
+workload_id · work_id · resource_id · binding_id · server_id
+capability_id · mcp_method · tool_name · policy_decision_id
+approval_id · credential_ref_id (NOT secret) · credential_source
+credential_version · status · error_class · latency_ms
+upstream_status · missing_variable_names (never values)
+correlation_id · causation_id · trace_id
+request_hash · response_metadata_hash
 ```
 
-D1 is a durable relational fit for this kind of Worker-native ledger, but a single D1 database is single-threaded and limited to 10 GB on paid plans, so audit volume should be partitioned appropriately—by tenant, time range or another predictable strategy—rather than building one unlimited global audit database.
-
-For stronger tamper evidence, add an application-level hash chain or signed periodic checkpoints and export immutable snapshots to a separate security destination; do not claim mutable SQL itself is an immutable compliance ledger.
+Partition D1 audit by tenant/time — a single D1 database is single-threaded and capped at 10 GB. For tamper evidence add an application-level hash chain or signed periodic checkpoints exported to a separate security destination; mutable SQL alone is not an immutable compliance ledger.
 
 ### Host-connected versus host-controlled
 
@@ -641,150 +495,88 @@ For stronger tamper evidence, add an application-level hash chain or signed peri
 | Runtime owner | Customer/host | IntegrateWise | IntegrateWise |
 | Vendor credential owner | Usually customer/host | IW-managed tenant binding | None or internal service identity |
 | Examples | Customer MCP, internal API, n8n, host Agent | Salesforce connector, managed GitHub MCP | Spine Tools |
-| Integration Manager stores | Endpoint/runtime identity, auth reference, scopes/capabilities, health | OAuth/vault ref, provider account, scopes, health | Native registration/policy |
-| Capability layer | Same semantic capability graph | Same | Same |
-| Governance | Same | Same | Same |
-| Reconciliation | Same | Same | Same |
+| Capability layer | Same semantic graph | Same | Same |
+| Governance / Reconciliation | Same | Same | Same |
 | Client sees secret? | No | No | No |
-
-The important invariant is:
 
 > **Ownership changes where execution and credential custody live; it does not change the semantic capability, governance, audit or reconciliation contract.**
 
 ### MCP proxy rules
 
-The existing `/mcp/{server-id}` mechanism is appropriate as **backplane infrastructure**, subject to these rules:
+The `/mcp/{server-id}` mechanism is **backplane infrastructure**:
 
-1. Route only to registry-approved HTTP upstreams; never accept an arbitrary target URL from the caller.
-2. Continue excluding self, disabled, deprecated and stdio entries.
+1. Route only to registry-approved HTTP upstreams; never accept arbitrary target URLs.
+2. Exclude self, disabled, deprecated and stdio entries.
 3. Keep `/mcp`, `/mcp/discover`, `/mcp/tools`, `/mcp/connector/*` and future reserved namespaces outside the dynamic ID space.
-4. Authenticate before exposing sensitive server existence where required; an authenticated unknown ID may return `404`.
-5. Resolve `${VAR}` / `${env:VAR}` only inside the trusted gateway and inject the resulting credential into the upstream request.
+4. Authenticate before exposing sensitive server existence; authenticated unknown ID → `404`.
+5. Resolve `${VAR}` / `${env:VAR}` only inside the trusted gateway.
 6. Strip provider authorization headers and sensitive headers from upstream responses, logs and exception bodies.
-7. Revalidate redirect destinations rather than automatically forwarding credentials across origins.
-8. Apply request-size limits, timeouts, rate limits and per-binding concurrency budgets.
+7. Revalidate redirect destinations; never forward credentials across origins.
+8. Request-size limits, timeouts, rate limits, per-binding concurrency budgets.
 9. Correlate every request with tenant/principal/Work/trace/audit IDs.
-10. Enforce modern MCP header/body consistency and maintain handshake-era compatibility while clients transition. MCP `2026-07-28` moved method/tool information into routable HTTP headers and removed protocol session dependence for modern requests.
-11. Keep normal Agent/Skill business logic on semantic capabilities; direct `/mcp/github`-style addressing is compatibility/backplane plumbing.
+10. Enforce modern MCP header/body consistency (`2026-07-28` method headers, stateless) plus handshake-era compatibility.
+11. Agent/Skill business logic stays on semantic capabilities; direct `/mcp/{id}` addressing is compatibility/backplane plumbing.
 12. Never return the resolved vendor credential to an MCP client.
 
-Where the Perplexity MCP tunnel remains exposed through ngrok, ngrok should remain transport—not identity or policy authority. ngrok Traffic Policy can add edge controls such as mTLS, OAuth/OIDC/JWT validation, IP controls, rate limits and WAF rules, but One Auth/Capability Governance should remain the application authority.
+ngrok remains transport — never identity or policy authority.
 
 ### Rotation
 
-For credentials supporting overlap, use dual-phase rotation:
+Dual-phase for credentials supporting overlap:
 
 ```text
-mint NEW
-  ↓
-publish credential version N+1
-  ↓
-canary provider calls
-  ↓
-switch active reference
-  ↓
-observe
-  ↓
-revoke OLD
+mint NEW → publish version N+1 → canary provider calls
+→ switch active reference → observe → revoke OLD
 ```
 
-Infisical explicitly supports dual-phase rotations for several credential classes, maintaining overlapping credentials during rotation; Vault leases can be revoked to invalidate the underlying secret.
-
-Any credentials that have appeared in terminal/chat transcripts should be considered P0 rotation work.
+Credentials that have appeared in terminal/chat transcripts are **P0 rotation work**.
 
 ## Storage, operations and observability
 
-### Recommended storage mapping
+### Storage mapping
 
-The Connected Ecosystem is one logical fabric, but it should use the storage primitive appropriate to each data class.
+| Data class | Store | Notes |
+|---|---|---|
+| Ecosystem resource graph, bindings, config/provenance | **D1** initially; Neon/Postgres optional | Indexed, tenant/global partitioned; graduate graph-heavy workloads only when justified |
+| Complex cross-tenant catalogue/analytics | **Neon/Postgres** | Optional authoritative shared catalogue; pgvector available |
+| Compiled effective config, route tables, hot health | **KV** | Projection/cache only; never sole authority |
+| Activation lock/state, per-Work coordination | **Durable Objects** | `workspace_id`/`work_id`/binding-scoped coordination |
+| Audit ledger | **D1**, partitioned | Authoritative rows; archive old partitions |
+| Evidence, documents, manifest snapshots, cold exports | **R2** | Blob authority with metadata indexed elsewhere |
+| Knowledge embeddings | **Vectorize or pgvector** | Tenant filtering + freshness lifecycle; vectors are never canonical truth |
+| Memory | **D1/Postgres metadata + R2 bodies + vector index** | Memory Fabric owns promotion/retention semantics |
+| Credentials | **Workers Secrets/Secrets Store + Infisical/Vault** | Never KV/D1 ecosystem values |
+| High-cardinality usage | **Analytics Engine + logs/traces** | Not canonical business truth |
 
-| Data class | Recommended store | Strengths | Constraints / cons | Recommendation |
-|---|---|---|---|---|
-| **Ecosystem resource graph, bindings, config/provenance** | **D1 initially**; Neon/Postgres optional as complexity grows | Worker-native SQL; transactions; PITR; D1 read replicas with Sessions can provide sequential consistency | 10 GB/database paid; individual DB single-threaded | Keep current control plane simple with indexed D1 and tenant/global partitioning; graduate graph-heavy workloads to Postgres only when justified. |
-| **Complex cross-tenant catalogue/analytics or relational graph requiring richer Postgres ecosystem** | **Neon/Postgres** | Postgres ecosystem, branching, pooled/serverless access, pgvector available | Additional control-plane dependency and connection/data-location decisions | Optional authoritative/shared catalogue if D1 query/concurrency patterns become limiting; not required for first migration. Neon supports isolated branching workflows and pgvector integration. |
-| **Compiled effective config, route tables, hot health projection** | **KV** | Global low-latency, read-heavy caching | Eventual consistency; stale values; unsuitable for atomic coordination | Projection/cache only; never sole authority. |
-| **Activation lock/state, per-Work coordination, idempotency coordinator** | **Durable Objects** | Globally addressable entity; private transactional strongly consistent storage; alarms | Single object serialises its workload; not bulk analytical store | Excellent for `workspace_id`, `work_id` or binding-scoped runtime coordination. |
-| **Audit ledger** | **D1**, partitioned | SQL querying, durable Worker-native persistence | Same per-DB throughput/size constraints | Authoritative audit rows; archive older partitions. |
-| **Evidence, raw documents, manifest snapshots, cold audit exports** | **R2** | Large object storage; strongly consistent direct read/write/delete/list semantics | Not relational/query engine | Blob/evidence authority with metadata indexed elsewhere. |
-| **Knowledge embeddings** | **Vectorize or pgvector** | Semantic retrieval and metadata filtering / relational combination | Requires careful tenant filtering and freshness lifecycle | Store vectors, never make vector result canonical truth. Cloudflare Vectorize supports metadata filtering; Neon can use pgvector. |
-| **Memory** | **D1/Postgres metadata + R2 bodies + vector index** | Separates semantic memory object from storage implementation | More than one physical store | Memory Fabric owns promotion/retention semantics; graph stores refs, not duplicated blobs. |
-| **Credentials** | **Workers Secrets/Secrets Store + Infisical/Vault** | Dedicated secret management/short-lived identity | Requires resolver and rotation lifecycle | Never KV/D1 ecosystem values. |
-| **High-cardinality operational usage** | **Analytics Engine + logs/traces** | Designed for analytical/high-cardinality telemetry | Not canonical business truth | Per-tenant/tool/model usage, latency and cost projections. |
-
-D1 read replication became globally usable through its Sessions API; Sessions carry bookmarks and provide sequential consistency, including read-your-own-writes behaviour within the logical session. Use that when Activation Hub or Platform Manager reads immediately after a configuration or graph update.
-
-Workers version deployments do **not** version the state in D1, KV, R2 or Durable Objects, so application deployment rollback and data-schema rollback must be designed separately. That argues strongly for backward-compatible expand/contract migrations during the unified-control-plane transition.
+D1 Sessions provide sequential consistency / read-your-own-writes for read-after-write paths (Activation Hub, Platform Manager). Workers version deployments do **not** version D1/KV/R2/DO state — use backward-compatible expand/contract migrations.
 
 ### Workspace onboarding
 
-Activation Hub should coordinate onboarding as one readiness state machine:
-
 ```text
-One Auth identity established
-        ↓
-tenant/workspace created
-        ↓
-configuration profile resolved
-        ↓
-existing host ecosystem discovered
-        ↓
-Integration Manager establishes bindings
-        ↓
-initial sync / Pipelines
-        ↓
-normalize + dedupe + capability map
-        ↓
-Spine hydration
-        ↓
-Knowledge indexing
-        ↓
-Memory bootstrap
-        ↓
-Agent/Skill/Workflow readiness evaluation
-        ↓
-health verification
-        ↓
-READY | PARTIAL | BLOCKED
+One Auth identity → tenant/workspace created → config profile resolved
+→ existing host ecosystem discovered → Integration bindings
+→ initial sync / Pipelines → normalize + dedupe + capability map
+→ Spine hydration → Knowledge indexing → Memory bootstrap
+→ Agent/Skill/Workflow readiness evaluation → health verification
+→ READY | PARTIAL | BLOCKED
 ```
 
-Crucially, onboarding should not mean "enable every connector in every Agent". It establishes what is **eligible**.
+Onboarding establishes what is **eligible** — it does not enable every connector in every Agent.
 
 ### Perplexity Web resync
 
-The browser-session-backed `perplexity-web` OmniRoute provider should be treated as a separate host-session binding from official Perplexity API providers. Perplexity's current API terms explicitly say the API services are distinct from Enterprise Pro and the Perplexity website, so a website-session integration should not be assumed to carry the same stability or contractual interface as the official API.
-
-The safe resync flow should be:
+Browser-session-backed `perplexity-web` is a separate host-session binding from official Perplexity API providers (the API services are contractually distinct from the website/Enterprise Pro products).
 
 ```text
-daemon Vault
-   ↓
-read current browser-session material inside process
-   ↓
-validate required material exists
-   ↓
-write directly into OmniRoute encrypted provider store
-   ↓
-no stdout / no temp plaintext
-   ↓
-probe auto route
-   ↓
-probe one named route
-   ↓
-healthy → activate
-failed  → degraded → OmniRoute fallback
+daemon Vault → read session material inside process
+→ validate required material exists
+→ write directly into OmniRoute encrypted provider store
+→ no stdout / no temp plaintext
+→ probe auto route → probe one named route
+→ healthy → activate | failed → degraded → OmniRoute fallback
 ```
 
-Proposed CLI once `scripts/pplx-web-resync.mjs` lands:
-
-```bash
-node scripts/pplx-web-resync.mjs \
-  --profile work \
-  --connection d5b29620 \
-  --verify \
-  --json
-```
-
-The only permissible diagnostic output should look like:
+Implemented: `scripts/pplx-web-resync.mjs`. Permissible output:
 
 ```json
 {
@@ -800,11 +592,9 @@ The only permissible diagnostic output should look like:
 }
 ```
 
-No cookie values, session-token prefixes or `cf_clearance` fragments should ever be emitted.
+No cookie values, session-token prefixes or `cf_clearance` fragments are ever emitted.
 
 ### Health model
-
-Use graduated health instead of a binary ping:
 
 ```text
 L0  endpoint reachable
@@ -815,385 +605,129 @@ L4  harmless read works
 L5  reconciled canary operation works   # only where safe
 ```
 
-For MCP, the modern L1/L2 path should prefer `server/discover` and `tools/list`; legacy `initialize` remains a compatibility test. Modern MCP's stateless lifecycle specifically supports discovery without establishing a persistent protocol session.
+For MCP, L1/L2 prefer `server/discover` and `tools/list`; legacy `initialize` remains a compatibility test.
 
 ### Observability contract
 
-Every control-plane and runtime operation should carry one trace/correlation lineage:
+One trace/correlation lineage per operation:
 
 ```text
-user request
- → Twin
- → delegated Agent
- → OmniRoute call
- → CapabilityIntent
- → resolver
- → policy decision
- → Hermes
- → MCP/connector call
- → provider
- → reconciliation
- → Spine update
+user request → Twin → delegated Agent → OmniRoute call
+→ CapabilityIntent → resolver → policy decision → Hermes
+→ MCP/connector call → provider → reconciliation → Spine update
 ```
 
-MCP `2026-07-28` formally documents W3C Trace Context propagation conventions in `_meta`, making end-to-end OpenTelemetry correlation through MCP gateways a natural fit. Cloudflare Workers now provides logs, metrics and distributed tracing, including automatic spans for fetches, bindings and RPC, with OpenTelemetry-compatible export.
-
-Track at least:
+MCP `2026-07-28` documents W3C Trace Context propagation in `_meta`; Workers provides OTel-compatible logs/metrics/tracing.
 
 | Domain | Key signals |
 |---|---|
 | Discovery | resources discovered, duplicate ratio, normalisation failures, provenance age |
-| Integration | auth success/failure, expiry horizon, sync lag, provider error rate, health changes |
-| Activation | planning latency, active projection size, blocked reason, stale config revision |
+| Integration | auth success/failure, expiry horizon, sync lag, provider error rate |
+| Activation | planning latency, projection size, blocked reason, stale config revision |
 | Capability | resolution success, no-binding, denied, fallback-binding frequency |
-| MCP | calls by server/method/tool, p50/p95/p99 latency, HTTP/JSON-RPC errors, discovery age |
-| Credentials | resolver source, cache hits, vault errors, expired/revoked refs, **never secret values** |
-| Governance | allow/deny/approval-required rates, approval latency |
-| Reconcile | confirmation rate, reconciliation lag, provider-accepted-but-unconfirmed count |
-| OmniRoute | provider/model route, fallback rate, context/token use, latency, error and cost |
-| Automation | trigger counts, retries, idempotent duplicates, DLQ depth |
-| Pipeline | checkpoint age, rejected records, normalisation failures, indexing lag |
-| User experience | Work-to-first-useful-response, approval-to-confirmed-outcome |
+| MCP | calls by server/method/tool, p50/p95/p99, HTTP/JSON-RPC errors |
+| Credentials | resolver source, cache hits, vault errors, expired/revoked refs — never values |
+| Governance | allow/deny/approval rates, approval latency |
+| Reconcile | confirmation rate, lag, accepted-but-unconfirmed count |
+| OmniRoute | provider/model route, fallback rate, token use, latency, cost |
+| Automation | triggers, retries, idempotent duplicates, DLQ depth |
+| Pipeline | checkpoint age, rejected records, indexing lag |
+| UX | Work-to-first-useful-response, approval-to-confirmed-outcome |
 
-Use Cloudflare Queues DLQs for exhausted asynchronous processing and alert when the DLQ grows; Cloudflare supports configurable retries and dead-letter queues.
+Queue DLQs for exhausted async processing; alert on DLQ growth.
 
 ### Cost controls
 
-Cost should be a policy dimension rather than a separate after-the-fact dashboard.
-
-At the model layer:
-
-```text
-required abilities
-+ latency class
-+ privacy class
-+ context requirement
-+ tenant budget
-+ Work budget
-        ↓
-eligible models
-        ↓
-lowest-cost route satisfying requirements
-        ↓
-primary → standby → fallback
-```
-
-At the ecosystem layer, cache stable MCP `tools/list`/discovery projections according to server-provided cache hints where safe; current MCP list results can advertise `ttlMs` and `cacheScope`.
-
-At the database layer, index D1 queries and monitor rows read/written because D1 billing is based on row operations plus storage rather than provisioned compute time.
+Cost is a policy dimension. Model layer: requirements + latency + privacy + context + tenant/Work budget → eligible models → lowest-cost satisfying route → primary → standby → fallback. Ecosystem layer: cache stable discovery projections per server cache hints (`ttlMs`, `cacheScope`). Database layer: index D1 queries; monitor rows read/written (billing is per row-operation).
 
 ## OmniRoute and administration UX
 
 ### Capability-first model routing
 
-Model selection should use the same semantic philosophy as capability resolution.
-
-The Twin or Agent should issue:
+Agents/Twin issue a `CognitiveIntent` — abilities, context, latency, policy — never a vendor model name (except authorised admin/debug pins):
 
 ```json
 {
   "intent": "cognitive",
   "task_class": "orchestrate",
   "requirements": {
-    "reasoning": "high",
-    "long_context": true,
-    "delegation": true,
-    "structured_output": true,
-    "tool_reasoning": true,
-    "coding": false,
-    "vision": false
+    "reasoning": "high", "long_context": true, "delegation": true,
+    "structured_output": true, "tool_reasoning": true,
+    "coding": false, "vision": false
   },
   "constraints": {
-    "privacy": "tenant-policy",
-    "latency_class": "interactive",
+    "privacy": "tenant-policy", "latency_class": "interactive",
     "budget_class": "standard"
   }
 }
 ```
 
-It should **not** issue:
+Routing: hard capability filter → policy filter → health filter → context feasibility → privacy/residency → budget → rank → PRIMARY → STANDBY → ALTERNATE/LOWER-COST → LAST-KNOWN-GOOD → LOCAL/OFFLINE where permitted. Model identity never becomes Agent or Twin identity.
 
-```json
-{
-  "model": "some-vendor-specific-model"
-}
-```
-
-unless an authorised admin/debug experiment explicitly pins a model.
-
-The routing algorithm should be:
-
-```text
-CognitiveIntent
-      ↓
-hard capability filter
-      ↓
-tenant/provider policy filter
-      ↓
-health/availability filter
-      ↓
-context-window feasibility
-      ↓
-privacy/residency filter
-      ↓
-budget filter
-      ↓
-rank eligible candidates
-      ↓
-PRIMARY
-      │ failure / unavailable / insufficient
-      ▼
-STANDBY EQUIVALENT
-      │
-      ▼
-ALTERNATE / LOWER-COST / FREE
-      │
-      ▼
-LAST-KNOWN-GOOD
-      │
-      ▼
-LOCAL / OFFLINE where permitted
-```
-
-The same Agent may use different models for different delegated tasks; model identity must not become Agent identity or Twin identity.
-
-### Route policy should be configuration, not code
-
-Configuration Manager should version policy such as:
+### Route policy is configuration
 
 ```yaml
 model_routing:
   default_strategy: capability_first
-
   policies:
     twin_orchestration:
-      requires:
-        long_context: true
-        orchestration: true
-        delegation: true
-      primary_pool:
-        - class: frontier-orchestrator
-      standby_pool:
-        - class: long-context-generalist
+      requires: { long_context: true, orchestration: true, delegation: true }
+      primary_pool: [{ class: frontier-orchestrator }]
+      standby_pool: [{ class: long-context-generalist }]
       max_cost_per_call: tenant-policy
-      fallback:
-        allow_local: true
-
+      fallback: { allow_local: true }
     coding:
-      requires:
-        coding: strong
-        structured_output: true
-
+      requires: { coding: strong, structured_output: true }
     research:
-      requires:
-        research: true
-        citations: true
-        long_context: preferred
+      requires: { research: true, citations: true, long_context: preferred }
 ```
 
-Individual model names belong in the provider catalogue/compiled route projection, not in Agent manifests.
+Model names live in the provider catalogue/compiled route projection — never in Agent manifests.
 
 ### Admin placement
 
-The normal Workbench should expose:
-
-```text
-Work
-Intent
-Evidence
-Proposal
-Approval
-Outcome
-```
-
-not:
-
-```text
-GPT / Claude / Gemini / Kimi / Grok selector
-MCP server selector
-Salesforce vs HubSpot execution selector
-```
-
-Model controls belong under **Platform / Administration**, permission-aware:
-
-```text
-Platform
-  Connected Ecosystem
-  Integrations
-  Capabilities
-  AI Routing
-  Health
-  Usage / Cost
-  Governance
-
-Administration
-  provider allow/deny
-  model capability declarations
-  route policies
-  budget limits
-  benchmark/evaluation results
-  experimental pins
-  tenant overrides
-```
-
-Administration remains a projection over One Auth, Configuration Manager, Integration Manager, Capability Manager, OmniRoute and Observability—not another authoritative manager.
-
-The same principle applies to Knowledge, Memory, Automation and Pipelines: their configuration and health may be administered centrally, but their runtime functionality remains embedded in the Work/context that needs them.
+The Workbench exposes `Work · Intent · Evidence · Proposal · Approval · Outcome` — not model/MCP/provider selectors. Model controls live under **Platform/Administration** (provider allow/deny, capability declarations, route policies, budgets, benchmarks, experimental pins, tenant overrides). Administration is a projection over One Auth + control functions — never another authority.
 
 ## Migration, probes and rollback
 
 ### Migration from isolated managers
 
-The safest transition is **contract-first, shadow-write, compare, canary, then cut over**.
+Contract-first → shadow-write → compare → canary → cut over:
 
-**Freeze the canonical IDs and schemas first.** Define `ecosystem_resource`, `resource_edge`, `binding`, `capability`, `provenance`, `credential_binding`, lifecycle enums, event envelope and versioning rules. Managers stop inventing new IDs after this point.
-
-**Build the unified read/write library next.** All current registries should gain adapters to and from the canonical representation. Do not move physical stores yet.
-
-**Backfill resources with provenance.** Import existing MCP definitions, connectors, Skills, Agents, Plugins, Workflows, Automations, Spine Tools, model providers and host connections. Preserve old IDs as aliases.
-
-**Run semantic dedupe.** Separate true duplicates from alternate bindings. No record should be deleted merely because two tools map to one capability.
-
-**Shadow-write mutations.** Existing manager paths remain production authority, but every create/update/auth/health/config action also writes the new fabric/event contract.
-
-**Build comparison jobs.** For each tenant compare old registry results with the unified projection: enabled connectors, scopes, MCP routes, Agent availability, Skills, capability mappings and health.
-
-**Move Platform Manager to the new read projection.** It should be the first consumer because it is primarily an aggregate/read model.
-
-**Move Integration Manager mutations.** Make binding lifecycle canonical in the fabric while preserving old read APIs as compatibility projections.
-
-**Move Configuration Manager to revisioned desired state.** Compile existing config into effective projections rather than allowing runtime modules to independently interpret files.
-
-**Introduce Activation Hub.** Initially run it in explain/shadow mode:
-
-```text
-current runtime surface
-vs
-proposed active runtime projection
-```
-
-No change to execution until parity is demonstrated.
-
-**Switch Capability Resolver.** Agents/Skills should request semantic capabilities; provider/server selection moves behind the resolver.
-
-**Modernise MCP Pool.** Support MCP `2026-07-28` discovery/stateless calls plus legacy handshake clients; retain the current direct routes only as backplane compatibility. Official SDKs are explicitly designed to serve both eras during migration.
-
-**Move OmniRoute to capability-first CognitiveIntent.** Remove hard-coded model choices from Twin and Agent configuration.
-
-**Cut over tenant by tenant with feature flags.** Keep a fast `legacy_control_plane=true` rollback switch until the unified path proves stable.
+1. **Freeze canonical IDs/schemas** — `ecosystem_resource`, `resource_edge`, `binding`, `capability`, `provenance`, `credential_binding`, lifecycle enums, event envelope.
+2. **Unified read/write library** — adapters to/from canonical representation; no physical moves yet.
+3. **Backfill with provenance** — import all registries; preserve old IDs as aliases.
+4. **Semantic dedupe** — separate true duplicates from alternate bindings; nothing deleted for mapping to one capability.
+5. **Shadow-write mutations** — old paths remain authority; every mutation also writes the fabric contract.
+6. **Comparison jobs** — per tenant, old vs unified projection parity.
+7. **Platform Manager to new read projection** — first consumer.
+8. **Integration Manager mutations canonical** — old APIs become compatibility projections.
+9. **Configuration Manager to revisioned desired state** — compile effective projections.
+10. **Activation Hub in explain/shadow mode** — current vs proposed runtime surface; no execution change until parity.
+11. **Switch Capability Resolver** — Agents/Skills request semantic capabilities.
+12. **Modernise MCP Pool** — `2026-07-28` + legacy compatibility; direct routes become backplane.
+13. **OmniRoute to CognitiveIntent** — remove hard-coded model choices.
+14. **Cut over tenant by tenant with feature flags** — keep `legacy_control_plane=true` rollback until stable.
 
 ### MCP production probes
 
-Because the modern MCP protocol changed in July 2026, use **both modern and legacy checks**.
-
-Modern discovery:
+Modern discovery (`2026-07-28`):
 
 ```bash
-curl -sS \
-  -X POST "https://mcp.spineworkspace.com/mcp" \
+curl -sS -X POST "https://mcp.spineworkspace.com/mcp" \
   -H "Authorization: Bearer $MCP_TUNNEL_TOKEN" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json, text/event-stream" \
   -H "MCP-Protocol-Version: 2026-07-28" \
   -H "Mcp-Method: server/discover" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 1,
-    "method": "server/discover",
-    "params": {
-      "_meta": {
-        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
-        "io.modelcontextprotocol/clientCapabilities": {},
-        "io.modelcontextprotocol/clientInfo": {
-          "name": "iw-prod-probe",
-          "version": "1.0.0"
-        }
-      }
-    }
-  }'
+  -d '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"iw-prod-probe","version":"1.0.0"}}}}'
 ```
 
-That request shape follows the current MCP stateless-lifecycle examples.
+Modern `tools/list`: same envelope with `Mcp-Method: tools/list` and method `tools/list`.
 
-Modern `tools/list`:
+Legacy compatibility check (`initialize`, `protocolVersion: 2025-11-25`) must also pass.
 
-```bash
-curl -sS \
-  -X POST "https://mcp.spineworkspace.com/mcp" \
-  -H "Authorization: Bearer $MCP_TUNNEL_TOKEN" \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json, text/event-stream" \
-  -H "MCP-Protocol-Version: 2026-07-28" \
-  -H "Mcp-Method: tools/list" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 2,
-    "method": "tools/list",
-    "params": {
-      "_meta": {
-        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
-        "io.modelcontextprotocol/clientCapabilities": {},
-        "io.modelcontextprotocol/clientInfo": {
-          "name": "iw-prod-probe",
-          "version": "1.0.0"
-        }
-      }
-    }
-  }'
-```
-
-Legacy compatibility check:
-
-```bash
-curl -sS \
-  -X POST "https://mcp.spineworkspace.com/mcp" \
-  -H "Authorization: Bearer $MCP_TUNNEL_TOKEN" \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json, text/event-stream" \
-  -d '{
-    "jsonrpc": "2.0",
-    "id": 3,
-    "method": "initialize",
-    "params": {
-      "protocolVersion": "2025-11-25",
-      "capabilities": {},
-      "clientInfo": {
-        "name": "iw-legacy-probe",
-        "version": "1.0.0"
-      }
-    }
-  }'
-```
-
-Handshake-era versions through `2025-11-25` use `initialize`; modern clients should first probe `server/discover`.
-
-Proxy-specific checks:
-
-```bash
-# Known authenticated upstream: must reach only the registry binding.
-curl -i \
-  -X POST "https://mcp.spineworkspace.com/mcp/github" \
-  -H "Authorization: Bearer $MCP_TUNNEL_TOKEN" \
-  -H "Content-Type: application/json" \
-  -H "MCP-Protocol-Version: 2026-07-28" \
-  -H "Mcp-Method: tools/list" \
-  --data @probe-tools-list.json
-
-# Unknown server: authenticated request should be 404.
-curl -i \
-  -X POST "https://mcp.spineworkspace.com/mcp/does-not-exist" \
-  -H "Authorization: Bearer $MCP_TUNNEL_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{}'
-
-# No auth: must fail before vendor invocation.
-curl -i \
-  -X POST "https://mcp.spineworkspace.com/mcp/github" \
-  -H "Content-Type: application/json" \
-  -d '{}'
-```
-
-Additional required automated assertions:
+Proxy assertions:
 
 ```text
 disabled ID                   → not routable
@@ -1206,145 +740,89 @@ revoked credential            → deny
 wrong tenant                  → deny
 insufficient scope            → deny
 provider 302 to unknown host  → credential not forwarded
-upstream error                → credential not present in response/log
+upstream error                → credential absent from response/log
 write retry                   → same idempotency key
 ```
 
 ### Deployment canary
 
-For the Cloudflare gateway, prefer version upload + gradual deployment rather than an immediate 100% `wrangler deploy`. Cloudflare supports uploading an undeployed version with `wrangler versions upload`, then splitting traffic between two versions using `wrangler versions deploy`; it also supports version affinity and rollback.
-
-Example:
-
-```bash
-# Build a version without putting it on normal traffic.
-env -u CLOUDFLARE_API_TOKEN npx wrangler versions upload
-
-# Create a controlled split using the resulting version IDs/tags.
-env -u CLOUDFLARE_API_TOKEN npx wrangler versions deploy
-```
-
-A practical sequence is:
+`wrangler versions upload` → `wrangler versions deploy` gradual split:
 
 ```text
-0% + direct version probe
-→ small internal/customer-zero cohort
-→ low percentage
-→ broader percentage
-→ 100%
+0% + direct version probe → internal/customer-zero cohort
+→ low percentage → broader → 100%
 ```
 
-Use a stable tenant/workspace key for version affinity when evaluating a multi-request workflow, because otherwise successive requests can be routed to different Worker versions during a gradual deployment.
+Stable tenant/workspace version-affinity key for multi-request workflows during split.
 
-### Rollback plan
+### Rollback
 
-Code rollback:
-
-```text
-stop percentage increase
-→ return previous Worker to 100%
-→ mark new version quarantined
-```
-
-Graph/config rollback:
-
-```text
-publish previous config revision
-→ rebuild effective KV projections
-→ expire new activation projections
-```
-
-Database rollback should normally be **forward-fix**, not destructive reverse migration:
-
-```text
-expand schema
-→ dual read/write
-→ canary
-→ cut over
-→ only later remove old fields
-```
-
-This is particularly important because Workers deployment history does not roll back D1/KV/R2/DO state.
-
-Credential rollback should never reactivate a known-compromised secret. Rotate again or move to a still-valid overlapping credential.
+Code: stop percentage → previous version to 100% → mark new version quarantined.
+Graph/config: publish previous config revision → rebuild KV projections → expire new activation projections.
+Database: **forward-fix**, expand → dual read/write → canary → cut over → remove old fields later (Worker versions don't roll back state).
+Credential: never reactivate a compromised secret — rotate again or move to a valid overlapping credential.
 
 ## Roadmap and priority security controls
 
-### Prioritised implementation roadmap
+### Prioritised roadmap
 
-The estimates below are architectural T-shirt sizes, not calendar promises. They assume an existing team familiar with the current Workers gateway and existing managers.
-
-| Milestone | Primary owners | Effort | Deliverable | Acceptance criteria |
-|---|---|---:|---|---|
-| **Canonical fabric contract** | Platform Architecture + Data/Spine | **M** | Resource/edge/binding/provenance schemas, lifecycle enums, event envelope, ID/alias policy | All existing MCP/connector/Skill/Agent/Workflow types representable without losing current IDs; schema versioned; architecture review signed off |
-| **Shared graph + projections** | Platform + Data | **L** | D1-backed ecosystem core, compiled KV projections, backfill adapters | Existing registries imported; no secret values; dedupe report generated; old/new inventory counts explainably reconcile |
-| **Security and Integration convergence** | Integrations + IAM/Security | **L** | Integration Manager uses canonical bindings; vault refs; fail-closed resolver; durable audit | Wrong tenant/scope/revoked/missing secret all deny; no vendor credential in logs/KV graph; durable event exists for every proxy call |
-| **MCP Pool modernisation** | MCP Runtime + Platform | **M/L** | Modern `2026-07-28` + legacy compatibility, health levels, proxy rules | `server/discover`, modern `tools/list`, legacy `initialize`, known/unknown/disabled/missing-credential probes all pass |
-| **Activation Hub runtime projection** | Agent Runtime + Platform | **XL** | Work/principal-scoped active projection and readiness engine | Twin receives only relevant Agents/Skills/capabilities; inactive ecosystem resources stay out of prompt/tool surface; projection is reproducible from config revision |
-| **Semantic capability cut-over** | Capability + Agent Runtime | **XL** | Agents/Skills use CapabilityIntent rather than server/provider IDs | Representative Sales/CS/Engineering flows run without provider-specific names in Agent/Skill code; alternate binding can be switched without Agent changes |
-| **OmniRoute capability-first routing** | AI Platform | **L** | CognitiveIntent schema, capability catalogue, primary/standby/fallback policy | Twin/Agent code has no required model picker; route explanation records why model was selected; provider failure triggers compliant fallback |
-| **Unified observability and reconciliation** | SRE + Spine | **L** | End-to-end trace/audit/reconcile views | One correlation ID traces Twin → Agent → model → capability → provider → reconciliation; unconfirmed external writes visibly remain unreconciled |
-| **Administration projection** | Platform UI + IAM | **M/L** | Permission-aware control-plane UI over shared APIs | No separate Admin data model; unauthorised controls absent/denied; configuration changes generate normal audited revisions |
-| **Legacy manager retirement** | Platform + all owners | **L** | Remove duplicate registries and old mutation paths | No production writes to old manager stores; compatibility APIs are read projections or deleted; rollback window formally closed |
+| Milestone | Effort | Deliverable | Acceptance |
+|---|---:|---|---|
+| **Canonical fabric contract** | M | Resource/edge/binding/provenance schemas, lifecycle enums, event envelope, ID/alias policy | All existing types representable without losing current IDs |
+| **Shared graph + projections** | L | D1 ecosystem core, compiled KV projections, backfill adapters | Registries imported; no secret values; dedupe report; counts reconcile |
+| **Security + Integration convergence** | L | Canonical bindings, vault refs, fail-closed resolver, durable audit | Wrong tenant/scope/revoked/missing all deny; no creds in logs/KV/graph |
+| **MCP Pool modernisation** | M/L | `2026-07-28` + legacy compat, health levels, proxy rules | discover/list/initialize + negative probes pass |
+| **Activation Hub projection** | XL | Work/principal-scoped active projection | Twin sees only relevant surface; reproducible from config revision |
+| **Semantic capability cut-over** | XL | Agents/Skills use CapabilityIntent | Representative flows run without provider names; binding switch without Agent changes |
+| **OmniRoute capability routing** | L | CognitiveIntent schema, route policy | No required model picker; route explanations recorded; compliant fallback |
+| **Unified observability + reconciliation** | L | End-to-end trace/audit/reconcile | One correlation ID spans Twin→model→capability→provider→reconcile |
+| **Administration projection** | M/L | Permission-aware control UI | No separate Admin data model; audited revisions |
+| **Legacy manager retirement** | L | Remove duplicate registries/mutation paths | No production writes to old stores |
 
 ### Immediate order
 
-The highest-value sequence is:
-
 ```text
 Canonical graph/event contract
-        ↓
-credential + tenant + durable-audit hardening
-        ↓
-shared ecosystem graph / shadow writes
-        ↓
-modern MCP compatibility + health
-        ↓
-Activation Hub projection
-        ↓
-semantic Capability Resolver cut-over
-        ↓
-OmniRoute capability routing
-        ↓
-unified observability/admin
-        ↓
-retire isolated manager state
+→ credential + tenant + durable-audit hardening
+→ shared ecosystem graph / shadow writes
+→ modern MCP compatibility + health
+→ Activation Hub projection
+→ semantic Capability Resolver cut-over
+→ OmniRoute capability routing
+→ unified observability/admin
+→ retire isolated manager state
 ```
 
-Do **not** start with a broad UI rewrite. The Administration and Platform surfaces should be rebuilt after the shared contracts exist, otherwise the UI merely codifies today's isolated manager boundaries.
+Do **not** start with a broad UI rewrite.
 
 ### Security and compliance priorities
 
-| Priority | Control | Owner | Evidence / acceptance |
-|---|---|---|---|
-| **P0** | Rotate any credentials/tokens exposed in transcripts or logs | Security + Integration | Old token demonstrably invalid; rotation event recorded |
-| **P0** | Remove raw vendor secrets from shared KV/audit/graph stores | Security + Platform | Repository/runtime scan; no secret value fields; tests inject canary secret and prove non-appearance |
-| **P0** | Fail closed on missing/expired/revoked/mismatched credentials | Integration | Automated negative test suite |
-| **P0** | Enforce tenant/workspace scope from One Auth principal on every binding/resolution | IAM + Capability | Cross-tenant test matrix returns deny |
-| **P0** | Durable audit ledger for proxy, policy, approval and consequential calls | Platform + Security | Every test invocation has D1 audit event + correlation ID |
-| **P0** | Redact request/response headers, cookies, bearer tokens and provider errors | MCP + SRE | Secret-canary tests show zero leakage |
-| **P0** | Restrict MCP proxy targets to generated/approved registry entries | MCP Runtime | Arbitrary URL/SSRF tests fail |
-| **P0** | Protect direct backplane routes; normal writes use CapabilityIntent/Govern | Capability + MCP | Agent runtime has no provider-specific write path |
-| **P0** | Idempotency for consequential retries | Hermes + Integrations | Duplicate queued/retried request produces one external effect |
-| **P0** | Explicitly classify Perplexity Web cookie provider as host-session/experimental | AI Platform + Legal/Security | Cannot become mandatory production route; official-provider fallback configured; Perplexity API/site separation documented |
-| **P1** | Short-lived machine identity for Infisical/Vault where possible | Security | Static bootstrap credentials reduced; expiry/renewal tested |
-| **P1** | Dual-phase credential rotation | Security + Integration | New credential canary passes before old credential revocation |
-| **P1** | Workload identity/mTLS for host runtime/service-to-service links | Platform Security | Workload identity visible in audit; unauthorised workload denied |
-| **P1** | Deny-by-default capability/policy profiles for writes | Governance | Unknown capability/binding cannot execute |
-| **P1** | Rate limits, timeout/budget controls and circuit breakers | MCP + SRE | Provider failure cannot cascade across tenant/runtime |
-| **P1** | Audit integrity monitoring and independent export | Security/SRE | Audit-write failures alert; external/cold export verified |
-| **P1** | Canary deployment + version affinity + tested rollback | SRE | Version-specific smoke suite and rollback exercise complete |
-| **P1** | DLQ and reconciliation backlog alerts | Automation/SRE | Forced failure reaches DLQ; alert fires; replay is idempotent |
-| **P2** | Data residency and retention policies per ecosystem object class | Security/Compliance | Tenant policy maps to storage/retention configuration |
-| **P2** | Tamper-evident audit checkpointing | Security | Hash-chain/signed checkpoint verification job passes |
-| **P2** | Plugin/Skill publisher trust and signing | Ecosystem | Unsigned/untrusted packages visibly classified or blocked by policy |
-| **P2** | Continuous capability and model evaluation | AI + Capability | Route eligibility tied to evaluated abilities rather than model labels |
-| **P2** | Formal compliance evidence exports | Governance + Security | Evidence package reconstructs principal → decision → execution → reconciliation |
+| Priority | Control | Evidence |
+|---|---|---|
+| **P0** | Rotate credentials exposed in transcripts/logs | Old token invalid; rotation event recorded |
+| **P0** | Remove raw vendor secrets from shared KV/audit/graph | Canary-secret tests prove non-appearance |
+| **P0** | Fail closed on missing/expired/revoked/mismatched credentials | Automated negative test suite |
+| **P0** | Tenant/workspace scope from One Auth principal on every resolution | Cross-tenant deny matrix |
+| **P0** | Durable audit ledger for proxy/policy/approval/consequential calls | D1 event + correlation ID per invocation |
+| **P0** | Redact headers, cookies, tokens, provider errors | Secret-canary tests show zero leakage |
+| **P0** | Proxy targets restricted to approved registry entries | Arbitrary URL/SSRF tests fail |
+| **P0** | Backplane routes protected; writes use CapabilityIntent/Govern | No provider-specific write path in Agent runtime |
+| **P0** | Idempotency for consequential retries | Duplicate retry → one external effect |
+| **P0** | Perplexity Web classified host-session/experimental | Not a mandatory production route; official fallback configured |
+| **P1** | Short-lived machine identity for vault access | Static bootstrap reduced; renewal tested |
+| **P1** | Dual-phase credential rotation | New canary passes before old revoked |
+| **P1** | Workload identity/mTLS for host runtimes | Identity in audit; unauthorised denied |
+| **P1** | Deny-by-default capability/policy profiles for writes | Unknown capability cannot execute |
+| **P1** | Rate limits, budgets, circuit breakers | Provider failure cannot cascade |
+| **P1** | Audit integrity monitoring + independent export | Audit-write failures alert; cold export verified |
+| **P1** | Canary deploy + version affinity + tested rollback | Smoke suite + rollback exercise |
+| **P1** | DLQ and reconciliation backlog alerts | Forced failure reaches DLQ; idempotent replay |
+| **P2** | Residency/retention per object class | Tenant policy → storage config |
+| **P2** | Tamper-evident audit checkpointing | Hash-chain/signed checkpoint verification |
+| **P2** | Plugin/Skill publisher trust and signing | Unsigned packages classified/blocked |
+| **P2** | Continuous capability/model evaluation | Route eligibility tied to evaluated abilities |
+| **P2** | Formal compliance evidence exports | Reconstruct principal→decision→execution→reconciliation |
 
-### Final architecture decision
-
-The architecture is now frozen around this statement:
+## Final architecture decision
 
 > **The Connected Ecosystem is the substrate; the managers are control functions over it. Platform Manager is the unified projection of platform state. Configuration Manager versions desired state. Integration Manager manages external and host-connected bindings. Activation Hub produces the minimal runtime projection needed by the current principal and Work. Capability Manager provides one semantic graph over Skills, Tools, MCPs, connectors, APIs, Agents, Workflows and permissions. MCP Pool is the protocol/access backplane, not the business-programming surface. Knowledge and Memory contribute governed context to the same ecosystem without becoming truth stores. Automation and Pipelines react to the same event and capability fabric. Governance controls consequential actions. Observability consumes the same event/trace lineage. Administration is a permission-aware projection over those functions, not another authority. One Auth establishes principal authority; Spine Fabric owns operational truth; Spine Tools expose IW-native capabilities; Twin coordinates the Agent Fleet; Agents use Skills, Workflows and Code Mode; OmniRoute automatically supplies capability-suitable model compute; Capability Resolver independently selects execution bindings; Govern and Hermes authorize and execute; Observe and Reconcile prove the effect back into Spine.**
-
-This preserves the existing architecture rather than replacing it. It also preserves the agreed Perplexity boundary: Perplexity can remain the ecosystem discovery/composition intelligence, but identity, truth, policy, credentials, execution and reconciliation remain behind the governed IntegrateWise control plane.

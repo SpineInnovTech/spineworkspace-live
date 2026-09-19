@@ -46,6 +46,12 @@ interface ProxyAudit {
   missing_vars?: string[];
 }
 
+// Resolved vendor credentials live in process memory only — never in KV,
+// never in the MCP_CACHE telemetry namespace, never in the graph.
+// (canonical/22: fail-closed credential boundaries)
+const SECRET_TTL_MS = 60_000;
+const secretCache = new Map<string, { value: string; exp: number }>();
+
 async function resolveSecret(
   env: SpineGatewayEnv,
   name: string
@@ -54,12 +60,9 @@ async function resolveSecret(
   const direct = (env as unknown as Record<string, string | undefined>)[name];
   if (direct) return direct;
 
-  // 2. KV cache (5 min)
-  const cacheKey = `secret:${name}`;
-  if (env.MCP_CACHE) {
-    const hit = await env.MCP_CACHE.get(cacheKey);
-    if (hit) return hit;
-  }
+  // 2. In-process cache (per-isolate, 60s)
+  const hit = secretCache.get(name);
+  if (hit && hit.exp > Date.now()) return hit.value;
 
   // 3. Infisical vault
   if (!env.INFISICAL_TOKEN) return null;
@@ -72,9 +75,7 @@ async function resolveSecret(
   if (!r.ok) return null;
   const d = (await r.json()) as { secret?: { secretValue?: string } };
   const value = d.secret?.secretValue ?? null;
-  if (value && env.MCP_CACHE) {
-    await env.MCP_CACHE.put(cacheKey, value, { expirationTtl: 300 });
-  }
+  if (value) secretCache.set(name, { value, exp: Date.now() + SECRET_TTL_MS });
   return value;
 }
 
