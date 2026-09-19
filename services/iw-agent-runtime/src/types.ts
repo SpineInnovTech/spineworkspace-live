@@ -80,7 +80,7 @@ export interface TwinState {
 export interface Env {
   // Durable Object namespaces
   TWIN_AGENT: DurableObjectNamespace;
-  CONFIGURATION_AGENT: DurableObjectNamespace;
+  CONFIGURATION_AGENT?: DurableObjectNamespace;
   TENANT_BRAIN: DurableObjectNamespace;
 
   // Databases & storage
