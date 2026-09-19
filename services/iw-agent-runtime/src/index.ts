@@ -8,6 +8,7 @@ import { SchemaAgent } from "./agents/schema-agent";
 import { TriageAgent } from "./agents/triage-agent";
 import { CollaborationLogAgent } from "./agents/collaboration-log-agent";
 import { AdaptiveAutotunerAgent } from "./agents/adaptive-autotuner-agent";
+import { ConfigurationAgent } from "./agents/configuration-agent";
 import { TenantBrainDO } from "./tenant-brain-do";
 import { AISDKRuntime } from "./runtime";
 
@@ -15,7 +16,14 @@ console.log("[Runtime Worker] Loading index.ts...");
 
 // Export Durable Object / Agent classes for Cloudflare registration.
 export { TwinAgent, TenantBrainDO };
-export { DiscoveryAgent, SchemaAgent, TriageAgent, CollaborationLogAgent, AdaptiveAutotunerAgent };
+export {
+  DiscoveryAgent,
+  SchemaAgent,
+  TriageAgent,
+  CollaborationLogAgent,
+  AdaptiveAutotunerAgent,
+  ConfigurationAgent,
+};
 export { AISDKRuntime } from "./runtime";
 export type {
   RuntimeInvocationRequest,
@@ -134,7 +142,8 @@ app.get("/health", async (c) => {
     service: "iw-agent-runtime",
     status: "ok",
     environment: c.env.ENVIRONMENT || "development",
-    note: "Twin runtime is 100% Cloudflare-native (D1/KV/AI/DO/service bindings). No Hostinger VPS.",
+    note:
+      "Legacy Cloudflare Twin fallback. Canonical Twin runtime is Hermes Agent per ADR-2026-09-19-01; keep this path only during verified cutover.",
   };
 
   const services = [
