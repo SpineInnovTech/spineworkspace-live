@@ -31,9 +31,14 @@ export interface Agent {
 }
 
 export interface AgentConfig {
-  model?: string;
-  temperature?: number;
-  maxTokens?: number;
+  /**
+   * Runtime configuration is semantic. Model/provider selection is hidden
+   * beneath the Twin and resolved automatically by the intelligence router.
+   */
+  runtime?: "hermes";
+  skills?: string[];
+  capabilities?: string[];
+  toolsets?: string[];
   systemPrompt?: string;
   tools: AgentTool[];
   memoryConfig?: {
