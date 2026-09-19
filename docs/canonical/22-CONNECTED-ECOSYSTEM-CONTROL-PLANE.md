@@ -8,7 +8,7 @@
 
 The central architectural recommendation is to **stop treating Platform Manager, Configuration Manager, Integration Manager, Activation Hub, Capability Manager, MCP Pool, AI Models/OmniRoute, Knowledge, Memory, Automation, Pipelines, Governance, Observability, and Administration as independent product silos**. They are **control functions over one logical Connected Ecosystem Fabric**.
 
-One Auth supplies principal authority; the Connected Ecosystem contains connections, MCPs, tools, Skills, Agents, Plugins, Workflows and Automations; Capability Fabric provides semantic execution abstraction; Govern and Hermes control consequential execution; Spine owns operational truth; Memory owns continuity; Storage owns physical persistence; Spine Tools expose first-party governed capabilities. Perplexity MCP can discover and compose this ecosystem, but must not become the owner of identity, credentials, business truth, policy, memory authority or execution; `iw-spine` remains the governed capability gateway.
+One Auth supplies principal authority; the Connected Ecosystem contains connections, MCPs, tools, Skills, Agents, Plugins, Workflows and Automations; Capability Fabric provides semantic execution abstraction; Govern and Execution Engine control consequential execution; Spine owns operational truth; Memory owns continuity; Storage owns physical persistence; Spine Tools expose first-party governed capabilities. Perplexity MCP can discover and compose this ecosystem, but must not become the owner of identity, credentials, business truth, policy, memory authority or execution; `iw-spine` remains the governed capability gateway.
 
 The architectural unit:
 
@@ -54,7 +54,7 @@ Plugins
                │                               │
              Model                  One Auth + Governance
                                                │
-                                             Hermes
+                                             Execution Engine
                                                │
                                   MCP / Connector / Tool
                                                │
@@ -78,7 +78,7 @@ Plugins
 | **Credentials are references, never graph values** | Agents, Twin, Skills, Plugins and clients never receive vendor secrets. |
 | **Persist broadly; activate narrowly** | Being discovered/installed/connected does not mean appearing in every runtime. |
 | **Twin/Agents do not choose providers** | Capability Resolver chooses execution binding; OmniRoute separately chooses model compute. |
-| **Execution is not completion** | Govern → Hermes → provider → Observe → Reconcile → Spine is the consequential-action lifecycle. |
+| **Execution is not completion** | Govern → Execution Engine → provider → Observe → Reconcile → Spine is the consequential-action lifecycle. |
 
 ### Assumptions
 
@@ -293,7 +293,7 @@ sequenceDiagram
     participant AH as Activation Hub
     participant RT as Active Runtime Projection
 
-    H->>IM: Discover MCP / Connector / Plugin / Skill / Agent / Workflow
+    EE->>IM: Discover MCP / Connector / Plugin / Skill / Agent / Workflow
     IM->>IM: Fingerprint + identify + normalize
     IM->>ECO: Lookup source/manifest fingerprint
     ECO-->>IM: Existing identity or new resource_id
@@ -335,7 +335,7 @@ sequenceDiagram
     participant CR as Capability Resolver
     participant OA as One Auth
     participant G as Govern
-    participant H as Hermes
+    participant EE as Execution Engine
     participant MP as MCP Pool / Connector / Spine Tool
     participant P as Provider
     participant R as Observe + Reconcile
@@ -359,12 +359,12 @@ sequenceDiagram
     G-->>CR: Allow / deny / approval-required
 
     alt Allowed or approved
-        CR->>H: Execute authorized intent
-        H->>MP: Invoke chosen MCP / connector / Spine Tool
+        CR->>EE: Execute authorized intent
+        EE->>MP: Invoke chosen MCP / connector / Spine Tool
         MP->>P: Inject provider credential server-side
         P-->>MP: Provider result
-        MP-->>H: Invocation result + evidence metadata
-        H->>R: Observe intended effect
+        MP-->>EE: Invocation result + evidence metadata
+        EE->>R: Observe intended effect
         R->>P: Verify provider state where needed
         P-->>R: Observed state
         R->>S: Reconcile outcome + evidence
@@ -613,7 +613,7 @@ One trace/correlation lineage per operation:
 
 ```text
 user request → Twin → delegated Agent → OmniRoute call
-→ CapabilityIntent → resolver → policy decision → Hermes
+→ CapabilityIntent → resolver → policy decision → Execution Engine
 → MCP/connector call → provider → reconciliation → Spine update
 ```
 
@@ -825,4 +825,4 @@ Do **not** start with a broad UI rewrite.
 
 ## Final architecture decision
 
-> **The Connected Ecosystem is the substrate; the managers are control functions over it. Platform Manager is the unified projection of platform state. Configuration Manager versions desired state. Integration Manager manages external and host-connected bindings. Activation Hub produces the minimal runtime projection needed by the current principal and Work. Capability Manager provides one semantic graph over Skills, Tools, MCPs, connectors, APIs, Agents, Workflows and permissions. MCP Pool is the protocol/access backplane, not the business-programming surface. Knowledge and Memory contribute governed context to the same ecosystem without becoming truth stores. Automation and Pipelines react to the same event and capability fabric. Governance controls consequential actions. Observability consumes the same event/trace lineage. Administration is a permission-aware projection over those functions, not another authority. One Auth establishes principal authority; Spine Fabric owns operational truth; Spine Tools expose IW-native capabilities; Twin coordinates the Agent Fleet; Agents use Skills, Workflows and Code Mode; OmniRoute automatically supplies capability-suitable model compute; Capability Resolver independently selects execution bindings; Govern and Hermes authorize and execute; Observe and Reconcile prove the effect back into Spine.**
+> **The Connected Ecosystem is the substrate; the managers are control functions over it. Platform Manager is the unified projection of platform state. Configuration Manager versions desired state. Integration Manager manages external and host-connected bindings. Activation Hub produces the minimal runtime projection needed by the current principal and Work. Capability Manager provides one semantic graph over Skills, Tools, MCPs, connectors, APIs, Agents, Workflows and permissions. MCP Pool is the protocol/access backplane, not the business-programming surface. Knowledge and Memory contribute governed context to the same ecosystem without becoming truth stores. Automation and Pipelines react to the same event and capability fabric. Governance controls consequential actions. Observability consumes the same event/trace lineage. Administration is a permission-aware projection over those functions, not another authority. One Auth establishes principal authority; Spine Fabric owns operational truth; Spine Tools expose IW-native capabilities; Twin coordinates the Agent Fleet; Agents use Skills, Workflows and Code Mode; OmniRoute automatically supplies capability-suitable model compute; Capability Resolver independently selects execution bindings; Govern and Execution Engine authorize and execute; Observe and Reconcile prove the effect back into Spine.**
