@@ -6,11 +6,14 @@ import { withAgentTurn } from "./tracing";
 import type { ChatParams, Env, SessionLogParams, TwinState } from "./types";
 
 /**
- * TWIN RUNTIME = 100% CLOUDFLARE ONLY
- * - Hostinger VPS is not used here.
- * - No n8n, no Hermes (removed per directive; Twin is the sole full agent).
- * - Pure CF: D1 (via bindings), KV, Workers AI, Durable Objects (SQLite), service bindings.
- * This file + TenantBrainDO + ecosystem/ = the complete Twin.
+ * LEGACY / FALLBACK TWIN IMPLEMENTATION.
+ *
+ * Founder canon ADR-2026-09-19-01 establishes Hermes Agent as the initial
+ * canonical Twin runtime and the sole Human↔AI coordination surface.
+ *
+ * Keep this Cloudflare implementation operational only during verified cutover
+ * and fallback. Do not expand it into a second user-facing Twin. Its continuity,
+ * governance, and capability contracts remain useful as migration requirements.
  */
 
 export const TWIN_SYSTEM_PROMPT_BASE = `
