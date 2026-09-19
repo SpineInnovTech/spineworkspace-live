@@ -26,7 +26,7 @@ Connected Ecosystem Fabric
 + Capability Fabric
 + One Auth
 + Control Functions
-+ Govern / Hermes
++ Govern / Execution Engine
 + Memory / Knowledge / Storage
 + Model Routing
 + Observe / Reconcile
@@ -40,74 +40,63 @@ It is one operating system around **Work and Business Context**.
 
 # 2. The fundamental architecture
 
+Models, providers, MCP servers, tools and agents are **not** product-level architecture. The user does not interact with "AI Models", model routes, model classes or individual Agents. **The Twin is the AI.** Everything else is implementation underneath the Twin.
+
 ```text
-                              HUMAN
-                                │
-                         intent / decision
-                         feedback / approval
-                                │
-                                ▼
-                       ┌─────────────────┐
-                       │      TWIN       │
-                       │                 │
-                       │ Human ↔ AI      │
-                       │ Coordinator     │
-                       └────────┬────────┘
-                                │
-                 Work + Business Context + OODA
-                                │
-                                ▼
-                         ACTIVATION HUB
-                                │
-                     Active Runtime Projection
-                                │
-                                ▼
-                         AUTHORIZED AGENT FLEET
-                                │
-              Role · Domain · Specialist Agents
-                                │
-                   Skills · Workflows · Code Mode
-                                │
-                 ┌──────────────┴──────────────┐
-                 │                             │
-                 ▼                             ▼
-          CognitiveIntent               CapabilityIntent
-                 │                             │
-                 ▼                             ▼
-             OmniRoute                  Capability Fabric
-                 │                             │
-                 ▼                             ▼
-      Capability-suitable model       Eligible runtime binding
-                                               │
-                         ┌─────────────────────┼─────────────────────┐
-                         │                     │                     │
-                         ▼                     ▼                     ▼
-                     MCP / Tool            Connector/API         Spine Tool
-                         │                     │                     │
-                         └─────────────────────┼─────────────────────┘
-                                               │
-                                         ONE AUTH
-                                               │
-                                          GOVERN
-                                               │
-                                          HERMES
-                                               │
-                                          EXECUTE
-                                               │
-                                  OBSERVE → RECONCILE
-                                               │
-                                               ▼
-                                         SPINE FABRIC
-                                               │
-                              Work · Context · KPI · Signal
-                              Decision · Evidence · Outcome
-                                               │
-                                               ▼
-                                              TWIN
-                                               │
-                                               ▼
-                                             HUMAN
+                         HUMAN
+                           ↕
+                    ┌─────────────┐
+                    │    TWIN     │
+                    │             │
+                    │  HERMES v1  │
+                    └──────┬──────┘
+                           │
+              ┌────────────┴────────────┐
+              │                         │
+         IW DOCTRINES               CONTINUITY
+         IW CANONS                  MEMORY
+         POLICIES                   HISTORY
+         PRINCIPLES                 DECISIONS
+         BUSINESS RULES             LEARNING
+              │                         │
+              └────────────┬────────────┘
+                           │
+                    BUSINESS CONTEXT
+                         + WORK
+                           │
+                           ▼
+                         OODA
+                           │
+              Understand / Plan / Coordinate
+                           │
+                           ▼
+                     DELEGATION
+                           │
+          ┌────────────────┼────────────────┐
+          ▼                ▼                ▼
+      Role Agents      Domain Agents   Specialist Agents
+          │                │                │
+          └────────────────┼────────────────┘
+                           │
+                   results return
+                           │
+                           ▼
+                          TWIN
+                           │
+              synthesis / decision /
+              proposal / explanation
+                           │
+                           ↕
+                         HUMAN
 ```
+
+The product surface is simply:
+
+```text
+Human ↔ Twin
+```
+
+The Twin may internally use whatever cognitive compute is necessary, but this is infrastructure — equivalent to selecting a CPU, database replica or execution node. The human should neither know nor care.
 
 This is the core runtime loop.
 
@@ -162,6 +151,73 @@ Human → Tool
 Those may be exposed as developer/debugging interfaces, but they are not the normal product architecture.
 
 The human experiences **one AI counterpart: the Twin**.
+
+### Initial Twin = Hermes
+
+For the initial implementation, the SpineWorkspace Twin is **Hermes**, instantiated with IntegrateWise doctrines, canonical architecture, operating principles, Business Context and continuity.
+
+Hermes is not starting as a generic assistant. Its effective identity is:
+
+```text
+Hermes runtime
++
+IntegrateWise doctrines
++
+IntegrateWise canons
++
+Workspace configuration
++
+User role/context
++
+Spine Business Context
++
+Work
++
+Personal continuity
++
+Workspace continuity
++
+Organizational continuity
++
+Agent Fleet
++
+Connected Ecosystem
+=
+TWIN
+```
+
+### Hermes is not the product identity
+
+One important abstraction is preserved:
+
+```text
+Externally:            TWIN
+Internally at V1:      Twin Runtime = Hermes
+```
+
+Later, Hermes could theoretically be replaced or substantially changed without changing the product contract.
+
+```text
+Twin ≠ Hermes forever
+Twin ≠ any model
+Twin = persistent product identity
+
+Hermes = initial Twin runtime
+Models = hidden cognitive compute
+```
+
+This prevents another provider/runtime dependency from becoming architecture.
+
+### Naming collision — resolved
+
+Hermes is now the initial Twin runtime, while the existing governed consequential-execution component was also called Hermes. Those do not remain the same architectural name:
+
+```text
+Hermes           = initial Twin intelligence/orchestration runtime
+Execution Engine = governed consequential execution runtime
+```
+
+Everywhere earlier drafts said "Hermes" for execution, read **Execution Engine**.
 
 ---
 
@@ -508,7 +564,7 @@ One Auth
 Governance
 Approval
 Audit
-Hermes
+Execution Engine
 Observe
 Reconcile
 Spine update
@@ -1219,7 +1275,33 @@ They must not be collapsed.
 
 ---
 
-# 33. Automatic model routing
+# 33. Automatic model routing — implementation layer only
+
+Models are **invisible implementation-level cognitive compute**, automatically selected underneath the runtime. Even the earlier representation:
+
+```text
+Agent
+ ↓
+CognitiveIntent
+ ↓
+OmniRoute
+ ↓
+Model
+```
+
+is too implementation-oriented for the platform/product canon. At the canonical level it is simply:
+
+```text
+Twin
+  ↓
+required cognition
+  ↓
+intelligence runtime
+  ↓
+result
+```
+
+No special model is visually elevated. Under the hood, engineering implements OmniRoute's capability-first routing — that belongs to the runtime implementation specification, not the SpineWorkspace product model.
 
 Users do not choose models in normal SpineWorkspace operation.
 
@@ -1291,7 +1373,7 @@ Policy / Governance
        ↓
 approval if required
        ↓
-Hermes
+Execution Engine
        ↓
 Connector / MCP / API / Spine Tool
        ↓
@@ -1329,7 +1411,7 @@ Human approves / rejects
      ↓
 Govern
      ↓
-Hermes
+Execution Engine
      ↓
 Execution
      ↓
@@ -1402,7 +1484,7 @@ Human
 → CapabilityIntent
 → resolver
 → policy
-→ Hermes
+→ Execution Engine
 → MCP / connector
 → provider
 → reconciliation
@@ -1585,6 +1667,27 @@ Platform Manager projects all five together.
 
 ```text
 Human
+  ↕
+Twin
+[Hermes + IW Canon + Doctrines + Continuity]
+  ↕
+Agent Fleet
+  ↕
+Connected Ecosystem
+  ↕
+Governed Execution
+  ↕
+Spine
+  ↕
+Twin
+  ↕
+Human
+```
+
+The expanded form, for the runtime implementation specification:
+
+```text
+Human
    ↓
 Twin
    ↓
@@ -1598,32 +1701,64 @@ Twin delegates
    ↓
 Agents use Skills / Workflows / Code Mode
    ↓
-   ├──────────────────────────────┐
-   │                              │
-CognitiveIntent             CapabilityIntent
-   │                              │
-OmniRoute                  Capability Fabric
-   │                              │
-Model                      Eligible binding
-                                  │
-                         One Auth / Govern
-                                  │
-                               Hermes
-                                  │
-                   MCP / Connector / Tool
-                                  │
-                               Provider
-                                  │
-                         Observe/Reconcile
-                                  │
-                                Spine
-                                  │
-                                  ▼
-                                Twin
-                                  │
-                                  ▼
-                                Human
+CapabilityIntent
+   ↓
+Capability Fabric → Eligible binding
+   ↓
+One Auth / Govern
+   ↓
+Execution Engine
+   ↓
+MCP / Connector / Tool → Provider
+   ↓
+Observe / Reconcile
+   ↓
+Spine
+   ↓
+Twin
+   ↓
+Human
 ```
+
+The Twin owns the entire AI coordination loop end to end:
+
+```text
+Observe
+   ↓
+Understand Business Context
+   ↓
+Understand Work
+   ↓
+Recall continuity
+   ↓
+Apply doctrines + canon
+   ↓
+Reason
+   ↓
+Determine required responsibilities
+   ↓
+Delegate to Agent Fleet
+   ↓
+Agents use Skills / Tools / MCP / Workflows
+   ↓
+Receive results
+   ↓
+Reconcile findings
+   ↓
+Decide / propose
+   ↓
+Request human decision when required
+   ↓
+Coordinate execution
+   ↓
+Observe outcome
+   ↓
+Update continuity
+   ↓
+Communicate with Human
+```
+
+Agents never become peers of the human. The Twin owns delegation, context given to an Agent, Agent selection, coordination between Agents, conflicts between Agent outputs, result synthesis, and interaction with the human. The Agent owns only its delegated responsibility.
 
 ---
 
@@ -1643,7 +1778,9 @@ Model                      Eligible binding
 
 > **OmniRoute automatically supplies capability-suitable model compute. The Capability Resolver independently supplies capability-suitable execution bindings. The user does not manage either selection.**
 
-> **Govern and Hermes control consequential execution. Observe and Reconcile prove what happened. Spine records the resulting operational truth. The result returns through the Twin to the human.**
+> **Govern and the Execution Engine control consequential execution. Observe and Reconcile prove what happened. Spine records the resulting operational truth. The result returns through the Twin to the human.**
+
+> **The human interacts only with the Twin. Initially, the Twin is powered by Hermes, grounded in IntegrateWise doctrines, canonical architecture, Business Context, Work and continuity. The Twin performs the complete intelligence and coordination loop — OODA, reasoning, delegation, synthesis, approvals and communication. The Twin delegates bounded responsibilities to its authorized Agent Fleet; Agents use Skills, Workflows, MCPs, tools and semantic capabilities programmatically and return their results to the Twin. Models are invisible implementation-level cognitive compute, automatically selected underneath the runtime. No model, Agent, MCP, Skill or provider becomes a separate human-facing AI surface.**
 
 ## Final compressed canon
 
@@ -1651,35 +1788,19 @@ Model                      Eligible binding
                     HUMAN
                       ↕
                      TWIN
-          Human–AI Coordination Boundary
+   [Hermes + IW Canon + Doctrines + Continuity]
                       ↕
                   AGENT FLEET
                       ↕
-      Skills · Workflows · Code Mode · Memory
-                      ↕
               CONNECTED ECOSYSTEM
                       ↕
-          Capability Fabric / Activation
-              ↙                 ↘
-      CognitiveIntent       CapabilityIntent
-            ↓                     ↓
-        OmniRoute              Resolver
-            ↓                     ↓
-          Model          MCP / Connector / Tool
-                                  ↓
-                         One Auth / Govern
-                                  ↓
-                               Hermes
-                                  ↓
-                              Execute
-                                  ↓
-                       Observe / Reconcile
-                                  ↓
-                             SPINE FABRIC
-                                  ↓
-                                 Twin
-                                  ↓
-                                Human
+               GOVERNED EXECUTION
+                      ↕
+                     SPINE
+                      ↕
+                     TWIN
+                      ↕
+                    HUMAN
 ```
 
 **Connected Ecosystem underneath all of this:**
