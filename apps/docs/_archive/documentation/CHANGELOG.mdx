@@ -14,6 +14,46 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `devin` MCP server (`https://mcp.devin.ai/mcp`) for in-repo tooling, authenticated via a `devin_api_key` prompt input so no credential is committed
 
+#### MCP Gateway (`apps/mcp-servers/`)
+
+- Upstream MCP proxy at `/mcp/{server-id}` — forwards JSON-RPC to remote MCP servers from a generated route table (40 HTTP upstreams derived from `config/capabilities/mcp-global.json`); clients authenticate once at the Gateway while upstream credentials are injected server-side from Worker secrets or Infisical, and every request is audit-logged under `mcp:proxy:*`
+- `scripts/generate-mcp-routes.mjs` — regenerates the proxy route table after registry changes
+
+#### Canonical Documentation (`docs/canonical/`)
+
+- `19-PRIMITIVE-BOUNDARIES` and `20-AWS-ARCHITECTURE-MAPPING` added to the canonical doc set
+- `21-CONNECTED-ECOSYSTEM-FABRIC` freezes the ecosystem law — discover broadly, persist once, dedupe semantically, preserve auth/bindings, dormant by default, resolve and activate only what Work requires — and codifies Perplexity as the ecosystem command center (not authority)
+- `22-CONNECTED-ECOSYSTEM-CONTROL-PLANE` rewritten as the actionable implementation plan — managers as control functions over one fabric, canonical graph model, event envelope, MCP 2026-07-28 modernization, CognitiveIntent routing, contract-first migration, probes/canary/rollback, and P0–P2 controls
+
+#### Scripts & Tooling (`scripts/`)
+
+- `scripts/mcp-env.sh` — vault-backed MCP environment bootstrap that resolves every `${env:VAR}` referenced by MCP client configs from Infisical `iw-providers` in a single export (bootstrap token from env or macOS keychain)
+- `scripts/pplx-web-resync.mjs` — refreshes the `perplexity-web` OmniRoute connection from the daemon vault and marks the connection inactive on auth failure instead of faking a session
+- `scripts/repository-steward.sh` and `.github/steward/` — repository steward instructions and state
+
+### Changed
+
+#### Twin-Local (`services/twin-local/`)
+
+- Catalog capability inference now recognizes provider-variant model shapes — `tool_use`/`tools`, `structured_output`, `attachment`, `stream`, and `long_context` flags, nested `modalities.input`/`output` arrays, and `limit.context_window`/`context_length` fields — and flattens provider-grouped model listings; context windows ≥128k imply `long_context` (covered by new `catalog.test.ts`)
+
+#### Developer Tooling (`.mcp.json`)
+
+- `terraform` MCP server now runs via the Homebrew `terraform-mcp-server` binary (`stdio`) instead of the Docker image
+- `perplexity` projected as a globally-exposed, always-on context provider — registry lifecycle completed (`available`/`always`/`global`) and added to the engineering profile
+
+### Removed
+
+#### Mobile (`apps/mobile/`)
+
+- Deleted committed `.expo` build artifacts
+
+### Fixed
+
+#### MCP Gateway (`apps/mcp-servers/`)
+
+- Resolved vendor credentials are no longer cached in `MCP_CACHE` KV — raw secrets live in per-isolate process memory (60s TTL) or resolve just-in-time from Infisical; KV retains telemetry/audit only
+
 ---
 
 ## [1.1.0] — 2026-08-10
