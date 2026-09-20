@@ -78,7 +78,7 @@
     "resolution": "just_in_time_inside_trust_boundary"
   },
   "coverage": {
-    "persisted_integrations": 77,
+    "persisted_integrations": 86,
     "semantic_capabilities": 88,
     "mcp_candidate_routes": 107,
     "connector_candidate_routes": 9,
@@ -116,8 +116,8 @@
     {
       "id": "aws.mcp.proxy",
       "domain": "aws",
-      "name": "aws · mcp · proxy",
-      "description": "Provider-neutral semantic capability for aws · mcp · proxy.",
+      "name": "aws \u00b7 mcp \u00b7 proxy",
+      "description": "Provider-neutral semantic capability for aws \u00b7 mcp \u00b7 proxy.",
       "semantic_intent": "Satisfy aws.mcp.proxy without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -153,8 +153,8 @@
     {
       "id": "aws.resource.manage",
       "domain": "aws",
-      "name": "aws · resource · manage",
-      "description": "Provider-neutral semantic capability for aws · resource · manage.",
+      "name": "aws \u00b7 resource \u00b7 manage",
+      "description": "Provider-neutral semantic capability for aws \u00b7 resource \u00b7 manage.",
       "semantic_intent": "Satisfy aws.resource.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -190,8 +190,8 @@
     {
       "id": "calendar.events.read",
       "domain": "calendar",
-      "name": "calendar · events · read",
-      "description": "Provider-neutral semantic capability for calendar · events · read.",
+      "name": "calendar \u00b7 events \u00b7 read",
+      "description": "Provider-neutral semantic capability for calendar \u00b7 events \u00b7 read.",
       "semantic_intent": "Satisfy calendar.events.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -233,8 +233,8 @@
     {
       "id": "calendar.events.write",
       "domain": "calendar",
-      "name": "calendar · events · write",
-      "description": "Provider-neutral semantic capability for calendar · events · write.",
+      "name": "calendar \u00b7 events \u00b7 write",
+      "description": "Provider-neutral semantic capability for calendar \u00b7 events \u00b7 write.",
       "semantic_intent": "Satisfy calendar.events.write without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -270,8 +270,8 @@
     {
       "id": "chat.message.read",
       "domain": "chat",
-      "name": "chat · message · read",
-      "description": "Provider-neutral semantic capability for chat · message · read.",
+      "name": "chat \u00b7 message \u00b7 read",
+      "description": "Provider-neutral semantic capability for chat \u00b7 message \u00b7 read.",
       "semantic_intent": "Satisfy chat.message.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -304,8 +304,8 @@
     {
       "id": "chat.message.send",
       "domain": "chat",
-      "name": "chat · message · send",
-      "description": "Provider-neutral semantic capability for chat · message · send.",
+      "name": "chat \u00b7 message \u00b7 send",
+      "description": "Provider-neutral semantic capability for chat \u00b7 message \u00b7 send.",
       "semantic_intent": "Satisfy chat.message.send without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -341,8 +341,8 @@
     {
       "id": "content.manage",
       "domain": "content",
-      "name": "content · manage",
-      "description": "Provider-neutral semantic capability for content · manage.",
+      "name": "content \u00b7 manage",
+      "description": "Provider-neutral semantic capability for content \u00b7 manage.",
       "semantic_intent": "Satisfy content.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -378,7 +378,7 @@
     {
       "id": "context.brain.read",
       "domain": "context",
-      "name": "context · brain · read",
+      "name": "context \u00b7 brain \u00b7 read",
       "description": "Read cross-session working context from the preferred external context provider as non-authoritative evidence.",
       "semantic_intent": "Satisfy context.brain.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
@@ -412,7 +412,7 @@
     {
       "id": "context.code.search",
       "domain": "context",
-      "name": "context · code · search",
+      "name": "context \u00b7 code \u00b7 search",
       "description": "Search code/repository context through a discovered context provider.",
       "semantic_intent": "Satisfy context.code.search without requiring the caller to choose a provider or transport.",
       "input_schema": {
@@ -446,7 +446,7 @@
     {
       "id": "context.computer",
       "domain": "context",
-      "name": "context · computer",
+      "name": "context \u00b7 computer",
       "description": "Use the preferred context provider's computer capability for context acquisition under policy.",
       "semantic_intent": "Satisfy context.computer without requiring the caller to choose a provider or transport.",
       "input_schema": {
@@ -480,7 +480,7 @@
     {
       "id": "context.research",
       "domain": "context",
-      "name": "context · research",
+      "name": "context \u00b7 research",
       "description": "Run long-form external research and return source-linked evidence.",
       "semantic_intent": "Satisfy context.research without requiring the caller to choose a provider or transport.",
       "input_schema": {
@@ -514,7 +514,7 @@
     {
       "id": "context.search",
       "domain": "context",
-      "name": "context · search",
+      "name": "context \u00b7 search",
       "description": "Search external/current context with provenance.",
       "semantic_intent": "Satisfy context.search without requiring the caller to choose a provider or transport.",
       "input_schema": {
@@ -548,7 +548,7 @@
     {
       "id": "context.web.crawl",
       "domain": "context",
-      "name": "context · web · crawl",
+      "name": "context \u00b7 web \u00b7 crawl",
       "description": "Crawl web content as external context evidence.",
       "semantic_intent": "Satisfy context.web.crawl without requiring the caller to choose a provider or transport.",
       "input_schema": {
@@ -582,7 +582,7 @@
     {
       "id": "context.web.read",
       "domain": "context",
-      "name": "context · web · read",
+      "name": "context \u00b7 web \u00b7 read",
       "description": "Read web content as external context evidence.",
       "semantic_intent": "Satisfy context.web.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
@@ -623,7 +623,7 @@
     {
       "id": "context.web.search",
       "domain": "context",
-      "name": "context · web · search",
+      "name": "context \u00b7 web \u00b7 search",
       "description": "Search the web as external context evidence.",
       "semantic_intent": "Satisfy context.web.search without requiring the caller to choose a provider or transport.",
       "input_schema": {
@@ -657,7 +657,7 @@
     {
       "id": "crm.account.read",
       "domain": "crm",
-      "name": "crm · account · read",
+      "name": "crm \u00b7 account \u00b7 read",
       "description": "Read a customer account record.",
       "semantic_intent": "Satisfy crm.account.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
@@ -719,7 +719,7 @@
     {
       "id": "crm.account.update",
       "domain": "crm",
-      "name": "crm · account · update",
+      "name": "crm \u00b7 account \u00b7 update",
       "description": "Update fields on a customer account record.",
       "semantic_intent": "Satisfy crm.account.update without requiring the caller to choose a provider or transport.",
       "input_schema": {
@@ -801,8 +801,8 @@
     {
       "id": "crm.company.enrich",
       "domain": "crm",
-      "name": "crm · company · enrich",
-      "description": "Provider-neutral semantic capability for crm · company · enrich.",
+      "name": "crm \u00b7 company \u00b7 enrich",
+      "description": "Provider-neutral semantic capability for crm \u00b7 company \u00b7 enrich.",
       "semantic_intent": "Satisfy crm.company.enrich without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -835,8 +835,8 @@
     {
       "id": "crm.contact.manage",
       "domain": "crm",
-      "name": "crm · contact · manage",
-      "description": "Provider-neutral semantic capability for crm · contact · manage.",
+      "name": "crm \u00b7 contact \u00b7 manage",
+      "description": "Provider-neutral semantic capability for crm \u00b7 contact \u00b7 manage.",
       "semantic_intent": "Satisfy crm.contact.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -872,8 +872,8 @@
     {
       "id": "crm.contact.search",
       "domain": "crm",
-      "name": "crm · contact · search",
-      "description": "Provider-neutral semantic capability for crm · contact · search.",
+      "name": "crm \u00b7 contact \u00b7 search",
+      "description": "Provider-neutral semantic capability for crm \u00b7 contact \u00b7 search.",
       "semantic_intent": "Satisfy crm.contact.search without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -906,8 +906,8 @@
     {
       "id": "crm.deal.manage",
       "domain": "crm",
-      "name": "crm · deal · manage",
-      "description": "Provider-neutral semantic capability for crm · deal · manage.",
+      "name": "crm \u00b7 deal \u00b7 manage",
+      "description": "Provider-neutral semantic capability for crm \u00b7 deal \u00b7 manage.",
       "semantic_intent": "Satisfy crm.deal.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -943,8 +943,8 @@
     {
       "id": "crm.deal.read",
       "domain": "crm",
-      "name": "crm · deal · read",
-      "description": "Provider-neutral semantic capability for crm · deal · read.",
+      "name": "crm \u00b7 deal \u00b7 read",
+      "description": "Provider-neutral semantic capability for crm \u00b7 deal \u00b7 read.",
       "semantic_intent": "Satisfy crm.deal.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -977,8 +977,8 @@
     {
       "id": "crm.deal.update",
       "domain": "crm",
-      "name": "crm · deal · update",
-      "description": "Provider-neutral semantic capability for crm · deal · update.",
+      "name": "crm \u00b7 deal \u00b7 update",
+      "description": "Provider-neutral semantic capability for crm \u00b7 deal \u00b7 update.",
       "semantic_intent": "Satisfy crm.deal.update without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1014,8 +1014,8 @@
     {
       "id": "crm.record.manage",
       "domain": "crm",
-      "name": "crm · record · manage",
-      "description": "Provider-neutral semantic capability for crm · record · manage.",
+      "name": "crm \u00b7 record \u00b7 manage",
+      "description": "Provider-neutral semantic capability for crm \u00b7 record \u00b7 manage.",
       "semantic_intent": "Satisfy crm.record.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1051,8 +1051,8 @@
     {
       "id": "datasets.search",
       "domain": "datasets",
-      "name": "datasets · search",
-      "description": "Provider-neutral semantic capability for datasets · search.",
+      "name": "datasets \u00b7 search",
+      "description": "Provider-neutral semantic capability for datasets \u00b7 search.",
       "semantic_intent": "Satisfy datasets.search without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1085,8 +1085,8 @@
     {
       "id": "db.branch.manage",
       "domain": "db",
-      "name": "db · branch · manage",
-      "description": "Provider-neutral semantic capability for db · branch · manage.",
+      "name": "db \u00b7 branch \u00b7 manage",
+      "description": "Provider-neutral semantic capability for db \u00b7 branch \u00b7 manage.",
       "semantic_intent": "Satisfy db.branch.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1122,8 +1122,8 @@
     {
       "id": "db.project.manage",
       "domain": "db",
-      "name": "db · project · manage",
-      "description": "Provider-neutral semantic capability for db · project · manage.",
+      "name": "db \u00b7 project \u00b7 manage",
+      "description": "Provider-neutral semantic capability for db \u00b7 project \u00b7 manage.",
       "semantic_intent": "Satisfy db.project.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1159,8 +1159,8 @@
     {
       "id": "design.code_connect",
       "domain": "design",
-      "name": "design · code connect",
-      "description": "Provider-neutral semantic capability for design · code connect.",
+      "name": "design \u00b7 code connect",
+      "description": "Provider-neutral semantic capability for design \u00b7 code connect.",
       "semantic_intent": "Satisfy design.code_connect without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1196,8 +1196,8 @@
     {
       "id": "design.generate",
       "domain": "design",
-      "name": "design · generate",
-      "description": "Provider-neutral semantic capability for design · generate.",
+      "name": "design \u00b7 generate",
+      "description": "Provider-neutral semantic capability for design \u00b7 generate.",
       "semantic_intent": "Satisfy design.generate without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1233,8 +1233,8 @@
     {
       "id": "design.read",
       "domain": "design",
-      "name": "design · read",
-      "description": "Provider-neutral semantic capability for design · read.",
+      "name": "design \u00b7 read",
+      "description": "Provider-neutral semantic capability for design \u00b7 read.",
       "semantic_intent": "Satisfy design.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1267,8 +1267,8 @@
     {
       "id": "docs.file.read",
       "domain": "docs",
-      "name": "docs · file · read",
-      "description": "Provider-neutral semantic capability for docs · file · read.",
+      "name": "docs \u00b7 file \u00b7 read",
+      "description": "Provider-neutral semantic capability for docs \u00b7 file \u00b7 read.",
       "semantic_intent": "Satisfy docs.file.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1301,8 +1301,8 @@
     {
       "id": "docs.file.search",
       "domain": "docs",
-      "name": "docs · file · search",
-      "description": "Provider-neutral semantic capability for docs · file · search.",
+      "name": "docs \u00b7 file \u00b7 search",
+      "description": "Provider-neutral semantic capability for docs \u00b7 file \u00b7 search.",
       "semantic_intent": "Satisfy docs.file.search without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1335,8 +1335,8 @@
     {
       "id": "docs.integratewise.search",
       "domain": "docs",
-      "name": "docs · integratewise · search",
-      "description": "Provider-neutral semantic capability for docs · integratewise · search.",
+      "name": "docs \u00b7 integratewise \u00b7 search",
+      "description": "Provider-neutral semantic capability for docs \u00b7 integratewise \u00b7 search.",
       "semantic_intent": "Satisfy docs.integratewise.search without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1369,8 +1369,8 @@
     {
       "id": "docs.library.lookup",
       "domain": "docs",
-      "name": "docs · library · lookup",
-      "description": "Provider-neutral semantic capability for docs · library · lookup.",
+      "name": "docs \u00b7 library \u00b7 lookup",
+      "description": "Provider-neutral semantic capability for docs \u00b7 library \u00b7 lookup.",
       "semantic_intent": "Satisfy docs.library.lookup without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1410,8 +1410,8 @@
     {
       "id": "docs.site.manage",
       "domain": "docs",
-      "name": "docs · site · manage",
-      "description": "Provider-neutral semantic capability for docs · site · manage.",
+      "name": "docs \u00b7 site \u00b7 manage",
+      "description": "Provider-neutral semantic capability for docs \u00b7 site \u00b7 manage.",
       "semantic_intent": "Satisfy docs.site.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1447,8 +1447,8 @@
     {
       "id": "email.read",
       "domain": "email",
-      "name": "email · read",
-      "description": "Provider-neutral semantic capability for email · read.",
+      "name": "email \u00b7 read",
+      "description": "Provider-neutral semantic capability for email \u00b7 read.",
       "semantic_intent": "Satisfy email.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1481,8 +1481,8 @@
     {
       "id": "email.search",
       "domain": "email",
-      "name": "email · search",
-      "description": "Provider-neutral semantic capability for email · search.",
+      "name": "email \u00b7 search",
+      "description": "Provider-neutral semantic capability for email \u00b7 search.",
       "semantic_intent": "Satisfy email.search without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1524,7 +1524,7 @@
     {
       "id": "email.send",
       "domain": "email",
-      "name": "email · send",
+      "name": "email \u00b7 send",
       "description": "Send an email on behalf of the authorized actor.",
       "semantic_intent": "Satisfy email.send without requiring the caller to choose a provider or transport.",
       "input_schema": {
@@ -1621,7 +1621,7 @@
     {
       "id": "email.thread.read",
       "domain": "email",
-      "name": "email · thread · read",
+      "name": "email \u00b7 thread \u00b7 read",
       "description": "Read a correspondence thread bound to the active work.",
       "semantic_intent": "Satisfy email.thread.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
@@ -1669,8 +1669,8 @@
     {
       "id": "finance.invoice.manage",
       "domain": "finance",
-      "name": "finance · invoice · manage",
-      "description": "Provider-neutral semantic capability for finance · invoice · manage.",
+      "name": "finance \u00b7 invoice \u00b7 manage",
+      "description": "Provider-neutral semantic capability for finance \u00b7 invoice \u00b7 manage.",
       "semantic_intent": "Satisfy finance.invoice.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1713,8 +1713,8 @@
     {
       "id": "finance.ledger.read",
       "domain": "finance",
-      "name": "finance · ledger · read",
-      "description": "Provider-neutral semantic capability for finance · ledger · read.",
+      "name": "finance \u00b7 ledger \u00b7 read",
+      "description": "Provider-neutral semantic capability for finance \u00b7 ledger \u00b7 read.",
       "semantic_intent": "Satisfy finance.ledger.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1747,8 +1747,8 @@
     {
       "id": "finance.payment.read",
       "domain": "finance",
-      "name": "finance · payment · read",
-      "description": "Provider-neutral semantic capability for finance · payment · read.",
+      "name": "finance \u00b7 payment \u00b7 read",
+      "description": "Provider-neutral semantic capability for finance \u00b7 payment \u00b7 read.",
       "semantic_intent": "Satisfy finance.payment.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1788,8 +1788,8 @@
     {
       "id": "finance.payment.refund",
       "domain": "finance",
-      "name": "finance · payment · refund",
-      "description": "Provider-neutral semantic capability for finance · payment · refund.",
+      "name": "finance \u00b7 payment \u00b7 refund",
+      "description": "Provider-neutral semantic capability for finance \u00b7 payment \u00b7 refund.",
       "semantic_intent": "Satisfy finance.payment.refund without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1825,7 +1825,7 @@
     {
       "id": "finance.refund.issue",
       "domain": "finance",
-      "name": "finance · refund · issue",
+      "name": "finance \u00b7 refund \u00b7 issue",
       "description": "Issue a refund against a settled transaction.",
       "semantic_intent": "Satisfy finance.refund.issue without requiring the caller to choose a provider or transport.",
       "input_schema": {
@@ -1890,8 +1890,8 @@
     {
       "id": "finance.subscription.manage",
       "domain": "finance",
-      "name": "finance · subscription · manage",
-      "description": "Provider-neutral semantic capability for finance · subscription · manage.",
+      "name": "finance \u00b7 subscription \u00b7 manage",
+      "description": "Provider-neutral semantic capability for finance \u00b7 subscription \u00b7 manage.",
       "semantic_intent": "Satisfy finance.subscription.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1927,8 +1927,8 @@
     {
       "id": "identity.project.manage",
       "domain": "identity",
-      "name": "identity · project · manage",
-      "description": "Provider-neutral semantic capability for identity · project · manage.",
+      "name": "identity \u00b7 project \u00b7 manage",
+      "description": "Provider-neutral semantic capability for identity \u00b7 project \u00b7 manage.",
       "semantic_intent": "Satisfy identity.project.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -1964,8 +1964,8 @@
     {
       "id": "identity.user.manage",
       "domain": "identity",
-      "name": "identity · user · manage",
-      "description": "Provider-neutral semantic capability for identity · user · manage.",
+      "name": "identity \u00b7 user \u00b7 manage",
+      "description": "Provider-neutral semantic capability for identity \u00b7 user \u00b7 manage.",
       "semantic_intent": "Satisfy identity.user.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2008,7 +2008,7 @@
     {
       "id": "internal.http.request",
       "domain": "internal",
-      "name": "internal · http · request",
+      "name": "internal \u00b7 http \u00b7 request",
       "description": "Registered internal transport capability governed like any provider capability.",
       "semantic_intent": "Satisfy internal.http.request without requiring the caller to choose a provider or transport.",
       "input_schema": {
@@ -2076,8 +2076,8 @@
     {
       "id": "knowledge.page.read",
       "domain": "knowledge",
-      "name": "knowledge · page · read",
-      "description": "Provider-neutral semantic capability for knowledge · page · read.",
+      "name": "knowledge \u00b7 page \u00b7 read",
+      "description": "Provider-neutral semantic capability for knowledge \u00b7 page \u00b7 read.",
       "semantic_intent": "Satisfy knowledge.page.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2110,8 +2110,8 @@
     {
       "id": "knowledge.page.write",
       "domain": "knowledge",
-      "name": "knowledge · page · write",
-      "description": "Provider-neutral semantic capability for knowledge · page · write.",
+      "name": "knowledge \u00b7 page \u00b7 write",
+      "description": "Provider-neutral semantic capability for knowledge \u00b7 page \u00b7 write.",
       "semantic_intent": "Satisfy knowledge.page.write without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2147,8 +2147,8 @@
     {
       "id": "knowledge.search",
       "domain": "knowledge",
-      "name": "knowledge · search",
-      "description": "Provider-neutral semantic capability for knowledge · search.",
+      "name": "knowledge \u00b7 search",
+      "description": "Provider-neutral semantic capability for knowledge \u00b7 search.",
       "semantic_intent": "Satisfy knowledge.search without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2181,8 +2181,8 @@
     {
       "id": "messaging.campaign.manage",
       "domain": "messaging",
-      "name": "messaging · campaign · manage",
-      "description": "Provider-neutral semantic capability for messaging · campaign · manage.",
+      "name": "messaging \u00b7 campaign \u00b7 manage",
+      "description": "Provider-neutral semantic capability for messaging \u00b7 campaign \u00b7 manage.",
       "semantic_intent": "Satisfy messaging.campaign.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2225,8 +2225,8 @@
     {
       "id": "messaging.customer.manage",
       "domain": "messaging",
-      "name": "messaging · customer · manage",
-      "description": "Provider-neutral semantic capability for messaging · customer · manage.",
+      "name": "messaging \u00b7 customer \u00b7 manage",
+      "description": "Provider-neutral semantic capability for messaging \u00b7 customer \u00b7 manage.",
       "semantic_intent": "Satisfy messaging.customer.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2262,8 +2262,8 @@
     {
       "id": "messaging.subscriber.manage",
       "domain": "messaging",
-      "name": "messaging · subscriber · manage",
-      "description": "Provider-neutral semantic capability for messaging · subscriber · manage.",
+      "name": "messaging \u00b7 subscriber \u00b7 manage",
+      "description": "Provider-neutral semantic capability for messaging \u00b7 subscriber \u00b7 manage.",
       "semantic_intent": "Satisfy messaging.subscriber.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2299,8 +2299,8 @@
     {
       "id": "messaging.transactional.send",
       "domain": "messaging",
-      "name": "messaging · transactional · send",
-      "description": "Provider-neutral semantic capability for messaging · transactional · send.",
+      "name": "messaging \u00b7 transactional \u00b7 send",
+      "description": "Provider-neutral semantic capability for messaging \u00b7 transactional \u00b7 send.",
       "semantic_intent": "Satisfy messaging.transactional.send without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2336,8 +2336,8 @@
     {
       "id": "models.search",
       "domain": "models",
-      "name": "models · search",
-      "description": "Provider-neutral semantic capability for models · search.",
+      "name": "models \u00b7 search",
+      "description": "Provider-neutral semantic capability for models \u00b7 search.",
       "semantic_intent": "Satisfy models.search without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2370,8 +2370,8 @@
     {
       "id": "observability.analytics.query",
       "domain": "observability",
-      "name": "observability · analytics · query",
-      "description": "Provider-neutral semantic capability for observability · analytics · query.",
+      "name": "observability \u00b7 analytics \u00b7 query",
+      "description": "Provider-neutral semantic capability for observability \u00b7 analytics \u00b7 query.",
       "semantic_intent": "Satisfy observability.analytics.query without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2404,8 +2404,8 @@
     {
       "id": "observability.dashboard.read",
       "domain": "observability",
-      "name": "observability · dashboard · read",
-      "description": "Provider-neutral semantic capability for observability · dashboard · read.",
+      "name": "observability \u00b7 dashboard \u00b7 read",
+      "description": "Provider-neutral semantic capability for observability \u00b7 dashboard \u00b7 read.",
       "semantic_intent": "Satisfy observability.dashboard.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2438,8 +2438,8 @@
     {
       "id": "observability.error.read",
       "domain": "observability",
-      "name": "observability · error · read",
-      "description": "Provider-neutral semantic capability for observability · error · read.",
+      "name": "observability \u00b7 error \u00b7 read",
+      "description": "Provider-neutral semantic capability for observability \u00b7 error \u00b7 read.",
       "semantic_intent": "Satisfy observability.error.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2472,8 +2472,8 @@
     {
       "id": "observability.query",
       "domain": "observability",
-      "name": "observability · query",
-      "description": "Provider-neutral semantic capability for observability · query.",
+      "name": "observability \u00b7 query",
+      "description": "Provider-neutral semantic capability for observability \u00b7 query.",
       "semantic_intent": "Satisfy observability.query without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2506,8 +2506,8 @@
     {
       "id": "papers.search",
       "domain": "papers",
-      "name": "papers · search",
-      "description": "Provider-neutral semantic capability for papers · search.",
+      "name": "papers \u00b7 search",
+      "description": "Provider-neutral semantic capability for papers \u00b7 search.",
       "semantic_intent": "Satisfy papers.search without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2540,8 +2540,8 @@
     {
       "id": "sales.sequence.manage",
       "domain": "sales",
-      "name": "sales · sequence · manage",
-      "description": "Provider-neutral semantic capability for sales · sequence · manage.",
+      "name": "sales \u00b7 sequence \u00b7 manage",
+      "description": "Provider-neutral semantic capability for sales \u00b7 sequence \u00b7 manage.",
       "semantic_intent": "Satisfy sales.sequence.manage without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2577,8 +2577,8 @@
     {
       "id": "work.issue.read",
       "domain": "work",
-      "name": "work · issue · read",
-      "description": "Provider-neutral semantic capability for work · issue · read.",
+      "name": "work \u00b7 issue \u00b7 read",
+      "description": "Provider-neutral semantic capability for work \u00b7 issue \u00b7 read.",
       "semantic_intent": "Satisfy work.issue.read without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2611,8 +2611,8 @@
     {
       "id": "work.issue.write",
       "domain": "work",
-      "name": "work · issue · write",
-      "description": "Provider-neutral semantic capability for work · issue · write.",
+      "name": "work \u00b7 issue \u00b7 write",
+      "description": "Provider-neutral semantic capability for work \u00b7 issue \u00b7 write.",
       "semantic_intent": "Satisfy work.issue.write without requiring the caller to choose a provider or transport.",
       "input_schema": {
         "type": "object",
@@ -2649,7 +2649,7 @@
       "id": "context.business.read",
       "domain": "context",
       "name": "Read business context",
-      "description": "Assemble the governed ActiveContextBundle for the current work — entities, KPIs, relationships, memory, evidence, freshness, policy.",
+      "description": "Assemble the governed ActiveContextBundle for the current work \u2014 entities, KPIs, relationships, memory, evidence, freshness, policy.",
       "semantic_intent": "what is the governed business context for this work",
       "input_schema": {
         "type": "object",
@@ -2692,7 +2692,7 @@
       "id": "context.memory.read",
       "domain": "context",
       "name": "Read organizational memory",
-      "description": "Read approved organizational/business memory from Spine — governed continuity, not model recall.",
+      "description": "Read approved organizational/business memory from Spine \u2014 governed continuity, not model recall.",
       "semantic_intent": "what does the organization remember about this",
       "input_schema": {
         "type": "object",
@@ -2740,7 +2740,7 @@
       "id": "context.discover",
       "domain": "context",
       "name": "Discover context sources",
-      "description": "Find which permitted sources can supply context for this work — Perplexity brain/research, repos, docs, connected systems.",
+      "description": "Find which permitted sources can supply context for this work \u2014 Perplexity brain/research, repos, docs, connected systems.",
       "semantic_intent": "where can I get context for this",
       "input_schema": {
         "type": "object",
@@ -2788,7 +2788,7 @@
       "id": "capability.discover",
       "domain": "context",
       "name": "Discover semantic capabilities",
-      "description": "Resolve a natural-language intent to semantic capabilities and lifecycle-eligible candidate routes. Discovery only — never execution.",
+      "description": "Resolve a natural-language intent to semantic capabilities and lifecycle-eligible candidate routes. Discovery only \u2014 never execution.",
       "semantic_intent": "which capabilities can satisfy this intent",
       "input_schema": {
         "type": "object",
@@ -3132,7 +3132,7 @@
       "id": "repo.pr.create",
       "domain": "engineering",
       "name": "Create pull request",
-      "description": "Create a pull request on a bound repository. Consequential — governed write with approval.",
+      "description": "Create a pull request on a bound repository. Consequential \u2014 governed write with approval.",
       "semantic_intent": "open a pull request",
       "input_schema": {
         "type": "object",
@@ -3272,7 +3272,7 @@
       "id": "infrastructure.inspect",
       "domain": "infrastructure",
       "name": "Inspect infrastructure",
-      "description": "Read infrastructure state — workers, routes, bindings, resources, drift — via bound IaC/cloud surfaces.",
+      "description": "Read infrastructure state \u2014 workers, routes, bindings, resources, drift \u2014 via bound IaC/cloud surfaces.",
       "semantic_intent": "inspect current infrastructure state",
       "input_schema": {
         "type": "object",
@@ -3435,7 +3435,7 @@
       "id": "browser.automate",
       "domain": "engineering",
       "name": "Automate browser",
-      "description": "Drive a browser session — navigate, extract, interact. Governed write (side effects possible).",
+      "description": "Drive a browser session \u2014 navigate, extract, interact. Governed write (side effects possible).",
       "semantic_intent": "automate or control a browser session",
       "input_schema": {
         "type": "object",
@@ -3660,7 +3660,7 @@
       "id": "action.execute",
       "domain": "context",
       "name": "Execute governed action",
-      "description": "Execute an approved capability plan inside the trust boundary. High-risk — requires approved plan hash.",
+      "description": "Execute an approved capability plan inside the trust boundary. High-risk \u2014 requires approved plan hash.",
       "semantic_intent": "execute an approved governed action",
       "input_schema": {
         "type": "object",
