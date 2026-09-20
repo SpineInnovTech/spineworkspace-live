@@ -12,6 +12,11 @@
  *   6. Every id referenced by a profile exists in the registry (and vice versa).
  *   7. .mcp.json server set == engineering profile always_loaded.
  *   8. No literal secrets in any config file (values must be ${VAR} refs).
+ *   9. capability-registry.json parses with unique semantic ids.
+ *  10. Every MCP candidate route references a persisted L1 integration.
+ *  11. Capability route kinds are only connector | mcp_pool.
+ *  12. Every semantic capability uses instant_when_eligible activation.
+ *  13. Capability registry coverage metadata matches the L1 registry.
  *
  * Exit 0 = pass. Exit 1 = violations listed on stderr.
  */
@@ -93,8 +98,113 @@ const expected = new Set(eng.always_loaded);
 for (const id of expected) if (!projected.has(id)) fail(`.mcp.json: missing projected server "${id}"`);
 for (const id of projected) if (!expected.has(id)) fail(`.mcp.json: unexpected server "${id}" not in engineering always_loaded`);
 
+// ── 9-13: semantic capability authority ─────────────────────────────────────
+const capabilityRegistry = read("config/capabilities/capability-registry.json");
+const semanticCapabilities = capabilityRegistry.semantic_capabilities ?? [];
+const semanticIds = new Set();
+const routeKinds = new Set(["connector", "mcp_pool"]);
+let mcpCandidateRoutes = 0;
+let connectorCandidateRoutes = 0;
+
+for (const capability of semanticCapabilities) {
+  if (!capability.id) {
+    fail(`capability registry entry missing id: ${JSON.stringify(capability).slice(0, 80)}`);
+    continue;
+  }
+  if (semanticIds.has(capability.id)) fail(`duplicate semantic capability id: ${capability.id}`);
+  semanticIds.add(capability.id);
+
+  if (capability.activation_policy !== "instant_when_eligible") {
+    fail(`${capability.id}: activation_policy must be instant_when_eligible`);
+  }
+
+  for (const route of capability.candidate_routes ?? []) {
+    if (!routeKinds.has(route.route_kind)) {
+      fail(`${capability.id}: invalid route_kind "${route.route_kind}"`);
+      continue;
+    }
+
+    if (route.route_kind === "mcp_pool") {
+      mcpCandidateRoutes += 1;
+      if (!route.integration_id) {
+        fail(`${capability.id}: mcp_pool route missing integration_id`);
+      } else if (!byId.has(route.integration_id)) {
+        fail(`${capability.id}: mcp_pool route references unknown integration "${route.integration_id}"`);
+      }
+    } else {
+      connectorCandidateRoutes += 1;
+      if (!route.provider) fail(`${capability.id}: connector route missing provider`);
+    }
+  }
+}
+
+const coverage = capabilityRegistry.coverage ?? {};
+if (coverage.persisted_integrations !== servers.length) {
+  fail(
+    `capability registry coverage.persisted_integrations=${coverage.persisted_integrations} but L1 has ${servers.length}`,
+  );
+}
+if (coverage.semantic_capabilities !== semanticCapabilities.length) {
+  fail(
+    `capability registry coverage.semantic_capabilities=${coverage.semantic_capabilities} but found ${semanticCapabilities.length}`,
+  );
+}
+if (coverage.mcp_candidate_routes !== mcpCandidateRoutes) {
+  fail(
+    `capability registry coverage.mcp_candidate_routes=${coverage.mcp_candidate_routes} but found ${mcpCandidateRoutes}`,
+  );
+}
+if (coverage.connector_candidate_routes !== connectorCandidateRoutes) {
+  fail(
+    `capability registry coverage.connector_candidate_routes=${coverage.connector_candidate_routes} but found ${connectorCandidateRoutes}`,
+  );
+}
+
+// ── 13b: acceptance — "customer renewal" intent must discover the spec set ────
+// Mirrors services/capability discoverCapabilities(): any-token matching over
+// id/name/description/semantic_intent/discovery_keywords.
+const acceptanceQuery = "customer renewal";
+const acceptanceExpected = [
+  "context.business.read",
+  "crm.account.read",
+  "crm.account.update",
+  "crm.opportunity.read",
+  "email.search",
+  "calendar.events.read",
+];
+const acceptanceTokens = acceptanceQuery.split(/\s+/).filter((t) => t.length > 1);
+const discovered = new Set(
+  semanticCapabilities
+    .filter((cap) => {
+      const searchable = [
+        cap.id,
+        cap.name,
+        cap.description,
+        cap.semantic_intent,
+        ...(cap.discovery_keywords ?? []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return (
+        searchable.includes(acceptanceQuery) ||
+        acceptanceTokens.some((t) => searchable.includes(t))
+      );
+    })
+    .map((cap) => cap.id),
+);
+for (const expectedId of acceptanceExpected) {
+  if (!discovered.has(expectedId)) {
+    fail(`acceptance query "${acceptanceQuery}" does not discover ${expectedId}`);
+  }
+}
+
 // ── 8: no literal secrets ────────────────────────────────────────────────────
-for (const p of [".mcp.json", "config/capabilities/mcp-global.json", ...profileFiles.map((f) => `config/profiles/${f}`)]) {
+for (const p of [
+  ".mcp.json",
+  "config/capabilities/mcp-global.json",
+  "config/capabilities/capability-registry.json",
+  ...profileFiles.map((f) => `config/profiles/${f}`),
+]) {
   const raw = readFileSync(join(root, p), "utf8");
   const m = raw.match(SECRET_PATTERN);
   if (m) fail(`${p}: literal secret-like value detected (${m[0].slice(0, 12)}…)`);
@@ -106,4 +216,6 @@ if (errors.length) {
   for (const e of errors) console.error(`  ✗ ${e}`);
   process.exit(1);
 }
-console.log(`validate-mcp-registry: OK — ${servers.length} persisted, ${frozen.size} globally exposed, ${profileFiles.length} profile(s) checked`);
+console.log(
+  `validate-mcp-registry: OK — ${servers.length} persisted, ${frozen.size} globally exposed, ${semanticCapabilities.length} semantic capabilities, ${profileFiles.length} profile(s) checked`,
+);

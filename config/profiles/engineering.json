@@ -2,7 +2,9 @@
   "$schema": "./profile.schema.json",
   "version": "2026-09-18.freeze",
   "profile": "engineering",
-  "description": "L3 active-session projection for software-engineering work. This is what Perplexity Command Center renders into each local IDE config. Generated IDE files are projections — this registry is the source of truth.",
+  "description": "L3 domain projection — software engineering: issues, PRs, deploys, code context and sandboxed execution. Authored capabilities; derived surface via project-profiles.mjs.",
+  "selection": "capabilities-first — required_capabilities are authored; the MCP surface is derived by scripts/project-profiles.mjs and never hand-maintained.",
+  "source_capability_registry": "../capabilities/capability-registry.json",
   "source_registry": "../capabilities/mcp-global.json",
   "always_loaded": [
     "iw-spine",
@@ -17,47 +19,98 @@
     "terraform",
     "vercel"
   ],
-  "on_demand_via_discovery": {
-    "rule": "Any capability not in always_loaded resolves semantically through iw-spine (CapabilityIntent → discovery → binding → govern → execute). Agents never see provider topology.",
-    "context_plane": ["Perplexity", "perplexity-ask"],
-    "spine_capability": [
-      "apollo", "attio", "clerk", "customer-io", "descope", "gmail",
-      "google-calendar", "google-chat", "google-drive", "hubspot", "linear",
-      "mailchimp-transactional", "mailerlite", "mcp-server-neon", "notion",
-      "pipedrive-openapi", "razorpay", "sanity", "stripe", "zoho-books"
+  "required_capabilities": [
+    "engineering.*",
+    "work.*",
+    "deployment.execute",
+    "compute.sandbox",
+    "context.code.search",
+    "context.business.read",
+    "observability.error.read",
+    "docs.*",
+    "capability.discover",
+    "evidence.get",
+    "action.prepare",
+    "action.execute",
+    "infrastructure.inspect"
+  ],
+  "lifecycle_policy": {
+    "eligible_states": [
+      "available",
+      "authenticated",
+      "configured"
     ],
-    "workflow": [
-      "aws-mcp", "exa-code", "fetch", "figma", "firecrawl", "hugging-face",
-      "mintlify", "mintlify-index", "openaiDeveloperDocs", "postman",
-      "postman-code", "time", "web-reader", "web-search-prime",
-      "zai-mcp-server", "zread",
-      "cloudflare-agents", "cloudflare-ai-gateway", "cloudflare-audit-logs",
-      "cloudflare-bindings", "cloudflare-browser", "cloudflare-builds",
-      "cloudflare-casb", "cloudflare-containers", "cloudflare-dex",
-      "cloudflare-dns-analytics", "cloudflare-docs", "cloudflare-logpush",
-      "cloudflare-observability"
+    "activation": "instant_when_eligible",
+    "credentials": "references only — never stored in profiles"
+  },
+  "secrets_rule": "Config files carry ${VAR} references only. Values resolve from Infisical iw-providers (server-side) or the client's own env. No literal secrets in any generated file.",
+  "derived": {
+    "generated_by": "scripts/project-profiles.mjs — regenerate; do not hand-edit",
+    "capability_registry_version": "2026-09-18.1",
+    "expanded_capabilities": [
+      "action.execute",
+      "action.prepare",
+      "browser.automate",
+      "capability.discover",
+      "compute.sandbox",
+      "context.business.read",
+      "context.code.search",
+      "deployment.execute",
+      "docs.file.read",
+      "docs.file.search",
+      "docs.integratewise.search",
+      "docs.library.lookup",
+      "docs.site.manage",
+      "evidence.get",
+      "infrastructure.inspect",
+      "observability.error.read",
+      "repo.history.read",
+      "repo.issue.manage",
+      "repo.pr.create",
+      "repo.pr.read",
+      "repo.read",
+      "work.issue.read",
+      "work.issue.write"
     ],
-    "observability": ["grafana", "posthog", "sentry"],
-    "project": ["filesystem-workspace", "netlify", "unreal-engine"],
-    "integratewise_docs": ["integratewise-docs"]
-  },
-  "never_exposed": {
-    "rule": "Deprecated/retired entries stay persisted for audit but are never projected to agents.",
-    "servers": [
-      "brave-search", "iw-mcp", "local-llama", "mcpflare", "memory",
-      "openapi-integratewise", "sequential-thinking", "omniroute"
-    ]
-  },
-  "render_targets": {
-    "note": "Perplexity Command Center owns generation + sync. Format differs per client.",
-    "targets": {
-      "claude": { "path": "~/.claude.json", "servers_key": "mcpServers", "env_ref": "${VAR}" },
-      "cursor": { "path": "~/.cursor/mcp.json", "servers_key": "mcpServers", "env_ref": "${VAR}" },
-      "windsurf": { "path": "~/.codeium/windsurf/mcp_config.json", "servers_key": "mcpServers", "env_ref": "${env:VAR}" },
-      "claude_desktop": { "path": "~/Library/Application Support/Claude/claude_desktop_config.json", "servers_key": "mcpServers", "env_ref": "${env:VAR}" },
-      "vscode_workspace": { "path": ".mcp.json", "servers_key": "servers", "env_ref": "${input:VAR}", "inputs_block": true },
-      "devin_desktop": { "path": "~/.config/devin/", "servers_key": "mcpServers", "env_ref": "${VAR}" }
-    }
-  },
-  "secrets_rule": "Config files carry ${VAR} references only. Values resolve from Infisical iw-providers (server-side) or the client's own env. No literal secrets in any generated file."
+    "lifecycle_eligible_states": [
+      "authenticated",
+      "available",
+      "configured"
+    ],
+    "mcp_surface": {
+      "eligible": [
+        "cloudflare-api",
+        "cloudflare-browser",
+        "cloudflare-containers",
+        "deepwiki",
+        "exa-code",
+        "filesystem",
+        "github",
+        "google-drive",
+        "integratewise-docs",
+        "iw-spine",
+        "mintlify",
+        "mintlify-index",
+        "openaiDeveloperDocs",
+        "playwright",
+        "terraform",
+        "vercel"
+      ],
+      "ineligible": [
+        {
+          "integration_id": "aws-mcp",
+          "state": "disabled"
+        },
+        {
+          "integration_id": "linear",
+          "state": "disabled"
+        },
+        {
+          "integration_id": "sentry",
+          "state": "disabled"
+        }
+      ]
+    },
+    "credential_policy": "Candidate references only. Credential values resolve server-side inside the trust boundary at governed execution time — never stored in profiles."
+  }
 }

@@ -1,0 +1,102 @@
+# Model routing — the IntelligenceIntent half of the semantic symmetry.
+#
+#   IntelligenceIntent → model router → iw-* combo → OmniRoute → provider/model
+#   CapabilityIntent   → capability registry → eligible binding → Spine MCP
+#
+# Callers express semantic intents only. Provider/model topology lives in
+# OmniRoute — never in this file, never in agent configs. Combos are semantic
+# route identifiers resolved by OmniRoute's own routing policy.
+
+version = "2026-09-19.freeze"
+description = "Semantic model routing table. iw-* combos are resolved by OmniRoute; provider names never appear here."
+
+[router]
+# Resolution chain — the frozen cognitive-runtime contract:
+#
+#   resolve(intent)
+#     → primaryCapabilityModel(intent)    # curated iw-* combo
+#     → standbyEquivalent(intent)         # capability-compatible failover pool
+#     → alternateFreeProvider(intent)     # other registered free providers
+#     → lastKnownGoodProvider()           # auto/lkgp — last healthy route
+#     → offline/local                     # auto/offline, local models
+#
+# PRIMARY models are capability-selected. STANDBY models are
+# capability-compatible failover — registered and health-checked, but NOT in
+# active competition on every request. Standby ≠ low quality; standby means
+# "do not consume this route unless the preferred capability route cannot
+# satisfy the request." OmniRoute is the policy/routing layer; IntegrateWise
+# agents never depend directly on a model or provider.
+resolution_order = ["primary_capability_model", "standby_equivalent", "alternate_free_provider", "last_known_good_provider", "offline_local"]
+default = "iw-triage-free"
+# Cheap intents must not escalate cost; expensive combos must justify via intent class.
+cost_policy = "cheapest_sufficient"
+fallback_chain = ["iw-triage-free", "iw-code-fast"]
+
+[tiers.primary]
+# Curated capability-first models — the iw-* combos in [routes.*] below.
+# OmniRoute binds each combo to its preferred provider/model internally.
+kind = "capability_selected"
+combos = ["iw-triage-free", "iw-code-primary", "iw-code-fast", "iw-architect", "iw-reasoning", "iw-log-long", "iw-multimodal-omni", "iw-vision", "iw-coding-multi"]
+
+[tiers.standby]
+# The exported provider pool — reserve capacity, not active competition.
+# Registered and health-checked by OmniRoute; consumed only on primary failure,
+# quota exhaustion, latency breach, or unavailability — matched by capability
+# equivalence (standbyEquivalent(intent)), never by round-robin.
+kind = "capability_compatible_failover"
+consume_when = "primary_unsatisfied"
+health_checked = true
+# Semantic pool ids — OmniRoute owns provider/model membership inside each pool.
+# Pool sizes shift as the free-model landscape changes; that churn must not
+# reach this file or any agent config.
+pools = ["pool:opencode-go", "pool:opencode-zen", "pool:zai", "pool:dashscope", "pool:mimo", "pool:openrouter-free"]
+
+[tiers.last_resort]
+# Only when no capability-compatible route remains healthy.
+kind = "floor"
+routes = ["auto/cheap", "auto/offline", "auto/lkgp"]
+
+[routes.classification]
+combo = "iw-triage-free"
+intent = "triage, classify, route, dedupe — high-volume low-cost decisions"
+examples = ["signal triage", "work classification", "intent detection"]
+
+[routes.coding]
+combo = "iw-code-primary"
+intent = "primary software-engineering generation and editing"
+examples = ["feature implementation", "multi-file refactor", "test authoring"]
+
+[routes.fast_coding]
+combo = "iw-code-fast"
+intent = "low-latency code edits, completions, small fixes"
+examples = ["one-line fix", "rename", "quick patch"]
+
+[routes.architecture]
+combo = "iw-architect"
+intent = "system design, cross-service reasoning, canonical-contract decisions"
+examples = ["schema design", "service boundary review", "ADR drafting"]
+
+[routes.reasoning]
+combo = "iw-reasoning"
+intent = "deep multi-step analysis and deliberation"
+examples = ["root-cause analysis", "trade-off evaluation", "audit review"]
+
+[routes.long_context]
+combo = "iw-log-long"
+intent = "very large context windows — repo-scale reads, long documents, session history"
+examples = ["full-repo review", "session-log synthesis", "large diff analysis"]
+
+[routes.multimodal]
+combo = "iw-multimodal-omni"
+intent = "mixed-modality inputs (text + image/audio/video) in one pass"
+examples = ["design screenshot to code", "diagram interpretation"]
+
+[routes.vision]
+combo = "iw-vision"
+intent = "visual QA, screenshot review, image understanding"
+examples = ["workbench vision review", "UI regression check"]
+
+[routes.multi_model_code]
+combo = "iw-coding-multi"
+intent = "parallel/multi-model code generation for comparison or ensemble"
+examples = ["dual-model implementation", "approach comparison"]
