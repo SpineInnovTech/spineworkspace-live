@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-20T10:43:38.550Z",
+  "generated_at": "2026-09-20T10:54:53.876Z",
   "note": "Continuity Resource Graph — docs/canonical/24. Hosts keep their resources; nodes are canonical identities with per-host bindings. Chat/memory stores are indexed by count only; credentials and content never leave the host. Regenerate: node scripts/discover-host-estate.mjs --snapshot",
   "hosts": {
     "claude-code": {
@@ -8,7 +8,8 @@
       "plugins": 6,
       "context_files": 2,
       "memory_stores": 1,
-      "chat_stores": 1
+      "chat_stores": 1,
+      "accounts": 1
     },
     "claude-desktop": {
       "mcp_servers": 53
@@ -33,7 +34,11 @@
     },
     "codex": {
       "mcp_servers": 69,
-      "chat_stores": 1
+      "chat_stores": 1,
+      "accounts": 1
+    },
+    "gh-cli": {
+      "accounts": 2
     },
     "zed": {
       "mcp_servers": 1
@@ -268,6 +273,54 @@
       ],
       "content_hashes": [
         "3c3bbfef091fa2c9"
+      ]
+    },
+    {
+      "id": "external_account:anthropic:id:474ad7094c2e",
+      "object_type": "external_account",
+      "identity_key": "anthropic:id:474ad7094c2e",
+      "bindings": [
+        {
+          "host": "claude-code",
+          "ref": "id:474ad7094c2e",
+          "kind": "logged_in"
+        }
+      ]
+    },
+    {
+      "id": "external_account:github:nirmal-it90",
+      "object_type": "external_account",
+      "identity_key": "github:nirmal-it90",
+      "bindings": [
+        {
+          "host": "gh-cli",
+          "ref": "nirmal-it90",
+          "kind": "logged_in"
+        }
+      ]
+    },
+    {
+      "id": "external_account:github:nirmalprincej",
+      "object_type": "external_account",
+      "identity_key": "github:NirmalPrinceJ",
+      "bindings": [
+        {
+          "host": "gh-cli",
+          "ref": "NirmalPrinceJ",
+          "kind": "active"
+        }
+      ]
+    },
+    {
+      "id": "external_account:openai:mode:chatgpt",
+      "object_type": "external_account",
+      "identity_key": "openai:mode:chatgpt",
+      "bindings": [
+        {
+          "host": "codex",
+          "ref": "mode:chatgpt",
+          "kind": "logged_in"
+        }
       ]
     },
     {
