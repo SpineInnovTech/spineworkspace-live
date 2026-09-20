@@ -82,6 +82,14 @@
       "headers": {
         "Authorization": "Bearer ${input:vercel_token}"
       }
+    },
+    "Perplexity": {
+      "command": "/usr/local/bin/node",
+      "args": [
+        "/Users/nirmal/.perplexity-mcp/start.mjs"
+      ],
+      "env": {},
+      "type": "stdio"
     }
   },
   "inputs": [
