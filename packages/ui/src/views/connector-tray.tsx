@@ -158,8 +158,13 @@ function ToolCard({ tool, onConnect, onDisconnect, onConfigure, isConnecting }: 
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8">
-                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                aria-label={`Actions for ${tool.name}`}
+              >
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
                 </svg>
               </Button>
@@ -430,7 +435,7 @@ export function ConnectorTray({ tenantId, onToolConnect, onToolDisconnect, onToo
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-4">
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "all" | HostPlatform)} className="flex-1">
-          <TabsList className="grid w-full grid-cols-5 sm:grid-cols-5">
+          <TabsList className="grid w-full grid-cols-5 sm:grid-cols-5" aria-label="Filter tools by platform">
             {platformTabs.map((tab) => (
               <TabsTrigger key={tab.value} value={tab.value} className="text-xs">
                 {tab.label}
@@ -440,7 +445,7 @@ export function ConnectorTray({ tenantId, onToolConnect, onToolDisconnect, onToo
         </Tabs>
 
         <div className="relative max-w-xs flex-1 sm:max-w-md">
-          <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <Input
@@ -448,6 +453,7 @@ export function ConnectorTray({ tenantId, onToolConnect, onToolDisconnect, onToo
             value={searchQuery}
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
             className="pl-10"
+            aria-label="Search tools"
           />
         </div>
       </div>
