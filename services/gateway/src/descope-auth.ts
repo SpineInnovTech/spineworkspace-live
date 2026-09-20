@@ -35,6 +35,9 @@ export interface DescopePrincipal {
 export interface MapDescopePrincipalOptions {
   surface: Surface;
   now?: number;
+  /** Deployment's Customer Zero domain — defaults to the canonical
+   *  integratewise.ai; other deployments pass their own (env-driven). */
+  customerZeroDomain?: string;
 }
 
 export interface ValidateDescopeOptions {
@@ -48,7 +51,7 @@ export function mapDescopePrincipal(
   const now = Math.floor((options.now ?? Date.now()) / 1000);
   const email = input.email?.toLowerCase();
   const domain = email?.split("@")[1]?.toLowerCase();
-  const isCustomerZero = isCustomerZeroEmail(email);
+  const isCustomerZero = isCustomerZeroEmail(email, { domain: options.customerZeroDomain });
 
   let tenantId = "";
   let organizationId: string | undefined;
@@ -90,13 +93,13 @@ export function mapDescopePrincipal(
   };
 }
 
-export function classifyTenantFromDescope(email?: string): {
+export function classifyTenantFromDescope(email?: string, customerZeroDomain?: string): {
   tenantId: string;
   organizationId?: string;
   roles: string[];
 } {
   if (!email) return { tenantId: "", roles: [] };
-  if (isCustomerZeroEmail(email)) {
+  if (isCustomerZeroEmail(email, { domain: customerZeroDomain })) {
     return { tenantId: "iw-customer-zero", organizationId: "integratewise", roles: ["owner"] };
   }
   return { tenantId: `tenant-${email.split("@")[0]}`, roles: ["member"] };

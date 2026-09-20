@@ -10,6 +10,13 @@
  */
 
 import { signJWT, verifyJWT } from "./lib/jwt";
+
+// Auth issuer/audience — canonical defaults for the IntegrateWise deployment;
+// every deployment supplies its own via env (AUTH_ISSUER / AUTH_AUDIENCE).
+const DEFAULT_AUTH_ISSUER = "https://auth.integratewise.ai";
+const DEFAULT_AUTH_AUDIENCE = "https://app.integratewise.ai";
+const authIssuer = (env: { AUTH_ISSUER?: string }) => env?.AUTH_ISSUER || DEFAULT_AUTH_ISSUER;
+const authAudience = (env: { AUTH_AUDIENCE?: string }) => env?.AUTH_AUDIENCE || DEFAULT_AUTH_AUDIENCE;
 import { auditLog, extractClientIp } from "./lib/audit";
 import type { Env } from "./index";
 
@@ -157,8 +164,8 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
   // Issue JWT
   const token = await signJWT(
     {
-      iss: "https://auth.integratewise.ai",
-      aud: "https://app.integratewise.ai",
+      iss: authIssuer(env),
+      aud: authAudience(env),
       sub: userId,
       tenant_id: tenantId,
       role: "owner",
@@ -267,8 +274,8 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
   // Issue JWT
   const token = await signJWT(
     {
-      iss: "https://auth.integratewise.ai",
-      aud: "https://app.integratewise.ai",
+      iss: authIssuer(env),
+      aud: authAudience(env),
       sub: user.id,
       tenant_id: user.tenant_id,
       role: user.role,
@@ -298,8 +305,8 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
   const token = authHeader.slice(7);
   const result = await verifyJWT(
     token,
-    "https://auth.integratewise.ai",
-    "https://app.integratewise.ai"
+    authIssuer(env),
+    authAudience(env)
   );
 
   if (!result.valid || !result.payload) {
@@ -357,8 +364,8 @@ async function handleUpdate(request: Request, env: Env): Promise<Response> {
   const token = authHeader.slice(7);
   const result = await verifyJWT(
     token,
-    "https://auth.integratewise.ai",
-    "https://app.integratewise.ai"
+    authIssuer(env),
+    authAudience(env)
   );
 
   if (!result.valid || !result.payload) {
@@ -511,7 +518,7 @@ const OAUTH_PROVIDERS: Record<OAuthProvider, ProviderCfg> = {
   },
 };
 
-const DEFAULT_APP_CALLBACK = "https://app.integratewise.ai/auth/callback";
+const DEFAULT_APP_CALLBACK = `${DEFAULT_AUTH_AUDIENCE}/auth/callback`;
 
 /**
  * Resolve a binding that may be a Cloudflare Secrets Store secret ({ get(): Promise<string> })
@@ -553,8 +560,8 @@ async function handleOAuthStart(
     // Signed, short-lived state (CSRF) carrying the app redirect target.
     const state = await signJWT(
       {
-        iss: "https://auth.integratewise.ai",
-        aud: "https://app.integratewise.ai",
+        iss: authIssuer(env),
+        aud: authAudience(env),
         sub: "oauth-state",
         tenant_id: "-",
         role: "-",
@@ -597,8 +604,8 @@ async function handleOAuthCallback(
   // Verify CSRF state (signed JWT) and recover the app redirect.
   const sv = await verifyJWT(
     state,
-    "https://auth.integratewise.ai",
-    "https://app.integratewise.ai"
+    authIssuer(env),
+    authAudience(env)
   );
   const appRedirect = (sv.valid && (sv.payload as any)?.app_redirect) || DEFAULT_APP_CALLBACK;
   if (!sv.valid || (sv.payload as any)?.provider !== provider) {
@@ -766,8 +773,8 @@ async function upsertOAuthUserAndIssueJwt(
 
   return signJWT(
     {
-      iss: "https://auth.integratewise.ai",
-      aud: "https://app.integratewise.ai",
+      iss: authIssuer(env),
+      aud: authAudience(env),
       sub: userId,
       tenant_id: tenantId,
       role,

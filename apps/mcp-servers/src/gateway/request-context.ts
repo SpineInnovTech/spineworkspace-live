@@ -48,6 +48,9 @@ export async function resolveRequestContext(
     DATABASE_URL?: string;
     /** JSON map { "<jwt sub or email>": "<tenant_id>" } — per-principal tenant overrides. */
     TENANT_OVERRIDES?: string;
+    /** Descope project id — enables access-key exchange for host principals. */
+    DESCOPE_PROJECT_ID?: string;
+    DESCOPE_BASE_URL?: string;
   }
 ): Promise<SpineRequestContext> {
   const requestId = crypto.randomUUID();
@@ -123,6 +126,8 @@ async function resolveIdentity(
     JWKS_URL?: string;
     EDGE_DB?: D1Database;
     TENANT_OVERRIDES?: string;
+    DESCOPE_PROJECT_ID?: string;
+    DESCOPE_BASE_URL?: string;
   }
 ): Promise<ResolvedIdentity> {
   // Database-backed token types require the identity store
@@ -176,7 +181,20 @@ async function resolveIdentity(
 
   // Otherwise, treat as OAuth JWT — HS256 service tokens via AUTH_SECRET,
   // asymmetric user tokens (Stack/Neon Auth, Descope) via JWKS_URL.
-  const payload = await verifyJWT(token, env);
+  let payload = await verifyJWT(token, env);
+  let viaAccessKey = false;
+
+  // One Auth host path: a non-JWT opaque token may be a Descope access key
+  // (per-host machine credential, e.g. iw-host-<host>). Exchange it for a
+  // session JWT and resolve claims from that — the host never holds a user
+  // session, and every host principal is a distinct revocable Descope key.
+  if (!payload && env.DESCOPE_PROJECT_ID && !token.includes(".")) {
+    const exchanged = await exchangeDescopeAccessKey(token, env);
+    if (exchanged) {
+      payload = exchanged;
+      viaAccessKey = true;
+    }
+  }
   if (!payload) {
     throw new Error("Invalid JWT token");
   }
@@ -219,7 +237,8 @@ async function resolveIdentity(
       ...(tenantClaims.permissions ?? []),
     ],
     authMethod: "oauth",
-    authProvider: payload.auth_provider as string | undefined,
+    authProvider: (payload.auth_provider as string | undefined) ??
+      (viaAccessKey ? "descope-accesskey" : undefined),
     sessionId: payload.session_id as string | undefined,
   };
 }
@@ -268,6 +287,37 @@ async function resolvePermissions(
 // ─────────────────────────────────────────────────────────────────────────────
 // Crypto helpers
 // ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Exchange a Descope access key for a session JWT and return its claims.
+ * Auth: `Bearer <projectId>:<accessKey>` against the project's base URL
+ * (defaults to api.descope.com). Returns null on any failure — the caller
+ * falls through to the standard "invalid token" path.
+ */
+async function exchangeDescopeAccessKey(
+  accessKey: string,
+  env: { DESCOPE_PROJECT_ID?: string; DESCOPE_BASE_URL?: string }
+): Promise<Record<string, unknown> | null> {
+  const base = (env.DESCOPE_BASE_URL || "https://api.descope.com").replace(/\/+$/, "");
+  try {
+    const res = await fetch(`${base}/v1/auth/accesskey/exchange`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.DESCOPE_PROJECT_ID}:${accessKey}`,
+        "Content-Type": "application/json",
+      },
+      body: "{}",
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { sessionJwt?: string };
+    if (!body.sessionJwt) return null;
+    const parts = body.sessionJwt.split(".");
+    if (parts.length !== 3) return null;
+    return JSON.parse(base64UrlDecode(parts[1]));
+  } catch {
+    return null;
+  }
+}
 
 async function hashToken(token: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));

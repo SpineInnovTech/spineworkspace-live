@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-20T10:54:53.876Z",
+  "generated_at": "2026-09-20T11:22:54.161Z",
   "note": "Continuity Resource Graph — docs/canonical/24. Hosts keep their resources; nodes are canonical identities with per-host bindings. Chat/memory stores are indexed by count only; credentials and content never leave the host. Regenerate: node scripts/discover-host-estate.mjs --snapshot",
   "hosts": {
     "claude-code": {
@@ -37,9 +37,6 @@
       "chat_stores": 1,
       "accounts": 1
     },
-    "gh-cli": {
-      "accounts": 2
-    },
     "zed": {
       "mcp_servers": 1
     },
@@ -52,6 +49,9 @@
     },
     "agents-shared": {
       "skills": 43
+    },
+    "gh-cli": {
+      "accounts": 2
     },
     "workspace": {
       "context_files": 3,
@@ -92,7 +92,7 @@
         {
           "host": "devin",
           "ref": "~/.local/share/devin/cli/summaries",
-          "files": 150
+          "files": 151
         }
       ]
     },
@@ -1158,19 +1158,22 @@
           "host": "claude-code",
           "ref": "devin",
           "transport": "http",
-          "endpoint": "https://mcp.devin.ai/mcp"
+          "endpoint": "https://mcp.devin.ai/mcp",
+          "auth_ref": "env:DEVIN_API_KEY"
         },
         {
           "host": "cursor",
           "ref": "devin",
           "transport": "http",
-          "endpoint": "https://mcp.devin.ai/mcp"
+          "endpoint": "https://mcp.devin.ai/mcp",
+          "auth_ref": "env:DEVIN_API_KEY"
         },
         {
           "host": "opencode",
           "ref": "devin",
           "transport": "http",
-          "endpoint": "https://mcp.devin.ai/mcp"
+          "endpoint": "https://mcp.devin.ai/mcp",
+          "auth_ref": "env:DEVIN_API_KEY"
         },
         {
           "host": "codex",
@@ -1182,7 +1185,8 @@
           "host": "devin",
           "ref": "devin",
           "transport": "http",
-          "endpoint": "https://mcp.devin.ai/mcp"
+          "endpoint": "https://mcp.devin.ai/mcp",
+          "auth_ref": "input:devin_api_key"
         }
       ]
     },
@@ -1759,7 +1763,8 @@
           "host": "claude-code",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "https://spine.spineworkspace.com/mcp"
+          "endpoint": "https://spine.spineworkspace.com/mcp",
+          "auth_ref": "env:DESCOPE_HOST_KEY_CLAUDE_CODE"
         },
         {
           "host": "claude-code",
@@ -1843,7 +1848,8 @@
           "host": "cursor",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "https://spine.spineworkspace.com/mcp"
+          "endpoint": "https://spine.spineworkspace.com/mcp",
+          "auth_ref": "env:DESCOPE_HOST_KEY_CURSOR"
         },
         {
           "host": "cursor",
@@ -1879,7 +1885,8 @@
           "host": "opencode",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "https://spine.spineworkspace.com/mcp"
+          "endpoint": "https://spine.spineworkspace.com/mcp",
+          "auth_ref": "env:DESCOPE_HOST_KEY_OPENCODE"
         },
         {
           "host": "opencode",
@@ -1957,7 +1964,8 @@
           "host": "devin",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "https://mcp.spineworkspace.com/mcp"
+          "endpoint": "https://mcp.spineworkspace.com/mcp",
+          "auth_ref": "input:mcp_tunnel_token"
         }
       ]
     },
@@ -2390,7 +2398,8 @@
           "host": "claude-code",
           "ref": "Perplexity",
           "transport": "http",
-          "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp"
+          "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp",
+          "auth_ref": "env:MCP_TUNNEL_TOKEN"
         },
         {
           "host": "claude-code",
@@ -2415,7 +2424,8 @@
           "ref": "Perplexity",
           "configured_as": "perplexity",
           "transport": "http",
-          "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp"
+          "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp",
+          "auth_ref": "literal"
         },
         {
           "host": "cursor",
@@ -2427,7 +2437,8 @@
           "host": "cursor",
           "ref": "Perplexity",
           "transport": "http",
-          "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp"
+          "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp",
+          "auth_ref": "env:MCP_TUNNEL_TOKEN"
         },
         {
           "host": "windsurf",
@@ -2445,7 +2456,8 @@
           "host": "opencode",
           "ref": "Perplexity",
           "transport": "http",
-          "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp"
+          "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp",
+          "auth_ref": "env:MCP_TUNNEL_TOKEN"
         },
         {
           "host": "opencode",
@@ -2689,7 +2701,8 @@
           "host": "cursor",
           "ref": "SuperhumanDocs",
           "transport": "http",
-          "endpoint": "https://docs.superhuman.com/⟨id⟩/mcp"
+          "endpoint": "https://docs.superhuman.com/⟨id⟩/mcp",
+          "auth_ref": "literal"
         },
         {
           "host": "windsurf",
@@ -2826,31 +2839,36 @@
           "host": "claude-code",
           "ref": "vercel",
           "transport": "http",
-          "endpoint": "https://mcp.vercel.com/"
+          "endpoint": "https://mcp.vercel.com/",
+          "auth_ref": "env:VERCEL_TOKEN"
         },
         {
           "host": "claude-desktop",
           "ref": "vercel",
           "transport": "http",
-          "endpoint": "https://mcp.vercel.com/"
+          "endpoint": "https://mcp.vercel.com/",
+          "auth_ref": "literal"
         },
         {
           "host": "cursor",
           "ref": "vercel",
           "transport": "http",
-          "endpoint": "https://mcp.vercel.com/"
+          "endpoint": "https://mcp.vercel.com/",
+          "auth_ref": "env:VERCEL_TOKEN"
         },
         {
           "host": "windsurf",
           "ref": "vercel",
           "transport": "http",
-          "endpoint": "https://mcp.vercel.com/"
+          "endpoint": "https://mcp.vercel.com/",
+          "auth_ref": "literal"
         },
         {
           "host": "opencode",
           "ref": "vercel",
           "transport": "http",
-          "endpoint": "https://mcp.vercel.com/"
+          "endpoint": "https://mcp.vercel.com/",
+          "auth_ref": "env:VERCEL_TOKEN"
         },
         {
           "host": "codex",
@@ -2862,7 +2880,8 @@
           "host": "devin",
           "ref": "vercel",
           "transport": "http",
-          "endpoint": "https://mcp.vercel.com/"
+          "endpoint": "https://mcp.vercel.com/",
+          "auth_ref": "input:vercel_token"
         }
       ]
     },
@@ -2881,31 +2900,36 @@
           "host": "claude-desktop",
           "ref": "web-search-prime",
           "transport": "http",
-          "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp"
+          "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
+          "auth_ref": "literal"
         },
         {
           "host": "claude-desktop",
           "ref": "web-reader",
           "transport": "http",
-          "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp"
+          "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
+          "auth_ref": "literal"
         },
         {
           "host": "claude-desktop",
           "ref": "zread",
           "transport": "http",
-          "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp"
+          "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp",
+          "auth_ref": "literal"
         },
         {
           "host": "cursor",
           "ref": "web-reader",
           "transport": "http",
-          "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp"
+          "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
+          "auth_ref": "literal"
         },
         {
           "host": "cursor",
           "ref": "web-search-prime",
           "transport": "http",
-          "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp"
+          "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
+          "auth_ref": "literal"
         },
         {
           "host": "cursor",
@@ -2917,7 +2941,8 @@
           "host": "cursor",
           "ref": "zread",
           "transport": "http",
-          "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp"
+          "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp",
+          "auth_ref": "literal"
         },
         {
           "host": "windsurf",
@@ -2929,19 +2954,22 @@
           "host": "windsurf",
           "ref": "web-search-prime",
           "transport": "http",
-          "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp"
+          "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
+          "auth_ref": "literal"
         },
         {
           "host": "windsurf",
           "ref": "web-reader",
           "transport": "http",
-          "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp"
+          "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
+          "auth_ref": "literal"
         },
         {
           "host": "windsurf",
           "ref": "zread",
           "transport": "http",
-          "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp"
+          "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp",
+          "auth_ref": "literal"
         },
         {
           "host": "codex",
@@ -5253,6 +5281,62 @@
         "codex"
       ],
       "endpoints": []
+    }
+  },
+  "gateway_auth": {
+    "claude-code": {
+      "bound": true,
+      "via": "direct",
+      "endpoint": "https://spine.spineworkspace.com/mcp",
+      "auth_ref": "env:DESCOPE_HOST_KEY_CLAUDE_CODE"
+    },
+    "claude-desktop": {
+      "bound": true,
+      "via": "local-proxy",
+      "endpoint": "http://127.0.0.1:3456/mcp",
+      "auth_ref": "proxy-held"
+    },
+    "cursor": {
+      "bound": true,
+      "via": "direct",
+      "endpoint": "https://spine.spineworkspace.com/mcp",
+      "auth_ref": "env:DESCOPE_HOST_KEY_CURSOR"
+    },
+    "windsurf": {
+      "bound": true,
+      "via": "local-proxy",
+      "endpoint": "http://127.0.0.1:3456/mcp",
+      "auth_ref": "proxy-held"
+    },
+    "opencode": {
+      "bound": true,
+      "via": "direct",
+      "endpoint": "https://spine.spineworkspace.com/mcp",
+      "auth_ref": "env:DESCOPE_HOST_KEY_OPENCODE"
+    },
+    "codex": {
+      "bound": true,
+      "via": "local-proxy",
+      "endpoint": "http://127.0.0.1:3456/mcp",
+      "auth_ref": "proxy-held"
+    },
+    "zed": {
+      "bound": false
+    },
+    "devin": {
+      "bound": true,
+      "via": "direct",
+      "endpoint": "https://mcp.spineworkspace.com/mcp",
+      "auth_ref": "input:mcp_tunnel_token"
+    },
+    "agents-shared": {
+      "bound": false
+    },
+    "gh-cli": {
+      "bound": false
+    },
+    "workspace": {
+      "bound": false
     }
   },
   "unregistered_mcp_ids": []
