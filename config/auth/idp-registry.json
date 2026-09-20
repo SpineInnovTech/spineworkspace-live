@@ -1,0 +1,97 @@
+{
+  "$schema": "Canonical IdP authority registry — config/auth/idp-registry.json",
+  "doctrine": "The Unified Authentication Graph (docs/canonical/29) is IdP-pluggable. One authority authenticates Tenant+Principal+Host+Session per deployment; providers keep native auth; AuthBinding joins them. Every declared IdP is ALSO a discovery surface: its app-assignment data reveals the user's authorized estate (sso_authorized bindings) before any host-config scan — this is the enterprise path where one SSO login exposes the 100–200 apps a user is already entitled to.",
+  "authority": {
+    "customer_zero": "descope",
+    "rule": "exactly one IdP is the authentication authority per deployment; others may coexist as linked identities or federation upstreams"
+  },
+  "idps": [
+    {
+      "id": "descope",
+      "name": "Descope",
+      "modes": ["user", "host", "sso-bridge"],
+      "customer_zero_authority": true,
+      "principal_kinds": ["user", "host", "session", "tenant"],
+      "host_auth": "access-key exchange → scoped session (canon 26)",
+      "discovery_surfaces": ["tenant_users", "linked_social_identities"],
+      "notes": "Customer Zero authority. Host keys provisioned: DESCOPE_HOST_KEY_* × 8."
+    },
+    {
+      "id": "okta",
+      "name": "Okta",
+      "modes": ["sso", "federation", "workforce"],
+      "protocols": ["oidc", "saml"],
+      "discovery_surfaces": ["app_assignments", "group_membership", "userinfo"],
+      "probes": {
+        "userinfo": "GET {issuer}/oauth2/v1/userinfo",
+        "app_assignments": "GET {domain}/api/v1/apps?filter=user.id+eq+\"{subject}\"",
+        "user": "GET {domain}/api/v1/users/{subject}"
+      },
+      "notes": "ENTERPRISE KEYSTONE. app_assignments → sso_authorized AuthBindings for every app the user is entitled to — the 100–200-app estate reveals itself at login, connectivity upgrades each to a verified route."
+    },
+    {
+      "id": "auth0",
+      "name": "Auth0",
+      "modes": ["sso", "federation"],
+      "protocols": ["oidc", "saml"],
+      "discovery_surfaces": ["userinfo", "user_identities", "client_grants"],
+      "probes": {
+        "userinfo": "GET {domain}/userinfo",
+        "identities": "GET {domain}/api/v2/users/{subject} (mgmt token)"
+      }
+    },
+    {
+      "id": "clerk",
+      "name": "Clerk",
+      "modes": ["user", "b2b-orgs"],
+      "discovery_surfaces": ["userinfo", "org_memberships", "external_accounts"],
+      "probes": { "user": "GET {domain}/v1/users/{subject} (secret key)" },
+      "notes": "external_accounts surface linked OAuth identities per user."
+    },
+    {
+      "id": "stack-auth",
+      "name": "Stack Auth",
+      "modes": ["user"],
+      "discovery_surfaces": ["userinfo", "connected_accounts"],
+      "probes": { "me": "GET {api}/api/v1/users/me" }
+    },
+    {
+      "id": "neon-auth",
+      "name": "Neon Auth",
+      "modes": ["user"],
+      "discovery_surfaces": ["userinfo"],
+      "notes": "Neon-managed auth (Stack Auth lineage) — declared so Neon-deployed tenants can authenticate natively."
+    },
+    {
+      "id": "generic-oidc",
+      "name": "Generic OIDC SSO",
+      "modes": ["sso", "federation"],
+      "protocols": ["oidc"],
+      "discovery_surfaces": ["userinfo"],
+      "probes": { "userinfo": "GET {issuer}/userinfo" },
+      "notes": "Catch-all for any OIDC-compliant enterprise SSO (Entra ID, Google Workspace, Ping, JumpCloud, OneLogin…)."
+    },
+    {
+      "id": "generic-saml",
+      "name": "Generic SAML SSO",
+      "modes": ["sso"],
+      "protocols": ["saml"],
+      "discovery_surfaces": [],
+      "notes": "SAML assertions carry group/entitlement claims → sso_authorized bindings where app APIs exist."
+    }
+  ],
+  "binding_status_ladder": [
+    "sso_authorized — IdP confirms the principal is entitled to the app; no connection route exists yet",
+    "observed — a discovered route exists; credential/identity unprobed",
+    "verified — provider probe or human seed confirmed the ExternalAccount",
+    "expired — binding exists; provider credential needs re-auth (re-attaches to the SAME UserPrincipal)",
+    "unresolved — insufficient evidence; never merged on weak hints"
+  ],
+  "enterprise_sequence": [
+    "user logs in via IdP → UserPrincipal + Tenant resolved",
+    "IdP app-assignment probe → sso_authorized AuthBinding per entitled app",
+    "host-config scans add physical routes to existing bindings",
+    "provider probes upgrade bindings to verified ExternalAccounts",
+    "capability extraction per route → Work can route through any verified path"
+  ]
+}

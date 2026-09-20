@@ -183,6 +183,19 @@ for (const c of snap.connections || []) {
     transport: c.transport,
     auth: { auth_ref: c.auth_ref, secret_ref: c.secret_ref, auth_owner: c.auth_owner, vault_provider: c.vault_provider },
     source: c.source,
+    // Unified Authentication Graph (canon 29) — every route is an AuthBinding:
+    // Level-1 principal (IdP) + Level-2 provider credential, joined under one tenant.
+    auth_binding: {
+      principal_id: hints.IW_USER_ID ? `usr:${hash12(hints.IW_USER_ID)}` : "usr:unresolved",
+      host_id: `host_${c.host}`,
+      provider: providerId,
+      external_account_id: accountFp,
+      auth_type: c.auth_ref?.startsWith("env:") ? "token" : c.auth_ref === "brokered" ? "brokered" : c.auth_ref ? "oauth" : "unknown",
+      credential_owner: c.auth_owner || c.host,
+      secret_ref: c.secret_ref || null,
+      vault_provider: c.vault_provider || null,
+      status: "observed",
+    },
   });
 }
 
@@ -206,6 +219,17 @@ for (const a of snap.host_accounts || []) {
     transport: "native",
     auth: {},
     source: "host-account",
+    auth_binding: {
+      principal_id: "usr:unresolved",
+      host_id: `host_${a.host}`,
+      provider: providerId,
+      external_account_id: cand?.fingerprint || `${providerId}:account:${a.account}`,
+      auth_type: "cli",
+      credential_owner: a.host,
+      secret_ref: null,
+      vault_provider: null,
+      status: cand ? "verified" : "observed",
+    },
   });
 }
 
@@ -344,6 +368,7 @@ if (probeArg) {
           r2.external_account_fingerprint = fp;
           r2.resolution_confidence = 1.0;
           r2.evidence = probed.map((g) => ({ type: "provider_probe", value: `${g.id} (${g.login})`, cred: g.credRef, verified_at: new Date().toISOString() }));
+          if (r2.auth_binding) { r2.auth_binding.external_account_id = fp; r2.auth_binding.status = "verified"; }
         } else {
           r2.conflict_candidates = distinct;
         }
@@ -455,6 +480,7 @@ for (const [pid, rs] of [...byProvider.entries()].sort()) {
         server_id: r.server_id, endpoint: r.endpoint, classification: r.classification,
         confidence: r.resolution_confidence,
         auth: r.auth,
+        auth_binding: r.auth_binding,
       })),
     };
   });
@@ -483,6 +509,16 @@ const report = {
   review_required: routes.filter((r) => r.classification === "SAME_PROVIDER_ACCOUNT_UNKNOWN" || r.classification === "CONFLICTING_IDENTITY").length,
 };
 graph.report = report;
+
+// Unified Authentication Graph summary (canon 29) — every route is an
+// AuthBinding under the tenant authority (config/auth/idp-registry.json).
+graph.auth_graph = {
+  authority: "descope", // idp-registry: customer_zero
+  status_ladder: ["sso_authorized", "observed", "verified", "expired", "unresolved"],
+  principals: [...new Set(routes.map((r) => r.auth_binding?.principal_id).filter((x) => x && x !== "usr:unresolved"))],
+  hosts: [...new Set(routes.map((r) => r.auth_binding?.host_id).filter(Boolean))],
+  bindings_by_status: routes.reduce((m, r) => { const s = r.auth_binding?.status || "unresolved"; m[s] = (m[s] || 0) + 1; return m; }, {}),
+};
 
 if (process.argv.includes("--write")) writeFileSync(OUT, JSON.stringify(graph, null, 2) + "\n");
 
