@@ -20,7 +20,8 @@
     "./packs/auth": "./packs/auth.json",
     "./packs/mcp": "./packs/mcp.json",
     "./packs/canvas": "./packs/canvas.json",
-    "./packs/full": "./packs/full.json"
+    "./packs/full": "./packs/full.json",
+    "./hermes-twin-runtime": "./src/hermes-twin-runtime/SKILL.md"
   },
   "files": [
     "src/",

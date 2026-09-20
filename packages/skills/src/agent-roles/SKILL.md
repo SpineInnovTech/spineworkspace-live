@@ -25,6 +25,7 @@ Twin (sole user-facing agent)
     ├── Triage Agent (signal classification)
     ├── Schema Agent (schema management)
     ├── Discovery Agent (capability scanning)
+    ├── Configuration Agent (runtime desired-state compilation)
     └── Adaptive Auto Tuner (learning optimization)
 
 Role-Based Agents (planned, silent by default)
@@ -45,13 +46,19 @@ Role-Based Agents (planned, silent by default)
 
 ## 1. Twin Agent
 
-**File:** `services/iw-agent-runtime/src/twin-agent.ts`
+**Runtime:** Hermes Agent (canonical initial runtime; ADR-2026-09-19-01)
+
+**Migration fallback:** `services/iw-agent-runtime/src/twin-agent.ts`
 
 ### Role
 
-The sole user-facing agent. A persistent cognitive orchestrator that maintains
-continuity around the user, surfaces what needs attention, and coordinates
-with other agents and tools.
+The sole user-facing AI coordinator. The Twin is a persistent product identity;
+Hermes Agent is its initial runtime implementation. It maintains continuity,
+understands Work and Business Context, delegates to the authorized Agent Fleet,
+collects results, synthesizes, requests approvals, and communicates with the human.
+
+Models, providers, specialist agents, MCP servers, tools, and skills are not
+separate human-facing AI surfaces.
 
 ### Responsibilities
 
@@ -66,6 +73,7 @@ with other agents and tools.
 
 ### Skills
 
+- `hermes-twin-runtime` — runtime identity, continuity, delegation, and configuration contract
 - `spine-schema` — read Spine entities, propose memory writes
 - `ooda` — Four Button action grammar
 - `projection-surface` — understand SharedWorkbench composition
@@ -232,7 +240,50 @@ Internal: marketplace.items.list, capabilities.list
 
 ---
 
-## 5. Coworker / Collaboration Log Agent
+## 5. Configuration Agent
+
+**File:** `services/iw-agent-runtime/src/agents/configuration-agent.ts`
+
+### Role
+
+Silent control-plane agent that learns verified Hermes runtime capabilities from
+host-connected discovery and compiles desired Twin runtime configuration.
+
+### Responsibilities
+
+- Learn non-secret Hermes capability, skill, and toolset metadata
+- Normalize it to IntegrateWise semantic runtime capabilities
+- Preserve one Twin identity while runtime metadata is refreshed
+- Compare learned state with the required Hermes Twin baseline
+- Return READY / PARTIAL / BLOCKED readiness
+- Compile model-independent desired Twin configuration for Activation Hub
+- Preserve existing session continuity before any cutover
+
+### Skills
+
+- `hermes-twin-runtime`
+- `one-auth`
+- `host-connectors`
+- `mcp-pool`
+- `agent-roles`
+
+### Silence Model
+
+- Completely silent — infrastructure/control-plane agent
+- Never becomes a second user-facing assistant
+- Never selects a model for the user
+- Never activates every discovered resource by default
+
+### Governance
+
+- Stores capability metadata only, never credentials
+- Cannot grant authority or activate consequential writes
+- Cannot promote Hermes sessions/memory directly into Spine truth
+- Emits desired configuration/readiness; Activation Hub activates separately
+
+---
+
+## 6. Coworker / Collaboration Log Agent
 
 **File:** `services/iw-agent-runtime/src/agents/collaboration-log-agent.ts`
 
@@ -281,7 +332,7 @@ Internal: agent.invoke, agent.coordinate
 
 ---
 
-## 6. Adaptive Auto Tuner Agent
+## 7. Adaptive Auto Tuner Agent
 
 **File:** `services/iw-agent-runtime/src/agents/adaptive-autotuner-agent.ts`
 
@@ -323,7 +374,7 @@ Internal: twin.profile.read, twin.profile.update, twin.outcomes.read
 
 ---
 
-## 7. Role-Based Agents (Planned)
+## 8. Role-Based Agents (Planned)
 
 All role-based agents follow the same pattern:
 
@@ -460,7 +511,15 @@ Every agent declares:
 ```typescript
 interface AgentConfig {
   id: string;
-  type: "twin" | "triage" | "schema" | "discovery" | "coworker" | "autotuner" | "role-based";
+  type:
+    | "twin"
+    | "triage"
+    | "schema"
+    | "discovery"
+    | "configuration"
+    | "coworker"
+    | "autotuner"
+    | "role-based";
   role?: RoleId; // for role-based agents
   skills: string[]; // skill IDs
   mcpDependencies: {
@@ -486,7 +545,7 @@ interface AgentConfig {
 
 ## Key Invariants
 
-1. **Twin is the sole user-facing agent** — all others are infrastructure or role-based projections
+1. **Twin is the sole user-facing AI coordinator** — Hermes Agent is its initial runtime; all others remain behind the Twin
 2. **All agents are silent by default** — surface only on material value
 3. **No agent acts without governance** — approval tokens required for execution
 4. **Role-based agents are behavioral projections** — not separate AI assistants

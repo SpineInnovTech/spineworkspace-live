@@ -5,7 +5,7 @@ interface TuningRun {
   id: string;
   tenant_id: string;
   user_id?: string;
-  target: "profile" | "prompt" | "model";
+  target: "profile" | "prompt" | "routing";
   feedback?: string;
   outcome?: "better" | "same" | "worse";
   applied_at: string;
@@ -21,7 +21,7 @@ interface AutotunerState {
 /**
  * Adaptive Autotuner Agent
  * Collects Twin feedback and outcome signals, then recommends or applies small
- * adjustments to the learned Twin profile, system prompt tone, or default model.
+ * adjustments to the learned Twin profile, system prompt tone, or cognitive-routing hints.
  * It never touches canonical truth directly; recommendations are emitted as
  * memory pipeline signals and surfaced to the user for approval.
  */
@@ -60,7 +60,7 @@ export class AdaptiveAutotunerAgent extends Agent<Env, AutotunerState> {
   @callable()
   async recordFeedback(params: {
     user_id?: string;
-    target: "profile" | "prompt" | "model";
+    target: "profile" | "prompt" | "routing";
     feedback: string;
     outcome?: "better" | "same" | "worse";
   }) {
@@ -103,21 +103,20 @@ export class AdaptiveAutotunerAgent extends Agent<Env, AutotunerState> {
   }
 
   @callable()
-  async recommend(target: "profile" | "prompt" | "model") {
+  async recommend(target: "profile" | "prompt" | "routing") {
     const tenantId = this.state.tenant_id || this.env.DEFAULT_TENANT_ID;
     const runs = this.state.runs.filter((r) => r.target === target);
     const better = runs.filter((r) => r.outcome === "better").length;
     const worse = runs.filter((r) => r.outcome === "worse").length;
 
-    if (target === "model") {
+    if (target === "routing") {
       return {
         tenantId,
         target,
-        current_model: this.env.DEFAULT_CHAT_MODEL,
         suggestion:
           worse > better
-            ? "Consider switching to a higher-capacity model for complex reasoning."
-            : "Current model is performing adequately.",
+            ? "Increase the cognitive capability requirements for similar work; the runtime router chooses the concrete model automatically."
+            : "Current cognitive routing policy is performing adequately.",
       };
     }
 

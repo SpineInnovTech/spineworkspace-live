@@ -11,7 +11,7 @@
  * - Key invariants
  *
  * Skills are bundled into packs for agent configuration:
- * - core: spine-schema, ooda, projection-surface, agent-roles
+ * - core: spine-schema, ooda, projection-surface, agent-roles, hermes-twin-runtime
  * - auth: one-auth, host-connectors
  * - mcp: mcp-pool
  * - canvas: jsonb-canvas, projection-surface
@@ -67,12 +67,25 @@ export const SKILLS = {
     pack: "core",
     description: "Well-defined roles and responsibilities for all IntegrateWise agents",
   },
+  "hermes-twin-runtime": {
+    id: "hermes-twin-runtime",
+    version: "1.0.0",
+    pack: "core",
+    description:
+      "Configure Hermes Agent as the sole Twin runtime while preserving IW continuity, capability, auth, governance, and reconciliation boundaries",
+  },
 } as const;
 
 export const PACKS = {
   core: {
     name: "@integratewise/skill-pack-core",
-    skills: ["spine-schema", "ooda", "projection-surface", "agent-roles"],
+    skills: [
+      "spine-schema",
+      "ooda",
+      "projection-surface",
+      "agent-roles",
+      "hermes-twin-runtime",
+    ],
   },
   auth: {
     name: "@integratewise/skill-pack-auth",
@@ -97,6 +110,7 @@ export const PACKS = {
       "projection-surface",
       "jsonb-canvas",
       "agent-roles",
+      "hermes-twin-runtime",
     ],
   },
 } as const;

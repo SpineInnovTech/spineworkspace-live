@@ -80,6 +80,7 @@ export interface TwinState {
 export interface Env {
   // Durable Object namespaces
   TWIN_AGENT: DurableObjectNamespace;
+  CONFIGURATION_AGENT?: DurableObjectNamespace;
   TENANT_BRAIN: DurableObjectNamespace;
 
   // Databases & storage
@@ -87,8 +88,9 @@ export interface Env {
   CACHE: KVNamespace;
   AI: any; // Cloudflare Workers AI
 
-  // Live Service bindings (Worker-to-Worker) — all Cloudflare only.
-  // Twin runtime: 100% CF (no Hostinger VPS, no external agents).
+  // Live Service bindings for the legacy Cloudflare Twin fallback and
+  // supporting control-plane services. The canonical Twin runtime is Hermes
+  // Agent (ADR-2026-09-19-01); no model/provider is user-facing.
   INTELLIGENCE: Fetcher;
   PIPELINE: Fetcher;
   CONTINUITY: Fetcher;
