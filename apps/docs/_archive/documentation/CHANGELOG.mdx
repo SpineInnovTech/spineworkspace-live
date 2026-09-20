@@ -14,6 +14,31 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `devin` MCP server (`https://mcp.devin.ai/mcp`) for in-repo tooling, authenticated via a `devin_api_key` prompt input so no credential is committed
 
+#### Continuity Resource Graph (`docs/canonical/24-CONTINUITY-RESOURCE-GRAPH.md`)
+
+- Canon doc 24 establishes the Continuity Resource Graph — each host's full estate (chats, work, context, memories, plugins, skills, workflows, automations, agents, models) unified under one Discover → Identify → Link → Deduplicate → Preserve → Unify → Govern → Continue lifecycle; MCP is one capability-source adapter, and memory federates by provenance rather than being absorbed
+
+#### Host Estate Discovery (`scripts/`)
+
+- `discover-host-estate.mjs` supersedes `discover-host-mcps.mjs` — scans every object type across hosts into a single graph (177 nodes / 434 bindings on first run) instead of MCP servers only
+- `validate-mcp-registry.mjs` check 17 validates graph integrity — unique ids, `object_key` shape, at least one binding, no secrets
+
+#### Ecosystem Registry (`config/capabilities/`)
+
+- `continuity-graph.json` replaces `host-discovery.json` as the committed registry artifact
+
+#### Gateway BFF (`services/gateway/`)
+
+- `handleHostReport` accepts `objects[]` (up to 500 per report) alongside `connectors[]`/`mcp_servers[]`, projecting each through `projectHostObject` and recording per-object outcomes in the audit log
+
+#### Shared Types (`packages/types/`)
+
+- `HostReportBody.objects[]`, `HostReportObject`, `FABRIC_OBJECT_TYPES`, `OBJECT_KEY_PATTERN`, and `projectHostObject()` — semantic dedup on `object_key` (`<type>:<identity>`): the same key reported by multiple hosts merges into one object's `bindings[]`, distinct keys stay distinct pieces, and credential-shaped metadata is rejected
+
+#### D1 Migrations (`sql-migrations/d1/`)
+
+- `018_tenant_fabric_objects.sql` — `tenant_fabric_objects` table holding one row per `(tenant_id, object_key)` that accumulates host `bindings[]`; `memory_store`/`chat_store` keys embed the host so stores are indexed, never merged
+
 ---
 
 ## [1.1.0] — 2026-08-10
