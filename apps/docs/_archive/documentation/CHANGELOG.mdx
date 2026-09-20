@@ -14,6 +14,21 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `devin` MCP server (`https://mcp.devin.ai/mcp`) for in-repo tooling, authenticated via a `devin_api_key` prompt input so no credential is committed
 
+#### Host Binding Continuity (`packages/types/`)
+
+- Account-aware dedup in `projectHostConnector()` — a reported account resolves to a host-independent `managed:{provider}:{account}` connection ref, so the same account reported by different hosts unifies into one binding while distinct accounts stay separate under `metadata.accounts{}`; unidentified bindings remain host-scoped
+- `normalizeAccountKey()` helper and `AccountBinding` type for per-account binding records, plus 5 new dedup tests
+
+#### MCP Capability Registry (`config/capabilities/`)
+
+- `binding_key`, `known_aliases`, and `connected_hosts` on all 86 `mcp-global.json` entries — one authorization/account relationship may surface as several server entries, and aliases collapse host-side id drift; 9 additional servers persisted from the real host estate
+- `host-discovery.json` — committed snapshot of the real host estate (8 agent hosts, 380 configured server entries, 52 binding keys)
+
+#### Host Discovery & Registry Validation (`scripts/`)
+
+- `discover-host-mcps.mjs` — scans agent hosts (claude-code, claude-desktop, cursor, windsurf, opencode, codex, zed, devin) and emits the `host-discovery.json` snapshot plus per-host `host-report` payloads for `POST /api/v1/integrations/host-report`; captures structural fields only — no env blocks, headers, tokens, or args
+- `validate-mcp-registry.mjs` — new rules: `binding_key` format, alias/id uniqueness, duplicate-endpoint ⇒ shared `binding_key`, and `connected_hosts` host-id pattern
+
 ---
 
 ## [1.1.0] — 2026-08-10
