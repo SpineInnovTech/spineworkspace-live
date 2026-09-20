@@ -5,7 +5,8 @@
 echo "=== Merging MCP Configurations ==="
 echo ""
 
-EXPORT_DIR="/Users/nirmal/Github/integratewise-live/mcp-export"
+SPINE_WORKSPACE="${SPINE_WORKSPACE:-$HOME/Github}"
+EXPORT_DIR="${SPINE_WORKSPACE}/integratewise-live/mcp-export"
 
 # Create unified merged config
 cat > "$EXPORT_DIR/merged-mcp.json" << 'JSON_EOF'
@@ -14,7 +15,7 @@ cat > "$EXPORT_DIR/merged-mcp.json" << 'JSON_EOF'
     "iw-mcp": {
       "command": "node",
       "args": [
-        "/Users/nirmal/Github/integratewise-live/scripts/integratewise-mcp-bridge.mjs"
+        "${env:SPINE_WORKSPACE}/integratewise-live/scripts/integratewise-mcp-bridge.mjs"
       ],
       "env": {
         "INTEGRATEWISE_MCP_URL": "https://mcp.integratewise.ai",
@@ -24,24 +25,24 @@ cat > "$EXPORT_DIR/merged-mcp.json" << 'JSON_EOF'
       }
     },
     "omniroute": {
-      "command": "/Users/nirmal/.npm-global/bin/omniroute",
+      "command": "${env:HOME}/.npm-global/bin/omniroute",
       "args": [
         "--mcp"
       ],
       "env": {
-        "OMNIROUTE_API_KEY": "REMOVED-SECRET",
+        "OMNIROUTE_API_KEY": "${env:OMNIROUTE_API_KEY}",
         "OMNIROUTE_BASE_URL": "http://localhost:20128/v1",
-        "PATH": "/Users/nirmal/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+        "PATH": "${env:HOME}/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
       },
       "timeout": 30
     },
     "perplexity": {
       "command": "node",
       "args": [
-        "/Users/nirmal/dev-spine-vault/agent-tools/home_.perplexity-mcp/start.mjs"
+        "${env:SPINE_VAULT}/agent-tools/home_.perplexity-mcp/start.mjs"
       ],
       "env": {
-        "PATH": "/Users/nirmal/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+        "PATH": "${env:HOME}/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
       }
     },
     "mintlify": {
@@ -241,7 +242,7 @@ cat > "$EXPORT_DIR/merged-mcp.json" << 'JSON_EOF'
       "args": [
         "-y",
         "@modelcontextprotocol/server-filesystem",
-        "/Users/nirmal/Github/integratewise-live"
+        "${SPINE_WORKSPACE}/integratewise-live"
       ]
     },
     "filesystem-workspace": {
@@ -249,7 +250,7 @@ cat > "$EXPORT_DIR/merged-mcp.json" << 'JSON_EOF'
       "args": [
         "-y",
         "@modelcontextprotocol/server-filesystem",
-        "/Users/nirmal/Documents/kimi/workspace"
+        "${env:KIMI_WORKSPACE}"
       ]
     },
     "playwright": {
@@ -266,7 +267,7 @@ cat > "$EXPORT_DIR/merged-mcp.json" << 'JSON_EOF'
         "@modelcontextprotocol/server-memory"
       ],
       "env": {
-        "MEMORY_FILE_PATH": "/Users/nirmal/.hermes/cus0-memory.jsonl"
+        "MEMORY_FILE_PATH": "${env:HOME}/.hermes/cus0-memory.jsonl"
       }
     },
     "sequential-thinking": {

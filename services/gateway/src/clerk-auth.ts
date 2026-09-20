@@ -40,6 +40,8 @@ export interface ClerkPrincipal {
 export interface MapClerkPrincipalOptions {
   surface: Surface;
   now?: number;
+  /** Deployment's Customer Zero domain — defaults to integratewise.ai. */
+  customerZeroDomain?: string;
 }
 
 export interface ValidateClerkOptions {
@@ -57,7 +59,7 @@ export function mapClerkPrincipal(
   const now = Math.floor((options.now ?? Date.now()) / 1000);
   const email = input.email?.toLowerCase();
   const domain = email?.split("@")[1]?.toLowerCase();
-  const isCustomerZero = isCustomerZeroEmail(email);
+  const isCustomerZero = isCustomerZeroEmail(email, { domain: options.customerZeroDomain });
 
   let tenantId = "";
   let organizationId: string | undefined;
@@ -97,13 +99,13 @@ export function mapClerkPrincipal(
 /**
  * Classify tenant from email (for unauthenticated contexts).
  */
-export function classifyTenantFromClerk(email?: string): {
+export function classifyTenantFromClerk(email?: string, customerZeroDomain?: string): {
   tenantId: string;
   organizationId?: string;
   roles: string[];
 } {
   if (!email) return { tenantId: "", roles: [] };
-  if (isCustomerZeroEmail(email)) {
+  if (isCustomerZeroEmail(email, { domain: customerZeroDomain })) {
     return { tenantId: "iw-customer-zero", organizationId: "integratewise", roles: ["owner"] };
   }
   const username = email.split("@")[0];

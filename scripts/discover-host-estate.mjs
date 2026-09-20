@@ -99,13 +99,23 @@ function classifyCommand(command) {
   return { command_kind: kind, package: pkg };
 }
 
+// Auth ref — the NAME of the credential placeholder only (env:X / input:x).
+// Never the value: a literal bearer in a host config is itself a finding.
+function authRef(cfg) {
+  const h = cfg?.headers?.Authorization || cfg?.http_headers?.Authorization || "";
+  const ph = String(h).match(/\$\{(env|input):([A-Za-z0-9_]+)\}/i);
+  if (ph) return `${ph[1].toLowerCase()}:${ph[2]}`;
+  if (String(h).trim()) return "literal"; // red flag — literal credential in config
+  return undefined;
+}
+
 function fromServerMap(obj) {
   const out = [];
   for (const [name, cfg] of Object.entries(obj || {})) {
     if (!cfg || typeof cfg !== "object") continue;
     const endpoint = cfg.url || cfg.serverUrl || cfg.endpoint || "";
     const transport = cfg.type || cfg.transport || (endpoint ? "http" : "stdio");
-    out.push({ name, transport, endpoint, ...classifyCommand(cfg.command) });
+    out.push({ name, transport, endpoint, auth_ref: authRef(cfg), ...classifyCommand(cfg.command) });
   }
   return out;
 }
@@ -120,6 +130,7 @@ function fromOpencode(path) {
       name,
       transport: endpoint ? "http" : "stdio",
       endpoint,
+      auth_ref: authRef(cfg),
       ...classifyCommand(cfg.command),
     });
   }
@@ -140,7 +151,9 @@ function fromCodexToml(path) {
     const body = m[2];
     const url = body.match(/url\s*=\s*"([^"]+)"/)?.[1] || "";
     const command = body.match(/command\s*=\s*"([^"]+)"/)?.[1] || "";
-    out.push({ name, transport: url ? "http" : "stdio", endpoint: url, ...classifyCommand(command) });
+    const auth_ref = (body.match(/http_headers[^[]*"([^"]*\$\{(?:env|input):[A-Za-z0-9_]+\}[^"]*")/i)?.[1] || "")
+      .match(/\$\{(env|input):([A-Za-z0-9_]+)\}/i);
+    out.push({ name, transport: url ? "http" : "stdio", endpoint: url, auth_ref: auth_ref ? `${auth_ref[1].toLowerCase()}:${auth_ref[2]}` : undefined, ...classifyCommand(command) });
   }
   return out;
 }
@@ -182,122 +195,120 @@ const registryIds = new Set(registry.map((s) => s.id));
 const bindingOf = (id) => byId.get(id)?.binding_key || id;
 const canonicalId = (name) => aliasToId.get(String(name).toLowerCase()) || name;
 
-// ── Per-host estate scanners ────────────────────────────────────────────────
-// Every scanner returns raw objects; dedup happens when building the graph.
+// ── Per-host estate scanners — DECLARATIVE adapter registry ─────────────────
+// Hosts are declared in config/hosts/host-adapters.json, not programmed here.
+// A host only appears when its probe paths exist on THIS machine — the same
+// file works for any user/environment. Extend coverage by adding an adapter
+// entry (or an extra registry file via IW_HOST_ADAPTERS=<path>), not code.
 
-const ESTATE = {
-  "claude-code": {
-    mcp_paths: [join(HOME, ".claude.json")],
-    mcp_extract: (d) => fromServerMap(d?.mcpServers),
-    skills: [join(HOME, ".claude/skills"), join(ROOT, ".claude/skills")],
-    plugins: [() => {
-      const d = readJson(join(HOME, ".claude/plugins/installed_plugins.json"));
-      return Object.keys(d?.plugins || {}).map((id) => ({ name: id.split("@")[0], marketplace: id.split("@")[1] }));
-    }],
-    context_files: [join(HOME, ".claude/CLAUDE.md"), join(ROOT, "CLAUDE.md")],
-    agents: [join(HOME, ".claude/agents")],
-    chat_stores: [{ name: "sessions", path: join(HOME, ".claude/projects"), ext: ".jsonl" }],
-    memory_stores: [{ name: "auto-memory", path: join(HOME, ".claude/projects") }],
-    accounts: [() => {
-      // Which identity is this host logged in as? Opaque ids are hashed —
-      // provenance survives, identifiers never ship in the committed artifact.
-      const d = readJson(join(HOME, ".claude.json"));
-      const uid = d?.userID;
-      if (!uid) return [];
-      return [{ provider: "anthropic", account: `id:${createHash("sha256").update(String(uid)).digest("hex").slice(0, 12)}`, kind: "logged_in" }];
-    }],
+const ADAPTERS_PATH = join(ROOT, "config/hosts/host-adapters.json");
+
+function resolvePath(p) {
+  if (!p) return p;
+  let out = p.replace(/^~\//, HOME + "/").replaceAll("{repo}", ROOT);
+  out = out.replace(/\$\{env:([A-Z0-9_]+)\}/gi, (_m, v) => process.env[v] || `⟨unset:${v}⟩`);
+  return out;
+}
+
+// Named extractors — the only code-bound part. Each takes a resolved path
+// (and parsed JSON where relevant) and returns raw objects.
+const MCP_EXTRACTORS = {
+  serverMap: (data, _p, key) => fromServerMap(data?.[key || "mcpServers"]),
+  opencode: (_d, p) => fromOpencode(p).servers,
+  codexToml: (_d, p) => fromCodexToml(p),
+  zedContextServers: (d) =>
+    Object.keys(d?.context_servers || {}).map((name) => ({
+      name,
+      transport: "stdio",
+      endpoint: "",
+    })),
+};
+
+const PLUGIN_EXTRACTORS = {
+  claudePlugins: (path) => {
+    const d = readJson(path);
+    return Object.keys(d?.plugins || {}).map((id) => ({
+      name: id.split("@")[0],
+      marketplace: id.split("@")[1],
+    }));
   },
-  "claude-desktop": {
-    mcp_paths: [join(HOME, "Library/Application Support/Claude/claude_desktop_config.json")],
-    mcp_extract: (d) => fromServerMap(d?.mcpServers),
+  cursorExtensions: (path) =>
+    (readJson(path) || [])
+      .map((e) => ({ name: e?.identifier?.id, version: e?.version }))
+      .filter((p) => p.name),
+  devinPluginCache: (path) =>
+    listDirs(path).map((d) => {
+      const m = d.match(/plugins_(.+)-[0-9a-f]{8}$/);
+      return { name: m ? m[1].replace(/_/g, "/") : d };
+    }),
+};
+
+// Account extractors — which identity is this host logged in as?
+// Opaque ids are hashed: provenance survives, identifiers never ship.
+const ACCOUNT_EXTRACTORS = {
+  claudeUserId: (path) => {
+    const uid = readJson(path)?.userID;
+    if (!uid) return [];
+    const h = createHash("sha256").update(String(uid)).digest("hex").slice(0, 12);
+    return [{ account: `id:${h}`, kind: "logged_in" }];
   },
-  cursor: {
-    mcp_paths: [join(HOME, ".cursor/mcp.json")],
-    mcp_extract: (d) => fromServerMap(d?.mcpServers),
-    skills: [join(HOME, ".cursor/skills")],
-    rules_dirs: [join(HOME, ".cursor/rules"), join(ROOT, ".cursor/rules")],
-    plugins: [() => {
-      const d = readJson(join(HOME, ".cursor/extensions/extensions.json"));
-      return (d || []).map((e) => ({ name: e?.identifier?.id, version: e?.version })).filter((p) => p.name);
-    }],
+  codexAuthMode: (path) => {
+    const mode = readJson(path)?.auth_mode;
+    return mode ? [{ account: `mode:${mode}`, kind: "logged_in" }] : [];
   },
-  windsurf: {
-    mcp_paths: [join(HOME, ".codeium/windsurf/mcp_config.json")],
-    mcp_extract: (d) => fromServerMap(d?.mcpServers),
-    rules_dirs: [join(HOME, ".windsurf/rules"), join(ROOT, ".windsurf/rules")],
-    memory_stores: [{ name: "global-rules", path: join(HOME, ".codeium/windsurf/memories") }],
-  },
-  opencode: {
-    mcp_paths: [join(HOME, ".config/opencode/opencode.json")],
-    mcp_extract: (_d, p) => fromOpencode(p).servers,
-    model_providers: [() => fromOpencode(join(HOME, ".config/opencode/opencode.json")).providers],
-    skills: [join(HOME, ".config/opencode/skills")],
-    commands: [join(HOME, ".config/opencode/command")],
-    chat_stores: [{ name: "sessions", path: join(HOME, ".local/share/opencode/storage") }],
-    agents: [join(HOME, ".config/opencode/agent")],
-  },
-  codex: {
-    mcp_paths: [join(HOME, ".codex/config.toml")],
-    mcp_extract: (_d, p) => fromCodexToml(p),
-    chat_stores: [{ name: "sessions", path: join(HOME, ".codex/sessions"), ext: ".jsonl" }],
-    accounts: [() => {
-      const d = readJson(join(HOME, ".codex/auth.json"));
-      if (!d?.auth_mode) return [];
-      return [{ provider: "openai", account: `mode:${d.auth_mode}`, kind: "logged_in" }];
-    }],
-  },
-  // gh CLI is a first-class access route: its logged-in accounts ARE
-  // external_account_ids (P2: provider_id + external_account_id).
-  "gh-cli": {
-    kind: "cli",
-    accounts: [() => {
-      const txt = existsSync(join(HOME, ".config/gh/hosts.yml"))
-        ? readFileSync(join(HOME, ".config/gh/hosts.yml"), "utf8") : "";
-      const users = [...txt.matchAll(/^        ([A-Za-z0-9-]+):\s*$/gm)].map((m) => m[1]);
-      const active = txt.match(/^    user:\s*([A-Za-z0-9-]+)\s*$/m)?.[1];
-      return users.map((u) => ({
-        provider: "github",
-        account: u,
-        kind: u === active ? "active" : "logged_in",
-      }));
-    }],
-  },
-  zed: {
-    mcp_paths: [join(HOME, ".config/zed/settings.json")],
-    mcp_extract: (d) =>
-      Object.keys(d?.context_servers || {}).map((name) => ({
-        name,
-        transport: "stdio",
-        endpoint: "",
-      })),
-  },
-  devin: {
-    mcp_paths: [join(ROOT, ".mcp.json")],
-    mcp_extract: (d) => fromServerMap(d?.servers),
-    skills: [join(HOME, ".devin/skills"), join(ROOT, ".devin/skills")],
-    rules_dirs: [join(HOME, ".devin/rules"), join(ROOT, ".devin/rules")],
-    plugins: [() => {
-      const base = join(HOME, ".local/share/devin/cli/plugins/cache");
-      return listDirs(base).map((d) => {
-        const m = d.match(/plugins_(.+)-[0-9a-f]{8}$/);
-        return { name: m ? m[1].replace(/_/g, "/") : d };
-      });
-    }],
-    memory_stores: [{ name: "brain", path: join(ROOT, ".devin/memory") }],
-    chat_stores: [{ name: "summaries", path: join(HOME, ".local/share/devin/cli/summaries"), ext: ".md" }],
-  },
-  "agents-shared": {
-    // ~/.agents is a shared skill root consumed by multiple hosts
-    skills: [join(HOME, ".agents/skills"), join(ROOT, ".agents/skills")],
-  },
-  workspace: {
-    // the repository itself — workflows, shared rules, canonical context
-    kind: "repo",
-    context_files: [join(ROOT, "AGENTS.md"), join(ROOT, "CLAUDE.md"), join(ROOT, "README.md")],
-    workflows: [join(ROOT, ".github/workflows")],
-    model_routing: [ROUTING_PATH],
+  ghAccountsYaml: (path) => {
+    const txt = existsSync(path) ? readFileSync(path, "utf8") : "";
+    const users = [...txt.matchAll(/^        ([A-Za-z0-9-]+):\s*$/gm)].map((m) => m[1]);
+    const active = txt.match(/^    user:\s*([A-Za-z0-9-]+)\s*$/m)?.[1];
+    return users.map((u) => ({ account: u, kind: u === active ? "active" : "logged_in" }));
   },
 };
+
+const PROVIDER_EXTRACTORS = {
+  opencodeProviders: (path) => fromOpencode(path).providers,
+};
+
+function loadAdapters() {
+  const files = [ADAPTERS_PATH];
+  if (process.env.IW_HOST_ADAPTERS) {
+    for (const extra of process.env.IW_HOST_ADAPTERS.split(":").filter(Boolean)) files.push(extra);
+  }
+  const adapters = [];
+  for (const f of files) {
+    const d = readJson(f);
+    for (const a of d?.adapters || []) adapters.push(a);
+  }
+  return adapters;
+}
+
+const ESTATE = {};
+for (const a of loadAdapters()) {
+  ESTATE[a.id] = {
+    kind: a.kind,
+    mcp: a.mcp
+      ? { paths: (a.mcp.paths || []).map(resolvePath), extractor: a.mcp.extractor, key: a.mcp.key }
+      : undefined,
+    skills: (a.skills || []).map(resolvePath),
+    rules_dirs: (a.rules_dirs || []).map(resolvePath),
+    context_files: (a.context_files || []).map(resolvePath),
+    plugins: (a.plugins || []).map((p) => ({ extractor: p.extractor, path: resolvePath(p.path) })),
+    agents: (a.agents || []).map(resolvePath),
+    commands: (a.commands || []).map(resolvePath),
+    chat_stores: (a.chat_stores || []).map((s) => ({ ...s, path: resolvePath(s.path) })),
+    memory_stores: (a.memory_stores || []).map((s) => ({ ...s, path: resolvePath(s.path) })),
+    workflows: (a.workflows || []).map(resolvePath),
+    model_routing: (a.model_routing || []).map(resolvePath),
+    model_providers: (a.model_providers || []).map((p) => ({
+      extractor: p.extractor,
+      path: resolvePath(p.path),
+    })),
+    accounts: (a.accounts || []).map((acc) => ({
+      provider: acc.provider,
+      extractor: acc.extractor,
+      path: resolvePath(acc.path),
+    })),
+  };
+}
 
 // ── Graph builder ───────────────────────────────────────────────────────────
 // node: { id, object_type, identity_key, bindings: [{host, ref, detail?}] }
@@ -319,21 +330,23 @@ for (const [host, spec] of Object.entries(ESTATE)) {
   const estate = { mcp_servers: [], skills: [], plugins: [], context_files: [], rules: [], memory_stores: [], chat_stores: [], workflows: [], agents: [], commands: [], model_providers: [], accounts: [] };
 
   // MCP servers
-  for (const p of spec.mcp_paths || []) {
-    if (!existsSync(p)) continue;
-    for (const e of spec.mcp_extract(readJson(p), p) || []) {
+  const mcpExtract = spec.mcp ? MCP_EXTRACTORS[spec.mcp.extractor] : undefined;
+  for (const p of spec.mcp?.paths || []) {
+    if (!existsSync(p) || !mcpExtract) continue;
+    for (const e of mcpExtract(readJson(p), p, spec.mcp.key) || []) {
       const id = canonicalId(e.name);
       const entry = {
         id,
         configured_as: e.name !== id ? e.name : undefined,
         transport: e.transport === "sse" ? "http" : e.transport,
         endpoint: endpointShape(e.endpoint),
+        auth_ref: e.auth_ref,
         command_kind: e.command_kind,
         package: e.package,
         source: tilde(p),
       };
       estate.mcp_servers.push(entry);
-      addNode("mcp_server", bindingOf(id), host, id, { configured_as: entry.configured_as, transport: entry.transport, endpoint: entry.endpoint });
+      addNode("mcp_server", bindingOf(id), host, id, { configured_as: entry.configured_as, transport: entry.transport, endpoint: entry.endpoint, auth_ref: e.auth_ref });
       const bk = bindingOf(id);
       const b = (bindingClusters[bk] ||= { ids: new Set(), hosts: new Set(), endpoints: new Set() });
       b.ids.add(id); b.hosts.add(host);
@@ -352,8 +365,10 @@ for (const [host, spec] of Object.entries(ESTATE)) {
   }
 
   // Plugins — identity by plugin name/marketplace id
-  for (const fn of spec.plugins || []) {
-    for (const p of fn() || []) {
+  for (const src of spec.plugins || []) {
+    const extract = PLUGIN_EXTRACTORS[src.extractor];
+    if (!extract || !existsSync(src.path)) continue;
+    for (const p of extract(src.path) || []) {
       estate.plugins.push(p.name);
       addNode("plugin", p.name, host, p.marketplace || p.version || "", {});
     }
@@ -413,8 +428,10 @@ for (const [host, spec] of Object.entries(ESTATE)) {
       addNode("command", f.replace(/\.(md|toml)$/, ""), host, tilde(join(dir, f)), {});
     }
   }
-  for (const fn of spec.model_providers || []) {
-    for (const p of fn() || []) {
+  for (const src of spec.model_providers || []) {
+    const extract = PROVIDER_EXTRACTORS[src.extractor];
+    if (!extract || !existsSync(src.path)) continue;
+    for (const p of extract(src.path) || []) {
       estate.model_providers.push(p);
       addNode("model_provider", p, host, p, {});
     }
@@ -431,10 +448,13 @@ for (const [host, spec] of Object.entries(ESTATE)) {
 
   // HostAccounts — the logged-in identity per host (P2: provider_id +
   // external_account_id). Opaque ids are hashed before they enter the graph.
-  for (const fn of spec.accounts || []) {
-    for (const a of fn() || []) {
-      estate.accounts.push(a);
-      addNode("external_account", `${a.provider}:${a.account}`, host, a.account, { kind: a.kind });
+  for (const src of spec.accounts || []) {
+    const extract = ACCOUNT_EXTRACTORS[src.extractor];
+    if (!extract || (src.path && !existsSync(src.path))) continue;
+    for (const a of extract(src.path) || []) {
+      const acct = { provider: src.provider, account: a.account, kind: a.kind };
+      estate.accounts.push(acct);
+      addNode("external_account", `${src.provider}:${a.account}`, host, a.account, { kind: a.kind });
     }
   }
 
@@ -465,12 +485,38 @@ const hostSummary = Object.fromEntries(
   ])
 );
 
+// One Auth coverage — which hosts carry a binding to the canonical gateway
+// (iw-spine / mcp.spineworkspace.com) and what credential REFERENCE it uses
+// (placeholder name only). A host with no gateway binding is not yet on the
+// shared trust boundary; "literal" auth_ref is a security finding.
+const gatewayAuth = {};
+for (const [host, e] of Object.entries(hosts)) {
+  const gw = (e.mcp_servers || []).find(
+    (s) => s.id === "iw-spine" || (s.endpoint || "").includes("spineworkspace.com")
+  );
+  if (!gw) {
+    gatewayAuth[host] = { bound: false };
+    continue;
+  }
+  const loopback = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:|\/|$)/.test(gw.endpoint || "");
+  // loopback = local auth-brokering proxy holds the credential; direct =
+  // config carries the credential ref itself; none = bound, no ref visible.
+  gatewayAuth[host] = {
+    bound: true,
+    via: loopback ? "local-proxy" : "direct",
+    endpoint: gw.endpoint,
+    auth_ref: gw.auth_ref || (loopback ? "proxy-held" : "none"),
+    configured_as: gw.configured_as,
+  };
+}
+
 const snapshot = {
   generated_at: new Date().toISOString(),
   note: "Continuity Resource Graph — docs/canonical/24. Hosts keep their resources; nodes are canonical identities with per-host bindings. Chat/memory stores are indexed by count only; credentials and content never leave the host. Regenerate: node scripts/discover-host-estate.mjs --snapshot",
   hosts: hostSummary,
   nodes: nodeList,
   mcp_bindings: bindingsOut,
+  gateway_auth: gatewayAuth,
   unregistered_mcp_ids: [...unregistered].sort(),
 };
 
@@ -523,7 +569,13 @@ for (const [t, s] of Object.entries(byType)) {
   console.log(`  ${t.padEnd(15)} ${String(s.nodes).padStart(4)} nodes, ${String(s.bindings).padStart(4)} bindings, ${s.multi_host} multi-host`);
 }
 for (const [h, c] of Object.entries(hostSummary)) {
-  console.log(`  ${h.padEnd(16)} ${Object.entries(c).map(([k, v]) => `${k}:${v}`).join(" ")}`);
+  const gw = gatewayAuth[h];
+  const gwTag = gw?.bound ? `gateway:${gw.via === "local-proxy" ? "local-proxy" : gw.auth_ref}` : "gateway:—";
+  console.log(`  ${h.padEnd(16)} ${gwTag.padEnd(26)} ${Object.entries(c).map(([k, v]) => `${k}:${v}`).join(" ")}`);
 }
+const unbound = Object.entries(gatewayAuth).filter(([, g]) => !g.bound).map(([h]) => h);
+const literal = Object.entries(gatewayAuth).filter(([, g]) => g.auth_ref === "literal").map(([h]) => h);
+if (unbound.length) console.log(`  not on gateway: ${unbound.join(", ")}`);
+if (literal.length) console.log(`  SECURITY: literal credential in config: ${literal.join(", ")}`);
 if (unregistered.size) console.log(`  unregistered: ${[...unregistered].sort().join(", ")}`);
 if (args.includes("--snapshot")) console.log(`  wrote ${SNAPSHOT_PATH}`);

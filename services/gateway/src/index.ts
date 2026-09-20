@@ -131,6 +131,12 @@ export interface Env {
   FORTRESS_DATABASE_URL?: string;
   FORTRESS_DATABASE_AUTH_TOKEN?: string;
   ALLOWED_ORIGINS?: string;
+  /** Deployment's token issuer — defaults to https://auth.integratewise.ai. */
+  AUTH_ISSUER?: string;
+  /** Deployment's token audience — defaults to https://app.integratewise.ai. */
+  AUTH_AUDIENCE?: string;
+  /** Deployment's Customer Zero email domain — defaults to integratewise.ai. */
+  CUSTOMER_ZERO_DOMAIN?: string;
   HUBSPOT_WEBHOOK_SECRET?: string;
   SALESFORCE_WEBHOOK_SECRET?: string;
   GITHUB_WEBHOOK_SECRET?: string;
@@ -3083,7 +3089,7 @@ async function resolveDescopePrincipal(
       roles: Array.isArray((token as any).roles) ? (token as any).roles : [],
     };
 
-    return mapDescopePrincipal(principal, { surface: "integratewise-web" });
+    return mapDescopePrincipal(principal, { surface: "integratewise-web", customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN });
   } catch (err) {
     console.error("[Gateway] Descope session validation failed:", err);
     return null;

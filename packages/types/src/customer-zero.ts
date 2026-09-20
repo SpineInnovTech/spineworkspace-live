@@ -16,6 +16,32 @@ export const CUSTOMER_ZERO_FOUNDER_EMAILS = [
   "connect@integratewise.ai",
 ] as const;
 
+/**
+ * Deployment-overridable Customer Zero boundary. The constants above are the
+ * canonical IntegrateWise defaults; other deployments (and tests) supply their
+ * own domain/emails via env or options — the helpers below never bake the IW
+ * values into a caller that passes its own.
+ */
+export interface CustomerZeroBoundary {
+  domain?: string;
+  emails?: readonly string[];
+}
+
+export function resolveCustomerZeroDomain(
+  env?: { CUSTOMER_ZERO_DOMAIN?: string } | Record<string, string | undefined>,
+  override?: string
+): string {
+  return (override ?? env?.CUSTOMER_ZERO_DOMAIN ?? CUSTOMER_ZERO_DOMAIN).toLowerCase();
+}
+
+export function resolveCustomerZeroEmails(
+  env?: { CUSTOMER_ZERO_FOUNDER_EMAILS?: string } | Record<string, string | undefined>,
+  override?: readonly string[]
+): readonly string[] {
+  const fromEnv = env?.CUSTOMER_ZERO_FOUNDER_EMAILS?.split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
+  return override ?? (fromEnv?.length ? fromEnv : CUSTOMER_ZERO_FOUNDER_EMAILS);
+}
+
 export function isCustomerZeroTenant(tenantId: string | null | undefined): boolean {
   if (!tenantId) return false;
   return tenantId === CUSTOMER_ZERO_TENANT_ID || tenantId === CUSTOMER_ZERO_LEGACY_TENANT_ID;
@@ -26,8 +52,11 @@ export function resolveCustomerZeroTenantId(tenantId: string): string {
   return tenantId === CUSTOMER_ZERO_LEGACY_TENANT_ID ? CUSTOMER_ZERO_TENANT_ID : tenantId;
 }
 
-export function isCustomerZeroEmail(email: string | null | undefined): boolean {
+export function isCustomerZeroEmail(
+  email: string | null | undefined,
+  boundary?: CustomerZeroBoundary
+): boolean {
   if (!email) return false;
   const domain = email.split("@")[1]?.toLowerCase();
-  return domain === CUSTOMER_ZERO_DOMAIN;
+  return domain === resolveCustomerZeroDomain(undefined, boundary?.domain);
 }
