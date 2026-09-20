@@ -491,8 +491,16 @@ const hostSummary = Object.fromEntries(
 // shared trust boundary; "literal" auth_ref is a security finding.
 const gatewayAuth = {};
 for (const [host, e] of Object.entries(hosts)) {
+  const isGatewayHost = (ep) => {
+    try {
+      const h = new URL(ep).hostname;
+      return h === "mcp.spineworkspace.com" || h === "spine.spineworkspace.com";
+    } catch {
+      return false;
+    }
+  };
   const gw = (e.mcp_servers || []).find(
-    (s) => s.id === "iw-spine" || (s.endpoint || "").includes("spineworkspace.com")
+    (s) => s.id === "iw-spine" || isGatewayHost(s.endpoint || "")
   );
   if (!gw) {
     gatewayAuth[host] = { bound: false };

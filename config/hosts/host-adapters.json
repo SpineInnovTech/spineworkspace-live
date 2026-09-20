@@ -75,7 +75,7 @@
         "extractor": "serverMap",
         "key": "mcpServers"
       },
-      "auth": "broker:local-mcppool (127.0.0.1:3456)"
+      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_CLAUDE_DESKTOP via local-mcppool"
     },
     {
       "id": "cursor",
@@ -122,7 +122,7 @@
           "path": "~/.codeium/windsurf/memories"
         }
       ],
-      "auth": "broker:local-mcppool (127.0.0.1:3456)"
+      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_WINDSURF via local-mcppool"
     },
     {
       "id": "opencode",
@@ -179,7 +179,7 @@
           "path": "~/.codex/auth.json"
         }
       ],
-      "auth": "broker:local-mcppool (127.0.0.1:3456)"
+      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_CODEX via local-mcppool"
     },
     {
       "id": "zed",

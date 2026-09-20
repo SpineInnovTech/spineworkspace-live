@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-20T11:22:54.161Z",
+  "generated_at": "2026-09-20T11:38:23.283Z",
   "note": "Continuity Resource Graph — docs/canonical/24. Hosts keep their resources; nodes are canonical identities with per-host bindings. Chat/memory stores are indexed by count only; credentials and content never leave the host. Regenerate: node scripts/discover-host-estate.mjs --snapshot",
   "hosts": {
     "claude-code": {
@@ -1761,13 +1761,6 @@
       "bindings": [
         {
           "host": "claude-code",
-          "ref": "iw-spine",
-          "transport": "http",
-          "endpoint": "https://spine.spineworkspace.com/mcp",
-          "auth_ref": "env:DESCOPE_HOST_KEY_CLAUDE_CODE"
-        },
-        {
-          "host": "claude-code",
           "ref": "iw-mcppool-http",
           "transport": "http",
           "endpoint": "http://127.0.0.1:3456/mcp"
@@ -1803,6 +1796,13 @@
           "endpoint": ""
         },
         {
+          "host": "claude-code",
+          "ref": "iw-spine",
+          "transport": "http",
+          "endpoint": "https://mcp.spineworkspace.com/mcp",
+          "auth_ref": "env:DESCOPE_HOST_KEY_CLAUDE_CODE"
+        },
+        {
           "host": "claude-desktop",
           "ref": "iw-mcp",
           "transport": "stdio",
@@ -1812,7 +1812,8 @@
           "host": "claude-desktop",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "http://127.0.0.1:3456/mcp"
+          "endpoint": "http://127.0.0.1:3456/mcp",
+          "auth_ref": "env:DESCOPE_HOST_KEY_CLAUDE_DESKTOP"
         },
         {
           "host": "claude-desktop",
@@ -1848,7 +1849,7 @@
           "host": "cursor",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "https://spine.spineworkspace.com/mcp",
+          "endpoint": "https://mcp.spineworkspace.com/mcp",
           "auth_ref": "env:DESCOPE_HOST_KEY_CURSOR"
         },
         {
@@ -1873,7 +1874,8 @@
           "host": "windsurf",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "http://127.0.0.1:3456/mcp"
+          "endpoint": "http://127.0.0.1:3456/mcp",
+          "auth_ref": "env:DESCOPE_HOST_KEY_WINDSURF"
         },
         {
           "host": "windsurf",
@@ -1885,7 +1887,7 @@
           "host": "opencode",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "https://spine.spineworkspace.com/mcp",
+          "endpoint": "https://mcp.spineworkspace.com/mcp",
           "auth_ref": "env:DESCOPE_HOST_KEY_OPENCODE"
         },
         {
@@ -1928,7 +1930,8 @@
           "host": "codex",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "http://127.0.0.1:3456/mcp"
+          "endpoint": "http://127.0.0.1:3456/mcp",
+          "auth_ref": "env:DESCOPE_HOST_KEY_CODEX"
         },
         {
           "host": "codex",
@@ -1958,7 +1961,8 @@
           "host": "codex",
           "ref": "iw-mcppool-http",
           "transport": "http",
-          "endpoint": "http://127.0.0.1:3456/mcp"
+          "endpoint": "http://127.0.0.1:3456/mcp",
+          "auth_ref": "env:DESCOPE_HOST_KEY_CODEX"
         },
         {
           "host": "devin",
@@ -4543,8 +4547,7 @@
       "endpoints": [
         "http://127.0.0.1:3456/mcp",
         "https://docs.integratewise.ai/mcp",
-        "https://mcp.spineworkspace.com/mcp",
-        "https://spine.spineworkspace.com/mcp"
+        "https://mcp.spineworkspace.com/mcp"
       ]
     },
     "github": {
@@ -5287,38 +5290,38 @@
     "claude-code": {
       "bound": true,
       "via": "direct",
-      "endpoint": "https://spine.spineworkspace.com/mcp",
+      "endpoint": "https://mcp.spineworkspace.com/mcp",
       "auth_ref": "env:DESCOPE_HOST_KEY_CLAUDE_CODE"
     },
     "claude-desktop": {
       "bound": true,
       "via": "local-proxy",
       "endpoint": "http://127.0.0.1:3456/mcp",
-      "auth_ref": "proxy-held"
+      "auth_ref": "env:DESCOPE_HOST_KEY_CLAUDE_DESKTOP"
     },
     "cursor": {
       "bound": true,
       "via": "direct",
-      "endpoint": "https://spine.spineworkspace.com/mcp",
+      "endpoint": "https://mcp.spineworkspace.com/mcp",
       "auth_ref": "env:DESCOPE_HOST_KEY_CURSOR"
     },
     "windsurf": {
       "bound": true,
       "via": "local-proxy",
       "endpoint": "http://127.0.0.1:3456/mcp",
-      "auth_ref": "proxy-held"
+      "auth_ref": "env:DESCOPE_HOST_KEY_WINDSURF"
     },
     "opencode": {
       "bound": true,
       "via": "direct",
-      "endpoint": "https://spine.spineworkspace.com/mcp",
+      "endpoint": "https://mcp.spineworkspace.com/mcp",
       "auth_ref": "env:DESCOPE_HOST_KEY_OPENCODE"
     },
     "codex": {
       "bound": true,
       "via": "local-proxy",
       "endpoint": "http://127.0.0.1:3456/mcp",
-      "auth_ref": "proxy-held"
+      "auth_ref": "env:DESCOPE_HOST_KEY_CODEX"
     },
     "zed": {
       "bound": false
