@@ -14,6 +14,30 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `devin` MCP server (`https://mcp.devin.ai/mcp`) for in-repo tooling, authenticated via a `devin_api_key` prompt input so no credential is committed
 
+#### MCP Gateway (`apps/mcp-servers/`)
+
+- Descope access-key exchange for host principals — an opaque per-host machine token is exchanged for a session JWT, so every host authenticates as a distinct revocable credential; enabled by `DESCOPE_PROJECT_ID` / `DESCOPE_BASE_URL`
+
+#### Host Discovery (`config/hosts/`, `scripts/`)
+
+- Declarative host adapter registry (`config/hosts/host-adapters.json`) now drives `scripts/discover-host-estate.mjs` — a host is detected only when its probe paths exist, and additional adapter files can be layered in via `IW_HOST_ADAPTERS`
+- Discovery records only the credential placeholder name (`env:VAR` / `input:VAR`) per MCP server and flags literal bearer tokens found in host configs
+- `scripts/mcp-env.sh` exports the `DESCOPE_HOST_KEY_*` variables referenced by per-host adapter auth entries
+
+#### Types (`packages/types/`)
+
+- `CustomerZeroBoundary` with `resolveCustomerZeroDomain()` / `resolveCustomerZeroEmails()` — Customer Zero domain and founder emails are overridable per deployment via env or options
+
+### Changed
+
+#### Gateway (`services/gateway/`)
+
+- JWT issuer/audience are configurable per deployment via `AUTH_ISSUER` / `AUTH_AUDIENCE`, defaulting to the IntegrateWise auth URLs
+
+#### Developer Tooling (`.mcp.json`, `scripts/`)
+
+- Removed machine-specific absolute paths and a hard-coded API key from MCP configs — paths now use `${env:HOME}` / `${env:SPINE_WORKSPACE}` and credentials resolve from env placeholders
+
 ---
 
 ## [1.1.0] — 2026-08-10
