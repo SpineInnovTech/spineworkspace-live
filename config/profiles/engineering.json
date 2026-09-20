@@ -17,7 +17,8 @@
     "infisical",
     "playwright",
     "terraform",
-    "vercel"
+    "vercel",
+    "Perplexity"
   ],
   "required_capabilities": [
     "engineering.*",
