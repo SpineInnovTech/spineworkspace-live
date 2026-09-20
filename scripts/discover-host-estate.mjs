@@ -198,6 +198,14 @@ const ESTATE = {
     agents: [join(HOME, ".claude/agents")],
     chat_stores: [{ name: "sessions", path: join(HOME, ".claude/projects"), ext: ".jsonl" }],
     memory_stores: [{ name: "auto-memory", path: join(HOME, ".claude/projects") }],
+    accounts: [() => {
+      // Which identity is this host logged in as? Opaque ids are hashed —
+      // provenance survives, identifiers never ship in the committed artifact.
+      const d = readJson(join(HOME, ".claude.json"));
+      const uid = d?.userID;
+      if (!uid) return [];
+      return [{ provider: "anthropic", account: `id:${createHash("sha256").update(String(uid)).digest("hex").slice(0, 12)}`, kind: "logged_in" }];
+    }],
   },
   "claude-desktop": {
     mcp_paths: [join(HOME, "Library/Application Support/Claude/claude_desktop_config.json")],
@@ -232,6 +240,27 @@ const ESTATE = {
     mcp_paths: [join(HOME, ".codex/config.toml")],
     mcp_extract: (_d, p) => fromCodexToml(p),
     chat_stores: [{ name: "sessions", path: join(HOME, ".codex/sessions"), ext: ".jsonl" }],
+    accounts: [() => {
+      const d = readJson(join(HOME, ".codex/auth.json"));
+      if (!d?.auth_mode) return [];
+      return [{ provider: "openai", account: `mode:${d.auth_mode}`, kind: "logged_in" }];
+    }],
+  },
+  // gh CLI is a first-class access route: its logged-in accounts ARE
+  // external_account_ids (P2: provider_id + external_account_id).
+  "gh-cli": {
+    kind: "cli",
+    accounts: [() => {
+      const txt = existsSync(join(HOME, ".config/gh/hosts.yml"))
+        ? readFileSync(join(HOME, ".config/gh/hosts.yml"), "utf8") : "";
+      const users = [...txt.matchAll(/^        ([A-Za-z0-9-]+):\s*$/gm)].map((m) => m[1]);
+      const active = txt.match(/^    user:\s*([A-Za-z0-9-]+)\s*$/m)?.[1];
+      return users.map((u) => ({
+        provider: "github",
+        account: u,
+        kind: u === active ? "active" : "logged_in",
+      }));
+    }],
   },
   zed: {
     mcp_paths: [join(HOME, ".config/zed/settings.json")],
@@ -274,7 +303,8 @@ const ESTATE = {
 // node: { id, object_type, identity_key, bindings: [{host, ref, detail?}] }
 const nodes = new Map();
 const addNode = (objectType, identityKey, host, ref, detail) => {
-  const id = `${objectType}:${identityKey}`;
+  // node ids obey the object_key contract (lowercase); display value lives in bindings[].ref
+  const id = `${objectType}:${String(identityKey).toLowerCase()}`;
   const n = nodes.get(id) || { id, object_type: objectType, identity_key: identityKey, bindings: [] };
   n.bindings.push({ host, ref, ...(detail || {}) });
   nodes.set(id, n);
@@ -286,7 +316,7 @@ const mcpDetail = {};
 const bindingClusters = {};
 
 for (const [host, spec] of Object.entries(ESTATE)) {
-  const estate = { mcp_servers: [], skills: [], plugins: [], context_files: [], rules: [], memory_stores: [], chat_stores: [], workflows: [], agents: [], commands: [], model_providers: [] };
+  const estate = { mcp_servers: [], skills: [], plugins: [], context_files: [], rules: [], memory_stores: [], chat_stores: [], workflows: [], agents: [], commands: [], model_providers: [], accounts: [] };
 
   // MCP servers
   for (const p of spec.mcp_paths || []) {
@@ -399,6 +429,15 @@ for (const [host, spec] of Object.entries(ESTATE)) {
     }
   }
 
+  // HostAccounts — the logged-in identity per host (P2: provider_id +
+  // external_account_id). Opaque ids are hashed before they enter the graph.
+  for (const fn of spec.accounts || []) {
+    for (const a of fn() || []) {
+      estate.accounts.push(a);
+      addNode("external_account", `${a.provider}:${a.account}`, host, a.account, { kind: a.kind });
+    }
+  }
+
   if (Object.values(estate).some((v) => v.length)) hosts[host] = estate;
   if (estate.mcp_servers.length) mcpDetail[host] = estate.mcp_servers;
 }
@@ -448,12 +487,18 @@ if (args.includes("--reports")) {
       mcp_servers: (e.mcp_servers || [])
         .filter((s) => s.endpoint?.startsWith("https://"))
         .map((s) => ({ name: s.id, url: s.endpoint })),
-      connectors: (e.mcp_servers || []).map((s) => ({
-        provider: bindingOf(s.id),
-        id: s.id,
-        status: "connected",
-        transport: s.transport,
-      })),
+      connectors: (e.mcp_servers || []).map((s) => {
+        const acct = (e.accounts || []).find((a) => a.provider === bindingOf(s.id));
+        return {
+          provider: bindingOf(s.id),
+          id: s.id,
+          status: "connected",
+          transport: s.transport,
+          ...(acct && !String(acct.account).startsWith("id:") && !String(acct.account).startsWith("mode:")
+            ? { account_label: acct.account }
+            : {}),
+        };
+      }),
       objects: [
         ...(e.skills || []).map((s) => ({ object_type: "skill", object_key: `skill:${s}`, name: s })),
         ...(e.plugins || []).map((p) => ({ object_type: "plugin", object_key: `plugin:${p}`, name: p })),
@@ -462,6 +507,7 @@ if (args.includes("--reports")) {
         ...(e.agents || []).map((a) => ({ object_type: "agent", object_key: `agent:${a}`, name: a })),
         ...(e.memory_stores || []).map((m) => ({ object_type: "memory_store", object_key: `memory_store:${host}:${m.name}`, name: m.name, metadata: { files: m.files } })),
         ...(e.chat_stores || []).map((c) => ({ object_type: "chat_store", object_key: `chat_store:${host}:${c.name}`, name: c.name, metadata: { files: c.files } })),
+        ...(e.accounts || []).map((a) => ({ object_type: "external_account", object_key: `external_account:${a.provider}:${a.account}`, name: `${a.provider} · ${a.account}`, metadata: { kind: a.kind } })),
       ],
     };
     console.log(JSON.stringify(payload, null, 2));
