@@ -103,8 +103,8 @@ function classifyCommand(command) {
 // Never the value: a literal bearer in a host config is itself a finding.
 function authRef(cfg) {
   const h = cfg?.headers?.Authorization || cfg?.http_headers?.Authorization || "";
-  const ph = String(h).match(/\$\{(env|input):([A-Za-z0-9_]+)\}/i);
-  if (ph) return `${ph[1].toLowerCase()}:${ph[2]}`;
+  const ph = String(h).match(/\$\{(?:(env|input):)?([A-Za-z0-9_]+)\}/i);
+  if (ph) return `${(ph[1] || "env").toLowerCase()}:${ph[2]}`;
   if (String(h).trim()) return "literal"; // red flag — literal credential in config
   // Canon 27 brokered identity: X-IW-Host is a NON-SECRET identity claim —
   // the broker resolves the credential JIT; the config holds no ref at all.
@@ -119,7 +119,7 @@ function fromServerMap(obj) {
     if (!cfg || typeof cfg !== "object") continue;
     const endpoint = cfg.url || cfg.serverUrl || cfg.endpoint || "";
     const transport = cfg.type || cfg.transport || (endpoint ? "http" : "stdio");
-    out.push({ name, transport, endpoint, auth_ref: authRef(cfg), ...classifyCommand(cfg.command) });
+    out.push({ name, transport, endpoint, auth_ref: authRef(cfg), account_hints: accountHints(cfg.env), ...classifyCommand(cfg.command) });
   }
   return out;
 }
@@ -135,6 +135,7 @@ function fromOpencode(path) {
       transport: endpoint ? "http" : "stdio",
       endpoint,
       auth_ref: authRef(cfg),
+      account_hints: accountHints(cfg.env),
       ...classifyCommand(cfg.command),
     });
   }
@@ -207,6 +208,26 @@ const canonicalId = (name) => aliasToId.get(String(name).toLowerCase()) || name;
 // entry (or an extra registry file via IW_HOST_ADAPTERS=<path>), not code.
 
 const ADAPTERS_PATH = join(ROOT, "config/hosts/host-adapters.json");
+const PROVIDER_REGISTRY_PATH = join(ROOT, "config/providers/provider-registry.json");
+
+// Identity-hint env keys — declared in the provider registry, never secret
+// material. Only these keys may surface VALUES into the snapshot, and only
+// when the value is not secret-shaped (no long opaque strings, no ${} refs
+// are stored as the ref name only).
+const HINT_KEYS = new Set(
+  (readJson(PROVIDER_REGISTRY_PATH)?.accountHintEnvKeys || []).map((k) => k.toUpperCase())
+);
+function accountHints(env) {
+  const out = {};
+  for (const [k, v] of Object.entries(env || {})) {
+    if (!HINT_KEYS.has(k.toUpperCase())) continue;
+    const s = String(v ?? "");
+    if (!s || LONG_ALNUM.test(s)) continue; // never emit secret-shaped values
+    const ref = s.match(/^\$\{(env|input):([A-Za-z0-9_]+)\}$/i);
+    out[k] = ref ? `${ref[1].toLowerCase()}:${ref[2]}` : s;
+  }
+  return out;
+}
 
 function resolvePath(p) {
   if (!p) return p;
@@ -227,6 +248,7 @@ const MCP_EXTRACTORS = {
       transport: s?.url ? "http" : "stdio",
       endpoint: s?.url || "",
       auth_ref: authRef(s),
+      account_hints: accountHints(s?.env),
     })),
 };
 
@@ -347,6 +369,7 @@ for (const [host, spec] of Object.entries(ESTATE)) {
         transport: e.transport === "sse" ? "http" : e.transport,
         endpoint: endpointShape(e.endpoint),
         auth_ref: e.auth_ref,
+        account_hints: Object.keys(e.account_hints || {}).length ? e.account_hints : undefined,
         // canon 27 — secret REFERENCE metadata only; the value never appears.
         secret_ref: /^env:(.+)/.exec(e.auth_ref || "")?.[1],
         auth_owner: e.auth_ref ? host : undefined,
@@ -528,11 +551,43 @@ for (const [host, e] of Object.entries(hosts)) {
   };
 }
 
+// Flat connection records — the P1 resolver's input surface. One row per
+// (host × mcp_server binding). host_accounts carry the discovered login
+// identities per host (provider, account label, kind).
+const connections = [];
+for (const [host, e] of Object.entries(hosts)) {
+  for (const s of e.mcp_servers || []) {
+    connections.push({
+      host,
+      server_id: s.id,
+      configured_as: s.configured_as,
+      provider_key: bindingOf(s.id),
+      transport: s.transport,
+      endpoint: s.endpoint,
+      access_surface: s.transport === "stdio" ? "stdio" : "mcp-http",
+      auth_ref: s.auth_ref,
+      secret_ref: s.secret_ref,
+      auth_owner: s.auth_owner,
+      vault_provider: s.vault_provider,
+      account_hints: s.account_hints,
+      source: s.source,
+    });
+  }
+}
+const hostAccounts = [];
+for (const [host, e] of Object.entries(hosts)) {
+  for (const a of e.accounts || []) {
+    hostAccounts.push({ host, provider: a.provider, account: a.account, kind: a.kind });
+  }
+}
+
 const snapshot = {
   generated_at: new Date().toISOString(),
   note: "Continuity Resource Graph — docs/canonical/24. Hosts keep their resources; nodes are canonical identities with per-host bindings. Chat/memory stores are indexed by count only; credentials and content never leave the host. Regenerate: node scripts/discover-host-estate.mjs --snapshot",
   hosts: hostSummary,
   nodes: nodeList,
+  connections,
+  host_accounts: hostAccounts,
   mcp_bindings: bindingsOut,
   gateway_auth: gatewayAuth,
   unregistered_mcp_ids: [...unregistered].sort(),

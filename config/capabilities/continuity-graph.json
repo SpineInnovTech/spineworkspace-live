@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-20T12:05:17.921Z",
+  "generated_at": "2026-09-20T12:32:19.810Z",
   "note": "Continuity Resource Graph — docs/canonical/24. Hosts keep their resources; nodes are canonical identities with per-host bindings. Chat/memory stores are indexed by count only; credentials and content never leave the host. Regenerate: node scripts/discover-host-estate.mjs --snapshot",
   "hosts": {
     "claude-code": {
@@ -80,7 +80,7 @@
         {
           "host": "codex",
           "ref": "~/.codex/sessions",
-          "files": 40
+          "files": 41
         }
       ]
     },
@@ -92,7 +92,7 @@
         {
           "host": "devin",
           "ref": "~/.local/share/devin/cli/summaries",
-          "files": 151
+          "files": 155
         }
       ]
     },
@@ -1799,8 +1799,8 @@
           "host": "claude-code",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "https://spine.spineworkspace.com/mcp",
-          "auth_ref": "env:MCP_TUNNEL_TOKEN"
+          "endpoint": "https://mcp.spineworkspace.com/mcp",
+          "auth_ref": "env:DESCOPE_HOST_KEY_CLAUDE_CODE"
         },
         {
           "host": "claude-desktop",
@@ -1849,8 +1849,8 @@
           "host": "cursor",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "https://spine.spineworkspace.com/mcp",
-          "auth_ref": "env:MCP_TUNNEL_TOKEN"
+          "endpoint": "http://127.0.0.1:3456/mcp",
+          "auth_ref": "broker:cursor"
         },
         {
           "host": "cursor",
@@ -1887,8 +1887,8 @@
           "host": "opencode",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "https://spine.spineworkspace.com/mcp",
-          "auth_ref": "env:MCP_TUNNEL_TOKEN"
+          "endpoint": "https://mcp.spineworkspace.com/mcp",
+          "auth_ref": "env:DESCOPE_HOST_KEY_OPENCODE"
         },
         {
           "host": "opencode",
@@ -1967,15 +1967,16 @@
         {
           "host": "zed",
           "ref": "iw-spine",
-          "transport": "stdio",
-          "endpoint": ""
+          "transport": "http",
+          "endpoint": "https://mcp.spineworkspace.com/mcp",
+          "auth_ref": "env:DESCOPE_HOST_KEY_ZED"
         },
         {
           "host": "devin",
           "ref": "iw-spine",
           "transport": "http",
           "endpoint": "https://mcp.spineworkspace.com/mcp",
-          "auth_ref": "input:mcp_tunnel_token"
+          "auth_ref": "input:descope_host_key_devin"
         }
       ]
     },
@@ -2435,7 +2436,7 @@
           "configured_as": "perplexity",
           "transport": "http",
           "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp",
-          "auth_ref": "literal"
+          "auth_ref": "env:MCP_TUNNEL_TOKEN"
         },
         {
           "host": "cursor",
@@ -2712,7 +2713,7 @@
           "ref": "SuperhumanDocs",
           "transport": "http",
           "endpoint": "https://docs.superhuman.com/⟨id⟩/mcp",
-          "auth_ref": "literal"
+          "auth_ref": "env:SUPERHUMAN_DOCS_API_KEY"
         },
         {
           "host": "windsurf",
@@ -2932,14 +2933,14 @@
           "ref": "web-reader",
           "transport": "http",
           "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
-          "auth_ref": "literal"
+          "auth_ref": "env:ZAI_API_KEY"
         },
         {
           "host": "cursor",
           "ref": "web-search-prime",
           "transport": "http",
           "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
-          "auth_ref": "literal"
+          "auth_ref": "env:ZAI_API_KEY"
         },
         {
           "host": "cursor",
@@ -2952,7 +2953,7 @@
           "ref": "zread",
           "transport": "http",
           "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp",
-          "auth_ref": "literal"
+          "auth_ref": "env:ZAI_API_KEY"
         },
         {
           "host": "windsurf",
@@ -4529,6 +4530,3623 @@
       ]
     }
   ],
+  "connections": [
+    {
+      "host": "claude-code",
+      "server_id": "omniroute",
+      "provider_key": "omniroute",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "iw-mcppool-http",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "http://127.0.0.1:3456/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "iw-mcp",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "account_hints": {
+        "INTEGRATEWISE_ORGANIZATION_ID": "integratewise",
+        "INTEGRATEWISE_TENANT_ID": "iw-customer-zero"
+      },
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "github",
+      "provider_key": "github",
+      "transport": "http",
+      "endpoint": "https://api.githubcopilot.com/mcp/",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "filesystem",
+      "provider_key": "filesystem",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "memory",
+      "provider_key": "memory",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "sequential-thinking",
+      "provider_key": "sequential-thinking",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "Perplexity",
+      "provider_key": "perplexity",
+      "transport": "http",
+      "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:MCP_TUNNEL_TOKEN",
+      "secret_ref": "MCP_TUNNEL_TOKEN",
+      "auth_owner": "claude-code",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "apollo",
+      "provider_key": "apollo",
+      "transport": "http",
+      "endpoint": "https://mcp.apollo.io/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "cloudflare-agents",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://agents.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "cloudflare-ai-gateway",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://ai-gateway.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "cloudflare-api",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "cloudflare-audit-logs",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://auditlogs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "cloudflare-bindings",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://bindings.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "cloudflare-browser",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://browser.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "cloudflare-builds",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://builds.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "cloudflare-casb",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://casb.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "cloudflare-containers",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://containers.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "cloudflare-dex",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://dex.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "cloudflare-dns-analytics",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://dns-analytics.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "cloudflare-docs",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://docs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "cloudflare-logpush",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://logs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "cloudflare-observability",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://observability.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "context7",
+      "provider_key": "context7",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "customer-io",
+      "provider_key": "customer-io",
+      "transport": "http",
+      "endpoint": "https://mcp.customer.io/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "deepwiki",
+      "provider_key": "deepwiki",
+      "transport": "http",
+      "endpoint": "https://mcp.deepwiki.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "descope",
+      "provider_key": "descope",
+      "transport": "http",
+      "endpoint": "https://mcp.descope.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "devin",
+      "provider_key": "devin",
+      "transport": "http",
+      "endpoint": "https://mcp.devin.ai/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:DEVIN_API_KEY",
+      "secret_ref": "DEVIN_API_KEY",
+      "auth_owner": "claude-code",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "exa-code",
+      "provider_key": "exa-code",
+      "transport": "http",
+      "endpoint": "https://mcp.exa.ai/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "fetch",
+      "provider_key": "fetch",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "figma",
+      "provider_key": "figma",
+      "transport": "http",
+      "endpoint": "https://mcp.figma.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "filesystem-workspace",
+      "provider_key": "filesystem",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "gmail",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://gmailmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "google-calendar",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://calendarmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "google-chat",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://chatmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "google-drive",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://drivemcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "hugging-face",
+      "provider_key": "hugging-face",
+      "transport": "http",
+      "endpoint": "https://huggingface.co/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "infisical",
+      "provider_key": "infisical",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "integratewise-docs",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "https://docs.integratewise.ai/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "mailerlite",
+      "provider_key": "mailerlite",
+      "transport": "http",
+      "endpoint": "https://mcp.mailerlite.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "mcp-server-neon",
+      "provider_key": "neon",
+      "transport": "http",
+      "endpoint": "https://mcp.neon.tech/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "mcpflare",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "mintlify",
+      "provider_key": "mintlify",
+      "transport": "http",
+      "endpoint": "https://mcp.mintlify.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "mintlify-index",
+      "provider_key": "mintlify",
+      "transport": "http",
+      "endpoint": "https://index.mintlify.com/",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "netlify",
+      "provider_key": "netlify",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "notion",
+      "provider_key": "notion",
+      "transport": "http",
+      "endpoint": "https://mcp.notion.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "openaiDeveloperDocs",
+      "provider_key": "openai",
+      "transport": "http",
+      "endpoint": "https://developers.openai.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "openapi-integratewise",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "account_hints": {
+        "CUS0_ORGANIZATION_ID": "integratewise",
+        "CUS0_TENANT_ID": "iw-customer-zero"
+      },
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "perplexity-ask",
+      "provider_key": "perplexity",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "pipedrive-openapi",
+      "provider_key": "pipedrive-openapi",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "account_hints": {
+        "CUS0_ORGANIZATION_ID": "integratewise",
+        "CUS0_TENANT_ID": "iw-customer-zero"
+      },
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "playwright",
+      "provider_key": "playwright",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "terraform",
+      "provider_key": "terraform",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "time",
+      "provider_key": "time",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "vercel",
+      "provider_key": "vercel",
+      "transport": "http",
+      "endpoint": "https://mcp.vercel.com/",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:VERCEL_TOKEN",
+      "secret_ref": "VERCEL_TOKEN",
+      "auth_owner": "claude-code",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "iw-mcppool",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "account_hints": {
+        "IW_TENANT_ID": "iw-customer-zero",
+        "IW_USER_ID": "nirmpapri@gmail.com",
+        "IW_PROFILE": "cuszero"
+      },
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-code",
+      "server_id": "iw-spine",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "https://mcp.spineworkspace.com/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:DESCOPE_HOST_KEY_CLAUDE_CODE",
+      "secret_ref": "DESCOPE_HOST_KEY_CLAUDE_CODE",
+      "auth_owner": "claude-code",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.claude.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "Perplexity",
+      "provider_key": "perplexity",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "cloudflare-agents",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://agents.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "cloudflare-ai-gateway",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://ai-gateway.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "cloudflare-api",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "cloudflare-audit-logs",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://auditlogs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "cloudflare-bindings",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://bindings.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "cloudflare-browser",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://browser.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "cloudflare-builds",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://builds.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "cloudflare-casb",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://casb.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "cloudflare-containers",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://containers.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "cloudflare-dex",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://dex.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "cloudflare-dns-analytics",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://dns-analytics.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "cloudflare-docs",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://docs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "cloudflare-logpush",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://logs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "cloudflare-observability",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://observability.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "context7",
+      "provider_key": "context7",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "customer-io",
+      "provider_key": "customer-io",
+      "transport": "http",
+      "endpoint": "https://mcp.customer.io/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "deepwiki",
+      "provider_key": "deepwiki",
+      "transport": "http",
+      "endpoint": "https://mcp.deepwiki.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "exa-code",
+      "provider_key": "exa-code",
+      "transport": "http",
+      "endpoint": "https://mcp.exa.ai/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "fetch",
+      "provider_key": "fetch",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "figma",
+      "provider_key": "figma",
+      "transport": "http",
+      "endpoint": "https://mcp.figma.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "filesystem",
+      "provider_key": "filesystem",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "filesystem-workspace",
+      "provider_key": "filesystem",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "github",
+      "provider_key": "github",
+      "transport": "http",
+      "endpoint": "https://api.githubcopilot.com/mcp/",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "gmail",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://gmailmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "google-calendar",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://calendarmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "google-chat",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://chatmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "google-drive",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://drivemcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "hugging-face",
+      "provider_key": "hugging-face",
+      "transport": "http",
+      "endpoint": "https://huggingface.co/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "iw-mcp",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "account_hints": {
+        "INTEGRATEWISE_ORGANIZATION_ID": "integratewise",
+        "INTEGRATEWISE_TENANT_ID": "iw-customer-zero"
+      },
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "mailerlite",
+      "provider_key": "mailerlite",
+      "transport": "http",
+      "endpoint": "https://mcp.mailerlite.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "mcp-server-neon",
+      "provider_key": "neon",
+      "transport": "http",
+      "endpoint": "https://mcp.neon.tech/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "memory",
+      "provider_key": "memory",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "netlify",
+      "provider_key": "netlify",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "omniroute",
+      "provider_key": "omniroute",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "perplexity-ask",
+      "provider_key": "perplexity",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "playwright",
+      "provider_key": "playwright",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "sequential-thinking",
+      "provider_key": "sequential-thinking",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "time",
+      "provider_key": "time",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "iw-spine",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "http://127.0.0.1:3456/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "broker:claude-desktop",
+      "auth_owner": "claude-desktop",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "infisical",
+      "provider_key": "infisical",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "vercel",
+      "provider_key": "vercel",
+      "transport": "http",
+      "endpoint": "https://mcp.vercel.com/",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:VERCEL_TOKEN",
+      "secret_ref": "VERCEL_TOKEN",
+      "auth_owner": "claude-desktop",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "aws-mcp",
+      "provider_key": "aws-mcp",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "descope",
+      "provider_key": "descope",
+      "transport": "http",
+      "endpoint": "https://mcp.descope.com/",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "clerk",
+      "provider_key": "clerk",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "mintlify",
+      "provider_key": "mintlify",
+      "transport": "http",
+      "endpoint": "https://mcp.mintlify.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "integratewise-docs",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "https://docs.integratewise.ai/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "mintlify-index",
+      "provider_key": "mintlify",
+      "transport": "http",
+      "endpoint": "https://index.mintlify.com/",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "zai-mcp-server",
+      "provider_key": "zai",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "web-search-prime",
+      "provider_key": "zai",
+      "transport": "http",
+      "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:ZAI_API_KEY",
+      "secret_ref": "ZAI_API_KEY",
+      "auth_owner": "claude-desktop",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "web-reader",
+      "provider_key": "zai",
+      "transport": "http",
+      "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:ZAI_API_KEY",
+      "secret_ref": "ZAI_API_KEY",
+      "auth_owner": "claude-desktop",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "zread",
+      "provider_key": "zai",
+      "transport": "http",
+      "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:ZAI_API_KEY",
+      "secret_ref": "ZAI_API_KEY",
+      "auth_owner": "claude-desktop",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "claude-desktop",
+      "server_id": "openaiDeveloperDocs",
+      "provider_key": "openai",
+      "transport": "http",
+      "endpoint": "https://developers.openai.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "SuperhumanDocs",
+      "provider_key": "superhuman",
+      "transport": "http",
+      "endpoint": "https://docs.superhuman.com/⟨id⟩/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:SUPERHUMAN_DOCS_API_KEY",
+      "secret_ref": "SUPERHUMAN_DOCS_API_KEY",
+      "auth_owner": "cursor",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "apollo",
+      "provider_key": "apollo",
+      "transport": "http",
+      "endpoint": "https://mcp.apollo.io/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "attio",
+      "provider_key": "attio",
+      "transport": "http",
+      "endpoint": "https://mcp.attio.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "aws-mcp",
+      "provider_key": "aws-mcp",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "brave-search",
+      "provider_key": "brave-search",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "clerk",
+      "provider_key": "clerk",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "cloudflare-agents",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://agents.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "cloudflare-ai-gateway",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://ai-gateway.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "cloudflare-api",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "cloudflare-audit-logs",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://auditlogs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "cloudflare-bindings",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://bindings.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "cloudflare-browser",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://browser.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "cloudflare-builds",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://builds.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "cloudflare-casb",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://casb.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "cloudflare-containers",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://containers.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "cloudflare-dex",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://dex.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "cloudflare-dns-analytics",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://dns-analytics.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "cloudflare-docs",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://docs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "cloudflare-logpush",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://logs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "cloudflare-observability",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://observability.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "context7",
+      "provider_key": "context7",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "customer-io",
+      "provider_key": "customer-io",
+      "transport": "http",
+      "endpoint": "https://mcp.customer.io/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "deepwiki",
+      "provider_key": "deepwiki",
+      "transport": "http",
+      "endpoint": "https://mcp.deepwiki.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "descope",
+      "provider_key": "descope",
+      "transport": "http",
+      "endpoint": "https://mcp.descope.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "exa-code",
+      "provider_key": "exa-code",
+      "transport": "http",
+      "endpoint": "https://mcp.exa.ai/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "fetch",
+      "provider_key": "fetch",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "figma",
+      "provider_key": "figma",
+      "transport": "http",
+      "endpoint": "https://mcp.figma.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "filesystem",
+      "provider_key": "filesystem",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "filesystem-workspace",
+      "provider_key": "filesystem",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "firecrawl",
+      "provider_key": "firecrawl",
+      "transport": "http",
+      "endpoint": "https://mcp.firecrawl.dev/VAR/v2/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "github",
+      "provider_key": "github",
+      "transport": "http",
+      "endpoint": "https://api.githubcopilot.com/mcp/",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "gmail",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://gmailmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "google-calendar",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://calendarmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "google-chat",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://chatmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "google-drive",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://drivemcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "grafana",
+      "provider_key": "grafana",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "hermes",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "hubspot",
+      "provider_key": "hubspot",
+      "transport": "http",
+      "endpoint": "https://mcp.hubspot.com/",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "hugging-face",
+      "provider_key": "hugging-face",
+      "transport": "http",
+      "endpoint": "https://huggingface.co/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "infisical",
+      "provider_key": "infisical",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "integratewise-docs",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "https://docs.integratewise.ai/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "iw-mcp",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "account_hints": {
+        "INTEGRATEWISE_TENANT_ID": "iw-customer-zero",
+        "INTEGRATEWISE_ORGANIZATION_ID": "integratewise"
+      },
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "iw-mcppool",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "account_hints": {
+        "IW_TENANT_ID": "iw-customer-zero",
+        "IW_USER_ID": "nirmpapri@gmail.com",
+        "IW_PROFILE": "cuszero"
+      },
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "iw-spine",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "http://127.0.0.1:3456/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "broker:cursor",
+      "auth_owner": "cursor",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "linear",
+      "provider_key": "linear",
+      "transport": "http",
+      "endpoint": "https://mcp.linear.app/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "mailchimp-transactional",
+      "provider_key": "mailchimp-transactional",
+      "transport": "http",
+      "endpoint": "https://mandrillapp.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "mailerlite",
+      "provider_key": "mailerlite",
+      "transport": "http",
+      "endpoint": "https://mcp.mailerlite.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "memory",
+      "provider_key": "memory",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "mintlify",
+      "provider_key": "mintlify",
+      "transport": "http",
+      "endpoint": "https://mcp.mintlify.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "mintlify-index",
+      "provider_key": "mintlify",
+      "transport": "http",
+      "endpoint": "https://index.mintlify.com/",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "mcp-server-neon",
+      "configured_as": "neon",
+      "provider_key": "neon",
+      "transport": "http",
+      "endpoint": "https://mcp.neon.tech/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "netlify",
+      "provider_key": "netlify",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "notion",
+      "provider_key": "notion",
+      "transport": "http",
+      "endpoint": "https://mcp.notion.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "omniroute",
+      "provider_key": "omniroute",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "openaiDeveloperDocs",
+      "provider_key": "openai",
+      "transport": "http",
+      "endpoint": "https://developers.openai.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "openapi-integratewise",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "account_hints": {
+        "CUS0_TENANT_ID": "iw-customer-zero",
+        "CUS0_ORGANIZATION_ID": "integratewise"
+      },
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "Perplexity",
+      "configured_as": "perplexity",
+      "provider_key": "perplexity",
+      "transport": "http",
+      "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:MCP_TUNNEL_TOKEN",
+      "secret_ref": "MCP_TUNNEL_TOKEN",
+      "auth_owner": "cursor",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "perplexity-ask",
+      "provider_key": "perplexity",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "pipedrive-openapi",
+      "provider_key": "pipedrive-openapi",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "account_hints": {
+        "CUS0_ORGANIZATION_ID": "integratewise",
+        "CUS0_TENANT_ID": "iw-customer-zero"
+      },
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "playwright",
+      "provider_key": "playwright",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "posthog",
+      "provider_key": "posthog",
+      "transport": "http",
+      "endpoint": "https://mcp.posthog.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "postman",
+      "provider_key": "postman",
+      "transport": "http",
+      "endpoint": "https://mcp.postman.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "postman-code",
+      "provider_key": "postman",
+      "transport": "http",
+      "endpoint": "https://mcp.postman.com/code",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "razorpay",
+      "provider_key": "razorpay",
+      "transport": "http",
+      "endpoint": "https://mcp.razorpay.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "sanity",
+      "provider_key": "sanity",
+      "transport": "http",
+      "endpoint": "https://mcp.sanity.io/",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "sentry",
+      "provider_key": "sentry",
+      "transport": "http",
+      "endpoint": "https://mcp.sentry.dev/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "sequential-thinking",
+      "provider_key": "sequential-thinking",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "stripe",
+      "provider_key": "stripe",
+      "transport": "http",
+      "endpoint": "https://mcp.stripe.com/",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "time",
+      "provider_key": "time",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "unreal-engine",
+      "provider_key": "unreal-engine",
+      "transport": "http",
+      "endpoint": "http://127.0.0.1:8000/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "vercel",
+      "provider_key": "vercel",
+      "transport": "http",
+      "endpoint": "https://mcp.vercel.com/",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:VERCEL_TOKEN",
+      "secret_ref": "VERCEL_TOKEN",
+      "auth_owner": "cursor",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "web-reader",
+      "provider_key": "zai",
+      "transport": "http",
+      "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:ZAI_API_KEY",
+      "secret_ref": "ZAI_API_KEY",
+      "auth_owner": "cursor",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "web-search-prime",
+      "provider_key": "zai",
+      "transport": "http",
+      "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:ZAI_API_KEY",
+      "secret_ref": "ZAI_API_KEY",
+      "auth_owner": "cursor",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "zai-mcp-server",
+      "provider_key": "zai",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "zread",
+      "provider_key": "zai",
+      "transport": "http",
+      "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:ZAI_API_KEY",
+      "secret_ref": "ZAI_API_KEY",
+      "auth_owner": "cursor",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "genspark",
+      "provider_key": "genspark",
+      "transport": "http",
+      "endpoint": "https://www.genspark.ai/⟨id⟩/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "terraform",
+      "provider_key": "terraform",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "devin",
+      "provider_key": "devin",
+      "transport": "http",
+      "endpoint": "https://mcp.devin.ai/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:DEVIN_API_KEY",
+      "secret_ref": "DEVIN_API_KEY",
+      "auth_owner": "cursor",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "iw-mcppool-http",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "http://127.0.0.1:3456/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "Perplexity",
+      "provider_key": "perplexity",
+      "transport": "http",
+      "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:MCP_TUNNEL_TOKEN",
+      "secret_ref": "MCP_TUNNEL_TOKEN",
+      "auth_owner": "cursor",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "cursor",
+      "server_id": "mcp-server-neon",
+      "provider_key": "neon",
+      "transport": "http",
+      "endpoint": "https://mcp.neon.tech/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.cursor/mcp.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "Perplexity",
+      "provider_key": "perplexity",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "cloudflare-agents",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://agents.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "cloudflare-ai-gateway",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://ai-gateway.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "cloudflare-api",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "cloudflare-audit-logs",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://auditlogs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "cloudflare-bindings",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://bindings.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "cloudflare-browser",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://browser.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "cloudflare-builds",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://builds.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "cloudflare-casb",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://casb.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "cloudflare-containers",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://containers.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "cloudflare-dex",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://dex.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "cloudflare-dns-analytics",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://dns-analytics.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "cloudflare-docs",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://docs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "cloudflare-logpush",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://logs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "cloudflare-observability",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://observability.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "context7",
+      "provider_key": "context7",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "customer-io",
+      "provider_key": "customer-io",
+      "transport": "http",
+      "endpoint": "https://mcp.customer.io/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "deepwiki",
+      "provider_key": "deepwiki",
+      "transport": "http",
+      "endpoint": "https://mcp.deepwiki.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "exa-code",
+      "provider_key": "exa-code",
+      "transport": "http",
+      "endpoint": "https://mcp.exa.ai/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "fetch",
+      "provider_key": "fetch",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "figma",
+      "provider_key": "figma",
+      "transport": "http",
+      "endpoint": "https://mcp.figma.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "filesystem",
+      "provider_key": "filesystem",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "filesystem-workspace",
+      "provider_key": "filesystem",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "github",
+      "provider_key": "github",
+      "transport": "http",
+      "endpoint": "https://api.githubcopilot.com/mcp/",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "gmail",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://gmailmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "google-calendar",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://calendarmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "google-chat",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://chatmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "google-drive",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://drivemcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "hugging-face",
+      "provider_key": "hugging-face",
+      "transport": "http",
+      "endpoint": "https://huggingface.co/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "iw-mcp",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "account_hints": {
+        "INTEGRATEWISE_ORGANIZATION_ID": "integratewise",
+        "INTEGRATEWISE_TENANT_ID": "iw-customer-zero"
+      },
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "mailerlite",
+      "provider_key": "mailerlite",
+      "transport": "http",
+      "endpoint": "https://mcp.mailerlite.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "mcp-server-neon",
+      "provider_key": "neon",
+      "transport": "http",
+      "endpoint": "https://mcp.neon.tech/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "memory",
+      "provider_key": "memory",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "netlify",
+      "provider_key": "netlify",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "perplexity-ask",
+      "provider_key": "perplexity",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "playwright",
+      "provider_key": "playwright",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "sequential-thinking",
+      "provider_key": "sequential-thinking",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "time",
+      "provider_key": "time",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "iw-spine",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "http://127.0.0.1:3456/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "broker:windsurf",
+      "auth_owner": "windsurf",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "infisical",
+      "provider_key": "infisical",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "vercel",
+      "provider_key": "vercel",
+      "transport": "http",
+      "endpoint": "https://mcp.vercel.com/",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:VERCEL_TOKEN",
+      "secret_ref": "VERCEL_TOKEN",
+      "auth_owner": "windsurf",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "aws-mcp",
+      "provider_key": "aws-mcp",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "descope",
+      "provider_key": "descope",
+      "transport": "http",
+      "endpoint": "https://mcp.descope.com/",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "clerk",
+      "provider_key": "clerk",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "mintlify",
+      "provider_key": "mintlify",
+      "transport": "http",
+      "endpoint": "https://mcp.mintlify.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "integratewise-docs",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "https://docs.integratewise.ai/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "mintlify-index",
+      "provider_key": "mintlify",
+      "transport": "http",
+      "endpoint": "https://index.mintlify.com/",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "zai-mcp-server",
+      "provider_key": "zai",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "web-search-prime",
+      "provider_key": "zai",
+      "transport": "http",
+      "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:ZAI_API_KEY",
+      "secret_ref": "ZAI_API_KEY",
+      "auth_owner": "windsurf",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "web-reader",
+      "provider_key": "zai",
+      "transport": "http",
+      "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:ZAI_API_KEY",
+      "secret_ref": "ZAI_API_KEY",
+      "auth_owner": "windsurf",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "zread",
+      "provider_key": "zai",
+      "transport": "http",
+      "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:ZAI_API_KEY",
+      "secret_ref": "ZAI_API_KEY",
+      "auth_owner": "windsurf",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "openaiDeveloperDocs",
+      "provider_key": "openai",
+      "transport": "http",
+      "endpoint": "https://developers.openai.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "windsurf",
+      "server_id": "SuperhumanDocs",
+      "provider_key": "superhuman",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codeium/windsurf/mcp_config.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "iw-spine",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "https://mcp.spineworkspace.com/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:DESCOPE_HOST_KEY_OPENCODE",
+      "secret_ref": "DESCOPE_HOST_KEY_OPENCODE",
+      "auth_owner": "opencode",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "omniroute",
+      "provider_key": "omniroute",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "Perplexity",
+      "provider_key": "perplexity",
+      "transport": "http",
+      "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:MCP_TUNNEL_TOKEN",
+      "secret_ref": "MCP_TUNNEL_TOKEN",
+      "auth_owner": "opencode",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "apollo",
+      "provider_key": "apollo",
+      "transport": "http",
+      "endpoint": "https://mcp.apollo.io/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "cloudflare-agents",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://agents.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "cloudflare-ai-gateway",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://ai-gateway.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "cloudflare-api",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "cloudflare-audit-logs",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://auditlogs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "cloudflare-bindings",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://bindings.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "cloudflare-browser",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://browser.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "cloudflare-builds",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://builds.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "cloudflare-casb",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://casb.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "cloudflare-containers",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://containers.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "cloudflare-dex",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://dex.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "cloudflare-dns-analytics",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://dns-analytics.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "cloudflare-docs",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://docs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "cloudflare-logpush",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://logs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "cloudflare-observability",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://observability.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "context7",
+      "provider_key": "context7",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "customer-io",
+      "provider_key": "customer-io",
+      "transport": "http",
+      "endpoint": "https://mcp.customer.io/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "deepwiki",
+      "provider_key": "deepwiki",
+      "transport": "http",
+      "endpoint": "https://mcp.deepwiki.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "descope",
+      "provider_key": "descope",
+      "transport": "http",
+      "endpoint": "https://mcp.descope.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "devin",
+      "provider_key": "devin",
+      "transport": "http",
+      "endpoint": "https://mcp.devin.ai/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:DEVIN_API_KEY",
+      "secret_ref": "DEVIN_API_KEY",
+      "auth_owner": "opencode",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "exa-code",
+      "provider_key": "exa-code",
+      "transport": "http",
+      "endpoint": "https://mcp.exa.ai/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "fetch",
+      "provider_key": "fetch",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "figma",
+      "provider_key": "figma",
+      "transport": "http",
+      "endpoint": "https://mcp.figma.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "filesystem",
+      "provider_key": "filesystem",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "filesystem-workspace",
+      "provider_key": "filesystem",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "github",
+      "provider_key": "github",
+      "transport": "http",
+      "endpoint": "https://api.githubcopilot.com/mcp/",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "gmail",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://gmailmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "google-calendar",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://calendarmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "google-chat",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://chatmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "google-drive",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://drivemcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "hugging-face",
+      "provider_key": "hugging-face",
+      "transport": "http",
+      "endpoint": "https://huggingface.co/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "infisical",
+      "provider_key": "infisical",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "integratewise-docs",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "https://docs.integratewise.ai/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "mailerlite",
+      "provider_key": "mailerlite",
+      "transport": "http",
+      "endpoint": "https://mcp.mailerlite.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "mcp-server-neon",
+      "provider_key": "neon",
+      "transport": "http",
+      "endpoint": "https://mcp.neon.tech/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "mcpflare",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "memory",
+      "provider_key": "memory",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "mintlify",
+      "provider_key": "mintlify",
+      "transport": "http",
+      "endpoint": "https://mcp.mintlify.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "mintlify-index",
+      "provider_key": "mintlify",
+      "transport": "http",
+      "endpoint": "https://index.mintlify.com/",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "netlify",
+      "provider_key": "netlify",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "notion",
+      "provider_key": "notion",
+      "transport": "http",
+      "endpoint": "https://mcp.notion.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "openaiDeveloperDocs",
+      "provider_key": "openai",
+      "transport": "http",
+      "endpoint": "https://developers.openai.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "openapi-integratewise",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "perplexity-ask",
+      "provider_key": "perplexity",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "pipedrive-openapi",
+      "provider_key": "pipedrive-openapi",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "playwright",
+      "provider_key": "playwright",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "sequential-thinking",
+      "provider_key": "sequential-thinking",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "terraform",
+      "provider_key": "terraform",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "time",
+      "provider_key": "time",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "vercel",
+      "provider_key": "vercel",
+      "transport": "http",
+      "endpoint": "https://mcp.vercel.com/",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:VERCEL_TOKEN",
+      "secret_ref": "VERCEL_TOKEN",
+      "auth_owner": "opencode",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "iw-mcppool",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "opencode",
+      "server_id": "iw-mcppool-http",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "http://127.0.0.1:3456/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.config/opencode/opencode.json"
+    },
+    {
+      "host": "codex",
+      "server_id": "omniroute",
+      "provider_key": "omniroute",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "Perplexity",
+      "provider_key": "perplexity",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "supermemory",
+      "provider_key": "supermemory",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "aws-mcp",
+      "provider_key": "aws-mcp",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cloudflare-agents",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://agents.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cloudflare-ai-gateway",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://ai-gateway.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cloudflare-api",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cloudflare-audit-logs",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://auditlogs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cloudflare-bindings",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://bindings.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cloudflare-browser",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://browser.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cloudflare-builds",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://builds.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cloudflare-casb",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://casb.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cloudflare-containers",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://containers.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cloudflare-dex",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://dex.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cloudflare-dns-analytics",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://dns-analytics.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cloudflare-docs",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://docs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cloudflare-logpush",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://logs.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cloudflare-observability",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://observability.mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "context7",
+      "provider_key": "context7",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "customer-io",
+      "provider_key": "customer-io",
+      "transport": "http",
+      "endpoint": "https://mcp.customer.io/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "deepwiki",
+      "provider_key": "deepwiki",
+      "transport": "http",
+      "endpoint": "https://mcp.deepwiki.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "exa-code",
+      "provider_key": "exa-code",
+      "transport": "http",
+      "endpoint": "https://mcp.exa.ai/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "fetch",
+      "provider_key": "fetch",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "figma",
+      "provider_key": "figma",
+      "transport": "http",
+      "endpoint": "https://mcp.figma.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "filesystem",
+      "provider_key": "filesystem",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "filesystem-workspace",
+      "provider_key": "filesystem",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "github",
+      "provider_key": "github",
+      "transport": "http",
+      "endpoint": "https://api.githubcopilot.com/mcp/",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "gmail",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://gmailmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "google-calendar",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://calendarmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "google-chat",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://chatmcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "google-drive",
+      "provider_key": "google-workspace",
+      "transport": "http",
+      "endpoint": "https://drivemcp.googleapis.com/mcp/v1",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "hugging-face",
+      "provider_key": "hugging-face",
+      "transport": "http",
+      "endpoint": "https://huggingface.co/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "iw-mcp",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "mailerlite",
+      "provider_key": "mailerlite",
+      "transport": "http",
+      "endpoint": "https://mcp.mailerlite.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "mcp-server-neon",
+      "provider_key": "neon",
+      "transport": "http",
+      "endpoint": "https://mcp.neon.tech/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "memory",
+      "provider_key": "memory",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "netlify",
+      "provider_key": "netlify",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "perplexity-ask",
+      "provider_key": "perplexity",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "playwright",
+      "provider_key": "playwright",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "sequential-thinking",
+      "provider_key": "sequential-thinking",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "time",
+      "provider_key": "time",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "iw-spine",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "http://127.0.0.1:3456/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "broker:codex",
+      "auth_owner": "codex",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "infisical",
+      "provider_key": "infisical",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "vercel",
+      "provider_key": "vercel",
+      "transport": "http",
+      "endpoint": "https://mcp.vercel.com/",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "descope",
+      "provider_key": "descope",
+      "transport": "http",
+      "endpoint": "https://mcp.descope.com/",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "clerk",
+      "provider_key": "clerk",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "mintlify",
+      "provider_key": "mintlify",
+      "transport": "http",
+      "endpoint": "https://mcp.mintlify.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "integratewise-docs",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "https://docs.integratewise.ai/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "mintlify-index",
+      "provider_key": "mintlify",
+      "transport": "http",
+      "endpoint": "https://index.mintlify.com/",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "zai-mcp-server",
+      "provider_key": "zai",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "web-search-prime",
+      "provider_key": "zai",
+      "transport": "http",
+      "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "web-reader",
+      "provider_key": "zai",
+      "transport": "http",
+      "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "zread",
+      "provider_key": "zai",
+      "transport": "http",
+      "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "openaiDeveloperDocs",
+      "provider_key": "openai",
+      "transport": "http",
+      "endpoint": "https://developers.openai.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "genspark",
+      "provider_key": "genspark",
+      "transport": "http",
+      "endpoint": "https://www.genspark.ai/⟨id⟩/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "mcpflare",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "notion",
+      "provider_key": "notion",
+      "transport": "http",
+      "endpoint": "https://mcp.notion.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "SuperhumanDocs",
+      "provider_key": "superhuman",
+      "transport": "http",
+      "endpoint": "https://docs.superhuman.com/⟨id⟩/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "pipedrive-openapi",
+      "provider_key": "pipedrive-openapi",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "terraform",
+      "provider_key": "terraform",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "unreal-engine",
+      "provider_key": "unreal-engine",
+      "transport": "http",
+      "endpoint": "http://127.0.0.1:8000/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "apollo",
+      "provider_key": "apollo",
+      "transport": "http",
+      "endpoint": "https://mcp.apollo.io/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "attio",
+      "provider_key": "attio",
+      "transport": "http",
+      "endpoint": "https://mcp.attio.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "openapi-integratewise",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "devin",
+      "provider_key": "devin",
+      "transport": "http",
+      "endpoint": "https://mcp.devin.ai/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "iw-mcppool",
+      "provider_key": "integratewise",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "iw-mcppool-http",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "http://127.0.0.1:3456/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "broker:codex",
+      "auth_owner": "codex",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "node_repl",
+      "provider_key": "local-tooling",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "codex",
+      "server_id": "cua_repl",
+      "provider_key": "openai",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.codex/config.toml"
+    },
+    {
+      "host": "zed",
+      "server_id": "omniroute",
+      "provider_key": "omniroute",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/.config/zed/settings.json"
+    },
+    {
+      "host": "zed",
+      "server_id": "iw-spine",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "https://mcp.spineworkspace.com/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "env:DESCOPE_HOST_KEY_ZED",
+      "secret_ref": "DESCOPE_HOST_KEY_ZED",
+      "auth_owner": "zed",
+      "vault_provider": "infisical/iw-providers",
+      "source": "~/.config/zed/settings.json"
+    },
+    {
+      "host": "devin",
+      "server_id": "iw-spine",
+      "provider_key": "integratewise",
+      "transport": "http",
+      "endpoint": "https://mcp.spineworkspace.com/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "input:descope_host_key_devin",
+      "auth_owner": "devin",
+      "source": "~/Github/worktrees/bindings/.mcp.json"
+    },
+    {
+      "host": "devin",
+      "server_id": "github",
+      "provider_key": "github",
+      "transport": "http",
+      "endpoint": "https://api.githubcopilot.com/mcp/",
+      "access_surface": "mcp-http",
+      "source": "~/Github/worktrees/bindings/.mcp.json"
+    },
+    {
+      "host": "devin",
+      "server_id": "devin",
+      "provider_key": "devin",
+      "transport": "http",
+      "endpoint": "https://mcp.devin.ai/mcp",
+      "access_surface": "mcp-http",
+      "auth_ref": "input:devin_api_key",
+      "auth_owner": "devin",
+      "source": "~/Github/worktrees/bindings/.mcp.json"
+    },
+    {
+      "host": "devin",
+      "server_id": "cloudflare-api",
+      "provider_key": "cloudflare",
+      "transport": "http",
+      "endpoint": "https://mcp.cloudflare.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Github/worktrees/bindings/.mcp.json"
+    },
+    {
+      "host": "devin",
+      "server_id": "context7",
+      "provider_key": "context7",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Github/worktrees/bindings/.mcp.json"
+    },
+    {
+      "host": "devin",
+      "server_id": "deepwiki",
+      "provider_key": "deepwiki",
+      "transport": "http",
+      "endpoint": "https://mcp.deepwiki.com/mcp",
+      "access_surface": "mcp-http",
+      "source": "~/Github/worktrees/bindings/.mcp.json"
+    },
+    {
+      "host": "devin",
+      "server_id": "filesystem",
+      "provider_key": "filesystem",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Github/worktrees/bindings/.mcp.json"
+    },
+    {
+      "host": "devin",
+      "server_id": "infisical",
+      "provider_key": "infisical",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Github/worktrees/bindings/.mcp.json"
+    },
+    {
+      "host": "devin",
+      "server_id": "playwright",
+      "provider_key": "playwright",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Github/worktrees/bindings/.mcp.json"
+    },
+    {
+      "host": "devin",
+      "server_id": "terraform",
+      "provider_key": "terraform",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Github/worktrees/bindings/.mcp.json"
+    },
+    {
+      "host": "devin",
+      "server_id": "vercel",
+      "provider_key": "vercel",
+      "transport": "http",
+      "endpoint": "https://mcp.vercel.com/",
+      "access_surface": "mcp-http",
+      "auth_ref": "input:vercel_token",
+      "auth_owner": "devin",
+      "source": "~/Github/worktrees/bindings/.mcp.json"
+    },
+    {
+      "host": "devin",
+      "server_id": "Perplexity",
+      "provider_key": "perplexity",
+      "transport": "stdio",
+      "endpoint": "",
+      "access_surface": "stdio",
+      "source": "~/Github/worktrees/bindings/.mcp.json"
+    }
+  ],
+  "host_accounts": [
+    {
+      "host": "claude-code",
+      "provider": "anthropic",
+      "account": "id:474ad7094c2e",
+      "kind": "logged_in"
+    },
+    {
+      "host": "codex",
+      "provider": "openai",
+      "account": "mode:chatgpt",
+      "kind": "logged_in"
+    },
+    {
+      "host": "gh-cli",
+      "provider": "github",
+      "account": "NirmalPrinceJ",
+      "kind": "active"
+    },
+    {
+      "host": "gh-cli",
+      "provider": "github",
+      "account": "nirmal-it90",
+      "kind": "logged_in"
+    }
+  ],
   "mcp_bindings": {
     "integratewise": {
       "ids": [
@@ -4554,8 +8172,7 @@
       "endpoints": [
         "http://127.0.0.1:3456/mcp",
         "https://docs.integratewise.ai/mcp",
-        "https://mcp.spineworkspace.com/mcp",
-        "https://spine.spineworkspace.com/mcp"
+        "https://mcp.spineworkspace.com/mcp"
       ]
     },
     "github": {
@@ -5298,8 +8915,8 @@
     "claude-code": {
       "bound": true,
       "via": "direct",
-      "endpoint": "https://spine.spineworkspace.com/mcp",
-      "auth_ref": "env:MCP_TUNNEL_TOKEN"
+      "endpoint": "https://mcp.spineworkspace.com/mcp",
+      "auth_ref": "env:DESCOPE_HOST_KEY_CLAUDE_CODE"
     },
     "claude-desktop": {
       "bound": true,
@@ -5309,9 +8926,9 @@
     },
     "cursor": {
       "bound": true,
-      "via": "direct",
-      "endpoint": "https://spine.spineworkspace.com/mcp",
-      "auth_ref": "env:MCP_TUNNEL_TOKEN"
+      "via": "local-proxy",
+      "endpoint": "http://127.0.0.1:3456/mcp",
+      "auth_ref": "broker:cursor"
     },
     "windsurf": {
       "bound": true,
@@ -5322,8 +8939,8 @@
     "opencode": {
       "bound": true,
       "via": "direct",
-      "endpoint": "https://spine.spineworkspace.com/mcp",
-      "auth_ref": "env:MCP_TUNNEL_TOKEN"
+      "endpoint": "https://mcp.spineworkspace.com/mcp",
+      "auth_ref": "env:DESCOPE_HOST_KEY_OPENCODE"
     },
     "codex": {
       "bound": true,
@@ -5334,14 +8951,14 @@
     "zed": {
       "bound": true,
       "via": "direct",
-      "endpoint": "",
-      "auth_ref": "none"
+      "endpoint": "https://mcp.spineworkspace.com/mcp",
+      "auth_ref": "env:DESCOPE_HOST_KEY_ZED"
     },
     "devin": {
       "bound": true,
       "via": "direct",
       "endpoint": "https://mcp.spineworkspace.com/mcp",
-      "auth_ref": "input:mcp_tunnel_token"
+      "auth_ref": "input:descope_host_key_devin"
     },
     "agents-shared": {
       "bound": false
