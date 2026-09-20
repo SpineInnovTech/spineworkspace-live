@@ -14,6 +14,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `devin` MCP server (`https://mcp.devin.ai/mcp`) for in-repo tooling, authenticated via a `devin_api_key` prompt input so no credential is committed
 
+#### Canonical Docs (`docs/canonical/`)
+
+- `25-CUSTOMER-ZERO-IMPLEMENTATION-PATH.md` — frozen implementation standard: IntegrateWise is Customer Zero, so every core capability must first discover, deduplicate, and operate on the real IntegrateWise estate (identity, hosts, accounts, work, context) rather than fabricated demo tenants
+
+#### Host Estate Discovery (`scripts/`)
+
+- `discover-host-estate.mjs` now discovers the logged-in account per host (Claude Code, Codex, `gh` CLI) as `external_account` nodes in the Continuity Resource Graph — opaque identifiers are SHA-256-hashed before entering the committed artifact, and connector reports carry an `account_label` for displayable accounts
+- Graph node ids now obey the lowercase `object_key` contract; regenerated `config/capabilities/continuity-graph.json` snapshot includes the new account nodes
+
 ---
 
 ## [1.1.0] — 2026-08-10
