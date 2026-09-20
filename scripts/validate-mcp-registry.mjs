@@ -17,6 +17,10 @@
  *  11. Capability route kinds are only connector | mcp_pool.
  *  12. Every semantic capability uses instant_when_eligible activation.
  *  13. Capability registry coverage metadata matches the L1 registry.
+ *  14. binding_key format; known_aliases never collide with ids or other aliases.
+ *  15. Same normalized endpoint on two ids requires a shared binding_key —
+ *      one authorization relationship, many surfaces (dedupe contract).
+ *  16. connected_hosts entries match the host-id pattern.
  *
  * Exit 0 = pass. Exit 1 = violations listed on stderr.
  */
@@ -34,8 +38,10 @@ const LIFECYCLE = new Set([
 const ACTIVATION = new Set(["dormant", "eligible", "active", "on_demand", "always"]);
 const PLANES = new Set([
   "spine-capability", "context", "engineering", "workflow",
-  "project", "model-plane", "observability",
+  "project", "model-plane", "observability", "mcp-pool", "twin-runtime",
 ]);
+const BINDING_KEY_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
+const HOST_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{1,39}$/;
 const SECRET_PATTERN =
   /(sk-[a-zA-Z0-9_-]{16,}|npg_[A-Za-z0-9]+|napi_[A-Za-z0-9]+|ghp_[A-Za-z0-9]{20,}|xoxb-[A-Za-z0-9-]+|postgresql:\/\/[^/@\s]+:[^@\s]+@|-----BEGIN [A-Z ]*PRIVATE KEY-----)/;
 
@@ -64,6 +70,45 @@ for (const s of servers) {
   }
   if (s.state === "deprecated" && s.exposed_globally)
     fail(`${s.id}: deprecated entry must never be exposed_globally`);
+
+  // 14. binding_key + aliases — one authorization/account relationship may
+  //     surface as several entries (e.g. gmail+calendar+drive share a Google
+  //     Workspace binding); aliases collapse host-side id drift.
+  if (s.binding_key !== undefined && !BINDING_KEY_PATTERN.test(s.binding_key))
+    fail(`${s.id}: invalid binding_key "${s.binding_key}"`);
+  for (const h of s.connected_hosts ?? []) {
+    if (!HOST_ID_PATTERN.test(h)) fail(`${s.id}: invalid connected_host "${h}"`);
+  }
+}
+
+// aliases must not collide with ids or with each other
+const seenAlias = new Map();
+for (const s of servers) {
+  for (const a of s.known_aliases ?? []) {
+    const key = String(a).toLowerCase();
+    if (byId.has(key)) fail(`${s.id}: known_alias "${a}" collides with server id "${key}"`);
+    if (seenAlias.has(key))
+      fail(`${s.id}: known_alias "${a}" already claimed by "${seenAlias.get(key)}"`);
+    seenAlias.set(key, s.id);
+  }
+}
+
+// 15. duplicate endpoint ⇒ same binding_key (or alias-linked)
+const byEndpoint = new Map();
+for (const s of servers) {
+  const ep = (s.endpoint || "").replace(/\/+$/, "").toLowerCase();
+  if (!ep) continue;
+  if (byEndpoint.has(ep)) {
+    const other = byEndpoint.get(ep);
+    const sameBinding = (other.binding_key ?? other.id) === (s.binding_key ?? s.id);
+    const aliasLinked =
+      (other.known_aliases ?? []).map((x) => x.toLowerCase()).includes(s.id.toLowerCase()) ||
+      (s.known_aliases ?? []).map((x) => x.toLowerCase()).includes(other.id.toLowerCase());
+    if (!sameBinding && !aliasLinked)
+      fail(`${s.id}: duplicate endpoint "${ep}" shared with "${other.id}" without shared binding_key`);
+  } else {
+    byEndpoint.set(ep, s);
+  }
 }
 const frozen = new Set(servers.filter((s) => s.exposed_globally).map((s) => s.id));
 

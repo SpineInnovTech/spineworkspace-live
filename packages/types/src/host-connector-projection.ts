@@ -150,7 +150,39 @@ export interface HostProjectionResult {
   outcome: HostProjectionOutcome;
   status?: string;
   connection_id?: string;
+  /** Normalized account identity the binding resolved to (`~default~` when
+   *  the host could not identify one). Two accounts of one provider remain
+   *  two bindings; one account shared across hosts unifies. */
+  account_key?: string;
   reason?: string;
+}
+
+/** Normalize a reported account label into a stable account key — lowercase,
+ *  safe characters only, bounded. Returns undefined when no account identity
+ *  was reported (binding then stays host-scoped: we cannot prove sameness). */
+export function normalizeAccountKey(label: unknown): string | undefined {
+  if (typeof label !== "string" || !label.trim()) return undefined;
+  const key = label
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9._@-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64);
+  return key || undefined;
+}
+
+/**
+ * Per-account binding record carried in `tenant_integrations.metadata.accounts`.
+ * The provider row stays unique per (tenant, provider); distinct accounts of
+ * the same provider are distinct pieces under it — never silently merged.
+ */
+export interface AccountBinding {
+  connection_ref: string;
+  hosts: string[];
+  status: string;
+  scopes: string[];
+  account_label?: string;
+  last_seen_at: string;
 }
 
 export interface HostMcpServerResult {
@@ -226,18 +258,29 @@ export async function projectHostConnector(
   if (entry?.connection_ref !== undefined && !suppliedRef) {
     return { provider, outcome: "rejected", reason: "invalid_connection_ref" };
   }
-  const connectionRef = suppliedRef || `managed:${opts.host}:${provider}`;
+
+  // Account-aware binding identity. A known account gets a HOST-INDEPENDENT
+  // ref (`managed:{provider}:{account}`) so the same account reported by
+  // Devin and Claude unifies into one binding. An unidentified account stays
+  // host-scoped (`managed:{host}:{provider}`) — we cannot prove sameness.
+  const accountLabel =
+    typeof entry?.account_label === "string" ? entry.account_label.slice(0, 120) : undefined;
+  const accountKey = normalizeAccountKey(accountLabel);
+  const connectionRef =
+    suppliedRef ||
+    (accountKey ? `managed:${provider}:${accountKey}` : `managed:${opts.host}:${provider}`);
+
+  const scopes = Array.isArray(entry?.scopes)
+    ? entry.scopes.filter((s): s is string => typeof s === "string").slice(0, 50)
+    : [];
   const metadata = {
     origin: opts.origin,
     host: opts.host,
     backend: "managed",
     reported_status: reportedStatus || "unknown",
     last_seen_at: lastSeenAt,
-    scopes: Array.isArray(entry?.scopes)
-      ? entry.scopes.filter((s): s is string => typeof s === "string").slice(0, 50)
-      : [],
-    account_label:
-      typeof entry?.account_label === "string" ? entry.account_label.slice(0, 120) : undefined,
+    scopes,
+    account_label: accountLabel,
     reported_by: actor.userId,
     updated_at: now,
   };
@@ -255,6 +298,19 @@ export async function projectHostConnector(
       metadata?: string | null;
     }>();
 
+  // Per-account binding record. `accounts` is keyed by the normalized account
+  // identity (or `~host:{host}` when unidentified); each entry is one real
+  // binding — two accounts of the same provider stay two pieces.
+  const accountSlot = accountKey ?? `~host:${opts.host}`;
+  const accountBinding: AccountBinding = {
+    connection_ref: connectionRef,
+    hosts: [opts.host],
+    status,
+    scopes,
+    account_label: accountLabel,
+    last_seen_at: lastSeenAt,
+  };
+
   if (existing && !isManagedConnectionRef(existing.nango_connection_id)) {
     // A real provider connection outranks a host projection — merge the
     // report as corroborating evidence without touching status or the
@@ -270,19 +326,45 @@ export async function projectHostConnector(
       )
       .bind(JSON.stringify(merged), now, actor.tenantId, provider)
       .run();
-    return { provider, outcome: "merged", status: existing.status || undefined };
+    return {
+      provider,
+      outcome: "merged",
+      status: existing.status || undefined,
+      account_key: accountKey,
+    };
   }
 
   if (existing) {
-    const mergedMetadata = { ...safeParseJson(existing.metadata), ...metadata };
+    const prior = safeParseJson(existing.metadata);
+    const accounts = { ...((prior.accounts as Record<string, AccountBinding>) ?? {}) };
+    const existingAccount = accounts[accountSlot];
+    accounts[accountSlot] = existingAccount
+      ? {
+          ...existingAccount,
+          hosts: [...new Set([...existingAccount.hosts, opts.host])].slice(0, 20),
+          scopes: [...new Set([...existingAccount.scopes, ...scopes])].slice(0, 50),
+          status,
+          connection_ref: connectionRef,
+          last_seen_at: lastSeenAt,
+        }
+      : accountBinding;
+    // The row's primary ref is never repointed by later reports — continuity
+    // preserves the first binding; every account keeps its own ref in `accounts`.
+    const mergedMetadata = { ...prior, ...metadata, accounts };
     await db
       .prepare(
-        `UPDATE tenant_integrations SET status = ?, nango_connection_id = ?, metadata = ?, updated_at = ?
+        `UPDATE tenant_integrations SET status = ?, metadata = ?, updated_at = ?
          WHERE tenant_id = ? AND provider_config_key = ?`
       )
-      .bind(status, connectionRef, JSON.stringify(mergedMetadata), now, actor.tenantId, provider)
+      .bind(status, JSON.stringify(mergedMetadata), now, actor.tenantId, provider)
       .run();
-    return { provider, outcome: "updated", status, connection_id: connectionRef };
+    return {
+      provider,
+      outcome: "updated",
+      status,
+      connection_id: connectionRef,
+      account_key: accountKey,
+    };
   }
 
   await db
@@ -298,12 +380,18 @@ export async function projectHostConnector(
       connectionRef,
       status,
       actor.userId,
-      JSON.stringify(metadata),
+      JSON.stringify({ ...metadata, accounts: { [accountSlot]: accountBinding } }),
       now,
       now
     )
     .run();
-  return { provider, outcome: "inserted", status, connection_id: connectionRef };
+  return {
+    provider,
+    outcome: "inserted",
+    status,
+    connection_id: connectionRef,
+    account_key: accountKey,
+  };
 }
 
 /**

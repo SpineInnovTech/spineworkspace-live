@@ -1,0 +1,3612 @@
+{
+  "generated_at": "2026-09-20T09:53:19.783Z",
+  "note": "Discovery-first evidence: which hosts hold which MCP surfaces. Connections stay with their owning host; this snapshot never carries credentials. Regenerate: node scripts/discover-host-mcps.mjs --snapshot",
+  "hosts": {
+    "claude-code": [
+      "Perplexity",
+      "apollo",
+      "cloudflare-agents",
+      "cloudflare-ai-gateway",
+      "cloudflare-api",
+      "cloudflare-audit-logs",
+      "cloudflare-bindings",
+      "cloudflare-browser",
+      "cloudflare-builds",
+      "cloudflare-casb",
+      "cloudflare-containers",
+      "cloudflare-dex",
+      "cloudflare-dns-analytics",
+      "cloudflare-docs",
+      "cloudflare-logpush",
+      "cloudflare-observability",
+      "context7",
+      "customer-io",
+      "deepwiki",
+      "descope",
+      "devin",
+      "exa-code",
+      "fetch",
+      "figma",
+      "filesystem",
+      "filesystem-workspace",
+      "github",
+      "gmail",
+      "google-calendar",
+      "google-chat",
+      "google-drive",
+      "hugging-face",
+      "infisical",
+      "integratewise-docs",
+      "iw-mcp",
+      "iw-mcppool",
+      "iw-mcppool-http",
+      "iw-spine",
+      "mailerlite",
+      "mcp-server-neon",
+      "mcpflare",
+      "memory",
+      "mintlify",
+      "mintlify-index",
+      "netlify",
+      "notion",
+      "omniroute",
+      "openaiDeveloperDocs",
+      "openapi-integratewise",
+      "perplexity-ask",
+      "pipedrive-openapi",
+      "playwright",
+      "sequential-thinking",
+      "terraform",
+      "time",
+      "vercel"
+    ],
+    "claude-desktop": [
+      "Perplexity",
+      "aws-mcp",
+      "clerk",
+      "cloudflare-agents",
+      "cloudflare-ai-gateway",
+      "cloudflare-api",
+      "cloudflare-audit-logs",
+      "cloudflare-bindings",
+      "cloudflare-browser",
+      "cloudflare-builds",
+      "cloudflare-casb",
+      "cloudflare-containers",
+      "cloudflare-dex",
+      "cloudflare-dns-analytics",
+      "cloudflare-docs",
+      "cloudflare-logpush",
+      "cloudflare-observability",
+      "context7",
+      "customer-io",
+      "deepwiki",
+      "descope",
+      "exa-code",
+      "fetch",
+      "figma",
+      "filesystem",
+      "filesystem-workspace",
+      "github",
+      "gmail",
+      "google-calendar",
+      "google-chat",
+      "google-drive",
+      "hugging-face",
+      "infisical",
+      "integratewise-docs",
+      "iw-mcp",
+      "iw-spine",
+      "mailerlite",
+      "mcp-server-neon",
+      "memory",
+      "mintlify",
+      "mintlify-index",
+      "netlify",
+      "omniroute",
+      "openaiDeveloperDocs",
+      "perplexity-ask",
+      "playwright",
+      "sequential-thinking",
+      "time",
+      "vercel",
+      "web-reader",
+      "web-search-prime",
+      "zai-mcp-server",
+      "zread"
+    ],
+    "cursor": [
+      "Perplexity",
+      "Perplexity",
+      "SuperhumanDocs",
+      "apollo",
+      "attio",
+      "aws-mcp",
+      "brave-search",
+      "clerk",
+      "cloudflare-agents",
+      "cloudflare-ai-gateway",
+      "cloudflare-api",
+      "cloudflare-audit-logs",
+      "cloudflare-bindings",
+      "cloudflare-browser",
+      "cloudflare-builds",
+      "cloudflare-casb",
+      "cloudflare-containers",
+      "cloudflare-dex",
+      "cloudflare-dns-analytics",
+      "cloudflare-docs",
+      "cloudflare-logpush",
+      "cloudflare-observability",
+      "context7",
+      "customer-io",
+      "deepwiki",
+      "descope",
+      "devin",
+      "exa-code",
+      "fetch",
+      "figma",
+      "filesystem",
+      "filesystem-workspace",
+      "firecrawl",
+      "genspark",
+      "github",
+      "gmail",
+      "google-calendar",
+      "google-chat",
+      "google-drive",
+      "grafana",
+      "hermes",
+      "hubspot",
+      "hugging-face",
+      "infisical",
+      "integratewise-docs",
+      "iw-mcp",
+      "iw-mcppool",
+      "iw-mcppool-http",
+      "iw-spine",
+      "linear",
+      "mailchimp-transactional",
+      "mailerlite",
+      "mcp-server-neon",
+      "mcp-server-neon",
+      "memory",
+      "mintlify",
+      "mintlify-index",
+      "netlify",
+      "notion",
+      "omniroute",
+      "openaiDeveloperDocs",
+      "openapi-integratewise",
+      "perplexity-ask",
+      "pipedrive-openapi",
+      "playwright",
+      "posthog",
+      "postman",
+      "postman-code",
+      "razorpay",
+      "sanity",
+      "sentry",
+      "sequential-thinking",
+      "stripe",
+      "terraform",
+      "time",
+      "unreal-engine",
+      "vercel",
+      "web-reader",
+      "web-search-prime",
+      "zai-mcp-server",
+      "zread"
+    ],
+    "windsurf": [
+      "Perplexity",
+      "SuperhumanDocs",
+      "aws-mcp",
+      "clerk",
+      "cloudflare-agents",
+      "cloudflare-ai-gateway",
+      "cloudflare-api",
+      "cloudflare-audit-logs",
+      "cloudflare-bindings",
+      "cloudflare-browser",
+      "cloudflare-builds",
+      "cloudflare-casb",
+      "cloudflare-containers",
+      "cloudflare-dex",
+      "cloudflare-dns-analytics",
+      "cloudflare-docs",
+      "cloudflare-logpush",
+      "cloudflare-observability",
+      "context7",
+      "customer-io",
+      "deepwiki",
+      "descope",
+      "exa-code",
+      "fetch",
+      "figma",
+      "filesystem",
+      "filesystem-workspace",
+      "github",
+      "gmail",
+      "google-calendar",
+      "google-chat",
+      "google-drive",
+      "hugging-face",
+      "infisical",
+      "integratewise-docs",
+      "iw-mcp",
+      "iw-spine",
+      "mailerlite",
+      "mcp-server-neon",
+      "memory",
+      "mintlify",
+      "mintlify-index",
+      "netlify",
+      "openaiDeveloperDocs",
+      "perplexity-ask",
+      "playwright",
+      "sequential-thinking",
+      "time",
+      "vercel",
+      "web-reader",
+      "web-search-prime",
+      "zai-mcp-server",
+      "zread"
+    ],
+    "opencode": [
+      "Perplexity",
+      "apollo",
+      "cloudflare-agents",
+      "cloudflare-ai-gateway",
+      "cloudflare-api",
+      "cloudflare-audit-logs",
+      "cloudflare-bindings",
+      "cloudflare-browser",
+      "cloudflare-builds",
+      "cloudflare-casb",
+      "cloudflare-containers",
+      "cloudflare-dex",
+      "cloudflare-dns-analytics",
+      "cloudflare-docs",
+      "cloudflare-logpush",
+      "cloudflare-observability",
+      "context7",
+      "customer-io",
+      "deepwiki",
+      "descope",
+      "devin",
+      "exa-code",
+      "fetch",
+      "figma",
+      "filesystem",
+      "filesystem-workspace",
+      "github",
+      "gmail",
+      "google-calendar",
+      "google-chat",
+      "google-drive",
+      "hugging-face",
+      "infisical",
+      "integratewise-docs",
+      "iw-mcppool",
+      "iw-mcppool-http",
+      "iw-spine",
+      "mailerlite",
+      "mcp-server-neon",
+      "mcpflare",
+      "memory",
+      "mintlify",
+      "mintlify-index",
+      "netlify",
+      "notion",
+      "omniroute",
+      "openaiDeveloperDocs",
+      "openapi-integratewise",
+      "perplexity-ask",
+      "pipedrive-openapi",
+      "playwright",
+      "sequential-thinking",
+      "terraform",
+      "time",
+      "vercel"
+    ],
+    "codex": [
+      "Perplexity",
+      "SuperhumanDocs",
+      "apollo",
+      "attio",
+      "aws-mcp",
+      "clerk",
+      "cloudflare-agents",
+      "cloudflare-ai-gateway",
+      "cloudflare-api",
+      "cloudflare-audit-logs",
+      "cloudflare-bindings",
+      "cloudflare-browser",
+      "cloudflare-builds",
+      "cloudflare-casb",
+      "cloudflare-containers",
+      "cloudflare-dex",
+      "cloudflare-dns-analytics",
+      "cloudflare-docs",
+      "cloudflare-logpush",
+      "cloudflare-observability",
+      "context7",
+      "cua_repl",
+      "customer-io",
+      "deepwiki",
+      "descope",
+      "devin",
+      "exa-code",
+      "fetch",
+      "figma",
+      "filesystem",
+      "filesystem-workspace",
+      "genspark",
+      "github",
+      "gmail",
+      "google-calendar",
+      "google-chat",
+      "google-drive",
+      "hugging-face",
+      "infisical",
+      "integratewise-docs",
+      "iw-mcp",
+      "iw-mcppool",
+      "iw-mcppool-http",
+      "iw-spine",
+      "mailerlite",
+      "mcp-server-neon",
+      "mcpflare",
+      "memory",
+      "mintlify",
+      "mintlify-index",
+      "netlify",
+      "node_repl",
+      "notion",
+      "omniroute",
+      "openaiDeveloperDocs",
+      "openapi-integratewise",
+      "perplexity-ask",
+      "pipedrive-openapi",
+      "playwright",
+      "sequential-thinking",
+      "supermemory",
+      "terraform",
+      "time",
+      "unreal-engine",
+      "vercel",
+      "web-reader",
+      "web-search-prime",
+      "zai-mcp-server",
+      "zread"
+    ],
+    "zed": [
+      "omniroute"
+    ],
+    "devin": [
+      "Perplexity",
+      "cloudflare-api",
+      "context7",
+      "deepwiki",
+      "devin",
+      "filesystem",
+      "github",
+      "infisical",
+      "iw-spine",
+      "playwright",
+      "terraform",
+      "vercel"
+    ]
+  },
+  "detail": {
+    "claude-code": [
+      {
+        "id": "iw-spine",
+        "transport": "http",
+        "endpoint": "https://spine.spineworkspace.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "omniroute",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "binary",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "iw-mcppool-http",
+        "transport": "http",
+        "endpoint": "http://127.0.0.1:3456/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "iw-mcp",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "github",
+        "transport": "http",
+        "endpoint": "https://api.githubcopilot.com/mcp/",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "filesystem",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "memory",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "sequential-thinking",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "Perplexity",
+        "transport": "http",
+        "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "apollo",
+        "transport": "http",
+        "endpoint": "https://mcp.apollo.io/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "cloudflare-agents",
+        "transport": "http",
+        "endpoint": "https://agents.cloudflare.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "cloudflare-ai-gateway",
+        "transport": "http",
+        "endpoint": "https://ai-gateway.mcp.cloudflare.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "cloudflare-api",
+        "transport": "http",
+        "endpoint": "https://mcp.cloudflare.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "cloudflare-audit-logs",
+        "transport": "http",
+        "endpoint": "https://auditlogs.mcp.cloudflare.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "cloudflare-bindings",
+        "transport": "http",
+        "endpoint": "https://bindings.mcp.cloudflare.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "cloudflare-browser",
+        "transport": "http",
+        "endpoint": "https://browser.mcp.cloudflare.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "cloudflare-builds",
+        "transport": "http",
+        "endpoint": "https://builds.mcp.cloudflare.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "cloudflare-casb",
+        "transport": "http",
+        "endpoint": "https://casb.mcp.cloudflare.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "cloudflare-containers",
+        "transport": "http",
+        "endpoint": "https://containers.mcp.cloudflare.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "cloudflare-dex",
+        "transport": "http",
+        "endpoint": "https://dex.mcp.cloudflare.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "cloudflare-dns-analytics",
+        "transport": "http",
+        "endpoint": "https://dns-analytics.mcp.cloudflare.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "cloudflare-docs",
+        "transport": "http",
+        "endpoint": "https://docs.mcp.cloudflare.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "cloudflare-logpush",
+        "transport": "http",
+        "endpoint": "https://logs.mcp.cloudflare.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "cloudflare-observability",
+        "transport": "http",
+        "endpoint": "https://observability.mcp.cloudflare.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "context7",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "customer-io",
+        "transport": "http",
+        "endpoint": "https://mcp.customer.io/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "deepwiki",
+        "transport": "http",
+        "endpoint": "https://mcp.deepwiki.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "descope",
+        "transport": "http",
+        "endpoint": "https://mcp.descope.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "devin",
+        "transport": "http",
+        "endpoint": "https://mcp.devin.ai/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "exa-code",
+        "transport": "http",
+        "endpoint": "https://mcp.exa.ai/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "fetch",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "figma",
+        "transport": "http",
+        "endpoint": "https://mcp.figma.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "filesystem-workspace",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "gmail",
+        "transport": "http",
+        "endpoint": "https://gmailmcp.googleapis.com/mcp/v1",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "google-calendar",
+        "transport": "http",
+        "endpoint": "https://calendarmcp.googleapis.com/mcp/v1",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "google-chat",
+        "transport": "http",
+        "endpoint": "https://chatmcp.googleapis.com/mcp/v1",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "google-drive",
+        "transport": "http",
+        "endpoint": "https://drivemcp.googleapis.com/mcp/v1",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "hugging-face",
+        "transport": "http",
+        "endpoint": "https://huggingface.co/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "infisical",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "integratewise-docs",
+        "transport": "http",
+        "endpoint": "https://docs.integratewise.ai/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "mailerlite",
+        "transport": "http",
+        "endpoint": "https://mcp.mailerlite.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "mcp-server-neon",
+        "transport": "http",
+        "endpoint": "https://mcp.neon.tech/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "mcpflare",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "mintlify",
+        "transport": "http",
+        "endpoint": "https://mcp.mintlify.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "mintlify-index",
+        "transport": "http",
+        "endpoint": "https://index.mintlify.com/",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "netlify",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "notion",
+        "transport": "http",
+        "endpoint": "https://mcp.notion.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "openaiDeveloperDocs",
+        "transport": "http",
+        "endpoint": "https://developers.openai.com/mcp",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "openapi-integratewise",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "perplexity-ask",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "pipedrive-openapi",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "playwright",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "terraform",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "binary",
+        "package": "terraform-mcp-server",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "time",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "vercel",
+        "transport": "http",
+        "endpoint": "https://mcp.vercel.com/",
+        "source": "~/.claude.json"
+      },
+      {
+        "id": "iw-mcppool",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/.claude.json"
+      }
+    ],
+    "claude-desktop": [
+      {
+        "id": "Perplexity",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "cloudflare-agents",
+        "transport": "http",
+        "endpoint": "https://agents.cloudflare.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "cloudflare-ai-gateway",
+        "transport": "http",
+        "endpoint": "https://ai-gateway.mcp.cloudflare.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "cloudflare-api",
+        "transport": "http",
+        "endpoint": "https://mcp.cloudflare.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "cloudflare-audit-logs",
+        "transport": "http",
+        "endpoint": "https://auditlogs.mcp.cloudflare.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "cloudflare-bindings",
+        "transport": "http",
+        "endpoint": "https://bindings.mcp.cloudflare.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "cloudflare-browser",
+        "transport": "http",
+        "endpoint": "https://browser.mcp.cloudflare.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "cloudflare-builds",
+        "transport": "http",
+        "endpoint": "https://builds.mcp.cloudflare.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "cloudflare-casb",
+        "transport": "http",
+        "endpoint": "https://casb.mcp.cloudflare.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "cloudflare-containers",
+        "transport": "http",
+        "endpoint": "https://containers.mcp.cloudflare.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "cloudflare-dex",
+        "transport": "http",
+        "endpoint": "https://dex.mcp.cloudflare.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "cloudflare-dns-analytics",
+        "transport": "http",
+        "endpoint": "https://dns-analytics.mcp.cloudflare.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "cloudflare-docs",
+        "transport": "http",
+        "endpoint": "https://docs.mcp.cloudflare.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "cloudflare-logpush",
+        "transport": "http",
+        "endpoint": "https://logs.mcp.cloudflare.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "cloudflare-observability",
+        "transport": "http",
+        "endpoint": "https://observability.mcp.cloudflare.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "context7",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "customer-io",
+        "transport": "http",
+        "endpoint": "https://mcp.customer.io/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "deepwiki",
+        "transport": "http",
+        "endpoint": "https://mcp.deepwiki.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "exa-code",
+        "transport": "http",
+        "endpoint": "https://mcp.exa.ai/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "fetch",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "figma",
+        "transport": "http",
+        "endpoint": "https://mcp.figma.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "filesystem",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "filesystem-workspace",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "github",
+        "transport": "http",
+        "endpoint": "https://api.githubcopilot.com/mcp/",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "gmail",
+        "transport": "http",
+        "endpoint": "https://gmailmcp.googleapis.com/mcp/v1",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "google-calendar",
+        "transport": "http",
+        "endpoint": "https://calendarmcp.googleapis.com/mcp/v1",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "google-chat",
+        "transport": "http",
+        "endpoint": "https://chatmcp.googleapis.com/mcp/v1",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "google-drive",
+        "transport": "http",
+        "endpoint": "https://drivemcp.googleapis.com/mcp/v1",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "hugging-face",
+        "transport": "http",
+        "endpoint": "https://huggingface.co/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "iw-mcp",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "mailerlite",
+        "transport": "http",
+        "endpoint": "https://mcp.mailerlite.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "mcp-server-neon",
+        "transport": "http",
+        "endpoint": "https://mcp.neon.tech/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "memory",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "netlify",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "omniroute",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "binary",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "perplexity-ask",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "playwright",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "sequential-thinking",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "time",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "iw-spine",
+        "transport": "http",
+        "endpoint": "http://127.0.0.1:3456/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "infisical",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "vercel",
+        "transport": "http",
+        "endpoint": "https://mcp.vercel.com/",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "aws-mcp",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "descope",
+        "transport": "http",
+        "endpoint": "https://mcp.descope.com/",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "clerk",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "binary",
+        "package": "clerk-mcp.sh",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "mintlify",
+        "transport": "http",
+        "endpoint": "https://mcp.mintlify.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "integratewise-docs",
+        "transport": "http",
+        "endpoint": "https://docs.integratewise.ai/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "mintlify-index",
+        "transport": "http",
+        "endpoint": "https://index.mintlify.com/",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "zai-mcp-server",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "web-search-prime",
+        "transport": "http",
+        "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "web-reader",
+        "transport": "http",
+        "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "zread",
+        "transport": "http",
+        "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      },
+      {
+        "id": "openaiDeveloperDocs",
+        "transport": "http",
+        "endpoint": "https://developers.openai.com/mcp",
+        "source": "~/Library/Application Support/Claude/claude_desktop_config.json"
+      }
+    ],
+    "cursor": [
+      {
+        "id": "SuperhumanDocs",
+        "transport": "http",
+        "endpoint": "https://docs.superhuman.com/⟨id⟩/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "apollo",
+        "transport": "http",
+        "endpoint": "https://mcp.apollo.io/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "attio",
+        "transport": "http",
+        "endpoint": "https://mcp.attio.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "aws-mcp",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "brave-search",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "clerk",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "binary",
+        "package": "clerk-mcp.sh",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "cloudflare-agents",
+        "transport": "http",
+        "endpoint": "https://agents.cloudflare.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "cloudflare-ai-gateway",
+        "transport": "http",
+        "endpoint": "https://ai-gateway.mcp.cloudflare.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "cloudflare-api",
+        "transport": "http",
+        "endpoint": "https://mcp.cloudflare.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "cloudflare-audit-logs",
+        "transport": "http",
+        "endpoint": "https://auditlogs.mcp.cloudflare.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "cloudflare-bindings",
+        "transport": "http",
+        "endpoint": "https://bindings.mcp.cloudflare.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "cloudflare-browser",
+        "transport": "http",
+        "endpoint": "https://browser.mcp.cloudflare.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "cloudflare-builds",
+        "transport": "http",
+        "endpoint": "https://builds.mcp.cloudflare.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "cloudflare-casb",
+        "transport": "http",
+        "endpoint": "https://casb.mcp.cloudflare.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "cloudflare-containers",
+        "transport": "http",
+        "endpoint": "https://containers.mcp.cloudflare.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "cloudflare-dex",
+        "transport": "http",
+        "endpoint": "https://dex.mcp.cloudflare.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "cloudflare-dns-analytics",
+        "transport": "http",
+        "endpoint": "https://dns-analytics.mcp.cloudflare.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "cloudflare-docs",
+        "transport": "http",
+        "endpoint": "https://docs.mcp.cloudflare.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "cloudflare-logpush",
+        "transport": "http",
+        "endpoint": "https://logs.mcp.cloudflare.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "cloudflare-observability",
+        "transport": "http",
+        "endpoint": "https://observability.mcp.cloudflare.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "context7",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "customer-io",
+        "transport": "http",
+        "endpoint": "https://mcp.customer.io/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "deepwiki",
+        "transport": "http",
+        "endpoint": "https://mcp.deepwiki.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "descope",
+        "transport": "http",
+        "endpoint": "https://mcp.descope.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "exa-code",
+        "transport": "http",
+        "endpoint": "https://mcp.exa.ai/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "fetch",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "figma",
+        "transport": "http",
+        "endpoint": "https://mcp.figma.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "filesystem",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "filesystem-workspace",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "firecrawl",
+        "transport": "http",
+        "endpoint": "https://mcp.firecrawl.dev/VAR/v2/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "github",
+        "transport": "http",
+        "endpoint": "https://api.githubcopilot.com/mcp/",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "gmail",
+        "transport": "http",
+        "endpoint": "https://gmailmcp.googleapis.com/mcp/v1",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "google-calendar",
+        "transport": "http",
+        "endpoint": "https://calendarmcp.googleapis.com/mcp/v1",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "google-chat",
+        "transport": "http",
+        "endpoint": "https://chatmcp.googleapis.com/mcp/v1",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "google-drive",
+        "transport": "http",
+        "endpoint": "https://drivemcp.googleapis.com/mcp/v1",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "grafana",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "docker",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "hermes",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "python3",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "hubspot",
+        "transport": "http",
+        "endpoint": "https://mcp.hubspot.com/",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "hugging-face",
+        "transport": "http",
+        "endpoint": "https://huggingface.co/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "infisical",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "integratewise-docs",
+        "transport": "http",
+        "endpoint": "https://docs.integratewise.ai/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "iw-mcp",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "iw-mcppool",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "iw-spine",
+        "transport": "http",
+        "endpoint": "https://spine.spineworkspace.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "linear",
+        "transport": "http",
+        "endpoint": "https://mcp.linear.app/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "mailchimp-transactional",
+        "transport": "http",
+        "endpoint": "https://mandrillapp.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "mailerlite",
+        "transport": "http",
+        "endpoint": "https://mcp.mailerlite.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "memory",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "mintlify",
+        "transport": "http",
+        "endpoint": "https://mcp.mintlify.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "mintlify-index",
+        "transport": "http",
+        "endpoint": "https://index.mintlify.com/",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "mcp-server-neon",
+        "configured_as": "neon",
+        "transport": "http",
+        "endpoint": "https://mcp.neon.tech/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "netlify",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "notion",
+        "transport": "http",
+        "endpoint": "https://mcp.notion.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "omniroute",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "binary",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "openaiDeveloperDocs",
+        "transport": "http",
+        "endpoint": "https://developers.openai.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "openapi-integratewise",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "Perplexity",
+        "configured_as": "perplexity",
+        "transport": "http",
+        "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "perplexity-ask",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "pipedrive-openapi",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "playwright",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "posthog",
+        "transport": "http",
+        "endpoint": "https://mcp.posthog.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "postman",
+        "transport": "http",
+        "endpoint": "https://mcp.postman.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "postman-code",
+        "transport": "http",
+        "endpoint": "https://mcp.postman.com/code",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "razorpay",
+        "transport": "http",
+        "endpoint": "https://mcp.razorpay.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "sanity",
+        "transport": "http",
+        "endpoint": "https://mcp.sanity.io/",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "sentry",
+        "transport": "http",
+        "endpoint": "https://mcp.sentry.dev/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "sequential-thinking",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "stripe",
+        "transport": "http",
+        "endpoint": "https://mcp.stripe.com/",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "time",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "unreal-engine",
+        "transport": "http",
+        "endpoint": "http://127.0.0.1:8000/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "vercel",
+        "transport": "http",
+        "endpoint": "https://mcp.vercel.com/",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "web-reader",
+        "transport": "http",
+        "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "web-search-prime",
+        "transport": "http",
+        "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "zai-mcp-server",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "zread",
+        "transport": "http",
+        "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "genspark",
+        "transport": "http",
+        "endpoint": "https://www.genspark.ai/⟨id⟩/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "terraform",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "binary",
+        "package": "terraform-mcp-server",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "devin",
+        "transport": "http",
+        "endpoint": "https://mcp.devin.ai/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "iw-mcppool-http",
+        "transport": "http",
+        "endpoint": "http://127.0.0.1:3456/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "Perplexity",
+        "transport": "http",
+        "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp",
+        "source": "~/.cursor/mcp.json"
+      },
+      {
+        "id": "mcp-server-neon",
+        "transport": "http",
+        "endpoint": "https://mcp.neon.tech/mcp",
+        "source": "~/.cursor/mcp.json"
+      }
+    ],
+    "windsurf": [
+      {
+        "id": "Perplexity",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "cloudflare-agents",
+        "transport": "http",
+        "endpoint": "https://agents.cloudflare.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "cloudflare-ai-gateway",
+        "transport": "http",
+        "endpoint": "https://ai-gateway.mcp.cloudflare.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "cloudflare-api",
+        "transport": "http",
+        "endpoint": "https://mcp.cloudflare.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "cloudflare-audit-logs",
+        "transport": "http",
+        "endpoint": "https://auditlogs.mcp.cloudflare.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "cloudflare-bindings",
+        "transport": "http",
+        "endpoint": "https://bindings.mcp.cloudflare.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "cloudflare-browser",
+        "transport": "http",
+        "endpoint": "https://browser.mcp.cloudflare.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "cloudflare-builds",
+        "transport": "http",
+        "endpoint": "https://builds.mcp.cloudflare.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "cloudflare-casb",
+        "transport": "http",
+        "endpoint": "https://casb.mcp.cloudflare.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "cloudflare-containers",
+        "transport": "http",
+        "endpoint": "https://containers.mcp.cloudflare.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "cloudflare-dex",
+        "transport": "http",
+        "endpoint": "https://dex.mcp.cloudflare.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "cloudflare-dns-analytics",
+        "transport": "http",
+        "endpoint": "https://dns-analytics.mcp.cloudflare.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "cloudflare-docs",
+        "transport": "http",
+        "endpoint": "https://docs.mcp.cloudflare.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "cloudflare-logpush",
+        "transport": "http",
+        "endpoint": "https://logs.mcp.cloudflare.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "cloudflare-observability",
+        "transport": "http",
+        "endpoint": "https://observability.mcp.cloudflare.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "context7",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "customer-io",
+        "transport": "http",
+        "endpoint": "https://mcp.customer.io/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "deepwiki",
+        "transport": "http",
+        "endpoint": "https://mcp.deepwiki.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "exa-code",
+        "transport": "http",
+        "endpoint": "https://mcp.exa.ai/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "fetch",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "figma",
+        "transport": "http",
+        "endpoint": "https://mcp.figma.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "filesystem",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "filesystem-workspace",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "github",
+        "transport": "http",
+        "endpoint": "https://api.githubcopilot.com/mcp/",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "gmail",
+        "transport": "http",
+        "endpoint": "https://gmailmcp.googleapis.com/mcp/v1",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "google-calendar",
+        "transport": "http",
+        "endpoint": "https://calendarmcp.googleapis.com/mcp/v1",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "google-chat",
+        "transport": "http",
+        "endpoint": "https://chatmcp.googleapis.com/mcp/v1",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "google-drive",
+        "transport": "http",
+        "endpoint": "https://drivemcp.googleapis.com/mcp/v1",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "hugging-face",
+        "transport": "http",
+        "endpoint": "https://huggingface.co/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "iw-mcp",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "mailerlite",
+        "transport": "http",
+        "endpoint": "https://mcp.mailerlite.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "mcp-server-neon",
+        "transport": "http",
+        "endpoint": "https://mcp.neon.tech/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "memory",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "netlify",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "perplexity-ask",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "playwright",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "sequential-thinking",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "time",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "iw-spine",
+        "transport": "http",
+        "endpoint": "http://127.0.0.1:3456/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "infisical",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "vercel",
+        "transport": "http",
+        "endpoint": "https://mcp.vercel.com/",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "aws-mcp",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "descope",
+        "transport": "http",
+        "endpoint": "https://mcp.descope.com/",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "clerk",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "binary",
+        "package": "clerk-mcp.sh",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "mintlify",
+        "transport": "http",
+        "endpoint": "https://mcp.mintlify.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "integratewise-docs",
+        "transport": "http",
+        "endpoint": "https://docs.integratewise.ai/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "mintlify-index",
+        "transport": "http",
+        "endpoint": "https://index.mintlify.com/",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "zai-mcp-server",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "web-search-prime",
+        "transport": "http",
+        "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "web-reader",
+        "transport": "http",
+        "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "zread",
+        "transport": "http",
+        "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "openaiDeveloperDocs",
+        "transport": "http",
+        "endpoint": "https://developers.openai.com/mcp",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      },
+      {
+        "id": "SuperhumanDocs",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codeium/windsurf/mcp_config.json"
+      }
+    ],
+    "opencode": [
+      {
+        "id": "iw-spine",
+        "transport": "http",
+        "endpoint": "https://spine.spineworkspace.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "omniroute",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "binary",
+        "package": "--mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "Perplexity",
+        "transport": "http",
+        "endpoint": "https://perplexity-mcp.spineworkspace.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "apollo",
+        "transport": "http",
+        "endpoint": "https://mcp.apollo.io/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "cloudflare-agents",
+        "transport": "http",
+        "endpoint": "https://agents.cloudflare.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "cloudflare-ai-gateway",
+        "transport": "http",
+        "endpoint": "https://ai-gateway.mcp.cloudflare.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "cloudflare-api",
+        "transport": "http",
+        "endpoint": "https://mcp.cloudflare.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "cloudflare-audit-logs",
+        "transport": "http",
+        "endpoint": "https://auditlogs.mcp.cloudflare.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "cloudflare-bindings",
+        "transport": "http",
+        "endpoint": "https://bindings.mcp.cloudflare.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "cloudflare-browser",
+        "transport": "http",
+        "endpoint": "https://browser.mcp.cloudflare.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "cloudflare-builds",
+        "transport": "http",
+        "endpoint": "https://builds.mcp.cloudflare.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "cloudflare-casb",
+        "transport": "http",
+        "endpoint": "https://casb.mcp.cloudflare.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "cloudflare-containers",
+        "transport": "http",
+        "endpoint": "https://containers.mcp.cloudflare.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "cloudflare-dex",
+        "transport": "http",
+        "endpoint": "https://dex.mcp.cloudflare.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "cloudflare-dns-analytics",
+        "transport": "http",
+        "endpoint": "https://dns-analytics.mcp.cloudflare.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "cloudflare-docs",
+        "transport": "http",
+        "endpoint": "https://docs.mcp.cloudflare.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "cloudflare-logpush",
+        "transport": "http",
+        "endpoint": "https://logs.mcp.cloudflare.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "cloudflare-observability",
+        "transport": "http",
+        "endpoint": "https://observability.mcp.cloudflare.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "context7",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "package": "@upstash/context7-mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "customer-io",
+        "transport": "http",
+        "endpoint": "https://mcp.customer.io/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "deepwiki",
+        "transport": "http",
+        "endpoint": "https://mcp.deepwiki.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "descope",
+        "transport": "http",
+        "endpoint": "https://mcp.descope.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "devin",
+        "transport": "http",
+        "endpoint": "https://mcp.devin.ai/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "exa-code",
+        "transport": "http",
+        "endpoint": "https://mcp.exa.ai/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "fetch",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "package": "server-fetch",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "figma",
+        "transport": "http",
+        "endpoint": "https://mcp.figma.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "filesystem",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "package": "@modelcontextprotocol/server-filesystem",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "filesystem-workspace",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "package": "@modelcontextprotocol/server-filesystem",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "github",
+        "transport": "http",
+        "endpoint": "https://api.githubcopilot.com/mcp/",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "gmail",
+        "transport": "http",
+        "endpoint": "https://gmailmcp.googleapis.com/mcp/v1",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "google-calendar",
+        "transport": "http",
+        "endpoint": "https://calendarmcp.googleapis.com/mcp/v1",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "google-chat",
+        "transport": "http",
+        "endpoint": "https://chatmcp.googleapis.com/mcp/v1",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "google-drive",
+        "transport": "http",
+        "endpoint": "https://drivemcp.googleapis.com/mcp/v1",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "hugging-face",
+        "transport": "http",
+        "endpoint": "https://huggingface.co/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "infisical",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "package": "@infisical/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "integratewise-docs",
+        "transport": "http",
+        "endpoint": "https://docs.integratewise.ai/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "mailerlite",
+        "transport": "http",
+        "endpoint": "https://mcp.mailerlite.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "mcp-server-neon",
+        "transport": "http",
+        "endpoint": "https://mcp.neon.tech/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "mcpflare",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "memory",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "package": "@modelcontextprotocol/server-memory",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "mintlify",
+        "transport": "http",
+        "endpoint": "https://mcp.mintlify.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "mintlify-index",
+        "transport": "http",
+        "endpoint": "https://index.mintlify.com/",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "netlify",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "package": "@netlify/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "notion",
+        "transport": "http",
+        "endpoint": "https://mcp.notion.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "openaiDeveloperDocs",
+        "transport": "http",
+        "endpoint": "https://developers.openai.com/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "openapi-integratewise",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "package": "awslabs.openapi-mcp-server",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "perplexity-ask",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "package": "server-perplexity-ask",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "pipedrive-openapi",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "package": "awslabs.openapi-mcp-server",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "playwright",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "package": "@playwright/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "sequential-thinking",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "package": "@modelcontextprotocol/server-sequential-thinking",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "terraform",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "binary",
+        "package": "terraform-mcp-server",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "time",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "package": "server-time",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "vercel",
+        "transport": "http",
+        "endpoint": "https://mcp.vercel.com/",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "iw-mcppool",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "package": "iw-mcppool-mcp-server",
+        "source": "~/.config/opencode/opencode.json"
+      },
+      {
+        "id": "iw-mcppool-http",
+        "transport": "http",
+        "endpoint": "http://127.0.0.1:3456/mcp",
+        "source": "~/.config/opencode/opencode.json"
+      }
+    ],
+    "codex": [
+      {
+        "id": "omniroute",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "binary",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "Perplexity",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "supermemory",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "aws-mcp",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cloudflare-agents",
+        "transport": "http",
+        "endpoint": "https://agents.cloudflare.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cloudflare-ai-gateway",
+        "transport": "http",
+        "endpoint": "https://ai-gateway.mcp.cloudflare.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cloudflare-api",
+        "transport": "http",
+        "endpoint": "https://mcp.cloudflare.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cloudflare-audit-logs",
+        "transport": "http",
+        "endpoint": "https://auditlogs.mcp.cloudflare.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cloudflare-bindings",
+        "transport": "http",
+        "endpoint": "https://bindings.mcp.cloudflare.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cloudflare-browser",
+        "transport": "http",
+        "endpoint": "https://browser.mcp.cloudflare.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cloudflare-builds",
+        "transport": "http",
+        "endpoint": "https://builds.mcp.cloudflare.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cloudflare-casb",
+        "transport": "http",
+        "endpoint": "https://casb.mcp.cloudflare.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cloudflare-containers",
+        "transport": "http",
+        "endpoint": "https://containers.mcp.cloudflare.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cloudflare-dex",
+        "transport": "http",
+        "endpoint": "https://dex.mcp.cloudflare.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cloudflare-dns-analytics",
+        "transport": "http",
+        "endpoint": "https://dns-analytics.mcp.cloudflare.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cloudflare-docs",
+        "transport": "http",
+        "endpoint": "https://docs.mcp.cloudflare.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cloudflare-logpush",
+        "transport": "http",
+        "endpoint": "https://logs.mcp.cloudflare.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cloudflare-observability",
+        "transport": "http",
+        "endpoint": "https://observability.mcp.cloudflare.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "context7",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "customer-io",
+        "transport": "http",
+        "endpoint": "https://mcp.customer.io/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "deepwiki",
+        "transport": "http",
+        "endpoint": "https://mcp.deepwiki.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "exa-code",
+        "transport": "http",
+        "endpoint": "https://mcp.exa.ai/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "fetch",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "figma",
+        "transport": "http",
+        "endpoint": "https://mcp.figma.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "filesystem",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "filesystem-workspace",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "github",
+        "transport": "http",
+        "endpoint": "https://api.githubcopilot.com/mcp/",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "gmail",
+        "transport": "http",
+        "endpoint": "https://gmailmcp.googleapis.com/mcp/v1",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "google-calendar",
+        "transport": "http",
+        "endpoint": "https://calendarmcp.googleapis.com/mcp/v1",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "google-chat",
+        "transport": "http",
+        "endpoint": "https://chatmcp.googleapis.com/mcp/v1",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "google-drive",
+        "transport": "http",
+        "endpoint": "https://drivemcp.googleapis.com/mcp/v1",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "hugging-face",
+        "transport": "http",
+        "endpoint": "https://huggingface.co/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "iw-mcp",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "mailerlite",
+        "transport": "http",
+        "endpoint": "https://mcp.mailerlite.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "mcp-server-neon",
+        "transport": "http",
+        "endpoint": "https://mcp.neon.tech/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "memory",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "netlify",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "perplexity-ask",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "playwright",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "sequential-thinking",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "time",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "iw-spine",
+        "transport": "http",
+        "endpoint": "http://127.0.0.1:3456/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "infisical",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "vercel",
+        "transport": "http",
+        "endpoint": "https://mcp.vercel.com/",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "descope",
+        "transport": "http",
+        "endpoint": "https://mcp.descope.com/",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "clerk",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "binary",
+        "package": "clerk-mcp.sh",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "mintlify",
+        "transport": "http",
+        "endpoint": "https://mcp.mintlify.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "integratewise-docs",
+        "transport": "http",
+        "endpoint": "https://docs.integratewise.ai/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "mintlify-index",
+        "transport": "http",
+        "endpoint": "https://index.mintlify.com/",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "zai-mcp-server",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "web-search-prime",
+        "transport": "http",
+        "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "web-reader",
+        "transport": "http",
+        "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "zread",
+        "transport": "http",
+        "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "openaiDeveloperDocs",
+        "transport": "http",
+        "endpoint": "https://developers.openai.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "genspark",
+        "transport": "http",
+        "endpoint": "https://www.genspark.ai/⟨id⟩/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "mcpflare",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "notion",
+        "transport": "http",
+        "endpoint": "https://mcp.notion.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "SuperhumanDocs",
+        "transport": "http",
+        "endpoint": "https://docs.superhuman.com/⟨id⟩/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "pipedrive-openapi",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "terraform",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "docker",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "unreal-engine",
+        "transport": "http",
+        "endpoint": "http://127.0.0.1:8000/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "apollo",
+        "transport": "http",
+        "endpoint": "https://mcp.apollo.io/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "attio",
+        "transport": "http",
+        "endpoint": "https://mcp.attio.com/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "openapi-integratewise",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "uvx",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "devin",
+        "transport": "http",
+        "endpoint": "https://mcp.devin.ai/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "iw-mcppool",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "iw-mcppool-http",
+        "transport": "http",
+        "endpoint": "http://127.0.0.1:3456/mcp",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "node_repl",
+        "transport": "stdio",
+        "endpoint": "",
+        "source": "~/.codex/config.toml"
+      },
+      {
+        "id": "cua_repl",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "binary",
+        "source": "~/.codex/config.toml"
+      }
+    ],
+    "zed": [
+      {
+        "id": "omniroute",
+        "transport": "stdio",
+        "endpoint": "",
+        "source": "~/.config/zed/settings.json"
+      }
+    ],
+    "devin": [
+      {
+        "id": "iw-spine",
+        "transport": "http",
+        "endpoint": "https://mcp.spineworkspace.com/mcp",
+        "source": "~/Github/worktrees/bindings/.mcp.json"
+      },
+      {
+        "id": "github",
+        "transport": "http",
+        "endpoint": "https://api.githubcopilot.com/mcp/",
+        "source": "~/Github/worktrees/bindings/.mcp.json"
+      },
+      {
+        "id": "devin",
+        "transport": "http",
+        "endpoint": "https://mcp.devin.ai/mcp",
+        "source": "~/Github/worktrees/bindings/.mcp.json"
+      },
+      {
+        "id": "cloudflare-api",
+        "transport": "http",
+        "endpoint": "https://mcp.cloudflare.com/mcp",
+        "source": "~/Github/worktrees/bindings/.mcp.json"
+      },
+      {
+        "id": "context7",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/Github/worktrees/bindings/.mcp.json"
+      },
+      {
+        "id": "deepwiki",
+        "transport": "http",
+        "endpoint": "https://mcp.deepwiki.com/mcp",
+        "source": "~/Github/worktrees/bindings/.mcp.json"
+      },
+      {
+        "id": "filesystem",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/Github/worktrees/bindings/.mcp.json"
+      },
+      {
+        "id": "infisical",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/Github/worktrees/bindings/.mcp.json"
+      },
+      {
+        "id": "playwright",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "npx",
+        "source": "~/Github/worktrees/bindings/.mcp.json"
+      },
+      {
+        "id": "terraform",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "binary",
+        "package": "terraform-mcp-server",
+        "source": "~/Github/worktrees/bindings/.mcp.json"
+      },
+      {
+        "id": "vercel",
+        "transport": "http",
+        "endpoint": "https://mcp.vercel.com/",
+        "source": "~/Github/worktrees/bindings/.mcp.json"
+      },
+      {
+        "id": "Perplexity",
+        "transport": "stdio",
+        "endpoint": "",
+        "command_kind": "node",
+        "source": "~/Github/worktrees/bindings/.mcp.json"
+      }
+    ]
+  },
+  "bindings": {
+    "integratewise": {
+      "ids": [
+        "hermes",
+        "integratewise-docs",
+        "iw-mcp",
+        "iw-mcppool",
+        "iw-mcppool-http",
+        "iw-spine",
+        "mcpflare",
+        "openapi-integratewise"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "http://127.0.0.1:3456/mcp",
+        "https://docs.integratewise.ai/mcp",
+        "https://mcp.spineworkspace.com/mcp",
+        "https://spine.spineworkspace.com/mcp"
+      ]
+    },
+    "github": {
+      "ids": [
+        "github"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://api.githubcopilot.com/mcp/"
+      ]
+    },
+    "filesystem": {
+      "ids": [
+        "filesystem",
+        "filesystem-workspace"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": []
+    },
+    "perplexity": {
+      "ids": [
+        "Perplexity",
+        "perplexity-ask"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://perplexity-mcp.spineworkspace.com/mcp"
+      ]
+    },
+    "cloudflare": {
+      "ids": [
+        "cloudflare-agents",
+        "cloudflare-ai-gateway",
+        "cloudflare-api",
+        "cloudflare-audit-logs",
+        "cloudflare-bindings",
+        "cloudflare-browser",
+        "cloudflare-builds",
+        "cloudflare-casb",
+        "cloudflare-containers",
+        "cloudflare-dex",
+        "cloudflare-dns-analytics",
+        "cloudflare-docs",
+        "cloudflare-logpush",
+        "cloudflare-observability"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://agents.cloudflare.com/mcp",
+        "https://ai-gateway.mcp.cloudflare.com/mcp",
+        "https://auditlogs.mcp.cloudflare.com/mcp",
+        "https://bindings.mcp.cloudflare.com/mcp",
+        "https://browser.mcp.cloudflare.com/mcp",
+        "https://builds.mcp.cloudflare.com/mcp",
+        "https://casb.mcp.cloudflare.com/mcp",
+        "https://containers.mcp.cloudflare.com/mcp",
+        "https://dex.mcp.cloudflare.com/mcp",
+        "https://dns-analytics.mcp.cloudflare.com/mcp",
+        "https://docs.mcp.cloudflare.com/mcp",
+        "https://logs.mcp.cloudflare.com/mcp",
+        "https://mcp.cloudflare.com/mcp",
+        "https://observability.mcp.cloudflare.com/mcp"
+      ]
+    },
+    "context7": {
+      "ids": [
+        "context7"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": []
+    },
+    "deepwiki": {
+      "ids": [
+        "deepwiki"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://mcp.deepwiki.com/mcp"
+      ]
+    },
+    "infisical": {
+      "ids": [
+        "infisical"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": []
+    },
+    "playwright": {
+      "ids": [
+        "playwright"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": []
+    },
+    "vercel": {
+      "ids": [
+        "vercel"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://mcp.vercel.com/"
+      ]
+    },
+    "omniroute": {
+      "ids": [
+        "omniroute"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "zed"
+      ],
+      "endpoints": []
+    },
+    "memory": {
+      "ids": [
+        "memory"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": []
+    },
+    "sequential-thinking": {
+      "ids": [
+        "sequential-thinking"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": []
+    },
+    "customer-io": {
+      "ids": [
+        "customer-io"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://mcp.customer.io/mcp"
+      ]
+    },
+    "descope": {
+      "ids": [
+        "descope"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://mcp.descope.com/",
+        "https://mcp.descope.com/mcp"
+      ]
+    },
+    "exa-code": {
+      "ids": [
+        "exa-code"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://mcp.exa.ai/mcp"
+      ]
+    },
+    "fetch": {
+      "ids": [
+        "fetch"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": []
+    },
+    "figma": {
+      "ids": [
+        "figma"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://mcp.figma.com/mcp"
+      ]
+    },
+    "google-workspace": {
+      "ids": [
+        "gmail",
+        "google-calendar",
+        "google-chat",
+        "google-drive"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://calendarmcp.googleapis.com/mcp/v1",
+        "https://chatmcp.googleapis.com/mcp/v1",
+        "https://drivemcp.googleapis.com/mcp/v1",
+        "https://gmailmcp.googleapis.com/mcp/v1"
+      ]
+    },
+    "hugging-face": {
+      "ids": [
+        "hugging-face"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://huggingface.co/mcp"
+      ]
+    },
+    "mailerlite": {
+      "ids": [
+        "mailerlite"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://mcp.mailerlite.com/mcp"
+      ]
+    },
+    "neon": {
+      "ids": [
+        "mcp-server-neon"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://mcp.neon.tech/mcp"
+      ]
+    },
+    "mintlify": {
+      "ids": [
+        "mintlify",
+        "mintlify-index"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://index.mintlify.com/",
+        "https://mcp.mintlify.com/mcp"
+      ]
+    },
+    "netlify": {
+      "ids": [
+        "netlify"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": []
+    },
+    "openai": {
+      "ids": [
+        "cua_repl",
+        "openaiDeveloperDocs"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://developers.openai.com/mcp"
+      ]
+    },
+    "time": {
+      "ids": [
+        "time"
+      ],
+      "hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ],
+      "endpoints": []
+    },
+    "devin": {
+      "ids": [
+        "devin"
+      ],
+      "hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode"
+      ],
+      "endpoints": [
+        "https://mcp.devin.ai/mcp"
+      ]
+    },
+    "terraform": {
+      "ids": [
+        "terraform"
+      ],
+      "hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode"
+      ],
+      "endpoints": []
+    },
+    "apollo": {
+      "ids": [
+        "apollo"
+      ],
+      "hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "opencode"
+      ],
+      "endpoints": [
+        "https://mcp.apollo.io/mcp"
+      ]
+    },
+    "notion": {
+      "ids": [
+        "notion"
+      ],
+      "hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "opencode"
+      ],
+      "endpoints": [
+        "https://mcp.notion.com/mcp"
+      ]
+    },
+    "pipedrive-openapi": {
+      "ids": [
+        "pipedrive-openapi"
+      ],
+      "hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "opencode"
+      ],
+      "endpoints": []
+    },
+    "aws-mcp": {
+      "ids": [
+        "aws-mcp"
+      ],
+      "hosts": [
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "windsurf"
+      ],
+      "endpoints": []
+    },
+    "clerk": {
+      "ids": [
+        "clerk"
+      ],
+      "hosts": [
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "windsurf"
+      ],
+      "endpoints": []
+    },
+    "zai": {
+      "ids": [
+        "web-reader",
+        "web-search-prime",
+        "zai-mcp-server",
+        "zread"
+      ],
+      "hosts": [
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
+        "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
+        "https://api.z.ai/⟨id⟩/mcp/zread/mcp"
+      ]
+    },
+    "superhuman": {
+      "ids": [
+        "SuperhumanDocs"
+      ],
+      "hosts": [
+        "codex",
+        "cursor",
+        "windsurf"
+      ],
+      "endpoints": [
+        "https://docs.superhuman.com/⟨id⟩/mcp"
+      ]
+    },
+    "attio": {
+      "ids": [
+        "attio"
+      ],
+      "hosts": [
+        "codex",
+        "cursor"
+      ],
+      "endpoints": [
+        "https://mcp.attio.com/mcp"
+      ]
+    },
+    "unreal-engine": {
+      "ids": [
+        "unreal-engine"
+      ],
+      "hosts": [
+        "codex",
+        "cursor"
+      ],
+      "endpoints": [
+        "http://127.0.0.1:8000/mcp"
+      ]
+    },
+    "genspark": {
+      "ids": [
+        "genspark"
+      ],
+      "hosts": [
+        "codex",
+        "cursor"
+      ],
+      "endpoints": [
+        "https://www.genspark.ai/⟨id⟩/mcp"
+      ]
+    },
+    "brave-search": {
+      "ids": [
+        "brave-search"
+      ],
+      "hosts": [
+        "cursor"
+      ],
+      "endpoints": []
+    },
+    "firecrawl": {
+      "ids": [
+        "firecrawl"
+      ],
+      "hosts": [
+        "cursor"
+      ],
+      "endpoints": [
+        "https://mcp.firecrawl.dev/VAR/v2/mcp"
+      ]
+    },
+    "grafana": {
+      "ids": [
+        "grafana"
+      ],
+      "hosts": [
+        "cursor"
+      ],
+      "endpoints": []
+    },
+    "hubspot": {
+      "ids": [
+        "hubspot"
+      ],
+      "hosts": [
+        "cursor"
+      ],
+      "endpoints": [
+        "https://mcp.hubspot.com/"
+      ]
+    },
+    "linear": {
+      "ids": [
+        "linear"
+      ],
+      "hosts": [
+        "cursor"
+      ],
+      "endpoints": [
+        "https://mcp.linear.app/mcp"
+      ]
+    },
+    "mailchimp-transactional": {
+      "ids": [
+        "mailchimp-transactional"
+      ],
+      "hosts": [
+        "cursor"
+      ],
+      "endpoints": [
+        "https://mandrillapp.com/mcp"
+      ]
+    },
+    "posthog": {
+      "ids": [
+        "posthog"
+      ],
+      "hosts": [
+        "cursor"
+      ],
+      "endpoints": [
+        "https://mcp.posthog.com/mcp"
+      ]
+    },
+    "postman": {
+      "ids": [
+        "postman",
+        "postman-code"
+      ],
+      "hosts": [
+        "cursor"
+      ],
+      "endpoints": [
+        "https://mcp.postman.com/code",
+        "https://mcp.postman.com/mcp"
+      ]
+    },
+    "razorpay": {
+      "ids": [
+        "razorpay"
+      ],
+      "hosts": [
+        "cursor"
+      ],
+      "endpoints": [
+        "https://mcp.razorpay.com/mcp"
+      ]
+    },
+    "sanity": {
+      "ids": [
+        "sanity"
+      ],
+      "hosts": [
+        "cursor"
+      ],
+      "endpoints": [
+        "https://mcp.sanity.io/"
+      ]
+    },
+    "sentry": {
+      "ids": [
+        "sentry"
+      ],
+      "hosts": [
+        "cursor"
+      ],
+      "endpoints": [
+        "https://mcp.sentry.dev/mcp"
+      ]
+    },
+    "stripe": {
+      "ids": [
+        "stripe"
+      ],
+      "hosts": [
+        "cursor"
+      ],
+      "endpoints": [
+        "https://mcp.stripe.com/"
+      ]
+    },
+    "supermemory": {
+      "ids": [
+        "supermemory"
+      ],
+      "hosts": [
+        "codex"
+      ],
+      "endpoints": []
+    },
+    "local-tooling": {
+      "ids": [
+        "node_repl"
+      ],
+      "hosts": [
+        "codex"
+      ],
+      "endpoints": []
+    }
+  },
+  "unregistered_ids": []
+}

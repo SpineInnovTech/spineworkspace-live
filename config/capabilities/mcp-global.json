@@ -44,7 +44,18 @@
       "discoverable": true,
       "owner_plane": "spine-capability",
       "notes": "Canonical capability/trust gateway \u2014 the ONLY agent-facing public MCP surface. All capability resolution, governance, and execution routing happens behind this.",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "integratewise",
+      "known_aliases": [
+        "spine-mcp"
+      ],
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "github",
@@ -56,7 +67,17 @@
       "exposed_globally": true,
       "discoverable": true,
       "owner_plane": "engineering",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "github",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "devin",
@@ -71,7 +92,16 @@
       "exposed_globally": true,
       "discoverable": true,
       "owner_plane": "engineering",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "devin",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode"
+      ]
     },
     {
       "id": "cloudflare-api",
@@ -84,7 +114,16 @@
       "discoverable": true,
       "owner_plane": "engineering",
       "notes": "Unified Cloudflare surface. The 13 specialist cloudflare-* servers remain persisted (on_demand) for operations the unified surface cannot perform.",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "context7",
@@ -100,7 +139,17 @@
       "exposed_globally": true,
       "discoverable": true,
       "owner_plane": "engineering",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "context7",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "deepwiki",
@@ -113,7 +162,17 @@
       "discoverable": true,
       "owner_plane": "engineering",
       "notes": "Repo/code context provider \u2014 comprehension, not architecture authority.",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "deepwiki",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "filesystem",
@@ -133,7 +192,17 @@
       "exposed_globally": true,
       "discoverable": true,
       "owner_plane": "engineering",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "filesystem",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "infisical",
@@ -154,7 +223,16 @@
       "discoverable": true,
       "owner_plane": "engineering",
       "notes": "Metadata/status surface only. Secret VALUES resolve server-side inside the trust boundary (iw-providers); never return raw secrets to tool callers.",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "infisical",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "playwright",
@@ -170,7 +248,17 @@
       "exposed_globally": true,
       "discoverable": true,
       "owner_plane": "engineering",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "playwright",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "terraform",
@@ -185,7 +273,16 @@
       "exposed_globally": true,
       "discoverable": true,
       "owner_plane": "engineering",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "terraform",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode"
+      ]
     },
     {
       "id": "vercel",
@@ -200,7 +297,17 @@
       "exposed_globally": true,
       "discoverable": true,
       "owner_plane": "engineering",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "vercel",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "devin",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "Perplexity",
@@ -221,7 +328,19 @@
         "context.brain.read",
         "context.computer"
       ],
-      "notes": "FIRST CONTEXT PROVIDER \u2014 Brain/search/research/computer feed the Spine context assembler as evidence candidates. Also the local developer control plane (Command Center) that generates/syncs IDE projections from this registry."
+      "notes": "FIRST CONTEXT PROVIDER \u2014 Brain/search/research/computer feed the Spine context assembler as evidence candidates. Also the local developer control plane (Command Center) that generates/syncs IDE projections from this registry.",
+      "binding_key": "perplexity",
+      "known_aliases": [
+        "perplexity"
+      ],
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "perplexity-ask",
@@ -241,7 +360,16 @@
       "discoverable": true,
       "owner_plane": "context",
       "notes": "Lightweight stdio variant of the Perplexity context capability.",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "perplexity",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "apollo",
@@ -257,6 +385,13 @@
         "crm.contact.search",
         "crm.company.enrich",
         "sales.sequence.manage"
+      ],
+      "binding_key": "apollo",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "opencode"
       ]
     },
     {
@@ -274,6 +409,11 @@
         "crm.account.read",
         "crm.account.update",
         "crm.record.manage"
+      ],
+      "binding_key": "attio",
+      "connected_hosts": [
+        "codex",
+        "cursor"
       ]
     },
     {
@@ -299,6 +439,12 @@
       "capabilities": [
         "aws.resource.manage",
         "aws.mcp.proxy"
+      ],
+      "binding_key": "aws-mcp",
+      "connected_hosts": [
+        "codex",
+        "cursor",
+        "windsurf"
       ]
     },
     {
@@ -319,7 +465,11 @@
       "discoverable": false,
       "owner_plane": "context",
       "state_reason": "superseded by spine research capability (perplexity context plane)",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "brave-search",
+      "connected_hosts": [
+        "cursor"
+      ]
     },
     {
       "id": "clerk",
@@ -334,6 +484,12 @@
       "state_reason": "auth stack decision pending (Descope vs Clerk vs Cognito)",
       "capabilities": [
         "identity.user.manage"
+      ],
+      "binding_key": "clerk",
+      "connected_hosts": [
+        "codex",
+        "cursor",
+        "windsurf"
       ]
     },
     {
@@ -346,7 +502,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "cloudflare-ai-gateway",
@@ -358,7 +523,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "cloudflare-audit-logs",
@@ -370,7 +544,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "cloudflare-bindings",
@@ -382,7 +565,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "cloudflare-browser",
@@ -394,7 +586,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "cloudflare-builds",
@@ -406,7 +607,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "cloudflare-casb",
@@ -418,7 +628,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "cloudflare-containers",
@@ -430,7 +649,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "cloudflare-dex",
@@ -442,7 +670,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "cloudflare-dns-analytics",
@@ -454,7 +691,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "cloudflare-docs",
@@ -466,7 +712,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "cloudflare-logpush",
@@ -478,7 +733,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "cloudflare-observability",
@@ -490,7 +754,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "cloudflare",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "customer-io",
@@ -505,6 +778,15 @@
       "capabilities": [
         "messaging.campaign.manage",
         "messaging.customer.manage"
+      ],
+      "binding_key": "customer-io",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
     },
     {
@@ -521,7 +803,14 @@
         "identity.project.manage",
         "identity.user.manage"
       ],
-      "notes": "Platform identity capability \u2014 pending auth stack decision as canonical provider."
+      "notes": "Platform identity capability \u2014 pending auth stack decision as canonical provider.",
+      "binding_key": "descope",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "windsurf"
+      ]
     },
     {
       "id": "exa-code",
@@ -535,6 +824,15 @@
       "owner_plane": "workflow",
       "capabilities": [
         "context.code.search"
+      ],
+      "binding_key": "exa-code",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
     },
     {
@@ -550,7 +848,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "fetch",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "figma",
@@ -567,6 +874,15 @@
         "design.read",
         "design.generate",
         "design.code_connect"
+      ],
+      "binding_key": "figma",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
     },
     {
@@ -585,7 +901,16 @@
       "discoverable": true,
       "owner_plane": "project",
       "state_reason": "project-specific, not global",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "filesystem",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "firecrawl",
@@ -599,6 +924,10 @@
       "owner_plane": "workflow",
       "capabilities": [
         "context.web.crawl"
+      ],
+      "binding_key": "firecrawl",
+      "connected_hosts": [
+        "cursor"
       ]
     },
     {
@@ -615,6 +944,15 @@
         "email.read",
         "email.search",
         "email.send"
+      ],
+      "binding_key": "google-workspace",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
     },
     {
@@ -630,6 +968,15 @@
       "capabilities": [
         "calendar.events.read",
         "calendar.events.write"
+      ],
+      "binding_key": "google-workspace",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
     },
     {
@@ -645,6 +992,15 @@
       "capabilities": [
         "chat.message.read",
         "chat.message.send"
+      ],
+      "binding_key": "google-workspace",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
     },
     {
@@ -660,6 +1016,15 @@
       "capabilities": [
         "docs.file.read",
         "docs.file.search"
+      ],
+      "binding_key": "google-workspace",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
     },
     {
@@ -691,7 +1056,8 @@
       "capabilities": [
         "observability.dashboard.read",
         "observability.query"
-      ]
+      ],
+      "binding_key": "grafana"
     },
     {
       "id": "hubspot",
@@ -708,6 +1074,10 @@
         "crm.account.read",
         "crm.account.update",
         "crm.deal.manage"
+      ],
+      "binding_key": "hubspot",
+      "connected_hosts": [
+        "cursor"
       ]
     },
     {
@@ -722,6 +1092,18 @@
       "owner_plane": "workflow",
       "capabilities": [
         "models.search"
+      ],
+      "binding_key": "hugging-face",
+      "known_aliases": [
+        "hf-mcp-server"
+      ],
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
     },
     {
@@ -744,7 +1126,16 @@
       "discoverable": false,
       "owner_plane": "spine-capability",
       "state_reason": "retired \u2014 superseded by canonical gateway mcp.spineworkspace.com/mcp",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "integratewise",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "linear",
@@ -760,6 +1151,10 @@
       "capabilities": [
         "work.issue.read",
         "work.issue.write"
+      ],
+      "binding_key": "linear",
+      "connected_hosts": [
+        "cursor"
       ]
     },
     {
@@ -773,7 +1168,8 @@
       "discoverable": false,
       "owner_plane": "model-plane",
       "state_reason": "model plane is OmniRoute's job \u2014 no direct local model MCP",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "local-llama"
     },
     {
       "id": "mailchimp-transactional",
@@ -787,6 +1183,10 @@
       "owner_plane": "spine-capability",
       "capabilities": [
         "messaging.transactional.send"
+      ],
+      "binding_key": "mailchimp-transactional",
+      "connected_hosts": [
+        "cursor"
       ]
     },
     {
@@ -802,6 +1202,15 @@
       "capabilities": [
         "messaging.campaign.manage",
         "messaging.subscriber.manage"
+      ],
+      "binding_key": "mailerlite",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
     },
     {
@@ -818,6 +1227,18 @@
       "capabilities": [
         "db.branch.manage",
         "db.project.manage"
+      ],
+      "binding_key": "neon",
+      "known_aliases": [
+        "neon"
+      ],
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
     },
     {
@@ -834,7 +1255,13 @@
       "discoverable": false,
       "owner_plane": "engineering",
       "state_reason": "replaced by canonical registry + Spine gateway discovery",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "integratewise",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "opencode"
+      ]
     },
     {
       "id": "memory",
@@ -854,7 +1281,15 @@
       "discoverable": false,
       "owner_plane": "spine-capability",
       "state_reason": "Spine owns memory \u2014 local memory MCP removed from all surfaces",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "memory",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "mintlify",
@@ -868,6 +1303,14 @@
       "owner_plane": "workflow",
       "capabilities": [
         "docs.site.manage"
+      ],
+      "binding_key": "mintlify",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
     },
     {
@@ -882,6 +1325,14 @@
       "owner_plane": "workflow",
       "capabilities": [
         "docs.library.lookup"
+      ],
+      "binding_key": "mintlify",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
     },
     {
@@ -899,7 +1350,16 @@
       "discoverable": true,
       "owner_plane": "project",
       "state_reason": "project-specific deploy target",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "netlify",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "notion",
@@ -915,6 +1375,14 @@
         "knowledge.page.read",
         "knowledge.page.write",
         "knowledge.search"
+      ],
+      "binding_key": "notion",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
     },
     {
@@ -929,6 +1397,14 @@
       "owner_plane": "workflow",
       "capabilities": [
         "docs.library.lookup"
+      ],
+      "binding_key": "openai",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
     },
     {
@@ -951,7 +1427,14 @@
       "discoverable": false,
       "owner_plane": "spine-capability",
       "state_reason": "duplicates canonical gateway \u2014 api.integratewise.ai remains the platform API, not an MCP surface",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "integratewise",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "opencode"
+      ]
     },
     {
       "id": "pipedrive-openapi",
@@ -977,6 +1460,13 @@
         "crm.deal.read",
         "crm.deal.update",
         "crm.contact.manage"
+      ],
+      "binding_key": "pipedrive-openapi",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "opencode"
       ]
     },
     {
@@ -991,6 +1481,10 @@
       "owner_plane": "observability",
       "capabilities": [
         "observability.analytics.query"
+      ],
+      "binding_key": "posthog",
+      "connected_hosts": [
+        "cursor"
       ]
     },
     {
@@ -1003,7 +1497,11 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "postman",
+      "connected_hosts": [
+        "cursor"
+      ]
     },
     {
       "id": "postman-code",
@@ -1015,7 +1513,11 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "postman",
+      "connected_hosts": [
+        "cursor"
+      ]
     },
     {
       "id": "razorpay",
@@ -1030,6 +1532,10 @@
       "capabilities": [
         "finance.payment.read",
         "finance.refund.issue"
+      ],
+      "binding_key": "razorpay",
+      "connected_hosts": [
+        "cursor"
       ]
     },
     {
@@ -1044,6 +1550,10 @@
       "owner_plane": "spine-capability",
       "capabilities": [
         "content.manage"
+      ],
+      "binding_key": "sanity",
+      "connected_hosts": [
+        "cursor"
       ]
     },
     {
@@ -1058,6 +1568,10 @@
       "owner_plane": "observability",
       "capabilities": [
         "observability.error.read"
+      ],
+      "binding_key": "sentry",
+      "connected_hosts": [
+        "cursor"
       ]
     },
     {
@@ -1075,7 +1589,15 @@
       "discoverable": false,
       "owner_plane": "model-plane",
       "state_reason": "reasoning is a model-plane concern \u2014 OmniRoute/iw-reasoning, not a tool",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "sequential-thinking",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "stripe",
@@ -1091,6 +1613,10 @@
         "finance.payment.read",
         "finance.invoice.manage",
         "finance.subscription.manage"
+      ],
+      "binding_key": "stripe",
+      "connected_hosts": [
+        "cursor"
       ]
     },
     {
@@ -1108,7 +1634,16 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "time",
+      "connected_hosts": [
+        "claude-code",
+        "claude-desktop",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
+      ]
     },
     {
       "id": "unreal-engine",
@@ -1121,7 +1656,12 @@
       "discoverable": true,
       "owner_plane": "project",
       "state_reason": "project-specific, localhost only",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "unreal-engine",
+      "connected_hosts": [
+        "codex",
+        "cursor"
+      ]
     },
     {
       "id": "web-reader",
@@ -1138,6 +1678,12 @@
       "owner_plane": "workflow",
       "capabilities": [
         "context.web.read"
+      ],
+      "binding_key": "zai",
+      "connected_hosts": [
+        "codex",
+        "cursor",
+        "windsurf"
       ]
     },
     {
@@ -1155,6 +1701,12 @@
       "owner_plane": "workflow",
       "capabilities": [
         "context.web.search"
+      ],
+      "binding_key": "zai",
+      "connected_hosts": [
+        "codex",
+        "cursor",
+        "windsurf"
       ]
     },
     {
@@ -1175,7 +1727,13 @@
       "exposed_globally": false,
       "discoverable": true,
       "owner_plane": "workflow",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "zai",
+      "connected_hosts": [
+        "codex",
+        "cursor",
+        "windsurf"
+      ]
     },
     {
       "id": "zoho-books",
@@ -1190,7 +1748,8 @@
       "capabilities": [
         "finance.ledger.read",
         "finance.invoice.manage"
-      ]
+      ],
+      "binding_key": "zoho-books"
     },
     {
       "id": "zread",
@@ -1207,6 +1766,12 @@
       "owner_plane": "workflow",
       "capabilities": [
         "context.web.read"
+      ],
+      "binding_key": "zai",
+      "connected_hosts": [
+        "codex",
+        "cursor",
+        "windsurf"
       ]
     },
     {
@@ -1228,7 +1793,14 @@
       "owner_plane": "model-plane",
       "state_reason": "model plane runs behind the Model Router \u2014 OmniRoute is not an agent-facing MCP surface",
       "notes": "IntelligenceIntent \u2192 Model Router \u2192 iw-* combo \u2192 OmniRoute. Agents never see this directly.",
-      "capabilities": []
+      "capabilities": [],
+      "binding_key": "omniroute",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "opencode",
+        "zed"
+      ]
     },
     {
       "id": "integratewise-docs",
@@ -1242,7 +1814,186 @@
       "owner_plane": "workflow",
       "capabilities": [
         "docs.integratewise.search"
+      ],
+      "binding_key": "integratewise",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "cursor",
+        "opencode",
+        "windsurf"
       ]
+    },
+    {
+      "id": "iw-mcppool",
+      "type": "mcp",
+      "transport": "stdio",
+      "command": "node",
+      "args": [
+        "${env:SPINE_WORKSPACE}/iw-mcppool/dist/index.js"
+      ],
+      "binding_key": "integratewise",
+      "owner_plane": "mcp-pool",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "opencode",
+        "windsurf"
+      ],
+      "notes": "First-party MCP pool (stdio). Shared local pool serving aggregated upstream MCPs.",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "capabilities": []
+    },
+    {
+      "id": "iw-mcppool-http",
+      "type": "mcp",
+      "transport": "http",
+      "endpoint": "http://127.0.0.1:3456/mcp",
+      "binding_key": "integratewise",
+      "owner_plane": "mcp-pool",
+      "connected_hosts": [
+        "claude-code",
+        "codex",
+        "opencode",
+        "windsurf"
+      ],
+      "known_aliases": [
+        "iw-spine-local"
+      ],
+      "notes": "Local HTTP surface of the first-party MCP pool \u2014 several hosts alias iw-spine to this during development.",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "capabilities": []
+    },
+    {
+      "id": "genspark",
+      "type": "mcp",
+      "transport": "http",
+      "endpoint": "https://www.genspark.ai/api/mcp",
+      "connected_hosts": [
+        "codex",
+        "cursor"
+      ],
+      "notes": "Genspark agent MCP \u2014 observed on codex and cursor.",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "capabilities": [],
+      "binding_key": "genspark",
+      "owner_plane": "context"
+    },
+    {
+      "id": "SuperhumanDocs",
+      "type": "mcp",
+      "transport": "http",
+      "endpoint": "https://docs.superhuman.com/apis/mcp",
+      "known_aliases": [
+        "superhumandocs"
+      ],
+      "connected_hosts": [
+        "codex",
+        "cursor",
+        "windsurf"
+      ],
+      "notes": "Superhuman/Coda docs MCP \u2014 read/write Superhuman Docs surfaces.",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "capabilities": [],
+      "binding_key": "superhuman",
+      "owner_plane": "context"
+    },
+    {
+      "id": "supermemory",
+      "type": "mcp",
+      "transport": "stdio",
+      "command": "node",
+      "connected_hosts": [
+        "codex"
+      ],
+      "notes": "Supermemory memory MCP \u2014 observed on codex.",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "capabilities": [],
+      "binding_key": "supermemory",
+      "owner_plane": "context"
+    },
+    {
+      "id": "hermes",
+      "type": "mcp",
+      "transport": "stdio",
+      "command": "python3",
+      "binding_key": "integratewise",
+      "owner_plane": "twin-runtime",
+      "connected_hosts": [
+        "windsurf"
+      ],
+      "notes": "Local Hermes runtime MCP surface (Twin runtime, not Execution Engine).",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "capabilities": []
+    },
+    {
+      "id": "claude-code-docs",
+      "type": "mcp",
+      "transport": "http",
+      "endpoint": "https://code.claude.com/docs/mcp",
+      "connected_hosts": [
+        "claude-code"
+      ],
+      "notes": "Claude Code documentation MCP.",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "capabilities": [],
+      "binding_key": "claude-code-docs",
+      "owner_plane": "context"
+    },
+    {
+      "id": "node_repl",
+      "type": "mcp",
+      "transport": "stdio",
+      "command": "node",
+      "binding_key": "local-tooling",
+      "connected_hosts": [
+        "codex"
+      ],
+      "notes": "Local Node REPL MCP \u2014 codex host tooling.",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "capabilities": [],
+      "owner_plane": "engineering"
+    },
+    {
+      "id": "cua_repl",
+      "type": "mcp",
+      "transport": "stdio",
+      "command": "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT",
+      "binding_key": "openai",
+      "connected_hosts": [
+        "codex"
+      ],
+      "notes": "ChatGPT desktop computer-use bridge \u2014 evidence that the ChatGPT host is present on this machine.",
+      "state": "configured",
+      "activation": "on_demand",
+      "exposed_globally": false,
+      "discoverable": true,
+      "capabilities": [],
+      "owner_plane": "engineering"
     }
   ]
 }
