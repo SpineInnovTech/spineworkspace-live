@@ -62,7 +62,7 @@
         "credentialSources": ["oauth-record", "env-ref"]
       },
       "knownAccounts": [
-        { "fingerprint": "vercel:team:integratewi", "account_type": "team", "display_name": "integratewi", "evidence": "human_verified" }
+        { "fingerprint": "vercel:team:spine-workspace-2a626284", "account_type": "team", "display_name": "spine-workspace-2a626284", "evidence": "provider_probe 2026-09-20" }
       ]
     },
     {

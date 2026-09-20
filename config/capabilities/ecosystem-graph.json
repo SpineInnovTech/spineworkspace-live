@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-20T18:03:16.989Z",
+  "generated_at": "2026-09-20T18:04:42.152Z",
   "canon": "P1 — Provider → ExternalAccount → ConnectionRoute. Business identity deduplicated; physical routes preserved. No connection deleted/migrated/recreated.",
   "tenant_id": "iw-customer-zero",
   "providers": [
@@ -2068,7 +2068,7 @@
               "type": "provider_probe",
               "value": "174088690 (NirmalPrinceJ)",
               "cred": "github",
-              "verified_at": "2026-09-20T18:03:16.985Z"
+              "verified_at": "2026-09-20T18:04:42.148Z"
             },
             {
               "type": "authenticated_login",
@@ -4591,15 +4591,48 @@
       "declared": true,
       "external_accounts": [
         {
-          "fingerprint": "vercel:team:integratewi",
+          "fingerprint": "vercel:user:nX4T8TJYiQNFMuChxrdXMw9T",
           "display_name": "integratewi",
-          "account_type": "team",
+          "account_type": "account",
           "resolution_confidence": 1,
           "evidence": [
+            {
+              "type": "provider_probe",
+              "value": "nX4T8TJYiQNFMuChxrdXMw9T (integratewi)",
+              "cred": "VERCEL_TOKEN",
+              "verified_at": "2026-09-20T18:04:29.059Z"
+            },
+            {
+              "type": "provider_probe",
+              "value": "nX4T8TJYiQNFMuChxrdXMw9T (integratewi)",
+              "cred": "VERCEL_TOKEN",
+              "verified_at": "2026-09-20T18:04:32.102Z"
+            },
+            {
+              "type": "provider_probe",
+              "value": "nX4T8TJYiQNFMuChxrdXMw9T (integratewi)",
+              "cred": "VERCEL_TOKEN",
+              "verified_at": "2026-09-20T18:04:35.260Z"
+            },
+            {
+              "type": "provider_probe",
+              "value": "nX4T8TJYiQNFMuChxrdXMw9T (integratewi)",
+              "cred": "VERCEL_TOKEN",
+              "verified_at": "2026-09-20T18:04:38.352Z"
+            },
+            {
+              "type": "provider_probe",
+              "value": "nX4T8TJYiQNFMuChxrdXMw9T (integratewi)",
+              "cred": "VERCEL_TOKEN",
+              "verified_at": "2026-09-20T18:04:41.437Z"
+            },
             {
               "type": "human_verified",
               "value": "vercel:team:integratewi"
             }
+          ],
+          "orgs": [
+            "spine-workspace-2a626284"
           ],
           "routes": [
             {
@@ -4609,7 +4642,7 @@
               "server_id": "vercel",
               "endpoint": "https://mcp.vercel.com/",
               "classification": "SAME_ACCOUNT_ALT_ROUTE",
-              "confidence": 0.8,
+              "confidence": 1,
               "auth": {
                 "auth_ref": "env:VERCEL_TOKEN",
                 "secret_ref": "VERCEL_TOKEN",
@@ -4624,7 +4657,7 @@
               "server_id": "vercel",
               "endpoint": "https://mcp.vercel.com/",
               "classification": "SAME_ACCOUNT_ALT_ROUTE",
-              "confidence": 0.8,
+              "confidence": 1,
               "auth": {
                 "auth_ref": "env:VERCEL_TOKEN",
                 "secret_ref": "VERCEL_TOKEN",
@@ -4639,7 +4672,7 @@
               "server_id": "vercel",
               "endpoint": "https://mcp.vercel.com/",
               "classification": "SAME_ACCOUNT_ALT_ROUTE",
-              "confidence": 0.8,
+              "confidence": 1,
               "auth": {
                 "auth_ref": "env:VERCEL_TOKEN",
                 "secret_ref": "VERCEL_TOKEN",
@@ -4654,7 +4687,7 @@
               "server_id": "vercel",
               "endpoint": "https://mcp.vercel.com/",
               "classification": "SAME_ACCOUNT_ALT_ROUTE",
-              "confidence": 0.8,
+              "confidence": 1,
               "auth": {
                 "auth_ref": "env:VERCEL_TOKEN",
                 "secret_ref": "VERCEL_TOKEN",
@@ -4669,7 +4702,7 @@
               "server_id": "vercel",
               "endpoint": "https://mcp.vercel.com/",
               "classification": "SAME_ACCOUNT_ALT_ROUTE",
-              "confidence": 0.8,
+              "confidence": 1,
               "auth": {
                 "auth_ref": "env:VERCEL_TOKEN",
                 "secret_ref": "VERCEL_TOKEN",
