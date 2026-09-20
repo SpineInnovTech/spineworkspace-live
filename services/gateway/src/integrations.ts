@@ -81,6 +81,9 @@ function resolvePermissions(role: string): string[] {
     admin: ["*:*"],
     manager: ["connector:read", "connector:create", "connector:update", "connector:delete"],
     member: ["connector:read"],
+    // Host installation principals (Descope access keys, canon 26): report
+    // their estate — read + create projections, never update/delete.
+    host: ["connector:read", "connector:create"],
     viewer: ["connector:read"],
   };
   return ROLE_PERMS[role.toLowerCase()] || ["connector:read"];

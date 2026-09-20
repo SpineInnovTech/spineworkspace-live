@@ -61,7 +61,7 @@ export function mapDescopePrincipal(
     tenantId = "iw-customer-zero";
     organizationId = "integratewise";
     if (!roles.length) roles = ["owner"];
-  } else if (domain && input.tenants?.length) {
+  } else if (input.tenants?.length) {
     const matched = input.tenants.find((rawTenant) => {
       if (!rawTenant) return false;
       const tenantIdCandidate = typeof rawTenant === "string" ? rawTenant : rawTenant.id;

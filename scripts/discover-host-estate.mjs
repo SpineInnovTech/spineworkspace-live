@@ -534,7 +534,10 @@ if (args.includes("--snapshot")) {
 }
 if (args.includes("--reports")) {
   for (const [host, e] of Object.entries(hosts)) {
-    if (!e.mcp_servers?.length && !e.skills?.length) continue;
+    const objectCount = (e.skills?.length || 0) + (e.plugins?.length || 0) + (e.context_files?.length || 0) +
+      (e.workflows?.length || 0) + (e.agents?.length || 0) + (e.memory_stores?.length || 0) +
+      (e.chat_stores?.length || 0) + (e.accounts?.length || 0);
+    if (!e.mcp_servers?.length && !objectCount) continue;
     const payload = {
       host,
       origin: "host_composed",
