@@ -63,7 +63,10 @@
           "path": "~/.claude.json"
         }
       ],
-      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_CLAUDE_CODE"
+      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_CLAUDE_CODE",
+      "requiredSecretRefs": [
+        "DESCOPE_HOST_KEY_CLAUDE_CODE"
+      ]
     },
     {
       "id": "claude-desktop",
@@ -75,7 +78,8 @@
         "extractor": "serverMap",
         "key": "mcpServers"
       },
-      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_CLAUDE_DESKTOP via local-mcppool"
+      "auth": "descope-accesskey:DESCOPE_HOST_KEY_CLAUDE_DESKTOP via local-mcppool (X-IW-Host)",
+      "requiredSecretRefs": []
     },
     {
       "id": "cursor",
@@ -100,7 +104,8 @@
           "path": "~/.cursor/extensions/extensions.json"
         }
       ],
-      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_CURSOR"
+      "auth": "descope-accesskey:DESCOPE_HOST_KEY_CURSOR via local-mcppool (X-IW-Host)",
+      "requiredSecretRefs": []
     },
     {
       "id": "windsurf",
@@ -122,7 +127,8 @@
           "path": "~/.codeium/windsurf/memories"
         }
       ],
-      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_WINDSURF via local-mcppool"
+      "auth": "descope-accesskey:DESCOPE_HOST_KEY_WINDSURF via local-mcppool (X-IW-Host)",
+      "requiredSecretRefs": []
     },
     {
       "id": "opencode",
@@ -154,7 +160,10 @@
           "path": "~/.config/opencode/opencode.json"
         }
       ],
-      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_OPENCODE"
+      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_OPENCODE",
+      "requiredSecretRefs": [
+        "DESCOPE_HOST_KEY_OPENCODE"
+      ]
     },
     {
       "id": "codex",
@@ -179,7 +188,8 @@
           "path": "~/.codex/auth.json"
         }
       ],
-      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_CODEX via local-mcppool"
+      "auth": "descope-accesskey:DESCOPE_HOST_KEY_CODEX via local-mcppool (X-IW-Host)",
+      "requiredSecretRefs": []
     },
     {
       "id": "zed",
@@ -190,7 +200,10 @@
         ],
         "extractor": "zedContextServers"
       },
-      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_ZED (provisioned, gateway binding pending)"
+      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_ZED",
+      "requiredSecretRefs": [
+        "DESCOPE_HOST_KEY_ZED"
+      ]
     },
     {
       "id": "devin",
@@ -229,7 +242,10 @@
           "ext": ".md"
         }
       ],
-      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_DEVIN (input:mcp_tunnel_token carries it)"
+      "auth": "descope-accesskey:env:DESCOPE_HOST_KEY_DEVIN (input:descope_host_key_devin in .mcp.json)",
+      "requiredSecretRefs": [
+        "DESCOPE_HOST_KEY_DEVIN"
+      ]
     },
     {
       "id": "agents-shared",
@@ -238,7 +254,8 @@
         "~/.agents/skills",
         "{repo}/.agents/skills"
       ],
-      "auth": "none \u2014 file-scope only"
+      "auth": "none \u2014 file-scope only",
+      "requiredSecretRefs": []
     },
     {
       "id": "gh-cli",
@@ -250,7 +267,8 @@
           "path": "~/.config/gh/hosts.yml"
         }
       ],
-      "auth": "inherits gh auth \u2014 no gateway binding"
+      "auth": "inherits gh auth \u2014 no gateway binding",
+      "requiredSecretRefs": []
     },
     {
       "id": "workspace",
@@ -266,7 +284,8 @@
       "model_routing": [
         "{repo}/config/model-routing.toml"
       ],
-      "auth": "none \u2014 file-scope only"
+      "auth": "none \u2014 file-scope only",
+      "requiredSecretRefs": []
     }
   ]
 }

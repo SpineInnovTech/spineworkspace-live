@@ -106,6 +106,10 @@ function authRef(cfg) {
   const ph = String(h).match(/\$\{(env|input):([A-Za-z0-9_]+)\}/i);
   if (ph) return `${ph[1].toLowerCase()}:${ph[2]}`;
   if (String(h).trim()) return "literal"; // red flag — literal credential in config
+  // Canon 27 brokered identity: X-IW-Host is a NON-SECRET identity claim —
+  // the broker resolves the credential JIT; the config holds no ref at all.
+  const iw = cfg?.headers?.["X-IW-Host"] || cfg?.http_headers?.["X-IW-Host"] || "";
+  if (String(iw).trim()) return `broker:${String(iw).trim()}`;
   return undefined;
 }
 
@@ -151,9 +155,10 @@ function fromCodexToml(path) {
     const body = m[2];
     const url = body.match(/url\s*=\s*"([^"]+)"/)?.[1] || "";
     const command = body.match(/command\s*=\s*"([^"]+)"/)?.[1] || "";
-    const auth_ref = (body.match(/http_headers[^[]*"([^"]*\$\{(?:env|input):[A-Za-z0-9_]+\}[^"]*")/i)?.[1] || "")
+    let auth_ref = (body.match(/http_headers[^[]*"([^"]*\$\{(?:env|input):[A-Za-z0-9_]+\}[^"]*")/i)?.[1] || "")
       .match(/\$\{(env|input):([A-Za-z0-9_]+)\}/i);
-    out.push({ name, transport: url ? "http" : "stdio", endpoint: url, auth_ref: auth_ref ? `${auth_ref[1].toLowerCase()}:${auth_ref[2]}` : undefined, ...classifyCommand(command) });
+    const iwHost = body.match(/"X-IW-Host"\s*=\s*"([a-z0-9-]+)"/i)?.[1];
+    out.push({ name, transport: url ? "http" : "stdio", endpoint: url, auth_ref: auth_ref ? `${auth_ref[1].toLowerCase()}:${auth_ref[2]}` : iwHost ? `broker:${iwHost}` : undefined, ...classifyCommand(command) });
   }
   return out;
 }
@@ -217,10 +222,11 @@ const MCP_EXTRACTORS = {
   opencode: (_d, p) => fromOpencode(p).servers,
   codexToml: (_d, p) => fromCodexToml(p),
   zedContextServers: (d) =>
-    Object.keys(d?.context_servers || {}).map((name) => ({
+    Object.entries(d?.context_servers || {}).map(([name, s]) => ({
       name,
-      transport: "stdio",
-      endpoint: "",
+      transport: s?.url ? "http" : "stdio",
+      endpoint: s?.url || "",
+      auth_ref: authRef(s),
     })),
 };
 
@@ -341,6 +347,10 @@ for (const [host, spec] of Object.entries(ESTATE)) {
         transport: e.transport === "sse" ? "http" : e.transport,
         endpoint: endpointShape(e.endpoint),
         auth_ref: e.auth_ref,
+        // canon 27 — secret REFERENCE metadata only; the value never appears.
+        secret_ref: /^env:(.+)/.exec(e.auth_ref || "")?.[1],
+        auth_owner: e.auth_ref ? host : undefined,
+        vault_provider: e.auth_ref?.startsWith("env:") ? "infisical/iw-providers" : undefined,
         command_kind: e.command_kind,
         package: e.package,
         source: tilde(p),
@@ -551,6 +561,10 @@ if (args.includes("--reports")) {
           id: s.id,
           status: "connected",
           transport: s.transport,
+          // canon 27 — secret references and ownership, never values
+          ...(s.secret_ref ? { secret_ref: s.secret_ref } : {}),
+          ...(s.auth_owner ? { auth_owner: s.auth_owner } : {}),
+          ...(s.vault_provider ? { vault_provider: s.vault_provider } : {}),
           ...(acct && !String(acct.account).startsWith("id:") && !String(acct.account).startsWith("mode:")
             ? { account_label: acct.account }
             : {}),

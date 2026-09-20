@@ -34,7 +34,43 @@ if ! command -v infisical >/dev/null 2>&1; then
   return 1 2>/dev/null || exit 1
 fi
 
-# --- vars MCP configs reference ------------------------------------------------
+# --- scoped hydration (canon 27) ------------------------------------------------
+# `source scripts/mcp-env.sh --host <id>` resolves ONLY the secret refs that
+# host actually needs (requiredSecretRefs in config/hosts/host-adapters.json)
+# — minimum blast radius, no full-vault export into the process env.
+MCP_ENV_HOST=""
+for _a in "$@"; do :; done
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --host) MCP_ENV_HOST="$2"; shift 2 ;;
+    *) shift ;;
+  esac
+done
+
+if [ -n "$MCP_ENV_HOST" ]; then
+  _adapters="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." && pwd)/config/hosts/host-adapters.json"
+  _refs="$(python3 -c "
+import json,sys
+d=json.load(open('$_adapters'))
+for h in d.get('adapters',[]):
+    if h.get('id')=='$MCP_ENV_HOST':
+        print(' '.join(h.get('requiredSecretRefs',[])))
+" 2>/dev/null)"
+  if [ -z "$_refs" ]; then
+    echo "mcp-env: host '$MCP_ENV_HOST' has no requiredSecretRefs (brokered or unknown) — nothing to hydrate" >&2
+  else
+    _dump="$(infisical export --env="$IW_ENV" --path=/ --projectId="$IW_PROJECT_ID" --format=dotenv 2>/dev/null)"
+    for _var in $_refs; do
+      _val="$(printf '%s\n' "$_dump" | sed -n "s/^${_var}=//p" | head -1 | sed 's/^["'\'']//;s/["'\'']$//')"
+      [ -n "$_val" ] && export "$_var=$_val" || echo "mcp-env: $_var not in vault" >&2
+    done
+    unset _dump _var _val
+  fi
+  unset _adapters _refs MCP_ENV_HOST
+  return 0 2>/dev/null || exit 0
+fi
+
+# --- legacy full hydration (compat path — prefer --host above) -----------------
 MCP_ENV_VARS=(
   MCP_TUNNEL_TOKEN
   DESCOPE_HOST_KEY_CLAUDE_CODE

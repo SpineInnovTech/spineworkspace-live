@@ -19,7 +19,7 @@ ENVIRONMENT = "dev"
 LOG_LEVEL = "debug"
 DEFAULT_TENANT_ID = "iw-customer-zero"
 DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-JWT_SECRET = "iw-customer-zero-edge-secret-2026-integratewise"
+# JWT_SECRET: Worker secret (set via `wrangler secret put`) — never a var.
 
 # Direct D1 binding for spine read operations
 [[d1_databases]]
@@ -123,7 +123,7 @@ ENVIRONMENT = "test"
 LOG_LEVEL = "debug"
 DEFAULT_TENANT_ID = "iw-customer-zero"
 DEFAULT_CHAT_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-JWT_SECRET = "iw-customer-zero-edge-secret-2026-integratewise"
+# JWT_SECRET: Worker secret (set via `wrangler secret put`) — never a var.
 
 [[env.test.d1_databases]]
 binding = "D1"
