@@ -14,6 +14,41 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `devin` MCP server (`https://mcp.devin.ai/mcp`) for in-repo tooling, authenticated via a `devin_api_key` prompt input so no credential is committed
 
+#### Semantic Capability Registry (`config/capabilities/`, `services/capability/`)
+
+- `capability-registry.json` established as the semantic capability authority — 88 capability ids with candidate `mcp_pool`/connector routes (107 routes, 26 unmapped integrations) and per-capability `discovery_keywords`
+- `discoverCapabilities()` now tokenizes intent queries with scored ranking, so multi-word intents (e.g. "customer renewal") resolve to the spec-required capability set instead of substring-only matching
+- `scripts/validate-mcp-registry.mjs` validates the authority end-to-end (77 persisted, 11 exposed, 88 capabilities)
+
+#### Semantic Profiles (`config/profiles/`)
+
+- All 13 canonical business domains now have L3 profile projections — executive, sales, revops, customer-success, support, marketing, finance, operations, product, people, legal, platform — plus research, infrastructure, and customer-zero
+- Profiles author `required_capabilities` (`domain.*` wildcards supported); the MCP surface is derived — never hand-maintained — via the new `scripts/project-profiles.mjs` generator, whose `--check` gate expands capabilities, filters candidates by lifecycle, and scans for literal secrets
+
+#### Cognitive Runtime (`config/model-routing.toml`)
+
+- 9 `iw-*` semantic model combos route `IntelligenceIntent` → combo → OmniRoute, symmetric with `CapabilityIntent` → registry → Spine MCP
+- Tiered resolution freeze: `primaryCapabilityModel` → `standbyEquivalent` → `alternateFreeProvider` → `lastKnownGoodProvider` → offline/local; the exported provider pool is registered and health-checked as standby — agents never bind to providers directly
+
+#### Canonical Docs (`docs/canonical/`)
+
+- 21-CONNECTED-ECOSYSTEM-FABRIC, 22-CONNECTED-ECOSYSTEM-CONTROL-PLANE, and 23-FINAL-UNIFIED-PLATFORM-CANON (Twin-centric architecture freeze; governed execution component renamed Execution Engine, Hermes reserved for the Twin runtime)
+- `apps/web` frontend and app-topology assessment — alignment class, design-debt inventory, EntryResolution contract
+
+#### Agent Skills (`.agents/skills/`)
+
+- 7 new capability-bound skills: `repo-conformance`, `test-before-pr`, `connector-onboard`, `capability-proof`, `mcp-registry-audit`, `deployment-validate`, `security-remediation`
+
+### Changed
+
+#### Semantic Profiles (`config/profiles/`)
+
+- `engineering.json` converted from the legacy server-list format to the semantic contract (`required_capabilities` + derived surface); its `always_loaded` remains the 11-server `.mcp.json` dev-host freeze
+
+#### Developer Tooling (`.devin/config.json`)
+
+- `spineworkspace` plugin pin bumped to `c203dc8` (0.2.0, frozen semantic contract)
+
 ---
 
 ## [1.1.0] — 2026-08-10
