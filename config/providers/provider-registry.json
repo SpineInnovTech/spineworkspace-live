@@ -21,6 +21,16 @@
       "aliases": ["github", "github-mcp", "github.com", "gh", "githubcopilot", "api.githubcopilot.com", "github-api"],
       "accountResolvers": ["gh-cli-accounts", "env-hint"],
       "fingerprintTemplates": ["github:user:{login}", "github:org:{org}"],
+      "identityProbe": {
+        "url": "https://api.github.com/user",
+        "orgsUrl": "https://api.github.com/user/orgs",
+        "idField": "id",
+        "accountField": "login",
+        "fingerprint": "github:user:{id}",
+        "accountDisplay": "github:user:{login}",
+        "orgFingerprint": "github:org:{login}",
+        "credentialSources": ["oauth-record", "env-ref"]
+      },
       "knownAccounts": [
         { "fingerprint": "github:org:integratewise", "account_type": "org", "display_name": "integratewise", "evidence": "human_verified" }
       ]
@@ -40,6 +50,17 @@
       "aliases": ["vercel", "vercel-mcp"],
       "accountResolvers": ["env-hint", "secret-ref-correlation"],
       "fingerprintTemplates": ["vercel:team:{slug}", "vercel:user:{login}"],
+      "identityProbe": {
+        "url": "https://api.vercel.com/v2/user",
+        "orgsUrl": "https://api.vercel.com/v2/teams",
+        "idField": "user.id",
+        "accountField": "user.username",
+        "fingerprint": "vercel:user:{id}",
+        "accountDisplay": "vercel:user:{username}",
+        "orgFingerprint": "vercel:team:{slug}",
+        "orgsField": "teams",
+        "credentialSources": ["oauth-record", "env-ref"]
+      },
       "knownAccounts": [
         { "fingerprint": "vercel:team:integratewi", "account_type": "team", "display_name": "integratewi", "evidence": "human_verified" }
       ]

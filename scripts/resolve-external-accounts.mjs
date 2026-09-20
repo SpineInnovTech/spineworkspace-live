@@ -209,11 +209,187 @@ for (const a of snap.host_accounts || []) {
   });
 }
 
+// ── PASS 3: provider identity probes (opt-in: --probe[=provider]) ───────────
+// Non-destructive identity-only calls using the host's OWN existing credential
+// (oauth record or env ref). The credential is resolved in memory and never
+// persisted or printed — the graph stores identity metadata only. This is how
+// IntegrateWise identifies the account behind an existing connection without
+// taking ownership of it. Human-verified seeds remain the fallback for hosts
+// that cannot expose a safe probe.
+import { execFileSync } from "node:child_process";
+import { globSync } from "node:fs";
+import { homedir } from "node:os";
+
+const probeArg = process.argv.find((a) => a === "--probe" || a.startsWith("--probe="));
+const probeFilter = probeArg?.startsWith("--probe=") ? probeArg.slice(8).split(",") : null;
+
+const OAUTH_DIR = `${homedir()}/.local/share/devin/mcp/oauth`;
+const INF_PROJECT = "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031";
+const probeLog = [];
+
+function infisicalGet(name) {
+  try {
+    const token = process.env.INFISICAL_TOKEN ||
+      execFileSync("security", ["find-generic-password", "-s", "infisical-token", "-w"], { encoding: "utf8" }).trim();
+    const out = execFileSync("infisical",
+      ["secrets", "get", name, "--env", "prod", "--path", "/", "--projectId", INF_PROJECT, "--plain", "--token", token],
+      { encoding: "utf8", timeout: 20000 });
+    return out.trim() || null;
+  } catch { return null; }
+}
+
+// Credentials for a route — in-memory only. Never stored, never printed.
+// Multiple stored creds may exist per server entry (e.g. github ×
+// github-mcp-server × devin/github-mcp-server) — each is probed separately;
+// distinct identities become a CONFLICTING_IDENTITY finding.
+function resolveCredentials(route) {
+  const out = [];
+  const ref = route.auth?.secret_ref || /^env:(.+)$/.exec(route.auth?.auth_ref || "")?.[1];
+  if (ref) {
+    const v = infisicalGet(ref);
+    if (v) out.push({ type: "env-ref", ref, value: v });
+  }
+  // OAuth record — the dir belongs to Devin's MCP client; only probe Devin's
+  // own routes against it, and only by exact server entry name (each entry's
+  // credential is its own — never borrow a sibling's).
+  if (route.host !== "devin") return out;
+  try {
+    for (const f of globSync(`${OAUTH_DIR}/*.json`)) {
+      const d = readJson(f);
+      const name = String(d?.server_name || "");
+      const entryNames = [route.configured_as, route.server_id].filter(Boolean).map((s) => String(s).toLowerCase());
+      const hit = entryNames.some((a) => name.toLowerCase() === a || name.toLowerCase() === `devin/${a}`);
+      if (!hit || !d.access_token) continue;
+      if (d.expires_at && new Date(d.expires_at).getTime() < Date.now()) {
+        out.push({ type: "oauth-record", ref: name, expired: true });
+        continue;
+      }
+      out.push({ type: "oauth-record", ref: name, value: d.access_token });
+    }
+  } catch {}
+  return out;
+}
+
+const getPath = (obj, path) => String(path || "").split(".").reduce((o, k) => o?.[k], obj);
+
+async function probeCredential(provider, route, cred) {
+  const spec = provider.identityProbe;
+  const headers = { Authorization: `Bearer ${cred.value}`, "User-Agent": "iw-identity-probe" };
+  const res = await fetch(spec.url, { headers });
+  if (!res.ok) { probeLog.push(`${route.host}/${route.server_id}: probe ${res.status} via ${cred.type} '${cred.ref}'`); return null; }
+  const body = await res.json();
+  const id = getPath(body, spec.idField);
+  const login = getPath(body, spec.accountField);
+  const fingerprint = (spec.fingerprint || `${provider.id}:account:{id}`).replace("{id}", id).replace("{login}", login);
+  let orgs = [];
+  if (spec.orgsUrl) {
+    const or = await fetch(spec.orgsUrl, { headers });
+    if (or.ok) {
+      const ob = await or.json();
+      const list = spec.orgsField ? getPath(ob, spec.orgsField) : ob;
+      orgs = (Array.isArray(list) ? list : []).map((o) => o.login || o.slug || o.id).filter(Boolean);
+    }
+  }
+  return { fingerprint, id, login, orgs, credType: cred.type, credRef: cred.ref };
+}
+
+if (probeArg) {
+  const seen = new Set();
+  for (const r of routes) {
+    const provider = providers.get(r.provider_id);
+    if (!provider?.identityProbe) continue;
+    if (probeFilter && !probeFilter.includes(r.provider_id)) continue;
+    const credKey = `${r.host}|${r.configured_as || r.server_id}`;
+    if (seen.has(credKey)) continue;
+    seen.add(credKey);
+    const creds = resolveCredentials(r);
+    if (!creds.length) { probeLog.push(`${r.host}/${r.server_id}: no resolvable credential — needs human_verified seed`); continue; }
+    const live = creds.filter((c) => !c.expired);
+    for (const c of creds.filter((c) => c.expired))
+      probeLog.push(`${r.host}/${r.server_id}: oauth record '${c.ref}' expired — refresh or human review`);
+    const probed = [];
+    for (const c of live) {
+      const got = await probeCredential(provider, r, c);
+      if (got) probed.push(got);
+      else probeLog.push(`${r.host}/${r.server_id}: probe failed via ${c.type} '${c.ref}'`);
+    }
+    const distinct = [...new Set(probed.map((g) => g.fingerprint))];
+    if (!distinct.length) continue;
+    for (const got of probed) {
+      addCandidate(r.provider_id, {
+        fingerprint: got.fingerprint,
+        display_name: got.login,
+        account_type: "account",
+        confidence: W.provider_native_id,
+        evidence: [{ type: "provider_probe", value: `${got.id} (${got.login})`, cred: got.credRef, verified_at: new Date().toISOString() }],
+        hosts: [r.host],
+        orgs: got.orgs,
+      });
+      for (const org of got.orgs) {
+        addCandidate(r.provider_id, {
+          fingerprint: (provider.identityProbe.orgFingerprint || `${r.provider_id}:org:{org}`).replace("{org}", org).replace("{login}", org),
+          display_name: org,
+          account_type: "org",
+          confidence: W.provider_native_id,
+          evidence: [{ type: "provider_probe_org_membership", value: org, via: got.login }],
+          hosts: [],
+        });
+      }
+    }
+    // One distinct identity → bind. Several → conflicting creds on one entry.
+    const fp = distinct.length === 1 ? distinct[0] : null;
+    for (const r2 of routes) {
+      if (r2.host === r.host && (r2.configured_as || r2.server_id) === (r.configured_as || r.server_id)) {
+        if (fp) {
+          r2.external_account_fingerprint = fp;
+          r2.resolution_confidence = 1.0;
+          r2.evidence = probed.map((g) => ({ type: "provider_probe", value: `${g.id} (${g.login})`, cred: g.credRef, verified_at: new Date().toISOString() }));
+        } else {
+          r2.conflict_candidates = distinct;
+        }
+      }
+    }
+    probeLog.push(`${r.host}/${r.server_id}: ${fp ? `verified ${fp}` : `CONFLICT — ${distinct.length} identities: ${distinct.join(", ")}`}${probed[0]?.orgs.length ? ` orgs=[${probed[0].orgs.join(",")}]` : ""}`);
+  }
+}
+
+// ── Candidate unification — same real account, different fingerprint forms ──
+// e.g. gh-cli yields github:user:NirmalPrinceJ (login) while a probe yields
+// github:user:174088690 (native id). Same display_name → same account;
+// canonical fingerprint prefers the provider-native id form.
+for (const [pid, cands] of candidates) {
+  const byName = new Map();
+  for (const c of cands.values()) {
+    const k = String(c.display_name || "").toLowerCase();
+    if (!k) continue;
+    (byName.get(k) || byName.set(k, []).get(k)).push(c);
+  }
+  for (const group of byName.values()) {
+    if (group.length < 2) continue;
+    const native = group.find((c) => c.evidence.some((e) => e.type === "provider_probe"));
+    if (!native) continue;
+    for (const other of group) {
+      if (other === native) continue;
+      native.evidence.push(...other.evidence);
+      native.hosts = [...new Set([...(native.hosts || []), ...(other.hosts || [])])];
+      native.confidence = Math.max(native.confidence, other.confidence);
+      cands.delete(other.fingerprint);
+      for (const r of routes) {
+        if (r.external_account_fingerprint === other.fingerprint) {
+          r.external_account_fingerprint = native.fingerprint;
+          r.evidence.push(...other.evidence.filter((e) => e.type === "authenticated_login"));
+        }
+      }
+    }
+  }
+}
+
 // ── Dedup classification ────────────────────────────────────────────────────
 const SUPERSEDED_HOSTS = new Set(["spine.spineworkspace.com", "mcp.integratewise.ai"]);
 for (const r of routes) {
   const ep = (() => { try { return new URL(r.endpoint).hostname; } catch { return ""; } })();
   if (!providers.has(r.provider_id)) { r.classification = "UNKNOWN_PROVIDER"; continue; }
+  if (r.conflict_candidates?.length) { r.classification = "CONFLICTING_IDENTITY"; r.account_candidates = r.conflict_candidates; continue; }
   if (SUPERSEDED_HOSTS.has(ep)) { r.classification = "SUPERSEDED_ROUTE"; continue; }
   if (r.auth?.auth_ref === "literal") { r.classification = "BROKEN_CONNECTION"; continue; }
   if (!r.external_account_fingerprint) {
@@ -273,6 +449,7 @@ for (const [pid, rs] of [...byProvider.entries()].sort()) {
       account_type: cand?.account_type,
       resolution_confidence: cand?.confidence,
       evidence: cand?.evidence || [],
+      orgs: cand?.orgs,
       routes: a.routes.map((r) => ({
         route_id: r.route_id, host: r.host, access_surface: r.access_surface,
         server_id: r.server_id, endpoint: r.endpoint, classification: r.classification,
@@ -312,6 +489,7 @@ if (process.argv.includes("--write")) writeFileSync(OUT, JSON.stringify(graph, n
 console.log(`resolve-external-accounts: ${report.discovered_routes} routes, ${report.providers} providers (${report.providers_declared} declared), ${report.resolved_external_accounts} external accounts`);
 for (const [k, v] of Object.entries(counts).sort((a, b) => b[1] - a[1])) console.log(`  ${k.padEnd(32)} ${v}`);
 console.log(`  review required (ambiguous identity): ${report.review_required}`);
+for (const line of probeLog) console.log(`  probe: ${line}`);
 if (process.argv.includes("--write")) console.log(`  wrote ${OUT}`);
 
 // Per-provider tree for the top resolved providers

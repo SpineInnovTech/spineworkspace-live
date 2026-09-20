@@ -79,9 +79,17 @@ identities are never merged. Ambiguity produces candidates, not guesses.
 ```text
 PASS 1  existing snapshot metadata only           ← implemented
 PASS 2  host/config/account metadata              ← implemented
-PASS 3  non-destructive provider identity probes  ← deferred; opt-in
+PASS 3  non-destructive provider identity probes  ← implemented (--probe)
 PASS 4  human review for ambiguous identities     ← report feeds review
 ```
+
+PASS 3 is declared per provider in `identityProbe` (identity-only endpoints —
+e.g. `GET /user` + `GET /user/orgs`). Credentials resolve in memory from the
+owning host's store (oauth record or env ref) and are never persisted or
+printed. This proves IntegrateWise can identify the account behind an
+existing connection **without taking ownership of it**. When a host cannot
+expose a safe probe, `human_verified` seeds remain the fallback — recording
+who verified, when, and the evidence source.
 
 ## Dedup classes
 
@@ -107,23 +115,33 @@ route_id = sha256(tenant | provider | external_account | host |
 
 No secret material participates in any fingerprint.
 
-## Customer Zero PASS 1+2 result (2026-09-20)
+## Customer Zero result (2026-09-20, PASS 1–3 on github)
 
 ```text
 385 connection routes · 52 providers (52 declared) · 8 external accounts
 
-UNKNOWN_ACCOUNT                  317   no evidence yet — PASS 3 work
-SAME_ACCOUNT_ALT_ROUTE            54   e.g. vercel/infisical/descope/descope
-SAME_PROVIDER_ACCOUNT_UNKNOWN      7   github MCP routes: 2 candidates held
+UNKNOWN_ACCOUNT                  317   no evidence yet — probe surface grows
+SAME_ACCOUNT_ALT_ROUTE            56   vercel/infisical/descope + verified github
+SAME_PROVIDER_ACCOUNT_UNKNOWN      6   other hosts' github (candidates held)
 SAME_ACCOUNT_DUPLICATE_ROUTE       4   cursor+codex iw-spine × iw-mcppool-http
-SINGLE_ROUTE                       3   gh-cli natives + anthropic
+SINGLE_ROUTE                       2
 ```
 
-GitHub is the honest example: `gh-cli` natively holds **two** accounts
-(`NirmalPrinceJ` active, `nirmal-it90`) — the 7 MCP routes across hosts stay
-`SAME_PROVIDER_ACCOUNT_UNKNOWN` with both candidates recorded, pending a
-non-destructive `api.githubcopilot.com` whoami probe (PASS 3) or human review
-(PASS 4). Nothing was guessed.
+GitHub, resolved for real:
+
+```text
+GitHub
+├── github:user:174088690 (NirmalPrinceJ) — provider_probe, confidence 1.0
+│   ├── devin / MCP        (oauth record → GET /user verified)
+│   └── gh-cli / native    (authenticated_login)
+├── github:user:nirmal-it90 — authenticated_login (second account, preserved)
+└── unresolved — 6 host MCP routes (own cred stores, not Devin's oauth dir)
+```
+
+The probe verified that **Devin's GitHub OAuth is the personal account
+(`NirmalPrinceJ`)** — distinct from the work account and from the
+`integratewise` org the naive assumption would have made. The two real
+accounts stay separate; unprobed routes keep candidates rather than guesses.
 
 ## Technical debt
 

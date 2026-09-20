@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-20T12:32:27.262Z",
+  "generated_at": "2026-09-20T18:03:16.989Z",
   "canon": "P1 — Provider → ExternalAccount → ConnectionRoute. Business identity deduplicated; physical routes preserved. No connection deleted/migrated/recreated.",
   "tenant_id": "iw-customer-zero",
   "providers": [
@@ -2055,39 +2055,46 @@
               "classification": "SAME_PROVIDER_ACCOUNT_UNKNOWN",
               "confidence": 0,
               "auth": {}
-            },
-            {
-              "route_id": "route_6c5c5e676f84",
-              "host": "devin",
-              "access_surface": "mcp-http",
-              "server_id": "github",
-              "endpoint": "https://api.githubcopilot.com/mcp/",
-              "classification": "SAME_PROVIDER_ACCOUNT_UNKNOWN",
-              "confidence": 0,
-              "auth": {}
             }
           ]
         },
         {
-          "fingerprint": "github:user:NirmalPrinceJ",
+          "fingerprint": "github:user:174088690",
           "display_name": "NirmalPrinceJ",
-          "account_type": "active",
-          "resolution_confidence": 0.9,
+          "account_type": "account",
+          "resolution_confidence": 0.95,
           "evidence": [
+            {
+              "type": "provider_probe",
+              "value": "174088690 (NirmalPrinceJ)",
+              "cred": "github",
+              "verified_at": "2026-09-20T18:03:16.985Z"
+            },
             {
               "type": "authenticated_login",
               "value": "NirmalPrinceJ",
               "via": "gh-cli"
             }
           ],
+          "orgs": [],
           "routes": [
+            {
+              "route_id": "route_6c5c5e676f84",
+              "host": "devin",
+              "access_surface": "mcp-http",
+              "server_id": "github",
+              "endpoint": "https://api.githubcopilot.com/mcp/",
+              "classification": "SAME_ACCOUNT_ALT_ROUTE",
+              "confidence": 1,
+              "auth": {}
+            },
             {
               "route_id": "route_bbfd3d6b9073",
               "host": "gh-cli",
               "access_surface": "native-cli",
               "server_id": "native:github",
               "endpoint": "",
-              "classification": "SINGLE_ROUTE",
+              "classification": "SAME_ACCOUNT_ALT_ROUTE",
               "confidence": 0.9,
               "auth": {}
             }
@@ -2120,7 +2127,7 @@
         }
       ],
       "route_count": 9,
-      "resolved_route_count": 2
+      "resolved_route_count": 3
     },
     {
       "provider_id": "google-workspace",
@@ -4928,12 +4935,12 @@
     "resolved_external_accounts": 8,
     "by_class": {
       "UNKNOWN_ACCOUNT": 317,
-      "SAME_ACCOUNT_ALT_ROUTE": 54,
-      "SAME_PROVIDER_ACCOUNT_UNKNOWN": 7,
+      "SAME_ACCOUNT_ALT_ROUTE": 56,
+      "SAME_PROVIDER_ACCOUNT_UNKNOWN": 6,
       "SAME_ACCOUNT_DUPLICATE_ROUTE": 4,
-      "SINGLE_ROUTE": 3
+      "SINGLE_ROUTE": 2
     },
-    "unresolved_routes": 324,
-    "review_required": 7
+    "unresolved_routes": 323,
+    "review_required": 6
   }
 }
