@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "repo": "integratewise/integratewise-live",
+  "previousMainSha": "6c87e23962b33dc27afa88bed075210ad7e52185",
+  "lastRunAt": null,
+  "lastDailyRunAt": null,
+  "lastWeeklyRunAt": null,
+  "gaps": {
+    "P0": [],
+    "P1": [],
+    "P2": [],
+    "P3": []
+  },
+  "knownFailingChecks": [
+    {
+      "check": "check:generated-spreadsheets",
+      "reason": "spreadsheet importer cannot reproduce committed generated artifacts; committed generated files are the active operational input but not the canonical source",
+      "classifiedAs": "known existing debt",
+      "trackedIn": "docs/TRACEABILITY.md",
+      "since": "2026-09-19"
+    }
+  ],
+  "knownStubs": [],
+  "knownTechnicalDebt": [],
+  "knownStaleFiles": [],
+  "lastGoldenPathProof": null,
+  "goldenPathMaturity": "UNKNOWN",
+  "metrics": {
+    "openP0": 0,
+    "openP1": 0,
+    "stubCount": null,
+    "failingChecks": 1
+  },
+  "history": [
+    {
+      "at": "2026-09-19",
+      "event": "state seeded; no steward run yet"
+    }
+  ]
+}

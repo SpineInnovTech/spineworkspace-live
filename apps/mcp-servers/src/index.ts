@@ -77,7 +77,7 @@ export default {
 
       // ─── MCP protocol endpoint ───
       if (pathname === "/mcp" || pathname.startsWith("/mcp/")) {
-        return await handleMCPRequest(request, env);
+        return await handleMCPRequest(request, env, ctx);
       }
 
       // ─── /api/* REST compatibility surface ───
@@ -146,7 +146,7 @@ export default {
           body: request.body,
         });
 
-        return await handleMCPRequest(mcpRequest, env);
+        return await handleMCPRequest(mcpRequest, env, ctx);
       }
 
       // ─── 404 ───

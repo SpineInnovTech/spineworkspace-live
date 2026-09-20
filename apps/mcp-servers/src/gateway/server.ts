@@ -23,6 +23,7 @@ import type { SpineRequestContext } from "./request-context";
 import { resolveRequestContext } from "./request-context";
 import { routeCapability } from "./router";
 import { discoverCapabilities } from "./discovery";
+import { handleUpstreamProxy } from "../proxy/upstream";
 
 export interface SpineGatewayEnv {
   // Auth (optional — not required for health/initialize)
@@ -86,7 +87,8 @@ export interface SpineGatewayEnv {
  */
 export async function handleMCPRequest(
   request: Request,
-  env: SpineGatewayEnv
+  env: SpineGatewayEnv,
+  ctx?: ExecutionContext
 ): Promise<Response> {
   const startTime = Date.now();
   const url = new URL(request.url);
@@ -125,6 +127,15 @@ export async function handleMCPRequest(
     // Legacy routes (backward compatibility during migration)
     if (pathname.startsWith("/mcp/connector/")) {
       return await handleConnectorRoute(request, env, context);
+    }
+
+    // Upstream MCP proxy — /mcp/{server-id} forwards to a remote MCP
+    // server from the generated route table (registry-projected).
+    if (pathname.startsWith("/mcp/")) {
+      const serverId = pathname.slice(5).replace(/\/$/, "");
+      if (serverId && !serverId.includes("/")) {
+        return await handleUpstreamProxy(request, env, context, serverId, ctx);
+      }
     }
 
     return httpError(404, "not_found", `Unknown endpoint: ${pathname}`);

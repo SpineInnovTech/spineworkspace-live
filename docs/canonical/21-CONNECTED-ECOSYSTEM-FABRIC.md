@@ -47,7 +47,7 @@ MCP · Connector · Plugin · Skill · Agent · Workflow · Tool
                  ACTIVATE      for this Work / session / workflow
                     │
                     ▼
-             CapabilityIntent → Govern → Hermes → Execute / Observe
+             CapabilityIntent → Govern → Execution Engine → Execute / Observe
                     │
                     ▼
                Reconcile → Spine
@@ -166,7 +166,7 @@ Spine decides:               What is true?
 One Auth decides:            Who is this?
 Capability Resolver decides: How can this intent be fulfilled?
 Govern decides:              May this happen?
-Hermes decides:              How is the authorized action executed?
+Execution Engine decides:              How is the authorized action executed?
 Reconcile decides:           Did it actually happen?
 ```
 
@@ -202,7 +202,7 @@ User / Event / Work
         ↓
  Skill Call / Tool Call / MCP Call
         ↓
-CapabilityIntent → Resolver → One Auth/scopes/binding/health → Govern → Hermes
+CapabilityIntent → Resolver → One Auth/scopes/binding/health → Govern → Execution Engine
 ```
 
 Agents invoke **semantic contracts** (`crm.account.read`,
@@ -221,7 +221,7 @@ MCP · Plugin · Tool · Skill · Agent · Workflow · Automation · Host Connec
         ↓
    CAPABILITY GRAPH → CapabilityIntent → Policy → Resolver
         ↓
- Govern → Hermes → Execution Source → Observe / Reconcile → Spine
+ Govern → Execution Engine → Execution Source → Observe / Reconcile → Spine
 ```
 
 ## Frozen laws
@@ -237,7 +237,7 @@ MCP · Plugin · Tool · Skill · Agent · Workflow · Automation · Host Connec
    methods. Agents provide responsibility. Workflows provide sequence.
    Automations provide triggers. Plugins provide packaging. MCP and
    Connectors provide access. Capabilities provide semantic abstraction.
-   Govern and Hermes authorize and execute. Observe/Reconcile prove
+   Govern and Execution Engine authorize and execute. Observe/Reconcile prove
    outcomes.**
 3. **Storage = where. Memory = what should be remembered. Spine = what is
    operationally true.** These never collapse.

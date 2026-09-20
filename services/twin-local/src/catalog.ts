@@ -30,23 +30,60 @@ const CAPABILITY_PATTERNS: Record<string, RegExp[]> = {
   conversation: [/chat/i, /instruct/i, /turbo/i],
 };
 
+function hasTruthy(value: unknown): boolean {
+  return value === true || value === "true" || value === 1 || value === "1";
+}
+
+function getContextWindow(raw: Record<string, unknown>): number | undefined {
+  const limit = raw.limit as Record<string, unknown> | undefined;
+  const explicit = Number(limit?.context ?? limit?.context_window ?? raw.context_length ?? raw.context_window ?? 0);
+  return explicit > 0 ? explicit : undefined;
+}
+
 function inferCapabilities(raw: Record<string, unknown>): Set<string> {
   const caps = new Set<string>();
   const id = String(raw.id || "");
-  const explicit = raw.capabilities as Record<string, unknown> | undefined;
-  if (explicit) {
-    if (explicit.tool_calling) caps.add("tool_calling");
-    if (explicit.reasoning) caps.add("reasoning");
-    if (explicit.vision) caps.add("vision");
-    if (explicit.thinking) caps.add("reasoning");
+  const capabilities = raw.capabilities as Record<string, unknown> | undefined;
+
+  if (capabilities && typeof capabilities === "object") {
+    if (hasTruthy(capabilities.tool_calling) || hasTruthy(capabilities.tool_use) || hasTruthy(capabilities.tools)) {
+      caps.add("tool_calling");
+    }
+    if (hasTruthy(capabilities.reasoning) || hasTruthy(capabilities.thinking)) {
+      caps.add("reasoning");
+    }
+    if (hasTruthy(capabilities.structured_output) || hasTruthy(capabilities.structuredOutput)) {
+      caps.add("structured_output");
+    }
+    if (hasTruthy(capabilities.vision) || hasTruthy(capabilities.image)) {
+      caps.add("vision");
+    }
+    if (hasTruthy(capabilities.attachment)) {
+      caps.add("attachment");
+    }
+    if (hasTruthy(capabilities.stream)) {
+      caps.add("streaming");
+    }
+    if (hasTruthy(capabilities.long_context)) {
+      caps.add("long_context");
+    }
   }
-  const inputMod = raw.input_modalities as string[] | undefined;
-  if (inputMod?.includes("image")) caps.add("vision");
+
+  const inputMod = Array.isArray(raw.input_modalities) ? raw.input_modalities : Array.isArray((raw.modalities as Record<string, unknown> | undefined)?.input) ? (raw.modalities as Record<string, unknown>).input as string[] : [];
+  const outputMod = Array.isArray(raw.output_modalities) ? raw.output_modalities : Array.isArray((raw.modalities as Record<string, unknown> | undefined)?.output) ? (raw.modalities as Record<string, unknown>).output as string[] : [];
+
+  if (inputMod.includes("image") || outputMod.includes("image")) caps.add("vision");
+  if (inputMod.includes("text") && outputMod.includes("text")) caps.add("conversation");
+
+  const contextWindow = getContextWindow(raw);
+  if (contextWindow && contextWindow >= 128000) caps.add("long_context");
+
   for (const [cap, patterns] of Object.entries(CAPABILITY_PATTERNS)) {
     for (const pat of patterns) {
       if (pat.test(id)) { caps.add(cap); break; }
     }
   }
+
   if (caps.size > 0 && !caps.has("fast_reasoning")) caps.add("general_reasoning");
   return caps;
 }
@@ -54,15 +91,39 @@ function inferCapabilities(raw: Record<string, unknown>): Set<string> {
 function parseModel(raw: Record<string, unknown>): CatalogModel {
   const id = String(raw.id || "");
   const parts = id.split("/");
+  const provider = typeof raw.provider === "string" && raw.provider.length > 0 ? raw.provider : parts.length > 1 ? parts[0] : "unknown";
   return {
     id,
-    provider: parts.length > 1 ? parts[0] : "unknown",
+    provider,
     modelId: parts.length > 1 ? parts.slice(1).join("/") : id,
-    contextWindow: Number(raw.context_length || 0) || undefined,
-    maxOutputTokens: Number(raw.max_output_tokens || 0) || undefined,
+    contextWindow: getContextWindow(raw),
+    maxOutputTokens: Number(raw.max_output_tokens ?? (raw.limit as Record<string, unknown> | undefined)?.output ?? 0) || undefined,
     capabilities: inferCapabilities(raw),
     raw,
   };
+}
+
+function flattenProviderModels(raw: Record<string, unknown>): Record<string, unknown>[] {
+  const entries: Record<string, unknown>[] = [];
+  for (const value of Object.values(raw)) {
+    if (Array.isArray(value)) {
+      entries.push(...value.filter((item): item is Record<string, unknown> => !!item && typeof item === "object" && "id" in item));
+      continue;
+    }
+    if (value && typeof value === "object") {
+      const record = value as Record<string, unknown>;
+      if (Array.isArray(record.models)) {
+        entries.push(...record.models.filter((item): item is Record<string, unknown> => !!item && typeof item === "object" && "id" in item));
+        continue;
+      }
+      for (const nested of Object.values(record)) {
+        if (nested && typeof nested === "object" && "id" in nested) {
+          entries.push(nested as Record<string, unknown>);
+        }
+      }
+    }
+  }
+  return entries;
 }
 
 export class DynamicCatalog {
@@ -113,15 +174,12 @@ export class DynamicCatalog {
         signal: AbortSignal.timeout(15000),
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      // INV-06: models.dev returns an object keyed by provider, not an array
-      const raw = (await resp.json()) as Record<string, Record<string, unknown>[]>;
+      const raw = (await resp.json()) as Record<string, unknown> | Record<string, unknown>[];
+      const modelRows = Array.isArray(raw) ? raw.filter((item): item is Record<string, unknown> => !!item && typeof item === "object" && "id" in item) : flattenProviderModels(raw);
       const models = new Map<string, CatalogModel>();
-      for (const [provider, providerModels] of Object.entries(raw)) {
-        if (!Array.isArray(providerModels)) continue;
-        for (const modelRaw of providerModels) {
-          const model = parseModel(modelRaw);
-          models.set(model.id, model);
-        }
+      for (const modelRaw of modelRows) {
+        const model = parseModel(modelRaw);
+        if (model.id) models.set(model.id, model);
       }
       this.snapshot = { fetchedAt: Date.now(), modelCount: models.size, models };
       this.writeCache();

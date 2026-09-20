@@ -76,6 +76,8 @@ docs/canonical/
   16-ONBOARDING-CUSTOMER-ZERO-AND-GO-LIVE.md
   17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md   ✅ written
   18-CANONICAL-GLOSSARY.md
+  19-PRIMITIVE-BOUNDARIES.md                         ✅ written
+  20-AWS-ARCHITECTURE-MAPPING.md                     ✅ written
   contracts/
   adr/                                              ✅ 3 records
   archive/
