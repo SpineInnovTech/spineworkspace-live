@@ -10,7 +10,7 @@ description: "Definitive architectural lock, plane layer hierarchy, and componen
 **Core substrate:** Spine Fabric
 **Operating doctrine:** **Humans govern. AI helps. Spine preserves continuity.**
 
-This is the consolidated end state supported by the Founder Canon and the current Spine architecture records. The Founder Canon establishes SpineWorkspace as the product, IntegrateWise as the infrastructure platform, and the shared Business Context Spine as the organizational context over which the Human and AI Workbenches operate. 
+This is the consolidated end state supported by the Founder Canon and the current Spine architecture records. The Founder Canon establishes SpineWorkspace as the product, IntegrateWise as the infrastructure platform, and the shared Business Context Spine as the organizational context over which the Human and AI Workbenches operate.
 
 ---
 
@@ -48,13 +48,13 @@ This is the consolidated end state supported by the Founder Canon and the curren
 
 The important distinction is:
 
-* **Spine Fabric** is not another application.
-* **Human Workbench** is not another truth store.
-* **AI Workbench** is not another business system.
-* **Twin** is not the organizational source of truth.
-* **MCP** is not the Spine.
-* **Agents** are not the Spine.
-* **Connectors** do not define the canonical business model by themselves.
+- **Spine Fabric** is not another application.
+- **Human Workbench** is not another truth store.
+- **AI Workbench** is not another business system.
+- **Twin** is not the organizational source of truth.
+- **MCP** is not the Spine.
+- **Agents** are not the Spine.
+- **Connectors** do not define the canonical business model by themselves.
 
 The Spine is the governed contextual substrate from which work is assembled and into which verified organizational state returns.
 
@@ -154,7 +154,7 @@ TRIAGE
                                   NEXT WORK
 ```
 
-The architecture records explicitly describe this closed loop from connector ingestion through Spine, projection, Work, capability execution, source-system outcome, re-ingestion, verification and reconciliation. 
+The architecture records explicitly describe this closed loop from connector ingestion through Spine, projection, Work, capability execution, source-system outcome, re-ingestion, verification and reconciliation.
 
 ---
 
@@ -209,7 +209,7 @@ SPINE FABRIC
 
 The exact domain objects are hydrated according to the tenant's connected systems and business needs rather than requiring every organization to instantiate every possible object.
 
-The current tenant-schema material establishes the principle that the tenant Spine contains **business entities, object fields, roles and goals**, with connectors hydrating the schema and role-based projections determining what users can access. 
+The current tenant-schema material establishes the principle that the tenant Spine contains **business entities, object fields, roles and goals**, with connectors hydrating the schema and role-based projections determining what users can access.
 
 ---
 
@@ -331,7 +331,7 @@ Compare against Spine schema
        Canonical Data
 ```
 
-The existing architecture specifically defines the **promotion queue** for unknown objects or fields and uses approved promotion to extend the tenant schema while maintaining continuity. 
+The existing architecture specifically defines the **promotion queue** for unknown objects or fields and uses approved promotion to extend the tenant schema while maintaining continuity.
 
 This means schema evolution is itself part of Spine continuity.
 
@@ -361,16 +361,16 @@ Spine becomes the **governed cross-system business context**.
 
 It provides:
 
-* canonical representation;
-* relationships across systems;
-* organizational context;
-* evidence;
-* lineage;
-* history;
-* work state;
-* continuity;
-* projections;
-* context for humans and AI.
+- canonical representation;
+- relationships across systems;
+- organizational context;
+- evidence;
+- lineage;
+- history;
+- work state;
+- continuity;
+- projections;
+- context for humans and AI.
 
 Therefore:
 
@@ -403,17 +403,17 @@ ORGANIZATIONAL MEMORY
 
 It can contain:
 
-* business facts;
-* decisions;
-* relationships;
-* historical state;
-* approved knowledge;
-* evidence;
-* operational patterns;
-* completed Work;
-* verified outcomes.
+- business facts;
+- decisions;
+- relationships;
+- historical state;
+- approved knowledge;
+- evidence;
+- operational patterns;
+- completed Work;
+- verified outcomes.
 
-The Founder Canon distinguishes Business Context / Organizational Memory from Personal Contextual Memory and AI Continuity Memory. 
+The Founder Canon distinguishes Business Context / Organizational Memory from Personal Contextual Memory and AI Continuity Memory.
 
 ---
 
@@ -474,17 +474,17 @@ USER WORKBENCH
 
 A projection defines:
 
-* permitted entities;
-* permitted fields;
-* permitted relationships;
-* row-level access;
-* actions;
-* visibility;
-* KPI visibility;
-* Work visibility;
-* evidence visibility;
-* sensitive-field masking;
-* capability availability.
+- permitted entities;
+- permitted fields;
+- permitted relationships;
+- row-level access;
+- actions;
+- visibility;
+- KPI visibility;
+- Work visibility;
+- evidence visibility;
+- sensitive-field masking;
+- capability availability.
 
 This is how the same organizational Spine can serve:
 
@@ -534,8 +534,6 @@ HUMAN WORKBENCH
             └── Operations
 ```
 
-
-
 ---
 
 # 11. AI Workbench
@@ -553,8 +551,6 @@ TWIN WORKBENCH
 ├── Execution
 └── Results
 ```
-
-
 
 The AI Workbench receives **assembled context**, rather than unrestricted access to the entire tenant database.
 
@@ -649,19 +645,19 @@ WORK
 
 A Work record should therefore carry enough state to answer:
 
-* What business goal does this support?
-* Who owns it?
-* What entity/domain does it concern?
-* What is the current state?
-* What context was used?
-* What decision was made?
-* What AI participated?
-* What capabilities were invoked?
-* What approvals were required?
-* What actually executed?
-* What was the source-system result?
-* What evidence proves the outcome?
-* What remains unresolved?
+- What business goal does this support?
+- Who owns it?
+- What entity/domain does it concern?
+- What is the current state?
+- What context was used?
+- What decision was made?
+- What AI participated?
+- What capabilities were invoked?
+- What approvals were required?
+- What actually executed?
+- What was the source-system result?
+- What evidence proves the outcome?
+- What remains unresolved?
 
 This makes Work the durable bridge between human activity and AI activity.
 
@@ -696,7 +692,7 @@ BUSINESS GOAL
              └── Evidence
 ```
 
-The tenant schema already establishes **goals and KPIs** as first-class parts of the business context model. 
+The tenant schema already establishes **goals and KPIs** as first-class parts of the business context model.
 
 ---
 
@@ -725,7 +721,7 @@ CAPABILITY FABRIC
         └── Agent capability
 ```
 
-The architecture explicitly separates Spine continuity/state from runtime components that consume and mutate that state through governed interfaces. 
+The architecture explicitly separates Spine continuity/state from runtime components that consume and mutate that state through governed interfaces.
 
 ---
 
@@ -793,7 +789,7 @@ These are communication mechanisms, not competing sources of truth.
 | **Connector** | External application ↔ IntegrateWise  |
 | **Spine**     | Shared governed business context      |
 
-The architecture explicitly positions MCP Pool as capability resolution rather than context ownership. 
+The architecture explicitly positions MCP Pool as capability resolution rather than context ownership.
 
 ---
 
@@ -829,7 +825,7 @@ RISK / APPROVAL CHECK
                  EXECUTION
 ```
 
-The project material explicitly requires approval metadata, policy enforcement, immutable execution plans after approval and auditability. 
+The project material explicitly requires approval metadata, policy enforcement, immutable execution plans after approval and auditability.
 
 ---
 
@@ -865,7 +861,7 @@ SOURCE SYSTEM
 OUTCOME
 ```
 
-The existing acceptance material explicitly prohibits Twin from directly writing to Spine and requires governed capability execution. 
+The existing acceptance material explicitly prohibits Twin from directly writing to Spine and requires governed capability execution.
 
 ---
 
@@ -904,7 +900,7 @@ RECONCILE
         OPEN ISSUE
 ```
 
-The source material explicitly requires the external outcome to be verified, re-ingested, reconciled and reflected back into Spine before completion is treated as true. 
+The source material explicitly requires the external outcome to be verified, re-ingested, reconciled and reflected back into Spine before completion is treated as true.
 
 ---
 
@@ -1053,4 +1049,4 @@ And the final architectural doctrine remains:
 
 > **Humans govern. AI helps. Spine preserves continuity.**
 
-This keeps the product, data model, connector architecture, human/AI interaction model, capability system, governance and continuity loop as **one coherent system rather than a collection of separately evolving subsystems**. The Founder Canon explicitly frames SpineWorkspace around the shared Business Context Spine, Human Workbench, AI Workbench and distinct continuity scopes. 
+This keeps the product, data model, connector architecture, human/AI interaction model, capability system, governance and continuity loop as **one coherent system rather than a collection of separately evolving subsystems**. The Founder Canon explicitly frames SpineWorkspace around the shared Business Context Spine, Human Workbench, AI Workbench and distinct continuity scopes.

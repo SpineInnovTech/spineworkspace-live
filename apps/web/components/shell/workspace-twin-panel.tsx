@@ -14,7 +14,16 @@
 // flow through the OODA bar (workspace-ooda-bar.tsx) and the per-view
 // ContextActionSlot, governed by the Capability Resolver.
 
-import { Sparkles, ChevronRight, X, Minus, Plus, Activity, AlertTriangle, Lightbulb } from "lucide-react";
+import {
+  Sparkles,
+  ChevronRight,
+  X,
+  Minus,
+  Plus,
+  Activity,
+  AlertTriangle,
+  Lightbulb,
+} from "lucide-react";
 import { useTwin } from "@/lib/twin-context";
 import { useDepartment } from "@/components/providers/department-provider";
 import { cn } from "@/lib/utils";
@@ -37,7 +46,8 @@ const SURFACE_OBSERVATIONS: Record<string, TwinObservation[]> = {
       id: "obs-home-1",
       kind: "signal",
       label: "Pipeline gap: $380k",
-      detail: "Q3 target at risk — 3 deals need attention. Bravo Industries is the most recoverable.",
+      detail:
+        "Q3 target at risk — 3 deals need attention. Bravo Industries is the most recoverable.",
       confidence: 82,
     },
     {
@@ -73,7 +83,10 @@ const SURFACE_OBSERVATIONS: Record<string, TwinObservation[]> = {
   ],
 };
 
-const KIND_META: Record<TwinObservation["kind"], { icon: typeof Activity; label: string; color: string }> = {
+const KIND_META: Record<
+  TwinObservation["kind"],
+  { icon: typeof Activity; label: string; color: string }
+> = {
   signal: { icon: AlertTriangle, label: "Signal", color: "text-amber-400" },
   recommendation: { icon: Lightbulb, label: "Recommendation", color: "text-primary" },
   evidence: { icon: Activity, label: "Evidence", color: "text-blue-400" },
@@ -121,7 +134,8 @@ export function WorkspaceTwinPanel({ className }: { className?: string }) {
             <div className="flex flex-col">
               <span className="text-xs font-semibold text-foreground">Twin</span>
               <span className="text-[10px] text-muted-foreground">
-                {twin.twinState === "material_signal" ? "Active" : "Silent"} · {department?.name ?? "—"}
+                {twin.twinState === "material_signal" ? "Active" : "Silent"} ·{" "}
+                {department?.name ?? "—"}
               </span>
             </div>
           </div>
@@ -161,7 +175,12 @@ export function WorkspaceTwinPanel({ className }: { className?: string }) {
                   className="rounded-lg border border-border bg-background p-3 space-y-1.5"
                 >
                   <div className="flex items-center justify-between">
-                    <span className={cn("flex items-center gap-1.5 text-[11px] font-medium", meta.color)}>
+                    <span
+                      className={cn(
+                        "flex items-center gap-1.5 text-[11px] font-medium",
+                        meta.color
+                      )}
+                    >
                       <Icon className="h-3 w-3" />
                       {meta.label}
                     </span>

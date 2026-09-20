@@ -42,7 +42,11 @@ export function OpsLicensesAdapter(props: OpsLicensesAdapterProps) {
   }
   if (licenses.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Licenses unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Licenses unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only license records for this view.
       </div>
     );
@@ -95,9 +99,7 @@ export function OpsLicensesAdapter(props: OpsLicensesAdapterProps) {
                       {entity.name}
                     </button>
                   </td>
-                  <td className="p-3 text-xs">
-                    {metadataText(entity, "vendor") ?? NOT_AVAILABLE}
-                  </td>
+                  <td className="p-3 text-xs">{metadataText(entity, "vendor") ?? NOT_AVAILABLE}</td>
                   <td className="p-3 font-mono text-xs">
                     {seatsUsed !== null && seatsTotal !== null
                       ? `${seatsUsed}/${seatsTotal}`

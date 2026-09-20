@@ -40,23 +40,20 @@ interface OnboardingPostBody {
  * tenantId exists (best-effort, never fabricated as success).
  */
 export async function POST(request: NextRequest) {
-  const body: OnboardingPostBody = await request
-    .json()
-    .catch(() => ({}) as OnboardingPostBody);
+  const body: OnboardingPostBody = await request.json().catch(() => ({}) as OnboardingPostBody);
   const existing = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
 
   const state: OnboardingServerState = {
     v: 1,
     tenantId: typeof body.tenantId === "string" ? body.tenantId : (existing?.tenantId ?? null),
     steps:
-      typeof body.steps === "object" && body.steps !== null
-        ? body.steps
-        : (existing?.steps ?? {}),
+      typeof body.steps === "object" && body.steps !== null ? body.steps : (existing?.steps ?? {}),
     profile:
       typeof body.profile === "object" && body.profile !== null
         ? { ...(existing?.profile ?? {}), ...body.profile }
         : (existing?.profile ?? null),
-    completed: typeof body.completed === "boolean" ? body.completed : (existing?.completed ?? false),
+    completed:
+      typeof body.completed === "boolean" ? body.completed : (existing?.completed ?? false),
     updatedAt: new Date().toISOString(),
   };
 

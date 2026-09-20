@@ -47,14 +47,16 @@ metadata:
 ## Branch cleanup — executed 2026-08-26
 
 **Deleted:** 33 stale remote branches across 4 repos
-- `Integratewise-docs-wiki`: 5 v0/* branches
-- `v0-integratewise-core-engine`: 6 v0/* branches
-- `conductor/iw-one-auth-ecosystem`: 17 branches (claude/session-4mhrm9 + 16 v0/*)
-- `conductor/customer-zero`: 5 v0/* branches
+
+- `Integratewise-docs-wiki`: 5 v0/\* branches
+- `v0-integratewise-core-engine`: 6 v0/\* branches
+- `conductor/iw-one-auth-ecosystem`: 17 branches (claude/session-4mhrm9 + 16 v0/\*)
+- `conductor/customer-zero`: 5 v0/\* branches
 
 **Already-gone (no action):** 24 branches in `integratewise-live`, `integratewise-lg`, `iw-spine-network-mcp` — `git push --delete` returned "remote ref does not exist" because they were previously pruned or never on origin.
 
 **Conductor worktrees pruned:**
+
 - `customer-zero`: `baton-rouge` → `conductor-settings-local-toml`
 - `iw-one-auth-ecosystem`: `port-au-prince` → `workbench-requirements`, `worcester` → `review-workbench`
 

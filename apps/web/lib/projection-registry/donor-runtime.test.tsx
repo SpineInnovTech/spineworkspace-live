@@ -434,9 +434,7 @@ describe("explicit donor runtime bindings", () => {
       MARKETING_DONOR_RUNTIME_BINDINGS,
       marketingExpected
     );
-    expect([...marketingCompiled.keys()]).toEqual(
-      marketingExpected.map(donorRuntimeBindingKey)
-    );
+    expect([...marketingCompiled.keys()]).toEqual(marketingExpected.map(donorRuntimeBindingKey));
     expect(marketingCompiled.get("marketing/dashboard")).toEqual(
       expect.objectContaining({
         host: "marketing.spineworkspace.com",
@@ -527,9 +525,7 @@ describe("explicit donor runtime bindings", () => {
       FINANCE_DONOR_RUNTIME_BINDINGS,
       financeExpected
     );
-    expect([...financeCompiled.keys()]).toEqual(
-      financeExpected.map(donorRuntimeBindingKey)
-    );
+    expect([...financeCompiled.keys()]).toEqual(financeExpected.map(donorRuntimeBindingKey));
     expect(financeCompiled.get("finance/dashboard")).toEqual(
       expect.objectContaining({
         host: "finance.spineworkspace.com",
@@ -699,9 +695,7 @@ describe("explicit donor runtime bindings", () => {
       REVOPS_DONOR_RUNTIME_BINDINGS,
       revopsExpected
     );
-    expect([...revopsCompiled.keys()]).toEqual(
-      revopsExpected.map(donorRuntimeBindingKey)
-    );
+    expect([...revopsCompiled.keys()]).toEqual(revopsExpected.map(donorRuntimeBindingKey));
     expect(revopsCompiled.get("revops/dashboard")).toEqual(
       expect.objectContaining({
         host: "revops.spineworkspace.com",
@@ -769,9 +763,7 @@ describe("explicit donor runtime bindings", () => {
       SUPPORT_DONOR_RUNTIME_BINDINGS,
       supportExpected
     );
-    expect([...supportCompiled.keys()]).toEqual(
-      supportExpected.map(donorRuntimeBindingKey)
-    );
+    expect([...supportCompiled.keys()]).toEqual(supportExpected.map(donorRuntimeBindingKey));
     expect(supportCompiled.get("support/dashboard")).toEqual(
       expect.objectContaining({
         host: "support.spineworkspace.com",
@@ -843,9 +835,7 @@ describe("explicit donor runtime bindings", () => {
       CONTENT_DONOR_RUNTIME_BINDINGS,
       contentExpected
     );
-    expect([...contentCompiled.keys()]).toEqual(
-      contentExpected.map(donorRuntimeBindingKey)
-    );
+    expect([...contentCompiled.keys()]).toEqual(contentExpected.map(donorRuntimeBindingKey));
     expect(contentCompiled.get("content/dashboard")).toEqual(
       expect.objectContaining({
         host: "content.spineworkspace.com",
@@ -877,9 +867,7 @@ describe("explicit donor runtime bindings", () => {
       PERSONAL_DONOR_RUNTIME_BINDINGS,
       personalExpected
     );
-    expect([...personalCompiled.keys()]).toEqual(
-      personalExpected.map(donorRuntimeBindingKey)
-    );
+    expect([...personalCompiled.keys()]).toEqual(personalExpected.map(donorRuntimeBindingKey));
     expect(personalCompiled.get("personal/dashboard")).toEqual(
       expect.objectContaining({
         host: "personal.spineworkspace.com",
@@ -942,13 +930,8 @@ describe("explicit donor runtime bindings", () => {
       projectionId: "legal" as const,
       viewId,
     }));
-    const legalCompiled = compileDonorRuntimeBindings(
-      LEGAL_DONOR_RUNTIME_BINDINGS,
-      legalExpected
-    );
-    expect([...legalCompiled.keys()]).toEqual(
-      legalExpected.map(donorRuntimeBindingKey)
-    );
+    const legalCompiled = compileDonorRuntimeBindings(LEGAL_DONOR_RUNTIME_BINDINGS, legalExpected);
+    expect([...legalCompiled.keys()]).toEqual(legalExpected.map(donorRuntimeBindingKey));
     expect(legalCompiled.get("legal/dashboard")).toEqual(
       expect.objectContaining({
         host: "legal.spineworkspace.com",
@@ -994,9 +977,7 @@ describe("explicit donor runtime bindings", () => {
       PRODUCT_DONOR_RUNTIME_BINDINGS,
       productExpected
     );
-    expect([...productCompiled.keys()]).toEqual(
-      productExpected.map(donorRuntimeBindingKey)
-    );
+    expect([...productCompiled.keys()]).toEqual(productExpected.map(donorRuntimeBindingKey));
     expect(productCompiled.get("product/dashboard")).toEqual(
       expect.objectContaining({
         host: "product.spineworkspace.com",
@@ -1039,9 +1020,7 @@ describe("explicit donor runtime bindings", () => {
       OPERATIONS_DONOR_RUNTIME_BINDINGS,
       operationsExpected
     );
-    expect([...operationsCompiled.keys()]).toEqual(
-      operationsExpected.map(donorRuntimeBindingKey)
-    );
+    expect([...operationsCompiled.keys()]).toEqual(operationsExpected.map(donorRuntimeBindingKey));
     expect(operationsCompiled.get("operations/dashboard")).toEqual(
       expect.objectContaining({
         host: "operations.spineworkspace.com",
@@ -1078,13 +1057,7 @@ describe("explicit donor runtime bindings", () => {
     expect(getDonorRuntimeBinding("operations", "exceptions")).toBeNull();
     expect(getDonorRuntimeBinding("operations", "velocity")).toBeNull();
     expect(getDonorRuntimeBinding("operations", "initiatives")).toBeNull();
-    for (const viewId of [
-      "dashboard",
-      "projects",
-      "sla",
-      "resources",
-      "schedule",
-    ]) {
+    for (const viewId of ["dashboard", "projects", "sla", "resources", "schedule"]) {
       expect(getDonorRuntimeBinding("businessops", viewId)).toBeNull();
     }
 
@@ -1096,9 +1069,7 @@ describe("explicit donor runtime bindings", () => {
       CAMPAIGNS_DONOR_RUNTIME_BINDINGS,
       campaignsExpected
     );
-    expect([...campaignsCompiled.keys()]).toEqual(
-      campaignsExpected.map(donorRuntimeBindingKey)
-    );
+    expect([...campaignsCompiled.keys()]).toEqual(campaignsExpected.map(donorRuntimeBindingKey));
     expect(campaignsCompiled.get("campaigns/dashboard")).toEqual(
       expect.objectContaining({
         host: "campaigns.spineworkspace.com",
@@ -1145,12 +1116,10 @@ describe("explicit donor runtime bindings", () => {
       expect(getDonorRuntimeBinding("campaigns", viewId)).toBeNull();
     }
 
-    const knowledgeManagementExpected = REVIEWED_KNOWLEDGE_MANAGEMENT_VIEW_IDS.map(
-      (viewId) => ({
-        projectionId: "knowledge-management" as const,
-        viewId,
-      })
-    );
+    const knowledgeManagementExpected = REVIEWED_KNOWLEDGE_MANAGEMENT_VIEW_IDS.map((viewId) => ({
+      projectionId: "knowledge-management" as const,
+      viewId,
+    }));
     const knowledgeManagementCompiled = compileDonorRuntimeBindings(
       KNOWLEDGE_MANAGEMENT_DONOR_RUNTIME_BINDINGS,
       knowledgeManagementExpected
@@ -1200,12 +1169,10 @@ describe("explicit donor runtime bindings", () => {
       expect(getDonorRuntimeBinding("knowledge-management", viewId)).toBeNull();
     }
 
-    const businessIntelligenceExpected = REVIEWED_BUSINESS_INTELLIGENCE_VIEW_IDS.map(
-      (viewId) => ({
-        projectionId: "business-intelligence" as const,
-        viewId,
-      })
-    );
+    const businessIntelligenceExpected = REVIEWED_BUSINESS_INTELLIGENCE_VIEW_IDS.map((viewId) => ({
+      projectionId: "business-intelligence" as const,
+      viewId,
+    }));
     const businessIntelligenceCompiled = compileDonorRuntimeBindings(
       BUSINESS_INTELLIGENCE_DONOR_RUNTIME_BINDINGS,
       businessIntelligenceExpected
@@ -1257,13 +1224,8 @@ describe("explicit donor runtime bindings", () => {
       projectionId: "ops" as const,
       viewId,
     }));
-    const opsCompiled = compileDonorRuntimeBindings(
-      OPS_DONOR_RUNTIME_BINDINGS,
-      opsExpected
-    );
-    expect([...opsCompiled.keys()]).toEqual(
-      opsExpected.map(donorRuntimeBindingKey)
-    );
+    const opsCompiled = compileDonorRuntimeBindings(OPS_DONOR_RUNTIME_BINDINGS, opsExpected);
+    expect([...opsCompiled.keys()]).toEqual(opsExpected.map(donorRuntimeBindingKey));
     expect(opsCompiled.get("ops/dashboard")).toEqual(
       expect.objectContaining({
         host: "ops.spineworkspace.com",
@@ -1313,9 +1275,7 @@ describe("explicit donor runtime bindings", () => {
       BRANDSTORE_DONOR_RUNTIME_BINDINGS,
       brandstoreExpected
     );
-    expect([...brandstoreCompiled.keys()]).toEqual(
-      brandstoreExpected.map(donorRuntimeBindingKey)
-    );
+    expect([...brandstoreCompiled.keys()]).toEqual(brandstoreExpected.map(donorRuntimeBindingKey));
     expect(brandstoreCompiled.get("brandstore/content-library")).toEqual(
       expect.objectContaining({
         host: "brandstore.spineworkspace.com",
@@ -1364,9 +1324,7 @@ describe("explicit donor runtime bindings", () => {
       FOUNDER_DONOR_RUNTIME_BINDINGS,
       founderExpected
     );
-    expect([...founderCompiled.keys()]).toEqual(
-      founderExpected.map(donorRuntimeBindingKey)
-    );
+    expect([...founderCompiled.keys()]).toEqual(founderExpected.map(donorRuntimeBindingKey));
     expect(founderCompiled.get("founder/strategic-hub")).toEqual(
       expect.objectContaining({
         host: "founder.spineworkspace.com",
@@ -1707,10 +1665,7 @@ describe("explicit donor runtime bindings", () => {
       projectionId: "account-success" as const,
       viewId,
     }));
-    const compiled = compileDonorRuntimeBindings(
-      ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS,
-      expected
-    );
+    const compiled = compileDonorRuntimeBindings(ACCOUNT_SUCCESS_DONOR_RUNTIME_BINDINGS, expected);
     expect([...compiled.keys()]).toEqual(expected.map(donorRuntimeBindingKey));
     expect(compiled.get("account-success/at-risk")).toEqual(
       expect.objectContaining({
@@ -2049,9 +2004,7 @@ describe("explicit donor runtime bindings", () => {
   it("resolves the cs host alias to the canonical account-success projection without a parallel registry", () => {
     expect(resolveProjectionFromHost("cs.spineworkspace.com")).toBe("account-success");
     expect(resolveProjectionFromHost("cs.spineworkspace.com:443")).toBe("account-success");
-    expect(resolveProjectionFromHost("account-success.spineworkspace.com")).toBe(
-      "account-success"
-    );
+    expect(resolveProjectionFromHost("account-success.spineworkspace.com")).toBe("account-success");
     // The alias carries no binding catalog of its own — lookups under the alias
     // id fail closed; only the canonical projection id resolves a binding.
     expect(getDonorRuntimeBinding("cs", "at-risk")).toBeNull();
@@ -2242,11 +2195,7 @@ describe("AtRiskAdapter", () => {
   });
 
   it("surfaces read continuity and stale state", () => {
-    renderAtRisk(
-      [account("acct-1", "Acme", { health_score: 40 })],
-      [],
-      vi.fn()
-    );
+    renderAtRisk([account("acct-1", "Acme", { health_score: 40 })], [], vi.fn());
     expect(screen.getByText("Current")).toBeTruthy();
     const staleNow = new Date("2026-08-09T20:00:00.000Z");
     render(
@@ -3349,8 +3298,7 @@ describe("TasksAdapter", () => {
       task("t-verbatim", "Marked by source", { status: "overdue" }),
     ]);
     const rows = screen.getAllByRole("row").slice(1);
-    const rowFor = (name: string) =>
-      rows.find((row) => within(row).queryByText(name) !== null)!;
+    const rowFor = (name: string) => rows.find((row) => within(row).queryByText(name) !== null)!;
     // Open tasks sort before terminal; the derived Overdue badge appears only
     // on the open past-due task — verbatim "overdue" renders as status, and a
     // missing status never gets an inferred overdue or completion state.
@@ -3448,9 +3396,7 @@ describe("InitiativesAdapter", () => {
     ]);
     // Grouping, verbatim evidence, and disclosure are the contract — copy text
     // may vary, so assertions target semantics rather than exact labels.
-    expect(
-      screen.getAllByText(/authorized initiative/).length
-    ).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/authorized initiative/).length).toBeGreaterThanOrEqual(1);
     const execution = screen.getByRole("region", { name: "Execution initiatives" });
     expect(within(execution).getByText("Adoption sprint")).toBeTruthy();
     expect(within(execution).getByText("On Track")).toBeTruthy();
@@ -3462,9 +3408,7 @@ describe("InitiativesAdapter", () => {
     expect(screen.getByRole("region", { name: "Planning initiatives" })).toBeTruthy();
     const unspecified = screen.getByRole("region", { name: "Unspecified initiatives" });
     expect(within(unspecified).getByText("Untracked work")).toBeTruthy();
-    expect(
-      screen.getAllByText(/without a (phase|status)/).length
-    ).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/without a (phase|status)/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByLabelText("Initiatives continuity")).toBeTruthy();
   });
 
@@ -3561,9 +3505,7 @@ describe("StrategicObjectivesAdapter", () => {
     expect(within(unspecified).getByText(/^95%.*progress$/)).toBeTruthy();
     expect(within(unspecified).queryByText(/Green|Amber|Red/)).toBeNull();
     expect(screen.getAllByText(/without a pillar/).length).toBeGreaterThanOrEqual(1);
-    expect(
-      screen.getAllByText(/without a health indicator/).length
-    ).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/without a health indicator/).length).toBeGreaterThanOrEqual(1);
   });
 
   it("renders an honest empty state", () => {
@@ -3573,9 +3515,7 @@ describe("StrategicObjectivesAdapter", () => {
 
   it("fails closed when the authorized payload mixes entity kinds", () => {
     renderObjectives([{ ...objective("o-x", "Wrong kind", {}), entity_type: "initiative" }]);
-    expect(
-      screen.getByRole("status", { name: "Strategic objectives unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Strategic objectives unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -3686,9 +3626,7 @@ describe("StakeholderOutcomesAdapter", () => {
 
   it("fails closed when the authorized payload mixes entity kinds", () => {
     renderOutcomes([{ ...outcome("o-x", "Wrong kind", {}), entity_type: "risk" }]);
-    expect(
-      screen.getByRole("status", { name: "Stakeholder outcomes unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Stakeholder outcomes unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -3766,7 +3704,9 @@ describe("RiskMatrixAdapter", () => {
     renderRisks();
     const outside = screen.getByRole("region", { name: "Risks outside the matrix" });
     expect(within(outside).getByText("Uncoordinated exposure")).toBeTruthy();
-    expect(within(outside).getByText(/Likelihood: Not available · Impact: Not available/)).toBeTruthy();
+    expect(
+      within(outside).getByText(/Likelihood: Not available · Impact: Not available/)
+    ).toBeTruthy();
     expect(screen.getByText(/1 outside the matrix/)).toBeTruthy();
   });
 
@@ -3864,7 +3804,9 @@ describe("InsightsAdapter", () => {
   it("preserves provenance verbatim: type, status, generated date, source, confidence, evidence", () => {
     renderInsights();
     expect(screen.getByText("Insight truth")).toBeTruthy();
-    const item = screen.getByRole("button", { name: "Select Expansion window detected" }).closest("li")!;
+    const item = screen
+      .getByRole("button", { name: "Select Expansion window detected" })
+      .closest("li")!;
     const scope = within(item);
     expect(scope.getByText("opportunity")).toBeTruthy();
     expect(scope.getByText("New")).toBeTruthy();
@@ -3974,8 +3916,7 @@ describe("DashboardAdapter", () => {
     // 4 accounts, 3 scored, avg = round((92+68+41)/3) = 67
     expect(
       screen.getByText(
-        (_content, el) =>
-          el?.textContent === "4 authorized accounts · 3 scored · 1 without a score"
+        (_content, el) => el?.textContent === "4 authorized accounts · 3 scored · 1 without a score"
       )
     ).toBeTruthy();
     expect(screen.getByText("67")).toBeTruthy();
@@ -3999,8 +3940,7 @@ describe("DashboardAdapter", () => {
     renderDashboard([account("a-x", "Unmeasured Co", {})]);
     expect(
       screen.getByText(
-        (_content, el) =>
-          el?.textContent === "1 authorized account · 0 scored · 1 without a score"
+        (_content, el) => el?.textContent === "1 authorized account · 0 scored · 1 without a score"
       )
     ).toBeTruthy();
     const dist = screen.getByLabelText("Health distribution");
@@ -4009,9 +3949,7 @@ describe("DashboardAdapter", () => {
     expect(within(rows[3]).getByText("1")).toBeTruthy();
     // No authorized scores → no average, no ARR sum, no lowest-scored list
     expect(screen.getAllByText("Not available").length).toBeGreaterThanOrEqual(2);
-    expect(
-      screen.getByText("No authorized health scores were returned.")
-    ).toBeTruthy();
+    expect(screen.getByText("No authorized health scores were returned.")).toBeTruthy();
   });
 
   it("does not recompute health or renewal state from unrelated evidence", () => {
@@ -4108,9 +4046,7 @@ describe("AccountsAdapter", () => {
     expect(within(row).getByText("$120,000")).toBeTruthy();
     expect(within(row).getByText("Maya")).toBeTruthy();
     expect(within(row).getByText("Nov 1, 2026")).toBeTruthy();
-    expect(
-      screen.getByText(/1 without a score · 2 without a renewal date/)
-    ).toBeTruthy();
+    expect(screen.getByText(/1 without a score · 2 without a renewal date/)).toBeTruthy();
     expect(screen.getByLabelText("Accounts continuity")).toBeTruthy();
   });
 
@@ -4122,9 +4058,7 @@ describe("AccountsAdapter", () => {
   });
 
   it("never derives health or risk state from the portfolio summary", () => {
-    renderAccounts([
-      account("a-x", "Unscored Co", { arr: 500000, open_incidents: 9 }),
-    ]);
+    renderAccounts([account("a-x", "Unscored Co", { arr: 500000, open_incidents: 9 })]);
     const row = screen.getByRole("row", { name: /Unscored Co/ });
     // High ARR and unrelated incident metadata do not synthesize a score or band.
     expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(3);
@@ -4223,9 +4157,7 @@ describe("AccountMasterAdapter", () => {
     expect(scope.getByText("-6")).toBeTruthy();
     expect(scope.getByText(/\$240,000 \/ \$240,000/)).toBeTruthy();
     expect(scope.getByText("Anna Schmidt")).toBeTruthy();
-    expect(
-      scope.getByText(/CSM Maya Chen · AE Raj Patel · SA Lee Kim/)
-    ).toBeTruthy();
+    expect(scope.getByText(/CSM Maya Chen · AE Raj Patel · SA Lee Kim/)).toBeTruthy();
     expect(screen.getByLabelText("Account master continuity")).toBeTruthy();
   });
 
@@ -4264,9 +4196,7 @@ describe("AccountMasterAdapter", () => {
 
   it("fails closed when the authorized payload mixes entity kinds", () => {
     renderMaster([{ ...account("am-x", "Wrong kind", {}), entity_type: "insight" }]);
-    expect(
-      screen.getByRole("status", { name: "Account records unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Account records unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -4335,7 +4265,9 @@ describe("ProjectsAdapter", () => {
     renderProjects();
     expect(screen.getByText("Project truth")).toBeTruthy();
     const group = screen.getByLabelText("Status: in-progress");
-    const item = within(group).getByRole("button", { name: "Select Onboarding rollout" }).closest("li")!;
+    const item = within(group)
+      .getByRole("button", { name: "Select Onboarding rollout" })
+      .closest("li")!;
     const scope = within(item);
     expect(scope.getByText("Complete workspace onboarding")).toBeTruthy();
     expect(scope.getByText(/Acme Corp · Maya/)).toBeTruthy();
@@ -4375,7 +4307,9 @@ describe("ProjectsAdapter", () => {
   it("discloses missing evidence instead of fabricating completion", () => {
     renderProjects();
     const group = screen.getByLabelText("Status: Unspecified");
-    const item = within(group).getByRole("button", { name: "Select Unstatused effort" }).closest("li")!;
+    const item = within(group)
+      .getByRole("button", { name: "Select Unstatused effort" })
+      .closest("li")!;
     const scope = within(item);
     expect(scope.getAllByText(/Not available/).length).toBeGreaterThanOrEqual(2);
     expect(scope.queryByText(/^0%|0 tasks|in-progress|planning/i)).toBeNull();
@@ -4568,9 +4502,7 @@ describe("AccountTeamAdapter", () => {
     expect(within(row).getByText("active")).toBeTruthy();
     expect(within(row).getByText(/last Aug 5, 2026/)).toBeTruthy();
     expect(within(row).getByText(/Renewals · Escalations/)).toBeTruthy();
-    expect(
-      screen.getByText(/1 without an account linkage · 2 without a status/)
-    ).toBeTruthy();
+    expect(screen.getByText(/1 without an account linkage · 2 without a status/)).toBeTruthy();
     expect(screen.getByLabelText("Account team continuity")).toBeTruthy();
   });
 
@@ -4672,9 +4604,7 @@ describe("PeopleTeamAdapter", () => {
     expect(within(row).getByText("$450,000")).toBeTruthy();
     expect(within(row).getByText("71")).toBeTruthy();
     expect(within(row).getByText(/1 at risk/)).toBeTruthy();
-    expect(
-      screen.getByText(/2 without a status · 1 without assigned accounts/)
-    ).toBeTruthy();
+    expect(screen.getByText(/2 without a status · 1 without assigned accounts/)).toBeTruthy();
     expect(screen.getByLabelText("People team continuity")).toBeTruthy();
   });
 
@@ -4966,9 +4896,7 @@ describe("BusinessContextAdapter", () => {
 
   it("fails closed when the authorized payload mixes entity kinds", () => {
     renderContext([{ ...contextAccount("acct-x", "Wrong kind", {}), entity_type: "risk" }]);
-    expect(
-      screen.getByRole("status", { name: "Business context unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Business context unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -5454,11 +5382,7 @@ describe("SalesDealsAdapter", () => {
     salesEntity("deal-3", "deal", "Initech New Logo", {}),
   ];
 
-  function renderDeals(
-    entities = fixture,
-    onSelect = vi.fn(),
-    selectedId: string | null = null
-  ) {
+  function renderDeals(entities = fixture, onSelect = vi.fn(), selectedId: string | null = null) {
     render(
       <SalesDealsAdapter
         entities={entities}
@@ -5702,7 +5626,8 @@ describe("CsAccountsHubAdapter", () => {
     );
     expect(header.textContent).toContain("1 without a status");
     const disclosure = screen.getByText(
-      (_, el) => el?.tagName === "P" && (el.textContent ?? "").includes("without a last-touch record")
+      (_, el) =>
+        el?.tagName === "P" && (el.textContent ?? "").includes("without a last-touch record")
     );
     expect(disclosure.textContent).toContain("2 of 3");
     const quiet = screen.getByRole("row", { name: /Quiet Corp/ });
@@ -5978,9 +5903,7 @@ describe("SalesActivitiesAdapter", () => {
         touch_streak: 12,
       }),
     ]);
-    expect(
-      screen.queryByText(/engaged|healthy|momentum|streak|accelerat|hot/i)
-    ).toBeNull();
+    expect(screen.queryByText(/engaged|healthy|momentum|streak|accelerat|hot/i)).toBeNull();
   });
 
   it("discloses missing outcome rather than calling it unsuccessful", () => {
@@ -6066,7 +5989,9 @@ describe("SalesSequencesAdapter", () => {
       }),
     ]);
     // 40/100 replied and 20/100 converted must never appear as computed rates.
-    expect(screen.queryByText(/40%|20%|response rate|reply rate|conversion|effectiveness|roi/i)).toBeNull();
+    expect(
+      screen.queryByText(/40%|20%|response rate|reply rate|conversion|effectiveness|roi/i)
+    ).toBeNull();
     expect(screen.getByText("100")).toBeTruthy();
     expect(screen.getByText("40")).toBeTruthy();
   });
@@ -6302,11 +6227,7 @@ describe("SalesClientsAdapter", () => {
     salesEntity("cl-3", "account", "Bare Client", {}),
   ];
 
-  function renderClients(
-    entities = fixture,
-    onSelect = vi.fn(),
-    selectedId: string | null = null
-  ) {
+  function renderClients(entities = fixture, onSelect = vi.fn(), selectedId: string | null = null) {
     render(
       <SalesClientsAdapter
         entities={entities}
@@ -6390,11 +6311,7 @@ describe("SalesClientDetailAdapter", () => {
     salesEntity("cd-2", "account", "Bare Client", {}),
   ];
 
-  function renderDetail(
-    entities = fixture,
-    onSelect = vi.fn(),
-    selectedId: string | null = null
-  ) {
+  function renderDetail(entities = fixture, onSelect = vi.fn(), selectedId: string | null = null) {
     render(
       <SalesClientDetailAdapter
         entities={entities}
@@ -6534,9 +6451,7 @@ describe("SalesAnalyticsAdapter", () => {
 describe("Sales — remaining-view disposition audit", () => {
   const manifest = getProjection("sales");
   const bound = new Set<string>(REVIEWED_SALES_VIEW_IDS);
-  const dispositions = new Map(
-    SALES_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
-  );
+  const dispositions = new Map(SALES_VIEW_DISPOSITIONS.map((record) => [record.viewId, record]));
 
   it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
     const missing: string[] = [];
@@ -6558,10 +6473,7 @@ describe("Sales — remaining-view disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...SALES_VIEW_DISPOSITIONS,
-      ...SALES_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...SALES_VIEW_DISPOSITIONS, ...SALES_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -6588,9 +6500,7 @@ describe("Sales — remaining-view disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      SALES_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(SALES_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -6624,8 +6534,20 @@ describe("MarketingDashboardAdapter", () => {
 
   function renderDashboard(
     records = [
-      metric("m-1", "MQLs", { metric_name: "MQLs", value: 412, unit: "count", period: "August", trend: "up" }),
-      metric("m-2", "SQL conversion", { metric_name: "SQL conversion", value: 24, unit: "%", period: "August", trend: "flat" }),
+      metric("m-1", "MQLs", {
+        metric_name: "MQLs",
+        value: 412,
+        unit: "count",
+        period: "August",
+        trend: "up",
+      }),
+      metric("m-2", "SQL conversion", {
+        metric_name: "SQL conversion",
+        value: 24,
+        unit: "%",
+        period: "August",
+        trend: "flat",
+      }),
       metric("m-3", "Bare metric", {}),
     ],
     onSelect = vi.fn()
@@ -6707,15 +6629,20 @@ describe("CampaignsAdapter", () => {
 
   function renderCampaigns(
     records = [
-      campaign("c-1", "Q3 Outbound", {
-        channel: "email",
-        start_date: "2026-07-01T00:00:00.000Z",
-        end_date: "2026-09-30T00:00:00.000Z",
-        budget: 48000,
-        leads_generated: 312,
-        pipeline_generated: 620000,
-        progress: 65,
-      }, "active"),
+      campaign(
+        "c-1",
+        "Q3 Outbound",
+        {
+          channel: "email",
+          start_date: "2026-07-01T00:00:00.000Z",
+          end_date: "2026-09-30T00:00:00.000Z",
+          budget: 48000,
+          leads_generated: 312,
+          pipeline_generated: 620000,
+          progress: 65,
+        },
+        "active"
+      ),
       campaign("c-2", "Webinar series", { channel: "webinar" }, "paused"),
       campaign("c-3", "Bare campaign", {}),
     ],
@@ -6759,12 +6686,17 @@ describe("CampaignsAdapter", () => {
 
   it("never derives progress from dates or spend", () => {
     renderCampaigns([
-      campaign("c-x", "Long runner", {
-        start_date: "2026-01-01T00:00:00.000Z",
-        end_date: "2026-12-31T00:00:00.000Z",
-        budget: 90000,
-        spend_to_date: 45000,
-      }, "active"),
+      campaign(
+        "c-x",
+        "Long runner",
+        {
+          start_date: "2026-01-01T00:00:00.000Z",
+          end_date: "2026-12-31T00:00:00.000Z",
+          budget: 90000,
+          spend_to_date: 45000,
+        },
+        "active"
+      ),
     ]);
     const card = screen.getByRole("button", { name: "Select Long runner" }).closest("article")!;
     expect(within(card).getByText("Progress").nextSibling?.textContent).toBe("Not available");
@@ -6812,13 +6744,18 @@ describe("LeadsAdapter", () => {
 
   function renderLeads(
     records = [
-      lead("l-1", "Priya Nair", {
-        company: "Acme Corp",
-        email: "priya@acme.example",
-        source: "webinar",
-        score: 82,
-        last_activity: "2026-08-07T00:00:00.000Z",
-      }, "qualified"),
+      lead(
+        "l-1",
+        "Priya Nair",
+        {
+          company: "Acme Corp",
+          email: "priya@acme.example",
+          source: "webinar",
+          score: 82,
+          last_activity: "2026-08-07T00:00:00.000Z",
+        },
+        "qualified"
+      ),
       lead("l-2", "Sam Ortiz", { company: "Globex", source: "referral" }, "new"),
       lead("l-3", "Bare Lead", {}),
     ],
@@ -6853,7 +6790,10 @@ describe("LeadsAdapter", () => {
 
   it("never treats a missing score as cold or recency as engagement", () => {
     renderLeads([
-      lead("l-x", "No Score", { last_activity: "2026-08-09T00:00:00.000Z", engagement_heat: "hot" }),
+      lead("l-x", "No Score", {
+        last_activity: "2026-08-09T00:00:00.000Z",
+        engagement_heat: "hot",
+      }),
     ]);
     const row = screen.getByRole("row", { name: /No Score/ });
     expect(within(row).getAllByText("Not available").length).toBeGreaterThanOrEqual(3);
@@ -6898,15 +6838,20 @@ describe("FormsAdapter", () => {
 
   function renderForms(
     records = [
-      form("f-1", "Demo request", {
-        type: "contact",
-        views: 1840,
-        submissions: 210,
-        conversion_rate: 11.4,
-        fields: ["name", "email", "company"],
-        last_submission: "2026-08-08T00:00:00.000Z",
-        crm_connected: "hubspot",
-      }, "live"),
+      form(
+        "f-1",
+        "Demo request",
+        {
+          type: "contact",
+          views: 1840,
+          submissions: 210,
+          conversion_rate: 11.4,
+          fields: ["name", "email", "company"],
+          last_submission: "2026-08-08T00:00:00.000Z",
+          crm_connected: "hubspot",
+        },
+        "live"
+      ),
       form("f-2", "Newsletter", { type: "signup", views: 900, submissions: 45 }, "live"),
       form("f-3", "Bare form", {}),
     ],
@@ -7001,14 +6946,19 @@ describe("EmailStudioAdapter", () => {
 
   function renderStudio(
     records = [
-      campaign("e-1", "August newsletter", {
-        type: "newsletter",
-        sent: 4200,
-        opens: 1810,
-        clicks: 260,
-        bounces: 38,
-        date: "2026-08-05T00:00:00.000Z",
-      }, "sent"),
+      campaign(
+        "e-1",
+        "August newsletter",
+        {
+          type: "newsletter",
+          sent: 4200,
+          opens: 1810,
+          clicks: 260,
+          bounces: 38,
+          date: "2026-08-05T00:00:00.000Z",
+        },
+        "sent"
+      ),
       campaign("e-2", "Bare campaign", {}),
     ],
     onSelect = vi.fn()
@@ -7094,15 +7044,20 @@ describe("ContentAdapter", () => {
 
   function renderContent(
     records = [
-      asset("a-1", "Launch recap post", {
-        type: "blog",
-        platform: "website",
-        published_at: "2026-08-02T00:00:00.000Z",
-        views: 5400,
-        shares: 88,
-        engagement: 4.1,
-        tags: ["launch", "recap"],
-      }, "published"),
+      asset(
+        "a-1",
+        "Launch recap post",
+        {
+          type: "blog",
+          platform: "website",
+          published_at: "2026-08-02T00:00:00.000Z",
+          views: 5400,
+          shares: 88,
+          engagement: 4.1,
+          tags: ["launch", "recap"],
+        },
+        "published"
+      ),
       asset("a-2", "Draft thread", { type: "social", platform: "linkedin" }),
       asset("a-3", "Bare asset", {}),
     ],
@@ -7282,16 +7237,21 @@ describe("WebsiteAdapter", () => {
 
   function renderWebsite(
     records = [
-      page("w-1", "Pricing page", {
-        slug: "/pricing",
-        page_type: "landing",
-        views: 12400,
-        unique_visitors: 8300,
-        bounce_rate: 41.2,
-        conversions: 310,
-        seo_score: 88,
-        published_at: "2026-07-20T00:00:00.000Z",
-      }, "published"),
+      page(
+        "w-1",
+        "Pricing page",
+        {
+          slug: "/pricing",
+          page_type: "landing",
+          views: 12400,
+          unique_visitors: 8300,
+          bounce_rate: 41.2,
+          conversions: 310,
+          seo_score: 88,
+          published_at: "2026-07-20T00:00:00.000Z",
+        },
+        "published"
+      ),
       page("w-2", "Bare page", {}),
     ],
     onSelect = vi.fn()
@@ -7574,10 +7534,7 @@ describe("Marketing — remaining-view disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...MARKETING_VIEW_DISPOSITIONS,
-      ...MARKETING_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...MARKETING_VIEW_DISPOSITIONS, ...MARKETING_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -7604,9 +7561,7 @@ describe("Marketing — remaining-view disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      MARKETING_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(MARKETING_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -7831,14 +7786,19 @@ describe("ExpensesAdapter", () => {
 
   function renderExpenses(
     records = [
-      expense("e-1", "AWS August", {
-        vendor: "AWS Web Services",
-        category: "infrastructure",
-        amount: 45210,
-        share: 31.5,
-        date: "2026-08-05T00:00:00.000Z",
-        currency: "USD",
-      }, "posted"),
+      expense(
+        "e-1",
+        "AWS August",
+        {
+          vendor: "AWS Web Services",
+          category: "infrastructure",
+          amount: 45210,
+          share: 31.5,
+          date: "2026-08-05T00:00:00.000Z",
+          currency: "USD",
+        },
+        "posted"
+      ),
       expense("e-2", "Bare expense", {}),
     ],
     onSelect = vi.fn()
@@ -7919,14 +7879,19 @@ describe("InvoicesAdapter", () => {
 
   function renderInvoices(
     records = [
-      invoice("i-1", "INV-089", {
-        invoice_number: "INV-24-089",
-        customer_name: "Acme Corp",
-        amount: 45210,
-        due_date: "2026-08-09T00:00:00.000Z",
-        issue_date: "2026-07-25T00:00:00.000Z",
-        currency: "USD",
-      }, "sent"),
+      invoice(
+        "i-1",
+        "INV-089",
+        {
+          invoice_number: "INV-24-089",
+          customer_name: "Acme Corp",
+          amount: 45210,
+          due_date: "2026-08-09T00:00:00.000Z",
+          issue_date: "2026-07-25T00:00:00.000Z",
+          currency: "USD",
+        },
+        "sent"
+      ),
       invoice("i-2", "Bare invoice", {}),
     ],
     onSelect = vi.fn()
@@ -8008,19 +7973,29 @@ describe("InvoiceApprovalsAdapter", () => {
 
   function renderApprovals(
     records = [
-      invoice("a-1", "INV-091", {
-        invoice_number: "INV-24-091",
-        vendor: "Salesforce",
-        amount: 12400,
-        due_date: "2026-08-12T00:00:00.000Z",
-        submitted_by: "J. Rivera",
-        currency: "USD",
-      }, "pending"),
-      invoice("a-2", "INV-092", {
-        invoice_number: "INV-24-092",
-        vendor: "WeWork",
-        amount: 28500,
-      }, "approved"),
+      invoice(
+        "a-1",
+        "INV-091",
+        {
+          invoice_number: "INV-24-091",
+          vendor: "Salesforce",
+          amount: 12400,
+          due_date: "2026-08-12T00:00:00.000Z",
+          submitted_by: "J. Rivera",
+          currency: "USD",
+        },
+        "pending"
+      ),
+      invoice(
+        "a-2",
+        "INV-092",
+        {
+          invoice_number: "INV-24-092",
+          vendor: "WeWork",
+          amount: 28500,
+        },
+        "approved"
+      ),
       invoice("a-3", "Bare invoice", {}),
     ],
     onSelect = vi.fn()
@@ -8145,11 +8120,7 @@ describe("BudgetsAdapter", () => {
   });
 
   it("never recomputes remaining or utilization", () => {
-    renderBudgets(
-      [
-        budget("b-9", "Partial", { allocated: 1000, spent: 400, currency: "USD" }),
-      ]
-    );
+    renderBudgets([budget("b-9", "Partial", { allocated: 1000, spent: 400, currency: "USD" })]);
     const row = screen.getByRole("row", { name: /Partial/ });
     // 1000−400=600 and 40% must NOT appear — only authorized figures render.
     expect(within(row).queryByText("$600")).toBeNull();
@@ -8333,7 +8304,9 @@ describe("ReportsAdapter", () => {
 
   it("never fabricates margin, collections, or cashflow roll-ups", () => {
     renderReports();
-    expect(screen.queryByText(/gross margin|net margin|collections rate|operating cashflow/i)).toBeNull();
+    expect(
+      screen.queryByText(/gross margin|net margin|collections rate|operating cashflow/i)
+    ).toBeNull();
   });
 
   it("discloses missing period, generation date, and summary honestly", () => {
@@ -8429,9 +8402,7 @@ describe("PayrollAdapter", () => {
   });
 
   it("never recomputes net from gross minus deductions", () => {
-    renderPayroll([
-      payroll("p-1", "Partial", { gross: 5000, deductions: 800, currency: "USD" }),
-    ]);
+    renderPayroll([payroll("p-1", "Partial", { gross: 5000, deductions: 800, currency: "USD" })]);
     expect(screen.getByText("$5,000")).toBeTruthy();
     expect(screen.getByText("$800")).toBeTruthy();
     const cells = screen.getAllByText("Not available");
@@ -8714,9 +8685,7 @@ describe("ComplianceAdapter", () => {
 describe("Finance — remaining-view disposition audit", () => {
   const manifest = getProjection("finance");
   const bound = new Set<string>(REVIEWED_FINANCE_VIEW_IDS);
-  const dispositions = new Map(
-    FINANCE_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
-  );
+  const dispositions = new Map(FINANCE_VIEW_DISPOSITIONS.map((record) => [record.viewId, record]));
 
   it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
     const missing: string[] = [];
@@ -8738,10 +8707,7 @@ describe("Finance — remaining-view disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...FINANCE_VIEW_DISPOSITIONS,
-      ...FINANCE_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...FINANCE_VIEW_DISPOSITIONS, ...FINANCE_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -8768,9 +8734,7 @@ describe("Finance — remaining-view disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      FINANCE_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(FINANCE_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -8875,14 +8839,19 @@ describe("RoadmapAdapter", () => {
 
   function renderRoadmap(
     records = [
-      item("r-1", "Mobile sync", {
-        quarter: "Q3 2026",
-        theme: "Platform",
-        owner: "Priya",
-        priority: "high",
-        effort: "L",
-        description: "Offline-first sync engine",
-      }, "in_progress"),
+      item(
+        "r-1",
+        "Mobile sync",
+        {
+          quarter: "Q3 2026",
+          theme: "Platform",
+          owner: "Priya",
+          priority: "high",
+          effort: "L",
+          description: "Offline-first sync engine",
+        },
+        "in_progress"
+      ),
       item("r-2", "Bare item", {}),
     ],
     onSelect = vi.fn()
@@ -8951,12 +8920,17 @@ describe("FeaturesAdapter", () => {
 
   function renderFeatures(
     records = [
-      feature("f-1", "SSO enforcement", {
-        feature_id: "FEAT-112",
-        progress: 65,
-        owner: "Dana",
-        team: "Platform",
-      }, "in_progress"),
+      feature(
+        "f-1",
+        "SSO enforcement",
+        {
+          feature_id: "FEAT-112",
+          progress: 65,
+          owner: "Dana",
+          team: "Platform",
+        },
+        "in_progress"
+      ),
       feature("f-2", "Bare feature", {}),
     ],
     onSelect = vi.fn()
@@ -9029,13 +9003,18 @@ describe("SprintsAdapter", () => {
 
   function renderSprints(
     records = [
-      sprint("s-1", "Sprint 42", {
-        committed_points: 40,
-        completed_points: 34,
-        goal: "Ship sync beta",
-        start_date: "2026-08-03T00:00:00.000Z",
-        end_date: "2026-08-14T00:00:00.000Z",
-      }, "active"),
+      sprint(
+        "s-1",
+        "Sprint 42",
+        {
+          committed_points: 40,
+          completed_points: 34,
+          goal: "Ship sync beta",
+          start_date: "2026-08-03T00:00:00.000Z",
+          end_date: "2026-08-14T00:00:00.000Z",
+        },
+        "active"
+      ),
       sprint("s-2", "Bare sprint", {}),
     ],
     onSelect = vi.fn()
@@ -9094,7 +9073,12 @@ describe("SprintsAdapter", () => {
 });
 
 describe("DeploymentsAdapter", () => {
-  function deployment(id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+  function deployment(
+    id: string,
+    name: string,
+    metadata: Record<string, unknown>,
+    status?: string
+  ) {
     return {
       id,
       entity_type: "deployment",
@@ -9109,11 +9093,16 @@ describe("DeploymentsAdapter", () => {
 
   function renderDeployments(
     records = [
-      deployment("d-1", "API gateway rollout", {
-        version: "v2.14.0",
-        environment: "production",
-        deployed_at: "2026-08-08T16:00:00.000Z",
-      }, "deployed"),
+      deployment(
+        "d-1",
+        "API gateway rollout",
+        {
+          version: "v2.14.0",
+          environment: "production",
+          deployed_at: "2026-08-08T16:00:00.000Z",
+        },
+        "deployed"
+      ),
       deployment("d-2", "Bare deployment", {}),
     ],
     onSelect = vi.fn()
@@ -9186,12 +9175,17 @@ describe("CodeReviewsAdapter", () => {
 
   function renderReviews(
     records = [
-      review("cr-1", "Add retry policy", {
-        author: "Kai",
-        reviewer: "Mira",
-        branch: "feat/retry-policy",
-        updated_at: "2026-08-08T10:00:00.000Z",
-      }, "open"),
+      review(
+        "cr-1",
+        "Add retry policy",
+        {
+          author: "Kai",
+          reviewer: "Mira",
+          branch: "feat/retry-policy",
+          updated_at: "2026-08-08T10:00:00.000Z",
+        },
+        "open"
+      ),
       review("cr-2", "Bare review", {}),
     ],
     onSelect = vi.fn()
@@ -9387,9 +9381,7 @@ describe("RevOpsDashboardAdapter", () => {
 
   it("renders an honest empty state", () => {
     renderDashboard([]);
-    expect(
-      screen.getByRole("status", { name: "Empty revenue operations dashboard" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Empty revenue operations dashboard" })).toBeTruthy();
   });
 
   it("fails closed on a mixed payload", () => {
@@ -9636,9 +9628,7 @@ describe("RevOpsQuotaAdapter", () => {
   });
 
   it("never recomputes attainment from revenue over quota", () => {
-    renderQuota([
-      quota("q-1", "Partial", { quota: 200000, revenue: 150000, currency: "USD" }),
-    ]);
+    renderQuota([quota("q-1", "Partial", { quota: 200000, revenue: 150000, currency: "USD" })]);
     expect(screen.getByText("$200,000")).toBeTruthy();
     expect(screen.getByText("$150,000")).toBeTruthy();
     expect(screen.queryByText("75%")).toBeNull();
@@ -9872,9 +9862,7 @@ describe("RevOpsAnalyticsAdapter", () => {
 
   it("renders an honest empty state", () => {
     renderAnalytics([]);
-    expect(
-      screen.getByRole("status", { name: "Empty revenue operations analytics" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Empty revenue operations analytics" })).toBeTruthy();
   });
 
   it("fails closed on a mixed payload", () => {
@@ -9899,9 +9887,7 @@ describe("RevOpsAnalyticsAdapter", () => {
 describe("RevOps — remaining-view disposition audit", () => {
   const manifest = getProjection("revops");
   const bound = new Set<string>(REVIEWED_REVOPS_VIEW_IDS);
-  const dispositions = new Map(
-    REVOPS_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
-  );
+  const dispositions = new Map(REVOPS_VIEW_DISPOSITIONS.map((record) => [record.viewId, record]));
 
   it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
     const missing: string[] = [];
@@ -9923,10 +9909,7 @@ describe("RevOps — remaining-view disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...REVOPS_VIEW_DISPOSITIONS,
-      ...REVOPS_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...REVOPS_VIEW_DISPOSITIONS, ...REVOPS_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -9953,9 +9936,7 @@ describe("RevOps — remaining-view disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      REVOPS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(REVOPS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -10036,9 +10017,7 @@ describe("SupportDashboardAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderDashboard([{ ...metric("x", "Wrong", {}), entity_type: "ticket" }]);
-    expect(
-      screen.getByRole("status", { name: "Support dashboard unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Support dashboard unavailable" })).toBeTruthy();
   });
 
   it("never fabricates the donor's hardcoded change copy or health coloring", () => {
@@ -10117,9 +10096,7 @@ describe("SupportTicketsAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderTickets([{ ...ticket("x", "Wrong", {}), entity_type: "customer" }]);
-    expect(
-      screen.getByRole("status", { name: "Support tickets unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Support tickets unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -10181,16 +10158,12 @@ describe("SupportCustomersAdapter", () => {
 
   it("renders an honest empty state", () => {
     renderCustomers([]);
-    expect(
-      screen.getByRole("status", { name: "Empty support customers" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Empty support customers" })).toBeTruthy();
   });
 
   it("fails closed on a mixed payload", () => {
     renderCustomers([{ ...customer("x", "Wrong", {}), entity_type: "ticket" }]);
-    expect(
-      screen.getByRole("status", { name: "Support customers unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Support customers unavailable" })).toBeTruthy();
   });
 
   it("never converts a health score into a health verdict", () => {
@@ -10259,24 +10232,18 @@ describe("SupportKnowledgeAdapter", () => {
 
   it("renders an honest empty state", () => {
     renderKnowledge([]);
-    expect(
-      screen.getByRole("status", { name: "Empty support knowledge" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Empty support knowledge" })).toBeTruthy();
   });
 
   it("fails closed on a mixed payload", () => {
     renderKnowledge([{ ...article("x", "Wrong", {}), entity_type: "ticket" }]);
-    expect(
-      screen.getByRole("status", { name: "Support knowledge unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Support knowledge unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
     const user = userEvent.setup();
     const onSelect = renderKnowledge();
-    await user.click(
-      screen.getByRole("button", { name: "Select Reset your password" })
-    );
+    await user.click(screen.getByRole("button", { name: "Select Reset your password" }));
     expect(onSelect).toHaveBeenCalledWith("a-1");
   });
 });
@@ -10333,9 +10300,7 @@ describe("SupportSlaTrackerAdapter", () => {
     renderSla();
     // The bare metric carries `breached: true` but no authorized status —
     // the adapter must disclose Not available, not derive a breach verdict.
-    const bareRow = screen
-      .getByRole("button", { name: "Select Bare metric" })
-      .closest("tr");
+    const bareRow = screen.getByRole("button", { name: "Select Bare metric" }).closest("tr");
     expect(bareRow?.textContent).toContain("Not available");
     expect(bareRow?.textContent).not.toMatch(/breach|within sla/i);
   });
@@ -10416,16 +10381,12 @@ describe("SupportSatisfactionAdapter", () => {
 
   it("renders an honest empty state", () => {
     renderSatisfaction([]);
-    expect(
-      screen.getByRole("status", { name: "Empty satisfaction view" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Empty satisfaction view" })).toBeTruthy();
   });
 
   it("fails closed on a mixed payload", () => {
     renderSatisfaction([{ ...csat("x", "Wrong", {}), entity_type: "ticket" }]);
-    expect(
-      screen.getByRole("status", { name: "Satisfaction view unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Satisfaction view unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -10489,16 +10450,12 @@ describe("SupportAnalyticsAdapter", () => {
 
   it("renders an honest empty state", () => {
     renderAnalytics([]);
-    expect(
-      screen.getByRole("status", { name: "Empty support analytics" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Empty support analytics" })).toBeTruthy();
   });
 
   it("fails closed on a mixed payload", () => {
     renderAnalytics([{ ...metric("x", "Wrong", {}), entity_type: "ticket" }]);
-    expect(
-      screen.getByRole("status", { name: "Support analytics unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Support analytics unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -10516,9 +10473,7 @@ describe("SupportAnalyticsAdapter", () => {
 describe("Support — remaining-view disposition audit", () => {
   const manifest = getProjection("support");
   const bound = new Set<string>(REVIEWED_SUPPORT_VIEW_IDS);
-  const dispositions = new Map(
-    SUPPORT_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
-  );
+  const dispositions = new Map(SUPPORT_VIEW_DISPOSITIONS.map((record) => [record.viewId, record]));
 
   it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
     const missing: string[] = [];
@@ -10540,10 +10495,7 @@ describe("Support — remaining-view disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...SUPPORT_VIEW_DISPOSITIONS,
-      ...SUPPORT_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...SUPPORT_VIEW_DISPOSITIONS, ...SUPPORT_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -10570,9 +10522,7 @@ describe("Support — remaining-view disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      SUPPORT_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(SUPPORT_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -10589,9 +10539,7 @@ describe("Support — remaining-view disposition audit", () => {
 
 describe("Service — legacy-projection disposition audit", () => {
   const manifest = getProjection("service");
-  const dispositions = new Map(
-    SERVICE_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
-  );
+  const dispositions = new Map(SERVICE_VIEW_DISPOSITIONS.map((record) => [record.viewId, record]));
 
   it("gives every manifest view a disposition — no service view is bound", () => {
     const missing: string[] = [];
@@ -10603,10 +10551,7 @@ describe("Service — legacy-projection disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...SERVICE_VIEW_DISPOSITIONS,
-      ...SERVICE_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...SERVICE_VIEW_DISPOSITIONS, ...SERVICE_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -10619,9 +10564,7 @@ describe("Service — legacy-projection disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      SERVICE_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(SERVICE_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -10697,9 +10640,7 @@ describe("ContentDashboardAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderDashboard([{ ...metric("x", "Wrong", {}), entity_type: "article" }]);
-    expect(
-      screen.getByRole("status", { name: "Content dashboard unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Content dashboard unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -10756,9 +10697,7 @@ describe("ContentArticlesAdapter", () => {
     const header = screen.getByText("Article evidence").parentElement;
     expect(header?.textContent).toContain("2 authorized articles");
     expect(header?.textContent).toContain("1 without a status");
-    expect(
-      screen.getByRole("button", { name: "Select Launch announcement" })
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Select Launch announcement" })).toBeTruthy();
     expect(screen.getByText("case study")).toBeTruthy();
     expect(screen.getByText("published")).toBeTruthy();
     expect(screen.getByText("website")).toBeTruthy();
@@ -10768,9 +10707,7 @@ describe("ContentArticlesAdapter", () => {
   });
 
   it("never recomputes engagement as shares ÷ views", () => {
-    renderArticles([
-      article("a-3", "Partial evidence", { views: 1000, shares: 37 }),
-    ]);
+    renderArticles([article("a-3", "Partial evidence", { views: 1000, shares: 37 })]);
     const cells = screen
       .getByRole("button", { name: "Select Partial evidence" })
       .closest("tr")
@@ -10783,24 +10720,18 @@ describe("ContentArticlesAdapter", () => {
 
   it("renders an honest empty state", () => {
     renderArticles([]);
-    expect(
-      screen.getByRole("status", { name: "Empty content articles" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Empty content articles" })).toBeTruthy();
   });
 
   it("fails closed on a mixed payload", () => {
     renderArticles([{ ...article("x", "Wrong", {}), entity_type: "content_metric" }]);
-    expect(
-      screen.getByRole("status", { name: "Content articles unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Content articles unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
     const user = userEvent.setup();
     const onSelect = renderArticles();
-    await user.click(
-      screen.getByRole("button", { name: "Select Launch announcement" })
-    );
+    await user.click(screen.getByRole("button", { name: "Select Launch announcement" }));
     expect(onSelect).toHaveBeenCalledWith("a-1");
   });
 });
@@ -10812,9 +10743,7 @@ describe("ContentArticlesAdapter", () => {
 describe("Content — remaining-view disposition audit", () => {
   const manifest = getProjection("content");
   const bound = new Set<string>(REVIEWED_CONTENT_VIEW_IDS);
-  const dispositions = new Map(
-    CONTENT_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
-  );
+  const dispositions = new Map(CONTENT_VIEW_DISPOSITIONS.map((record) => [record.viewId, record]));
 
   it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
     const missing: string[] = [];
@@ -10836,10 +10765,7 @@ describe("Content — remaining-view disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...CONTENT_VIEW_DISPOSITIONS,
-      ...CONTENT_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...CONTENT_VIEW_DISPOSITIONS, ...CONTENT_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -10866,9 +10792,7 @@ describe("Content — remaining-view disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      CONTENT_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(CONTENT_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -10936,16 +10860,12 @@ describe("PersonalDashboardAdapter", () => {
 
   it("renders an honest empty state", () => {
     renderDashboard([]);
-    expect(
-      screen.getByRole("status", { name: "Empty personal dashboard" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Empty personal dashboard" })).toBeTruthy();
   });
 
   it("fails closed on a mixed payload", () => {
     renderDashboard([{ ...metric("x", "Wrong", {}), entity_type: "task" }]);
-    expect(
-      screen.getByRole("status", { name: "Personal dashboard unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Personal dashboard unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -11011,9 +10931,7 @@ describe("PersonalTasksAdapter", () => {
     expect(screen.getByRole("region", { name: "Status: in-progress" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Status: unspecified" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Select Write brief" })).toBeTruthy();
-    const card = screen
-      .getByRole("button", { name: "Select Write brief" })
-      .closest("article");
+    const card = screen.getByRole("button", { name: "Select Write brief" }).closest("article");
     expect(card?.textContent).toContain("Nirmal");
   });
 
@@ -11031,9 +10949,7 @@ describe("PersonalTasksAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderTasks([{ ...task("x", "Wrong", {}), entity_type: "personal_metric" }]);
-    expect(
-      screen.getByRole("status", { name: "Personal tasks unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Personal tasks unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -11172,9 +11088,7 @@ describe("HrEmployeesAdapter", () => {
 
   it("never turns utilization into a capacity verdict", () => {
     renderEmployees();
-    expect(
-      screen.queryByText(/overallocated|underutilized|at capacity|bench/i)
-    ).toBeNull();
+    expect(screen.queryByText(/overallocated|underutilized|at capacity|bench/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -11214,7 +11128,13 @@ describe("HrPositionsAdapter", () => {
       position(
         "p-1",
         "Senior Engineer",
-        { department: "Product", location: "Remote", type: "Full-time", applicants: 12, days_open: 21 },
+        {
+          department: "Product",
+          location: "Remote",
+          type: "Full-time",
+          applicants: 12,
+          days_open: 21,
+        },
         "open"
       ),
       position("p-2", "Bare position", {}, undefined),
@@ -11281,9 +11201,7 @@ describe("HrPositionsAdapter", () => {
 describe("Personal — remaining-view disposition audit", () => {
   const manifest = getProjection("personal");
   const bound = new Set<string>(REVIEWED_PERSONAL_VIEW_IDS);
-  const dispositions = new Map(
-    PERSONAL_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
-  );
+  const dispositions = new Map(PERSONAL_VIEW_DISPOSITIONS.map((record) => [record.viewId, record]));
 
   it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
     const missing: string[] = [];
@@ -11305,10 +11223,7 @@ describe("Personal — remaining-view disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...PERSONAL_VIEW_DISPOSITIONS,
-      ...PERSONAL_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...PERSONAL_VIEW_DISPOSITIONS, ...PERSONAL_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -11321,9 +11236,7 @@ describe("Personal — remaining-view disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      PERSONAL_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(PERSONAL_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -11376,9 +11289,7 @@ describe("Human Resources — remaining-view disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      HUMANRESOURCES_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(HUMANRESOURCES_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -11621,9 +11532,7 @@ describe("LegalComplianceAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderCompliance([{ ...compliance("x", "Wrong", {}), entity_type: "contract" }]);
-    expect(
-      screen.getByRole("status", { name: "Compliance records unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Compliance records unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -11685,9 +11594,7 @@ describe("LegalRegulatoryAdapter", () => {
 
   it("never derives deadline urgency or regulatory posture", () => {
     renderRegulations();
-    expect(
-      screen.queryByText(/overdue|urgent|at risk|deadline missed|enforcement/i)
-    ).toBeNull();
+    expect(screen.queryByText(/overdue|urgent|at risk|deadline missed|enforcement/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -11697,9 +11604,7 @@ describe("LegalRegulatoryAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderRegulations([{ ...regulation("x", "Wrong", {}), entity_type: "contract" }]);
-    expect(
-      screen.getByRole("status", { name: "Regulatory records unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Regulatory records unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -11719,9 +11624,7 @@ describe("LegalRegulatoryAdapter", () => {
 describe("Legal — remaining-view disposition audit", () => {
   const manifest = getProjection("legal");
   const bound = new Set<string>(REVIEWED_LEGAL_VIEW_IDS);
-  const dispositions = new Map(
-    LEGAL_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
-  );
+  const dispositions = new Map(LEGAL_VIEW_DISPOSITIONS.map((record) => [record.viewId, record]));
 
   it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
     const missing: string[] = [];
@@ -11749,10 +11652,7 @@ describe("Legal — remaining-view disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...LEGAL_VIEW_DISPOSITIONS,
-      ...LEGAL_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...LEGAL_VIEW_DISPOSITIONS, ...LEGAL_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -11765,9 +11665,7 @@ describe("Legal — remaining-view disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      LEGAL_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(LEGAL_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -11837,9 +11735,7 @@ describe("ProductDashboardAdapter", () => {
 
   it("never turns progress into a delivery-confidence verdict", () => {
     renderDashboard();
-    expect(
-      screen.queryByText(/on track|at risk|behind|healthy|slipping|confidence/i)
-    ).toBeNull();
+    expect(screen.queryByText(/on track|at risk|behind|healthy|slipping|confidence/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -11992,9 +11888,7 @@ describe("ProductFeaturesAdapter", () => {
 
   it("never tiers progress into a health verdict", () => {
     renderFeatures();
-    expect(
-      screen.queryByText(/on track|at risk|blocked|healthy|nearly done|stalled/i)
-    ).toBeNull();
+    expect(screen.queryByText(/on track|at risk|blocked|healthy|nearly done|stalled/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -12070,9 +11964,7 @@ describe("ProductReleasesAdapter", () => {
 
   it("never derives release readiness or rollout health", () => {
     renderReleases();
-    expect(
-      screen.queryByText(/ready to ship|rollout risk|go\/no.?go|stable|unstable/i)
-    ).toBeNull();
+    expect(screen.queryByText(/ready to ship|rollout risk|go\/no.?go|stable|unstable/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -12178,9 +12070,7 @@ describe("ProductFeedbackAdapter", () => {
 describe("Product — remaining-view disposition audit", () => {
   const manifest = getProjection("product");
   const bound = new Set<string>(REVIEWED_PRODUCT_VIEW_IDS);
-  const dispositions = new Map(
-    PRODUCT_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
-  );
+  const dispositions = new Map(PRODUCT_VIEW_DISPOSITIONS.map((record) => [record.viewId, record]));
 
   it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
     const missing: string[] = [];
@@ -12208,10 +12098,7 @@ describe("Product — remaining-view disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...PRODUCT_VIEW_DISPOSITIONS,
-      ...PRODUCT_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...PRODUCT_VIEW_DISPOSITIONS, ...PRODUCT_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -12224,9 +12111,7 @@ describe("Product — remaining-view disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      PRODUCT_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(PRODUCT_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -12374,9 +12259,7 @@ describe("OperationsProjectsAdapter", () => {
 
   it("never derives project health from status or dates", () => {
     renderProjects();
-    expect(
-      screen.queryByText(/on track|overdue|at risk|stalled|active count/i)
-    ).toBeNull();
+    expect(screen.queryByText(/on track|overdue|at risk|stalled|active count/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -12600,9 +12483,7 @@ describe("OperationsScheduleAdapter", () => {
 
   it("never buckets events into upcoming or overdue", () => {
     renderSchedule();
-    expect(
-      screen.queryByText(/upcoming|overdue|today'?s|past due|imminent/i)
-    ).toBeNull();
+    expect(screen.queryByText(/upcoming|overdue|today'?s|past due|imminent/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -12663,10 +12544,7 @@ describe("Operations — remaining-view disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...OPERATIONS_VIEW_DISPOSITIONS,
-      ...OPERATIONS_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...OPERATIONS_VIEW_DISPOSITIONS, ...OPERATIONS_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -12679,9 +12557,7 @@ describe("Operations — remaining-view disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      OPERATIONS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(OPERATIONS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -12726,9 +12602,7 @@ describe("BusinessOps — legacy alias disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      BUSINESSOPS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(BUSINESSOPS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -12814,9 +12688,7 @@ describe("CampaignsDashboardAdapter", () => {
 
   it("never recomputes trend or scores campaign health", () => {
     renderDashboard();
-    expect(
-      screen.queryByText(/performing|underperforming|healthy|score|roas/i)
-    ).toBeNull();
+    expect(screen.queryByText(/performing|underperforming|healthy|score|roas/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -12826,9 +12698,7 @@ describe("CampaignsDashboardAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderDashboard([{ ...campaignMetric("x", "Wrong", {}), entity_type: "campaign" }]);
-    expect(
-      screen.getByRole("status", { name: "Campaigns dashboard unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Campaigns dashboard unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -12845,7 +12715,13 @@ describe("CampaignsActiveAdapter", () => {
       campaignRecord(
         "c-1",
         "Launch Blast",
-        { channel: "email", budget: 25000, currency: "USD", leads_generated: 120, pipeline_generated: 8 },
+        {
+          channel: "email",
+          budget: 25000,
+          currency: "USD",
+          leads_generated: 120,
+          pipeline_generated: 8,
+        },
         "active"
       ),
       campaignRecord("c-2", "Bare campaign", {}, undefined),
@@ -12882,9 +12758,7 @@ describe("CampaignsActiveAdapter", () => {
   it("never scores or ranks campaign performance", () => {
     renderCampaigns();
     const section = screen.getByRole("region", { name: "Status: active" });
-    expect(
-      within(section).queryByText(/best|top performer|winning|roas|effective/i)
-    ).toBeNull();
+    expect(within(section).queryByText(/best|top performer|winning|roas|effective/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -12911,7 +12785,15 @@ describe("CampaignsBuilderAdapter", () => {
       campaignRecord(
         "c-1",
         "Q4 Nurture",
-        { status: "draft", channel: "email", budget: 12000, currency: "USD", start_date: "2026-10-01", end_date: "2026-12-15", progress: 30 },
+        {
+          status: "draft",
+          channel: "email",
+          budget: 12000,
+          currency: "USD",
+          start_date: "2026-10-01",
+          end_date: "2026-12-15",
+          progress: 30,
+        },
         "draft"
       ),
       campaignRecord("c-2", "Bare campaign", {}, undefined),
@@ -13029,9 +12911,7 @@ describe("CampaignsContentAdapter", () => {
 
   it("never recomputes engagement from shares over views", () => {
     renderContent();
-    expect(
-      screen.queryByText(/engagement rate|viral|top content|best performing/i)
-    ).toBeNull();
+    expect(screen.queryByText(/engagement rate|viral|top content|best performing/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -13333,9 +13213,7 @@ describe("CampaignsAttributionAdapter", () => {
 
   it("never privileges a model or recomputes ROI", () => {
     renderAttribution();
-    expect(
-      screen.queryByText(/best model|recommended model|true attribution|winner/i)
-    ).toBeNull();
+    expect(screen.queryByText(/best model|recommended model|true attribution|winner/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -13396,9 +13274,7 @@ describe("CampaignsPerformanceAdapter", () => {
 
   it("never scores or ranks campaign performance", () => {
     renderPerformance();
-    expect(
-      screen.queryByText(/top performer|best|winning|leaderboard|score/i)
-    ).toBeNull();
+    expect(screen.queryByText(/top performer|best|winning|leaderboard|score/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -13408,9 +13284,7 @@ describe("CampaignsPerformanceAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderPerformance([{ ...campaignMetric("x", "Wrong", {}), entity_type: "campaign" }]);
-    expect(
-      screen.getByRole("status", { name: "Campaign performance unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Campaign performance unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -13459,10 +13333,7 @@ describe("Campaigns — remaining-view disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...CAMPAIGNS_VIEW_DISPOSITIONS,
-      ...CAMPAIGNS_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...CAMPAIGNS_VIEW_DISPOSITIONS, ...CAMPAIGNS_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -13475,9 +13346,7 @@ describe("Campaigns — remaining-view disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      CAMPAIGNS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(CAMPAIGNS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -13495,7 +13364,13 @@ describe("Campaigns — remaining-view disposition audit", () => {
 // dates. Adapters render these verbatim — nothing is recomputed and no
 // quality, coverage, or compliance verdict is inferred.
 
-function kmEntity(entityType: string, id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+function kmEntity(
+  entityType: string,
+  id: string,
+  name: string,
+  metadata: Record<string, unknown>,
+  status?: string
+) {
   return {
     id,
     entity_type: entityType,
@@ -13511,7 +13386,11 @@ function kmEntity(entityType: string, id: string, name: string, metadata: Record
 describe("KnowledgeDashboardAdapter", () => {
   function renderDashboard(
     records = [
-      kmEntity("knowledge_metric", "km-1", "Articles Published", { value: 148, trend: 6, period: "Q3" }),
+      kmEntity("knowledge_metric", "km-1", "Articles Published", {
+        value: 148,
+        trend: 6,
+        period: "Q3",
+      }),
       kmEntity("knowledge_metric", "km-2", "Bare metric", {}),
     ],
     onSelect = vi.fn()
@@ -13554,10 +13433,10 @@ describe("KnowledgeDashboardAdapter", () => {
   });
 
   it("fails closed on a mixed payload", () => {
-    renderDashboard([{ ...kmEntity("knowledge_metric", "x", "Wrong", {}), entity_type: "article" }]);
-    expect(
-      screen.getByRole("status", { name: "Knowledge dashboard unavailable" })
-    ).toBeTruthy();
+    renderDashboard([
+      { ...kmEntity("knowledge_metric", "x", "Wrong", {}), entity_type: "article" },
+    ]);
+    expect(screen.getByRole("status", { name: "Knowledge dashboard unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -13634,12 +13513,18 @@ describe("KnowledgeHubAdapter", () => {
 describe("KnowledgeArticlesAdapter", () => {
   function renderArticles(
     records = [
-      kmEntity("article", "a-1", "Expense Policy FAQ", {
-        category: "finance",
-        author: "Jordan",
-        published_at: "2026-06-15",
-        views: 412,
-      }, "published"),
+      kmEntity(
+        "article",
+        "a-1",
+        "Expense Policy FAQ",
+        {
+          category: "finance",
+          author: "Jordan",
+          published_at: "2026-06-15",
+          views: 412,
+        },
+        "published"
+      ),
       kmEntity("article", "a-2", "Bare article", {}),
     ],
     onSelect = vi.fn()
@@ -13673,9 +13558,7 @@ describe("KnowledgeArticlesAdapter", () => {
 
   it("never ranks or scores articles", () => {
     renderArticles();
-    expect(
-      screen.queryByText(/most viewed|top article|popular|ranked|score/i)
-    ).toBeNull();
+    expect(screen.queryByText(/most viewed|top article|popular|ranked|score/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -13685,9 +13568,7 @@ describe("KnowledgeArticlesAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderArticles([{ ...kmEntity("article", "x", "Wrong", {}), entity_type: "document" }]);
-    expect(
-      screen.getByRole("status", { name: "Knowledge articles unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Knowledge articles unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -13701,12 +13582,18 @@ describe("KnowledgeArticlesAdapter", () => {
 describe("KnowledgeDocumentsAdapter", () => {
   function renderDocuments(
     records = [
-      kmEntity("document", "d-1", "Vendor Agreement", {
-        doc_type: "contract",
-        category: "legal",
-        owner: "Sam",
-        updated_at: "2026-07-30",
-      }, "active"),
+      kmEntity(
+        "document",
+        "d-1",
+        "Vendor Agreement",
+        {
+          doc_type: "contract",
+          category: "legal",
+          owner: "Sam",
+          updated_at: "2026-07-30",
+        },
+        "active"
+      ),
       kmEntity("document", "d-2", "Bare document", {}),
     ],
     onSelect = vi.fn()
@@ -13750,9 +13637,7 @@ describe("KnowledgeDocumentsAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderDocuments([{ ...kmEntity("document", "x", "Wrong", {}), entity_type: "article" }]);
-    expect(
-      screen.getByRole("status", { name: "Knowledge documents unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Knowledge documents unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -13766,11 +13651,17 @@ describe("KnowledgeDocumentsAdapter", () => {
 describe("KnowledgePoliciesAdapter", () => {
   function renderPolicies(
     records = [
-      kmEntity("policy", "p-1", "Data Retention", {
-        owner: "Legal",
-        effective_date: "2026-01-01",
-        review_date: "2026-12-01",
-      }, "active"),
+      kmEntity(
+        "policy",
+        "p-1",
+        "Data Retention",
+        {
+          owner: "Legal",
+          effective_date: "2026-01-01",
+          review_date: "2026-12-01",
+        },
+        "active"
+      ),
       kmEntity("policy", "p-2", "Bare policy", {}),
     ],
     onSelect = vi.fn()
@@ -13830,12 +13721,18 @@ describe("KnowledgePoliciesAdapter", () => {
 describe("KnowledgeProceduresAdapter", () => {
   function renderProcedures(
     records = [
-      kmEntity("procedure", "pr-1", "Incident Escalation SOP", {
-        category: "operations",
-        owner: "Ops Team",
-        steps_completed: 4,
-        steps_total: 6,
-      }, "active"),
+      kmEntity(
+        "procedure",
+        "pr-1",
+        "Incident Escalation SOP",
+        {
+          category: "operations",
+          owner: "Ops Team",
+          steps_completed: 4,
+          steps_total: 6,
+        },
+        "active"
+      ),
       kmEntity("procedure", "pr-2", "Bare procedure", {}),
     ],
     onSelect = vi.fn()
@@ -13868,9 +13765,7 @@ describe("KnowledgeProceduresAdapter", () => {
 
   it("never infers readiness from step completion", () => {
     renderProcedures();
-    expect(
-      screen.queryByText(/ready|incomplete|behind|on track|percent complete/i)
-    ).toBeNull();
+    expect(screen.queryByText(/ready|incomplete|behind|on track|percent complete/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -13963,7 +13858,13 @@ describe("Knowledge Management — remaining-view disposition audit", () => {
 // unit, and change direction. Adapters render these verbatim — nothing is
 // recomputed, no variance is derived, and no health verdict is inferred.
 
-function biEntity(entityType: string, id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+function biEntity(
+  entityType: string,
+  id: string,
+  name: string,
+  metadata: Record<string, unknown>,
+  status?: string
+) {
   return {
     id,
     entity_type: entityType,
@@ -13979,7 +13880,12 @@ function biEntity(entityType: string, id: string, name: string, metadata: Record
 describe("BiDashboardAdapter", () => {
   function renderDashboard(
     records = [
-      biEntity("bi_metric", "b-1", "Cross-Dept Revenue", { value: 1240000, unit: "", target: 1500000, trend: 4 }),
+      biEntity("bi_metric", "b-1", "Cross-Dept Revenue", {
+        value: 1240000,
+        unit: "",
+        target: 1500000,
+        trend: 4,
+      }),
       biEntity("bi_metric", "b-2", "Bare metric", {}),
     ],
     onSelect = vi.fn()
@@ -14011,9 +13917,7 @@ describe("BiDashboardAdapter", () => {
 
   it("never derives variance or attainment against target", () => {
     renderDashboard();
-    expect(
-      screen.queryByText(/variance|attainment|of target|below target|on pace/i)
-    ).toBeNull();
+    expect(screen.queryByText(/variance|attainment|of target|below target|on pace/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -14037,11 +13941,17 @@ describe("BiDashboardAdapter", () => {
 describe("BiDataSourcesAdapter", () => {
   function renderSources(
     records = [
-      biEntity("data_source", "ds-1", "Warehouse Feed", {
-        type: "postgres",
-        department: "revops",
-        last_sync: "2026-08-08",
-      }, "connected"),
+      biEntity(
+        "data_source",
+        "ds-1",
+        "Warehouse Feed",
+        {
+          type: "postgres",
+          department: "revops",
+          last_sync: "2026-08-08",
+        },
+        "connected"
+      ),
       biEntity("data_source", "ds-2", "Bare source", {}),
     ],
     onSelect = vi.fn()
@@ -14139,9 +14049,7 @@ describe("BiMetricsAdapter", () => {
 
   it("never scores KPIs against targets", () => {
     renderMetrics();
-    expect(
-      screen.queryByText(/on track|off track|missed|exceeded|attainment|score/i)
-    ).toBeNull();
+    expect(screen.queryByText(/on track|off track|missed|exceeded|attainment|score/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -14201,9 +14109,7 @@ describe("BiAnalyticsAdapter", () => {
 
   it("never detects anomalies or synthesizes insights", () => {
     renderAnalytics();
-    expect(
-      screen.queryByText(/anomaly|anomalous|insight|unusual|spike|outlier/i)
-    ).toBeNull();
+    expect(screen.queryByText(/anomaly|anomalous|insight|unusual|spike|outlier/i)).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -14300,7 +14206,13 @@ describe("Business Intelligence — remaining-view disposition audit", () => {
 // Adapters render authorized records verbatim — no compliance, exposure, or
 // health verdict is ever computed.
 
-function opsEntity(entityType: string, id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+function opsEntity(
+  entityType: string,
+  id: string,
+  name: string,
+  metadata: Record<string, unknown>,
+  status?: string
+) {
   return {
     id,
     entity_type: entityType,
@@ -14339,7 +14251,12 @@ function renderOps(Adapter: OpsAdapter, records: AuthorizedSpineEntity[], onSele
 describe("OpsDashboardAdapter", () => {
   it("renders authorized ops metrics verbatim", () => {
     renderOps(OpsDashboardAdapter, [
-      opsEntity("ops_metric", "m-1", "Fleet Uptime", { value: 99.97, unit: "%", trend: 0.1, period: "Q3" }),
+      opsEntity("ops_metric", "m-1", "Fleet Uptime", {
+        value: 99.97,
+        unit: "%",
+        trend: 0.1,
+        period: "Q3",
+      }),
       opsEntity("ops_metric", "m-2", "Bare metric", {}),
     ]);
     const header = screen.getByText("Ops truth").parentElement;
@@ -14358,14 +14275,25 @@ describe("OpsDashboardAdapter", () => {
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsDashboardAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsDashboardAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty ops dashboard" })).toBeTruthy();
     unmount();
-    renderOps(OpsDashboardAdapter, [{ ...opsEntity("ops_metric", "x", "Wrong", {}), entity_type: "system" }]);
+    renderOps(OpsDashboardAdapter, [
+      { ...opsEntity("ops_metric", "x", "Wrong", {}), entity_type: "system" },
+    ]);
     expect(screen.getByRole("status", { name: "Ops dashboard unavailable" })).toBeTruthy();
     unmount();
-    const onSelect = renderOps(OpsDashboardAdapter, [opsEntity("ops_metric", "m-1", "Uptime", { value: 1 })]);
+    const onSelect = renderOps(OpsDashboardAdapter, [
+      opsEntity("ops_metric", "m-1", "Uptime", { value: 1 }),
+    ]);
     await user.click(screen.getByRole("button", { name: "Select Uptime" }));
     expect(onSelect).toHaveBeenCalledWith("m-1");
   });
@@ -14374,7 +14302,13 @@ describe("OpsDashboardAdapter", () => {
 describe("OpsSystemsAdapter", () => {
   it("renders authorized system fields verbatim", () => {
     renderOps(OpsSystemsAdapter, [
-      opsEntity("system", "s-1", "Core API", { type: "service", environment: "prod", owner: "Platform" }, "active"),
+      opsEntity(
+        "system",
+        "s-1",
+        "Core API",
+        { type: "service", environment: "prod", owner: "Platform" },
+        "active"
+      ),
       opsEntity("system", "s-2", "Bare system", {}),
     ]);
     const header = screen.getByText("System evidence").parentElement;
@@ -14392,11 +14326,20 @@ describe("OpsSystemsAdapter", () => {
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsSystemsAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsSystemsAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty systems" })).toBeTruthy();
     unmount();
-    renderOps(OpsSystemsAdapter, [{ ...opsEntity("system", "x", "Wrong", {}), entity_type: "device" }]);
+    renderOps(OpsSystemsAdapter, [
+      { ...opsEntity("system", "x", "Wrong", {}), entity_type: "device" },
+    ]);
     expect(screen.getByRole("status", { name: "Systems unavailable" })).toBeTruthy();
     unmount();
     const onSelect = renderOps(OpsSystemsAdapter, [opsEntity("system", "s-1", "Core", {})]);
@@ -14408,7 +14351,13 @@ describe("OpsSystemsAdapter", () => {
 describe("OpsIncidentsAdapter", () => {
   it("renders authorized incident fields verbatim", () => {
     renderOps(OpsIncidentsAdapter, [
-      opsEntity("incident", "i-1", "API latency spike", { severity: "high", assignee: "On-call", opened_at: "2026-08-08" }, "open"),
+      opsEntity(
+        "incident",
+        "i-1",
+        "API latency spike",
+        { severity: "high", assignee: "On-call", opened_at: "2026-08-08" },
+        "open"
+      ),
       opsEntity("incident", "i-2", "Bare incident", {}),
     ]);
     const header = screen.getByText("Incident evidence").parentElement;
@@ -14426,11 +14375,20 @@ describe("OpsIncidentsAdapter", () => {
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsIncidentsAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsIncidentsAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty incidents" })).toBeTruthy();
     unmount();
-    renderOps(OpsIncidentsAdapter, [{ ...opsEntity("incident", "x", "Wrong", {}), entity_type: "system" }]);
+    renderOps(OpsIncidentsAdapter, [
+      { ...opsEntity("incident", "x", "Wrong", {}), entity_type: "system" },
+    ]);
     expect(screen.getByRole("status", { name: "Incidents unavailable" })).toBeTruthy();
     unmount();
     const onSelect = renderOps(OpsIncidentsAdapter, [opsEntity("incident", "i-1", "Spike", {})]);
@@ -14442,7 +14400,13 @@ describe("OpsIncidentsAdapter", () => {
 describe("OpsSecurityAdapter", () => {
   it("renders authorized vulnerability fields verbatim", () => {
     renderOps(OpsSecurityAdapter, [
-      opsEntity("vulnerability", "v-1", "Safari patch gap", { severity: "critical", cve: "CVE-2024-XXXX", affected: 32 }, "open"),
+      opsEntity(
+        "vulnerability",
+        "v-1",
+        "Safari patch gap",
+        { severity: "critical", cve: "CVE-2024-XXXX", affected: 32 },
+        "open"
+      ),
       opsEntity("vulnerability", "v-2", "Bare vuln", {}),
     ]);
     const header = screen.getByText("Vulnerability evidence").parentElement;
@@ -14460,11 +14424,20 @@ describe("OpsSecurityAdapter", () => {
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsSecurityAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsSecurityAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty vulnerabilities" })).toBeTruthy();
     unmount();
-    renderOps(OpsSecurityAdapter, [{ ...opsEntity("vulnerability", "x", "Wrong", {}), entity_type: "system" }]);
+    renderOps(OpsSecurityAdapter, [
+      { ...opsEntity("vulnerability", "x", "Wrong", {}), entity_type: "system" },
+    ]);
     expect(screen.getByRole("status", { name: "Vulnerabilities unavailable" })).toBeTruthy();
     unmount();
     const onSelect = renderOps(OpsSecurityAdapter, [opsEntity("vulnerability", "v-1", "Gap", {})]);
@@ -14476,7 +14449,13 @@ describe("OpsSecurityAdapter", () => {
 describe("OpsDevicesAdapter", () => {
   it("renders authorized device fields verbatim", () => {
     renderOps(OpsDevicesAdapter, [
-      opsEntity("device", "d-1", "MAC-JDOE-01", { user: "John Doe", model: "MacBook Pro", os: "macOS 14.3.1" }, "compliant"),
+      opsEntity(
+        "device",
+        "d-1",
+        "MAC-JDOE-01",
+        { user: "John Doe", model: "MacBook Pro", os: "macOS 14.3.1" },
+        "compliant"
+      ),
       opsEntity("device", "d-2", "Bare device", {}),
     ]);
     const header = screen.getByText("Device evidence").parentElement;
@@ -14489,11 +14468,20 @@ describe("OpsDevicesAdapter", () => {
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsDevicesAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsDevicesAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty devices" })).toBeTruthy();
     unmount();
-    renderOps(OpsDevicesAdapter, [{ ...opsEntity("device", "x", "Wrong", {}), entity_type: "system" }]);
+    renderOps(OpsDevicesAdapter, [
+      { ...opsEntity("device", "x", "Wrong", {}), entity_type: "system" },
+    ]);
     expect(screen.getByRole("status", { name: "Devices unavailable" })).toBeTruthy();
     unmount();
     const onSelect = renderOps(OpsDevicesAdapter, [opsEntity("device", "d-1", "MAC-1", {})]);
@@ -14517,11 +14505,20 @@ describe("OpsNetworkAdapter", () => {
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsNetworkAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsNetworkAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty network" })).toBeTruthy();
     unmount();
-    renderOps(OpsNetworkAdapter, [{ ...opsEntity("network", "x", "Wrong", {}), entity_type: "system" }]);
+    renderOps(OpsNetworkAdapter, [
+      { ...opsEntity("network", "x", "Wrong", {}), entity_type: "system" },
+    ]);
     expect(screen.getByRole("status", { name: "Network unavailable" })).toBeTruthy();
     unmount();
     const onSelect = renderOps(OpsNetworkAdapter, [opsEntity("network", "n-1", "VPC", {})]);
@@ -14533,7 +14530,13 @@ describe("OpsNetworkAdapter", () => {
 describe("OpsCertificatesAdapter", () => {
   it("renders authorized certificate fields verbatim", () => {
     renderOps(OpsCertificatesAdapter, [
-      opsEntity("certificate", "c-1", "api.example.com TLS", { issuer: "DigiCert", expires_at: "2027-02-01" }, "active"),
+      opsEntity(
+        "certificate",
+        "c-1",
+        "api.example.com TLS",
+        { issuer: "DigiCert", expires_at: "2027-02-01" },
+        "active"
+      ),
       opsEntity("certificate", "c-2", "Bare cert", {}),
     ]);
     const header = screen.getByText("Certificate evidence").parentElement;
@@ -14543,7 +14546,9 @@ describe("OpsCertificatesAdapter", () => {
   });
 
   it("discloses expiry without a countdown verdict", () => {
-    renderOps(OpsCertificatesAdapter, [opsEntity("certificate", "c-1", "TLS", { expires_at: "2020-01-01" })]);
+    renderOps(OpsCertificatesAdapter, [
+      opsEntity("certificate", "c-1", "TLS", { expires_at: "2020-01-01" }),
+    ]);
     const table = screen.getByRole("table");
     expect(within(table).queryByText(/expired|expiring|days left|overdue/i)).toBeNull();
     expect(within(table).getByText("Jan 1, 2020")).toBeTruthy();
@@ -14552,14 +14557,25 @@ describe("OpsCertificatesAdapter", () => {
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsCertificatesAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsCertificatesAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty certificates" })).toBeTruthy();
     unmount();
-    renderOps(OpsCertificatesAdapter, [{ ...opsEntity("certificate", "x", "Wrong", {}), entity_type: "system" }]);
+    renderOps(OpsCertificatesAdapter, [
+      { ...opsEntity("certificate", "x", "Wrong", {}), entity_type: "system" },
+    ]);
     expect(screen.getByRole("status", { name: "Certificates unavailable" })).toBeTruthy();
     unmount();
-    const onSelect = renderOps(OpsCertificatesAdapter, [opsEntity("certificate", "c-1", "TLS", {})]);
+    const onSelect = renderOps(OpsCertificatesAdapter, [
+      opsEntity("certificate", "c-1", "TLS", {}),
+    ]);
     await user.click(screen.getByRole("button", { name: "Select TLS" }));
     expect(onSelect).toHaveBeenCalledWith("c-1");
   });
@@ -14568,7 +14584,13 @@ describe("OpsCertificatesAdapter", () => {
 describe("OpsLicensesAdapter", () => {
   it("renders authorized license fields verbatim", () => {
     renderOps(OpsLicensesAdapter, [
-      opsEntity("license", "l-1", "CRM Seats", { vendor: "Acme", seats_total: 100, seats_used: 87, expires_at: "2027-01-15" }, "active"),
+      opsEntity(
+        "license",
+        "l-1",
+        "CRM Seats",
+        { vendor: "Acme", seats_total: 100, seats_used: 87, expires_at: "2027-01-15" },
+        "active"
+      ),
       opsEntity("license", "l-2", "Bare license", {}),
     ]);
     const header = screen.getByText("License evidence").parentElement;
@@ -14579,18 +14601,29 @@ describe("OpsLicensesAdapter", () => {
   });
 
   it("never recomputes seat utilization", () => {
-    renderOps(OpsLicensesAdapter, [opsEntity("license", "l-1", "Seats", { seats_total: 100, seats_used: 87 })]);
+    renderOps(OpsLicensesAdapter, [
+      opsEntity("license", "l-1", "Seats", { seats_total: 100, seats_used: 87 }),
+    ]);
     expect(screen.queryByText(/87%|utilization|over.*seat|unused/i)).toBeNull();
   });
 
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsLicensesAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsLicensesAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty licenses" })).toBeTruthy();
     unmount();
-    renderOps(OpsLicensesAdapter, [{ ...opsEntity("license", "x", "Wrong", {}), entity_type: "system" }]);
+    renderOps(OpsLicensesAdapter, [
+      { ...opsEntity("license", "x", "Wrong", {}), entity_type: "system" },
+    ]);
     expect(screen.getByRole("status", { name: "Licenses unavailable" })).toBeTruthy();
     unmount();
     const onSelect = renderOps(OpsLicensesAdapter, [opsEntity("license", "l-1", "Seats", {})]);
@@ -14602,7 +14635,13 @@ describe("OpsLicensesAdapter", () => {
 describe("OpsSoftwareAdapter", () => {
   it("renders authorized software fields verbatim", () => {
     renderOps(OpsSoftwareAdapter, [
-      opsEntity("software", "sw-1", "Fleet Agent", { category: "mdm", version: "4.2.1" }, "deployed"),
+      opsEntity(
+        "software",
+        "sw-1",
+        "Fleet Agent",
+        { category: "mdm", version: "4.2.1" },
+        "deployed"
+      ),
       opsEntity("software", "sw-2", "Bare software", {}),
     ]);
     const header = screen.getByText("Software evidence").parentElement;
@@ -14614,11 +14653,20 @@ describe("OpsSoftwareAdapter", () => {
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsSoftwareAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsSoftwareAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty software" })).toBeTruthy();
     unmount();
-    renderOps(OpsSoftwareAdapter, [{ ...opsEntity("software", "x", "Wrong", {}), entity_type: "system" }]);
+    renderOps(OpsSoftwareAdapter, [
+      { ...opsEntity("software", "x", "Wrong", {}), entity_type: "system" },
+    ]);
     expect(screen.getByRole("status", { name: "Software unavailable" })).toBeTruthy();
     unmount();
     const onSelect = renderOps(OpsSoftwareAdapter, [opsEntity("software", "sw-1", "Agent", {})]);
@@ -14630,7 +14678,12 @@ describe("OpsSoftwareAdapter", () => {
 describe("OpsAccessAdapter", () => {
   it("renders authorized access grants verbatim", () => {
     renderOps(OpsAccessAdapter, [
-      opsEntity("access_grant", "g-1", "Prod DB read", { grantee: "Priya", role: "viewer", scope: "analytics-db", granted_at: "2026-07-01" }),
+      opsEntity("access_grant", "g-1", "Prod DB read", {
+        grantee: "Priya",
+        role: "viewer",
+        scope: "analytics-db",
+        granted_at: "2026-07-01",
+      }),
       opsEntity("access_grant", "g-2", "Bare grant", {}),
     ]);
     const header = screen.getByText("Access grant evidence").parentElement;
@@ -14649,11 +14702,20 @@ describe("OpsAccessAdapter", () => {
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsAccessAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsAccessAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty access grants" })).toBeTruthy();
     unmount();
-    renderOps(OpsAccessAdapter, [{ ...opsEntity("access_grant", "x", "Wrong", {}), entity_type: "system" }]);
+    renderOps(OpsAccessAdapter, [
+      { ...opsEntity("access_grant", "x", "Wrong", {}), entity_type: "system" },
+    ]);
     expect(screen.getByRole("status", { name: "Access grants unavailable" })).toBeTruthy();
     unmount();
     const onSelect = renderOps(OpsAccessAdapter, [opsEntity("access_grant", "g-1", "Grant", {})]);
@@ -14665,7 +14727,18 @@ describe("OpsAccessAdapter", () => {
 describe("OpsVendorsAdapter", () => {
   it("renders authorized vendor fields verbatim", () => {
     renderOps(OpsVendorsAdapter, [
-      opsEntity("vendor", "v-1", "Acme Cloud", { category: "hosting", contract_value: 120000, currency: "USD", renewal_date: "2027-03-01" }, "active"),
+      opsEntity(
+        "vendor",
+        "v-1",
+        "Acme Cloud",
+        {
+          category: "hosting",
+          contract_value: 120000,
+          currency: "USD",
+          renewal_date: "2027-03-01",
+        },
+        "active"
+      ),
       opsEntity("vendor", "v-2", "Bare vendor", {}),
     ]);
     const header = screen.getByText("Vendor evidence").parentElement;
@@ -14683,11 +14756,20 @@ describe("OpsVendorsAdapter", () => {
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsVendorsAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsVendorsAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty vendors" })).toBeTruthy();
     unmount();
-    renderOps(OpsVendorsAdapter, [{ ...opsEntity("vendor", "x", "Wrong", {}), entity_type: "system" }]);
+    renderOps(OpsVendorsAdapter, [
+      { ...opsEntity("vendor", "x", "Wrong", {}), entity_type: "system" },
+    ]);
     expect(screen.getByRole("status", { name: "Vendors unavailable" })).toBeTruthy();
     unmount();
     const onSelect = renderOps(OpsVendorsAdapter, [opsEntity("vendor", "v-1", "Acme", {})]);
@@ -14699,7 +14781,13 @@ describe("OpsVendorsAdapter", () => {
 describe("OpsRequestsAdapter", () => {
   it("renders authorized request fields verbatim", () => {
     renderOps(OpsRequestsAdapter, [
-      opsEntity("request", "r-1", "New laptop", { type: "hardware", requester: "Sam", submitted_at: "2026-08-05" }, "pending"),
+      opsEntity(
+        "request",
+        "r-1",
+        "New laptop",
+        { type: "hardware", requester: "Sam", submitted_at: "2026-08-05" },
+        "pending"
+      ),
       opsEntity("request", "r-2", "Bare request", {}),
     ]);
     const header = screen.getByText("Request evidence").parentElement;
@@ -14717,11 +14805,20 @@ describe("OpsRequestsAdapter", () => {
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsRequestsAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsRequestsAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty requests" })).toBeTruthy();
     unmount();
-    renderOps(OpsRequestsAdapter, [{ ...opsEntity("request", "x", "Wrong", {}), entity_type: "system" }]);
+    renderOps(OpsRequestsAdapter, [
+      { ...opsEntity("request", "x", "Wrong", {}), entity_type: "system" },
+    ]);
     expect(screen.getByRole("status", { name: "Requests unavailable" })).toBeTruthy();
     unmount();
     const onSelect = renderOps(OpsRequestsAdapter, [opsEntity("request", "r-1", "Laptop", {})]);
@@ -14733,7 +14830,13 @@ describe("OpsRequestsAdapter", () => {
 describe("OpsAuditsAdapter", () => {
   it("renders authorized audit fields verbatim", () => {
     renderOps(OpsAuditsAdapter, [
-      opsEntity("audit", "a-1", "SOC2 Type II", { type: "compliance", auditor: "External Firm", audit_date: "2026-06-30" }, "completed"),
+      opsEntity(
+        "audit",
+        "a-1",
+        "SOC2 Type II",
+        { type: "compliance", auditor: "External Firm", audit_date: "2026-06-30" },
+        "completed"
+      ),
       opsEntity("audit", "a-2", "Bare audit", {}),
     ]);
     const header = screen.getByText("Audit evidence").parentElement;
@@ -14751,11 +14854,20 @@ describe("OpsAuditsAdapter", () => {
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsAuditsAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsAuditsAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty audits" })).toBeTruthy();
     unmount();
-    renderOps(OpsAuditsAdapter, [{ ...opsEntity("audit", "x", "Wrong", {}), entity_type: "system" }]);
+    renderOps(OpsAuditsAdapter, [
+      { ...opsEntity("audit", "x", "Wrong", {}), entity_type: "system" },
+    ]);
     expect(screen.getByRole("status", { name: "Audits unavailable" })).toBeTruthy();
     unmount();
     const onSelect = renderOps(OpsAuditsAdapter, [opsEntity("audit", "a-1", "SOC2", {})]);
@@ -14767,7 +14879,13 @@ describe("OpsAuditsAdapter", () => {
 describe("OpsDataFlowAdapter", () => {
   it("renders authorized flow fields verbatim", () => {
     renderOps(OpsDataFlowAdapter, [
-      opsEntity("data_flow", "f-1", "Warehouse sync", { source: "postgres", target: "warehouse" }, "active"),
+      opsEntity(
+        "data_flow",
+        "f-1",
+        "Warehouse sync",
+        { source: "postgres", target: "warehouse" },
+        "active"
+      ),
       opsEntity("data_flow", "f-2", "Bare flow", {}),
     ]);
     const header = screen.getByText("Data flow evidence").parentElement;
@@ -14785,11 +14903,20 @@ describe("OpsDataFlowAdapter", () => {
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsDataFlowAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsDataFlowAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty data flow" })).toBeTruthy();
     unmount();
-    renderOps(OpsDataFlowAdapter, [{ ...opsEntity("data_flow", "x", "Wrong", {}), entity_type: "system" }]);
+    renderOps(OpsDataFlowAdapter, [
+      { ...opsEntity("data_flow", "x", "Wrong", {}), entity_type: "system" },
+    ]);
     expect(screen.getByRole("status", { name: "Data flow unavailable" })).toBeTruthy();
     unmount();
     const onSelect = renderOps(OpsDataFlowAdapter, [opsEntity("data_flow", "f-1", "Sync", {})]);
@@ -14801,7 +14928,11 @@ describe("OpsDataFlowAdapter", () => {
 describe("OpsAnalyticsAdapter", () => {
   it("renders authorized ops analytics verbatim", () => {
     renderOps(OpsAnalyticsAdapter, [
-      opsEntity("ops_metric", "an-1", "Incident Rate", { category: "reliability", value: 3.2, trend: -0.4 }),
+      opsEntity("ops_metric", "an-1", "Incident Rate", {
+        category: "reliability",
+        value: 3.2,
+        trend: -0.4,
+      }),
       opsEntity("ops_metric", "an-2", "Bare metric", {}),
     ]);
     const header = screen.getByText("Ops analytics evidence").parentElement;
@@ -14819,14 +14950,25 @@ describe("OpsAnalyticsAdapter", () => {
   it("renders empty, fails closed on mixed, reports selection", async () => {
     const user = userEvent.setup();
     const { unmount } = render(
-      <OpsAnalyticsAdapter entities={[]} signals={[]} provenance={provenance} selectedId={null} onSelect={vi.fn()} now={new Date()} />
+      <OpsAnalyticsAdapter
+        entities={[]}
+        signals={[]}
+        provenance={provenance}
+        selectedId={null}
+        onSelect={vi.fn()}
+        now={new Date()}
+      />
     );
     expect(screen.getByRole("status", { name: "Empty ops analytics" })).toBeTruthy();
     unmount();
-    renderOps(OpsAnalyticsAdapter, [{ ...opsEntity("ops_metric", "x", "Wrong", {}), entity_type: "system" }]);
+    renderOps(OpsAnalyticsAdapter, [
+      { ...opsEntity("ops_metric", "x", "Wrong", {}), entity_type: "system" },
+    ]);
     expect(screen.getByRole("status", { name: "Ops analytics unavailable" })).toBeTruthy();
     unmount();
-    const onSelect = renderOps(OpsAnalyticsAdapter, [opsEntity("ops_metric", "an-1", "Rate", { value: 1 })]);
+    const onSelect = renderOps(OpsAnalyticsAdapter, [
+      opsEntity("ops_metric", "an-1", "Rate", { value: 1 }),
+    ]);
     await user.click(screen.getByRole("button", { name: "Select Rate" }));
     expect(onSelect).toHaveBeenCalledWith("an-1");
   });
@@ -14840,9 +14982,7 @@ describe("OpsAnalyticsAdapter", () => {
 describe("Ops — remaining-view disposition audit", () => {
   const manifest = getProjection("ops");
   const bound = new Set<string>(REVIEWED_OPS_VIEW_IDS);
-  const dispositions = new Map(
-    OPS_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
-  );
+  const dispositions = new Map(OPS_VIEW_DISPOSITIONS.map((record) => [record.viewId, record]));
 
   it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
     const missing: string[] = [];
@@ -14900,7 +15040,13 @@ describe("Ops — remaining-view disposition audit", () => {
 // vocabulary. Adapters render authorized records verbatim — no brand
 // verdict is ever computed.
 
-function brandEntity(entityType: string, id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+function brandEntity(
+  entityType: string,
+  id: string,
+  name: string,
+  metadata: Record<string, unknown>,
+  status?: string
+) {
   return {
     id,
     entity_type: entityType,
@@ -14916,7 +15062,13 @@ function brandEntity(entityType: string, id: string, name: string, metadata: Rec
 describe("BrandstoreContentAdapter", () => {
   function renderContent(
     records = [
-      brandEntity("content_asset", "b-1", "Launch Hero", { type: "image", platform: "web", published_at: "2026-07-01" }, "published"),
+      brandEntity(
+        "content_asset",
+        "b-1",
+        "Launch Hero",
+        { type: "image", platform: "web", published_at: "2026-07-01" },
+        "published"
+      ),
       brandEntity("content_asset", "b-2", "Bare asset", {}),
     ],
     onSelect = vi.fn()
@@ -14957,9 +15109,7 @@ describe("BrandstoreContentAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderContent([{ ...brandEntity("content_asset", "x", "Wrong", {}), entity_type: "campaign" }]);
-    expect(
-      screen.getByRole("status", { name: "Brand content library unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Brand content library unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -14973,7 +15123,13 @@ describe("BrandstoreContentAdapter", () => {
 describe("BrandstoreAssetsAdapter", () => {
   function renderAssets(
     records = [
-      brandEntity("asset", "a-1", "Primary Logo", { type: "logo", format: "svg", updated_at: "2026-07-15" }, "approved"),
+      brandEntity(
+        "asset",
+        "a-1",
+        "Primary Logo",
+        { type: "logo", format: "svg", updated_at: "2026-07-15" },
+        "approved"
+      ),
       brandEntity("asset", "a-2", "Bare asset", {}),
     ],
     onSelect = vi.fn()
@@ -15028,7 +15184,13 @@ describe("BrandstoreAssetsAdapter", () => {
 describe("BrandstoreCampaignsAdapter", () => {
   function renderCampaigns(
     records = [
-      brandEntity("campaign", "c-1", "Rebrand Push", { channel: "social", budget: 40000, currency: "USD", leads_generated: 65 }, "active"),
+      brandEntity(
+        "campaign",
+        "c-1",
+        "Rebrand Push",
+        { channel: "social", budget: 40000, currency: "USD", leads_generated: 65 },
+        "active"
+      ),
       brandEntity("campaign", "c-2", "Bare campaign", {}),
     ],
     onSelect = vi.fn()
@@ -15070,9 +15232,7 @@ describe("BrandstoreCampaignsAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderCampaigns([{ ...brandEntity("campaign", "x", "Wrong", {}), entity_type: "asset" }]);
-    expect(
-      screen.getByRole("status", { name: "Brand campaigns unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Brand campaigns unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -15130,10 +15290,7 @@ describe("Brandstore — remaining-view disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...BRANDSTORE_VIEW_DISPOSITIONS,
-      ...BRANDSTORE_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...BRANDSTORE_VIEW_DISPOSITIONS, ...BRANDSTORE_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -15146,9 +15303,7 @@ describe("Brandstore — remaining-view disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      BRANDSTORE_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(BRANDSTORE_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -15165,7 +15320,13 @@ describe("Brandstore — remaining-view disposition audit", () => {
 // Adapters render authorized records verbatim — progress is never converted
 // into at-risk, ROI is never recomputed, change direction is never derived.
 
-function founderEntity(entityType: string, id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+function founderEntity(
+  entityType: string,
+  id: string,
+  name: string,
+  metadata: Record<string, unknown>,
+  status?: string
+) {
   return {
     id,
     entity_type: entityType,
@@ -15181,7 +15342,13 @@ function founderEntity(entityType: string, id: string, name: string, metadata: R
 describe("FounderStrategicHubAdapter", () => {
   function renderHub(
     records = [
-      founderEntity("strategic_objective", "o-1", "Expand enterprise", { value: "Grow enterprise segment share", category: "growth" }, "active"),
+      founderEntity(
+        "strategic_objective",
+        "o-1",
+        "Expand enterprise",
+        { value: "Grow enterprise segment share", category: "growth" },
+        "active"
+      ),
       founderEntity("strategic_objective", "o-2", "Bare objective", {}),
     ],
     onSelect = vi.fn()
@@ -15211,7 +15378,9 @@ describe("FounderStrategicHubAdapter", () => {
 
   it("never scores or ranks objectives", () => {
     renderHub();
-    expect(screen.queryByText(/strategic health|top objective|priority score|on track|off track/i)).toBeNull();
+    expect(
+      screen.queryByText(/strategic health|top objective|priority score|on track|off track/i)
+    ).toBeNull();
   });
 
   it("renders an honest empty state", () => {
@@ -15235,12 +15404,18 @@ describe("FounderStrategicHubAdapter", () => {
 describe("FounderStrategyLeadershipAdapter", () => {
   function renderLeadership(
     records = [
-      founderEntity("strategic_objective", "o-1", "North Star", {
-        title: "Reach profitability",
-        progress: 62,
-        owner: "Nirmal",
-        target_date: "2026-12-31",
-      }, "in_progress"),
+      founderEntity(
+        "strategic_objective",
+        "o-1",
+        "North Star",
+        {
+          title: "Reach profitability",
+          progress: 62,
+          owner: "Nirmal",
+          target_date: "2026-12-31",
+        },
+        "in_progress"
+      ),
       founderEntity("strategic_objective", "o-2", "Bare objective", {}),
     ],
     onSelect = vi.fn()
@@ -15280,10 +15455,10 @@ describe("FounderStrategyLeadershipAdapter", () => {
   });
 
   it("fails closed on a mixed payload", () => {
-    renderLeadership([{ ...founderEntity("strategic_objective", "x", "Wrong", {}), entity_type: "kpi" }]);
-    expect(
-      screen.getByRole("status", { name: "Strategy leadership unavailable" })
-    ).toBeTruthy();
+    renderLeadership([
+      { ...founderEntity("strategic_objective", "x", "Wrong", {}), entity_type: "kpi" },
+    ]);
+    expect(screen.getByRole("status", { name: "Strategy leadership unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -15297,7 +15472,13 @@ describe("FounderStrategyLeadershipAdapter", () => {
 describe("FounderStrategicPrioritiesAdapter", () => {
   function renderPriorities(
     records = [
-      founderEntity("strategic_objective", "o-1", "Platform bet", { category: "product", value: "Invest in platform" }, "active"),
+      founderEntity(
+        "strategic_objective",
+        "o-1",
+        "Platform bet",
+        { category: "product", value: "Invest in platform" },
+        "active"
+      ),
       founderEntity("strategic_objective", "o-2", "Hiring plan", { category: "people" }, "active"),
       founderEntity("strategic_objective", "o-3", "Uncategorized", {}),
     ],
@@ -15335,10 +15516,10 @@ describe("FounderStrategicPrioritiesAdapter", () => {
   });
 
   it("fails closed on a mixed payload", () => {
-    renderPriorities([{ ...founderEntity("strategic_objective", "x", "Wrong", {}), entity_type: "ops_metric" }]);
-    expect(
-      screen.getByRole("status", { name: "Strategic priorities unavailable" })
-    ).toBeTruthy();
+    renderPriorities([
+      { ...founderEntity("strategic_objective", "x", "Wrong", {}), entity_type: "ops_metric" },
+    ]);
+    expect(screen.getByRole("status", { name: "Strategic priorities unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -15352,7 +15533,13 @@ describe("FounderStrategicPrioritiesAdapter", () => {
 describe("FounderCommandCenterAdapter", () => {
   function renderCommandCenter(
     records = [
-      founderEntity("ops_metric", "m-1", "Weekly Active Users", { value: 4200, unit: "number", change: 8, changeDirection: "up", source: "warehouse" }),
+      founderEntity("ops_metric", "m-1", "Weekly Active Users", {
+        value: 4200,
+        unit: "number",
+        change: 8,
+        changeDirection: "up",
+        source: "warehouse",
+      }),
       founderEntity("ops_metric", "m-2", "Bare metric", {}),
     ],
     onSelect = vi.fn()
@@ -15384,7 +15571,11 @@ describe("FounderCommandCenterAdapter", () => {
 
   it("never derives change direction from values", () => {
     renderCommandCenter([
-      founderEntity("ops_metric", "m-3", "Down metric", { value: 10, change: -5, changeDirection: "up" }),
+      founderEntity("ops_metric", "m-3", "Down metric", {
+        value: 10,
+        change: -5,
+        changeDirection: "up",
+      }),
     ]);
     expect(screen.getByText("up")).toBeTruthy();
     expect(screen.queryByText("down")).toBeNull();
@@ -15397,9 +15588,7 @@ describe("FounderCommandCenterAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderCommandCenter([{ ...founderEntity("ops_metric", "x", "Wrong", {}), entity_type: "kpi" }]);
-    expect(
-      screen.getByRole("status", { name: "Command center unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Command center unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -15453,7 +15642,12 @@ describe("FounderMetricsAdapter", () => {
 
   it("never recomputes ROI from investment and revenue", () => {
     renderFounderMetrics([
-      founderEntity("kpi", "k-3", "Odd ROI", { initiative: "Odd ROI", investment: 100, revenue: 999999, roi: 7 }),
+      founderEntity("kpi", "k-3", "Odd ROI", {
+        initiative: "Odd ROI",
+        investment: 100,
+        revenue: 999999,
+        roi: 7,
+      }),
     ]);
     expect(screen.getByText("7%")).toBeTruthy();
     expect(screen.queryByText(/9999/)).toBeNull();
@@ -15465,7 +15659,9 @@ describe("FounderMetricsAdapter", () => {
   });
 
   it("fails closed on a mixed payload", () => {
-    renderFounderMetrics([{ ...founderEntity("kpi", "x", "Wrong", {}), entity_type: "ops_metric" }]);
+    renderFounderMetrics([
+      { ...founderEntity("kpi", "x", "Wrong", {}), entity_type: "ops_metric" },
+    ]);
     expect(screen.getByRole("status", { name: "Founder metrics unavailable" })).toBeTruthy();
   });
 
@@ -15486,9 +15682,7 @@ describe("FounderMetricsAdapter", () => {
 describe("Founder — remaining-view disposition audit", () => {
   const manifest = getProjection("founder");
   const bound = new Set<string>(REVIEWED_FOUNDER_VIEW_IDS);
-  const dispositions = new Map(
-    FOUNDER_VIEW_DISPOSITIONS.map((record) => [record.viewId, record])
-  );
+  const dispositions = new Map(FOUNDER_VIEW_DISPOSITIONS.map((record) => [record.viewId, record]));
 
   it("gives every manifest view exactly one disposition or binding — never both, never neither", () => {
     const missing: string[] = [];
@@ -15524,10 +15718,7 @@ describe("Founder — remaining-view disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...FOUNDER_VIEW_DISPOSITIONS,
-      ...FOUNDER_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...FOUNDER_VIEW_DISPOSITIONS, ...FOUNDER_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -15540,9 +15731,7 @@ describe("Founder — remaining-view disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      FOUNDER_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(FOUNDER_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -15568,10 +15757,7 @@ describe("Founderops — duplicate-projection disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...FOUNDEROPS_VIEW_DISPOSITIONS,
-      ...FOUNDEROPS_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...FOUNDEROPS_VIEW_DISPOSITIONS, ...FOUNDEROPS_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -15584,9 +15770,7 @@ describe("Founderops — duplicate-projection disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      FOUNDEROPS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(FOUNDEROPS_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -15778,10 +15962,7 @@ describe("Orgmemory — duplicate-projection disposition audit", () => {
   });
 
   it("requires a non-empty rationale on every disposition", () => {
-    for (const record of [
-      ...ORGMEMORY_VIEW_DISPOSITIONS,
-      ...ORGMEMORY_CAPABILITY_DISPOSITIONS,
-    ]) {
+    for (const record of [...ORGMEMORY_VIEW_DISPOSITIONS, ...ORGMEMORY_CAPABILITY_DISPOSITIONS]) {
       expect(record.rationale.trim().length).toBeGreaterThan(0);
     }
   });
@@ -15794,9 +15975,7 @@ describe("Orgmemory — duplicate-projection disposition audit", () => {
       ...manifest.contextAssembly.map((entry) => entry.id),
       ...manifest.aiModels.map((entry) => entry.id),
     ]);
-    const recorded = new Set(
-      ORGMEMORY_CAPABILITY_DISPOSITIONS.map((record) => record.viewId)
-    );
+    const recorded = new Set(ORGMEMORY_CAPABILITY_DISPOSITIONS.map((record) => record.viewId));
     for (const id of capabilityIds) {
       expect(recorded.has(id)).toBe(true);
     }
@@ -15812,7 +15991,13 @@ describe("Orgmemory — duplicate-projection disposition audit", () => {
 // authorized fields verbatim — health scores are never re-banded and overdue
 // is never re-derived from due dates.
 
-function tasEntity(entityType: string, id: string, name: string, metadata: Record<string, unknown>, status?: string) {
+function tasEntity(
+  entityType: string,
+  id: string,
+  name: string,
+  metadata: Record<string, unknown>,
+  status?: string
+) {
   return {
     id,
     entity_type: entityType,
@@ -15828,7 +16013,13 @@ function tasEntity(entityType: string, id: string, name: string, metadata: Recor
 describe("TasDashboardAdapter", () => {
   function renderDashboard(
     records = [
-      tasEntity("account", "a-1", "Acme Corp", { tier: "enterprise", healthScore: 72, arr: 240000, daysToRenewal: 45, currency: "USD" }, "active"),
+      tasEntity(
+        "account",
+        "a-1",
+        "Acme Corp",
+        { tier: "enterprise", healthScore: 72, arr: 240000, daysToRenewal: 45, currency: "USD" },
+        "active"
+      ),
       tasEntity("account", "a-2", "Bare account", {}),
     ],
     onSelect = vi.fn()
@@ -15865,9 +16056,7 @@ describe("TasDashboardAdapter", () => {
 
   it("renders an honest empty state", () => {
     renderDashboard([]);
-    expect(
-      screen.getByRole("status", { name: "Empty technical account dashboard" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Empty technical account dashboard" })).toBeTruthy();
   });
 
   it("fails closed on a mixed payload", () => {
@@ -15888,7 +16077,13 @@ describe("TasDashboardAdapter", () => {
 describe("TasAccountsAdapter", () => {
   function renderAccounts(
     records = [
-      tasEntity("account", "a-1", "Globex", { tier: "mid-market", healthScore: 55, arr: 96000, currency: "USD" }, "active"),
+      tasEntity(
+        "account",
+        "a-1",
+        "Globex",
+        { tier: "mid-market", healthScore: 55, arr: 96000, currency: "USD" },
+        "active"
+      ),
       tasEntity("account", "a-2", "Bare account", {}),
     ],
     onSelect = vi.fn()
@@ -15929,9 +16124,7 @@ describe("TasAccountsAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderAccounts([{ ...tasEntity("account", "x", "Wrong", {}), entity_type: "task" }]);
-    expect(
-      screen.getByRole("status", { name: "Technical accounts unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Technical accounts unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {
@@ -15945,7 +16138,19 @@ describe("TasAccountsAdapter", () => {
 describe("TasTasksAdapter", () => {
   function renderTasks(
     records = [
-      tasEntity("task", "t-1", "Review SSO rollout", { title: "Review SSO rollout", priority: "high", assignee: "Priya", account: "Acme Corp", due_date: "2026-08-12" }, "open"),
+      tasEntity(
+        "task",
+        "t-1",
+        "Review SSO rollout",
+        {
+          title: "Review SSO rollout",
+          priority: "high",
+          assignee: "Priya",
+          account: "Acme Corp",
+          due_date: "2026-08-12",
+        },
+        "open"
+      ),
       tasEntity("task", "t-2", "Bare task", {}),
     ],
     onSelect = vi.fn()
@@ -15990,9 +16195,7 @@ describe("TasTasksAdapter", () => {
 
   it("fails closed on a mixed payload", () => {
     renderTasks([{ ...tasEntity("task", "x", "Wrong", {}), entity_type: "account" }]);
-    expect(
-      screen.getByRole("status", { name: "Technical tasks unavailable" })
-    ).toBeTruthy();
+    expect(screen.getByRole("status", { name: "Technical tasks unavailable" })).toBeTruthy();
   });
 
   it("reports selection through onSelect", async () => {

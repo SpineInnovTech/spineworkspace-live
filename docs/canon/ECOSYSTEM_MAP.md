@@ -1,8 +1,8 @@
 # Ecosystem Map — What Exists After SpineWorkspace
 
 **Status:** OPERATIONAL MAP — downstream of `docs/canonical/`
-**Answers:** *"After SpineWorkspace, what exists, how does it work together,
-and what does each part own?"*
+**Answers:** _"After SpineWorkspace, what exists, how does it work together,
+and what does each part own?"_
 **Companion:** root [`ECOSYSTEM.md`](../../ECOSYSTEM.md) (repo registry,
 four-plane infrastructure, Write Law, Language Law — propagated to every repo).
 
@@ -88,19 +88,19 @@ IntegrateWise Ecosystem
 
 ## Who owns what — the authority chain
 
-| Authority | Owns | Never owns |
-|---|---|---|
-| **Spine** | Canonical business context, Work, projection inputs, KPI/Signal evaluation, reconciled state, evidence | Raw provider credentials; direct client authority |
-| **One Access (OneAuth)** | Identity, session, tenant/workspace/role/profile resolution, trusted claims | Business truth; tool execution |
-| **Capability Plane** (`packages/capability/`) | `CapabilityIntent` resolution, bound-capability selection (host → managed → IW-native) | Provider details leaking into Work/Twin/Spine contracts |
-| **IW MCP Gateway** | Controlled agent/tool entry: session, protocol validation, filtered tool surface | Arbitrary tool authority |
-| **IW MCP Pool** | Tool registry, discovery, policy-aware routing | Customer domain authority |
-| **IW Continuity Bridge** | Work handoff, checkpoints, evidence references, resume context | Canonical business-record ownership |
-| **Connector Marketplace** | Packages, connector templates, activation/request flow | Raw credential access; automatic action |
-| **OmniRoute** | External host/tool/provider route selection | Spine authority; direct user bypass |
-| **Hermes** | Governed dispatch, retries, outcome collection | Self-authorization |
-| **Govern** | Authority, risk, approval evaluation, policy enforcement | Execution itself |
-| **Workbench (browser)** | Rendering authorized projections only | Business Context, credentials, raw connections, KPI computation, signal generation, governance decisions, external execution authority |
+| Authority                                     | Owns                                                                                                   | Never owns                                                                                                                             |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Spine**                                     | Canonical business context, Work, projection inputs, KPI/Signal evaluation, reconciled state, evidence | Raw provider credentials; direct client authority                                                                                      |
+| **One Access (OneAuth)**                      | Identity, session, tenant/workspace/role/profile resolution, trusted claims                            | Business truth; tool execution                                                                                                         |
+| **Capability Plane** (`packages/capability/`) | `CapabilityIntent` resolution, bound-capability selection (host → managed → IW-native)                 | Provider details leaking into Work/Twin/Spine contracts                                                                                |
+| **IW MCP Gateway**                            | Controlled agent/tool entry: session, protocol validation, filtered tool surface                       | Arbitrary tool authority                                                                                                               |
+| **IW MCP Pool**                               | Tool registry, discovery, policy-aware routing                                                         | Customer domain authority                                                                                                              |
+| **IW Continuity Bridge**                      | Work handoff, checkpoints, evidence references, resume context                                         | Canonical business-record ownership                                                                                                    |
+| **Connector Marketplace**                     | Packages, connector templates, activation/request flow                                                 | Raw credential access; automatic action                                                                                                |
+| **OmniRoute**                                 | External host/tool/provider route selection                                                            | Spine authority; direct user bypass                                                                                                    |
+| **Hermes**                                    | Governed dispatch, retries, outcome collection                                                         | Self-authorization                                                                                                                     |
+| **Govern**                                    | Authority, risk, approval evaluation, policy enforcement                                               | Execution itself                                                                                                                       |
+| **Workbench (browser)**                       | Rendering authorized projections only                                                                  | Business Context, credentials, raw connections, KPI computation, signal generation, governance decisions, external execution authority |
 
 ## Infrastructure is architecture
 

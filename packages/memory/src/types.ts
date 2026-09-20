@@ -9,8 +9,16 @@ export const GOVERNED_LEVELS: readonly MemoryLevel[] = ["L5", "L6"];
 export const NATIVE_LEVELS: readonly MemoryLevel[] = ["L7", "L8"];
 
 export type MemoryKind =
-  | "interaction" | "working" | "episodic" | "semantic"
-  | "evidence" | "knowledge" | "risk" | "signal" | "forecast" | "kpi";
+  | "interaction"
+  | "working"
+  | "episodic"
+  | "semantic"
+  | "evidence"
+  | "knowledge"
+  | "risk"
+  | "signal"
+  | "forecast"
+  | "kpi";
 
 /** Canonical business context that travels WITH every memory. */
 export interface BusinessContextEnvelope {

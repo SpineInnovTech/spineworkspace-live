@@ -61,7 +61,7 @@ export type FortressAppendInput = Omit<FortressRecord, "recordHash" | "prevHash"
 export class FortressRationaleRequiredError extends Error {
   constructor(recordType: FortressRecordType) {
     super(
-      `Fortress record_type "${recordType}" requires a non-empty rationaleSummary; refusing to append.`,
+      `Fortress record_type "${recordType}" requires a non-empty rationaleSummary; refusing to append.`
     );
     this.name = "FortressRationaleRequiredError";
   }
@@ -91,7 +91,7 @@ function hashableContent(record: FortressAppendInput): unknown {
  */
 export async function computeRecordHash(
   record: FortressAppendInput,
-  prevHash: string | null,
+  prevHash: string | null
 ): Promise<string> {
   const payload = canonicalize(hashableContent(record)) + "|" + (prevHash ?? "");
   return sha256Hex(payload);
@@ -117,7 +117,7 @@ function hasRationaleSummary(record: FortressAppendInput): boolean {
 export async function appendFortressRecord(
   store: FortressStore,
   record: FortressAppendInput,
-  subjectKey: FortressSubjectKey,
+  subjectKey: FortressSubjectKey
 ): Promise<FortressRecord> {
   if (requiresRationale(record.recordType) && !hasRationaleSummary(record)) {
     throw new FortressRationaleRequiredError(record.recordType);
@@ -151,7 +151,7 @@ export interface FortressChainVerification {
  * with an earlier record's content (or a broken link) is detected here.
  */
 export async function verifyFortressChain(
-  records: readonly FortressRecord[],
+  records: readonly FortressRecord[]
 ): Promise<FortressChainVerification> {
   let expectedPrev: string | null = null;
 

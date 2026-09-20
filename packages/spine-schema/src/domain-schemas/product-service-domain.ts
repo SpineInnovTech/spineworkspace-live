@@ -237,7 +237,14 @@ export interface ServiceProject {
   /** Classification of the service engagement type. */
   project_type: "implementation" | "migration" | "optimization" | "training";
   /** Current lifecycle status of the project. */
-  status: "scoping" | "proposal" | "approved" | "in_progress" | "completed" | "on_hold" | "cancelled";
+  status:
+    | "scoping"
+    | "proposal"
+    | "approved"
+    | "in_progress"
+    | "completed"
+    | "on_hold"
+    | "cancelled";
   /** ISO-8601 date when the project started or is planned to start. */
   start_date: string;
   /** ISO-8601 date by which the project is targeted for completion. */

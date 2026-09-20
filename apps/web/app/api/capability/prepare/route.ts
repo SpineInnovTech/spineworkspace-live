@@ -11,11 +11,9 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
-const GOVERN_URL =
-  process.env.GOVERN_URL || "https://govern-test.connect-a1b.workers.dev";
+const GOVERN_URL = process.env.GOVERN_URL || "https://govern-test.connect-a1b.workers.dev";
 const DEFAULT_TENANT = process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero";
-const DEFAULT_WORKSPACE =
-  process.env.NEXT_PUBLIC_WORKSPACE_ID || "iw-customer-zero";
+const DEFAULT_WORKSPACE = process.env.NEXT_PUBLIC_WORKSPACE_ID || "iw-customer-zero";
 
 async function getActorId(): Promise<string | null> {
   if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) return null;
@@ -39,8 +37,7 @@ export async function POST(request: NextRequest) {
 
   const secret = process.env.GOVERN_SERVICE_SECRET;
   const tenantId = request.headers.get("x-tenant-id") || DEFAULT_TENANT;
-  const workspaceId =
-    request.headers.get("x-workspace-id") || DEFAULT_WORKSPACE;
+  const workspaceId = request.headers.get("x-workspace-id") || DEFAULT_WORKSPACE;
 
   try {
     const body = (await request.json().catch(() => ({}))) as {
@@ -48,7 +45,11 @@ export async function POST(request: NextRequest) {
       input?: Record<string, unknown>;
       connection_id?: string;
       preferred_provider?: string;
-      expected_effects?: { description: string; targetId?: string; assertions?: Record<string, unknown> }[];
+      expected_effects?: {
+        description: string;
+        targetId?: string;
+        assertions?: Record<string, unknown>;
+      }[];
       evidence?: { id: string; kind: string; capturedAt: string; summary?: string }[];
       correlation_id?: string;
       work_id?: string;
@@ -57,7 +58,11 @@ export async function POST(request: NextRequest) {
       idempotency_key?: string;
     };
 
-    if (!body.capability_id || !Array.isArray(body.expected_effects) || body.expected_effects.length === 0) {
+    if (
+      !body.capability_id ||
+      !Array.isArray(body.expected_effects) ||
+      body.expected_effects.length === 0
+    ) {
       return NextResponse.json(
         { error: "capability_id and at least one expected_effect are required" },
         { status: 400 }
@@ -99,9 +104,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(data, { status: response.status });
   } catch (error) {
     console.error("[capability prepare] Error:", error);
-    return NextResponse.json(
-      { error: "Capability prepare failed" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Capability prepare failed" }, { status: 500 });
   }
 }

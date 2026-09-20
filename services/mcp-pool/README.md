@@ -12,16 +12,16 @@ Spine Network boundary invariant.
 
 ## Routes
 
-| Route | Method | Guarded | Purpose |
-|---|---|---|---|
-| `/` | GET | no | Pool info (counts) |
-| `/health` | GET | no | Registration/health summary |
-| `/ready` | GET | no | Required-binding readiness (503 if any missing) |
-| `/capabilities` | GET | no | Discover registered capabilities |
-| `/health/check` | POST | **yes** | Trigger outbound health checks |
-| `/invoke` | POST | **yes** | Invoke a capability |
-| `/register` | POST | **yes** (dev only) | Register an MCP service |
-| `/unregister` | POST | **yes** | Unregister an MCP service |
+| Route           | Method | Guarded            | Purpose                                         |
+| --------------- | ------ | ------------------ | ----------------------------------------------- |
+| `/`             | GET    | no                 | Pool info (counts)                              |
+| `/health`       | GET    | no                 | Registration/health summary                     |
+| `/ready`        | GET    | no                 | Required-binding readiness (503 if any missing) |
+| `/capabilities` | GET    | no                 | Discover registered capabilities                |
+| `/health/check` | POST   | **yes**            | Trigger outbound health checks                  |
+| `/invoke`       | POST   | **yes**            | Invoke a capability                             |
+| `/register`     | POST   | **yes** (dev only) | Register an MCP service                         |
+| `/unregister`   | POST   | **yes**            | Unregister an MCP service                       |
 
 `/register` and the local-LLM tool routes additionally return 404 in `test`/`production`.
 
@@ -79,9 +79,7 @@ await env.MCP_POOL.fetch("http://mcp-pool/invoke", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
-    ...(env.MCP_POOL_API_KEY
-      ? { Authorization: `Bearer ${env.MCP_POOL_API_KEY}` }
-      : {}),
+    ...(env.MCP_POOL_API_KEY ? { Authorization: `Bearer ${env.MCP_POOL_API_KEY}` } : {}),
   },
   body: JSON.stringify({ capability, args, context }),
 });

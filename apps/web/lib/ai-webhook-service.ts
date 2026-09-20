@@ -100,7 +100,9 @@ Format as JSON: { "summary": "...", "recommendations": ["...", "...", "..."], "a
       // `selectModel` returns the @ai-sdk v4 language-model type while `ai` v5
       // expects its own — a pre-existing workspace version skew; the runtime
       // object is compatible. Selection stays on the single app surface.
-      model: selectModel("analyze insights") as unknown as Parameters<typeof generateText>[0]["model"],
+      model: selectModel("analyze insights") as unknown as Parameters<
+        typeof generateText
+      >[0]["model"],
       prompt,
       maxOutputTokens: 500,
     });

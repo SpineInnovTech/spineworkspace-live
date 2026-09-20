@@ -535,10 +535,10 @@ export function DomainViewShell({
   const hasExactDonorBinding =
     Boolean(runtimeBinding) &&
     (runtimeBinding?.host === profile.dimensions.hostname ||
-      (canonicalProjectionHost !== null &&
-        runtimeBinding?.host === canonicalProjectionHost)) &&
+      (canonicalProjectionHost !== null && runtimeBinding?.host === canonicalProjectionHost)) &&
     runtimeBinding?.viewKind === view.kind &&
-    (runtimeBinding?.viewEntity === view.entity || runtimeBinding?.entityKinds.includes(view.entity));
+    (runtimeBinding?.viewEntity === view.entity ||
+      runtimeBinding?.entityKinds.includes(view.entity));
 
   if (!hasExactDonorBinding && view.description === "Not yet accepted") {
     return (

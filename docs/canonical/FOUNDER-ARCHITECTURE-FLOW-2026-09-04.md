@@ -9,7 +9,7 @@ description: "Complete visual and operational flow from external SaaS ingestion 
 
 message time: 2026-09-04 01:47:06
 
-INITIAL SPINE SCHEMA FOR TENANT ORG TOOLS TO SPINE INGESTION INITIAL ROLE-BASED PROJECTION VIEWS FOR ROLES AND ACCESS  ORGANIZATIONAL MEMORY - SPINE FABRIC  HOW THE SPINE SCHEMA IS HYDRATED BASED ON THE CONNECTOR - TRIAGE INVOLVES - PROMOTION QUEUE AND CONTINUITY  PROJECTIONS ON USER WORKBENCH - SPINEWORKBENCH - TWIN + COWORKER (CONTEXT ASSEMBLY) + A2A, MCP AND REST COMMS  PERSONAL MEMORY - USER  PROJECTIONS ON AI WORKBENCH - TWIN WORKBENCH  AGENTIC MEMORY - AI  HUMAN + AI INTERACTION ON TASK AND WORKS -  TOOL CAPABILITIES AND INTERACTIONS  WORKFLOWS AND SYNC BACK TO SOURCE  '
+INITIAL SPINE SCHEMA FOR TENANT ORG TOOLS TO SPINE INGESTION INITIAL ROLE-BASED PROJECTION VIEWS FOR ROLES AND ACCESS ORGANIZATIONAL MEMORY - SPINE FABRIC HOW THE SPINE SCHEMA IS HYDRATED BASED ON THE CONNECTOR - TRIAGE INVOLVES - PROMOTION QUEUE AND CONTINUITY PROJECTIONS ON USER WORKBENCH - SPINEWORKBENCH - TWIN + COWORKER (CONTEXT ASSEMBLY) + A2A, MCP AND REST COMMS PERSONAL MEMORY - USER PROJECTIONS ON AI WORKBENCH - TWIN WORKBENCH AGENTIC MEMORY - AI HUMAN + AI INTERACTION ON TASK AND WORKS - TOOL CAPABILITIES AND INTERACTIONS WORKFLOWS AND SYNC BACK TO SOURCE '
 
 ---
 
@@ -17,7 +17,7 @@ INITIAL SPINE SCHEMA FOR TENANT ORG TOOLS TO SPINE INGESTION INITIAL ROLE-BASED 
 
 Your sequence is the right way to assemble the architecture. I would make it the **canonical tenant-to-work loop**, with one important distinction: **Spine schema, projection, memory, AI Workbench, and execution are different layers of the same system—not separate products or truth stores.**
 
-The current founder canon already freezes the relevant boundaries: Business Context Spine / Organizational Memory, Personal Contextual Memory, AI Continuity Memory, Work, Projection Engine, Twin/AI Workbench, Capability Fabric, Governance, Hermes, and re-ingestion/reconciliation. 
+The current founder canon already freezes the relevant boundaries: Business Context Spine / Organizational Memory, Personal Contextual Memory, AI Continuity Memory, Work, Projection Engine, Twin/AI Workbench, Capability Fabric, Governance, Hermes, and re-ingestion/reconciliation.
 
 # Canonical SpineWorkspace operating flow
 
@@ -105,7 +105,7 @@ The Projection Engine produces the appropriate view of that Spine for:
 Role × Department × Industry × Authority × Context
 ```
 
-That is consistent with the canonical rule that context assembly belongs to the Projection Engine/authorized context contracts rather than being independently reconstructed by UI or agents. 
+That is consistent with the canonical rule that context assembly belongs to the Projection Engine/authorized context contracts rather than being independently reconstructed by UI or agents.
 
 ---
 
@@ -143,7 +143,7 @@ The Workbench interaction establishes the context.
 
 # 6. Twin + Coworker = contextual AI work layer
 
-The Twin is the human-facing AI coworker inside the AI Workbench model defined by the founder canon. 
+The Twin is the human-facing AI coworker inside the AI Workbench model defined by the founder canon.
 
 Its context is assembled from:
 
@@ -222,7 +222,7 @@ The founder canon explicitly freezes:
 - MCP outward → IW Spine Network MCP
 - MCP inward → MCP Pool
 - Authority → Governance
-- Execution coordination → Hermes. 
+- Execution coordination → Hermes.
 
 ---
 
@@ -246,7 +246,7 @@ Organizational Memory
 Knowledge / retrieval / future context
 ```
 
-The documented eight-layer memory pipeline places the Promotion Queue and human approval between AI-derived observations and durable organizational memory. 
+The documented eight-layer memory pipeline places the Promotion Queue and human approval between AI-derived observations and durable organizational memory.
 
 ## Personal contextual memory
 
@@ -272,7 +272,7 @@ AI Continuity Memory
 
 This is **not organizational truth**.
 
-The founder canon explicitly separates Personal Contextual Memory and AI Continuity Memory from the shared Business Context Spine. 
+The founder canon explicitly separates Personal Contextual Memory and AI Continuity Memory from the shared Business Context Spine.
 
 So the model becomes:
 
@@ -314,7 +314,7 @@ Now everything converges around **Work**.
                Work execution
 ```
 
-The founder canon makes **Work** the shared coordination object between humans and AI, backed by context, authority, evidence and lineage. 
+The founder canon makes **Work** the shared coordination object between humans and AI, backed by context, authority, evidence and lineage.
 
 This is the missing conceptual center if we only describe the system as “Spine → Twin → tools.”
 
@@ -389,7 +389,7 @@ Human Workbench
 Twin receives new context
 ```
 
-The platform's documented rule is that outbound execution does **not** itself become truth; the result returns through the controlled data path and the Spine is refreshed. 
+The platform's documented rule is that outbound execution does **not** itself become truth; the result returns through the controlled data path and the Spine is refreshed.
 
 ---
 
@@ -542,7 +542,7 @@ FINAL GOAL ALIGNMENT INCLUDING UI AND MARKETING WITH ALL SHELLS AND WORKSPACE FO
 
 This is the consolidated goal I would now treat as the **founder-level product, UI, architecture, and marketing alignment**.
 
-The latest Founder Canon explicitly establishes **SpineWorkspace as the product**, **IntegrateWise as the infrastructure/platform**, with a **Human Workbench and AI Workbench operating over the same Business Context Spine**, while personal and AI continuity remain separately scoped. 
+The latest Founder Canon explicitly establishes **SpineWorkspace as the product**, **IntegrateWise as the infrastructure/platform**, with a **Human Workbench and AI Workbench operating over the same Business Context Spine**, while personal and AI continuity remain separately scoped.
 
 ---
 
@@ -615,7 +615,7 @@ HUMAN WORKBENCH          AI WORKBENCH
 
 This is the constitutional product rule:
 
-> **SpineWorkspace = Human Workbench + AI Workbench + Shared Business Context + Separate Human and AI Continuity + Governed Work and Execution.** 
+> **SpineWorkspace = Human Workbench + AI Workbench + Shared Business Context + Separate Human and AI Continuity + Governed Work and Execution.**
 
 ---
 
@@ -666,7 +666,7 @@ SPINEWORKSPACE
     └── Authorized administrators only
 ```
 
-This stable shell is explicitly part of the current architecture: **navigation stays stable; Work adapts.** 
+This stable shell is explicitly part of the current architecture: **navigation stays stable; Work adapts.**
 
 ---
 
@@ -740,8 +740,6 @@ It is not:
 
 It is the operational surface through which a person understands and moves work.
 
-
-
 It can render:
 
 ```text
@@ -805,7 +803,7 @@ tools
 
 It is a persistent working environment for AI.
 
-The current canon explicitly distinguishes **AI Workbench** from **Twin**: Twin is the contextual co-worker closest to the human, while the AI Workbench can coordinate broader agentic work. 
+The current canon explicitly distinguishes **AI Workbench** from **Twin**: Twin is the contextual co-worker closest to the human, while the AI Workbench can coordinate broader agentic work.
 
 ---
 
@@ -861,7 +859,7 @@ AI inference
 Organizational truth
 ```
 
-Personal Contextual Memory and AI Continuity Memory do not silently become organizational memory. 
+Personal Contextual Memory and AI Continuity Memory do not silently become organizational memory.
 
 ---
 
@@ -899,7 +897,7 @@ Workspace updates
 
 The user experience therefore becomes **task-centric rather than AI-centric**.
 
-OODA remains an internal operating grammar rather than something the user must consciously operate as four buttons. 
+OODA remains an internal operating grammar rather than something the user must consciously operate as four buttons.
 
 ---
 
@@ -939,7 +937,7 @@ Handoff
 Continuity
 ```
 
-That is why **Work is the durable unit of human-AI coordination and handoff**. 
+That is why **Work is the durable unit of human-AI coordination and handoff**.
 
 ---
 
@@ -1070,7 +1068,7 @@ It composes:
 - what the human is authorized to see and work with;
 - what the Twin/Agent is authorized to reason over.
 
-The UI and AI runtime should not independently reconstruct organizational truth. 
+The UI and AI runtime should not independently reconstruct organizational truth.
 
 ---
 
@@ -1111,7 +1109,7 @@ Provider adapter
 
 MCP is therefore **one mechanism inside the capability architecture**, not the product's central identity.
 
-The canonical vocabulary defines Capability Fabric as the provider-neutral resolver for how authorized intent can be performed. 
+The canonical vocabulary defines Capability Fabric as the provider-neutral resolver for how authorized intent can be performed.
 
 ---
 
@@ -1240,7 +1238,7 @@ NEXT WORK
 
 This is **continuity**.
 
-A provider saying "success" is not automatically organizational truth. The result must return through the verification/reconciliation path. 
+A provider saying "success" is not automatically organizational truth. The result must return through the verification/reconciliation path.
 
 ---
 
@@ -1346,7 +1344,7 @@ Then:
 
 > Your Twin works alongside you—assembling context, communicating across systems and agents, preparing work and handling permitted execution—while organizational boundaries and human authority remain intact.
 
-This is consistent with the current founder canon's experience-first direction and the older "one workspace / connected workbench" value proposition, while avoiding the outdated framing of the product itself as merely an AI workspace. 
+This is consistent with the current founder canon's experience-first direction and the older "one workspace / connected workbench" value proposition, while avoiding the outdated framing of the product itself as merely an AI workspace.
 
 ---
 
@@ -1476,32 +1474,32 @@ The infrastructure enables the experience; it does not become the experience.
 
 # 23. Final terminology map
 
-| Concept | Final meaning |
-|---|---|
-| **IntegrateWise** | Infrastructure platform/company |
-| **SpineWorkspace** | Product/shared workspace |
-| **Workspace** | Environment where business work happens |
-| **Shell** | Stable navigation and product structure |
-| **Human Workbench** | Primary human operating surface |
-| **AI Workbench** | AI-side operating environment |
-| **Shared Workbench** | The common work/context relationship between human and AI |
-| **Work** | Durable human-AI coordination unit |
-| **Twin** | Human-facing contextual AI co-worker |
-| **Spine Agent** | Governed specialized AI worker |
-| **Business Context Spine** | Shared organizational context/truth substrate |
-| **Organizational Memory** | Governed durable organizational knowledge |
-| **Personal Contextual Memory** | User-specific continuity |
-| **AI Continuity Memory** | AI-specific working continuity |
-| **Projection Engine** | Composes authorized human/AI context |
-| **Capability Fabric** | Resolves how authorized work can be performed |
-| **MCP** | One tool/resource communication mechanism |
-| **A2A** | Agent-to-agent communication/handoff |
-| **REST** | API communication mechanism |
-| **Governance** | Authority boundary |
-| **Hermes** | Approved execution coordination |
-| **Continuity** | Intent → work → execution → verification → reconciliation → rehydration |
+| Concept                        | Final meaning                                                           |
+| ------------------------------ | ----------------------------------------------------------------------- |
+| **IntegrateWise**              | Infrastructure platform/company                                         |
+| **SpineWorkspace**             | Product/shared workspace                                                |
+| **Workspace**                  | Environment where business work happens                                 |
+| **Shell**                      | Stable navigation and product structure                                 |
+| **Human Workbench**            | Primary human operating surface                                         |
+| **AI Workbench**               | AI-side operating environment                                           |
+| **Shared Workbench**           | The common work/context relationship between human and AI               |
+| **Work**                       | Durable human-AI coordination unit                                      |
+| **Twin**                       | Human-facing contextual AI co-worker                                    |
+| **Spine Agent**                | Governed specialized AI worker                                          |
+| **Business Context Spine**     | Shared organizational context/truth substrate                           |
+| **Organizational Memory**      | Governed durable organizational knowledge                               |
+| **Personal Contextual Memory** | User-specific continuity                                                |
+| **AI Continuity Memory**       | AI-specific working continuity                                          |
+| **Projection Engine**          | Composes authorized human/AI context                                    |
+| **Capability Fabric**          | Resolves how authorized work can be performed                           |
+| **MCP**                        | One tool/resource communication mechanism                               |
+| **A2A**                        | Agent-to-agent communication/handoff                                    |
+| **REST**                       | API communication mechanism                                             |
+| **Governance**                 | Authority boundary                                                      |
+| **Hermes**                     | Approved execution coordination                                         |
+| **Continuity**                 | Intent → work → execution → verification → reconciliation → rehydration |
 
-These definitions are directly aligned with the latest canonical vocabulary. 
+These definitions are directly aligned with the latest canonical vocabulary.
 
 ---
 
@@ -1598,7 +1596,7 @@ This is the missing layer that connects the **Spine schema** to the actual **Spi
 
 The key rule from the canonical material is:
 
-> **The frontend never reads a database or provider directly. Every surface is a projection delivered through the Projection Platform API. A projection can combine multiple canonical tables and storage layers; a sidebar label is never itself a database table.**  
+> **The frontend never reads a database or provider directly. Every surface is a projection delivered through the Projection Platform API. A projection can combine multiple canonical tables and storage layers; a sidebar label is never itself a database table.**
 
 So the correct relationship is:
 
@@ -1685,7 +1683,7 @@ It does **not** mean:
 finance_table
 ```
 
-The canonical schema explicitly states that role, department and industry are **projection dimensions**, not storage partitions, and that views are filters/layouts/column configurations over the same Spine entities. 
+The canonical schema explicitly states that role, department and industry are **projection dimensions**, not storage partitions, and that views are filters/layouts/column configurations over the same Spine entities.
 
 Therefore the actual contract is:
 
@@ -1759,8 +1757,6 @@ canonical entity/table family
 → invalidation/reconciliation
 ```
 
-
-
 ---
 
 # 3. The six storage layers
@@ -1769,16 +1765,16 @@ The Spine is not one database.
 
 The current canonical storage model is:
 
-| Layer | Storage | What belongs there | Used for |
-|---|---|---|---|
-| **1** | Postgres / Neon or tenant operational DB according to the active Book-of-Record boundary | Structured entities, relationships, KPIs, work, governance, provenance | Canonical structured reads/writes |
-| **2** | Redis / KV | Hot state, session state, invalidation, connector state | Fast projection reads |
-| **3** | R2 | Files, PDFs, images, audio, video, exports, raw payloads | Media/document retrieval |
-| **4** | Conversational Store | Email, chat, transcripts, conversations, long-form interaction records | Conversation retrieval and extraction |
-| **5** | Vectorize / pgvector / AI Search | Embeddings and retrieval indexes | Semantic search |
-| **6** | Agent Memory / Durable Objects + cognitive storage | User, Work and AI continuity state | Twin/AI continuity |
+| Layer | Storage                                                                                  | What belongs there                                                     | Used for                              |
+| ----- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------- |
+| **1** | Postgres / Neon or tenant operational DB according to the active Book-of-Record boundary | Structured entities, relationships, KPIs, work, governance, provenance | Canonical structured reads/writes     |
+| **2** | Redis / KV                                                                               | Hot state, session state, invalidation, connector state                | Fast projection reads                 |
+| **3** | R2                                                                                       | Files, PDFs, images, audio, video, exports, raw payloads               | Media/document retrieval              |
+| **4** | Conversational Store                                                                     | Email, chat, transcripts, conversations, long-form interaction records | Conversation retrieval and extraction |
+| **5** | Vectorize / pgvector / AI Search                                                         | Embeddings and retrieval indexes                                       | Semantic search                       |
+| **6** | Agent Memory / Durable Objects + cognitive storage                                       | User, Work and AI continuity state                                     | Twin/AI continuity                    |
 
-The source material explicitly describes these as separate layers and says the five additional layers beyond structured storage cannot be represented as ordinary Coda/database tables. 
+The source material explicitly describes these as separate layers and says the five additional layers beyond structured storage cannot be represented as ordinary Coda/database tables.
 
 ---
 
@@ -1911,7 +1907,7 @@ Redis/KV
 
 This is why the frontend can feel immediate without turning the cache into the source of truth.
 
-The documented resolution chain explicitly checks the hot session state before falling back to Spine reads. 
+The documented resolution chain explicitly checks the hot session state before falling back to Spine reads.
 
 ---
 
@@ -1972,7 +1968,7 @@ timestamp
 deep link
 ```
 
-rather than exposing raw storage keys. 
+rather than exposing raw storage keys.
 
 ---
 
@@ -2076,7 +2072,7 @@ RRF score
 source_link_id
 ```
 
-so the AI result can be traced back to the actual source. 
+so the AI result can be traced back to the actual source.
 
 ---
 
@@ -2130,7 +2126,7 @@ promotion
 organizational memory
 ```
 
-The source material explicitly requires HITL for AI-originated writes and preservation of provenance such as origin, confidence and approval. 
+The source material explicitly requires HITL for AI-originated writes and preservation of provenance such as origin, confidence and approval.
 
 ---
 
@@ -2159,7 +2155,7 @@ Organization memory
 Another user's context
 ```
 
-The canonical memory boundary explicitly says personal memory can only be cited by the user who owns it. 
+The canonical memory boundary explicitly says personal memory can only be cited by the user who owns it.
 
 ---
 
@@ -2269,8 +2265,6 @@ This risk was detected because:
 
 rather than producing an unsupported statement.
 
-
-
 ---
 
 # 14. Now map this to the frontend
@@ -2329,7 +2323,7 @@ email
 
 The Inbox therefore isn't an email table.
 
-It is a **cross-source operational projection**. 
+It is a **cross-source operational projection**.
 
 ### Tasks
 
@@ -2386,7 +2380,7 @@ notifications
 + Twin events
 ```
 
-The complete common shell is server-composed and filtered by identity, permissions, entitlement and freshness. 
+The complete common shell is server-composed and filtered by identity, permissions, entitlement and freshness.
 
 ---
 
@@ -2469,7 +2463,7 @@ document metadata
 + knowledge
 ```
 
-The canonical shell specifically defines Communications as the place where information enters, leaves and becomes operational evidence. 
+The canonical shell specifically defines Communications as the place where information enters, leaves and becomes operational evidence.
 
 ---
 
@@ -2522,7 +2516,7 @@ triage
 promotion
 ```
 
-The source material explicitly describes brainstorming as capable of becoming user, organizational or agent memory depending on governed classification/promotion. 
+The source material explicitly describes brainstorming as capable of becoming user, organizational or agent memory depending on governed classification/promotion.
 
 ### Activity
 
@@ -2531,7 +2525,7 @@ spine_events
 WHERE actor_id = current_user
 ```
 
-This is user-scoped memory/activity, not a new operational truth table. 
+This is user-scoped memory/activity, not a new operational truth table.
 
 ---
 
@@ -2562,7 +2556,7 @@ book-of-records
 ops
 ```
 
-The repository has enriched these projection manifests with real donor view inventories rather than treating each domain as an independent application. 
+The repository has enriched these projection manifests with real donor view inventories rather than treating each domain as an independent application.
 
 Each one is:
 
@@ -2722,7 +2716,7 @@ Vendor Contracts
 Approval Queue
 ```
 
-These are views over the same underlying data, not five databases. The Finance Manager example in the schema documentation illustrates exactly this pattern. 
+These are views over the same underlying data, not five databases. The Finance Manager example in the schema documentation illustrates exactly this pattern.
 
 ---
 
@@ -2796,7 +2790,7 @@ show relevant work
 propose next action
 ```
 
-The Account Intelligence schema explicitly maps these layers and links health signals and Twin reasoning back to evidence. 
+The Account Intelligence schema explicitly maps these layers and links health signals and Twin reasoning back to evidence.
 
 ---
 
@@ -2991,7 +2985,7 @@ reconciliation
 updated projection
 ```
 
-The canonical material explicitly says the browser, Twin, connectors, public MCP, normalizer, Triage and Projection Engine do **not** directly write canonical storage; canonical promotion is through governed writers. 
+The canonical material explicitly says the browser, Twin, connectors, public MCP, normalizer, Triage and Projection Engine do **not** directly write canonical storage; canonical promotion is through governed writers.
 
 ---
 
@@ -3023,7 +3017,7 @@ New columns / records / signals
 Twin context expands
 ```
 
-The connector schema material explicitly says connector installation can affect all six Spine layers and that views, signal categories, health calculations and Twin context adapt accordingly. 
+The connector schema material explicitly says connector installation can affect all six Spine layers and that views, signal categories, health calculations and Twin context adapt accordingly.
 
 ---
 
@@ -3224,7 +3218,7 @@ CONTINUOUS VALUE
 EXPANSION / RETENTION
 ```
 
-The architecture documents distinguish **Flow D** as the prerequisite activation/control path and **Flows A, B and C** as the actual data/cognitive paths. 
+The architecture documents distinguish **Flow D** as the prerequisite activation/control path and **Flows A, B and C** as the actual data/cognitive paths.
 
 ---
 
@@ -3232,18 +3226,16 @@ The architecture documents distinguish **Flow D** as the prerequisite activation
 
 There are **three marketplace/distribution surfaces**, but they have different jobs.
 
-| Entry | Purpose | What happens |
-|---|---|---|
-| **Plugin Marketplace** | External acquisition + embedded activation | User installs the IntegrateWise Spine Network Plugin |
-| **MCP Marketplace** | External acquisition + tool-first activation | MCP client connects to IntegrateWise |
-| **Connector Marketplace** | In-product activation + expansion | Existing workspace connects another business system |
-| **Direct Workbench** | Direct acquisition | User starts IntegrateWise directly |
+| Entry                     | Purpose                                      | What happens                                         |
+| ------------------------- | -------------------------------------------- | ---------------------------------------------------- |
+| **Plugin Marketplace**    | External acquisition + embedded activation   | User installs the IntegrateWise Spine Network Plugin |
+| **MCP Marketplace**       | External acquisition + tool-first activation | MCP client connects to IntegrateWise                 |
+| **Connector Marketplace** | In-product activation + expansion            | Existing workspace connects another business system  |
+| **Direct Workbench**      | Direct acquisition                           | User starts IntegrateWise directly                   |
 
 The important distinction is:
 
 > **Plugin and MCP Marketplace bring the customer into IntegrateWise. Connector Marketplace expands the customer's connected operating environment.**
-
-
 
 ---
 
@@ -3293,8 +3285,6 @@ Identity
 → Projection
 → SpineWorkspace
 ```
-
-
 
 So **onboarding is not account creation**.
 
@@ -3358,7 +3348,7 @@ Provider
 
 Discovery produces **provider metadata**.
 
-It does not yet change canonical business truth. 
+It does not yet change canonical business truth.
 
 ---
 
@@ -3398,7 +3388,7 @@ The crucial rule:
 
 > **Provider name identifies the source. Category determines the canonical contract.**
 
-So Salesforce and HubSpot can populate the same canonical CRM structures. 
+So Salesforce and HubSpot can populate the same canonical CRM structures.
 
 ---
 
@@ -3430,7 +3420,7 @@ PROJECTION HINTS
 
 The current architecture replaces the older physical "Module Activator" concept with **Semantic and Domain Extension Bundles**.
 
-Activation is idempotent and versioned. 
+Activation is idempotent and versioned.
 
 ---
 
@@ -3484,7 +3474,7 @@ Google Calendar Event
 Meeting / Event
 ```
 
-Unmapped provider fields are routed for mapping review rather than silently becoming arbitrary Spine schema. 
+Unmapped provider fields are routed for mapping review rather than silently becoming arbitrary Spine schema.
 
 ---
 
@@ -3564,7 +3554,7 @@ Capability
 Policy
 ```
 
-Flow D binds the connector to the tenant; it does not itself absorb business records. 
+Flow D binds the connector to the tenant; it does not itself absorb business records.
 
 ---
 
@@ -3594,7 +3584,7 @@ GOVERNED SPINE WRITER
 SPINE
 ```
 
-The current Loader Runtime performs bootstrap and continuous hydration through this boundary. 
+The current Loader Runtime performs bootstrap and continuous hydration through this boundary.
 
 ---
 
@@ -3625,8 +3615,6 @@ PROMOTE
 The documented 8-stage pipeline is:
 
 > **Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote.**
-
-
 
 This means an email, PDF, meeting transcript or attachment does **not** simply become a Postgres record.
 
@@ -3701,7 +3689,7 @@ INITIAL PROJECTIONS
 WORKSPACE READY
 ```
 
-The documented onboarding implementation invokes the real loader for **Creamy hydration**, rather than fabricating a job or simply seeding frontend data. 
+The documented onboarding implementation invokes the real loader for **Creamy hydration**, rather than fabricating a job or simply seeding frontend data.
 
 The goal is:
 
@@ -3731,7 +3719,7 @@ This avoids delaying first value while still allowing the Spine to become compre
 
 The architecture describes this as:
 
-> creamy-layer initial hydration → breadth hydration → full ongoing continuity. 
+> creamy-layer initial hydration → breadth hydration → full ongoing continuity.
 
 ---
 
@@ -3772,7 +3760,7 @@ Projection refresh
 Twin context refresh
 ```
 
-The older detailed connector algorithm explicitly describes Redis invalidation, vector re-embedding and view rebuilding as downstream effects of connector activation. 
+The older detailed connector algorithm explicitly describes Redis invalidation, vector re-embedding and view rebuilding as downstream effects of connector activation.
 
 ---
 
@@ -3818,7 +3806,7 @@ to become available.
 
 The connector therefore **expands the operating model**, not merely the integration list.
 
-The documented Fabric model describes this as classification → schema/domain activation → signal propagation → intelligence recalibration → governance. 
+The documented Fabric model describes this as classification → schema/domain activation → signal propagation → intelligence recalibration → governance.
 
 ---
 
@@ -4087,7 +4075,7 @@ RECONCILE
 CANONICAL SPINE UPDATE
 ```
 
-The current architecture explicitly defines the end-to-end loop as external event → normalization → Spine → projection → Twin → human decision → capability execution → provider acceptance → reconciliation → verified Spine update. 
+The current architecture explicitly defines the end-to-end loop as external event → normalization → Spine → projection → Twin → human decision → capability execution → provider acceptance → reconciliation → verified Spine update.
 
 ---
 
@@ -4119,7 +4107,7 @@ Not:
 
 while the provider is still pending.
 
-The documented stop-ship rule is to show **Pending Sync** until reconciliation confirms the result. 
+The documented stop-ship rule is to show **Pending Sync** until reconciliation confirms the result.
 
 ---
 
@@ -4283,7 +4271,7 @@ rather than:
 
 > number of connectors installed.
 
-The GTM evidence model explicitly progresses from listing/install/activation to first grounded value, first approved proposal, first reconciled execution, and then expansion. 
+The GTM evidence model explicitly progresses from listing/install/activation to first grounded value, first approved proposal, first reconciled execution, and then expansion.
 
 ---
 
@@ -4323,7 +4311,7 @@ PLUGIN / MCP SUBMISSION READY
 PUBLIC PUBLICATION
 ```
 
-That is the frozen go-live sequence. 
+That is the frozen go-live sequence.
 
 ---
 
@@ -4399,7 +4387,7 @@ Revocation
 Deprecation
 ```
 
-These five phases are explicitly defined in the current go-live doctrine. 
+These five phases are explicitly defined in the current go-live doctrine.
 
 ---
 
@@ -4578,7 +4566,7 @@ END TO END WRITEUP
 **Infrastructure platform:** IntegrateWise  
 **Operating doctrine:** **Humans govern. AI helps. Spine preserves continuity.**
 
-The 31 August Founder Canon defines SpineWorkspace as the product and daily working environment, while IntegrateWise is the infrastructure underneath it. The product has a primary **Human Workbench**, a first-class **AI Workbench**, shared Business Context, separate human and AI continuity, durable Work, governed capabilities, and a closed execution/reconciliation loop. 
+The 31 August Founder Canon defines SpineWorkspace as the product and daily working environment, while IntegrateWise is the infrastructure underneath it. The product has a primary **Human Workbench**, a first-class **AI Workbench**, shared Business Context, separate human and AI continuity, durable Work, governed capabilities, and a closed execution/reconciliation loop.
 
 ---
 
@@ -4650,7 +4638,7 @@ Instead:
 
 The result is not another dashboard or another AI chatbot.
 
-It is the **operating environment for human and AI work**. 
+It is the **operating environment for human and AI work**.
 
 ---
 
@@ -4658,13 +4646,13 @@ It is the **operating environment for human and AI work**.
 
 The system has three distinct levels.
 
-| Level | Meaning |
-|---|---|
-| **SpineWorkspace** | Product and daily working experience |
-| **Spine Context & Continuity System** | Shared Business Context Spine + Personal Contextual Memory + AI Continuity Memory |
-| **IntegrateWise Platform** | Connectivity, ingestion, intelligence, projection, capability, governance, execution and continuity infrastructure |
+| Level                                 | Meaning                                                                                                            |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **SpineWorkspace**                    | Product and daily working experience                                                                               |
+| **Spine Context & Continuity System** | Shared Business Context Spine + Personal Contextual Memory + AI Continuity Memory                                  |
+| **IntegrateWise Platform**            | Connectivity, ingestion, intelligence, projection, capability, governance, execution and continuity infrastructure |
 
-The Founder Canon explicitly establishes this separation. 
+The Founder Canon explicitly establishes this separation.
 
 So:
 
@@ -4722,7 +4710,7 @@ Projection
 SpineWorkspace
 ```
 
-The onboarding doctrine specifically defines this transition from **blank state to useful work**. The first useful workspace should already contain real context from connected systems, relevant Work, readiness information and a functioning Twin rather than an empty shell. 
+The onboarding doctrine specifically defines this transition from **blank state to useful work**. The first useful workspace should already contain real context from connected systems, relevant Work, readiness information and a functioning Twin rather than an empty shell.
 
 ---
 
@@ -4771,7 +4759,7 @@ Direct Workbench ────┘
                 MORE BUSINESS CONTEXT
 ```
 
-The locked GTM model distinguishes external distribution from in-product connector activation. 
+The locked GTM model distinguishes external distribution from in-product connector activation.
 
 ---
 
@@ -4896,7 +4884,7 @@ Health Check
 Continuous Sync
 ```
 
-The **Integration Manager** owns connection lifecycle, OAuth, mappings, webhooks, discovery and sync policy. The **Activation Manager** manages tenant activation, while the **Activation Bridge** compiles the effective runtime configuration from identity, context, connections, policy and capabilities. 
+The **Integration Manager** owns connection lifecycle, OAuth, mappings, webhooks, discovery and sync policy. The **Activation Manager** manages tenant activation, while the **Activation Bridge** compiles the effective runtime configuration from identity, context, connections, policy and capabilities.
 
 ---
 
@@ -5073,7 +5061,7 @@ Govern
 Promote
 ```
 
-The canonical document pipeline is explicitly **Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote**. 
+The canonical document pipeline is explicitly **Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote**.
 
 ## Flow C — AI / cognitive continuity
 
@@ -5109,7 +5097,7 @@ Sync
 Policy
 ```
 
-Flow D establishes and controls the runtime; it does not replace the business-data flows. 
+Flow D establishes and controls the runtime; it does not replace the business-data flows.
 
 ---
 
@@ -5147,7 +5135,7 @@ Breadth
 Full Continuous Hydration
 ```
 
-The canonical onboarding model explicitly calls for initial hydration followed by broader continuity. 
+The canonical onboarding model explicitly calls for initial hydration followed by broader continuity.
 
 ---
 
@@ -5220,7 +5208,7 @@ The canonical definition is:
 
 > **Business Context Memory belongs to the organization.**
 
-It is the shared, governed continuity substrate available to authorized humans, Twin and agents. 
+It is the shared, governed continuity substrate available to authorized humans, Twin and agents.
 
 ---
 
@@ -5256,7 +5244,7 @@ CONTINUITY
 Personal / AI / organizational memory systems
 ```
 
-The Founder Canon deliberately treats physical storage as an implementation detail beneath the logical Spine contract. 
+The Founder Canon deliberately treats physical storage as an implementation detail beneath the logical Spine contract.
 
 ---
 
@@ -5428,7 +5416,7 @@ Contains:
 - personal preferences;
 - personal work continuity.
 
-It is private by default. 
+It is private by default.
 
 ## AI Continuity Memory
 
@@ -5450,7 +5438,7 @@ Contains things such as:
 - pending verification;
 - model-independent continuity.
 
-It is **not organizational truth**. 
+It is **not organizational truth**.
 
 ---
 
@@ -5488,7 +5476,7 @@ organizational memory
 
 until the appropriate governed transition occurs.
 
-The Founder Canon explicitly requires that private personal memory and AI continuity do not silently become organizational truth. 
+The Founder Canon explicitly requires that private personal memory and AI continuity do not silently become organizational truth.
 
 ---
 
@@ -5510,7 +5498,7 @@ WORKBENCH CONTRACT
 UI
 ```
 
-The Projection Engine is the sole composer of authorized, versioned Workbench/context contracts. 
+The Projection Engine is the sole composer of authorized, versioned Workbench/context contracts.
 
 ---
 
@@ -5618,7 +5606,7 @@ Capabilities
 Personal Context
 ```
 
-The architecture explicitly defines this as a **self-organizing Workbench**, not a manually constructed collection of applications. 
+The architecture explicitly defines this as a **self-organizing Workbench**, not a manually constructed collection of applications.
 
 ---
 
@@ -5682,7 +5670,7 @@ Every participant uses the same Work identity and authorized context.
 
 The operating invariant is:
 
-> **No participating worker begins meaningful work without a Spine-derived authorized context and Work identity.** 
+> **No participating worker begins meaningful work without a Spine-derived authorized context and Work identity.**
 
 This is what prevents human-to-AI handoff from becoming:
 
@@ -5746,7 +5734,7 @@ Propose
 Request Approval
 ```
 
-OODA remains an internal operating grammar rather than requiring the user interface to expose four literal controls everywhere. 
+OODA remains an internal operating grammar rather than requiring the user interface to expose four literal controls everywhere.
 
 ---
 
@@ -5850,7 +5838,7 @@ The AI does not own authority.
 
 The human/policy boundary does.
 
-This is part of the Founder Canon's explicit authority model. 
+This is part of the Founder Canon's explicit authority model.
 
 ---
 
@@ -5882,7 +5870,7 @@ Authority
 Execution
 ```
 
-rather than creating one monolithic "AI orchestrator." 
+rather than creating one monolithic "AI orchestrator."
 
 ---
 
@@ -5950,7 +5938,7 @@ The canonical completion condition is therefore:
 
 > **Outcome → Re-ingestion → Verification → Reconciliation → Spine update → Rehydration.**
 
-The Founder Canon explicitly defines completion this way. 
+The Founder Canon explicitly defines completion this way.
 
 ---
 
@@ -6137,7 +6125,7 @@ rather than simply:
 
 > installations.
 
-The locked GTM model explicitly treats install as a diagnostic and grounded value, approval and reconciliation as the meaningful product progression. 
+The locked GTM model explicitly treats install as a diagnostic and grounded value, approval and reconciliation as the meaningful product progression.
 
 ---
 
@@ -6281,7 +6269,7 @@ PLUGIN / MCP SUBMISSION-READY
 PUBLIC PUBLICATION
 ```
 
-This is a one-way promotion process. 
+This is a one-way promotion process.
 
 ---
 
@@ -6348,7 +6336,7 @@ Discovery-first composition
 RBAC projections
 ```
 
-The MCP surface remains an access/distribution boundary into IntegrateWise rather than becoming the core business-data plane. 
+The MCP surface remains an access/distribution boundary into IntegrateWise rather than becoming the core business-data plane.
 
 ---
 
@@ -6396,7 +6384,7 @@ Rollback / Revocation / Deprecation
 
 Production is not considered complete merely because the public listing exists.
 
-The release gates require real connector hydration, projection, governed execution, reconciliation, audit, isolation, rollback and operational evidence. 
+The release gates require real connector hydration, projection, governed execution, reconciliation, audit, isolation, rollback and operational evidence.
 
 ---
 
@@ -6614,7 +6602,7 @@ Audit
 Observability
 ```
 
-The Founder Canon retains these platform capabilities while changing their relationship to the product: they are underneath SpineWorkspace, rather than competing with the primary user experience. 
+The Founder Canon retains these platform capabilities while changing their relationship to the product: they are underneath SpineWorkspace, rather than competing with the primary user experience.
 
 ---
 
@@ -6713,14 +6701,14 @@ The complete doctrine remains:
 
 message time: 2026-09-04 01:56:11
 
-START WITH MAREKTING, 
-SPINE WORKSPACE - COMPONENTS IN PLATFORM, WORKSPACE - HOW IT COMMUNICATES 
-DOMAIN WORKBENCHES 
-AI WORKBENCH 
-SIDE BAR STRUCTURE 
-FRONTEND AND BACKEND TABLES AND VIEWS 
-PROJECTION REGISTRY 
-WIRING 
+START WITH MAREKTING,
+SPINE WORKSPACE - COMPONENTS IN PLATFORM, WORKSPACE - HOW IT COMMUNICATES
+DOMAIN WORKBENCHES
+AI WORKBENCH
+SIDE BAR STRUCTURE
+FRONTEND AND BACKEND TABLES AND VIEWS
+PROJECTION REGISTRY
+WIRING
 GO LIVE
 
 ---
@@ -6760,8 +6748,6 @@ It is:
 > **Stop reconstructing your business every time you need to work.**
 
 The workspace already knows the relevant context, history, relationships, evidence, Work and available capabilities.
-
-
 
 ---
 
@@ -6803,7 +6789,7 @@ SPINEWORKSPACE
       └── Reconciliation
 ```
 
-IntegrateWise is therefore the **infrastructure platform underneath SpineWorkspace**, not the primary daily destination for ordinary users. 
+IntegrateWise is therefore the **infrastructure platform underneath SpineWorkspace**, not the primary daily destination for ordinary users.
 
 ---
 
@@ -6855,7 +6841,7 @@ Both operate over:
               Human ↔ AI ↔ Agents
 ```
 
-The Human Workbench and AI Workbench are therefore **different working environments over the same organizational business reality**. 
+The Human Workbench and AI Workbench are therefore **different working environments over the same organizational business reality**.
 
 ---
 
@@ -6892,7 +6878,7 @@ SPINE FABRIC
        └── Organizational Memory
 ```
 
-The logical Spine may use multiple physical stores underneath it. Physical storage is an implementation detail; the logical Business Context Spine is the durable product contract. 
+The logical Spine may use multiple physical stores underneath it. Physical storage is an implementation detail; the logical Business Context Spine is the durable product contract.
 
 ---
 
@@ -7008,7 +6994,7 @@ The governing rule is:
 
 > **No participating worker begins meaningful work without a Spine-derived authorized context and Work identity.**
 
-That applies to humans, Twin, Spine Agents, workflows and execution providers. 
+That applies to humans, Twin, Spine Agents, workflows and execution providers.
 
 ---
 
@@ -7036,7 +7022,7 @@ Knowledge Management
 Founder
 ```
 
-The architecture's existing donor map includes these domain surfaces and their source applications. 
+The architecture's existing donor map includes these domain surfaces and their source applications.
 
 The important distinction is:
 
@@ -7110,7 +7096,7 @@ Expansion
 
 The Twin can assemble the account context without requiring the CSM to manually search multiple systems.
 
-The Projection Registry associates entities, widgets, capabilities and connectors with the projection. 
+The Projection Registry associates entities, widgets, capabilities and connectors with the projection.
 
 ---
 
@@ -7184,7 +7170,7 @@ AI OPERATING ENVIRONMENT
           └── Execution
 ```
 
-The Founder Canon explicitly establishes the AI Workbench as a first-class operating environment rather than merely a chat session. 
+The Founder Canon explicitly establishes the AI Workbench as a first-class operating environment rather than merely a chat session.
 
 ---
 
@@ -7299,7 +7285,7 @@ SPINEWORKSPACE
     └── Authorized administrative surfaces
 ```
 
-The existing architecture identifies the stable shell around Home, My Work, Communications, Personal and adaptive Work. 
+The existing architecture identifies the stable shell around Home, My Work, Communications, Personal and adaptive Work.
 
 ### Global utilities
 
@@ -7361,7 +7347,7 @@ WORKBENCH RESPONSE
 UI
 ```
 
-The Projection Engine is the authoritative composer of authorized, versioned Workbench/context contracts. 
+The Projection Engine is the authoritative composer of authorized, versioned Workbench/context contracts.
 
 ---
 
@@ -7404,7 +7390,7 @@ csm.accounts
        └── meeting.schedule
 ```
 
-That pattern is explicitly described in the Projection Registry working specification. 
+That pattern is explicitly described in the Projection Registry working specification.
 
 ---
 
@@ -7592,7 +7578,7 @@ twin_modules:
   account_health
 ```
 
-This is what allows the UI to become **registry-driven rather than hardcoded**. 
+This is what allows the UI to become **registry-driven rather than hardcoded**.
 
 ---
 
@@ -7699,7 +7685,7 @@ Authentication
 Sync Policy
 ```
 
-These registry concepts are explicitly proposed in the project architecture material. 
+These registry concepts are explicitly proposed in the project architecture material.
 
 ---
 
@@ -7779,7 +7765,7 @@ WORKBENCH REFRESH
 TWIN REFRESH
 ```
 
-The implementation readiness material identifies this exact missing/proof-critical chain: Gateway → Capability Runtime → Governance → Hermes → Connector Runtime, followed by projection refresh and end-to-end validation. 
+The implementation readiness material identifies this exact missing/proof-critical chain: Gateway → Capability Runtime → Governance → Hermes → Connector Runtime, followed by projection refresh and end-to-end validation.
 
 ---
 
@@ -7890,7 +7876,7 @@ Personal note
 organizational truth
 ```
 
-The three memory domains remain separate unless an explicit governed transition occurs. 
+The three memory domains remain separate unless an explicit governed transition occurs.
 
 ---
 
@@ -7926,7 +7912,7 @@ For example:
 
 OODA is the internal operating grammar.
 
-The product experience remains Work-centric. 
+The product experience remains Work-centric.
 
 ---
 
@@ -8002,7 +7988,7 @@ Verified Spine State
 
 Only then does the Workbench update.
 
-The canonical completion condition requires outcome re-ingestion, verification and reconciliation before the new state becomes verified business context. 
+The canonical completion condition requires outcome re-ingestion, verification and reconciliation before the new state becomes verified business context.
 
 ---
 
@@ -8030,7 +8016,7 @@ PLUGIN / MCP SUBMISSION
 PUBLICATION
 ```
 
-The frozen go-live doctrine explicitly requires this one-way promotion sequence. 
+The frozen go-live doctrine explicitly requires this one-way promotion sequence.
 
 ---
 
@@ -8136,7 +8122,7 @@ Offboarding
 Revocation
 ```
 
-The release gates explicitly treat missing evidence as stop-ship. 
+The release gates explicitly treat missing evidence as stop-ship.
 
 ---
 
@@ -8477,7 +8463,7 @@ END TO END TECH SPEC AND DATA FLOW SPEC IN ALIGNED WITH GTM
 
 > **Humans govern. AI helps. Spine preserves continuity.**
 
-The 31 August Founder Canon is the primary product authority. The earlier platform contracts remain the implementation baseline where they are not superseded. 
+The 31 August Founder Canon is the primary product authority. The earlier platform contracts remain the implementation baseline where they are not superseded.
 
 ---
 
@@ -8485,12 +8471,12 @@ The 31 August Founder Canon is the primary product authority. The earlier platfo
 
 SpineWorkspace has **three marketplace surfaces**, but they have different jobs.
 
-| Surface | GTM role | Result |
-|---|---|---|
-| **Plugin Marketplace** | External acquisition + embedded activation | IW-Spine-Network Plugin |
-| **MCP Marketplace** | External acquisition + tool-first activation | IW-Spine-Network MCP |
-| **Connector Marketplace** | In-product activation + expansion | Customer's connected systems |
-| **Direct Workbench** | Direct acquisition | SpineWorkspace tenant |
+| Surface                   | GTM role                                     | Result                       |
+| ------------------------- | -------------------------------------------- | ---------------------------- |
+| **Plugin Marketplace**    | External acquisition + embedded activation   | IW-Spine-Network Plugin      |
+| **MCP Marketplace**       | External acquisition + tool-first activation | IW-Spine-Network MCP         |
+| **Connector Marketplace** | In-product activation + expansion            | Customer's connected systems |
+| **Direct Workbench**      | Direct acquisition                           | SpineWorkspace tenant        |
 
 Plugin and MCP marketplaces bring the customer into IntegrateWise.
 
@@ -8526,7 +8512,7 @@ More Context
 Expansion
 ```
 
-This distinction is explicitly established in the GTM architecture: Plugin and MCP are acquisition channels; Connector Marketplace is the post-entry activation/expansion mechanism. 
+This distinction is explicitly established in the GTM architecture: Plugin and MCP are acquisition channels; Connector Marketplace is the post-entry activation/expansion mechanism.
 
 ---
 
@@ -8613,7 +8599,7 @@ Administration
 
 The shell is stable; the **Work** section is adaptive.
 
-The Human Workbench is the primary daily product surface. 
+The Human Workbench is the primary daily product surface.
 
 ---
 
@@ -8669,7 +8655,7 @@ Finance projection
 
 while all remain connected to the same Business Context Spine.
 
-The existing routing model explicitly defines role-driven columns, department-driven joins, industry-specific fields and connector-dependent field availability. 
+The existing routing model explicitly defines role-driven columns, department-driven joins, industry-specific fields and connector-dependent field availability.
 
 ---
 
@@ -8751,7 +8737,7 @@ Twin
 Spine Agents
 ```
 
-Both operate against the same organizational Business Context Spine while retaining separate continuity memory. 
+Both operate against the same organizational Business Context Spine while retaining separate continuity memory.
 
 ---
 
@@ -8797,7 +8783,7 @@ AI inference
 Organizational truth
 ```
 
-Neither personal nor AI memory silently becomes organizational truth. 
+Neither personal nor AI memory silently becomes organizational truth.
 
 ---
 
@@ -8858,7 +8844,7 @@ Connector
  └── /upload/*
 ```
 
-The Loader handles schema-driven onboarding/background sync, while Connector Sync handles scheduled and on-demand synchronization. 
+The Loader handles schema-driven onboarding/background sync, while Connector Sync handles scheduled and on-demand synchronization.
 
 ---
 
@@ -8975,8 +8961,6 @@ Ingest
 → Promote
 ```
 
-
-
 ---
 
 # 13. INITIAL HYDRATION
@@ -9003,7 +8987,7 @@ PROJECTIONS
 WORKSPACE READY
 ```
 
-The Loader is specifically responsible for creamy onboarding sync, background sync and scheduled polling. 
+The Loader is specifically responsible for creamy onboarding sync, background sync and scheduled polling.
 
 The goal is:
 
@@ -9038,7 +9022,7 @@ Canonical Writer
 Spine
 ```
 
-The Connector Sync service provides scheduled and on-demand synchronization, using tenant configuration to determine what is synchronized. 
+The Connector Sync service provides scheduled and on-demand synchronization, using tenant configuration to determine what is synchronized.
 
 ---
 
@@ -9211,7 +9195,7 @@ The Knowledge service handles:
 - hybrid search;
 - session search.
 
-The implementation notes D1/database bindings alongside Vectorize/search and AI services. 
+The implementation notes D1/database bindings alongside Vectorize/search and AI services.
 
 ---
 
@@ -9303,7 +9287,7 @@ capabilities:
     meeting.schedule
 ```
 
-The existing Projection Registry specification uses this model and establishes projection IDs, versions, domains, entities, views, widgets, capabilities and connectors. 
+The existing Projection Registry specification uses this model and establishes projection IDs, versions, domains, entities, views, widgets, capabilities and connectors.
 
 ---
 
@@ -9347,7 +9331,7 @@ The Projection Platform owns:
 - fallback;
 - projection composition.
 
-This is explicitly established in the platform specification. 
+This is explicitly established in the platform specification.
 
 ---
 
@@ -9476,7 +9460,7 @@ adoption_tier
 feature_adoption_score
 ```
 
-The Projection Platform determines what can actually be populated for that tenant. The documented routing model explicitly states that connector installation determines whether corresponding columns become available. 
+The Projection Platform determines what can actually be populated for that tenant. The documented routing model explicitly states that connector installation determines whether corresponding columns become available.
 
 ---
 
@@ -9572,7 +9556,7 @@ Examples:
 "Prepare the next action."
 ```
 
-The user interacts naturally; OODA remains the internal operating grammar rather than a mandatory four-button UI. 
+The user interacts naturally; OODA remains the internal operating grammar rather than a mandatory four-button UI.
 
 ---
 
@@ -9646,7 +9630,7 @@ Workflow
 Agent
 ```
 
-The architecture retains capability-driven routing rather than making the model/provider the business abstraction. 
+The architecture retains capability-driven routing rather than making the model/provider the business abstraction.
 
 ---
 
@@ -9677,7 +9661,7 @@ REQUIRE APPROVAL
 BOUNDED DELEGATION
 ```
 
-The implementation's Governance service handles policy, `canExecute`, proposal approval/rejection, audit and HITL queues. 
+The implementation's Governance service handles policy, `canExecute`, proposal approval/rejection, audit and HITL queues.
 
 ---
 
@@ -9839,7 +9823,7 @@ AI Context Refresh
 
 This is the continuity contract.
 
-The Founder Canon requires the full outcome → re-ingestion → verification → reconciliation → Spine update → rehydration chain. 
+The Founder Canon requires the full outcome → re-ingestion → verification → reconciliation → Spine update → rehydration chain.
 
 ---
 
@@ -9909,28 +9893,28 @@ This is the technical expression of:
 
 The complete relationship is:
 
-| Product layer | Technical responsibility |
-|---|---|
-| Sidebar | Navigation / route |
-| Domain Workbench | Projection |
-| Table | Structured projection view |
-| Widget | Projection/UI component |
-| Work | Durable coordination state |
-| Twin | AI contextual worker |
-| AI Workbench | AI operating environment |
-| Projection Registry | UI/context contract |
-| Projection Engine | Authorized composition |
-| Spine | Canonical business context |
-| Memory | Continuity by scope |
-| Knowledge | Document/semantic retrieval |
-| Capability Registry | What can be executed |
-| Governance | Whether execution is allowed |
-| Hermes/runtime | How approved execution occurs |
-| Connector | Provider access |
-| Loader | Provider ingestion |
-| Normalizer | Canonicalization |
-| Triage | Promotion boundary |
-| Reconciliation | Actual-vs-expected closure |
+| Product layer       | Technical responsibility      |
+| ------------------- | ----------------------------- |
+| Sidebar             | Navigation / route            |
+| Domain Workbench    | Projection                    |
+| Table               | Structured projection view    |
+| Widget              | Projection/UI component       |
+| Work                | Durable coordination state    |
+| Twin                | AI contextual worker          |
+| AI Workbench        | AI operating environment      |
+| Projection Registry | UI/context contract           |
+| Projection Engine   | Authorized composition        |
+| Spine               | Canonical business context    |
+| Memory              | Continuity by scope           |
+| Knowledge           | Document/semantic retrieval   |
+| Capability Registry | What can be executed          |
+| Governance          | Whether execution is allowed  |
+| Hermes/runtime      | How approved execution occurs |
+| Connector           | Provider access               |
+| Loader              | Provider ingestion            |
+| Normalizer          | Canonicalization              |
+| Triage              | Promotion boundary            |
+| Reconciliation      | Actual-vs-expected closure    |
 
 ---
 
@@ -10091,7 +10075,7 @@ Submission
 Publication
 ```
 
-The frozen architecture defines go-live as a one-way promotion of the same verified artifacts from Development → Customer Zero → Customer Production. 
+The frozen architecture defines go-live as a one-way promotion of the same verified artifacts from Development → Customer Zero → Customer Production.
 
 ---
 
@@ -10123,7 +10107,7 @@ Audit
 Continuity
 ```
 
-The acceptance contract requires proving the complete loop rather than merely proving that individual services respond. 
+The acceptance contract requires proving the complete loop rather than merely proving that individual services respond.
 
 ---
 
@@ -10177,7 +10161,7 @@ These are distribution artifacts.
 
 They expose the same underlying platform contracts rather than separate business-data systems.
 
-The documented model distinguishes the Plugin and MCP artifacts and their marketplace roles. 
+The documented model distinguishes the Plugin and MCP artifacts and their marketplace roles.
 
 ---
 
@@ -10217,7 +10201,7 @@ Clean tenant fails
         → STOP
 ```
 
-The canonical acceptance tests specifically require authentication, hydration, projections, memory boundaries, AI context, evidence, agent handoff, capability resolution, governance, execution, reconciliation, rehydration and traceability. 
+The canonical acceptance tests specifically require authentication, hydration, projections, memory boundaries, AI context, evidence, agent handoff, capability resolution, governance, execution, reconciliation, rehydration and traceability.
 
 ---
 

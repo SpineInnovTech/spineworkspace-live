@@ -62,10 +62,11 @@ founder.spineworkspace.com         → app.spineworkspace.com/work/founder
 
 Every domain route shares: One Access + one platform + one governed connected
 ecosystem + one Business Context Spine + one KPI contract + one projection API
-+ one capability-resolution path + one governance/approval path + one
-verification and continuity model. The subdomain determines the initial lens.
-Business Context, policy, entitlement, and current Work determine what the user
-can actually see and do.
+
+- one capability-resolution path + one governance/approval path + one
+  verification and continuity model. The subdomain determines the initial lens.
+  Business Context, policy, entitlement, and current Work determine what the user
+  can actually see and do.
 
 ## Fixed sidebar — locked statement
 
@@ -185,24 +186,24 @@ credentials or replace those systems.
 
 ## Fixed versus projected — ownership
 
-| Sidebar area | Fixed or dynamic? | Primary owner | What it means |
-| --- | --- | --- | --- |
-| Home | Fixed | Shared Workspace | Cross-domain personal operational context |
-| My Work | Fixed | Shared Workspace | Personal execution, queue, approvals, continuity |
-| Communications | Fixed | Shared Workspace | Unified communication/work-input surfaces |
-| Personal | Fixed | Personal area | User-scoped notes, thinking, personal continuity |
-| Work | **Dynamic** | `apps/web/components/l1` | Role/domain/industry/work-specific operating workspace |
-| Platform | Fixed, role-gated | `apps/platform` | Shared runtime/control-plane capabilities |
-| Administration | Fixed, role-gated | Admin platform surface | Organization, access, billing, security, governance |
+| Sidebar area   | Fixed or dynamic? | Primary owner            | What it means                                          |
+| -------------- | ----------------- | ------------------------ | ------------------------------------------------------ |
+| Home           | Fixed             | Shared Workspace         | Cross-domain personal operational context              |
+| My Work        | Fixed             | Shared Workspace         | Personal execution, queue, approvals, continuity       |
+| Communications | Fixed             | Shared Workspace         | Unified communication/work-input surfaces              |
+| Personal       | Fixed             | Personal area            | User-scoped notes, thinking, personal continuity       |
+| Work           | **Dynamic**       | `apps/web/components/l1` | Role/domain/industry/work-specific operating workspace |
+| Platform       | Fixed, role-gated | `apps/platform`          | Shared runtime/control-plane capabilities              |
+| Administration | Fixed, role-gated | Admin platform surface   | Organization, access, billing, security, governance    |
 
 ### Visibility by audience
 
-| Audience | Primary sidebar |
-| --- | --- |
-| Normal workspace user | Home, My Work, Communications, Personal, Work |
-| Team lead / manager | + shared Work views, lightweight Connected Ecosystem |
-| Workspace owner | + Connected Ecosystem, Workspace Setup, Plan & Usage |
-| Customer administrator | + Organization, users, roles, access, billing, audit, security |
+| Audience                    | Primary sidebar                                                                                 |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| Normal workspace user       | Home, My Work, Communications, Personal, Work                                                   |
+| Team lead / manager         | + shared Work views, lightweight Connected Ecosystem                                            |
+| Workspace owner             | + Connected Ecosystem, Workspace Setup, Plan & Usage                                            |
+| Customer administrator      | + Organization, users, roles, access, billing, audit, security                                  |
 | Technical/platform operator | + Integrations, capabilities, MCP, AI models, pipelines, governance, observability, deployments |
 
 A normal CSM never navigates through MCP Pool, AI Models, Pipelines, deployment
@@ -295,20 +296,20 @@ the same Workbench shell.
 Role projection examples (same Spine, role-aware projections — not separate
 products):
 
-| Entry lens | Default Work views | Core question |
-| --- | --- | --- |
-| Founder | Priorities, revenue/cash, account risks, decisions, blockers | "What needs my attention to move the company forward?" |
-| Sales | Pipeline, deals, forecast, outreach, deal rooms, at-risk opps | "What needs to happen to win and grow revenue?" |
-| Account Success | Health, renewals, commitments, escalations, QBR prep, plans | "Which customers need attention and what next?" |
-| Technical AS | Adoption, architecture, incidents, integrations, blockers | "What technical issues affect customer outcomes?" |
-| Finance | Invoices, collections, revenue, payment calendar, approvals | "What financial risk/opportunity needs action?" |
-| Product | Roadmap, feedback, delivery priorities, signals, decisions | "What should we build or change next?" |
-| Engineering | Projects, sprint, releases, incidents, bugs, decisions | "What is blocked, at risk, or ready to ship?" |
-| Marketing | Campaigns, content calendar, attribution, demand, lead quality | "What is creating demand and where to invest?" |
-| RevOps | Funnel health, process issues, handoffs, routing, hygiene | "Where is the revenue system leaking or slowing?" |
-| Support | Ticket queue, SLA risk, escalations, knowledge gaps | "Which customers or issues need action now?" |
-| Operations | Initiatives, dependencies, risks, delivery health | "What is blocking progress across the business?" |
-| Business Intel | KPI trends, drivers, cross-domain analysis, reports | "What is changing and why?" |
+| Entry lens      | Default Work views                                             | Core question                                          |
+| --------------- | -------------------------------------------------------------- | ------------------------------------------------------ |
+| Founder         | Priorities, revenue/cash, account risks, decisions, blockers   | "What needs my attention to move the company forward?" |
+| Sales           | Pipeline, deals, forecast, outreach, deal rooms, at-risk opps  | "What needs to happen to win and grow revenue?"        |
+| Account Success | Health, renewals, commitments, escalations, QBR prep, plans    | "Which customers need attention and what next?"        |
+| Technical AS    | Adoption, architecture, incidents, integrations, blockers      | "What technical issues affect customer outcomes?"      |
+| Finance         | Invoices, collections, revenue, payment calendar, approvals    | "What financial risk/opportunity needs action?"        |
+| Product         | Roadmap, feedback, delivery priorities, signals, decisions     | "What should we build or change next?"                 |
+| Engineering     | Projects, sprint, releases, incidents, bugs, decisions         | "What is blocked, at risk, or ready to ship?"          |
+| Marketing       | Campaigns, content calendar, attribution, demand, lead quality | "What is creating demand and where to invest?"         |
+| RevOps          | Funnel health, process issues, handoffs, routing, hygiene      | "Where is the revenue system leaking or slowing?"      |
+| Support         | Ticket queue, SLA risk, escalations, knowledge gaps            | "Which customers or issues need action now?"           |
+| Operations      | Initiatives, dependencies, risks, delivery health              | "What is blocking progress across the business?"       |
+| Business Intel  | KPI trends, drivers, cross-domain analysis, reports            | "What is changing and why?"                            |
 
 ## The projection contract
 
@@ -356,12 +357,12 @@ tile; it is an entry point into a decision and work loop.
 
 OODA structures the runtime, not the UI vocabulary.
 
-| Runtime stage | User-facing language |
-| --- | --- |
-| Observe | Add update / Capture note |
-| Orient | Understand this / Ask Twin |
-| Decide | Review decisions / Approvals |
-| Act | Take action / Prepare next step |
+| Runtime stage | User-facing language            |
+| ------------- | ------------------------------- |
+| Observe       | Add update / Capture note       |
+| Orient        | Understand this / Ask Twin      |
+| Decide        | Review decisions / Approvals    |
+| Act           | Take action / Prepare next step |
 
 The user experiences: What changed? Why does it matter? What needs my
 attention? What should happen next? What is waiting for my review? Did the

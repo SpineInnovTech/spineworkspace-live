@@ -353,7 +353,7 @@ message time: 2026-08-02 08:22:33
 https://v0.app/templates/image-generation-playground-hkRpZoLOrJC
 https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F
 https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ
-https://v0.app/templates/ai-gateway-starter-jV5ixbx4BOl 
+https://v0.app/templates/ai-gateway-starter-jV5ixbx4BOl
 
 All these
 
@@ -363,12 +363,12 @@ All these
 
 These four templates actually line up surprisingly well with the architecture you've been designing for **IntegrateWise**. Rather than exposing them as standalone demos, I'd integrate each as a reusable platform capability.
 
-| v0 Template | IntegrateWise Capability | Where it fits |
-|---|---|---|
-| Image Generation Playground | AI Creative Studio | AI Models / Media Services |
-| Modern AI Chatbot Interface | Universal AI Workspace | AI Workspace / Copilot |
-| Mintlify Docs + RAG | Documentation + Knowledge Hub | Knowledge & Documentation |
-| AI Gateway Starter | Model Gateway | AI Models & Gateway |
+| v0 Template                 | IntegrateWise Capability      | Where it fits              |
+| --------------------------- | ----------------------------- | -------------------------- |
+| Image Generation Playground | AI Creative Studio            | AI Models / Media Services |
+| Modern AI Chatbot Interface | Universal AI Workspace        | AI Workspace / Copilot     |
+| Mintlify Docs + RAG         | Documentation + Knowledge Hub | Knowledge & Documentation  |
+| AI Gateway Starter          | Model Gateway                 | AI Models & Gateway        |
 
 Together they cover four major pillars of your platform. ([v0.app](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ?utm_source=chatgpt.com))
 
@@ -654,12 +654,12 @@ Use **one platform UI for users**, while deploying only infrastructure-heavy cap
 
 Recommended split:
 
-| Capability | User-facing location | Deployment |
-|---|---|---|
-| Modern AI Chatbot | `integratewise.ai/ai` | Inside platform UI |
-| Image Generation Studio | `integratewise.ai/studio` | Inside platform UI |
-| Docs + RAG | `integratewise.ai/docs` or `docs.integratewise.ai` | Separate deployment, visually integrated |
-| AI Gateway | No normal user-facing page | Separate backend service |
+| Capability              | User-facing location                               | Deployment                               |
+| ----------------------- | -------------------------------------------------- | ---------------------------------------- |
+| Modern AI Chatbot       | `integratewise.ai/ai`                              | Inside platform UI                       |
+| Image Generation Studio | `integratewise.ai/studio`                          | Inside platform UI                       |
+| Docs + RAG              | `integratewise.ai/docs` or `docs.integratewise.ai` | Separate deployment, visually integrated |
+| AI Gateway              | No normal user-facing page                         | Separate backend service                 |
 
 ## Best architecture
 
@@ -1232,18 +1232,18 @@ Retain your existing session issuer and tenant contract.
 
 ## Recommended combination
 
-| Priority | Template | What to adopt |
-|---|---|---|
-| 1 | Dashboard Design Requirements | Platform shell and overview |
-| 2 | Customer Success Management App | Resource management workspace |
-| 3 | v0 Agent Builder | Workflow and agent canvas |
-| 4 | Modern AI Chatbot Interface | AI Workspace |
-| 5 | Mintlify Docs + RAG | Knowledge and contextual assistance |
-| 6 | Caching Analytics Dashboard | Observability patterns |
-| 7 | Role Management in B2B SaaS | Roles and permission concepts |
-| 8 | Billing Dashboard UI | Billing and usage |
-| 9 | Image Generation Playground | Creative Studio |
-| 10 | AI Gateway Starter | Model administration |
+| Priority | Template                        | What to adopt                       |
+| -------- | ------------------------------- | ----------------------------------- |
+| 1        | Dashboard Design Requirements   | Platform shell and overview         |
+| 2        | Customer Success Management App | Resource management workspace       |
+| 3        | v0 Agent Builder                | Workflow and agent canvas           |
+| 4        | Modern AI Chatbot Interface     | AI Workspace                        |
+| 5        | Mintlify Docs + RAG             | Knowledge and contextual assistance |
+| 6        | Caching Analytics Dashboard     | Observability patterns              |
+| 7        | Role Management in B2B SaaS     | Roles and permission concepts       |
+| 8        | Billing Dashboard UI            | Billing and usage                   |
+| 9        | Image Generation Playground     | Creative Studio                     |
+| 10       | AI Gateway Starter              | Model administration                |
 
 ## Target platform structure
 
@@ -1574,15 +1574,15 @@ Aim for an **AI operating system**, not a gaming interface.
 
 I would combine several templates rather than relying on one:
 
-| Template | Purpose |
-|---------|---------|
-| **Futuristic Dashboard** | Platform shell and navigation |
-| **Modern AI Chatbot Interface** | AI Workspace |
-| **v0 Agent Builder** | Workflow and agent canvas |
-| **Mintlify Docs + RAG** | Knowledge workspace |
-| **Customer Success Management App** | Integration detail pages |
-| **Image Generation Playground** | Creative Studio |
-| **AI Gateway Starter** | AI administration |
+| Template                            | Purpose                       |
+| ----------------------------------- | ----------------------------- |
+| **Futuristic Dashboard**            | Platform shell and navigation |
+| **Modern AI Chatbot Interface**     | AI Workspace                  |
+| **v0 Agent Builder**                | Workflow and agent canvas     |
+| **Mintlify Docs + RAG**             | Knowledge workspace           |
+| **Customer Success Management App** | Integration detail pages      |
+| **Image Generation Playground**     | Creative Studio               |
+| **AI Gateway Starter**              | AI administration             |
 
 ---
 
@@ -1617,7 +1617,7 @@ This gives you a consistent, modern AI-native experience while allowing each wor
 
 message time: 2026-08-02 08:44:28
 
-https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F 
+https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F
 https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ
 https://v0.app/templates/custom-globe-component-xYqdqPAJD3j
 https://v0.app/templates/gtm-playbook-methodologies-and-crm-CdQDyzvqwG7
@@ -1647,12 +1647,12 @@ Here's the architecture I would use.
 
 These define the product.
 
-| Template | Role | IntegrateWise Module | Rating |
-|----------|------|----------------------|--------|
-| Futuristic Dashboard | Platform Shell | Entire Platform UI | ⭐⭐⭐⭐⭐ |
-| Modern AI Chatbot | AI Workspace | `/ai` | ⭐⭐⭐⭐⭐ |
-| Mintlify Docs + RAG | Knowledge | `/knowledge` `/docs` | ⭐⭐⭐⭐⭐ |
-| Admin Dashboard | Administration | `/admin` | ⭐⭐⭐⭐⭐ |
+| Template                    | Role               | IntegrateWise Module     | Rating     |
+| --------------------------- | ------------------ | ------------------------ | ---------- |
+| Futuristic Dashboard        | Platform Shell     | Entire Platform UI       | ⭐⭐⭐⭐⭐ |
+| Modern AI Chatbot           | AI Workspace       | `/ai`                    | ⭐⭐⭐⭐⭐ |
+| Mintlify Docs + RAG         | Knowledge          | `/knowledge` `/docs`     | ⭐⭐⭐⭐⭐ |
+| Admin Dashboard             | Administration     | `/admin`                 | ⭐⭐⭐⭐⭐ |
 | Customer Success Management | Resource Workspace | Connectors, Integrations | ⭐⭐⭐⭐⭐ |
 
 These five should become the backbone of the product.
@@ -2167,23 +2167,23 @@ Marketplace       Billing
 
 # Final Ratings
 
-| Template | Use | Score |
-|----------|------|-------|
-| Futuristic Dashboard | ⭐ Platform Shell | **10/10** |
-| Modern AI Chat | ⭐ AI Workspace | **10/10** |
-| Mintlify Docs | ⭐ Knowledge | **10/10** |
-| Admin Dashboard | ⭐ Admin | **10/10** |
-| Customer Success | ⭐ Resource Workspace | **10/10** |
-| Network Traffic Analyzer | ⭐ Observability | **9.8/10** |
-| Task Manager | ⭐ Automation | **9.5/10** |
-| Globe Component | ⭐ Network | **9.5/10** |
-| Feature Roadmap | Product Planning | **9.2/10** |
-| Sales CRM | Organizations | **9.0/10** |
-| Financial Dashboard | Billing | **8.8/10** |
-| GTM Playbook | Marketplace/Partners | **8.7/10** |
-| CampaignHub | Marketing | **8.5/10** |
-| SalesOps Dashboard | Executive Analytics | **8.4/10** |
-| CMS Dashboard | Content Management | **8.3/10** |
+| Template                 | Use                   | Score      |
+| ------------------------ | --------------------- | ---------- |
+| Futuristic Dashboard     | ⭐ Platform Shell     | **10/10**  |
+| Modern AI Chat           | ⭐ AI Workspace       | **10/10**  |
+| Mintlify Docs            | ⭐ Knowledge          | **10/10**  |
+| Admin Dashboard          | ⭐ Admin              | **10/10**  |
+| Customer Success         | ⭐ Resource Workspace | **10/10**  |
+| Network Traffic Analyzer | ⭐ Observability      | **9.8/10** |
+| Task Manager             | ⭐ Automation         | **9.5/10** |
+| Globe Component          | ⭐ Network            | **9.5/10** |
+| Feature Roadmap          | Product Planning      | **9.2/10** |
+| Sales CRM                | Organizations         | **9.0/10** |
+| Financial Dashboard      | Billing               | **8.8/10** |
+| GTM Playbook             | Marketplace/Partners  | **8.7/10** |
+| CampaignHub              | Marketing             | **8.5/10** |
+| SalesOps Dashboard       | Executive Analytics   | **8.4/10** |
+| CMS Dashboard            | Content Management    | **8.3/10** |
 
 ## My overall recommendation
 
@@ -2206,20 +2206,7 @@ message time: 2026-08-02 08:45:02
 
 ChatGPT Plus
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F 
+https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F
 https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ
 https://v0.app/templates/custom-globe-component-xYqdqPAJD3j
 https://v0.app/templates/gtm-playbook-methodologies-and-crm-CdQDyzvqwG7
@@ -2240,33 +2227,34 @@ You supplied 13 links representing 12 unique templates; CampaignHub appears twic
 These should not become separate applications. They form a reusable reference library for the existing IntegrateWise shell and projection architecture.
 
 Recommended mapping
-Template	IntegrateWise destination	Decision
-Modern AI Chatbot Interface	L3 Twin Workbench	Adopt the conversation structure: chat history, folders, model/mode selector, voice input, status, workspace identity. Embed it as the Twin panel rather than creating another standalone AI application. 
-Mintlify-Style Docs + RAG Chat	L4 Knowledge Hub	Strongest foundation in the set. It already combines MDX, navigation, breadcrumbs, search, embeddings, vector retrieval hooks, and an AI assistant. Reskin to Paper & Forest and connect retrieval to R2, Vectorize, and Spine metadata. 
-Documentation Starter	Public product/developer documentation	Use for static architecture, API, connector, SDK, deployment, and governance documentation. Do not use it for operational knowledge or memory. It is only a generic Next.js documentation starter. 
-Task Manager	Operations projection / personal work queue	Reuse project, task, people, notes, documents, and collaboration patterns. Do not turn IntegrateWise into another project-management database. Tasks should remain projections of Spine entities and external systems. 
-Sales CRM Design	Sales lens and Account 360	Reuse dashboard, pipeline, contact, activity, task, filtering, and integration patterns. Replace CRUD ownership with canonical Spine-backed entities and governed write-back. 
-CampaignHub	Marketing projection	Good basis for campaigns, schedules, analytics, collaboration, content generation, and suggestions. The deployed preview also has distinct Workspace, AI Tools, campaigns, schedule, analytics, team, and templates areas. 
-GTM Playbook	Customer-Zero GTM workbench	Use as a methodology and playbook surface—not as the primary CRM. It is explicitly structured around modern sales playbooks and CRM/GTM content. 
-Feature Roadmap Page	Roadmap and feedback projection	Use for roadmap visibility, feature requests, customer voting, and continuity between requests, decisions, releases, and documentation. The available page has limited descriptive metadata, so treat it as a visual reference rather than an implementation foundation. 
-Financial Dashboard	Finance projection	Reuse KPI cards, transaction analytics, trends, and account-management patterns. Replace consumer metrics such as personal savings with MRR, burn, runway, receivables, subscriptions, infrastructure cost, and connector spend. 
-Admin Dashboard	Platform Admin	Restrict to tenant operations, users, roles, policies, connectors, billing, usage, queues, audit, and provider health. The source is described only as a fintech admin dashboard, so its value is primarily layout-level. 
-Futuristic Dashboard	Selective visualization patterns only	Do not use as the IntegrateWise visual foundation. It conflicts with the Paper & Forest identity and the source provides no implementation description. Potentially reuse dense telemetry, topology, or system-health widgets after restyling. 
-Custom Globe Component	Marketing ecosystem visualization	Use only for the landing-page ecosystem graph, global connector activity, or network animation. The template metadata is inconsistent: its title says globe, but its description discusses a creative-work application, files, projects, learning, and community. Do not treat the described app shell as a reliable product reference. 
+Template IntegrateWise destination Decision
+Modern AI Chatbot Interface L3 Twin Workbench Adopt the conversation structure: chat history, folders, model/mode selector, voice input, status, workspace identity. Embed it as the Twin panel rather than creating another standalone AI application.
+Mintlify-Style Docs + RAG Chat L4 Knowledge Hub Strongest foundation in the set. It already combines MDX, navigation, breadcrumbs, search, embeddings, vector retrieval hooks, and an AI assistant. Reskin to Paper & Forest and connect retrieval to R2, Vectorize, and Spine metadata.
+Documentation Starter Public product/developer documentation Use for static architecture, API, connector, SDK, deployment, and governance documentation. Do not use it for operational knowledge or memory. It is only a generic Next.js documentation starter.
+Task Manager Operations projection / personal work queue Reuse project, task, people, notes, documents, and collaboration patterns. Do not turn IntegrateWise into another project-management database. Tasks should remain projections of Spine entities and external systems.
+Sales CRM Design Sales lens and Account 360 Reuse dashboard, pipeline, contact, activity, task, filtering, and integration patterns. Replace CRUD ownership with canonical Spine-backed entities and governed write-back.
+CampaignHub Marketing projection Good basis for campaigns, schedules, analytics, collaboration, content generation, and suggestions. The deployed preview also has distinct Workspace, AI Tools, campaigns, schedule, analytics, team, and templates areas.
+GTM Playbook Customer-Zero GTM workbench Use as a methodology and playbook surface—not as the primary CRM. It is explicitly structured around modern sales playbooks and CRM/GTM content.
+Feature Roadmap Page Roadmap and feedback projection Use for roadmap visibility, feature requests, customer voting, and continuity between requests, decisions, releases, and documentation. The available page has limited descriptive metadata, so treat it as a visual reference rather than an implementation foundation.
+Financial Dashboard Finance projection Reuse KPI cards, transaction analytics, trends, and account-management patterns. Replace consumer metrics such as personal savings with MRR, burn, runway, receivables, subscriptions, infrastructure cost, and connector spend.
+Admin Dashboard Platform Admin Restrict to tenant operations, users, roles, policies, connectors, billing, usage, queues, audit, and provider health. The source is described only as a fintech admin dashboard, so its value is primarily layout-level.
+Futuristic Dashboard Selective visualization patterns only Do not use as the IntegrateWise visual foundation. It conflicts with the Paper & Forest identity and the source provides no implementation description. Potentially reuse dense telemetry, topology, or system-health widgets after restyling.
+Custom Globe Component Marketing ecosystem visualization Use only for the landing-page ecosystem graph, global connector activity, or network animation. The template metadata is inconsistent: its title says globe, but its description discusses a creative-work application, files, projects, learning, and community. Do not treat the described app shell as a reliable product reference.
 Canonical composition
+
 1. One application shell
-Do not copy twelve sidebars.
+   Do not copy twelve sidebars.
 
 The Workbench should retain one shell:
 
 Workspace
 ├── Home
 ├── Work
-│   ├── Sales
-│   ├── Customer Success
-│   ├── Marketing
-│   ├── Finance
-│   └── Operations
+│ ├── Sales
+│ ├── Customer Success
+│ ├── Marketing
+│ ├── Finance
+│ └── Operations
 ├── Knowledge
 ├── Roadmap
 ├── Approvals
@@ -2274,14 +2262,13 @@ Workspace
 Contextual surfaces then render inside that shell:
 
 ┌───────────────────────────────────────────────────────────┐
-│ Global command/search bar                  Twin   Profile │
+│ Global command/search bar Twin Profile │
 ├─────────────┬───────────────────────────────┬─────────────┤
-│ Workspace   │ Active projection             │ Awareness / │
-│ navigation  │                               │ Twin drawer │
-│             │ Account, campaign, task,      │             │
-│             │ knowledge or finance view     │             │
-└─────────────┴───────────────────────────────┴─────────────┘
-2. Four primary foundations
+│ Workspace │ Active projection │ Awareness / │
+│ navigation │ │ Twin drawer │
+│ │ Account, campaign, task, │ │
+│ │ knowledge or finance view │ │
+└─────────────┴───────────────────────────────┴─────────────┘ 2. Four primary foundations
 Use these as the principal implementation references:
 
 Application shell and operational layout: Task Manager
@@ -2295,25 +2282,25 @@ Business projection cards and tables: Sales CRM, CampaignHub, and Financial Dash
 Everything else is secondary or public-facing.
 
 3. Separate public and authenticated surfaces
-apps/
-├── marketing
-│   ├── ecosystem-globe
-│   ├── methodology
-│   └── public-roadmap
-│
-├── docs
-│   ├── developer-docs
-│   └── api-reference
-│
-├── workbench
-│   ├── projections
-│   ├── knowledge
-│   ├── approvals
-│   └── twin
-│
-└── platform-admin
-Required architectural correction
-The template implementations commonly assume that each UI owns its records. IntegrateWise must not adopt that assumption.
+   apps/
+   ├── marketing
+   │ ├── ecosystem-globe
+   │ ├── methodology
+   │ └── public-roadmap
+   │
+   ├── docs
+   │ ├── developer-docs
+   │ └── api-reference
+   │
+   ├── workbench
+   │ ├── projections
+   │ ├── knowledge
+   │ ├── approvals
+   │ └── twin
+   │
+   └── platform-admin
+   Required architectural correction
+   The template implementations commonly assume that each UI owns its records. IntegrateWise must not adopt that assumption.
 
 All projection components should consume Gateway contracts:
 
@@ -2330,44 +2317,44 @@ POST /v1/approvals/:proposalId/decision
 The UI must never directly mutate Salesforce, Slack, HubSpot, Google Calendar, or another provider:
 
 UI intent
-  → Gateway
-  → Twin/Act proposal
-  → Policy evaluation
-  → Approval when required
-  → Adapter execution
-  → Spine reconciliation
-  → Projection refresh
+→ Gateway
+→ Twin/Act proposal
+→ Policy evaluation
+→ Approval when required
+→ Adapter execution
+→ Spine reconciliation
+→ Projection refresh
 Component extraction plan
 packages/
 ├── ui
-│   ├── app-shell
-│   ├── sidebar
-│   ├── command-bar
-│   ├── entity-table
-│   ├── metric-card
-│   ├── activity-feed
-│   └── timeline
+│ ├── app-shell
+│ ├── sidebar
+│ ├── command-bar
+│ ├── entity-table
+│ ├── metric-card
+│ ├── activity-feed
+│ └── timeline
 │
 ├── twin-ui
-│   ├── conversation
-│   ├── composer
-│   ├── mode-selector
-│   ├── citations
-│   ├── proposed-action
-│   └── approval-card
+│ ├── conversation
+│ ├── composer
+│ ├── mode-selector
+│ ├── citations
+│ ├── proposed-action
+│ └── approval-card
 │
 ├── knowledge-ui
-│   ├── docs-navigation
-│   ├── semantic-search
-│   ├── source-viewer
-│   └── rag-answer
+│ ├── docs-navigation
+│ ├── semantic-search
+│ ├── source-viewer
+│ └── rag-answer
 │
 └── projections
-    ├── sales
-    ├── marketing
-    ├── finance
-    ├── operations
-    └── roadmap
+├── sales
+├── marketing
+├── finance
+├── operations
+└── roadmap
 Final selection
 Build from
 Mintlify RAG
@@ -2398,7 +2385,6 @@ Futuristic Dashboard
 
 The resulting product should look like one Continuity Workbench with several Spine-powered lenses, not a collection of cloned v0 dashboards.
 
-
 https://v0.app/templates/customer-success-management-app-GjfM6W3LNhThttps://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4
 https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV
 https://v0.app/templates/salesops-dashboard-9q2Mfgu6cDi
@@ -2413,13 +2399,14 @@ cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4
 All four templates are valid references.
 
 Additional template mapping
-Template	IntegrateWise destination	Decision
-Customer Success Management App	Customer Success Workbench / Account 360	Adopt as a primary foundation.
-CMS Full Form Admin Dashboard	Content operations and platform configuration forms	Extract patterns selectively; do not introduce another CMS.
-Network Traffic Analyzer	Integration Manager observability / Continuity telemetry	Reinterpret its streaming-monitor patterns for integrations, ingestion and execution events.
-SalesOps Dashboard	Sales Operations projection	Use for pipeline analytics, forecasting and team performance—not as the canonical CRM.
+Template IntegrateWise destination Decision
+Customer Success Management App Customer Success Workbench / Account 360 Adopt as a primary foundation.
+CMS Full Form Admin Dashboard Content operations and platform configuration forms Extract patterns selectively; do not introduce another CMS.
+Network Traffic Analyzer Integration Manager observability / Continuity telemetry Reinterpret its streaming-monitor patterns for integrations, ingestion and execution events.
+SalesOps Dashboard Sales Operations projection Use for pipeline analytics, forecasting and team performance—not as the canonical CRM.
+
 1. Customer Success Management App
-This is the strongest CS-specific template submitted so far.
+   This is the strongest CS-specific template submitted so far.
 
 The source describes a three-pane customer-success application containing:
 
@@ -2437,27 +2424,27 @@ Inline editing
 
 Full CRUD operations
 
-Linear/Stripe-inspired interaction patterns 
+Linear/Stripe-inspired interaction patterns
 
 IntegrateWise placement
 Workbench
 └── Customer Success
-    ├── Portfolio
-    ├── Accounts
-    ├── Account 360
-    ├── Risks
-    ├── Renewals
-    ├── Success Plans
-    └── QBRs
+├── Portfolio
+├── Accounts
+├── Account 360
+├── Risks
+├── Renewals
+├── Success Plans
+└── QBRs
 Recommended three-pane conversion
 ┌──────────────────┬───────────────────────────────┬──────────────────────┐
-│ Account Portfolio│ Account 360                   │ Awareness / Twin     │
-│                  │                               │                      │
-│ Health filters   │ Summary                       │ Risks                │
-│ Segments         │ Relationships                 │ Signals              │
-│ Renewals         │ Timeline                      │ Recommendations      │
-│ Owners           │ Cases                         │ Proposed actions     │
-│ Search           │ Tasks                         │ Approvals            │
+│ Account Portfolio│ Account 360 │ Awareness / Twin │
+│ │ │ │
+│ Health filters │ Summary │ Risks │
+│ Segments │ Relationships │ Signals │
+│ Renewals │ Timeline │ Recommendations │
+│ Owners │ Cases │ Proposed actions │
+│ Search │ Tasks │ Approvals │
 └──────────────────┴───────────────────────────────┴──────────────────────┘
 What to preserve
 Information-dense three-pane navigation
@@ -2482,29 +2469,29 @@ UI → customer database mutation
 
 IntegrateWise model:
 UI → Gateway → proposal/policy → external execution
-   → Spine reconciliation → projection refresh
+→ Spine reconciliation → projection refresh
 Inline edits therefore become one of three operations:
 
 type EditDisposition =
-  | "local_projection_preference"
-  | "canonical_spine_update"
-  | "governed_external_writeback";
+| "local_projection_preference"
+| "canonical_spine_update"
+| "governed_external_writeback";
 For example:
 
-User action	Disposition
-Hide a column	Local preference
-Add internal account note	Spine update
-Change Salesforce opportunity stage	Governed write-back
-Send customer follow-up	Proposal or approved action
-Change calculated health score	Not directly editable
-Override health status	Audited human override
+User action Disposition
+Hide a column Local preference
+Add internal account note Spine update
+Change Salesforce opportunity stage Governed write-back
+Send customer follow-up Proposal or approved action
+Change calculated health score Not directly editable
+Override health status Audited human override
 Decision
 This template should replace the generic Sales CRM template as the primary interaction model for Account 360.
 
 The Sales CRM template remains useful for sales-specific objects, but Customer Success Management better matches IntegrateWise’s continuity-oriented account surface.
 
 2. CMS Full Form Admin Dashboard
-The template is a modular Next.js/Tailwind administration foundation designed around content types, user roles, extensibility, responsive navigation and RBAC. 
+   The template is a modular Next.js/Tailwind administration foundation designed around content types, user roles, extensibility, responsive navigation and RBAC.
 
 Correct placement
 Do not build a new general-purpose CMS inside IntegrateWise.
@@ -2539,17 +2526,17 @@ Validation and form grouping
 Extension-friendly module boundaries
 
 Canonical object reinterpretation
-CMS concept	IntegrateWise equivalent
-Post type	Projection or knowledge content type
-Author	User, Twin or source integration
-Draft	Unapproved proposal
-Published	Governed and visible
-Category	Taxonomy or capability
-Media asset	R2 knowledge artifact
-User role	Workspace RBAC role
-Plugin/module	Provider, adapter or capability
-Content revision	Spine entity version
-Publication workflow	Governance workflow
+CMS concept IntegrateWise equivalent
+Post type Projection or knowledge content type
+Author User, Twin or source integration
+Draft Unapproved proposal
+Published Governed and visible
+Category Taxonomy or capability
+Media asset R2 knowledge artifact
+User role Workspace RBAC role
+Plugin/module Provider, adapter or capability
+Content revision Spine entity version
+Publication workflow Governance workflow
 Avoid
 A second content database
 
@@ -2569,7 +2556,7 @@ Use this template only as an administrative form and configuration UX kit.
 It should not become a product surface by itself.
 
 3. Network Traffic Analyzer
-This template includes a real-time event stream, filtering, replay, detailed inspection, statistics, connection tracking, anomaly alerts and export functions. Its supplied data is mocked and would require a WebSocket and backend event source for actual operation. 
+   This template includes a real-time event stream, filtering, replay, detailed inspection, statistics, connection tracking, anomaly alerts and export functions. Its supplied data is mocked and would require a WebSocket and backend event source for actual operation.
 
 This is highly relevant—but not as a packet analyzer.
 
@@ -2583,102 +2570,102 @@ Continuity event
 A continuity event can represent:
 
 type ContinuityEvent =
-  | "connector.request"
-  | "connector.response"
-  | "webhook.received"
-  | "sync.started"
-  | "sync.completed"
-  | "sync.failed"
-  | "entity.loaded"
-  | "entity.normalized"
-  | "entity.matched"
-  | "entity.persisted"
-  | "relationship.created"
-  | "signal.detected"
-  | "proposal.created"
-  | "approval.requested"
-  | "action.executed"
-  | "writeback.completed"
-  | "policy.denied";
+| "connector.request"
+| "connector.response"
+| "webhook.received"
+| "sync.started"
+| "sync.completed"
+| "sync.failed"
+| "entity.loaded"
+| "entity.normalized"
+| "entity.matched"
+| "entity.persisted"
+| "relationship.created"
+| "signal.detected"
+| "proposal.created"
+| "approval.requested"
+| "action.executed"
+| "writeback.completed"
+| "policy.denied";
 IntegrateWise placement
 Admin
 └── Integration Manager
-    ├── Overview
-    ├── Live Activity
-    ├── Connections
-    ├── Sync Runs
-    ├── Event Replay
-    ├── Failures
-    ├── Provider Health
-    ├── Queues
-    └── Audit
+├── Overview
+├── Live Activity
+├── Connections
+├── Sync Runs
+├── Event Replay
+├── Failures
+├── Provider Health
+├── Queues
+└── Audit
 Template-to-platform mapping
-Network analyzer element	IntegrateWise telemetry equivalent
-Packet stream	Connector and continuity event stream
-Source IP	Provider, tenant or integration
-Destination IP	Service, queue or adapter
-Protocol	Nango, MCP, native, webhook, REST
-Port	Endpoint or operation
-Packet detail	Request, response and trace metadata
-Suspicious traffic	Policy violation or anomalous execution
-Active connection	Active OAuth/provider connection
-Bandwidth	Events, records or bytes processed
-Traffic replay	Event or sync-run replay
-Block source	Disable connector or quarantine event
-Protocol filters	Provider, adapter and event-type filters
-Network health	Integration health
-Packet export	Audit bundle export
+Network analyzer element IntegrateWise telemetry equivalent
+Packet stream Connector and continuity event stream
+Source IP Provider, tenant or integration
+Destination IP Service, queue or adapter
+Protocol Nango, MCP, native, webhook, REST
+Port Endpoint or operation
+Packet detail Request, response and trace metadata
+Suspicious traffic Policy violation or anomalous execution
+Active connection Active OAuth/provider connection
+Bandwidth Events, records or bytes processed
+Traffic replay Event or sync-run replay
+Block source Disable connector or quarantine event
+Protocol filters Provider, adapter and event-type filters
+Network health Integration health
+Packet export Audit bundle export
 Suggested event contract
 interface ContinuityTelemetryEvent {
-  id: string;
-  workspaceId: string;
-  timestamp: string;
+id: string;
+workspaceId: string;
+timestamp: string;
 
-  traceId: string;
-  correlationId?: string;
-  parentEventId?: string;
+traceId: string;
+correlationId?: string;
+parentEventId?: string;
 
-  provider: string;
-  integrationId?: string;
-  adapter: "nango" | "mcp" | "native" | "webhook";
-  operation: string;
-  eventType: string;
+provider: string;
+integrationId?: string;
+adapter: "nango" | "mcp" | "native" | "webhook";
+operation: string;
+eventType: string;
 
-  direction: "inbound" | "outbound" | "internal";
-  status: "queued" | "running" | "succeeded" | "failed" | "denied";
+direction: "inbound" | "outbound" | "internal";
+status: "queued" | "running" | "succeeded" | "failed" | "denied";
 
-  entityType?: string;
-  entityId?: string;
-  externalId?: string;
+entityType?: string;
+entityId?: string;
+externalId?: string;
 
-  durationMs?: number;
-  recordCount?: number;
-  bytesProcessed?: number;
+durationMs?: number;
+recordCount?: number;
+bytesProcessed?: number;
 
-  retryCount?: number;
-  errorCode?: string;
-  policyDecision?: string;
+retryCount?: number;
+errorCode?: string;
+policyDecision?: string;
 
-  metadata: Record<string, unknown>;
+metadata: Record<string, unknown>;
 }
 Architecture
 Connectors / Gateway / Spine / Twin / Act
-                     │
-                     ▼
-             Cloudflare Queues
-                     │
-             Telemetry consumer
-                     │
-          ┌──────────┴───────────┐
-          ▼                      ▼
-      D1 summaries          R2 event archive
-          │                      │
-          └──────────┬───────────┘
-                     ▼
-       Durable Object live stream
-                     │
-                     ▼
-        Integration Manager UI
+│
+▼
+Cloudflare Queues
+│
+Telemetry consumer
+│
+┌──────────┴───────────┐
+▼ ▼
+D1 summaries R2 event archive
+│ │
+└──────────┬───────────┘
+▼
+Durable Object live stream
+│
+▼
+Integration Manager UI
 Use Durable Objects or Server-Sent Events for the live operational stream. Do not send raw secrets, authorization headers, message bodies or sensitive provider payloads to the browser.
 
 Important distinction
@@ -2714,63 +2701,64 @@ Operational heatmaps
 This template materially improves the Integration Manager design.
 
 4. SalesOps Dashboard
-The template focuses on revenue tracking, deal management, pipeline visualization, sales trends, acquisition, retention and team performance. 
+   The template focuses on revenue tracking, deal management, pipeline visualization, sales trends, acquisition, retention and team performance.
 
 Correct placement
 Workbench
 └── Sales
-    ├── Overview
-    ├── Pipeline
-    ├── Forecast
-    ├── Accounts
-    ├── Opportunities
-    ├── Activities
-    ├── Team Performance
-    └── Revenue Intelligence
+├── Overview
+├── Pipeline
+├── Forecast
+├── Accounts
+├── Opportunities
+├── Activities
+├── Team Performance
+└── Revenue Intelligence
 Relationship with the existing Sales CRM template
 These should have distinct responsibilities:
 
-Surface	Purpose
-Sales CRM template	Record-centric account, contact and opportunity interaction
-SalesOps template	Aggregate pipeline, forecasting, conversion and performance analysis
-GTM Playbook template	Methodologies, processes, enablement and execution guidance
-Customer Success template	Post-sale health, risk, adoption, renewal and success management
+Surface Purpose
+Sales CRM template Record-centric account, contact and opportunity interaction
+SalesOps template Aggregate pipeline, forecasting, conversion and performance analysis
+GTM Playbook template Methodologies, processes, enablement and execution guidance
+Customer Success template Post-sale health, risk, adoption, renewal and success management
 They are not four products. They are four projections over shared entities.
 
                    Spine
                      │
       ┌──────────────┼──────────────┐
       ▼              ▼              ▼
- Sales CRM       SalesOps       GTM Playbook
- record lens     analytics      methodology
-                     │
-                     ▼
-              Customer Success
-              post-sale continuity
+
+Sales CRM SalesOps GTM Playbook
+record lens analytics methodology
+│
+▼
+Customer Success
+post-sale continuity
 Canonical metrics
 The SalesOps projection should derive metrics through server-side semantic definitions:
 
 interface SalesOpsSummary {
-  pipelineValue: Money;
-  weightedPipeline: Money;
-  forecastCommit: Money;
-  forecastBestCase: Money;
+pipelineValue: Money;
+weightedPipeline: Money;
+forecastCommit: Money;
+forecastBestCase: Money;
 
-  wonRevenue: Money;
-  lostRevenue: Money;
-  averageDealSize: Money;
+wonRevenue: Money;
+lostRevenue: Money;
+averageDealSize: Money;
 
-  winRate: number;
-  salesCycleDays: number;
-  pipelineCoverage: number;
+winRate: number;
+salesCycleDays: number;
+pipelineCoverage: number;
 
-  newAccounts: number;
-  expansionRevenue: Money;
-  churnedRevenue: Money;
+newAccounts: number;
+expansionRevenue: Money;
+churnedRevenue: Money;
 
-  staleOpportunityCount: number;
-  atRiskDealCount: number;
-  missingNextStepCount: number;
+staleOpportunityCount: number;
+atRiskDealCount: number;
+missingNextStepCount: number;
 }
 Do not calculate canonical business metrics independently in React components.
 
@@ -2779,7 +2767,7 @@ Browser downloads opportunities → computes forecast
 
 Correct:
 Projection service → applies governed metric definitions
-                   → returns SalesOps view model
+→ returns SalesOps view model
 Twin integration
 Every chart should support interrogation:
 
@@ -2791,37 +2779,37 @@ What actions should be proposed?
 The result should return:
 
 interface MetricExplanation {
-  metric: string;
-  currentValue: number;
-  previousValue: number;
-  contributingEntities: EntityReference[];
-  sourceSystems: SourceReference[];
-  reasoning: string;
-  proposedActions: ProposalDraft[];
+metric: string;
+currentValue: number;
+previousValue: number;
+contributingEntities: EntityReference[];
+sourceSystems: SourceReference[];
+reasoning: string;
+proposedActions: ProposalDraft[];
 }
 Decision
 Use this as the Sales Operations analytics foundation, while retaining the earlier Sales CRM template for record interaction.
 
 Revised canonical template stack
 Primary foundations
-Priority	Template	Surface
-1	Customer Success Management App	Account 360 and CS Workbench
-2	Mintlify Docs + RAG	Knowledge Hub
-3	Modern AI Chatbot	Twin Workbench
-4	Task Manager	Operations and personal work
-5	Network Traffic Analyzer	Integration Manager telemetry
-6	SalesOps Dashboard	Sales analytics
-7	CampaignHub	Marketing
-8	Financial Dashboard	Finance
+Priority Template Surface
+1 Customer Success Management App Account 360 and CS Workbench
+2 Mintlify Docs + RAG Knowledge Hub
+3 Modern AI Chatbot Twin Workbench
+4 Task Manager Operations and personal work
+5 Network Traffic Analyzer Integration Manager telemetry
+6 SalesOps Dashboard Sales analytics
+7 CampaignHub Marketing
+8 Financial Dashboard Finance
 Secondary donors
-Template	Extract
-Sales CRM	Account, contact and opportunity interactions
-CMS Full Form	Admin forms, configuration and RBAC patterns
-GTM Playbook	Methodology and enablement
-Feature Roadmap	Product feedback and roadmap
-Documentation Starter	Public documentation
-Admin Dashboard	Tenant administration
-Custom Globe	Marketing ecosystem visualization
+Template Extract
+Sales CRM Account, contact and opportunity interactions
+CMS Full Form Admin forms, configuration and RBAC patterns
+GTM Playbook Methodology and enablement
+Feature Roadmap Product feedback and roadmap
+Documentation Starter Public documentation
+Admin Dashboard Tenant administration
+Custom Globe Marketing ecosystem visualization
 Exclude as a visual base
 Futuristic Dashboard
 
@@ -2835,47 +2823,47 @@ Updated product composition
 IntegrateWise Continuity Workbench
 │
 ├── Home
-│   ├── Continuity brief
-│   ├── Active priorities
-│   ├── Cross-system signals
-│   └── Twin proposals
+│ ├── Continuity brief
+│ ├── Active priorities
+│ ├── Cross-system signals
+│ └── Twin proposals
 │
 ├── Sales
-│   ├── SalesOps analytics
-│   └── CRM entity views
+│ ├── SalesOps analytics
+│ └── CRM entity views
 │
 ├── Customer Success
-│   ├── Portfolio
-│   ├── Account 360
-│   ├── Health and risks
-│   └── Renewals
+│ ├── Portfolio
+│ ├── Account 360
+│ ├── Health and risks
+│ └── Renewals
 │
 ├── Marketing
-│   └── CampaignHub projection
+│ └── CampaignHub projection
 │
 ├── Finance
-│   └── Finance projection
+│ └── Finance projection
 │
 ├── Operations
-│   └── Task and execution projection
+│ └── Task and execution projection
 │
 ├── Knowledge
-│   └── Docs, search and RAG
+│ └── Docs, search and RAG
 │
 ├── Approvals
-│   └── Governed action queue
+│ └── Governed action queue
 │
 └── Admin
-    ├── Integration Manager
-    │   ├── Live continuity events
-    │   ├── Connections
-    │   ├── Runs and replay
-    │   └── Provider health
-    │
-    ├── Workspace configuration
-    ├── Projection configuration
-    ├── Policies and RBAC
-    └── Provider configuration
+├── Integration Manager
+│ ├── Live continuity events
+│ ├── Connections
+│ ├── Runs and replay
+│ └── Provider health
+│
+├── Workspace configuration
+├── Projection configuration
+├── Policies and RBAC
+└── Provider configuration
 Net change to the earlier decision
 The newly submitted templates introduce two important upgrades:
 
@@ -2929,29 +2917,29 @@ A futuristic control-panel aesthetic would make complex operational work harder 
 
 These templates should materially influence complete platform surfaces.
 
-| Priority | Template | Canonical IntegrateWise surface |
-|---:|---|---|
-| 1 | Customer Success Management App | Account 360 and resource workspaces |
-| 2 | Modern AI Chatbot | Twin Workbench |
-| 3 | Mintlify Docs + RAG | Knowledge Hub |
-| 4 | Task Manager | Work and Operations |
-| 5 | Network Traffic Analyzer | Integration Manager and telemetry |
-| 6 | SalesOps Dashboard | Sales analytics |
-| 7 | CampaignHub | Marketing projection |
-| 8 | Financial Dashboard | Finance projection |
+| Priority | Template                        | Canonical IntegrateWise surface     |
+| -------: | ------------------------------- | ----------------------------------- |
+|        1 | Customer Success Management App | Account 360 and resource workspaces |
+|        2 | Modern AI Chatbot               | Twin Workbench                      |
+|        3 | Mintlify Docs + RAG             | Knowledge Hub                       |
+|        4 | Task Manager                    | Work and Operations                 |
+|        5 | Network Traffic Analyzer        | Integration Manager and telemetry   |
+|        6 | SalesOps Dashboard              | Sales analytics                     |
+|        7 | CampaignHub                     | Marketing projection                |
+|        8 | Financial Dashboard             | Finance projection                  |
 
 ## Tier 2: Component and pattern donors
 
-| Template | Extract |
-|---|---|
-| Sales CRM | Account, contact, opportunity and activity interactions |
-| CMS Full Form Admin | Administrative forms, configuration sections and RBAC controls |
-| GTM Playbook | Methodologies, enablement and playbook execution |
-| Feature Roadmap | Feedback, voting, roadmap and release continuity |
-| Documentation Starter | Public developer documentation |
-| Admin Dashboard | Tenant administration layouts |
-| Custom Globe | Public ecosystem and regional deployment visualization |
-| Futuristic Dashboard | Select telemetry and topology widgets only |
+| Template              | Extract                                                        |
+| --------------------- | -------------------------------------------------------------- |
+| Sales CRM             | Account, contact, opportunity and activity interactions        |
+| CMS Full Form Admin   | Administrative forms, configuration sections and RBAC controls |
+| GTM Playbook          | Methodologies, enablement and playbook execution               |
+| Feature Roadmap       | Feedback, voting, roadmap and release continuity               |
+| Documentation Starter | Public developer documentation                                 |
+| Admin Dashboard       | Tenant administration layouts                                  |
+| Custom Globe          | Public ecosystem and regional deployment visualization         |
+| Futuristic Dashboard  | Select telemetry and topology widgets only                     |
 
 This is the right separation. Some templates define workspaces; others merely contribute components.
 
@@ -3220,16 +3208,16 @@ Integration Manager
 
 The visual mappings are strong:
 
-| Template concept | IntegrateWise concept |
-|---|---|
-| Packet | Continuity event |
-| Connection | Provider or connector connection |
-| Protocol | Adapter type |
-| Packet replay | Sync or execution replay |
-| Suspicious traffic | Policy violation or anomaly |
-| Bandwidth | Records, calls, tokens or bytes |
-| Source/destination | Origin and target systems |
-| Packet details | Trace, entity and execution metadata |
+| Template concept   | IntegrateWise concept                |
+| ------------------ | ------------------------------------ |
+| Packet             | Continuity event                     |
+| Connection         | Provider or connector connection     |
+| Protocol           | Adapter type                         |
+| Packet replay      | Sync or execution replay             |
+| Suspicious traffic | Policy violation or anomaly          |
+| Bandwidth          | Records, calls, tokens or bytes      |
+| Source/destination | Origin and target systems            |
+| Packet details     | Trace, entity and execution metadata |
 
 The live stream should show safe operational metadata only. Raw credentials, authorization headers and sensitive payload bodies must never be exposed.
 
@@ -3418,9 +3406,9 @@ Knowlesdge Base
 Brainstroming Sessions
 Activity
 
-Work - Route Based on Role * Department * Industry
+Work - Route Based on Role _ Department _ Industry
 View 1
-view n 
+view n
 Platform
 Integration Manager
 Connector Marketplace
@@ -4344,14 +4332,14 @@ Platform
 
 Several concepts appear in both personal and platform contexts. Rename or scope them carefully.
 
-| Concept | User-facing meaning | Platform meaning |
-|---|---|---|
-| Knowledge | Reading, writing and discovering knowledge | Sources, indexing and retrieval configuration |
-| Activity | User or business activity | Technical and audit events |
-| Approvals | User’s pending decisions | Approval workflow configuration |
-| Notifications | User alerts | Notification-channel administration |
-| Tasks | Human work items | Automation or execution jobs |
-| Security | User security settings | Enterprise security operations |
+| Concept       | User-facing meaning                        | Platform meaning                              |
+| ------------- | ------------------------------------------ | --------------------------------------------- |
+| Knowledge     | Reading, writing and discovering knowledge | Sources, indexing and retrieval configuration |
+| Activity      | User or business activity                  | Technical and audit events                    |
+| Approvals     | User’s pending decisions                   | Approval workflow configuration               |
+| Notifications | User alerts                                | Notification-channel administration           |
+| Tasks         | Human work items                           | Automation or execution jobs                  |
+| Security      | User security settings                     | Enterprise security operations                |
 
 Use route and label context to prevent confusion:
 
@@ -4622,14 +4610,14 @@ apps/web
 
 ## Meaning
 
-| Section | Purpose |
-|---|---|
-| Home | Personalized overview |
-| My Work | Tasks, queues and approvals |
-| Communications | Email, calendar, meetings, chat |
-| Knowledge | Notes, documents and organizational knowledge |
-| Work | Role-based business applications |
-| Platform | Technical platform management and administration |
+| Section        | Purpose                                          |
+| -------------- | ------------------------------------------------ |
+| Home           | Personalized overview                            |
+| My Work        | Tasks, queues and approvals                      |
+| Communications | Email, calendar, meetings, chat                  |
+| Knowledge      | Notes, documents and organizational knowledge    |
+| Work           | Role-based business applications                 |
+| Platform       | Technical platform management and administration |
 
 ---
 
@@ -4991,11 +4979,11 @@ Execution guidance
 
 ### Responsibility split
 
-| Template | Responsibility |
-|---|---|
-| Sales CRM | Record interaction |
-| SalesOps | Analytics and forecasting |
-| GTM Playbook | Methodology and guidance |
+| Template     | Responsibility            |
+| ------------ | ------------------------- |
+| Sales CRM    | Record interaction        |
+| SalesOps     | Analytics and forecasting |
+| GTM Playbook | Methodology and guidance  |
 
 ---
 
@@ -5211,16 +5199,16 @@ Integration Manager
 
 ### Mapping
 
-| Network template | IntegrateWise |
-|---|---|
-| Packet | Integration event |
-| Protocol | Adapter type |
-| Connection | Provider connection |
-| Traffic stream | Live continuity events |
-| Packet inspector | Trace inspector |
-| Replay | Sync or execution replay |
-| Suspicious event | Policy violation or anomaly |
-| Bandwidth | Calls, records, tokens or bytes |
+| Network template | IntegrateWise                   |
+| ---------------- | ------------------------------- |
+| Packet           | Integration event               |
+| Protocol         | Adapter type                    |
+| Connection       | Provider connection             |
+| Traffic stream   | Live continuity events          |
+| Packet inspector | Trace inspector                 |
+| Replay           | Sync or execution replay        |
+| Suspicious event | Policy violation or anomaly     |
+| Bandwidth        | Calls, records, tokens or bytes |
 
 ### Routes
 
@@ -5547,24 +5535,24 @@ integratewise.ai/ecosystem
 
 # 26. Final template ownership table
 
-| Template | Main destination |
-|---|---|
-| Futuristic Dashboard | Platform shell and overview widgets |
-| Modern AI Chatbot | Twin and AI Workspace |
-| Mintlify Docs + RAG | Private Knowledge Hub |
-| Documentation Starter | Public documentation |
-| Task Manager | My Work and Operations |
-| Customer Success App | Account 360 and standard resource workspace |
-| Sales CRM | Sales record interaction |
-| SalesOps Dashboard | Sales analytics |
-| CampaignHub | Marketing workspace |
-| GTM Playbook | Sales and marketing methodologies |
-| Financial Dashboard | Finance workspace and billing analytics |
-| Feature Roadmap | Product roadmap and feedback |
-| Network Traffic Analyzer | Integration Manager and Observability |
-| Admin Dashboard | Platform administration |
-| CMS Full Form Admin | Configuration forms and RBAC |
-| Custom Globe | Ecosystem and regional visualization |
+| Template                 | Main destination                            |
+| ------------------------ | ------------------------------------------- |
+| Futuristic Dashboard     | Platform shell and overview widgets         |
+| Modern AI Chatbot        | Twin and AI Workspace                       |
+| Mintlify Docs + RAG      | Private Knowledge Hub                       |
+| Documentation Starter    | Public documentation                        |
+| Task Manager             | My Work and Operations                      |
+| Customer Success App     | Account 360 and standard resource workspace |
+| Sales CRM                | Sales record interaction                    |
+| SalesOps Dashboard       | Sales analytics                             |
+| CampaignHub              | Marketing workspace                         |
+| GTM Playbook             | Sales and marketing methodologies           |
+| Financial Dashboard      | Finance workspace and billing analytics     |
+| Feature Roadmap          | Product roadmap and feedback                |
+| Network Traffic Analyzer | Integration Manager and Observability       |
+| Admin Dashboard          | Platform administration                     |
+| CMS Full Form Admin      | Configuration forms and RBAC                |
+| Custom Globe             | Ecosystem and regional visualization        |
 
 ---
 
@@ -5752,6 +5740,7 @@ message time: 2026-08-02 09:01:14
 ## **Summary of Changes**
 
 ### **Infrastructure (Hours 0-4)**
+
 - ✅ D1 databases provisioned for `marketplace_installations` and `connector_catalog`
 - ✅ Spine Worker D1 binding fixed
 - ✅ Gateway Worker deployed (test env)
@@ -5761,27 +5750,32 @@ message time: 2026-08-02 09:01:14
 - ✅ 64 marketplace apps seeded in D1
 
 ### **MCP Marketplace (Hours 4-10)**
+
 - ✅ `server.json` generated with 19 tools, OAuth, annotations
 - ✅ Tool annotations: `readOnlyHint`, `destructiveHint`, `openWorldHint`
 - ✅ `open_workbench` deep link tool added
 
 ### **Plugin Marketplace (Hours 4-10)**
+
 - ✅ `PluginHostShell` built (675 lines) — sandboxed iframe UI
 - ✅ Installation state machine wired
 - ✅ Approval enforcement at Gateway (server-side)
 
 ### **Internal Marketplace (Hours 10-16)**
+
 - ✅ `MarketplaceModule` built (988 lines) — authenticated workspace shell
 - ✅ Catalog API integration with installation status
 - ✅ Publication state display (`preview` vs `available`)
 - ✅ ConnectorTray sidebar section
 
 ### **Routes**
+
 - ✅ `/plugin/*` routes to `PluginHostShell`
 - ✅ `/app/marketplace` routes to `MarketplaceModule`
 - ✅ Platform registry updated with marketplace module
 
 ### **Submission**
+
 - ✅ MCP registry submission doc prepared
 - ✅ Plugin directory submission doc prepared
 
@@ -5789,24 +5783,24 @@ message time: 2026-08-02 09:01:14
 
 ## **Next Steps (Hours 16-24)**
 
-| # | Action | Owner |
-|---|--------|-------|
-| 1 | Deploy updated frontend to Vercel | Platform |
-| 2 | Submit `IW-Spine-Network MCP` to MCP Registry | Platform |
-| 3 | Submit `IW-Spine-Network Plugin` to Plugin directory | Platform |
-| 4 | Verify public installation into clean tenant | Platform |
-| 5 | Monitor install → `active` conversion | GTM |
+| #   | Action                                               | Owner    |
+| --- | ---------------------------------------------------- | -------- |
+| 1   | Deploy updated frontend to Vercel                    | Platform |
+| 2   | Submit `IW-Spine-Network MCP` to MCP Registry        | Platform |
+| 3   | Submit `IW-Spine-Network Plugin` to Plugin directory | Platform |
+| 4   | Verify public installation into clean tenant         | Platform |
+| 5   | Monitor install → `active` conversion                | GTM      |
 
 ---
 
 ## **Verification**
 
-| Check | Status |
-|-------|--------|
-| Typecheck | ✅ Passes (pre-existing `baseUrl` deprecation only) |
-| ESLint | ✅ All errors pre-existing (browser globals) |
-| server.json | ✅ Valid JSON, 19 tools |
-| Git status | ✅ Clean working tree |
+| Check       | Status                                              |
+| ----------- | --------------------------------------------------- |
+| Typecheck   | ✅ Passes (pre-existing `baseUrl` deprecation only) |
+| ESLint      | ✅ All errors pre-existing (browser globals)        |
+| server.json | ✅ Valid JSON, 19 tools                             |
+| Git status  | ✅ Clean working tree                               |
 
 **Ready for deployment and submission.**
 
@@ -6137,7 +6131,7 @@ Priority order:
 
 Based on everything we've discussed over the last few days, I see your roadmap in three stages:
 
-### Stage 1 — Infrastructure *(where you are now)* ✅
+### Stage 1 — Infrastructure _(where you are now)_ ✅
 
 - Gateway
 - Spine
@@ -6147,7 +6141,7 @@ Based on everything we've discussed over the last few days, I see your roadmap i
 - Install flow
 - Registry integration
 
-### Stage 2 — Platform UX *(next focus)*
+### Stage 2 — Platform UX _(next focus)_
 
 - Unified AppShell
 - Personal workspace
@@ -6191,6 +6185,7 @@ I actually think you've identified the main limitation of using v0 templates dir
 A **dashboard is not your product**.
 
 The templates are optimized for SaaS dashboards:
+
 - metrics
 - charts
 - tables
@@ -6733,7 +6728,7 @@ The repository’s stated architecture is aligned with the direction:
 - Customer Zero is intended to be the internal operating workspace.
 - Workspaces are projections over shared platform surfaces.
 - The same Platform API is meant to serve internal and customer-facing experiences.
-- Capabilities, integrations, knowledge, agents, analytics and administration are already recognized as platform surfaces. 
+- Capabilities, integrations, knowledge, agents, analytics and administration are already recognized as platform surfaces.
 
 The existing abstraction is:
 
@@ -6763,9 +6758,9 @@ Architecture
 Flow
 ```
 
-It renders a platform explorer, documentation browser, topology diagram and onboarding demo. That is useful for explanation, but it is not yet a daily operating workbench. 
+It renders a platform explorer, documentation browser, topology diagram and onboarding demo. That is useful for explanation, but it is not yet a daily operating workbench.
 
-The public root is also still structured as a marketing page with links such as Platform, Workbenches and Capabilities rather than an authenticated application shell. 
+The public root is also still structured as a marketing page with links such as Platform, Workbenches and Capabilities rather than an authenticated application shell.
 
 So we should not merely add another dashboard to this repository. We need to evolve it from:
 
@@ -6787,16 +6782,16 @@ There is already a `Capability` interface, but it currently describes operationa
 
 ```ts
 interface Capability {
-  id: string
-  name: string
-  surface: SurfaceId
-  executionsToday: number
-  avgLatencyMs: number
-  successRate: number
+  id: string;
+  name: string;
+  surface: SurfaceId;
+  executionsToday: number;
+  avgLatencyMs: number;
+  successRate: number;
 }
 ```
 
-That models a capability as a metric-bearing service, not as an explicit invokable tool. 
+That models a capability as a metric-bearing service, not as an explicit invokable tool.
 
 For the product you described, a capability must answer:
 
@@ -6815,57 +6810,50 @@ For the product you described, a capability must answer:
 
 ```ts
 interface ToolCapability {
-  id: string
-  key: string
-  name: string
-  description: string
+  id: string;
+  key: string;
+  name: string;
+  description: string;
 
-  providerType:
-    | "connector"
-    | "mcp"
-    | "plugin"
-    | "agent"
-    | "model"
-    | "pipeline"
-    | "native"
+  providerType: "connector" | "mcp" | "plugin" | "agent" | "model" | "pipeline" | "native";
 
-  providerId: string
-  providerName: string
+  providerId: string;
+  providerName: string;
 
-  category: string
-  tags: string[]
+  category: string;
+  tags: string[];
 
-  inputSchema: JSONSchema
-  outputSchema?: JSONSchema
+  inputSchema: JSONSchema;
+  outputSchema?: JSONSchema;
 
   annotations: {
-    readOnly: boolean
-    destructive: boolean
-    openWorld: boolean
-    idempotent?: boolean
-  }
+    readOnly: boolean;
+    destructive: boolean;
+    openWorld: boolean;
+    idempotent?: boolean;
+  };
 
   invocation: {
-    mode: "synchronous" | "asynchronous" | "streaming"
-    endpoint?: string
-    timeoutMs?: number
-  }
+    mode: "synchronous" | "asynchronous" | "streaming";
+    endpoint?: string;
+    timeoutMs?: number;
+  };
 
   governance: {
-    permission: string
-    approvalPolicy?: string
-    riskLevel: "low" | "medium" | "high" | "critical"
-  }
+    permission: string;
+    approvalPolicy?: string;
+    riskLevel: "low" | "medium" | "high" | "critical";
+  };
 
   placement: {
-    commandPalette: boolean
-    capabilityExplorer: boolean
-    workbenchToolbar: boolean
-    automationBuilder: boolean
-    twinAccessible: boolean
-  }
+    commandPalette: boolean;
+    capabilityExplorer: boolean;
+    workbenchToolbar: boolean;
+    automationBuilder: boolean;
+    twinAccessible: boolean;
+  };
 
-  status: "available" | "configured" | "disabled" | "degraded"
+  status: "available" | "configured" | "disabled" | "degraded";
 }
 ```
 
@@ -6879,43 +6867,43 @@ This should become the central UI contract.
 
 Do not discard the current projection model.
 
-The existing `platform.workspace(department)` abstraction already assembles connectors, agents and metrics for a department. 
+The existing `platform.workspace(department)` abstraction already assembles connectors, agents and metrics for a department.
 
 Expand it into a proper workbench projection:
 
 ```ts
 interface WorkbenchProjection {
-  workspace: WorkspaceIdentity
-  navigation: NavigationItem[]
+  workspace: WorkspaceIdentity;
+  navigation: NavigationItem[];
 
-  entities: EntityCollection[]
-  views: SavedView[]
+  entities: EntityCollection[];
+  views: SavedView[];
 
-  capabilities: ToolCapability[]
-  recommendedCapabilities: ToolCapability[]
+  capabilities: ToolCapability[];
+  recommendedCapabilities: ToolCapability[];
 
-  tasks: WorkItem[]
-  approvals: ApprovalRequest[]
-  signals: Signal[]
-  notifications: Notification[]
+  tasks: WorkItem[];
+  approvals: ApprovalRequest[];
+  signals: Signal[];
+  notifications: Notification[];
 
-  knowledge: KnowledgeContext[]
-  memory: MemoryContext[]
+  knowledge: KnowledgeContext[];
+  memory: MemoryContext[];
 
-  panels: WorkbenchPanelDefinition[]
-  layout: WorkbenchLayout
+  panels: WorkbenchPanelDefinition[];
+  layout: WorkbenchLayout;
 
-  twinContext: TwinContext
+  twinContext: TwinContext;
 }
 ```
 
 Then:
 
 ```ts
-platform.workbench("sales")
-platform.workbench("customer-success")
-platform.workbench("operations")
-platform.workbench("technology")
+platform.workbench("sales");
+platform.workbench("customer-success");
+platform.workbench("operations");
+platform.workbench("technology");
 ```
 
 Each returns the tools and panels appropriate for that role.
@@ -7286,24 +7274,24 @@ lib/platform/
 The current `types.ts` appears to define `SpineEntity` twice with incompatible shapes:
 
 - One definition represents an actual tenant entity with `tenantId`, `typeId`, `data` and audit information.
-- A later definition represents an aggregate summary with `name`, `records` and `updatedToday`. 
+- A later definition represents an aggregate summary with `name`, `records` and `updatedToday`.
 
 These should be separated immediately:
 
 ```ts
 interface SpineEntityRecord {
-  id: string
-  tenantId: string
-  typeId: string
-  data: Record<string, unknown>
+  id: string;
+  tenantId: string;
+  typeId: string;
+  data: Record<string, unknown>;
   // ...
 }
 
 interface SpineEntitySummary {
-  id: string
-  name: string
-  records: number
-  updatedToday: number
+  id: string;
+  name: string;
+  records: number;
+  updatedToday: number;
 }
 ```
 
@@ -7709,31 +7697,31 @@ should all consume one capability registry.
 
 ```ts
 interface EcosystemCapability {
-  id: string
-  pluginId: string
-  providerId: string
+  id: string;
+  pluginId: string;
+  providerId: string;
 
-  name: string
-  description: string
-  category: string
+  name: string;
+  description: string;
+  category: string;
 
-  inputSchema: JSONSchema
-  outputSchema?: JSONSchema
+  inputSchema: JSONSchema;
+  outputSchema?: JSONSchema;
 
-  readOnly: boolean
-  destructive: boolean
-  approvalRequired: boolean
+  readOnly: boolean;
+  destructive: boolean;
+  approvalRequired: boolean;
 
-  requiredScopes: string[]
-  requiredPermissions: string[]
+  requiredScopes: string[];
+  requiredPermissions: string[];
 
   availableIn: {
-    customerZero: boolean
-    externalWorkspace: boolean
-    twin: boolean
-    automation: boolean
-    commandPalette: boolean
-  }
+    customerZero: boolean;
+    externalWorkspace: boolean;
+    twin: boolean;
+    automation: boolean;
+    commandPalette: boolean;
+  };
 }
 ```
 
@@ -7809,7 +7797,7 @@ This repository should be designed as:
 
 Customer Zero is one operating tenant and reference implementation inside it, not the entire repository.
 
-The repository already models Customer Zero as an internal workspace, reference frontend, and living product demonstration. It also already recognizes Capabilities and Agent Runtime as platform surfaces, which makes it a suitable foundation. 
+The repository already models Customer Zero as an internal workspace, reference frontend, and living product demonstration. It also already recognizes Capabilities and Agent Runtime as platform surfaces, which makes it a suitable foundation.
 
 ---
 
@@ -7835,21 +7823,21 @@ iw-one-auth-ecosystem
 
 ## Responsibility boundaries
 
-| Domain | Repository responsibility |
-|---|---|
-| One Auth | Identity, organizations, tenants, sessions, consent, scopes and access |
-| Marketplace | Plugin discovery, listings, versions, publication and installation |
-| Capability system | Explicit tool discovery, schemas, permissions and invocation |
-| Plugin host | Secure plugin rendering and runtime interaction |
-| Agents | Agent catalog, configuration, tools, status and execution |
-| Deployment | Deploying plugin and agent versions into environments |
-| Agent memory | Memory owned or used by a particular agent |
-| Operational memory | Durable memory from executions, incidents, decisions and actions |
-| Customer Zero | Internal operating tenant and validation environment |
-| Developer Console | Build, test, publish and monitor plugins and agents |
-| External workspace | Install and use marketplace capabilities |
-| Governance | Proposals, approvals, policies and audit |
-| Observability | Runs, traces, failures, costs and health |
+| Domain             | Repository responsibility                                              |
+| ------------------ | ---------------------------------------------------------------------- |
+| One Auth           | Identity, organizations, tenants, sessions, consent, scopes and access |
+| Marketplace        | Plugin discovery, listings, versions, publication and installation     |
+| Capability system  | Explicit tool discovery, schemas, permissions and invocation           |
+| Plugin host        | Secure plugin rendering and runtime interaction                        |
+| Agents             | Agent catalog, configuration, tools, status and execution              |
+| Deployment         | Deploying plugin and agent versions into environments                  |
+| Agent memory       | Memory owned or used by a particular agent                             |
+| Operational memory | Durable memory from executions, incidents, decisions and actions       |
+| Customer Zero      | Internal operating tenant and validation environment                   |
+| Developer Console  | Build, test, publish and monitor plugins and agents                    |
+| External workspace | Install and use marketplace capabilities                               |
+| Governance         | Proposals, approvals, policies and audit                               |
+| Observability      | Runs, traces, failures, costs and health                               |
 
 ---
 
@@ -7870,7 +7858,7 @@ Analytics
 Notifications
 ```
 
-It also has department-level workspace projections and static accessors such as `platform.workspace("sales")`. 
+It also has department-level workspace projections and static accessors such as `platform.workspace("sales")`.
 
 The current Customer Zero frontend includes:
 
@@ -7879,7 +7867,7 @@ The current Customer Zero frontend includes:
 - Architecture topology
 - Onboarding flow
 
-But these are currently assembled as explanatory tabs rather than as a complete operating shell. 
+But these are currently assembled as explanatory tabs rather than as a complete operating shell.
 
 ## Missing or incomplete
 
@@ -7901,7 +7889,7 @@ Execution and trace inspection
 Environment and deployment management
 ```
 
-The current `Capability` type is also metric-oriented—name, executions, latency and success rate—rather than a complete invokable tool contract. 
+The current `Capability` type is also metric-oriented—name, executions, latency and success rate—rather than a complete invokable tool contract.
 
 ---
 
@@ -7979,24 +7967,24 @@ Analytics
 
 These templates should be used as **interaction and component sources**, not cloned as independent applications.
 
-| Template | Primary responsibility |
-|---|---|
-| Modern AI Chatbot Interface | Twin, agent interaction and agent sessions |
-| Mintlify Docs + RAG | Knowledge, memory retrieval and contextual documentation |
-| Custom Globe | Public ecosystem and deployment-region visualization |
-| GTM Playbook | Publisher guidance, marketplace GTM and methodology |
-| Documentation Starter | Public developer and API documentation |
-| Task Manager | My Work, queues, approvals and operational jobs |
-| Futuristic Dashboard | Select platform health and topology widgets |
-| Admin Dashboard | Tenant, platform and ecosystem administration |
-| Sales CRM | Record-centric Sales workbench |
-| CampaignHub | Marketing workbench and plugin campaign operations |
-| Feature Roadmap | Product roadmap, feedback and marketplace requests |
-| Financial Dashboard | Billing, spend, token usage and marketplace revenue |
-| Customer Success Management | Canonical three-pane entity workbench |
-| CMS Full Form Admin | Plugin, capability, agent and policy configuration forms |
-| Network Traffic Analyzer | Execution telemetry, traces and runtime observability |
-| SalesOps Dashboard | Aggregate Sales analytics and forecasting |
+| Template                    | Primary responsibility                                   |
+| --------------------------- | -------------------------------------------------------- |
+| Modern AI Chatbot Interface | Twin, agent interaction and agent sessions               |
+| Mintlify Docs + RAG         | Knowledge, memory retrieval and contextual documentation |
+| Custom Globe                | Public ecosystem and deployment-region visualization     |
+| GTM Playbook                | Publisher guidance, marketplace GTM and methodology      |
+| Documentation Starter       | Public developer and API documentation                   |
+| Task Manager                | My Work, queues, approvals and operational jobs          |
+| Futuristic Dashboard        | Select platform health and topology widgets              |
+| Admin Dashboard             | Tenant, platform and ecosystem administration            |
+| Sales CRM                   | Record-centric Sales workbench                           |
+| CampaignHub                 | Marketing workbench and plugin campaign operations       |
+| Feature Roadmap             | Product roadmap, feedback and marketplace requests       |
+| Financial Dashboard         | Billing, spend, token usage and marketplace revenue      |
+| Customer Success Management | Canonical three-pane entity workbench                    |
+| CMS Full Form Admin         | Plugin, capability, agent and policy configuration forms |
+| Network Traffic Analyzer    | Execution telemetry, traces and runtime observability    |
+| SalesOps Dashboard          | Aggregate Sales analytics and forecasting                |
 
 ---
 
@@ -8018,17 +8006,17 @@ These templates should be used as **interaction and component sources**, not clo
 
 ## Template mapping
 
-| Section | UI design | Template equivalent |
-|---|---|---|
-| Marketplace home | Catalog, categories, featured items, search | CampaignHub + custom catalog |
-| Plugin listing | Cards, badges, providers, publication state | CampaignHub |
-| Plugin details | Three-pane or detail workspace | Customer Success Management |
-| Agent listing | Agent catalog, capability and status preview | Modern AI Chatbot + Admin Dashboard |
-| Capability directory | Searchable capability catalog | Custom, supported by CMS/Admin patterns |
-| Ecosystem map | Global usage, regions and provider network | Custom Globe |
-| Developer landing | Guides, lifecycle and submission paths | Documentation Starter + GTM Playbook |
-| Public roadmap | Requests, voting, planned and released | Feature Roadmap |
-| Public docs | Hierarchical docs and API reference | Documentation Starter |
+| Section              | UI design                                    | Template equivalent                     |
+| -------------------- | -------------------------------------------- | --------------------------------------- |
+| Marketplace home     | Catalog, categories, featured items, search  | CampaignHub + custom catalog            |
+| Plugin listing       | Cards, badges, providers, publication state  | CampaignHub                             |
+| Plugin details       | Three-pane or detail workspace               | Customer Success Management             |
+| Agent listing        | Agent catalog, capability and status preview | Modern AI Chatbot + Admin Dashboard     |
+| Capability directory | Searchable capability catalog                | Custom, supported by CMS/Admin patterns |
+| Ecosystem map        | Global usage, regions and provider network   | Custom Globe                            |
+| Developer landing    | Guides, lifecycle and submission paths       | Documentation Starter + GTM Playbook    |
+| Public roadmap       | Requests, voting, planned and released       | Feature Roadmap                         |
+| Public docs          | Hierarchical docs and API reference          | Documentation Starter                   |
 
 ---
 
@@ -8053,19 +8041,19 @@ Ecosystem
 
 ## Section map
 
-| Section | UI design | Template source |
-|---|---|---|
-| Home | Personalized installed-app and ecosystem summary | Task Manager + restrained dashboard cards |
-| My Apps | Installed plugin collection and status | Customer Success three-pane pattern |
-| Marketplace | Authenticated catalog with installation state | CampaignHub |
-| Capabilities | Explicit tool explorer and invocation | Custom capability-first design |
-| Agents | Agent catalog, status, sessions and assigned tools | Modern AI Chatbot + Admin Dashboard |
-| Deployments | Environments, versions, release status and rollback | Admin Dashboard + Network Analyzer |
-| Memory | Agent, tenant and operational memory browser | Mintlify RAG + Customer Success pattern |
-| Approvals | Pending install, tool, agent and deployment approvals | Task Manager |
-| Activity | Cross-plugin event and execution feed | Network Traffic Analyzer |
-| Developer | Publisher and development console | CMS Full Form + Documentation Starter |
-| Settings | Identity, organizations, sessions and scopes | Admin Dashboard |
+| Section      | UI design                                             | Template source                           |
+| ------------ | ----------------------------------------------------- | ----------------------------------------- |
+| Home         | Personalized installed-app and ecosystem summary      | Task Manager + restrained dashboard cards |
+| My Apps      | Installed plugin collection and status                | Customer Success three-pane pattern       |
+| Marketplace  | Authenticated catalog with installation state         | CampaignHub                               |
+| Capabilities | Explicit tool explorer and invocation                 | Custom capability-first design            |
+| Agents       | Agent catalog, status, sessions and assigned tools    | Modern AI Chatbot + Admin Dashboard       |
+| Deployments  | Environments, versions, release status and rollback   | Admin Dashboard + Network Analyzer        |
+| Memory       | Agent, tenant and operational memory browser          | Mintlify RAG + Customer Success pattern   |
+| Approvals    | Pending install, tool, agent and deployment approvals | Task Manager                              |
+| Activity     | Cross-plugin event and execution feed                 | Network Traffic Analyzer                  |
+| Developer    | Publisher and development console                     | CMS Full Form + Documentation Starter     |
+| Settings     | Identity, organizations, sessions and scopes          | Admin Dashboard                           |
 
 ---
 
@@ -8292,36 +8280,36 @@ Role
 
 ## Internal Customer Zero roles
 
-| Role | Primary workspace | Main templates |
-|---|---|---|
-| Founder | Company overview, priorities, decisions and risks | SalesOps + Financial + Task Manager |
-| Sales Representative | Accounts, contacts, opportunities and activity | Sales CRM |
-| Sales Manager | Pipeline, forecast and performance | SalesOps Dashboard |
-| Customer Success Manager | Portfolio, health, risks and renewals | Customer Success Management |
-| Marketing Manager | Campaigns, calendar, content and analytics | CampaignHub |
-| Finance Operator | Billing, revenue, costs and forecasts | Financial Dashboard |
-| Operations Manager | Work queues, jobs, agents and incidents | Task Manager + Network Analyzer |
-| Integration Engineer | Connectors, capabilities, runs and failures | Network Analyzer + Customer Success layout |
-| AI/Agent Engineer | Agents, tools, memory, evaluations and deployments | Modern AI Chat + Admin Dashboard |
-| Product Manager | Roadmap, feedback and releases | Feature Roadmap |
-| Knowledge Manager | Sources, documents, retrieval and publishing | Mintlify RAG + CMS Full Form |
-| Security/Governance Admin | Policies, approvals, audit and access | Admin Dashboard |
-| Platform Administrator | Tenants, integrations, agents, deployments and settings | Admin Dashboard + CMS Full Form |
+| Role                      | Primary workspace                                       | Main templates                             |
+| ------------------------- | ------------------------------------------------------- | ------------------------------------------ |
+| Founder                   | Company overview, priorities, decisions and risks       | SalesOps + Financial + Task Manager        |
+| Sales Representative      | Accounts, contacts, opportunities and activity          | Sales CRM                                  |
+| Sales Manager             | Pipeline, forecast and performance                      | SalesOps Dashboard                         |
+| Customer Success Manager  | Portfolio, health, risks and renewals                   | Customer Success Management                |
+| Marketing Manager         | Campaigns, calendar, content and analytics              | CampaignHub                                |
+| Finance Operator          | Billing, revenue, costs and forecasts                   | Financial Dashboard                        |
+| Operations Manager        | Work queues, jobs, agents and incidents                 | Task Manager + Network Analyzer            |
+| Integration Engineer      | Connectors, capabilities, runs and failures             | Network Analyzer + Customer Success layout |
+| AI/Agent Engineer         | Agents, tools, memory, evaluations and deployments      | Modern AI Chat + Admin Dashboard           |
+| Product Manager           | Roadmap, feedback and releases                          | Feature Roadmap                            |
+| Knowledge Manager         | Sources, documents, retrieval and publishing            | Mintlify RAG + CMS Full Form               |
+| Security/Governance Admin | Policies, approvals, audit and access                   | Admin Dashboard                            |
+| Platform Administrator    | Tenants, integrations, agents, deployments and settings | Admin Dashboard + CMS Full Form            |
 
 ---
 
 ## External ecosystem roles
 
-| Role | Visible sections |
-|---|---|
-| External user | Home, Marketplace, My Apps, Capabilities, Approvals |
-| Organization admin | Users, installations, scopes, permissions, billing and policies |
-| Plugin developer | Developer Studio, plugins, tools, testing and submissions |
-| Agent developer | Agents, tools, memory, evaluations and deployments |
-| Publisher | Listings, versions, analytics, submissions and revenue |
-| Security reviewer | Permission review, capability risk, approvals and audit |
-| Marketplace operator | Publication queue, catalog, moderation and health |
-| Support operator | Installations, incidents, logs and user issues |
+| Role                 | Visible sections                                                |
+| -------------------- | --------------------------------------------------------------- |
+| External user        | Home, Marketplace, My Apps, Capabilities, Approvals             |
+| Organization admin   | Users, installations, scopes, permissions, billing and policies |
+| Plugin developer     | Developer Studio, plugins, tools, testing and submissions       |
+| Agent developer      | Agents, tools, memory, evaluations and deployments              |
+| Publisher            | Listings, versions, analytics, submissions and revenue          |
+| Security reviewer    | Permission review, capability risk, approvals and audit         |
+| Marketplace operator | Publication queue, catalog, moderation and health               |
+| Support operator     | Installations, incidents, logs and user issues                  |
 
 ---
 
@@ -8521,7 +8509,7 @@ Policies
 Audit
 ```
 
-The existing repository already includes `AgentWorker` concepts with department, status, execution counts, confidence and capabilities, but the target system must expand this from status reporting into lifecycle management. 
+The existing repository already includes `AgentWorker` concepts with department, status, execution counts, confidence and capabilities, but the target system must expand this from status reporting into lifecycle management.
 
 ---
 
@@ -8669,13 +8657,13 @@ Operational Memory
 
 ## Difference from agent memory
 
-| Agent memory | Operational memory |
-|---|---|
-| Scoped to one agent | Scoped to workspace or organization |
-| Helps agent reasoning | Helps operational continuity |
+| Agent memory                  | Operational memory                   |
+| ----------------------------- | ------------------------------------ |
+| Scoped to one agent           | Scoped to workspace or organization  |
+| Helps agent reasoning         | Helps operational continuity         |
 | Conversation and task context | Incidents, deployments and decisions |
-| Agent-specific retrieval | Shared across agents and humans |
-| May be ephemeral | Usually durable and auditable |
+| Agent-specific retrieval      | Shared across agents and humans      |
+| May be ephemeral              | Usually durable and auditable        |
 
 ## Operational memory UI
 
@@ -8752,31 +8740,31 @@ app/
 
 # 16. Final component-template matrix
 
-| Product capability | Primary template | Secondary template |
-|---|---|---|
-| Global shell | Custom shell | Futuristic Dashboard selectively |
-| My Work | Task Manager | Customer Success |
-| Twin | Modern AI Chatbot | Mintlify RAG |
-| Knowledge | Mintlify RAG | Documentation Starter |
-| Plugin Marketplace | CampaignHub | Customer Success |
-| Plugin details | Customer Success | CMS Full Form |
-| Capability Explorer | Custom | Admin Dashboard |
-| Capability form | CMS Full Form | Task Manager |
-| Agent workspace | Modern AI Chatbot | Customer Success |
-| Agent configuration | CMS Full Form | Admin Dashboard |
-| Agent runs | Network Traffic Analyzer | Task Manager |
-| Deployments | Admin Dashboard | Network Traffic Analyzer |
-| Agent memory | Mintlify RAG | Customer Success |
-| Operational memory | Mintlify RAG | Network Traffic Analyzer |
-| Workbench builder | Custom UI Bakery-style | CMS Full Form |
-| Sales | Sales CRM | SalesOps |
-| Customer Success | Customer Success | Task Manager |
-| Marketing | CampaignHub | GTM Playbook |
-| Finance | Financial Dashboard | Admin Dashboard |
-| Product roadmap | Feature Roadmap | Task Manager |
-| Administration | Admin Dashboard | CMS Full Form |
-| Public ecosystem map | Custom Globe | Futuristic widgets |
-| Public docs | Documentation Starter | Mintlify RAG |
+| Product capability   | Primary template         | Secondary template               |
+| -------------------- | ------------------------ | -------------------------------- |
+| Global shell         | Custom shell             | Futuristic Dashboard selectively |
+| My Work              | Task Manager             | Customer Success                 |
+| Twin                 | Modern AI Chatbot        | Mintlify RAG                     |
+| Knowledge            | Mintlify RAG             | Documentation Starter            |
+| Plugin Marketplace   | CampaignHub              | Customer Success                 |
+| Plugin details       | Customer Success         | CMS Full Form                    |
+| Capability Explorer  | Custom                   | Admin Dashboard                  |
+| Capability form      | CMS Full Form            | Task Manager                     |
+| Agent workspace      | Modern AI Chatbot        | Customer Success                 |
+| Agent configuration  | CMS Full Form            | Admin Dashboard                  |
+| Agent runs           | Network Traffic Analyzer | Task Manager                     |
+| Deployments          | Admin Dashboard          | Network Traffic Analyzer         |
+| Agent memory         | Mintlify RAG             | Customer Success                 |
+| Operational memory   | Mintlify RAG             | Network Traffic Analyzer         |
+| Workbench builder    | Custom UI Bakery-style   | CMS Full Form                    |
+| Sales                | Sales CRM                | SalesOps                         |
+| Customer Success     | Customer Success         | Task Manager                     |
+| Marketing            | CampaignHub              | GTM Playbook                     |
+| Finance              | Financial Dashboard      | Admin Dashboard                  |
+| Product roadmap      | Feature Roadmap          | Task Manager                     |
+| Administration       | Admin Dashboard          | CMS Full Form                    |
+| Public ecosystem map | Custom Globe             | Futuristic widgets               |
+| Public docs          | Documentation Starter    | Mintlify RAG                     |
 
 ---
 
@@ -8884,15 +8872,15 @@ There are **16 unique templates** in the current reference set. CampaignHub was 
 
 # 1. Core application shells
 
-| Application context | Primary UI foundation | Secondary template |
-|---|---|---|
-| Public ecosystem | [CampaignHub](https://v0.app/templates/campaignhub-marketing-campaign-management-platfo-wpeZSxe4nfK) | [Documentation Starter](https://v0.app/templates/documentation-starter-ov3ApgfOdx5) |
-| External authenticated ecosystem | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy) | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT) |
-| Customer Zero Workbench | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT) | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy) |
-| Twin and agent interaction | [Modern AI Chatbot Interface](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F) | [Mintlify Docs + RAG](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ) |
-| Developer Studio | [CMS Full Form Admin](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) |
-| Runtime operations | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) | [Futuristic Dashboard](https://v0.app/templates/futuristic-dashboard-ZAyrQvYVCUs) selectively |
-| Public ecosystem visualization | [Custom Globe Component](https://v0.app/templates/custom-globe-component-xYqdqPAJD3j) | Futuristic visual components selectively |
+| Application context              | Primary UI foundation                                                                                        | Secondary template                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Public ecosystem                 | [CampaignHub](https://v0.app/templates/campaignhub-marketing-campaign-management-platfo-wpeZSxe4nfK)         | [Documentation Starter](https://v0.app/templates/documentation-starter-ov3ApgfOdx5)                 |
+| External authenticated ecosystem | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy)                                            | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT) |
+| Customer Zero Workbench          | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT)          | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy)                                   |
+| Twin and agent interaction       | [Modern AI Chatbot Interface](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F)     | [Mintlify Docs + RAG](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ)            |
+| Developer Studio                 | [CMS Full Form Admin](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3)                             |
+| Runtime operations               | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) | [Futuristic Dashboard](https://v0.app/templates/futuristic-dashboard-ZAyrQvYVCUs) selectively       |
+| Public ecosystem visualization   | [Custom Globe Component](https://v0.app/templates/custom-globe-component-xYqdqPAJD3j)                        | Futuristic visual components selectively                                                            |
 
 The global shell itself should still be custom. These templates donate layouts and components; they should not bring separate sidebars or authentication systems.
 
@@ -8914,19 +8902,19 @@ Recommended public routes:
 └── sign-in
 ```
 
-| Section | UI design | Template equivalent |
-|---|---|---|
-| Public landing page | Ecosystem introduction, featured plugins, agents and capabilities | [CampaignHub](https://v0.app/templates/campaignhub-marketing-campaign-management-platfo-wpeZSxe4nfK) |
-| Marketplace home | Searchable catalog, categories, featured and recently published | [CampaignHub](https://v0.app/templates/campaignhub-marketing-campaign-management-platfo-wpeZSxe4nfK) |
-| Plugin listing | Catalog cards, filters, categories, publication state | [CampaignHub](https://v0.app/templates/campaignhub-marketing-campaign-management-platfo-wpeZSxe4nfK) |
-| Plugin detail | Overview, tools, permissions, versions, publisher, installation | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT) |
-| Public agent directory | Agent cards, capabilities, use cases and publisher | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F) + [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) |
-| Public capability directory | Searchable tool and action catalog | Custom design using [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) and [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) |
-| Developers landing | Build, test, publish, distribute | [Documentation Starter](https://v0.app/templates/documentation-starter-ov3ApgfOdx5) |
-| Publisher methodology | Submission, GTM, distribution and launch playbooks | [GTM Playbook](https://v0.app/templates/gtm-playbook-methodologies-and-crm-CdQDyzvqwG7) |
-| Public documentation | Platform, plugin SDK, agent SDK and API reference | [Documentation Starter](https://v0.app/templates/documentation-starter-ov3ApgfOdx5) |
-| Public roadmap | Requested, planned, building and released | [Feature Roadmap](https://v0.app/templates/feature-roadmap-page-3MWzWb5On5c) |
-| Ecosystem map | Regions, deployments, providers and global activity | [Custom Globe](https://v0.app/templates/custom-globe-component-xYqdqPAJD3j) |
+| Section                     | UI design                                                         | Template equivalent                                                                                                                                                                                    |
+| --------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Public landing page         | Ecosystem introduction, featured plugins, agents and capabilities | [CampaignHub](https://v0.app/templates/campaignhub-marketing-campaign-management-platfo-wpeZSxe4nfK)                                                                                                   |
+| Marketplace home            | Searchable catalog, categories, featured and recently published   | [CampaignHub](https://v0.app/templates/campaignhub-marketing-campaign-management-platfo-wpeZSxe4nfK)                                                                                                   |
+| Plugin listing              | Catalog cards, filters, categories, publication state             | [CampaignHub](https://v0.app/templates/campaignhub-marketing-campaign-management-platfo-wpeZSxe4nfK)                                                                                                   |
+| Plugin detail               | Overview, tools, permissions, versions, publisher, installation   | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT)                                                                                                    |
+| Public agent directory      | Agent cards, capabilities, use cases and publisher                | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F) + [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3)                               |
+| Public capability directory | Searchable tool and action catalog                                | Custom design using [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) and [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) |
+| Developers landing          | Build, test, publish, distribute                                  | [Documentation Starter](https://v0.app/templates/documentation-starter-ov3ApgfOdx5)                                                                                                                    |
+| Publisher methodology       | Submission, GTM, distribution and launch playbooks                | [GTM Playbook](https://v0.app/templates/gtm-playbook-methodologies-and-crm-CdQDyzvqwG7)                                                                                                                |
+| Public documentation        | Platform, plugin SDK, agent SDK and API reference                 | [Documentation Starter](https://v0.app/templates/documentation-starter-ov3ApgfOdx5)                                                                                                                    |
+| Public roadmap              | Requested, planned, building and released                         | [Feature Roadmap](https://v0.app/templates/feature-roadmap-page-3MWzWb5On5c)                                                                                                                           |
+| Ecosystem map               | Regions, deployments, providers and global activity               | [Custom Globe](https://v0.app/templates/custom-globe-component-xYqdqPAJD3j)                                                                                                                            |
 
 ---
 
@@ -8948,19 +8936,19 @@ Developer
 Settings
 ```
 
-| Section | Primary template | Secondary template |
-|---|---|---|
-| Home | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy) | [Futuristic Dashboard](https://v0.app/templates/futuristic-dashboard-ZAyrQvYVCUs) for compact health widgets |
-| My Apps | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT) | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) |
-| Marketplace | [CampaignHub](https://v0.app/templates/campaignhub-marketing-campaign-management-platfo-wpeZSxe4nfK) | Customer Success detail layout |
-| Capability Explorer | Custom capability-first design | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) + [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) |
-| Agents | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F) | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT) |
-| Deployments | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) |
-| Memory | [Mintlify Docs + RAG](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ) | Customer Success three-pane layout |
-| Approvals | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy) | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) |
-| Activity | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) | Task Manager activity patterns |
-| Developer | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) | [Documentation Starter](https://v0.app/templates/documentation-starter-ov3ApgfOdx5) |
-| Settings | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) | CMS configuration forms |
+| Section             | Primary template                                                                                             | Secondary template                                                                                                                                                               |
+| ------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home                | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy)                                            | [Futuristic Dashboard](https://v0.app/templates/futuristic-dashboard-ZAyrQvYVCUs) for compact health widgets                                                                     |
+| My Apps             | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT)          | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3)                                                                                                          |
+| Marketplace         | [CampaignHub](https://v0.app/templates/campaignhub-marketing-campaign-management-platfo-wpeZSxe4nfK)         | Customer Success detail layout                                                                                                                                                   |
+| Capability Explorer | Custom capability-first design                                                                               | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) + [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) |
+| Agents              | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F)               | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT)                                                                              |
+| Deployments         | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3)                                      | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV)                                                                     |
+| Memory              | [Mintlify Docs + RAG](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ)                     | Customer Success three-pane layout                                                                                                                                               |
+| Approvals           | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy)                                            | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4)                                                                           |
+| Activity            | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) | Task Manager activity patterns                                                                                                                                                   |
+| Developer           | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4)       | [Documentation Starter](https://v0.app/templates/documentation-starter-ov3ApgfOdx5)                                                                                              |
+| Settings            | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3)                                      | CMS configuration forms                                                                                                                                                          |
 
 ---
 
@@ -8984,14 +8972,14 @@ Administration
 
 ## Home
 
-| Component | Template |
-|---|---|
-| Daily brief | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F) |
-| Priorities and personal queue | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy) |
-| Business metrics | [SalesOps Dashboard](https://v0.app/templates/salesops-dashboard-9q2Mfgu6cDi) |
-| Finance signals | [Financial Dashboard](https://v0.app/templates/financial-dashboard-6UhtTqtAVaZ) |
-| Agent and runtime health | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) |
-| Platform topology widgets | [Futuristic Dashboard](https://v0.app/templates/futuristic-dashboard-ZAyrQvYVCUs), selectively |
+| Component                     | Template                                                                                                     |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Daily brief                   | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F)               |
+| Priorities and personal queue | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy)                                            |
+| Business metrics              | [SalesOps Dashboard](https://v0.app/templates/salesops-dashboard-9q2Mfgu6cDi)                                |
+| Finance signals               | [Financial Dashboard](https://v0.app/templates/financial-dashboard-6UhtTqtAVaZ)                              |
+| Agent and runtime health      | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) |
+| Platform topology widgets     | [Futuristic Dashboard](https://v0.app/templates/futuristic-dashboard-ZAyrQvYVCUs), selectively               |
 
 Do not make Home a generic KPI dashboard. It should answer:
 
@@ -9035,12 +9023,12 @@ Calls
 Shared Documents
 ```
 
-| Surface | Template source |
-|---|---|
-| Conversation and chat | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F) |
-| Three-pane email and meeting workspace | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT) |
-| Follow-ups and action items | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy) |
-| Communication activity timeline | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV), restyled |
+| Surface                                | Template source                                                                                                        |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Conversation and chat                  | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F)                         |
+| Three-pane email and meeting workspace | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT)                    |
+| Follow-ups and action items            | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy)                                                      |
+| Communication activity timeline        | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV), restyled |
 
 ## Knowledge
 
@@ -9343,18 +9331,18 @@ Recommended routes:
 /agents/[agentId]/runs
 ```
 
-| Agent section | Template equivalent |
-|---|---|
-| Agent directory | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) |
-| Agent conversation | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F) |
-| Agent detail workspace | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT) |
-| Agent configuration | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) |
-| Capability assignment | Custom Capability Explorer |
-| Agent tasks | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy) |
-| Agent runs | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) |
-| Agent memory | [Mintlify Docs + RAG](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ) |
-| Evaluations | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) |
-| Deployment | Admin Dashboard + Network Analyzer |
+| Agent section          | Template equivalent                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Agent directory        | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3)                                      |
+| Agent conversation     | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F)               |
+| Agent detail workspace | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT)          |
+| Agent configuration    | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4)       |
+| Capability assignment  | Custom Capability Explorer                                                                                   |
+| Agent tasks            | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy)                                            |
+| Agent runs             | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) |
+| Agent memory           | [Mintlify Docs + RAG](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ)                     |
+| Evaluations            | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3)                                      |
+| Deployment             | Admin Dashboard + Network Analyzer                                                                           |
 
 Agent detail tabs:
 
@@ -9397,16 +9385,16 @@ Deployments
 └── Audit
 ```
 
-| Deployment surface | Template equivalent |
-|---|---|
-| Deployment overview | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) |
-| Release queue | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy) |
-| Environment configuration | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) |
-| Live rollout events | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) |
-| Health visualization | Network Analyzer + [Futuristic Dashboard](https://v0.app/templates/futuristic-dashboard-ZAyrQvYVCUs), selectively |
-| Deployment regions | [Custom Globe](https://v0.app/templates/custom-globe-component-xYqdqPAJD3j) |
-| Approvals | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy) |
-| Audit | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) |
+| Deployment surface        | Template equivalent                                                                                               |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Deployment overview       | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3)                                           |
+| Release queue             | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy)                                                 |
+| Environment configuration | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4)            |
+| Live rollout events       | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV)      |
+| Health visualization      | Network Analyzer + [Futuristic Dashboard](https://v0.app/templates/futuristic-dashboard-ZAyrQvYVCUs), selectively |
+| Deployment regions        | [Custom Globe](https://v0.app/templates/custom-globe-component-xYqdqPAJD3j)                                       |
+| Approvals                 | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy)                                                 |
+| Audit                     | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3)                                           |
 
 Deployment environments:
 
@@ -9432,15 +9420,15 @@ Recommended agent memory routes:
 /agents/[agentId]/memory/policies
 ```
 
-| Memory function | Template equivalent |
-|---|---|
-| Memory search | [Mintlify Docs + RAG](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ) |
-| Memory listing | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT) |
-| Source and provenance viewer | Mintlify RAG |
-| Timeline | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) |
-| Retention configuration | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) |
-| Memory policies | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) |
-| Agent-memory conversation | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F) |
+| Memory function              | Template equivalent                                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Memory search                | [Mintlify Docs + RAG](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ)                     |
+| Memory listing               | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT)          |
+| Source and provenance viewer | Mintlify RAG                                                                                                 |
+| Timeline                     | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) |
+| Retention configuration      | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4)       |
+| Memory policies              | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3)                                      |
+| Agent-memory conversation    | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F)               |
 
 Memory categories:
 
@@ -9475,14 +9463,14 @@ Operational Memory
 └── Lessons Learned
 ```
 
-| Operational memory section | Template equivalent |
-|---|---|
-| Search and retrieval | [Mintlify Docs + RAG](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ) |
-| Incident detail | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT) |
-| Event timeline | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) |
-| Follow-up actions | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy) |
-| Runbooks and documentation | [Documentation Starter](https://v0.app/templates/documentation-starter-ov3ApgfOdx5) |
-| Retention and governance | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) + [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) |
+| Operational memory section | Template equivalent                                                                                                                                                              |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search and retrieval       | [Mintlify Docs + RAG](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ)                                                                                         |
+| Incident detail            | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT)                                                                              |
+| Event timeline             | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV)                                                                     |
+| Follow-up actions          | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy)                                                                                                                |
+| Runbooks and documentation | [Documentation Starter](https://v0.app/templates/documentation-starter-ov3ApgfOdx5)                                                                                              |
+| Retention and governance   | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) + [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) |
 
 ---
 
@@ -9505,20 +9493,20 @@ Developer Studio
 └── Documentation
 ```
 
-| Developer section | Template equivalent |
-|---|---|
-| Plugin list | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) |
-| Plugin builder | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) |
-| Agent builder | CMS Full Form + [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F) |
-| Capability builder | CMS Full Form |
-| Workbench builder | Custom UI Bakery-style interface |
-| Test console | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F) |
-| Deployment console | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) |
-| Runtime logs | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) |
-| Submission workflow | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy) |
-| Publisher analytics | [SalesOps Dashboard](https://v0.app/templates/salesops-dashboard-9q2Mfgu6cDi) |
-| Publisher revenue | [Financial Dashboard](https://v0.app/templates/financial-dashboard-6UhtTqtAVaZ) |
-| Developer docs | [Documentation Starter](https://v0.app/templates/documentation-starter-ov3ApgfOdx5) |
+| Developer section   | Template equivalent                                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Plugin list         | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3)                                        |
+| Plugin builder      | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4)         |
+| Agent builder       | CMS Full Form + [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F) |
+| Capability builder  | CMS Full Form                                                                                                  |
+| Workbench builder   | Custom UI Bakery-style interface                                                                               |
+| Test console        | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F)                 |
+| Deployment console  | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3)                                        |
+| Runtime logs        | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV)   |
+| Submission workflow | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy)                                              |
+| Publisher analytics | [SalesOps Dashboard](https://v0.app/templates/salesops-dashboard-9q2Mfgu6cDi)                                  |
+| Publisher revenue   | [Financial Dashboard](https://v0.app/templates/financial-dashboard-6UhtTqtAVaZ)                                |
+| Developer docs      | [Documentation Starter](https://v0.app/templates/documentation-starter-ov3ApgfOdx5)                            |
 
 ---
 
@@ -9528,15 +9516,15 @@ There is no supplied template that should be adopted directly for this feature.
 
 Use these donors:
 
-| Workbench area | Template source |
-|---|---|
-| Three-pane structure | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT) |
-| Component/property forms | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) |
-| Task and queue blocks | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy) |
-| Twin block | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F) |
-| Knowledge block | [Mintlify Docs + RAG](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ) |
-| Execution block | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) |
-| Administration | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) |
+| Workbench area           | Template source                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Three-pane structure     | [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT)          |
+| Component/property forms | [CMS Full Form](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4)       |
+| Task and queue blocks    | [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy)                                            |
+| Twin block               | [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F)               |
+| Knowledge block          | [Mintlify Docs + RAG](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ)                     |
+| Execution block          | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) |
+| Administration           | [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3)                                      |
 
 Workbench editor:
 
@@ -9592,24 +9580,24 @@ Audit and runtime history:
 
 # 14. Complete template ownership index
 
-| Template | Canonical IntegrateWise use |
-|---|---|
-| [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F) | Twin, agent sessions, agent test console |
-| [Mintlify Docs + RAG](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ) | Knowledge, agent memory, operational memory |
-| [Custom Globe](https://v0.app/templates/custom-globe-component-xYqdqPAJD3j) | Ecosystem, regions and deployments |
-| [GTM Playbook](https://v0.app/templates/gtm-playbook-methodologies-and-crm-CdQDyzvqwG7) | Publisher methodology and GTM guidance |
-| [Documentation Starter](https://v0.app/templates/documentation-starter-ov3ApgfOdx5) | Public docs, SDK and API reference |
-| [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy) | My Work, queues, approvals and release workflow |
-| [Futuristic Dashboard](https://v0.app/templates/futuristic-dashboard-ZAyrQvYVCUs) | Select health, topology and runtime widgets only |
-| [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3) | Administration, deployments and configuration |
-| [Sales CRM](https://v0.app/templates/sales-crm-design-m23KLm1bn8K) | Sales record interaction |
-| [CampaignHub](https://v0.app/templates/campaignhub-marketing-campaign-management-platfo-wpeZSxe4nfK) | Marketplace and Marketing workspace |
-| [Feature Roadmap](https://v0.app/templates/feature-roadmap-page-3MWzWb5On5c) | Roadmap, feedback and marketplace requests |
-| [Financial Dashboard](https://v0.app/templates/financial-dashboard-6UhtTqtAVaZ) | Finance, billing and publisher revenue |
-| [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT) | Canonical three-pane entity/resource workbench |
-| [CMS Full Form Admin](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) | Plugin, capability, agent and policy configuration |
+| Template                                                                                                     | Canonical IntegrateWise use                           |
+| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| [Modern AI Chatbot](https://v0.app/templates/modern-ai-chatbot-interface-template-GzHBHQAiS2F)               | Twin, agent sessions, agent test console              |
+| [Mintlify Docs + RAG](https://v0.app/templates/mintlify-style-docs-rag-chat-TQ4TMZ9nqkQ)                     | Knowledge, agent memory, operational memory           |
+| [Custom Globe](https://v0.app/templates/custom-globe-component-xYqdqPAJD3j)                                  | Ecosystem, regions and deployments                    |
+| [GTM Playbook](https://v0.app/templates/gtm-playbook-methodologies-and-crm-CdQDyzvqwG7)                      | Publisher methodology and GTM guidance                |
+| [Documentation Starter](https://v0.app/templates/documentation-starter-ov3ApgfOdx5)                          | Public docs, SDK and API reference                    |
+| [Task Manager](https://v0.app/templates/task-manager-FlR7JxdFesy)                                            | My Work, queues, approvals and release workflow       |
+| [Futuristic Dashboard](https://v0.app/templates/futuristic-dashboard-ZAyrQvYVCUs)                            | Select health, topology and runtime widgets only      |
+| [Admin Dashboard](https://v0.app/templates/admin-dashboard-yBomF3O9Yu3)                                      | Administration, deployments and configuration         |
+| [Sales CRM](https://v0.app/templates/sales-crm-design-m23KLm1bn8K)                                           | Sales record interaction                              |
+| [CampaignHub](https://v0.app/templates/campaignhub-marketing-campaign-management-platfo-wpeZSxe4nfK)         | Marketplace and Marketing workspace                   |
+| [Feature Roadmap](https://v0.app/templates/feature-roadmap-page-3MWzWb5On5c)                                 | Roadmap, feedback and marketplace requests            |
+| [Financial Dashboard](https://v0.app/templates/financial-dashboard-6UhtTqtAVaZ)                              | Finance, billing and publisher revenue                |
+| [Customer Success Management](https://v0.app/templates/customer-success-management-app-GjfM6W3LNhT)          | Canonical three-pane entity/resource workbench        |
+| [CMS Full Form Admin](https://v0.app/templates/cms-full-form-admin-dashboard-tailwind-templates-d7j5B58dlp4) | Plugin, capability, agent and policy configuration    |
 | [Network Traffic Analyzer](https://v0.app/templates/network-traffic-analyzer-w-mock-packet-data-4b4SzAt1CLV) | Runs, traces, deployments, activity and observability |
-| [SalesOps Dashboard](https://v0.app/templates/salesops-dashboard-9q2Mfgu6cDi) | Sales analytics, forecasting and publisher analytics |
+| [SalesOps Dashboard](https://v0.app/templates/salesops-dashboard-9q2Mfgu6cDi)                                | Sales analytics, forecasting and publisher analytics  |
 
 # Final implementation rule
 
@@ -10145,16 +10133,16 @@ Recommended shared session:
 
 ```ts
 interface IWSession {
-  userId: string
-  tenantId: string
-  organizationId: string
-  workspaceId?: string
+  userId: string;
+  tenantId: string;
+  organizationId: string;
+  workspaceId?: string;
 
-  roles: string[]
-  permissions: string[]
+  roles: string[];
+  permissions: string[];
 
-  profile: Record<string, unknown>
-  exp: number
+  profile: Record<string, unknown>;
+  exp: number;
 }
 ```
 
@@ -10164,31 +10152,31 @@ Each service verifies the session but does not create a competing local identity
 
 # 9. Canonical ownership matrix
 
-| Responsibility | Owning project |
-|---|---|
-| Sign-in and signup | `iw-one-auth-ecosystem` |
-| Session issuance | `iw-one-auth-ecosystem` |
-| Organizations and membership | `iw-one-auth-ecosystem` |
-| Consent and scopes | `iw-one-auth-ecosystem` |
-| Connector catalog | `iw-spine-network-mcp` |
-| Connector capabilities | `iw-spine-network-mcp` |
-| MCP network | `iw-spine-network-mcp` |
-| Connector installation | Integration control plane |
-| Connector activation | Integration control plane |
-| Plugin marketplace | `iw-plugin-ecosystem` |
-| Plugin host | `iw-plugin-ecosystem` |
-| Publisher console | `iw-plugin-ecosystem` |
-| Agent definitions | Agent control plane |
-| Agent deployment | Agent control plane |
-| Agent runs | Agent runtime/control plane |
-| Agent memory | Memory service / agent control plane |
-| Operational memory | Memory and continuity service |
-| Customer Zero | `integratewise-live` |
-| Role-based workbenches | `integratewise-live` |
-| Workbench builder | `integratewise-live` |
-| Unified navigation | `integratewise-live` |
-| Policy evaluation | Governance service |
-| Audit and telemetry | Governance/observability services |
+| Responsibility               | Owning project                       |
+| ---------------------------- | ------------------------------------ |
+| Sign-in and signup           | `iw-one-auth-ecosystem`              |
+| Session issuance             | `iw-one-auth-ecosystem`              |
+| Organizations and membership | `iw-one-auth-ecosystem`              |
+| Consent and scopes           | `iw-one-auth-ecosystem`              |
+| Connector catalog            | `iw-spine-network-mcp`               |
+| Connector capabilities       | `iw-spine-network-mcp`               |
+| MCP network                  | `iw-spine-network-mcp`               |
+| Connector installation       | Integration control plane            |
+| Connector activation         | Integration control plane            |
+| Plugin marketplace           | `iw-plugin-ecosystem`                |
+| Plugin host                  | `iw-plugin-ecosystem`                |
+| Publisher console            | `iw-plugin-ecosystem`                |
+| Agent definitions            | Agent control plane                  |
+| Agent deployment             | Agent control plane                  |
+| Agent runs                   | Agent runtime/control plane          |
+| Agent memory                 | Memory service / agent control plane |
+| Operational memory           | Memory and continuity service        |
+| Customer Zero                | `integratewise-live`                 |
+| Role-based workbenches       | `integratewise-live`                 |
+| Workbench builder            | `integratewise-live`                 |
+| Unified navigation           | `integratewise-live`                 |
+| Policy evaluation            | Governance service                   |
+| Audit and telemetry          | Governance/observability services    |
 
 # Recommendation
 
@@ -10480,7 +10468,7 @@ Internally:
           │                                        │
           ▼                                        ▼
 Integration Connector Catalog          Ecosystem Workbench
-                                         
+
 Providers                                Customer Zero
 Connectors                               Plugin Marketplace
 Actions                                  Plugin Host
@@ -10556,25 +10544,25 @@ Agents and plugins use authorized tools
 
 # Final corrected ownership
 
-| Responsibility | Owner |
-|---|---|
-| Authentication | Separate `iw-one-auth` project |
-| Session issuance | Separate `iw-one-auth` project |
-| Organizations and memberships | Separate `iw-one-auth` project |
-| Connector definitions | Separate Connector Catalog project |
-| Connector capability schemas | Separate Connector Catalog project |
-| Customer Zero | Existing ecosystem repository |
-| Plugin Marketplace | Existing ecosystem repository |
-| Plugin hosting | Existing ecosystem repository |
-| Developer Workspace | Existing ecosystem repository |
-| External Workspace | Existing ecosystem repository |
-| Capability Explorer UI | Existing ecosystem repository |
-| Agents | Existing ecosystem repository |
-| Agent deployments | Existing ecosystem repository |
-| Agent memory | Existing ecosystem repository |
-| Operational memory | Existing ecosystem repository |
-| Workbench Builder | Existing ecosystem repository |
-| Approvals and execution UX | Existing ecosystem repository |
+| Responsibility                | Owner                              |
+| ----------------------------- | ---------------------------------- |
+| Authentication                | Separate `iw-one-auth` project     |
+| Session issuance              | Separate `iw-one-auth` project     |
+| Organizations and memberships | Separate `iw-one-auth` project     |
+| Connector definitions         | Separate Connector Catalog project |
+| Connector capability schemas  | Separate Connector Catalog project |
+| Customer Zero                 | Existing ecosystem repository      |
+| Plugin Marketplace            | Existing ecosystem repository      |
+| Plugin hosting                | Existing ecosystem repository      |
+| Developer Workspace           | Existing ecosystem repository      |
+| External Workspace            | Existing ecosystem repository      |
+| Capability Explorer UI        | Existing ecosystem repository      |
+| Agents                        | Existing ecosystem repository      |
+| Agent deployments             | Existing ecosystem repository      |
+| Agent memory                  | Existing ecosystem repository      |
+| Operational memory            | Existing ecosystem repository      |
+| Workbench Builder             | Existing ecosystem repository      |
+| Approvals and execution UX    | Existing ecosystem repository      |
 
 ## Corrected principle
 
@@ -10605,15 +10593,18 @@ All verification passes. Here's the summary:
 ## **Verification Results**
 
 ### **Typecheck: ✅ Pass**
+
 - Only error: pre-existing `baseUrl` deprecation in `tsconfig.json` (not modified by my changes)
 - My 8 changed files introduce zero new TypeScript errors
 
 ### **Tests: ✅ Pass**
+
 - 46/46 tasks successful
 - All test files pass
 - No regressions from my changes
 
 ### **Lint: ✅ Pass**
+
 - 0 errors
 - 4 warnings (all pre-existing: `<img>` elements in marketing components)
 - No new warnings from my changes
@@ -10622,16 +10613,16 @@ All verification passes. Here's the summary:
 
 ## **Summary of Changes**
 
-| File | Change |
-|------|--------|
-| `apps/web/src/AppShell.tsx` | Added PlatformProvider to provider stack (mock/remote mode) |
-| `apps/web/src/components/connectivity/connector-tray.tsx` | New: ConnectorTray sidebar component |
-| `apps/web/src/components/l1/workspace/workspace-shell-new.tsx` | Integrated ConnectorTray into sidebar |
-| `apps/web/src/components/marketplace/connector-detail-page.tsx` | New: Connector detail page with installation flow |
-| `apps/web/src/components/shared/data-state.tsx` | New: Loading/Empty/Error state components |
-| `apps/web/src/lib/platform/hooks.ts` | New: Platform data-fetching hooks |
-| `apps/web/src/lib/platform/mock-endpoints.ts` | New: Mock Platform endpoints |
-| `apps/web/src/lib/platform/platform-provider.tsx` | New: Platform context provider |
+| File                                                            | Change                                                      |
+| --------------------------------------------------------------- | ----------------------------------------------------------- |
+| `apps/web/src/AppShell.tsx`                                     | Added PlatformProvider to provider stack (mock/remote mode) |
+| `apps/web/src/components/connectivity/connector-tray.tsx`       | New: ConnectorTray sidebar component                        |
+| `apps/web/src/components/l1/workspace/workspace-shell-new.tsx`  | Integrated ConnectorTray into sidebar                       |
+| `apps/web/src/components/marketplace/connector-detail-page.tsx` | New: Connector detail page with installation flow           |
+| `apps/web/src/components/shared/data-state.tsx`                 | New: Loading/Empty/Error state components                   |
+| `apps/web/src/lib/platform/hooks.ts`                            | New: Platform data-fetching hooks                           |
+| `apps/web/src/lib/platform/mock-endpoints.ts`                   | New: Mock Platform endpoints                                |
+| `apps/web/src/lib/platform/platform-provider.tsx`               | New: Platform context provider                              |
 
 ---
 
@@ -10648,6 +10639,7 @@ All verification passes. Here's the summary:
 ---
 
 ## **Commits**
+
 1. `4b02b60` — feat: add ConnectorTray sidebar and integrate into workspace shell
 2. `17a1241` — feat: add Platform provider, data-fetching hooks, and data state components
 3. `77a16d5` — feat: wire PlatformProvider into AppShell for mock/remote mode interchangeability
@@ -10679,20 +10671,20 @@ The important architectural wins are:
 
 ## Current maturity
 
-| Area | Status |
-|---|---|
-| Platform provider boundary | Complete |
-| Mock/remote interchangeability | Complete |
-| Connector tray | Initial implementation complete |
-| Connector installation UI | Initial implementation complete |
-| Entity hooks | Foundation complete |
-| Capability-first UI | Not yet complete |
-| Role-based workspace mapping | Not yet complete |
-| Agent control surface | Not yet complete |
-| Deployment workspace | Not yet complete |
-| Agent memory | Not yet complete |
-| Operational memory | Not yet complete |
-| Workbench builder | Not yet complete |
+| Area                           | Status                          |
+| ------------------------------ | ------------------------------- |
+| Platform provider boundary     | Complete                        |
+| Mock/remote interchangeability | Complete                        |
+| Connector tray                 | Initial implementation complete |
+| Connector installation UI      | Initial implementation complete |
+| Entity hooks                   | Foundation complete             |
+| Capability-first UI            | Not yet complete                |
+| Role-based workspace mapping   | Not yet complete                |
+| Agent control surface          | Not yet complete                |
+| Deployment workspace           | Not yet complete                |
+| Agent memory                   | Not yet complete                |
+| Operational memory             | Not yet complete                |
+| Workbench builder              | Not yet complete                |
 
 The key distinction is:
 
@@ -10712,49 +10704,49 @@ Add explicit capability types and endpoints:
 
 ```ts
 interface ToolCapability {
-  id: string
-  providerId: string
-  providerType: "connector" | "plugin" | "mcp" | "agent" | "native"
+  id: string;
+  providerId: string;
+  providerType: "connector" | "plugin" | "mcp" | "agent" | "native";
 
-  name: string
-  description: string
-  category: string
+  name: string;
+  description: string;
+  category: string;
 
-  inputSchema: Record<string, unknown>
-  outputSchema?: Record<string, unknown>
+  inputSchema: Record<string, unknown>;
+  outputSchema?: Record<string, unknown>;
 
   annotations: {
-    readOnly: boolean
-    destructive: boolean
-    openWorld: boolean
-  }
+    readOnly: boolean;
+    destructive: boolean;
+    openWorld: boolean;
+  };
 
-  requiredScopes: string[]
-  requiredPermissions: string[]
+  requiredScopes: string[];
+  requiredPermissions: string[];
 
-  riskLevel: "low" | "medium" | "high" | "critical"
-  approvalRequired: boolean
+  riskLevel: "low" | "medium" | "high" | "critical";
+  approvalRequired: boolean;
 
   placements: {
-    commandPalette: boolean
-    workbench: boolean
-    twin: boolean
-    automation: boolean
-    agent: boolean
-  }
+    commandPalette: boolean;
+    workbench: boolean;
+    twin: boolean;
+    automation: boolean;
+    agent: boolean;
+  };
 
-  status: "available" | "configured" | "disabled" | "degraded"
+  status: "available" | "configured" | "disabled" | "degraded";
 }
 ```
 
 Recommended hooks:
 
 ```ts
-useCapabilities()
-useConnectorCapabilities(connectorId)
-useAvailableCapabilities(context)
-useCapability(capabilityId)
-useCapabilityExecutions(capabilityId)
+useCapabilities();
+useConnectorCapabilities(connectorId);
+useAvailableCapabilities(context);
+useCapability(capabilityId);
+useCapabilityExecutions(capabilityId);
 ```
 
 ### 2. Capability Explorer
@@ -10835,22 +10827,22 @@ useWorkspaceProjection({
   industry,
   tenantId,
   environment,
-})
+});
 ```
 
 The response should include:
 
 ```ts
 interface WorkspaceProjection {
-  navigation: NavigationItem[]
-  views: WorkspaceView[]
-  entities: EntityCollection[]
-  capabilities: ToolCapability[]
-  agents: AgentSummary[]
-  tasks: WorkItem[]
-  approvals: Approval[]
-  memory: MemorySummary[]
-  panels: WorkbenchPanel[]
+  navigation: NavigationItem[];
+  views: WorkspaceView[];
+  entities: EntityCollection[];
+  capabilities: ToolCapability[];
+  agents: AgentSummary[];
+  tasks: WorkItem[];
+  approvals: Approval[];
+  memory: MemorySummary[];
+  panels: WorkbenchPanel[];
 }
 ```
 
@@ -10939,17 +10931,19 @@ message time: 2026-08-02 10:07:14
 
 The current `ConnectorTray` I built conflates two distinct concerns:
 
-| Concern | What It Does | Current Location |
-|---------|--------------|------------------|
-| **Identity Auth** | WHO you are (user session, tenant context) | `auth-provider.tsx` → Descope/Clerk |
+| Concern            | What It Does                                          | Current Location                     |
+| ------------------ | ----------------------------------------------------- | ------------------------------------ |
+| **Identity Auth**  | WHO you are (user session, tenant context)            | `auth-provider.tsx` → Descope/Clerk  |
 | **Connector Auth** | WHAT you've connected (OAuth to HubSpot, Slack, etc.) | `connect-button.tsx` → Gateway OAuth |
 
 The ConnectorTray currently shows:
+
 - Connected tools with status badges ← **Connector auth**
 - "Add Connector" button ← **Connector auth**
 - Search/filter ← **Connector catalog**
 
 But it does NOT show:
+
 - User session status ← **Identity auth** (correct separation)
 - Tenant context ← **Identity auth** (correct separation)
 
@@ -10975,6 +10969,7 @@ Connector Auth (Gateway OAuth)
 **Keep them separate.** The ConnectorTray should ONLY handle integration connectors. Identity auth stays in the header/profile block (which it already does).
 
 **Current implementation is actually correct:**
+
 - `ConnectorTray` → integration connectors only ✅
 - Header profile block → identity auth ✅
 - `auth-provider.tsx` → session management ✅
@@ -11023,11 +11018,13 @@ Not "Auth" or "Connections" (which could confuse with identity auth).
 ### For External Users
 
 **Router-based bindings** control:
+
 - Which pages users can access
 - Navigation structure
 - Shell selection (Marketing vs Workspace vs Plugin)
 
 **Configuration-based bindings** control:
+
 - Which providers are available
 - OAuth settings per provider
 - API key schemas
@@ -11036,12 +11033,12 @@ Not "Auth" or "Connections" (which could confuse with identity auth).
 
 ### Current Implementation
 
-| Layer | Binding Type | Example |
-|-------|--------------|---------|
-| Routes | Router-based | `routes.tsx` → `/app/marketplace` |
-| Platform | Configuration-based | `PLATFORM_MODE=mock` |
-| Connectors | Configuration-based | `marketplace/index.json` |
-| Gateway | Configuration-based | `wrangler.toml` → `DB` binding |
+| Layer      | Binding Type        | Example                           |
+| ---------- | ------------------- | --------------------------------- |
+| Routes     | Router-based        | `routes.tsx` → `/app/marketplace` |
+| Platform   | Configuration-based | `PLATFORM_MODE=mock`              |
+| Connectors | Configuration-based | `marketplace/index.json`          |
+| Gateway    | Configuration-based | `wrangler.toml` → `DB` binding    |
 
 ### Recommendation
 
@@ -11058,10 +11055,10 @@ Not "Auth" or "Connections" (which could confuse with identity auth).
 
 ## **Summary**
 
-| Question | Answer | Action |
-|----------|--------|--------|
-| Separate auth and integration tray? | **Yes** — keep them separate | Current impl is correct; just clarify naming |
-| Router vs config bindings for external users? | **Config-based** for external, **router-based** for internal routing | Already implemented correctly |
+| Question                                      | Answer                                                               | Action                                       |
+| --------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
+| Separate auth and integration tray?           | **Yes** — keep them separate                                         | Current impl is correct; just clarify naming |
+| Router vs config bindings for external users? | **Config-based** for external, **router-based** for internal routing | Already implemented correctly                |
 
 The current architecture is sound. The main improvement is clarity in naming and documentation.
 
@@ -11273,11 +11270,11 @@ The browser should receive an already-filtered catalog:
 
 ```ts
 interface ConnectorCatalogProjection {
-  connectors: ConnectorSummary[]
-  installedConnectorIds: string[]
-  permittedConnectorIds: string[]
-  featuredConnectorIds: string[]
-  tenantRestrictions: TenantRestriction[]
+  connectors: ConnectorSummary[];
+  installedConnectorIds: string[];
+  permittedConnectorIds: string[];
+  featuredConnectorIds: string[];
+  tenantRestrictions: TenantRestriction[];
 }
 ```
 
@@ -11338,15 +11335,15 @@ UI renders the permitted projection
 
 This gives each layer one responsibility:
 
-| Layer | Owns |
-|---|---|
-| Router | URL and shell composition |
-| Identity | User, tenant, role and permission context |
-| Configuration | Enabled product behavior |
-| Catalog | What connectors and capabilities exist |
-| Installation | What the tenant has installed |
-| Gateway | Authorization, policy and execution |
-| UI | Rendering the resolved projection |
+| Layer         | Owns                                      |
+| ------------- | ----------------------------------------- |
+| Router        | URL and shell composition                 |
+| Identity      | User, tenant, role and permission context |
+| Configuration | Enabled product behavior                  |
+| Catalog       | What connectors and capabilities exist    |
+| Installation  | What the tenant has installed             |
+| Gateway       | Authorization, policy and execution       |
+| UI            | Rendering the resolved projection         |
 
 ## Final decision
 
@@ -11517,37 +11514,32 @@ Each repository should call a common One Auth API or SDK.
 
 ```ts
 interface AuthContext {
-  userId: string
-  tenantId: string
-  organizationId: string
-  workspaceId?: string
+  userId: string;
+  tenantId: string;
+  organizationId: string;
+  workspaceId?: string;
 
-  roles: string[]
-  permissions: string[]
+  roles: string[];
+  permissions: string[];
 
-  sessionId: string
-  expiresAt: string
+  sessionId: string;
+  expiresAt: string;
 }
 ```
 
 ```ts
 interface IntegrationAccess {
-  installationId: string
-  connectorId: string
-  tenantId: string
+  installationId: string;
+  connectorId: string;
+  tenantId: string;
 
-  status:
-    | "connected"
-    | "expired"
-    | "revoked"
-    | "needs_configuration"
-    | "unavailable"
+  status: "connected" | "expired" | "revoked" | "needs_configuration" | "unavailable";
 
-  grantedScopes: string[]
-  availableCapabilities: string[]
+  grantedScopes: string[];
+  availableCapabilities: string[];
 
-  credentialReference: string
-  expiresAt?: string
+  credentialReference: string;
+  expiresAt?: string;
 }
 ```
 
@@ -11602,14 +11594,14 @@ Suggested modules:
 Example:
 
 ```ts
-const context = await oneAuth.verifySession(request)
+const context = await oneAuth.verifySession(request);
 
 const connection = await oneAuth.connections.authorize({
   tenantId: context.tenantId,
   userId: context.userId,
   connectorId: "salesforce",
   capability: "opportunities.update",
-})
+});
 ```
 
 # Repository ownership
@@ -12161,13 +12153,13 @@ Placements
 
 ## Example matrix
 
-| Provider | Read Accounts | Update Accounts | Send Email | Create Meeting | Approval |
-|---|---:|---:|---:|---:|---|
-| Salesforce | Yes | Yes | No | No | Update conditional |
-| HubSpot | Yes | Yes | Yes | Yes | External write |
-| Gmail | No | No | Yes | No | External send |
-| Calendar | No | No | No | Yes | Optional |
-| Sales Agent | Via tools | Via tools | Via Gmail | Via Calendar | Policy-based |
+| Provider    | Read Accounts | Update Accounts | Send Email | Create Meeting | Approval           |
+| ----------- | ------------: | --------------: | ---------: | -------------: | ------------------ |
+| Salesforce  |           Yes |             Yes |         No |             No | Update conditional |
+| HubSpot     |           Yes |             Yes |        Yes |            Yes | External write     |
+| Gmail       |            No |              No |        Yes |             No | External send      |
+| Calendar    |            No |              No |         No |            Yes | Optional           |
+| Sales Agent |     Via tools |       Via tools |  Via Gmail |   Via Calendar | Policy-based       |
 
 ## Matrix filters
 
@@ -12540,19 +12532,19 @@ shows communication, tool use, data sharing and failures
 
 # 12. Role mapping
 
-| Role | Primary access |
-|---|---|
-| Platform Administrator | All modules |
-| Tenant Administrator | Configuration, Activation, Capability Matrix |
-| Integration Engineer | Discovery, Configuration, Activation, Spine Network |
-| Agent Engineer | Agents, Capability Matrix, Communication, Memory, Deployments |
-| Security Administrator | Capability policies, data sharing, approvals, audit |
-| Operations Manager | Activation health, tool executions, agent communication |
-| Developer | Discovery, tools, capability assignments, test environments |
-| Business Administrator | Installed resources, available capabilities, approvals |
-| Business User | Available tools, contextual workbench actions, own executions |
-| Auditor | Spine Network, data sharing, policies, execution and audit views |
-| External Plugin Publisher | Own plugin discovery, activation, capabilities and telemetry |
+| Role                      | Primary access                                                   |
+| ------------------------- | ---------------------------------------------------------------- |
+| Platform Administrator    | All modules                                                      |
+| Tenant Administrator      | Configuration, Activation, Capability Matrix                     |
+| Integration Engineer      | Discovery, Configuration, Activation, Spine Network              |
+| Agent Engineer            | Agents, Capability Matrix, Communication, Memory, Deployments    |
+| Security Administrator    | Capability policies, data sharing, approvals, audit              |
+| Operations Manager        | Activation health, tool executions, agent communication          |
+| Developer                 | Discovery, tools, capability assignments, test environments      |
+| Business Administrator    | Installed resources, available capabilities, approvals           |
+| Business User             | Available tools, contextual workbench actions, own executions    |
+| Auditor                   | Spine Network, data sharing, policies, execution and audit views |
+| External Plugin Publisher | Own plugin discovery, activation, capabilities and telemetry     |
 
 # 13. Shared API responsibility
 
@@ -12664,9 +12656,9 @@ That is the complete capability-first, agent-aware, network-visible platform arc
 
 message time: 2026-08-02 10:16:24
 
-So this should become the complete platform control plane in the apps/platform of integratewise-live 
+So this should become the complete platform control plane in the apps/platform of integratewise-live
 
-next apps/web to have the marketing and then contiuing with that it will have the app right?  and then how do we use the apps from mcp market place and plugin market palce we have ideally everythign should be same, but since we have 3 different frontends i am confused
+next apps/web to have the marketing and then contiuing with that it will have the app right? and then how do we use the apps from mcp market place and plugin market palce we have ideally everythign should be same, but since we have 3 different frontends i am confused
 
 ---
 
@@ -13013,22 +13005,16 @@ The frontend should consume a unified marketplace contract:
 
 ```ts
 interface MarketplaceItem {
-  id: string
-  slug: string
-  name: string
+  id: string;
+  slug: string;
+  name: string;
 
-  type:
-    | "connector"
-    | "mcp-server"
-    | "plugin"
-    | "agent"
-    | "workbench"
-    | "template"
+  type: "connector" | "mcp-server" | "plugin" | "agent" | "workbench" | "template";
 
-  publisher: PublisherSummary
-  description: string
-  categories: string[]
-  capabilities: CapabilitySummary[]
+  publisher: PublisherSummary;
+  description: string;
+  categories: string[];
+  capabilities: CapabilitySummary[];
 
   installationState:
     | "available"
@@ -13036,12 +13022,12 @@ interface MarketplaceItem {
     | "configuration_required"
     | "authorization_required"
     | "active"
-    | "degraded"
+    | "degraded";
 
   source: {
-    service: "plugin-marketplace" | "mcp-marketplace"
-    sourceId: string
-  }
+    service: "plugin-marketplace" | "mcp-marketplace";
+    sourceId: string;
+  };
 }
 ```
 
@@ -13137,34 +13123,34 @@ Each independently owned module should receive the same application context:
 ```ts
 interface IntegrateWiseAppContext {
   user: {
-    id: string
-    name: string
-  }
+    id: string;
+    name: string;
+  };
 
   tenant: {
-    id: string
-    name: string
-  }
+    id: string;
+    name: string;
+  };
 
   workspace: {
-    id: string
-    name: string
-  }
+    id: string;
+    name: string;
+  };
 
-  roles: string[]
-  permissions: string[]
+  roles: string[];
+  permissions: string[];
 
-  environment: "development" | "preview" | "staging" | "production"
+  environment: "development" | "preview" | "staging" | "production";
 
-  navigation: NavigationItem[]
-  featureFlags: Record<string, boolean>
+  navigation: NavigationItem[];
+  featureFlags: Record<string, boolean>;
 
   services: {
-    auth: AuthClient
-    platform: PlatformClient
-    marketplace: MarketplaceClient
-    gateway: GatewayClient
-  }
+    auth: AuthClient;
+    platform: PlatformClient;
+    marketplace: MarketplaceClient;
+    gateway: GatewayClient;
+  };
 }
 ```
 
@@ -13345,29 +13331,29 @@ Every domain is created through definitions and mappings.
 
 ```ts
 interface SpineEntityTypeDefinition {
-  id: string
-  tenantId: string
-  namespace: string
-  key: string
+  id: string;
+  tenantId: string;
+  namespace: string;
+  key: string;
 
-  name: string
-  pluralName: string
-  description?: string
+  name: string;
+  pluralName: string;
+  description?: string;
 
-  category?: string
-  semanticTags: string[]
+  category?: string;
+  semanticTags: string[];
 
-  fields: SpineFieldDefinition[]
-  relationships: SpineRelationshipDefinition[]
+  fields: SpineFieldDefinition[];
+  relationships: SpineRelationshipDefinition[];
 
-  sourceMappings: SourceSchemaMapping[]
-  capabilityBindings: CapabilityBinding[]
+  sourceMappings: SourceSchemaMapping[];
+  capabilityBindings: CapabilityBinding[];
 
-  businessContextRefs: string[]
-  kpiRefs: string[]
+  businessContextRefs: string[];
+  kpiRefs: string[];
 
-  version: number
-  status: "draft" | "active" | "deprecated"
+  version: number;
+  status: "draft" | "active" | "deprecated";
 }
 ```
 
@@ -13499,9 +13485,9 @@ It needs its own model.
 
 ```ts
 interface BusinessContextDefinition {
-  id: string
-  tenantId: string
-  namespace: string
+  id: string;
+  tenantId: string;
+  namespace: string;
 
   type:
     | "organization"
@@ -13514,20 +13500,20 @@ interface BusinessContextDefinition {
     | "policy"
     | "operating-model";
 
-  name: string
-  description: string
+  name: string;
+  description: string;
 
-  entityTypeRefs: string[]
-  processRefs: string[]
-  capabilityRefs: string[]
-  kpiRefs: string[]
-  knowledgeRefs: string[]
+  entityTypeRefs: string[];
+  processRefs: string[];
+  capabilityRefs: string[];
+  kpiRefs: string[];
+  knowledgeRefs: string[];
 
-  attributes: Record<string, unknown>
+  attributes: Record<string, unknown>;
 
-  validFrom?: string
-  validTo?: string
-  version: number
+  validFrom?: string;
+  validTo?: string;
+  version: number;
 }
 ```
 
@@ -13576,41 +13562,36 @@ KPIs must also be schema-driven.
 
 ```ts
 interface KPIDefinition {
-  id: string
-  tenantId: string
-  key: string
+  id: string;
+  tenantId: string;
+  key: string;
 
-  name: string
-  description: string
-  businessPurpose: string
+  name: string;
+  description: string;
+  businessPurpose: string;
 
   valueType: "number" | "currency" | "percentage" | "duration" | "count";
-  unit?: string
+  unit?: string;
 
-  formula: KPIFormulaDefinition
+  formula: KPIFormulaDefinition;
 
-  dimensions: KPIDimensionDefinition[]
-  sourceEntityTypes: string[]
-  sourceFields: string[]
+  dimensions: KPIDimensionDefinition[];
+  sourceEntityTypes: string[];
+  sourceFields: string[];
 
-  target?: number
-  warningThreshold?: number
-  criticalThreshold?: number
+  target?: number;
+  warningThreshold?: number;
+  criticalThreshold?: number;
 
-  ownerRoleIds: string[]
-  ownerAgentIds: string[]
+  ownerRoleIds: string[];
+  ownerAgentIds: string[];
 
-  affectedByCapabilities: string[]
-  relatedBusinessContextRefs: string[]
+  affectedByCapabilities: string[];
+  relatedBusinessContextRefs: string[];
 
-  calculationCadence:
-    | "realtime"
-    | "hourly"
-    | "daily"
-    | "weekly"
-    | "monthly";
+  calculationCadence: "realtime" | "hourly" | "daily" | "weekly" | "monthly";
 
-  version: number
+  version: number;
 }
 ```
 
@@ -13675,57 +13656,57 @@ It should execute inside a resolved context envelope.
 
 ```ts
 interface CapabilityInvocationContext {
-  requestId: string
+  requestId: string;
 
   tenant: {
-    tenantId: string
-    organizationId: string
-    workspaceId?: string
-  }
+    tenantId: string;
+    organizationId: string;
+    workspaceId?: string;
+  };
 
   actor: {
     type: "user" | "agent" | "automation";
-    id: string
-    roles: string[]
-    permissions: string[]
-  }
+    id: string;
+    roles: string[];
+    permissions: string[];
+  };
 
   capability: {
-    capabilityId: string
-    providerId: string
-    connectionId?: string
-  }
+    capabilityId: string;
+    providerId: string;
+    connectionId?: string;
+  };
 
   businessContext: {
-    contextVersion: number
-    objectiveRefs: string[]
-    processRefs: string[]
-    departmentRefs: string[]
-    terminologyRefs: string[]
-  }
+    contextVersion: number;
+    objectiveRefs: string[];
+    processRefs: string[];
+    departmentRefs: string[];
+    terminologyRefs: string[];
+  };
 
   entities: {
-    entityId: string
-    entityTypeId: string
-    relationshipContext?: string[]
-  }[]
+    entityId: string;
+    entityTypeId: string;
+    relationshipContext?: string[];
+  }[];
 
   kpis: {
-    kpiId: string
-    currentValue?: number
-    targetValue?: number
-  }[]
+    kpiId: string;
+    currentValue?: number;
+    targetValue?: number;
+  }[];
 
-  knowledgeRefs: string[]
-  memoryRefs: string[]
+  knowledgeRefs: string[];
+  memoryRefs: string[];
 
   policyContext: {
-    environment: string
-    riskLevel: string
-    approvalPolicyRefs: string[]
-  }
+    environment: string;
+    riskLevel: string;
+    approvalPolicyRefs: string[];
+  };
 
-  input: Record<string, unknown>
+  input: Record<string, unknown>;
 }
 ```
 
@@ -14150,7 +14131,7 @@ Public Marketplace + Protected Actions: Browse Vercel catalog unauthenticated; a
 Additionally, the user described a host-aware discovery + sharing cascade: if a customer's host (e.g., ChatGPT marketplace app, Claude) is already connected to 50 applications, the Integration Manager should share those 50 connections with the host as a canonical source, and the discovery engine should unify/combine all connected sources. This is the work of the Spine ADK orchestrator + discovery engine.
 Existing Foundations (already in repo)
 
-apps/platform — Next.js shell with routes: /marketplace, /connectors, /settings, /api/v1/* proxies.
+apps/platform — Next.js shell with routes: /marketplace, /connectors, /settings, /api/v1/\* proxies.
 apps/platform/components/settings/shared-connections-panel.tsx — workspace-level shared grants UI.
 services/gateway/src/descope-auth.ts — Descope JWT validation middleware.
 services/gateway/src/platform-discovery.ts — platform discovery endpoint.
@@ -14167,7 +14148,6 @@ Phase 1 — Central Auth Portal (Descope hosted login + client registry)
 Goal: A single hosted login page that authenticates users via Descope and redirects them back to approved client applications securely.
 Files to create/modify:
 
-
 apps/platform/app/(auth)/login/page.tsx — Hosted login page
 
 Uses Descope's hosted flow (redirect to Descope, then back).
@@ -14176,29 +14156,23 @@ Validates client_id against an approved client registry (see #2).
 Validates redirect_uri against the client's registered redirect URIs (exact match, no wildcards, no open redirects).
 On success, sets a session cookie and redirects to redirect_uri with a short-lived authorization code.
 
-
-
 apps/platform/lib/auth/client-registry.ts — Approved client registry
 
 Static registry (env-driven or DB-backed) of approved clients:
 {
-  clientId: string;
-  name: string;
-  redirectUris: string[]; // exact match only
-  allowedScopes: string[]; // e.g. ["stripe", "openai"]
+clientId: string;
+name: string;
+redirectUris: string[]; // exact match only
+allowedScopes: string[]; // e.g. ["stripe", "openai"]
 }
 
 Helper: validateClient(clientId, redirectUri) → boolean.
-
-
 
 apps/platform/lib/auth/descope.ts — Descope server SDK wrapper
 
 getDescopeClient() — returns configured Descope Node SDK client.
 validateSession(sessionToken) — validates JWT, returns user + tenant.
 createAuthorizationCode(userId, clientId, scopes) — creates a short-lived code for the client to exchange.
-
-
 
 apps/platform/app/api/v1/auth/authorize/route.ts — Authorization endpoint
 
@@ -14207,8 +14181,6 @@ Validates client + redirect URI.
 If no session, redirects to /login?client_id=...&redirect_uri=....
 If session exists, creates authorization code and redirects to redirect_uri?code=....
 
-
-
 apps/platform/app/api/v1/auth/token/route.ts — Token exchange endpoint
 
 POST /api/v1/auth/token
@@ -14216,26 +14188,19 @@ Body: { code, client_id, redirect_uri }
 Validates code, client, redirect URI.
 Returns a scoped JWT grant (not credentials) with explicit scope array.
 
-
-
 apps/platform/middleware.ts — Auth middleware
 
-Protects /settings/*, /connectors/* (management actions), /api/v1/grants/*.
+Protects /settings/_, /connectors/_ (management actions), /api/v1/grants/\*.
 Allows public access to /marketplace, /login, /api/v1/auth/authorize.
-
-
 
 Phase 2 — Connector Broker (scoped JWT grants)
 Goal: Server-side Vercel API access reads team connections; issues scoped JWT grants to approved projects.
 Files to create/modify:
 
-
 apps/platform/lib/broker/vercel-api.ts — Vercel API client
 
 Reads team connections via Vercel API (uses VERCEL_TEAM_ID env var).
 getTeamConnections() → list of connected providers (Stripe, OpenAI, etc.).
-
-
 
 apps/platform/lib/broker/grant-service.ts — Grant issuance service
 
@@ -14247,19 +14212,14 @@ scope: explicit scope array (e.g., ["stripe", "openai"])
 exp: short expiry (e.g., 1 hour)
 iat: issued at
 
-
 Signs with a platform private key (RS256).
 Stores grant metadata in DB (for revocation).
-
-
 
 apps/platform/app/api/v1/grants/route.ts — Grant management API
 
 POST /api/v1/grants — issue a new grant (protected, requires auth).
 GET /api/v1/grants — list user's grants (protected).
 DELETE /api/v1/grants/:id — revoke a grant (protected).
-
-
 
 apps/platform/lib/broker/scope-validator.ts — Scope validation
 
@@ -14268,29 +14228,21 @@ Validates requested scopes against:
 Client's allowedScopes (from registry).
 User's actual connected providers (from Vercel API).
 
-
 Rejects requests for scopes the user hasn't connected.
-
-
 
 Phase 3 — Shared Access Model (no re-auth, scoped tokens)
 Goal: Users already connected to Stripe, Claude, etc. via Vercel team; new projects get scoped access without re-authenticating.
 Files to create/modify:
-
 
 apps/platform/lib/broker/connection-mapper.ts — Connection mapping
 
 Maps Vercel team connections to provider scopes.
 mapConnectionsToScopes(connections) → ["stripe", "openai", "claude"].
 
-
-
 apps/platform/app/api/v1/connections/route.ts — Connection discovery API
 
 GET /api/v1/connections — list user's connected providers (protected).
 Returns: [{ provider: "stripe", connected: true, scopes: ["read", "write"] }].
-
-
 
 apps/platform/components/settings/shared-connections-panel.tsx — Update existing panel
 
@@ -14298,12 +14250,9 @@ Show user's connected providers (from Vercel API).
 Allow user to grant scoped access to approved clients.
 Show active grants with expiry + revoke button.
 
-
-
 Phase 4 — Public Marketplace + Protected Actions
 Goal: Browse Vercel catalog unauthenticated; auth required to manage grants, assign access, or revoke permissions.
 Files to create/modify:
-
 
 apps/platform/app/marketplace/page.tsx — Public marketplace page
 
@@ -14311,34 +14260,25 @@ Lists all available connectors (from marketplace/SPEC.md catalog).
 No auth required to browse.
 "Connect" button redirects to /api/v1/auth/authorize?client_id=...&scope=....
 
-
-
 apps/platform/app/marketplace/[connector]/page.tsx — Connector detail page
 
 Public: shows connector description, features, required scopes.
 Protected action: "Grant Access" button (requires auth).
 
-
-
 apps/platform/middleware.ts — Update middleware
 
-Public: /marketplace, /marketplace/*, /login, /api/v1/auth/authorize.
-Protected: /settings/*, /connectors/*, /api/v1/grants/*, /api/v1/connections/*.
-
-
+Public: /marketplace, /marketplace/_, /login, /api/v1/auth/authorize.
+Protected: /settings/_, /connectors/_, /api/v1/grants/_, /api/v1/connections/\*.
 
 Phase 5 — Host-Aware Discovery + Sharing Cascade (Spine ADK + Discovery Engine)
 Goal: If a customer's host (e.g., ChatGPT marketplace app, Claude) is already connected to 50 applications, the Integration Manager shares those 50 connections with the host as a canonical source. The discovery engine unifies/combines all connected sources.
 Files to create/modify:
-
 
 packages/host-platform-connector/src/services/cascade-discovery.ts — Enhance existing
 
 discoverHostConnections(hostPlatform) → list of connections the host already has.
 shareConnectionsWithHost(hostPlatform, connections) → shares workspace connections with the host.
 unifyConnections(hostConnections, workspaceConnections) → deduplicates and merges.
-
-
 
 packages/adk/src/orchestrator.ts — ADK orchestrator
 
@@ -14351,23 +14291,15 @@ Unify and deduplicate.
 Share workspace connections with host.
 Update projection engine with unified connection map.
 
-
-
-
-
 services/gateway/src/platform-discovery.ts — Enhance existing endpoint
 
 GET /api/v1/platform-discovery?host=chatgpt → returns unified connection map for the host.
 Includes: host's connections, workspace's connections, shared connections.
 
-
-
 apps/platform/app/api/v1/discovery/route.ts — Discovery API proxy
 
 Proxies to gateway's platform-discovery.ts.
 Returns unified connection map to the frontend.
-
-
 
 apps/platform/components/settings/discovery-panel.tsx — New panel
 
@@ -14375,18 +14307,13 @@ Shows discovered connections from all hosts.
 Shows unified connection map.
 Allows user to trigger re-discovery.
 
-
-
 Phase 6 — Backend Contract Mapping (Gateway endpoints)
 Goal: Implement missing Gateway endpoints for workspace/discovery, projections, governance, capabilities.
 Files to create/modify:
 
-
 services/gateway/src/workspace-discovery.ts — Workspace discovery endpoint
 
 GET /api/v1/workspace-discovery → returns workspace's connections, projections, capabilities.
-
-
 
 services/gateway/src/projections.ts — Projection endpoints
 
@@ -14394,21 +14321,15 @@ GET /api/v1/projections → list projections.
 POST /api/v1/projections → create projection.
 GET /api/v1/projections/:id → get projection.
 
-
-
 services/gateway/src/governance.ts — Governance endpoints
 
 GET /api/v1/governance/policies → list policies.
 POST /api/v1/governance/policies → create policy.
 
-
-
 services/gateway/src/capabilities.ts — Capability endpoints
 
 GET /api/v1/capabilities → list capabilities.
 POST /api/v1/capabilities → create capability.
-
-
 
 Design Identity
 
@@ -14459,22 +14380,22 @@ The public marketplace, shared-grant model, discovery cascade, and control-plane
 
 # Phase-by-phase review
 
-| Phase | Verdict | Required change |
-|---|---|---|
-| Central Auth Portal | Keep, but redesign | Use Descope Inbound Apps/OIDC instead of custom OAuth implementation |
-| Connector Broker | Keep, but replace Vercel credential premise | Use IntegrateWise/Descope connection vault |
-| Shared Access | Keep | Grants authorize broker calls; they do not contain credentials |
-| Public Marketplace | Keep | Separate “Connect provider” from “Grant client access” |
-| Host Discovery | Keep concept, revise mechanics | Discover/expose capabilities, not host credentials |
-| Gateway Contracts | Keep | Add tenant Spine, context, KPI and lineage contracts |
+| Phase               | Verdict                                     | Required change                                                      |
+| ------------------- | ------------------------------------------- | -------------------------------------------------------------------- |
+| Central Auth Portal | Keep, but redesign                          | Use Descope Inbound Apps/OIDC instead of custom OAuth implementation |
+| Connector Broker    | Keep, but replace Vercel credential premise | Use IntegrateWise/Descope connection vault                           |
+| Shared Access       | Keep                                        | Grants authorize broker calls; they do not contain credentials       |
+| Public Marketplace  | Keep                                        | Separate “Connect provider” from “Grant client access”               |
+| Host Discovery      | Keep concept, revise mechanics              | Discover/expose capabilities, not host credentials                   |
+| Gateway Contracts   | Keep                                        | Add tenant Spine, context, KPI and lineage contracts                 |
 
 # 1. The existing repository foundation is real, but currently metadata-only
 
-The current UI and client already model a tenant-level shared connection registry. `SharedConnectionsPanel` says a provider is connected once and reused across platform, web, and agents, while `api-client.ts` models provider status, scopes, tenant, and consuming applications.  
+The current UI and client already model a tenant-level shared connection registry. `SharedConnectionsPanel` says a provider is connected once and reused across platform, web, and agents, while `api-client.ts` models provider status, scopes, tenant, and consuming applications.
 
-However, the current API does not yet perform real provider authorization. `POST /api/v1/connections` validates the provider and then immediately creates a `connected` record. It does not conduct OAuth, retrieve provider credentials, validate a provider token, or refresh it. 
+However, the current API does not yet perform real provider authorization. `POST /api/v1/connections` validates the provider and then immediately creates a `connected` record. It does not conduct OAuth, retrieve provider credentials, validate a provider token, or refresh it.
 
-The underlying store is currently a tenant-scoped metadata registry with an in-memory fallback. It stores connection status and scopes, but no actual encrypted OAuth credential or credential-vault reference. 
+The underlying store is currently a tenant-scoped metadata registry with an in-memory fallback. It stores connection status and scopes, but no actual encrypted OAuth credential or credential-vault reference.
 
 Therefore:
 
@@ -14557,7 +14478,7 @@ The custom `/api/v1/auth/authorize` and `/api/v1/auth/token` endpoints should ei
 - redirect/proxy to Descope’s standard endpoints, or
 - be removed in favor of direct standards-based Descope endpoints.
 
-The existing Gateway file describes itself as a principal-mapping adapter only; the shown implementation does not perform cryptographic Descope session validation. That validation still needs to be connected to the Gateway request path. 
+The existing Gateway file describes itself as a principal-mapping adapter only; the shown implementation does not perform cryptographic Descope session validation. That validation still needs to be connected to the Gateway request path.
 
 Descope recommends validating the token audience as well as its signature and expiry, specifically to prevent reuse across applications. ([Descope Documentation](https://docs.descope.com/getting-started/react/nodejs?utm_source=chatgpt.com))
 
@@ -14675,11 +14596,7 @@ Prefer:
   "tenant_id": "tenant_xyz",
   "workspace_id": "workspace_01",
   "connection_ids": ["conn_stripe_primary"],
-  "scope": [
-    "stripe.customers.read",
-    "stripe.invoices.read",
-    "openai.responses.create"
-  ],
+  "scope": ["stripe.customers.read", "stripe.invoices.read", "openai.responses.create"],
   "purpose": "finance-workbench",
   "environment": "production",
   "policy_version": "policy-v18",
@@ -14812,7 +14729,7 @@ Host discovery
 → Activation Manager
 ```
 
-It discovers tools, imports them, configures them, and begins activation. 
+It discovers tools, imports them, configures them, and begins activation.
 
 However, it currently:
 
@@ -14827,22 +14744,22 @@ However, it currently:
 Replace the proposed method names with:
 
 ```ts
-discoverHostCapabilities(hostContext)
-discoverWorkspaceConnections(workspaceId)
-discoverCatalogCapabilities()
-unifyCapabilitySources()
-resolveSourceAuthority()
-mapSchemasToTenantSpine()
-attachBusinessContext()
-attachKpiBindings()
-projectCapabilitiesForHost()
-publishHostExposure()
+discoverHostCapabilities(hostContext);
+discoverWorkspaceConnections(workspaceId);
+discoverCatalogCapabilities();
+unifyCapabilitySources();
+resolveSourceAuthority();
+mapSchemasToTenantSpine();
+attachBusinessContext();
+attachKpiBindings();
+projectCapabilitiesForHost();
+publishHostExposure();
 ```
 
 “Share connections with host” should become:
 
 ```ts
-publishCapabilityProjectionToHost()
+publishCapabilityProjectionToHost();
 ```
 
 # 9. The Spine and business-context phase is missing
@@ -14868,49 +14785,49 @@ Required contracts:
 
 ```ts
 interface SourceSchemaSnapshot {
-  sourceId: string
-  sourceType: "connector" | "mcp" | "plugin" | "host" | "database" | "api"
-  version: string
-  objects: SourceObjectDefinition[]
+  sourceId: string;
+  sourceType: "connector" | "mcp" | "plugin" | "host" | "database" | "api";
+  version: string;
+  objects: SourceObjectDefinition[];
 }
 
 interface TenantEntityType {
-  id: string
-  tenantId: string
-  namespace: string
-  name: string
-  fields: TenantFieldDefinition[]
-  relationships: TenantRelationshipDefinition[]
-  businessContextRefs: string[]
-  kpiRefs: string[]
+  id: string;
+  tenantId: string;
+  namespace: string;
+  name: string;
+  fields: TenantFieldDefinition[];
+  relationships: TenantRelationshipDefinition[];
+  businessContextRefs: string[];
+  kpiRefs: string[];
 }
 
 interface SchemaMapping {
-  sourceSchemaId: string
-  tenantEntityTypeId: string
-  fieldMappings: FieldMapping[]
-  transforms: TransformDefinition[]
-  confidence: number
-  status: "proposed" | "approved" | "active" | "rejected"
+  sourceSchemaId: string;
+  tenantEntityTypeId: string;
+  fieldMappings: FieldMapping[];
+  transforms: TransformDefinition[];
+  confidence: number;
+  status: "proposed" | "approved" | "active" | "rejected";
 }
 
 interface BusinessContext {
-  id: string
-  tenantId: string
-  objectives: string[]
-  processes: string[]
-  terminology: Record<string, string>
-  knowledgeRefs: string[]
-  kpiRefs: string[]
+  id: string;
+  tenantId: string;
+  objectives: string[];
+  processes: string[];
+  terminology: Record<string, string>;
+  knowledgeRefs: string[];
+  kpiRefs: string[];
 }
 
 interface CapabilityBinding {
-  capabilityId: string
-  entityTypeIds: string[]
-  processRefs: string[]
-  reads: string[]
-  writes: string[]
-  affectedKpiRefs: string[]
+  capabilityId: string;
+  entityTypeIds: string[];
+  processRefs: string[];
+  reads: string[];
+  writes: string[];
+  affectedKpiRefs: string[];
 }
 ```
 
@@ -14918,7 +14835,7 @@ Without this phase, the discovery engine can tell you that a tool exists, but no
 
 # 10. Gateway endpoint correction
 
-The existing `platform-discovery.ts` is actually a static **workspace discovery** endpoint. It returns fixed navigation, empty capabilities, zero connector counts, and health summaries. It currently accepts tenant/user identity from request headers and defaults to Customer Zero. 
+The existing `platform-discovery.ts` is actually a static **workspace discovery** endpoint. It returns fixed navigation, empty capabilities, zero connector counts, and health summaries. It currently accepts tenant/user identity from request headers and defaults to Customer Zero.
 
 Split this into distinct endpoints:
 
@@ -15036,7 +14953,7 @@ With those corrections, this becomes a coherent **Central Auth Portal + Connecti
 
 message time: 2026-08-02 15:12:53
 
-/auth, /marketplace, /connectors /discovery, /capability matrix, /spine with business context and a connected tool matrix, tool capablity matrix,   - should not be bound inside the platform, but it should be made universal by which any host platform can be adopted right
+/auth, /marketplace, /connectors /discovery, /capability matrix, /spine with business context and a connected tool matrix, tool capablity matrix, - should not be bound inside the platform, but it should be made universal by which any host platform can be adopted right
 
 ---
 
@@ -15287,13 +15204,13 @@ Unavailable
 
 Example:
 
-| Consumer | Slack | GitHub | Stripe | Salesforce |
-|---|---|---|---|---|
-| ChatGPT Host | Shared | Shared | Denied | Available |
-| Claude Host | Shared | Shared | Not requested | Available |
-| Sales Agent | Read/write | Read | Denied | Read/write |
-| Finance Agent | Denied | Denied | Read/write | Read |
-| Customer Zero | Connected | Connected | Connected | Connected |
+| Consumer      | Slack      | GitHub    | Stripe        | Salesforce |
+| ------------- | ---------- | --------- | ------------- | ---------- |
+| ChatGPT Host  | Shared     | Shared    | Denied        | Available  |
+| Claude Host   | Shared     | Shared    | Not requested | Available  |
+| Sales Agent   | Read/write | Read      | Denied        | Read/write |
+| Finance Agent | Denied     | Denied    | Read/write    | Read       |
+| Customer Zero | Connected  | Connected | Connected     | Connected  |
 
 ## Tool Capability Matrix
 
@@ -15319,12 +15236,12 @@ Environments
 
 Or the reverse:
 
-| Tool | Read | Create | Update | Delete | Trigger | Approval |
-|---|---:|---:|---:|---:|---:|---|
-| Slack | Yes | Send message | Edit message | No | Message event | Conditional |
-| GitHub | Yes | Issue/PR | Issue/PR | Conditional | Webhooks | Merge requires approval |
-| Stripe | Yes | Customer | Subscription | Restricted | Payment events | Financial writes |
-| Salesforce | Yes | Lead/Account | CRM objects | Restricted | Object events | Write policy |
+| Tool       | Read |       Create |       Update |      Delete |        Trigger | Approval                |
+| ---------- | ---: | -----------: | -----------: | ----------: | -------------: | ----------------------- |
+| Slack      |  Yes | Send message | Edit message |          No |  Message event | Conditional             |
+| GitHub     |  Yes |     Issue/PR |     Issue/PR | Conditional |       Webhooks | Merge requires approval |
+| Stripe     |  Yes |     Customer | Subscription |  Restricted | Payment events | Financial writes        |
+| Salesforce |  Yes | Lead/Account |  CRM objects |  Restricted |  Object events | Write policy            |
 
 The connected matrix is about **availability and authorization**.
 
@@ -15336,26 +15253,18 @@ Every host should implement the same small adapter contract.
 
 ```ts
 interface HostAdapter {
-  hostId: string
-  hostType: string
+  hostId: string;
+  hostType: string;
 
-  authenticate(input: HostAuthenticationInput): Promise<HostPrincipal>
+  authenticate(input: HostAuthenticationInput): Promise<HostPrincipal>;
 
-  discoverHostCapabilities(
-    context: HostContext
-  ): Promise<DiscoveredHostCapability[]>
+  discoverHostCapabilities(context: HostContext): Promise<DiscoveredHostCapability[]>;
 
-  publishCapabilities(
-    projection: HostCapabilityProjection
-  ): Promise<HostPublicationResult>
+  publishCapabilities(projection: HostCapabilityProjection): Promise<HostPublicationResult>;
 
-  invokeCapability(
-    request: HostCapabilityInvocation
-  ): Promise<HostCapabilityResult>
+  invokeCapability(request: HostCapabilityInvocation): Promise<HostCapabilityResult>;
 
-  reportEvents(
-    events: HostEvent[]
-  ): Promise<void>
+  reportEvents(events: HostEvent[]): Promise<void>;
 }
 ```
 
@@ -15456,8 +15365,8 @@ The canonical capability stays the same. Only the host projection changes.
 
 ```ts
 interface HostDefinition {
-  id: string
-  tenantId?: string
+  id: string;
+  tenantId?: string;
 
   type:
     | "integratewise-web"
@@ -15469,12 +15378,12 @@ interface HostDefinition {
     | "agent-runtime"
     | "external-app";
 
-  name: string
-  clientId: string
+  name: string;
+  clientId: string;
 
-  allowedScopes: string[]
-  allowedCapabilities: string[]
-  redirectUris?: string[]
+  allowedScopes: string[];
+  allowedCapabilities: string[];
+  redirectUris?: string[];
 
   status: "active" | "disabled" | "pending";
 }
@@ -15484,21 +15393,16 @@ interface HostDefinition {
 
 ```ts
 interface TenantConnection {
-  id: string
-  tenantId: string
-  providerId: string
+  id: string;
+  tenantId: string;
+  providerId: string;
 
-  credentialRef: string
-  grantedScopes: string[]
+  credentialRef: string;
+  grantedScopes: string[];
 
-  status:
-    | "connected"
-    | "expired"
-    | "revoked"
-    | "degraded"
-    | "configuration_required";
+  status: "connected" | "expired" | "revoked" | "degraded" | "configuration_required";
 
-  authorizedHosts: string[]
+  authorizedHosts: string[];
 }
 ```
 
@@ -15506,28 +15410,28 @@ interface TenantConnection {
 
 ```ts
 interface CanonicalCapability {
-  id: string
-  providerId: string
+  id: string;
+  providerId: string;
 
-  name: string
-  description: string
+  name: string;
+  description: string;
 
-  inputSchema: Record<string, unknown>
-  outputSchema?: Record<string, unknown>
+  inputSchema: Record<string, unknown>;
+  outputSchema?: Record<string, unknown>;
 
-  reads: string[]
-  writes: string[]
+  reads: string[];
+  writes: string[];
 
-  entityTypeRefs: string[]
-  processRefs: string[]
-  businessContextRefs: string[]
-  kpiRefs: string[]
+  entityTypeRefs: string[];
+  processRefs: string[];
+  businessContextRefs: string[];
+  kpiRefs: string[];
 
-  requiredScopes: string[]
-  requiredPermissions: string[]
+  requiredScopes: string[];
+  requiredPermissions: string[];
 
-  riskLevel: "low" | "medium" | "high" | "critical"
-  approvalPolicyRef?: string
+  riskLevel: "low" | "medium" | "high" | "critical";
+  approvalPolicyRef?: string;
 }
 ```
 
@@ -15535,25 +15439,25 @@ interface CanonicalCapability {
 
 ```ts
 interface HostCapabilityProjection {
-  hostId: string
-  tenantId: string
-  workspaceId?: string
+  hostId: string;
+  tenantId: string;
+  workspaceId?: string;
 
   capabilities: Array<{
-    capabilityId: string
-    displayName: string
-    description: string
-    inputSchema: Record<string, unknown>
-    annotations: Record<string, unknown>
+    capabilityId: string;
+    displayName: string;
+    description: string;
+    inputSchema: Record<string, unknown>;
+    annotations: Record<string, unknown>;
 
-    connectionState: string
-    accessState: string
-    approvalState: string
-  }>
+    connectionState: string;
+    accessState: string;
+    approvalState: string;
+  }>;
 
-  generatedAt: string
-  expiresAt: string
-  projectionVersion: string
+  generatedAt: string;
+  expiresAt: string;
+  projectionVersion: string;
 }
 ```
 
@@ -16719,13 +16623,13 @@ message time: 2026-08-02 17:05:48
 
 All kernel packages pass tests individually:
 
-| Package | Tests |
-|---------|-------|
-| `@integratewise/contracts` | 14/14 ✅ |
-| `@integratewise/loader` | 4/4 ✅ |
-| `@integratewise/normalizer` | 2/2 ✅ |
-| `@integratewise/orchestrator` | 4/4 ✅ |
-| `@integratewise/kernel` | 13/13 ✅ |
+| Package                       | Tests    |
+| ----------------------------- | -------- |
+| `@integratewise/contracts`    | 14/14 ✅ |
+| `@integratewise/loader`       | 4/4 ✅   |
+| `@integratewise/normalizer`   | 2/2 ✅   |
+| `@integratewise/orchestrator` | 4/4 ✅   |
+| `@integratewise/kernel`       | 13/13 ✅ |
 
 **Summary — Tenant Spine Schema wired into MCP Spine:**
 
@@ -16788,21 +16692,21 @@ Keep the flexible source fields, while adding normalized, versioned envelopes ar
 
 ```ts
 interface TenantBusinessContext {
-  tenantId: string
-  schemaVersion: string
-  contextVersion: number
+  tenantId: string;
+  schemaVersion: string;
+  contextVersion: number;
 
-  raw: Record<string, unknown>
+  raw: Record<string, unknown>;
 
-  objectives: BusinessObjective[]
-  processes: BusinessProcess[]
-  terminology: TerminologyDefinition[]
-  policies: PolicyReference[]
-  knowledgeRefs: string[]
+  objectives: BusinessObjective[];
+  processes: BusinessProcess[];
+  terminology: TerminologyDefinition[];
+  policies: PolicyReference[];
+  knowledgeRefs: string[];
 
-  provenance: ContextProvenance[]
-  effectiveFrom: string
-  updatedAt: string
+  provenance: ContextProvenance[];
+  effectiveFrom: string;
+  updatedAt: string;
 }
 ```
 
@@ -16810,33 +16714,27 @@ Similarly, KPIs should eventually become definitions rather than only values:
 
 ```ts
 interface TenantKPIDefinition {
-  id: string
-  key: string
-  name: string
+  id: string;
+  key: string;
+  name: string;
 
-  valueType:
-    | "number"
-    | "currency"
-    | "percentage"
-    | "duration"
-    | "boolean"
-    | "string"
+  valueType: "number" | "currency" | "percentage" | "duration" | "boolean" | "string";
 
-  currentValue?: number | string | boolean
-  targetValue?: number | string | boolean
+  currentValue?: number | string | boolean;
+  targetValue?: number | string | boolean;
 
-  formula?: string
-  unit?: string
+  formula?: string;
+  unit?: string;
 
-  sourceEntityTypes: string[]
-  sourceFields: string[]
-  processRefs: string[]
-  objectiveRefs: string[]
+  sourceEntityTypes: string[];
+  sourceFields: string[];
+  processRefs: string[];
+  objectiveRefs: string[];
 
-  ownerRefs: string[]
-  capabilityRefs: string[]
+  ownerRefs: string[];
+  capabilityRefs: string[];
 
-  version: number
+  version: number;
 }
 ```
 
@@ -16861,15 +16759,15 @@ Tenant Spine
 Recommended kernel queries:
 
 ```ts
-kernel.getTenantSchema()
-kernel.getBusinessContext()
-kernel.getBusinessKPIs()
+kernel.getTenantSchema();
+kernel.getBusinessContext();
+kernel.getBusinessKPIs();
 
 kernel.getConnectedTools({
   tenantId,
   workspaceId,
   hostId,
-})
+});
 
 kernel.getEffectiveCapabilities({
   tenantId,
@@ -16877,19 +16775,19 @@ kernel.getEffectiveCapabilities({
   actorId,
   hostId,
   environment,
-})
+});
 
 kernel.getToolCapabilityMatrix({
   tenantId,
   hostId,
-})
+});
 
 kernel.getSpineProjection({
   tenantId,
   includeBusinessContext: true,
   includeKPIs: true,
   includeCapabilities: true,
-})
+});
 ```
 
 ## Invocation must now carry resolved context
@@ -16900,29 +16798,29 @@ The orchestrator should construct a resolved invocation envelope:
 
 ```ts
 interface TenantToolInvocation {
-  tenantId: string
-  workspaceId?: string
+  tenantId: string;
+  workspaceId?: string;
 
   actor: {
-    type: "user" | "agent" | "automation"
-    id: string
-  }
+    type: "user" | "agent" | "automation";
+    id: string;
+  };
 
-  toolId: string
-  capabilityId: string
+  toolId: string;
+  capabilityId: string;
 
-  entityRefs: string[]
-  businessContextRefs: string[]
-  kpiRefs: string[]
-  knowledgeRefs: string[]
+  entityRefs: string[];
+  businessContextRefs: string[];
+  kpiRefs: string[];
+  knowledgeRefs: string[];
 
   policyContext: {
-    environment: string
-    approvalRequired: boolean
-    riskLevel: string
-  }
+    environment: string;
+    approvalRequired: boolean;
+    riskLevel: string;
+  };
 
-  input: Record<string, unknown>
+  input: Record<string, unknown>;
 }
 ```
 
@@ -17136,37 +17034,37 @@ A category agent should be defined like this:
 
 ```ts
 interface CategoryAgentDefinition {
-  id: string
-  tenantId: string
+  id: string;
+  tenantId: string;
 
-  categoryId: string
-  functionId: string
+  categoryId: string;
+  functionId: string;
 
-  name: string
-  description: string
+  name: string;
+  description: string;
 
-  businessProcessRefs: string[]
-  businessObjectiveRefs: string[]
-  kpiRefs: string[]
+  businessProcessRefs: string[];
+  businessObjectiveRefs: string[];
+  kpiRefs: string[];
 
-  entityTypeRefs: string[]
-  knowledgeRefs: string[]
+  entityTypeRefs: string[];
+  knowledgeRefs: string[];
 
-  allowedCapabilityIds: string[]
-  requiredConnectionTypes: string[]
+  allowedCapabilityIds: string[];
+  requiredConnectionTypes: string[];
 
   policies: {
-    riskLevel: "low" | "medium" | "high" | "critical"
-    approvalPolicyRefs: string[]
-    dataAccessPolicyRefs: string[]
-    memoryPolicyRefs: string[]
-  }
+    riskLevel: "low" | "medium" | "high" | "critical";
+    approvalPolicyRefs: string[];
+    dataAccessPolicyRefs: string[];
+    memoryPolicyRefs: string[];
+  };
 
   runtime: {
-    modelRef: string
-    deploymentRef: string
-    environment: string
-  }
+    modelRef: string;
+    deploymentRef: string;
+    environment: string;
+  };
 }
 ```
 
@@ -17242,23 +17140,23 @@ Each agent run should be created and supervised by Twin.
 
 ```ts
 interface TwinAgentRun {
-  runId: string
-  twinSessionId: string
+  runId: string;
+  twinSessionId: string;
 
-  tenantId: string
-  workspaceId?: string
+  tenantId: string;
+  workspaceId?: string;
 
-  agentId: string
-  categoryId: string
-  functionId: string
+  agentId: string;
+  categoryId: string;
+  functionId: string;
 
-  objectiveRef: string
-  processRef?: string
-  kpiRefs: string[]
+  objectiveRef: string;
+  processRef?: string;
+  kpiRefs: string[];
 
-  entityRefs: string[]
-  capabilityIds: string[]
-  connectionGrantRefs: string[]
+  entityRefs: string[];
+  capabilityIds: string[];
+  connectionGrantRefs: string[];
 
   state:
     | "planned"
@@ -17269,9 +17167,9 @@ interface TwinAgentRun {
     | "failed"
     | "cancelled";
 
-  resultRef?: string
-  memoryWriteRefs?: string[]
-  traceId: string
+  resultRef?: string;
+  memoryWriteRefs?: string[];
+  traceId: string;
 }
 ```
 
@@ -17386,8 +17284,8 @@ It should maintain only the control-plane record.
 
 ```ts
 interface InheritedConnectionReference {
-  id: string
-  tenantId: string
+  id: string;
+  tenantId: string;
 
   authority:
     | "vercel-team"
@@ -17396,29 +17294,23 @@ interface InheritedConnectionReference {
     | "provider-broker"
     | "enterprise-vault";
 
-  authorityConnectionId: string
-  providerId: string
+  authorityConnectionId: string;
+  providerId: string;
 
-  accountLabel?: string
-  accountExternalId?: string
+  accountLabel?: string;
+  accountExternalId?: string;
 
-  grantedScopes: string[]
-  availableCapabilities: string[]
+  grantedScopes: string[];
+  availableCapabilities: string[];
 
-  status:
-    | "available"
-    | "active"
-    | "expired"
-    | "revoked"
-    | "degraded"
-    | "unavailable";
+  status: "available" | "active" | "expired" | "revoked" | "degraded" | "unavailable";
 
-  credentialOwnedByPlatform: false
+  credentialOwnedByPlatform: false;
 
-  authorizedHostIds: string[]
-  authorizedAgentIds: string[]
+  authorizedHostIds: string[];
+  authorizedAgentIds: string[];
 
-  lastVerifiedAt?: string
+  lastVerifiedAt?: string;
 }
 ```
 
@@ -17501,28 +17393,24 @@ The platform should support different connection authorities behind one contract
 
 ```ts
 interface ConnectionAuthorityAdapter {
-  authorityType: string
+  authorityType: string;
 
-  discoverConnections(
-    tenantId: string
-  ): Promise<InheritedConnectionReference[]>
+  discoverConnections(tenantId: string): Promise<InheritedConnectionReference[]>;
 
-  resolveCapabilities(
-    connectionId: string
-  ): Promise<string[]>
+  resolveCapabilities(connectionId: string): Promise<string[]>;
 
   issueExecutionGrant(input: {
-    connectionId: string
-    consumerId: string
-    capabilityIds: string[]
-    expiresInSeconds: number
-  }): Promise<ExecutionGrant>
+    connectionId: string;
+    consumerId: string;
+    capabilityIds: string[];
+    expiresInSeconds: number;
+  }): Promise<ExecutionGrant>;
 
-  execute?(request: BrokeredInvocation): Promise<BrokeredResult>
+  execute?(request: BrokeredInvocation): Promise<BrokeredResult>;
 
-  revokeGrant(grantId: string): Promise<void>
+  revokeGrant(grantId: string): Promise<void>;
 
-  checkHealth(connectionId: string): Promise<ConnectionHealth>
+  checkHealth(connectionId: string): Promise<ConnectionHealth>;
 }
 ```
 
@@ -18101,24 +17989,24 @@ Deployment events
 
 ```ts
 interface TriageResult {
-  category: string
-  function: string
-  priority: "low" | "normal" | "high" | "critical"
+  category: string;
+  function: string;
+  priority: "low" | "normal" | "high" | "critical";
 
-  intent: string
-  entityRefs: string[]
-  processRefs: string[]
-  objectiveRefs: string[]
-  kpiRefs: string[]
+  intent: string;
+  entityRefs: string[];
+  processRefs: string[];
+  objectiveRefs: string[];
+  kpiRefs: string[];
 
-  recommendedAgentId: string
-  requiredCapabilityIds: string[]
+  recommendedAgentId: string;
+  requiredCapabilityIds: string[];
 
-  riskLevel: "low" | "medium" | "high" | "critical"
-  approvalRequired: boolean
+  riskLevel: "low" | "medium" | "high" | "critical";
+  approvalRequired: boolean;
 
-  missingContext: string[]
-  duplicateOf?: string
+  missingContext: string[];
+  duplicateOf?: string;
 }
 ```
 
@@ -18233,14 +18121,14 @@ Audit
 
 # Final ownership model
 
-| Component | Primary responsibility |
-|---|---|
-| Twin Orchestrator | Central planning, delegation, supervision and reconciliation |
-| Schema Generator | Generate schema and mapping proposals |
-| Schema Orchestrator | Manage schema lifecycle and tenant Spine activation |
-| Adaptive Auto-Tuner | Optimize agents, tools and workflows under governance |
-| Coworker | Role- and category-aware user collaboration |
-| Triage | Classify, prioritize, enrich and route incoming work |
+| Component           | Primary responsibility                                       |
+| ------------------- | ------------------------------------------------------------ |
+| Twin Orchestrator   | Central planning, delegation, supervision and reconciliation |
+| Schema Generator    | Generate schema and mapping proposals                        |
+| Schema Orchestrator | Manage schema lifecycle and tenant Spine activation          |
+| Adaptive Auto-Tuner | Optimize agents, tools and workflows under governance        |
+| Coworker            | Role- and category-aware user collaboration                  |
+| Triage              | Classify, prioritize, enrich and route incoming work         |
 
 The canonical model is:
 
@@ -19051,7 +18939,7 @@ I’ll ground the workbench prompt in the existing role-based Excel schema, then
 
 The repository confirms the workbench is projection-native: role, department, industry, depth, Twin tier, and entitlements determine the UI, while the Spine remains the truth and the surface stays schema-driven.
 
-I could not retrieve the original Excel file from connected files, but the repository contains the canonical 12-domain configuration and explicitly states that the current role projection replaces the earlier context lens with the full Excel-based role mapping. The projection is determined by role, department, industry, depth, Twin tier, and entitlements; department expansion is intended to be configuration-only.   
+I could not retrieve the original Excel file from connected files, but the repository contains the canonical 12-domain configuration and explicitly states that the current role projection replaces the earlier context lens with the full Excel-based role mapping. The projection is determined by role, department, industry, depth, Twin tier, and entitlements; department expansion is intended to be configuration-only.
 
 Use this prompt in v0:
 
@@ -19207,56 +19095,51 @@ Create a mock typed contract similar to:
 ```ts
 interface WorkbenchProjection {
   context: {
-    userId: string
-    tenantId: string
-    workspaceId: string
+    userId: string;
+    tenantId: string;
+    workspaceId: string;
 
-    role:
-      | "owner"
-      | "admin"
-      | "manager"
-      | "practitioner"
-      | "readonly"
+    role: "owner" | "admin" | "manager" | "practitioner" | "readonly";
 
-    department: DepartmentKey
-    industry: string
-    subsector?: string
+    department: DepartmentKey;
+    industry: string;
+    subsector?: string;
 
     depth: {
-      crossDepartment: "none" | "summary" | "operational" | "strategic"
-      entityDepth: "summary" | "standard" | "complete"
-    }
+      crossDepartment: "none" | "summary" | "operational" | "strategic";
+      entityDepth: "summary" | "standard" | "complete";
+    };
 
-    twinTier: "none" | "basic" | "full"
-    entitlements: string[]
-  }
+    twinTier: "none" | "basic" | "full";
+    entitlements: string[];
+  };
 
-  navigation: NavigationSection[]
-  workbench: WorkbenchDefinition
-  personal: PersonalWorkbenchDefinition
+  navigation: NavigationSection[];
+  workbench: WorkbenchDefinition;
+  personal: PersonalWorkbenchDefinition;
 
-  businessContext: BusinessContextProjection
-  kpis: KPIProjection[]
-  entities: EntityProjection[]
-  signals: SignalProjection[]
-  actions: ActionProjection[]
-  capabilities: CapabilityProjection[]
-  connectedTools: ConnectedToolProjection[]
+  businessContext: BusinessContextProjection;
+  kpis: KPIProjection[];
+  entities: EntityProjection[];
+  signals: SignalProjection[];
+  actions: ActionProjection[];
+  capabilities: CapabilityProjection[];
+  connectedTools: ConnectedToolProjection[];
 
-  coworker: CoworkerProjection
-  agents: AgentProjection[]
+  coworker: CoworkerProjection;
+  agents: AgentProjection[];
 
-  memory: MemoryProjection
-  platformFeatures: InheritedFeatureProjection[]
-  adminFeatures: InheritedFeatureProjection[]
+  memory: MemoryProjection;
+  platformFeatures: InheritedFeatureProjection[];
+  adminFeatures: InheritedFeatureProjection[];
 
   permissions: {
-    canRead: boolean
-    canAct: boolean
-    canApprove: boolean
-    canConfigure: boolean
-    canAdmin: boolean
-  }
+    canRead: boolean;
+    canAct: boolean;
+    canApprove: boolean;
+    canConfigure: boolean;
+    canAdmin: boolean;
+  };
 }
 ```
 
@@ -19300,7 +19183,7 @@ type DepartmentKey =
   | "IT_ADMIN"
   | "STUDENT_TEACHER"
   | "BIZOPS"
-  | "PERSONAL"
+  | "PERSONAL";
 ```
 
 Do not build 12 unrelated shells.
@@ -20356,9 +20239,9 @@ Create mock configuration structures such as:
 
 ```ts
 interface WorkbenchSectionDefinition {
-  id: string
-  title: string
-  description?: string
+  id: string;
+  title: string;
+  description?: string;
 
   pattern:
     | "dashboard"
@@ -20369,17 +20252,17 @@ interface WorkbenchSectionDefinition {
     | "calendar"
     | "canvas"
     | "matrix"
-    | "stream"
+    | "stream";
 
-  priority: "primary" | "secondary" | "contextual"
+  priority: "primary" | "secondary" | "contextual";
 
-  entityTypes: string[]
-  metricIds: string[]
-  capabilityIds: string[]
-  agentCategories: string[]
+  entityTypes: string[];
+  metricIds: string[];
+  capabilityIds: string[];
+  agentCategories: string[];
 
-  visibleForRoles: string[]
-  requiredEntitlements?: string[]
+  visibleForRoles: string[];
+  requiredEntitlements?: string[];
 }
 ```
 
@@ -20809,23 +20692,23 @@ Every page should have:
 
 Use familiar admin-template page patterns as reusable workbench primitives.
 
-| Admin pattern | IntegrateWise use |
-|---|---|
-| Analytics dashboard | Department overview and strategic KPIs |
-| Ecommerce/order table | Entity and work-item tables |
-| CRM dashboard | Sales, Customer Success and account views |
-| Finance dashboard | Finance and executive views |
-| Calendar | Meetings, deadlines, renewals and releases |
-| Kanban | Pipeline, tickets, sprints, tasks and approvals |
-| Profile | Personal work context |
-| Settings | Personal workspace preferences |
-| Forms | Schema-driven entity actions |
-| Charts | KPI and operational trends |
-| Activity timeline | Entity, agent and execution history |
-| Alerts | Risks, data issues and approval requirements |
-| Tables | Projection-rendered operational records |
-| Drawer | Entity quick view or action form |
-| Right inspector | Business context, evidence and capability details |
+| Admin pattern         | IntegrateWise use                                 |
+| --------------------- | ------------------------------------------------- |
+| Analytics dashboard   | Department overview and strategic KPIs            |
+| Ecommerce/order table | Entity and work-item tables                       |
+| CRM dashboard         | Sales, Customer Success and account views         |
+| Finance dashboard     | Finance and executive views                       |
+| Calendar              | Meetings, deadlines, renewals and releases        |
+| Kanban                | Pipeline, tickets, sprints, tasks and approvals   |
+| Profile               | Personal work context                             |
+| Settings              | Personal workspace preferences                    |
+| Forms                 | Schema-driven entity actions                      |
+| Charts                | KPI and operational trends                        |
+| Activity timeline     | Entity, agent and execution history               |
+| Alerts                | Risks, data issues and approval requirements      |
+| Tables                | Projection-rendered operational records           |
+| Drawer                | Entity quick view or action form                  |
+| Right inspector       | Business context, evidence and capability details |
 
 Do not invent a bespoke layout for every function when an established admin pattern can support it.
 
@@ -20854,37 +20737,37 @@ Use one projection object:
 ```ts
 interface AppShellProjection {
   context: {
-    tenantId: string
-    workspaceId: string
-    userId: string
-    role: "owner" | "admin" | "manager" | "practitioner" | "readonly"
-    department: DepartmentKey
-    industry: string
-    depth: "personal" | "department" | "operational" | "strategic"
-    twinTier: "none" | "basic" | "full"
-  }
+    tenantId: string;
+    workspaceId: string;
+    userId: string;
+    role: "owner" | "admin" | "manager" | "practitioner" | "readonly";
+    department: DepartmentKey;
+    industry: string;
+    depth: "personal" | "department" | "operational" | "strategic";
+    twinTier: "none" | "basic" | "full";
+  };
 
-  navigation: NavigationGroup[]
-  dashboard: DashboardProjection
-  modules: ModuleProjection[]
-  entities: EntityProjection[]
-  kpis: KPIProjection[]
-  signals: SignalProjection[]
-  work: WorkItemProjection[]
-  capabilities: CapabilityProjection[]
-  connectedTools: ConnectedToolProjection[]
-  agents: AgentProjection[]
-  memory: MemoryProjection
+  navigation: NavigationGroup[];
+  dashboard: DashboardProjection;
+  modules: ModuleProjection[];
+  entities: EntityProjection[];
+  kpis: KPIProjection[];
+  signals: SignalProjection[];
+  work: WorkItemProjection[];
+  capabilities: CapabilityProjection[];
+  connectedTools: ConnectedToolProjection[];
+  agents: AgentProjection[];
+  memory: MemoryProjection;
 
-  inheritedPlatformFeatures: FeatureProjection[]
-  inheritedAdminFeatures: FeatureProjection[]
+  inheritedPlatformFeatures: FeatureProjection[];
+  inheritedAdminFeatures: FeatureProjection[];
 
   permissions: {
-    canAct: boolean
-    canApprove: boolean
-    canConfigure: boolean
-    canAdmin: boolean
-  }
+    canAct: boolean;
+    canApprove: boolean;
+    canConfigure: boolean;
+    canAdmin: boolean;
+  };
 }
 ```
 
@@ -21023,14 +20906,14 @@ Each department configuration defines:
 
 ```ts
 interface DepartmentWorkbenchConfig {
-  key: DepartmentKey
-  label: string
-  description: string
-  primaryMetrics: string[]
-  modules: WorkbenchModuleDefinition[]
-  primaryEntities: string[]
-  defaultPatterns: Record<string, UIPattern>
-  categoryAgents: string[]
+  key: DepartmentKey;
+  label: string;
+  description: string;
+  primaryMetrics: string[];
+  modules: WorkbenchModuleDefinition[];
+  primaryEntities: string[];
+  defaultPatterns: Record<string, UIPattern>;
+  categoryAgents: string[];
 }
 ```
 
@@ -21796,6 +21679,7 @@ Along with this the final platfrom sidebar
 Use this as the **canonical final sidebar** for the platform UI. Keep the user’s labels, but organize them into expandable TailAdmin-style groups rather than one flat list.
 
 :::writing{variant="document" id="41283"}
+
 # IntegrateWise Platform — Final Sidebar
 
 Build a persistent, collapsible enterprise sidebar for the IntegrateWise Platform control plane.
@@ -22230,7 +22114,7 @@ Show:
 
 ## 7. Governance
 
-```text
+````text
 Governance
 ├── Overview
 ├── Policies
@@ -24793,7 +24677,7 @@ I think u should have started the platform ui right from tail admin concept and 
 
 You are right. I started from the projection architecture, but the UI prompt should have started from a proven TailAdmin-style application chassis and then layered IntegrateWise capabilities into it.
 
-TailAdmin already provides the correct structural language for a Next.js/Tailwind operational product: persistent sidebar, header, dashboards, cards, tables, forms, charts, calendars, profiles, settings, and responsive admin layouts. 
+TailAdmin already provides the correct structural language for a Next.js/Tailwind operational product: persistent sidebar, header, dashboards, cards, tables, forms, charts, calendars, profiles, settings, and responsive admin layouts.
 
 The correct construction order is:
 
@@ -26367,7 +26251,7 @@ Governance
 ├── Risk
 ├── Compliance
 └── Consent & Grants
-Idiot you toally forgot. all other platform capablutues 
+Idiot you toally forgot. all other platform capablutues
 
 
 Sources
@@ -26452,7 +26336,7 @@ Deployments
 Governance
 Observability
 Administration
-```
+````
 
 ---
 
@@ -28441,7 +28325,9 @@ message time: 2026-08-02 19:01:47
 ## 🔹 Tail Admin Concept — What Exists Today
 
 ### 1. **Admin Service** (`services/admin/src/index.ts`)
+
 The backend API layer with full CRUD for platform operations:
+
 - **Tenant Management** — Create, list, update, soft/hard delete tenants with plans, subscriptions, workspaces
 - **User Management** — Add/remove users per tenant, roles, metadata
 - **Workspace Management** — Multi-workspace per tenant
@@ -28451,7 +28337,9 @@ The backend API layer with full CRUD for platform operations:
 - **Maintenance Tasks** — Trial cleanup, churned tenant handling, vacuum
 
 ### 2. **Platform Console** (`apps/platform-console/src/app/page.tsx`)
+
 The current internal operator surface with navigation for:
+
 ```
 Integration Manager      → Provider definitions, OAuth, adapters, manifests
 AI and Gateway          → Model routing, AI Gateway policy, worker execution
@@ -28464,6 +28352,7 @@ Platform Operations     → Queues, workflows, deployments, billing, audit
 ## 🔹 Platform Features — What's Being Built (V0 Prompt)
 
 ### Inheritance Model
+
 ```
 apps/platform (Platform App Shell)
 ├── Inherits from apps/one-access (Universal Layer):
@@ -28505,33 +28394,33 @@ apps/platform (Platform App Shell)
 
 Each department inherits the **Platform Shell** but customizes via `workspace-config.ts`:
 
-| Department | Primary Entity | Accent | Key Modules |
-|------------|---------------|--------|-------------|
-| **Customer Success** | Account | #1a3a2a | Dashboard, Accounts, Today, Tasks, Meetings, Renewals, Risk Matrix, Health, API Portfolio |
-| **Sales** | Deal | #2d5a3d | Pipeline, Kanban, Deals, Forecasting, Quotes, Sequences, Analytics |
-| **RevOps** | Revenue | #28332c | Pipeline, Forecasting, Quotas, Cohorts, Team, Metrics, Pending Review |
-| **Marketing** | Campaign | #b8943f | Campaigns, Leads, Email, Social, SEO, Blog, Website, Media, Pages |
-| **Product Engineering** | Incident | #2d5a3d | Incident Queue, Roadmap, Features, Bugs, Sprints, Releases, Feedback |
-| **Finance** | Revenue | #2d5a3d | Revenue, Expenses, Invoices, Approvals, Budget, Forecasting |
-| **Service** | Ticket | #1a3a2a | SLA Dashboard, Tickets, Knowledge, Satisfaction |
-| **Procurement** | Contract | #1a3a2a | Renewals, Vendors, Contracts, Spend, Savings |
-| **IT Admin** | System | #28332c | Systems, Incidents, Vulnerabilities, Certificates, Licenses |
-| **Student Teacher** | Student | #b8943f | At-Risk, Students, Courses, Assignments, Gradebook |
-| **Personal** | Task | #6b7280 | Hub Home, Tasks, Calendar, Notes, Wealth Pilot, Wellness, Learning |
-| **BizOps** | Revenue | #2d5a3d | Ops Command Center, Strategic Hub, CRM, Projects, 14 Dept Unified Views |
+| Department              | Primary Entity | Accent  | Key Modules                                                                               |
+| ----------------------- | -------------- | ------- | ----------------------------------------------------------------------------------------- |
+| **Customer Success**    | Account        | #1a3a2a | Dashboard, Accounts, Today, Tasks, Meetings, Renewals, Risk Matrix, Health, API Portfolio |
+| **Sales**               | Deal           | #2d5a3d | Pipeline, Kanban, Deals, Forecasting, Quotes, Sequences, Analytics                        |
+| **RevOps**              | Revenue        | #28332c | Pipeline, Forecasting, Quotas, Cohorts, Team, Metrics, Pending Review                     |
+| **Marketing**           | Campaign       | #b8943f | Campaigns, Leads, Email, Social, SEO, Blog, Website, Media, Pages                         |
+| **Product Engineering** | Incident       | #2d5a3d | Incident Queue, Roadmap, Features, Bugs, Sprints, Releases, Feedback                      |
+| **Finance**             | Revenue        | #2d5a3d | Revenue, Expenses, Invoices, Approvals, Budget, Forecasting                               |
+| **Service**             | Ticket         | #1a3a2a | SLA Dashboard, Tickets, Knowledge, Satisfaction                                           |
+| **Procurement**         | Contract       | #1a3a2a | Renewals, Vendors, Contracts, Spend, Savings                                              |
+| **IT Admin**            | System         | #28332c | Systems, Incidents, Vulnerabilities, Certificates, Licenses                               |
+| **Student Teacher**     | Student        | #b8943f | At-Risk, Students, Courses, Assignments, Gradebook                                        |
+| **Personal**            | Task           | #6b7280 | Hub Home, Tasks, Calendar, Notes, Wealth Pilot, Wellness, Learning                        |
+| **BizOps**              | Revenue        | #2d5a3d | Ops Command Center, Strategic Hub, CRM, Projects, 14 Dept Unified Views                   |
 
 ---
 
 ## 🔹 Platform Agents (5 + Twin Orchestrator)
 
-| Agent | Function | Key Capabilities |
-|-------|----------|------------------|
-| **Twin Orchestrator** | Central coordination | Intent interpretation → Context resolution → Agent selection → Delegation → Reconciliation |
-| **Schema Generator** | Schema Generation | Discovery runs, Proposed schema canvas, Confidence scoring |
-| **Schema Orchestrator** | Schema Lifecycle | Kanban: Discovered → Generated → Mapped → Validated → Approved → Activated |
-| **Adaptive Auto-Tuner** | Optimization | Tuning recommendations, Impact simulation, Canary deployment |
-| **Coworker** | User Assistance | Active collaborations, Structured intent builder, Context overlay |
-| **Triage** | Inbound Classification | Incoming work queue, Classification confidence, Routing decisions |
+| Agent                   | Function               | Key Capabilities                                                                           |
+| ----------------------- | ---------------------- | ------------------------------------------------------------------------------------------ |
+| **Twin Orchestrator**   | Central coordination   | Intent interpretation → Context resolution → Agent selection → Delegation → Reconciliation |
+| **Schema Generator**    | Schema Generation      | Discovery runs, Proposed schema canvas, Confidence scoring                                 |
+| **Schema Orchestrator** | Schema Lifecycle       | Kanban: Discovered → Generated → Mapped → Validated → Approved → Activated                 |
+| **Adaptive Auto-Tuner** | Optimization           | Tuning recommendations, Impact simulation, Canary deployment                               |
+| **Coworker**            | User Assistance        | Active collaborations, Structured intent builder, Context overlay                          |
+| **Triage**              | Inbound Classification | Incoming work queue, Classification confidence, Routing decisions                          |
 
 ---
 
@@ -28557,10 +28446,12 @@ Each department inherits the **Platform Shell** but customizes via `workspace-co
 ## 🔹 Why This Matters
 
 **The "Tail Admin" (Admin Service + Platform Console) is the foundation.** It provides:
+
 - Raw operational APIs (tenant/user/workspace CRUD, worker health)
 - Basic internal operator navigation
 
 **The Platform App Shell extends this into a complete product:**
+
 - **Inherits** the universal layer (One Auth, Marketplace, Connectors, Discovery, Spine) from `apps/one-access`
 - **Adds** privileged control plane surfaces (Configuration, Activation, Governance, Observability)
 - **Exposes** Twin Orchestrator + 5 platform agents as first-class workbenches
@@ -28568,22 +28459,22 @@ Each department inherits the **Platform Shell** but customizes via `workspace-co
 - **Provides** matrix views for cross-cutting capability/connection/tool visibility
 - **Enables** host-neutral capability projection (ChatGPT, Claude, MCP Client, Agent Runtime, External Apps)
 
-The **business app (`apps/web`)** then *consumes* the platform shells — it doesn't rebuild them. It gets department workbenches, marketplace projections, Coworker experience, and business-user Twin interface through the platform inheritance chain.
+The **business app (`apps/web`)** then _consumes_ the platform shells — it doesn't rebuild them. It gets department workbenches, marketplace projections, Coworker experience, and business-user Twin interface through the platform inheritance chain.
 
 ---
 
 ## 🔹 Key Files to Reference
 
-| Purpose | File |
-|---------|------|
-| Admin API | `services/admin/src/index.ts` |
-| Current Platform Console | `apps/platform-console/src/app/page.tsx` |
-| V0 Platform App Shell Prompt | `docs/V0_PROMPT_PLATFORM_APP_SHELL.md` |
-| V0 One Access Network Prompt | `docs/V0_PROMPT_ONE_ACCESS_NETWORK.md` |
+| Purpose                        | File                                                         |
+| ------------------------------ | ------------------------------------------------------------ |
+| Admin API                      | `services/admin/src/index.ts`                                |
+| Current Platform Console       | `apps/platform-console/src/app/page.tsx`                     |
+| V0 Platform App Shell Prompt   | `docs/V0_PROMPT_PLATFORM_APP_SHELL.md`                       |
+| V0 One Access Network Prompt   | `docs/V0_PROMPT_ONE_ACCESS_NETWORK.md`                       |
 | Department Workbench Component | `apps/web/src/components/workbench/department-workbench.tsx` |
-| 12 Department Configs | `apps/web/src/components/l1/workspace/workspace-config.ts` |
-| Platform Registry | `apps/web/src/components/l1/workspace/platform-registry.tsx` |
-| Context Transfer Doc | `docs/CONTEXT_TRANSFER_PLATFORM_UI.md` |
+| 12 Department Configs          | `apps/web/src/components/l1/workspace/workspace-config.ts`   |
+| Platform Registry              | `apps/web/src/components/l1/workspace/platform-registry.tsx` |
+| Context Transfer Doc           | `docs/CONTEXT_TRANSFER_PLATFORM_UI.md`                       |
 
 ---
 
@@ -28614,7 +28505,7 @@ The repository already contains:
 - The Twin plus five bounded platform agents.
 - The two v0 specifications and the platform context-transfer document.
 
-The generic `DepartmentWorkbench` explicitly establishes the doctrine that department workbenches are configurations rather than separate products. It currently consumes projection, Spine entity, and governance hooks. 
+The generic `DepartmentWorkbench` explicitly establishes the doctrine that department workbenches are configurations rather than separate products. It currently consumes projection, Spine entity, and governance hooks.
 
 # Corrections required
 
@@ -28656,7 +28547,7 @@ The current `apps/platform-console` is a single static page with:
 - No live service projections
 - No module implementation
 
-Its own screen says service projections and route migration remain to be attached. 
+Its own screen says service projections and route migration remain to be attached.
 
 Therefore:
 
@@ -28672,7 +28563,7 @@ It should eventually be absorbed into `apps/platform`, or retained only as a nar
 
 ## 3. The Admin Service has real CRUD, but operational monitoring is partly mocked
 
-Tenant operations are genuinely implemented, including list, detail, creation, update, soft deletion, hard deletion, subscription data, default workspace creation, and owner creation. User and workspace endpoints are also present.  
+Tenant operations are genuinely implemented, including list, detail, creation, update, soft deletion, hard deletion, subscription data, default workspace creation, and owner creation. User and workspace endpoints are also present.
 
 However, the Worker Health section is **not yet real-time production monitoring**:
 
@@ -28681,7 +28572,7 @@ However, the Worker Health section is **not yet real-time production monitoring*
 - Deploy and rollback endpoints return simulated success.
 - Detailed metrics, errors, bindings, and deployments are mocked.
 
-The code explicitly states this. 
+The code explicitly states this.
 
 Use this wording:
 
@@ -28691,7 +28582,7 @@ Do not call the current worker monitoring fully operational.
 
 ## 4. One Access is contract-ready, not backend-complete
 
-`apps/one-access` exists as a dedicated Next.js application and depends on the contracts, Spine schema, and kernel packages. 
+`apps/one-access` exists as a dedicated Next.js application and depends on the contracts, Spine schema, and kernel packages.
 
 But the connector API currently uses:
 
@@ -28699,8 +28590,6 @@ But the connector API currently uses:
 - Hardcoded tenant data
 - Placeholder authorization
 - A generated grant response without production validation or persistence
-
-
 
 Therefore the correct status is:
 
@@ -28715,7 +28604,7 @@ Persistent grants and authorization    ◐ partial
 Credential delegation/execution        ◐ not complete
 ```
 
-The v0 One Access prompt is valid as a UI specification, but its phrase “Backend APIs Ready” is too strong for every route. 
+The v0 One Access prompt is valid as a UI specification, but its phrase “Backend APIs Ready” is too strong for every route.
 
 ## 5. The 12 department workbenches belong to `apps/web`
 
@@ -28750,9 +28639,9 @@ The existing generic workbench is already in `apps/web`, and it renders:
 - Organization
 - Personal
 
-from projection and Spine-derived data. 
+from projection and Spine-derived data.
 
-The twelve domain configurations are also already in `apps/web`, including navigation, metrics, entities, connector categories, and themes. 
+The twelve domain configurations are also already in `apps/web`, including navigation, metrics, entities, connector categories, and themes.
 
 `apps/platform` should contain:
 
@@ -28823,7 +28712,7 @@ The current platform registry exposes:
 - Spine Explorer
 - Settings
 
-Some are functional, while Activation and Spine Explorer are placeholders. 
+Some are functional, while Activation and Spine Explorer are placeholders.
 
 These should gradually become:
 
@@ -28868,7 +28757,7 @@ The five workers are:
 4. Coworker
 5. Triage
 
-The context-transfer document also states that the platform UI must surface all six agent types. 
+The context-transfer document also states that the platform UI must surface all six agent types.
 
 Do not call Twin one of the five agents. It is the supervising orchestrator.
 
@@ -29415,9 +29304,9 @@ Use a mock frontend contract:
 
 ```ts
 interface EntityQualificationProjection {
-  candidateId: string
-  proposedEntityType: string
-  proposedTitle: string
+  candidateId: string;
+  proposedEntityType: string;
+  proposedTitle: string;
 
   state:
     | "not_eligible"
@@ -29426,22 +29315,22 @@ interface EntityQualificationProjection {
     | "needs_review"
     | "qualified"
     | "degraded"
-    | "archived"
+    | "archived";
 
-  meaningfulEntityCount: number
-  relationshipCount: number
-  sourceCount: number
+  meaningfulEntityCount: number;
+  relationshipCount: number;
+  sourceCount: number;
 
-  correlationConfidence: number
-  businessRelevanceScore: number
-  dataCompletenessScore: number
+  correlationConfidence: number;
+  businessRelevanceScore: number;
+  dataCompletenessScore: number;
 
-  disqualifiers: string[]
-  missingEvidence: string[]
-  conflicts: EntityConflictProjection[]
+  disqualifiers: string[];
+  missingEvidence: string[];
+  conflicts: EntityConflictProjection[];
 
-  eligibleForEntity360: boolean
-  reviewRequired: boolean
+  eligibleForEntity360: boolean;
+  reviewRequired: boolean;
 }
 ```
 
@@ -29814,73 +29703,59 @@ type TriageProposalType =
   | "support_request"
   | "approval_request"
   | "routing_recommendation"
-  | "escalation"
+  | "escalation";
 ```
 
 ### Proposal contract
 
 ```ts
 interface TriageProposalProjection {
-  proposalId: string
-  proposalType: TriageProposalType
+  proposalId: string;
+  proposalType: TriageProposalType;
 
   source: {
-    channel: "external_chat" | "file" | "image" | "mixed"
-    sessionId: string
-    attachmentRefs: string[]
-  }
+    channel: "external_chat" | "file" | "image" | "mixed";
+    sessionId: string;
+    attachmentRefs: string[];
+  };
 
   classification: {
-    intent: string
-    category: string
-    businessFunction?: string
-    department?: string
-    priority: "low" | "normal" | "high" | "critical"
-    risk: "low" | "medium" | "high" | "critical"
-    confidence: number
-  }
+    intent: string;
+    category: string;
+    businessFunction?: string;
+    department?: string;
+    priority: "low" | "normal" | "high" | "critical";
+    risk: "low" | "medium" | "high" | "critical";
+    confidence: number;
+  };
 
-  proposedEntities: EntityCandidateProjection[]
-  proposedRelationships: RelationshipCandidateProjection[]
+  proposedEntities: EntityCandidateProjection[];
+  proposedRelationships: RelationshipCandidateProjection[];
 
-  processRefs: string[]
-  objectiveRefs: string[]
-  kpiRefs: string[]
-  knowledgeRefs: string[]
+  processRefs: string[];
+  objectiveRefs: string[];
+  kpiRefs: string[];
+  knowledgeRefs: string[];
 
-  recommendedAgentId?: string
-  requiredCapabilityIds: string[]
+  recommendedAgentId?: string;
+  requiredCapabilityIds: string[];
 
-  missingContext: string[]
-  conflicts: string[]
-  duplicateCandidates: string[]
+  missingContext: string[];
+  conflicts: string[];
+  duplicateCandidates: string[];
 
   governance: {
-    policyState:
-      | "not_evaluated"
-      | "allowed"
-      | "approval_required"
-      | "denied"
+    policyState: "not_evaluated" | "allowed" | "approval_required" | "denied";
 
-    approvalRequired: boolean
-    reviewerRefs: string[]
-  }
+    approvalRequired: boolean;
+    reviewerRefs: string[];
+  };
 
   synchronization: {
-    operationalSpineState:
-      | "not_submitted"
-      | "pending"
-      | "accepted"
-      | "rejected"
-      | "failed"
+    operationalSpineState: "not_submitted" | "pending" | "accepted" | "rejected" | "failed";
 
-    canonicalSpineState:
-      | "not_eligible"
-      | "pending_review"
-      | "reconciled"
-      | "rejected"
-      | "conflict"
-  }
+    canonicalSpineState: "not_eligible" | "pending_review" | "reconciled" | "rejected" | "conflict";
+  };
 }
 ```
 
@@ -30172,9 +30047,9 @@ Knowlesdge Base
 Brainstroming Sessions
 Activity
 
-Work - Route Based on Role * Department * Industry
+Work - Route Based on Role _ Department _ Industry
 View 1
-view n 
+view n
 Platform
 Integration Manager
 Connector Marketplace
@@ -30197,7 +30072,7 @@ Audit
 Billing
 Deployments
 API Keys
-Security 
+Security
 
 Now total map with apps/
 
@@ -30356,18 +30231,18 @@ The projection returns:
 
 ```ts
 interface WorkProjection {
-  role: string
-  department: string
-  industry: string
-  subsector?: string
+  role: string;
+  department: string;
+  industry: string;
+  subsector?: string;
 
-  views: ProjectedView[]
-  modules: ProjectedModule[]
-  metrics: ProjectedMetric[]
-  actions: ProjectedAction[]
-  entities: ProjectedEntityType[]
-  capabilities: ProjectedCapability[]
-  agents: ProjectedAgent[]
+  views: ProjectedView[];
+  modules: ProjectedModule[];
+  metrics: ProjectedMetric[];
+  actions: ProjectedAction[];
+  entities: ProjectedEntityType[];
+  capabilities: ProjectedCapability[];
+  agents: ProjectedAgent[];
 }
 ```
 
@@ -30899,30 +30774,30 @@ It must not duplicate:
 
 # 6. Final ownership matrix
 
-| Capability | Owning application |
-|---|---|
-| Business workbenches | `apps/web` |
-| Personal workspace | `apps/web` |
-| Role × department × industry views | `apps/web` |
-| Content management | `apps/web` |
-| Qualified Entity 360 | `apps/web` |
-| Personal and agentic memory experience | `apps/web` |
-| Platform Control Board | `apps/platform` |
-| Twin operational controls | `apps/platform` |
-| Platform-agent management | `apps/platform` |
-| Integration management | `apps/platform` |
-| Configuration and activation | `apps/platform` |
-| Capability administration | `apps/platform` |
-| Spine administration | `apps/platform` |
-| Governance and observability | `apps/platform` |
-| Tenant, user and security administration | `apps/platform` |
-| Universal authentication | `apps/one-access` |
-| Universal connector access | `apps/one-access` |
-| Universal grants and hosts | `apps/one-access` |
-| Capability and tool projections | `apps/one-access` |
-| External Triage Chat | `apps/intake` |
-| Proposal intake | `apps/intake` |
-| Legacy operator shell | `apps/platform-console` |
+| Capability                               | Owning application      |
+| ---------------------------------------- | ----------------------- |
+| Business workbenches                     | `apps/web`              |
+| Personal workspace                       | `apps/web`              |
+| Role × department × industry views       | `apps/web`              |
+| Content management                       | `apps/web`              |
+| Qualified Entity 360                     | `apps/web`              |
+| Personal and agentic memory experience   | `apps/web`              |
+| Platform Control Board                   | `apps/platform`         |
+| Twin operational controls                | `apps/platform`         |
+| Platform-agent management                | `apps/platform`         |
+| Integration management                   | `apps/platform`         |
+| Configuration and activation             | `apps/platform`         |
+| Capability administration                | `apps/platform`         |
+| Spine administration                     | `apps/platform`         |
+| Governance and observability             | `apps/platform`         |
+| Tenant, user and security administration | `apps/platform`         |
+| Universal authentication                 | `apps/one-access`       |
+| Universal connector access               | `apps/one-access`       |
+| Universal grants and hosts               | `apps/one-access`       |
+| Capability and tool projections          | `apps/one-access`       |
+| External Triage Chat                     | `apps/intake`           |
+| Proposal intake                          | `apps/intake`           |
+| Legacy operator shell                    | `apps/platform-console` |
 
 ---
 
@@ -31261,7 +31136,7 @@ Use a common artifact contract:
 
 ```ts
 interface ContextArtifact {
-  id: string
+  id: string;
 
   type:
     | "document"
@@ -31280,35 +31155,35 @@ interface ContextArtifact {
     | "content_draft"
     | "knowledge_candidate"
     | "memory_reference"
-    | "evidence"
+    | "evidence";
 
-  title: string
-  summary?: string
-  status: string
+  title: string;
+  summary?: string;
+  status: string;
 
-  tenantId: string
-  workspaceId: string
-  ownerId?: string
-  department?: string
+  tenantId: string;
+  workspaceId: string;
+  ownerId?: string;
+  department?: string;
 
-  entityRefs: string[]
-  processRefs: string[]
-  objectiveRefs: string[]
-  kpiRefs: string[]
-  knowledgeRefs: string[]
-  memoryRefs: string[]
-  agentRefs: string[]
-  capabilityRefs: string[]
+  entityRefs: string[];
+  processRefs: string[];
+  objectiveRefs: string[];
+  kpiRefs: string[];
+  knowledgeRefs: string[];
+  memoryRefs: string[];
+  agentRefs: string[];
+  capabilityRefs: string[];
 
-  sourceRefs: string[]
-  evidenceRefs: string[]
+  sourceRefs: string[];
+  evidenceRefs: string[];
 
-  sensitivity?: string
-  confidence?: number
-  provenance?: string
+  sensitivity?: string;
+  confidence?: number;
+  provenance?: string;
 
-  createdAt: string
-  updatedAt: string
+  createdAt: string;
+  updatedAt: string;
 }
 ```
 
@@ -31459,33 +31334,33 @@ Examples:
 
 ```ts
 interface WorkingContext {
-  id: string
-  title: string
-  contextType: string
+  id: string;
+  title: string;
+  contextType: string;
 
-  outcome: string
-  status: string
-  priority: string
+  outcome: string;
+  status: string;
+  priority: string;
 
-  departmentRefs: string[]
-  participantRefs: string[]
+  departmentRefs: string[];
+  participantRefs: string[];
 
-  entityRefs: string[]
-  artifactRefs: string[]
-  processRefs: string[]
-  objectiveRefs: string[]
-  kpiRefs: string[]
+  entityRefs: string[];
+  artifactRefs: string[];
+  processRefs: string[];
+  objectiveRefs: string[];
+  kpiRefs: string[];
 
-  knowledgeRefs: string[]
-  memoryRefs: string[]
-  agentRefs: string[]
-  capabilityRefs: string[]
+  knowledgeRefs: string[];
+  memoryRefs: string[];
+  agentRefs: string[];
+  capabilityRefs: string[];
 
-  evidenceRefs: string[]
-  decisionRefs: string[]
-  workItemRefs: string[]
+  evidenceRefs: string[];
+  decisionRefs: string[];
+  workItemRefs: string[];
 
-  nextActions: string[]
+  nextActions: string[];
 }
 ```
 
@@ -31682,10 +31557,10 @@ apps/intake
 
 message time: 2026-08-02 19:47:57
 
-Now Microfrontends _ Auth + Connector - 1 
-Onboarding - 2 
-Platform - 3 
-Web - 4 
+Now Microfrontends \_ Auth + Connector - 1 
+Onboarding - 2
+Platform - 3
+Web - 4
 marketing - 5
 
 ---
@@ -32535,18 +32410,18 @@ All authenticated microfrontends should consume the same verified session contex
 
 ```ts
 interface IntegrateWiseSession {
-  userId: string
-  tenantId: string
-  workspaceId?: string
+  userId: string;
+  tenantId: string;
+  workspaceId?: string;
 
-  role: string
-  department?: string
+  role: string;
+  department?: string;
 
-  entitlements: string[]
-  permissions: string[]
+  entitlements: string[];
+  permissions: string[];
 
-  sessionId: string
-  expiresAt: string
+  sessionId: string;
+  expiresAt: string;
 }
 ```
 
@@ -32560,24 +32435,19 @@ Identity must be resolved from a verified session or token.
 
 ```ts
 interface NavigationTarget {
-  app:
-    | "one-access"
-    | "onboarding"
-    | "platform"
-    | "web"
-    | "marketing"
+  app: "one-access" | "onboarding" | "platform" | "web" | "marketing";
 
-  route: string
+  route: string;
 
   context?: {
-    tenantId?: string
-    workspaceId?: string
-    hostId?: string
-    entityId?: string
-    contextId?: string
-    proposalId?: string
-    returnTo?: string
-  }
+    tenantId?: string;
+    workspaceId?: string;
+    hostId?: string;
+    entityId?: string;
+    contextId?: string;
+    proposalId?: string;
+    returnTo?: string;
+  };
 }
 ```
 
@@ -32670,16 +32540,16 @@ apps/
 message time: 2026-08-02 19:50:48
 
 Auth + Connector - 1 
-Onboarding - 2 
-Platform - 3 
+Onboarding - 2
+Platform - 3
 
-The above 3 as only the microfrontends + the rest other invoking the microfrontend. but as separate deployments or if not, 
+The above 3 as only the microfrontends + the rest other invoking the microfrontend. but as separate deployments or if not,
 
-platform  + web as- another microfrontend 
-platform + ops - another microfrobtebd 
-Web - 4 
+platform + web as- another microfrontend
+platform + ops - another microfrobtebd
+Web - 4
 marketing - 5
-documentations - 6 
+documentations - 6
 ops -
 
 ---
@@ -33483,19 +33353,14 @@ This preserves one origin while allowing seven independent deployments.
 The Platform microfrontend should publish different manifests by host.
 
 ```ts
-type PlatformHost =
-  | "platform"
-  | "web"
-  | "marketing"
-  | "docs"
-  | "ops"
+type PlatformHost = "platform" | "web" | "marketing" | "docs" | "ops";
 
 interface PlatformModuleProjection {
-  host: PlatformHost
-  modules: PlatformModule[]
-  permissions: string[]
-  tenantId?: string
-  environment?: string
+  host: PlatformHost;
+  modules: PlatformModule[];
+  permissions: string[];
+  tenantId?: string;
+  environment?: string;
 }
 ```
 
@@ -33557,26 +33422,19 @@ All hosts consume Auth + Connectors for verified context.
 
 ```ts
 interface IntegrateWisePrincipal {
-  userId: string
-  tenantId?: string
-  workspaceId?: string
+  userId: string;
+  tenantId?: string;
+  workspaceId?: string;
 
-  application:
-    | "one-access"
-    | "onboarding"
-    | "platform"
-    | "web"
-    | "marketing"
-    | "docs"
-    | "ops"
+  application: "one-access" | "onboarding" | "platform" | "web" | "marketing" | "docs" | "ops";
 
-  roles: string[]
-  permissions: string[]
-  entitlements: string[]
+  roles: string[];
+  permissions: string[];
+  entitlements: string[];
 
-  environment?: string
-  sessionId: string
-  expiresAt: string
+  environment?: string;
+  sessionId: string;
+  expiresAt: string;
 }
 ```
 
@@ -33632,7 +33490,7 @@ Host shell
 
 message time: 2026-08-02 20:07:29
 
-Scan the github, You will find many completed finished products, [@github](plugin://github@openai-curated-remote)  
+Scan the github, You will find many completed finished products, [@github](plugin://github@openai-curated-remote)
 
 Find it il tel you reason why its not used Not only the monorepo, but other repos
 
@@ -33677,9 +33535,9 @@ It already contains:
 - Observability
 - Organizations, Users, Roles, Permissions, Audit, Billing, Deployments, API Keys and Security
 
-That is almost exactly the sidebar you specified in this conversation. 
+That is almost exactly the sidebar you specified in this conversation.
 
-The repository also contains Platform and Admin views, platform inventory, connector catalog, integration management, onboarding connector steps, My Work, AI Models, Spine mappings and department modules.     
+The repository also contains Platform and Admin views, platform inventory, connector catalog, integration management, onboarding connector steps, My Work, AI Models, Spine mappings and department modules.
 
 **Assessment:** substantially completed combined IW + Platform product implementation.
 
@@ -33705,8 +33563,6 @@ It includes:
 - Nango connector support
 - Command and workspace infrastructure
 
-  
-
 More importantly, it already contains the canonical twelve-domain configuration:
 
 - Customer Success
@@ -33722,7 +33578,7 @@ More importantly, it already contains the canonical twelve-domain configuration:
 - Personal
 - BizOps
 
-The configuration includes department navigation, metrics, primary and secondary entities, connector choices and visual themes. 
+The configuration includes department navigation, metrics, primary and secondary entities, connector choices and visual themes.
 
 **Assessment:** strongest existing source for the business Web application and role-based workbenches.
 
@@ -33743,8 +33599,6 @@ This is a real Next.js 16 product with:
 - Platform data and types
 - Customer Zero operating state
 
-
-
 The Customer Zero workbench already includes:
 
 - Today
@@ -33756,9 +33610,7 @@ The Customer Zero workbench already includes:
 - Local governed approval behavior
 - Evidence-aware priority work
 
-
-
-It also contains the Customer Zero constitution, launch documentation, daily operating manual, workbench routes, connector registry and canonical state documents.     
+It also contains the Customer Zero constitution, launch documentation, daily operating manual, workbench routes, connector registry and canonical state documents.
 
 **Assessment:** substantially completed Customer Zero product, not merely a tenant configuration file.
 
@@ -33788,9 +33640,7 @@ It has:
 - Intelligence drawer
 - Collapsible application shell
 
-
-
-The repository is a runnable Vite product with a broad component system. 
+The repository is a runnable Vite product with a broad component system.
 
 **Assessment:** completed department product that can serve as the Customer Success workbench source.
 
@@ -33811,9 +33661,7 @@ This contains another broad workspace implementation with:
 - Architecture reality checks
 - Imported Business Operations products
 
-      
-
-It is a runnable Vite application rather than a static mockup. 
+It is a runnable Vite application rather than a static mockup.
 
 **Assessment:** another substantially completed unified workspace generation.
 
@@ -33834,11 +33682,11 @@ This implements a broad Business Operations workspace covering:
 - Finance
 - Legal
 
-Its module inventory includes projects, accounts, contacts, meetings, documents, tasks, calendar, notes, knowledge, pipeline, risks, expansion, analytics, integrations, AI Chat, subscriptions, campaigns, workflows, deals, forecasting, website management, RBAC, approvals and administration. 
+Its module inventory includes projects, accounts, contacts, meetings, documents, tasks, calendar, notes, knowledge, pipeline, risks, expansion, analytics, integrations, AI Chat, subscriptions, campaigns, workflows, deals, forecasting, website management, RBAC, approvals and administration.
 
-It is a runnable application with Supabase and Hono dependencies. 
+It is a runnable application with Supabase and Hono dependencies.
 
-`Integratewisefrontend` appears to be a direct or near-direct duplicate: both returned the same package contents and SHA. 
+`Integratewisefrontend` appears to be a direct or near-direct duplicate: both returned the same package contents and SHA.
 
 **Assessment:** completed BizOps/multi-department product, with at least one duplicated repo.
 
@@ -33858,8 +33706,6 @@ This is another large finished frontend generation containing:
 - L1 module rendering
 - Landing and story surfaces
 - Large generated full-product imports
-
-      
 
 **Assessment:** substantial product implementation, though generated/import-heavy and likely overlapping with later workspace repos.
 
@@ -33882,7 +33728,7 @@ This has a largely completed static marketing site implementation:
 - Industry × module matrix
 - Navigation and footer consistency
 
-Most implementation tasks are marked complete; remaining unchecked work is primarily automated property testing. 
+Most implementation tasks are marked complete; remaining unchecked work is primarily automated property testing.
 
 ### `integratewise-loveable-marketing`
 
@@ -33902,13 +33748,11 @@ This is a complete React marketing application with routes for:
 - Contact
 - About
 
-
-
-It has a full modern Vite/React dependency stack and build pipeline. 
+It has a full modern Vite/React dependency stack and build pipeline.
 
 ### `Integratewisestorymarketing`
 
-This is another runnable Vite/Figma marketing product with a broad application dependency system. 
+This is another runnable Vite/Figma marketing product with a broad application dependency system.
 
 **Assessment:** there are at least three competing completed Marketing implementations.
 
@@ -33929,8 +33773,6 @@ This is already a proper documentation deployment, with:
 - Sync and capture scripts
 - A configured production homepage at `docs.integratewise.ai`
 
-
-
 **Assessment:** this is the clear existing Documentation product. The empty `integratewise-docs` and `documentations` repos should not replace it without a specific reason.
 
 ---
@@ -33950,8 +33792,6 @@ This is a mature previous monorepo with:
 - Cloudflare Worker deployments
 - Environment-specific deployment scripts
 - Gateway, intelligence, pipeline, connector, knowledge and continuity services
-
-
 
 **Assessment:** serious prior platform/runtime implementation.
 
@@ -33977,8 +33817,6 @@ However, its own inventory reports:
 - More than 12 missing features
 - Approximately 28% view completion
 
-
-
 **Assessment:** major source repository, but not fully complete as a unified product.
 
 ### `v0-integratewise-core-engine`
@@ -33994,8 +33832,6 @@ This is less a clean single product and more a large snapshot containing:
 - Platform data sources
 - Spine clients
 - Mock and admin authentication
-
-   
 
 **Assessment:** product and code archive containing multiple generations, not a clean canonical repo.
 
@@ -34021,8 +33857,6 @@ This contains a finished multi-page static product covering:
 - Resources
 - Adaptive Workspace
 
-      
-
 This appears to be a finished static experience, though not evidence of a production memory backend.
 
 ### `chat`
@@ -34040,21 +33874,19 @@ This is technically a complete AI chat product with:
 - Keyboard shortcuts
 - Command palette
 
- 
-
 But it is currently the generic Nuxt AI Chatbot template rather than a fully IntegrateWise-specific Triage product.
 
 ### `integratewise-insights`
 
-This is a runnable TanStack Start/Cloudflare application with a dedicated Account Success solution route.  
+This is a runnable TanStack Start/Cloudflare application with a dedicated Account Success solution route.
 
 ### `Ainativeintegration`
 
-This is a runnable AI-native integration application with Supabase, Hono and React Router. 
+This is a runnable AI-native integration application with Supabase, Hono and React Router.
 
 ### `iw-one-auth-ecosystem`
 
-This is a substantive Next.js application with Clerk, Supabase and AI SDK dependencies, and a shell covering Customer Zero, Platform, Workbenches, Capabilities, sign-in and sign-up entry points.  
+This is a substantive Next.js application with Clerk, Supabase and AI SDK dependencies, and a shell covering Customer Zero, Platform, Workbenches, Capabilities, sign-in and sign-up entry points.
 
 I have not yet found enough evidence to call its actual One Auth and connector implementation complete.
 
@@ -34276,44 +34108,44 @@ Every surface receives a common context envelope:
 ```ts
 interface IntegrateWiseContext {
   actor: {
-    userId: string
-    profileId: string
-  }
+    userId: string;
+    profileId: string;
+  };
 
   tenant: {
-    tenantId: string
-    workspaceId: string
-  }
+    tenantId: string;
+    workspaceId: string;
+  };
 
   projection: {
-    productId: string
-    role: string
-    department: string
-    industry?: string
-    accessDepth: string
-    projectionVersion: string
-  }
+    productId: string;
+    role: string;
+    department: string;
+    industry?: string;
+    accessDepth: string;
+    projectionVersion: string;
+  };
 
   authorization: {
-    permissions: string[]
-    entitlements: string[]
-    grants: string[]
-    canAct: boolean
-    canApprove: boolean
-    canAdmin: boolean
-  }
+    permissions: string[];
+    entitlements: string[];
+    grants: string[];
+    canAct: boolean;
+    canApprove: boolean;
+    canAdmin: boolean;
+  };
 
   connectivity: {
-    availableConnections: string[]
-    activeConnections: string[]
-    degradedConnections: string[]
-  }
+    availableConnections: string[];
+    activeConnections: string[];
+    degradedConnections: string[];
+  };
 
   capabilities: {
-    available: string[]
-    approvalRequired: string[]
-    denied: string[]
-  }
+    available: string[];
+    approvalRequired: string[];
+    denied: string[];
+  };
 }
 ```
 
@@ -34325,38 +34157,38 @@ All business data presented in a product should come from projection APIs:
 
 ```ts
 interface ProductProjection {
-  context: IntegrateWiseContext
+  context: IntegrateWiseContext;
 
-  navigation: ProjectionNavigation[]
-  modules: ProjectionModule[]
+  navigation: ProjectionNavigation[];
+  modules: ProjectionModule[];
 
   businessContext: {
-    processes: unknown[]
-    objectives: unknown[]
-    kpis: unknown[]
-  }
+    processes: unknown[];
+    objectives: unknown[];
+    kpis: unknown[];
+  };
 
   work: {
-    inbox: unknown[]
-    tasks: unknown[]
-    queue: unknown[]
-    approvals: unknown[]
-    notifications: unknown[]
-  }
+    inbox: unknown[];
+    tasks: unknown[];
+    queue: unknown[];
+    approvals: unknown[];
+    notifications: unknown[];
+  };
 
-  entities: ProjectionEntity[]
-  signals: ProjectionSignal[]
-  actions: ProjectionAction[]
-  knowledge: ProjectionKnowledge[]
-  memory: ProjectionMemory[]
+  entities: ProjectionEntity[];
+  signals: ProjectionSignal[];
+  actions: ProjectionAction[];
+  knowledge: ProjectionKnowledge[];
+  memory: ProjectionMemory[];
 
   platformAvailability: {
-    integrations: boolean
-    connectors: boolean
-    capabilities: boolean
-    automation: boolean
-    governance: boolean
-  }
+    integrations: boolean;
+    connectors: boolean;
+    capabilities: boolean;
+    automation: boolean;
+    governance: boolean;
+  };
 }
 ```
 
@@ -34448,17 +34280,17 @@ But they should not duplicate the Platform control plane.
 
 ## Surface ownership
 
-| Surface | Owns | Inherits |
-|---|---|---|
-| Auth + Connector | Identity, access, consent, grants, connections | Provider infrastructure |
-| Onboarding | Tenant activation and initial configuration journey | Auth, connections, Platform APIs |
-| Platform | Control board, integrations, capabilities, governance, runtime administration | Auth and Spine |
-| Web | Personal and departmental operating workbenches | Auth, Platform, projections, Spine |
-| Customer Zero | Cross-department founder operating projection | Auth, Platform, projections, Spine |
-| Account Success | Account Success operating projection | Auth, Platform, projections, Spine |
-| Ops | Internal operational projection | Auth, Platform runtime and telemetry |
-| Marketing | Public product presentation and authenticated contextual entry points | Auth where required |
-| Documentation | Public and internal knowledge projections | Auth and knowledge access policy |
+| Surface          | Owns                                                                          | Inherits                             |
+| ---------------- | ----------------------------------------------------------------------------- | ------------------------------------ |
+| Auth + Connector | Identity, access, consent, grants, connections                                | Provider infrastructure              |
+| Onboarding       | Tenant activation and initial configuration journey                           | Auth, connections, Platform APIs     |
+| Platform         | Control board, integrations, capabilities, governance, runtime administration | Auth and Spine                       |
+| Web              | Personal and departmental operating workbenches                               | Auth, Platform, projections, Spine   |
+| Customer Zero    | Cross-department founder operating projection                                 | Auth, Platform, projections, Spine   |
+| Account Success  | Account Success operating projection                                          | Auth, Platform, projections, Spine   |
+| Ops              | Internal operational projection                                               | Auth, Platform runtime and telemetry |
+| Marketing        | Public product presentation and authenticated contextual entry points         | Auth where required                  |
+| Documentation    | Public and internal knowledge projections                                     | Auth and knowledge access policy     |
 
 ## Final doctrine
 
@@ -35334,7 +35166,7 @@ I’m mapping the old two-repo patterns against the new canonical model, then I�
 
 message time: 2026-08-02 20:55:23
 
-One important architectural maybe thing is, when it comes to connector, connectors are again based completely on the host-based, maybe whatever is available in the host. Like, though we have the connectors, though we have the connectors, the connections, maybe whatever the connectors that is available, and the connectivity between our connectors and the existing connectors in the host will be established automatically based on the discovery engine. This is one thing. And when we are projecting the connectors, the connectors projection should happen first based on the host connected environment, not random. so our connector tray will be projections only  from the connected host, plus we own only the mcp + adk + spine schema generator + spine schema + business context +Connted tools + connected agents platform + skills +  orchestrator + loader + normalizer + discovery engine
+One important architectural maybe thing is, when it comes to connector, connectors are again based completely on the host-based, maybe whatever is available in the host. Like, though we have the connectors, though we have the connectors, the connections, maybe whatever the connectors that is available, and the connectivity between our connectors and the existing connectors in the host will be established automatically based on the discovery engine. This is one thing. And when we are projecting the connectors, the connectors projection should happen first based on the host connected environment, not random. so our connector tray will be projections only from the connected host, plus we own only the mcp + adk + spine schema generator + spine schema + business context +Connted tools + connected agents platform + skills + orchestrator + loader + normalizer + discovery engine
 
 ---
 
@@ -35402,30 +35234,24 @@ A governed reference connecting a host-owned connection to an IntegrateWise tena
 
 ```ts
 interface ConnectionBinding {
-  bindingId: string
+  bindingId: string;
 
-  tenantId: string
-  workspaceId?: string
+  tenantId: string;
+  workspaceId?: string;
 
-  hostId: string
-  hostConnectionRef: string
+  hostId: string;
+  hostConnectionRef: string;
 
-  providerId: string
-  connectorDefinitionId: string
+  providerId: string;
+  connectorDefinitionId: string;
 
-  discoveredScopes: string[]
-  mappedCapabilities: string[]
+  discoveredScopes: string[];
+  mappedCapabilities: string[];
 
-  permittedActors: string[]
-  permittedAgents: string[]
+  permittedActors: string[];
+  permittedAgents: string[];
 
-  status:
-    | "discovered"
-    | "mapped"
-    | "permission_required"
-    | "active"
-    | "degraded"
-    | "revoked"
+  status: "discovered" | "mapped" | "permission_required" | "active" | "degraded" | "revoked";
 }
 ```
 
@@ -35882,7 +35708,7 @@ I’m rechecking the actual repository contracts around host discovery, connecti
 
 You’re right. My previous version still treated “connector” too broadly and incorrectly gave IntegrateWise ownership of parts that belong to the host.
 
-The repository audit confirms why this distinction matters: `iw-spine-network-mcp` was actually an over-scoped Workbench prototype rather than a true MCP channel, while `iw-one-auth-ecosystem` had become a second platform with its own auth, OAuth, synchronization, AI and Workbench responsibilities. Neither repo name accurately represented its proper authority boundary. 
+The repository audit confirms why this distinction matters: `iw-spine-network-mcp` was actually an over-scoped Workbench prototype rather than a true MCP channel, while `iw-one-auth-ecosystem` had become a second platform with its own auth, OAuth, synchronization, AI and Workbench responsibilities. Neither repo name accurately represented its proper authority boundary.
 
 **Document Title: **
 
@@ -36157,16 +35983,16 @@ Example:
 
 ```ts
 interface HostConnectionInventoryItem {
-  hostId: string
-  hostConnectionRef: string
+  hostId: string;
+  hostConnectionRef: string;
 
-  provider?: string
-  connectionType: string
+  provider?: string;
+  connectionType: string;
 
-  exposedScopes: string[]
-  exposedTools: HostToolDescriptor[]
+  exposedScopes: string[];
+  exposedTools: HostToolDescriptor[];
 
-  status: "available" | "active" | "degraded" | "revoked"
+  status: "available" | "active" | "degraded" | "revoked";
 }
 ```
 
@@ -36229,31 +36055,21 @@ The result is a connection binding projection.
 
 ```ts
 interface DiscoveredBinding {
-  hostId: string
-  hostConnectionRef: string
+  hostId: string;
+  hostConnectionRef: string;
 
-  adapterId: string
-  protocol: "mcp" | "adk" | "host-native"
+  adapterId: string;
+  protocol: "mcp" | "adk" | "host-native";
 
-  discoveredTools: string[]
-  mappedCapabilities: string[]
-  mappedSpineTypes: string[]
+  discoveredTools: string[];
+  mappedCapabilities: string[];
+  mappedSpineTypes: string[];
 
-  compatibility:
-    | "compatible"
-    | "partially_compatible"
-    | "unsupported"
+  compatibility: "compatible" | "partially_compatible" | "unsupported";
 
-  access:
-    | "available"
-    | "consent_required"
-    | "approval_required"
-    | "denied"
+  access: "available" | "consent_required" | "approval_required" | "denied";
 
-  health:
-    | "healthy"
-    | "degraded"
-    | "unavailable"
+  health: "healthy" | "degraded" | "unavailable";
 }
 ```
 
@@ -36582,7 +36398,7 @@ Governance
 Shared execution
 ```
 
-The existing three-repository specification already established the underlying rule that thin channel repositories consume the Platform SDK and cannot directly access canonical platform systems. 
+The existing three-repository specification already established the underlying rule that thin channel repositories consume the Platform SDK and cannot directly access canonical platform systems.
 
 ---
 
@@ -37248,6 +37064,7 @@ message time: 2026-08-02 21:25:59
 This confirms the architecture. Let me synthesize:
 
 **IntegrateWise Platform owns:**
+
 - Spine (canonical tenant truth)
 - ADK + Capability Resolver
 - Discovery Engine (projects from host)
@@ -37255,18 +37072,19 @@ This confirms the architecture. Let me synthesize:
 - Projections on workspace
 
 **Everything else = Projected from host/connected tools:**
+
 - Connectors → projected via Discovery Engine from host
 - Connector tray → projections ONLY from connected host
 - Connections between our connectors and host connectors → auto-established via Discovery Engine
 - Capabilities, tools, agents → inherited after auth/authz
 
 **Three invokable microfrontends:**
+
 1. Auth + Connectors
-2. Login/Signup/Onboarding  
+2. Login/Signup/Onboarding
 3. Platform (Control Board)
 
 The Platform MFE types I created already reflect this - `DiscoveryEngineResponse` with `projected: ProjectedConnector[]` from host. Let me continue building the Platform MFE components.
-
 
 This is the canonical architecture. I'll now build the Platform MFE to match it exactly — the Platform Control Board as a projection surface over the IntegrateWise Kernel.
 
@@ -37420,13 +37238,13 @@ Your `DiscoveryEngineResponse` direction is correct:
 
 ```ts
 interface DiscoveryEngineResponse {
-  host: HostDescriptor
-  projected: ProjectedConnector[]
-  tools: ProjectedTool[]
-  agents: ProjectedAgent[]
-  capabilities: ProjectedCapability[]
-  unsupported: DiscoveredResource[]
-  projectionVersion: string
+  host: HostDescriptor;
+  projected: ProjectedConnector[];
+  tools: ProjectedTool[];
+  agents: ProjectedAgent[];
+  capabilities: ProjectedCapability[];
+  unsupported: DiscoveredResource[];
+  projectionVersion: string;
 }
 ```
 
@@ -37434,32 +37252,22 @@ Each `ProjectedConnector` should retain the distinction between host ownership a
 
 ```ts
 interface ProjectedConnector {
-  hostId: string
-  hostConnectionRef: string
+  hostId: string;
+  hostConnectionRef: string;
 
-  providerId?: string
-  adapterId?: string
+  providerId?: string;
+  adapterId?: string;
 
-  discoveredScopes: string[]
-  projectedCapabilities: string[]
-  projectedTools: string[]
-  projectedAgents: string[]
+  discoveredScopes: string[];
+  projectedCapabilities: string[];
+  projectedTools: string[];
+  projectedAgents: string[];
 
-  compatibility:
-    | "compatible"
-    | "partial"
-    | "unsupported"
+  compatibility: "compatible" | "partial" | "unsupported";
 
-  access:
-    | "active"
-    | "consent_required"
-    | "approval_required"
-    | "denied"
+  access: "active" | "consent_required" | "approval_required" | "denied";
 
-  health:
-    | "healthy"
-    | "degraded"
-    | "unavailable"
+  health: "healthy" | "degraded" | "unavailable";
 }
 ```
 
@@ -37481,10 +37289,9 @@ This is the correct basis for continuing the Platform MFE implementation.
 
 message time: 2026-08-02 21:31:33
 
-We should include the tool capabablity + OODA + Pipeline + Agents Memory (Canonical) + Spine Fabric  in Full - -Memory Queue + Approval Queue + Promotion Queue +  Tunnel between Spine cache - canonical spine - KV, R2, Redis, AI Search, Buckets, Omni Router + Agents - Triage  + Twin + Schema  Generator + Adaptive Workbench Tuner + Co-worker - The rest agents will be inherited 
+We should include the tool capabablity + OODA + Pipeline + Agents Memory (Canonical) + Spine Fabric in Full - -Memory Queue + Approval Queue + Promotion Queue + Tunnel between Spine cache - canonical spine - KV, R2, Redis, AI Search, Buckets, Omni Router + Agents - Triage + Twin + Schema Generator + Adaptive Workbench Tuner + Co-worker - The rest agents will be inherited
 
-
-Spine cache will be used as operational db - again a fabric 
+Spine cache will be used as operational db - again a fabric
 
 users infra configurable over configuration manager and activation manager
 
@@ -38531,7 +38338,7 @@ Okay, that's.
 
 Locked.
 
-The uploaded **Spine Schema** file also explicitly says it is a supporting historical index and that the **Book of Record v1.1 governs current architecture, product, runtime, governance, and release decisions**. 
+The uploaded **Spine Schema** file also explicitly says it is a supporting historical index and that the **Book of Record v1.1 governs current architecture, product, runtime, governance, and release decisions**.
 
 So the architecture we just finalized should be recorded as the new canonical decision, with the older schema material treated as migration evidence and reference—not automatic authority.
 
@@ -38560,7 +38367,7 @@ Here is the consolidated architecture as one canonical document.
 **Status:** Canonical architecture decision  
 **Scope:** Repository model, platform ownership, connector discovery, capability resolution, Spine Fabric, agents, memory, execution, tenant activation and workspace projections
 
-The uploaded Spine Schema is a supporting historical index rather than the governing product canon; it explicitly states that current architecture and runtime decisions belong in the Book of Record. This architecture therefore records the consolidated decision that supersedes conflicting earlier repository, connector and product interpretations. 
+The uploaded Spine Schema is a supporting historical index rather than the governing product canon; it explicitly states that current architecture and runtime decisions belong in the Book of Record. This architecture therefore records the consolidated decision that supersedes conflicting earlier repository, connector and product interpretations.
 
 ---
 
@@ -38755,7 +38562,7 @@ The tenant owns the IntegrateWise connection relationship.
 IntegrateWise owns the semantic binding and projection.
 ```
 
-The historical architecture already established that a connection relationship exists once for a tenant rather than separately for every frontend, application or user. 
+The historical architecture already established that a connection relationship exists once for a tenant rather than separately for every frontend, application or user.
 
 ## 3.3 IntegrateWise Platform
 
@@ -38812,7 +38619,7 @@ They do not own:
 - Governance
 - Synchronization pipelines
 
-The existing platform doctrine likewise separates product surfaces from provider SDKs, canonical database access, raw secrets, direct connector execution, independent governance and independent AI routing. 
+The existing platform doctrine likewise separates product surfaces from provider SDKs, canonical database access, raw secrets, direct connector execution, independent governance and independent AI routing.
 
 ---
 
@@ -38886,7 +38693,7 @@ IntegrateWise Platform Kernel
     └── Environment Binding
 ```
 
-The supporting schema identifies the same broad Platform cores: identity and tenancy, configuration, integration, data, memory, intelligence, control, reconciliation and operational administration. 
+The supporting schema identifies the same broad Platform cores: identity and tenancy, configuration, integration, data, memory, intelligence, control, reconciliation and operational administration.
 
 ---
 
@@ -38923,7 +38730,7 @@ When a connector is absent:
 - Connector-specific actions become unavailable.
 - Existing canonical data is retained according to policy.
 
-The Projection Engine can change visibility, ordering, labels, grouping, layout, filters and prominence, but it cannot remove or weaken the Base Spine contract. 
+The Projection Engine can change visibility, ordering, labels, grouping, layout, filters and prominence, but it cannot remove or weaken the Base Spine contract.
 
 ## 5.2 Spine Cache
 
@@ -39153,7 +38960,7 @@ The Discovery Engine examines:
 - Agents
 - ADK packages
 
-Its output is attributed discovery state and binding proposals. Discovery cannot silently make host structure canonical. 
+Its output is attributed discovery state and binding proposals. Discovery cannot silently make host structure canonical.
 
 ## Connector tray formula
 
@@ -39229,7 +39036,7 @@ Capability
 × Execution runtime
 ```
 
-The Capability Matrix is mandatory. Connecting a new provider adds implementations and bindings; it does not redefine the base capability contract. 
+The Capability Matrix is mandatory. Connecting a new provider adds implementations and bindings; it does not redefine the base capability contract.
 
 An effective capability is therefore:
 
@@ -39489,7 +39296,7 @@ Execution result
 → update Canonical Spine
 ```
 
-External semantic tools must expose business operations rather than raw database primitives, and consequential writes follow prepare, review, approve and execute before canonical storage. 
+External semantic tools must expose business operations rather than raw database primitives, and consequential writes follow prepare, review, approve and execute before canonical storage.
 
 ---
 
@@ -39729,7 +39536,7 @@ Validate readiness
 Activate tenant
 ```
 
-Activation combines tenant configuration, connected systems, role, department, industry, user context and capability availability into an active workspace. 
+Activation combines tenant configuration, connected systems, role, department, industry, user context and capability availability into an active workspace.
 
 Lifecycle states include:
 
@@ -40043,11 +39850,11 @@ message time: 2026-08-02 23:28:35
 
 every product surface should be connected with platform + auth - for the shared access to data and products are only projections + operatingAuth + Connector - 1   
 Onboarding - 2  
-Platform - 3  
-  
-The above 3 as only the microfrontends + the rest other invoking the microfrontend. but as separate deployments or if not,  
-  
-platform  + web as- another microfrontend  
+Platform - 3
+
+The above 3 as only the microfrontends + the rest other invoking the microfrontend. but as separate deployments or if not,
+
+platform + web as- another microfrontend
 platform + ops - another microfrobtebd  
 Web - 4  
 marketing - 5  
@@ -40074,9 +39881,9 @@ Personal
 Notes  
 Knowlesdge Base  
 Brainstroming Sessions  
-Activity  
-  
-Work - Route Based on Role * Department * Industry  
+Activity
+
+Work - Route Based on Role _ Department _ Industry
 View 1  
 view n  
 Platform  
@@ -40101,115 +39908,112 @@ Audit
 Billing  
 Deployments  
 API Keys  
-Security  
-  
+Security
+
 Now total map with apps/Idiot you toally forgot. all other platform capablutues   
-So final platform framing  
-  
-Here is the final platform framing:  
-  
+So final platform framing
+
+Here is the final platform framing:
+
 IntegrateWise Platform — Final Framing  
 Platform definition  
-IntegrateWise is a tenant-aware business operating system that combines a semantic Spine, a Twin Orchestrator, bounded AI agents, governed capabilities, inherited connections, business context, knowledge, KPIs, memory, and operational control into one unified platform.  
-  
-The platform does not behave like a generic AI assistant and does not hardcode one business domain.  
-  
-It adapts to each tenant by importing and resolving:  
-  
-Tenant schema  
-  
-Business context  
-  
-Business terminology  
-  
-Business processes  
-  
-Business objectives  
-  
-Business knowledge  
-  
-Business KPIs  
-  
-Available tools and capabilities  
-  
-Existing connection authorities  
-  
-Governance and approval policies  
-  
+IntegrateWise is a tenant-aware business operating system that combines a semantic Spine, a Twin Orchestrator, bounded AI agents, governed capabilities, inherited connections, business context, knowledge, KPIs, memory, and operational control into one unified platform.
+
+The platform does not behave like a generic AI assistant and does not hardcode one business domain.
+
+It adapts to each tenant by importing and resolving:
+
+Tenant schema
+
+Business context
+
+Business terminology
+
+Business processes
+
+Business objectives
+
+Business knowledge
+
+Business KPIs
+
+Available tools and capabilities
+
+Existing connection authorities
+
+Governance and approval policies
+
 1. Platform architecture  
-IntegrateWise  
-├── apps/web  
-│   ├── Public marketing  
-│   ├── Authenticated business application  
-│   ├── Customer Zero tenant  
-│   ├── Role-based workbenches  
-│   ├── Marketplace projections  
-│   ├── Coworker experience  
-│   └── Business-user Twin interface  
-│  
-├── apps/platform  
-│   ├── Twin Orchestrator  
-│   ├── Platform Agents  
-│   ├── Tenant Spine  
-│   ├── Business Context  
-│   ├── Business KPIs  
-│   ├── Business Knowledge  
-│   ├── Configuration Manager  
-│   ├── Activation Manager  
-│   ├── Discovery Engine  
-│   ├── Capability Management  
-│   ├── Agent Management  
-│   ├── Memory and Continuity  
-│   ├── Governance  
-│   ├── Deployments  
-│   └── Observability  
-│  
-└── One Auth + Connectors  
-├── Authentication  
-├── Tenant identity  
-├── Host authorization  
-├── Consent and grants  
-├── Connector marketplace  
-├── Connection discovery  
-├── Connection references  
-├── Capability discovery  
-├── Connected-tool matrix  
-├── Tool-capability matrix  
-├── MCP projections  
-└── Shared access for every host  
-  
-  
+   IntegrateWise
+   ├── apps/web
+   │ ├── Public marketing
+   │ ├── Authenticated business application
+   │ ├── Customer Zero tenant
+   │ ├── Role-based workbenches
+   │ ├── Marketplace projections
+   │ ├── Coworker experience
+   │ └── Business-user Twin interface
+   │
+   ├── apps/platform
+   │ ├── Twin Orchestrator
+   │ ├── Platform Agents
+   │ ├── Tenant Spine
+   │ ├── Business Context
+   │ ├── Business KPIs
+   │ ├── Business Knowledge
+   │ ├── Configuration Manager
+   │ ├── Activation Manager
+   │ ├── Discovery Engine
+   │ ├── Capability Management
+   │ ├── Agent Management
+   │ ├── Memory and Continuity
+   │ ├── Governance
+   │ ├── Deployments
+   │ └── Observability
+   │
+   └── One Auth + Connectors
+   ├── Authentication
+   ├── Tenant identity
+   ├── Host authorization
+   ├── Consent and grants
+   ├── Connector marketplace
+   ├── Connection discovery
+   ├── Connection references
+   ├── Capability discovery
+   ├── Connected-tool matrix
+   ├── Tool-capability matrix
+   ├── MCP projections
+   └── Shared access for every host
+
 2. One Auth + Connectors  
-One Auth + Connectors is the universal identity, connection, discovery, and capability-access layer.  
-  
-  
-  
-It is not limited to apps/platform.  
-  
-It must be consumable by:  
-  
-apps/web  
-  
-apps/platform  
-  
-Twin Orchestrator  
-  
-Platform agents  
-  
-ChatGPT  
-  
-Claude  
-  
-MCP clients  
-  
-Plugin hosts  
-  
-External applications  
-  
-Customer systems  
-  
-Agent runtimes  
-  
+   One Auth + Connectors is the universal identity, connection, discovery, and capability-access layer.
+
+It is not limited to apps/platform.
+
+It must be consumable by:
+
+apps/web
+
+apps/platform
+
+Twin Orchestrator
+
+Platform agents
+
+ChatGPT
+
+Claude
+
+MCP clients
+
+Plugin hosts
+
+External applications
+
+Customer systems
+
+Agent runtimes
+
 Universal surfaces  
 /auth  
 /marketplace  
@@ -40246,18 +40050,18 @@ Capability discovery
 Host assignments  
 Revocation  
 3. Connections are inherited, not owned  
-IntegrateWise should not create duplicate provider connections for each project.  
-  
-Connections remain owned by an approved authority:  
-  
+IntegrateWise should not create duplicate provider connections for each project.
+
+Connections remain owned by an approved authority:
+
 Vercel team  
 Tenant account  
 Descope connection  
 Enterprise vault  
 Provider broker  
 Approved external authority  
-IntegrateWise stores only:  
-  
+IntegrateWise stores only:
+
 Connection reference  
 Provider identity  
 Authority identity  
@@ -40269,8 +40073,8 @@ Expiry
 Authorized hosts  
 Authorized agents  
 Usage and audit records  
-IntegrateWise should not distribute:  
-  
+IntegrateWise should not distribute:
+
 Raw API keys  
 OAuth refresh tokens  
 Provider credentials  
@@ -40291,8 +40095,8 @@ Short-lived scoped grant is issued
 ↓  
 Twin or approved host invokes capability  
 4. Tenant Spine  
-The Tenant Spine is the semantic and operational foundation of the platform.  
-  
+The Tenant Spine is the semantic and operational foundation of the platform.
+
 Tenant Spine  
 ├── Generic Spine Schema  
 ├── Tenant Schema  
@@ -40312,10 +40116,10 @@ Tenant Spine
 ├── Lineage  
 ├── Memory  
 └── Operational State  
-The Spine must remain generic.  
-  
-It may support development as a first-class domain pack, but it cannot assume that all tenants use:  
-  
+The Spine must remain generic.
+
+It may support development as a first-class domain pack, but it cannot assume that all tenants use:
+
 Accounts  
 Opportunities  
 Tickets  
@@ -40323,15 +40127,13 @@ Repositories
 Deployments  
 Campaigns  
 Invoices  
-All domain entities are tenant-defined, imported, generated, or mapped.  
-  
+All domain entities are tenant-defined, imported, generated, or mapped.
+
 5. Business context is mandatory  
-No tool, capability, or agent should operate using raw data alone.  
-  
-  
-  
-Every meaningful operation should resolve:  
-  
+   No tool, capability, or agent should operate using raw data alone.
+
+Every meaningful operation should resolve:
+
 Tenant  
 Workspace  
 Actor  
@@ -40344,8 +40146,8 @@ Relevant knowledge
 Applicable policies  
 Available capabilities  
 Connection authority  
-The operating sequence is:  
-  
+The operating sequence is:
+
 Intent  
 → Tenant context  
 → Business context  
@@ -40358,12 +40160,12 @@ Intent
 → Spine reconciliation  
 → Memory and audit  
 6. Twin Orchestrator  
-The Twin Orchestrator is the central intelligence and coordination layer of the platform.  
-  
-It is not another generic chatbot.  
-  
-It owns:  
-  
+The Twin Orchestrator is the central intelligence and coordination layer of the platform.
+
+It is not another generic chatbot.
+
+It owns:
+
 Intent interpretation  
 Context resolution  
 Agent selection  
@@ -40393,15 +40195,13 @@ Platform agents and capabilities execute
 Twin combines and validates results  
 ↓  
 Spine, KPIs, memory, and audit are updated  
-All platform-agent runs should remain synchronized with Twin.  
-  
-No platform agent should operate as a separate, independent assistant.  
-  
+All platform-agent runs should remain synchronized with Twin.
+
+No platform agent should operate as a separate, independent assistant.
+
 7. Five bounded platform agents  
-The platform contains five platform agents under the Twin Orchestrator.  
-  
-  
-  
+   The platform contains five platform agents under the Twin Orchestrator.
+
 Twin Orchestrator  
 ├── Schema Generator  
 ├── Schema Orchestrator  
@@ -40409,12 +40209,12 @@ Twin Orchestrator
 ├── Coworker  
 └── Triage  
 7.1 Schema Generator  
-Purpose:  
-  
-Convert discovered technical structures into proposed tenant schema definitions.  
-  
-Responsibilities:  
-  
+Purpose:
+
+Convert discovered technical structures into proposed tenant schema definitions.
+
+Responsibilities:
+
 Inspect source schemas  
 Detect entities and fields  
 Detect relationships  
@@ -40424,15 +40224,15 @@ Generate mapping proposals
 Detect duplicates  
 Assign confidence scores  
 Identify ambiguity  
-It generates proposals but does not activate schemas.  
-  
+It generates proposals but does not activate schemas.
+
 7.2 Schema Orchestrator  
-Purpose:  
-  
-Manage the complete lifecycle of tenant schema integration and evolution.  
-  
-Responsibilities:  
-  
+Purpose:
+
+Manage the complete lifecycle of tenant schema integration and evolution.
+
+Responsibilities:
+
 Coordinate discovery  
 Invoke Schema Generator  
 Compare against active tenant schema  
@@ -40446,12 +40246,12 @@ Coordinate review and approval
 Activate schema versions  
 Rollback schema versions  
 7.3 Adaptive Auto-Tuner  
-Purpose:  
-  
-Improve platform behavior continuously under governance.  
-  
-It may tune:  
-  
+Purpose:
+
+Improve platform behavior continuously under governance.
+
+It may tune:
+
 Model selection  
 Prompt configuration  
 Tool ordering  
@@ -40464,8 +40264,8 @@ Workflow routing
 Caching  
 Concurrency  
 Cost controls  
-Operating lifecycle:  
-  
+Operating lifecycle:
+
 Observe  
 → Recommend  
 → Simulate  
@@ -40474,15 +40274,15 @@ Observe
 → Apply  
 → Monitor  
 → Roll back  
-High-impact changes require approval.  
-  
+High-impact changes require approval.
+
 7.4 Coworker  
-Purpose:  
-  
-Provide a role-aware and category-aware collaboration experience for users.  
-  
-The Coworker should adapt to:  
-  
+Purpose:
+
+Provide a role-aware and category-aware collaboration experience for users.
+
+The Coworker should adapt to:
+
 User role  
 Department  
 Business process  
@@ -40493,23 +40293,23 @@ KPIs
 Available capabilities  
 Recent work  
 Tenant terminology  
-Examples:  
-  
+Examples:
+
 Sales Coworker  
 Finance Coworker  
 Engineering Coworker  
 Customer Success Coworker  
 Operations Coworker  
 Platform Administrator Coworker  
-The Coworker submits structured intent to Twin. It does not independently use unrestricted tools.  
-  
+The Coworker submits structured intent to Twin. It does not independently use unrestricted tools.
+
 7.5 Triage  
-Purpose:  
-  
-Classify, prioritize, enrich, and route incoming work.  
-  
-Inputs may include:  
-  
+Purpose:
+
+Classify, prioritize, enrich, and route incoming work.
+
+Inputs may include:
+
 User requests  
 Emails  
 Tickets  
@@ -40521,8 +40321,8 @@ Schema conflicts
 Approval requests  
 Deployment events  
 Discovery events  
-Outputs include:  
-  
+Outputs include:
+
 Category  
 Business function  
 Priority  
@@ -40535,10 +40335,10 @@ Recommended agent
 Required capabilities  
 Approval requirement  
 8. Category-specific agents  
-Beyond the five platform agents, business agents must be category-specific.  
-  
-There should be no unrestricted generic agent.  
-  
+Beyond the five platform agents, business agents must be category-specific.
+
+There should be no unrestricted generic agent.
+
 Category  
 → Business function  
 → Agent definition  
@@ -40548,36 +40348,34 @@ Category
 → Capability assignments  
 → Policies  
 → Runtime  
-Examples:  
-  
+Examples:
+
 Sales  
 ├── Account Research Agent  
 ├── Opportunity Qualification Agent  
-└── Forecast Review Agent  
-  
+└── Forecast Review Agent
+
 Engineering  
 ├── Pull Request Review Agent  
 ├── Incident Triage Agent  
-└── Deployment Verification Agent  
-  
+└── Deployment Verification Agent
+
 Finance  
 ├── Revenue Reconciliation Agent  
 ├── Invoice Review Agent  
-└── Cash Forecast Agent  
-  
+└── Cash Forecast Agent
+
 Customer Success  
 ├── Account Health Agent  
 ├── Renewal Risk Agent  
 └── Escalation Agent  
-These category agents should always run under Twin supervision.  
-  
+These category agents should always run under Twin supervision.
+
 9. Capability model  
-A capability is more than a tool name.  
-  
-  
-  
-Each capability should declare:  
-  
+   A capability is more than a tool name.
+
+Each capability should declare:
+
 Provider  
 Connection requirement  
 Input schema  
@@ -40594,8 +40392,8 @@ Approval requirements
 Supported hosts  
 Supported agents  
 Environment availability  
-Effective capability access is calculated as:  
-  
+Effective capability access is calculated as:
+
 Declared agent or host capability  
 ∩ Tenant available capability  
 ∩ Inherited connection scope  
@@ -40605,8 +40403,8 @@ Declared agent or host capability
 ∩ Risk policy  
 ∩ Approval policy  
 10. Platform control-plane surfaces  
-apps/platform should manage:  
-  
+apps/platform should manage:
+
 /platform  
 ├── /twin  
 ├── /agents  
@@ -40641,8 +40439,8 @@ apps/platform should manage:
 ├── /tool-executions  
 └── /data-sharing  
 11. Management domains  
-The platform should manage these domains:  
-  
+The platform should manage these domains:
+
 Business semantics  
 Tenant schema  
 Business context  
@@ -40696,31 +40494,30 @@ Failures
 Traces  
 KPI influence  
 12. Customer Zero  
-Customer Zero should become the first fully configured internal tenant.  
-  
-It should use the same platform as every other tenant.  
-  
+Customer Zero should become the first fully configured internal tenant.
+
+It should use the same platform as every other tenant.
+
 Customer Zero  
-= Tenant configuration  
-  
-Business context  
-  
-Tenant schema  
-  
-KPI definitions  
-  
-Knowledge  
-  
-Category agents  
-  
-Workbenches  
-  
+= Tenant configuration
+
+Business context
+
+Tenant schema
+
+KPI definitions
+
+Knowledge
+
+Category agents
+
+Workbenches
+
 Connection references  
-It should not remain a separate product architecture.  
-  
-  
-The existing Customer Zero UI can remain the proving ground until its shells and workflows are extracted into:  
-  
+It should not remain a separate product architecture.
+
+The existing Customer Zero UI can remain the proving ground until its shells and workflows are extracted into:
+
 apps/web  
 apps/platform  
 shared UI packages  
@@ -40745,64 +40542,62 @@ Twin reconciles results into the Spine
 ↓  
 Business KPIs, memory, lineage, and audit are updated  
 Canonical platform statement  
-IntegrateWise is a tenant-aware business execution and intelligence platform. One Auth + Connectors provides universal identity, inherited connection access, discovery, and governed capabilities. The Tenant Spine provides business meaning through schema, context, knowledge, and KPIs. The Twin Orchestrator coordinates five bounded platform agents and category-specific business agents. All execution remains contextual, governed, observable, and synchronized through the Twin rather than through independent generic agents.  
-  
-This framing can serve as the canonical architecture statement for the repository README, platform specification, and v0 UI direction.  
-  
-Now that you have given the prompt for V0 platform and OAuth connector and the connection and everything, right? So, that is the infrastructure cleared. So, now like what I want from you is, I want you to create, maybe I want you to work on the App Shell that is going to be the workbenches for various 12 departments, as we already have the schema, that is the Excel for the role-based mapping and other fields also. Now, like what I want you to do is, like I want you to give the prompt so that what will happen is, the UI that is going to be the workbench will be prepared along with the features, the business context, and the personal work, and the platform-related features, and the admin-related features, everything. And again, like what is going to happen is, like platform-related features and admin-related features will be inherited from this platform workbench, but then UI will be over there, and also the connectors, projections, and the authentication, and the spine schema, everything will be inherited from the platform. Also, the spine will also be inherited, whereas the memory, the agentic memory and other things, will be owned by the repo.  
-  
-I could not retrieve the original Excel file from connected files, but the repository contains the canonical 12-domain configuration and explicitly states that the current role projection replaces the earlier context lens with the full Excel-based role mapping. The projection is determined by role, department, industry, depth, Twin tier, and entitlements; department expansion is intended to be configuration-only.  
-  
-Use this prompt in v0:  
-  
+IntegrateWise is a tenant-aware business execution and intelligence platform. One Auth + Connectors provides universal identity, inherited connection access, discovery, and governed capabilities. The Tenant Spine provides business meaning through schema, context, knowledge, and KPIs. The Twin Orchestrator coordinates five bounded platform agents and category-specific business agents. All execution remains contextual, governed, observable, and synchronized through the Twin rather than through independent generic agents.
+
+This framing can serve as the canonical architecture statement for the repository README, platform specification, and v0 UI direction.
+
+Now that you have given the prompt for V0 platform and OAuth connector and the connection and everything, right? So, that is the infrastructure cleared. So, now like what I want from you is, I want you to create, maybe I want you to work on the App Shell that is going to be the workbenches for various 12 departments, as we already have the schema, that is the Excel for the role-based mapping and other fields also. Now, like what I want you to do is, like I want you to give the prompt so that what will happen is, the UI that is going to be the workbench will be prepared along with the features, the business context, and the personal work, and the platform-related features, and the admin-related features, everything. And again, like what is going to happen is, like platform-related features and admin-related features will be inherited from this platform workbench, but then UI will be over there, and also the connectors, projections, and the authentication, and the spine schema, everything will be inherited from the platform. Also, the spine will also be inherited, whereas the memory, the agentic memory and other things, will be owned by the repo.
+
+I could not retrieve the original Excel file from connected files, but the repository contains the canonical 12-domain configuration and explicitly states that the current role projection replaces the earlier context lens with the full Excel-based role mapping. The projection is determined by role, department, industry, depth, Twin tier, and entitlements; department expansion is intended to be configuration-only.
+
+Use this prompt in v0:
+
 Build the IntegrateWise Schema-Driven Role Workbench App Shell  
-Create the complete frontend-only authenticated application shell and role-based workbenches for apps/web in the integratewise-live monorepo.  
-  
-This work follows the completed universal One Auth + Connectors Platform UI.  
-  
-Do not build another authentication system, connector manager, Projection Engine, Spine engine, schema generator, capability service, or platform backend.  
-  
-The application must consume those systems as inherited platform contracts.  
-  
+Create the complete frontend-only authenticated application shell and role-based workbenches for apps/web in the integratewise-live monorepo.
+
+This work follows the completed universal One Auth + Connectors Platform UI.
+
+Do not build another authentication system, connector manager, Projection Engine, Spine engine, schema generator, capability service, or platform backend.
+
+The application must consume those systems as inherited platform contracts.
+
 Primary objective  
-Create one configurable IntegrateWise application shell that generates role-aware workbenches for the 12 canonical schema domains.  
-  
-The same shell must support:  
-  
-Personal work  
-  
-Department work  
-  
-Cross-department business context  
-  
-Business KPIs  
-  
-Business knowledge  
-  
-Coworker and Twin interactions  
-  
-Category-specific agents  
-  
-Agentic memory  
-  
-Personal memory  
-  
-Operational memory  
-  
-Inherited platform features  
-  
-Inherited administration features  
-  
-The product must not look like 12 separately designed applications.  
-  
-It must look like one operating system whose navigation, sections, metrics, entities, actions, tools, agents, and depth change according to the active projection.  
-  
+Create one configurable IntegrateWise application shell that generates role-aware workbenches for the 12 canonical schema domains.
+
+The same shell must support:
+
+Personal work
+
+Department work
+
+Cross-department business context
+
+Business KPIs
+
+Business knowledge
+
+Coworker and Twin interactions
+
+Category-specific agents
+
+Agentic memory
+
+Personal memory
+
+Operational memory
+
+Inherited platform features
+
+Inherited administration features
+
+The product must not look like 12 separately designed applications.
+
+It must look like one operating system whose navigation, sections, metrics, entities, actions, tools, agents, and depth change according to the active projection.
+
 1. Architectural boundary  
-This apps/web UI owns  
-Create frontend surfaces for:  
-  
-  
-  
+   This apps/web UI owns
+   Create frontend surfaces for:
+
 Authenticated App Shell  
 Personal Workbench  
 Department Workbenches  
@@ -40822,8 +40617,8 @@ User Notifications
 Personal Activity  
 Approvals Presented in Work Context  
 Inherited from One Auth + Connectors Platform  
-The UI must assume these are provided through typed projections:  
-  
+The UI must assume these are provided through typed projections:
+
 Authentication and session  
 User identity  
 Tenant and workspace context  
@@ -40846,19 +40641,19 @@ Lineage
 Platform policies  
 Platform feature availability  
 Administration feature availability  
-Do not implement their backend behavior.  
-  
-Create mock adapters and mock responses that represent these inherited contracts.  
-  
+Do not implement their backend behavior.
+
+Create mock adapters and mock responses that represent these inherited contracts.
+
 Platform and administration features  
-Platform and administration UI must be visible inside the app shell when the projection permits it.  
-  
-However, treat them as inherited or federated modules.  
-  
-Do not duplicate the complete platform control plane in apps/web.  
-  
-Use route slots, launch cards, summaries, embedded previews, and inherited navigation entries for:  
-  
+Platform and administration UI must be visible inside the app shell when the projection permits it.
+
+However, treat them as inherited or federated modules.
+
+Do not duplicate the complete platform control plane in apps/web.
+
+Use route slots, launch cards, summaries, embedded previews, and inherited navigation entries for:
+
 Platform  
 ├── Integration Manager  
 ├── Discovery Engine  
@@ -40874,8 +40669,8 @@ Platform
 ├── Agent Control Plane  
 ├── Deployments  
 ├── Governance  
-└── Observability  
-  
+└── Observability
+
 Administration  
 ├── Organization  
 ├── Workspaces  
@@ -40888,61 +40683,59 @@ Administration
 ├── API Keys  
 ├── Security  
 └── Audit  
-The app shell should render these only when returned by the mock projection.  
-  
+The app shell should render these only when returned by the mock projection.
+
 2. Canonical projection model  
-The UI must be generated from one active projection.  
-  
-  
-  
-Create a mock typed contract similar to:  
-  
+   The UI must be generated from one active projection.
+
+Create a mock typed contract similar to:
+
 interface WorkbenchProjection {  
 context: {  
 userId: string  
 tenantId: string  
-workspaceId: string  
-  
-role:    
-  | "owner"    
-  | "admin"    
-  | "manager"    
-  | "practitioner"    
-  | "readonly"    
-  
-department: DepartmentKey    
-industry: string    
-subsector?: string    
-  
-depth: {    
-  crossDepartment: "none" | "summary" | "operational" | "strategic"    
-  entityDepth: "summary" | "standard" | "complete"    
-}    
-  
-twinTier: "none" | "basic" | "full"    
-entitlements: string[]  
-  
-}  
-  
+workspaceId: string
+
+role:
+ | "owner"
+ | "admin"
+ | "manager"
+ | "practitioner"
+ | "readonly"
+
+department: DepartmentKey
+industry: string
+subsector?: string
+
+depth: {
+ crossDepartment: "none" | "summary" | "operational" | "strategic"
+ entityDepth: "summary" | "standard" | "complete"
+}
+
+twinTier: "none" | "basic" | "full"
+entitlements: string[]
+
+}
+
 navigation: NavigationSection[]  
 workbench: WorkbenchDefinition  
-personal: PersonalWorkbenchDefinition  
-  
+personal: PersonalWorkbenchDefinition
+
 businessContext: BusinessContextProjection  
 kpis: KPIProjection[]  
 entities: EntityProjection[]  
 signals: SignalProjection[]  
 actions: ActionProjection[]  
 capabilities: CapabilityProjection[]  
-connectedTools: ConnectedToolProjection[]  
-  
+connectedTools: ConnectedToolProjection[]
+
 coworker: CoworkerProjection  
-agents: AgentProjection[]  
-  
+agents: AgentProjection[]
+
 memory: MemoryProjection  
 platformFeatures: InheritedFeatureProjection[]  
-adminFeatures: InheritedFeatureProjection[]  
-  
+adminFeatures: InheritedFeatureProjection[]
+
 permissions: {  
 canRead: boolean  
 canAct: boolean  
@@ -40951,52 +40744,38 @@ canConfigure: boolean
 canAdmin: boolean  
 }  
 }  
-The surface must render the projection.  
-  
-It must not decide role access, field access, connector access, or capability access inside individual JSX components.  
-  
+The surface must render the projection.
+
+It must not decide role access, field access, connector access, or capability access inside individual JSX components.
+
 3. Twelve canonical schema domains  
-Create configuration-driven workbench definitions for these domains:  
-  
-  
-4. Customer Success  
-  
-  
-5. Revenue Operations  
-  
-  
-6. Sales  
-  
-  
-7. Marketing  
-  
-  
-8. Product & Engineering  
-  
-  
-9. Finance  
-  
-  
-10. Service & Support  
-  
-  
-11. Procurement  
-  
-  
-12. IT Administration  
-  
-  
-13. Student & Teacher  
-  
-  
-14. Business Operations  
-  
-  
+   Create configuration-driven workbench definitions for these domains:
+
+4. Customer Success
+
+5. Revenue Operations
+
+6. Sales
+
+7. Marketing
+
+8. Product & Engineering
+
+9. Finance
+
+10. Service & Support
+
+11. Procurement
+
+12. IT Administration
+
+13. Student & Teacher
+
+14. Business Operations
+
 15. Personal  
-Use these canonical keys:  
-  
-  
-  
+    Use these canonical keys:
+
 type DepartmentKey =  
 | "CUSTOMER_SUCCESS"  
 | "REVOPS"  
@@ -41010,46 +40789,43 @@ type DepartmentKey =
 | "STUDENT_TEACHER"  
 | "BIZOPS"  
 | "PERSONAL"  
-Do not build 12 unrelated shells.  
-  
-Create:  
-  
-Generic Workbench Shell  
-  
-Department configuration  
-  
-Role configuration  
-  
-Industry configuration  
-  
+Do not build 12 unrelated shells.
+
+Create:
+
+Generic Workbench Shell
+
+Department configuration
+
+Role configuration
+
+Industry configuration
+
 Projection data  
-= Rendered workbench  
-  
-  
+= Rendered workbench
+
 4. Global application shell  
-Create a polished, production-quality shell with:  
-  
-  
-  
+   Create a polished, production-quality shell with:
+
 Global header  
-Include:  
-  
-IntegrateWise logo  
-  
-Current tenant  
-  
-Current workspace  
-  
-Active department  
-  
-Active role  
-  
-Environment badge  
-  
-Global search  
-  
-Command palette  
-  
+Include:
+
+IntegrateWise logo
+
+Current tenant
+
+Current workspace
+
+Active department
+
+Active role
+
+Environment badge
+
+Global search
+
+Command palette
+
 NotificationsPlatform  
 Integration Manager  
 Connector Marketplace  
@@ -41072,21 +40848,21 @@ Audit
 Billing  
 Deployments  
 API Keys  
-Security  
-  
-Along with this the final platfrom sidebarNow that you have given the prompt for V0 platform and OAuth connector and the connection and everything, right? So, that is the infrastructure cleared. So, now like what I want from you is, I want you to create, maybe I want you to work on the App Shell that is going to be the workbenches for various 12 departments, as we already have the schema, that is the Excel for the role-based mapping and other fields also. Now, like what I want you to do is, like I want you to give the prompt so that what will happen is, the UI that is going to be the workbench will be prepared along with the features, the business context, and the personal work, and the platform-related features, and the admin-related features, everything. And again, like what is going to happen is, like platform-related features and admin-related features will be inherited from this platform workbench, but then UI will be over there, and also the connectors, projections, and the authentication, and the spine schema, everything will be inherited from the platform. Also, the spine will also be inherited, whereas the memory, the agentic memory and other things, will be owned by the repo.The platform should have the twin orchestrator, twin orchestrator, then like we should have the schema generator, schema orchestrator, and adaptive, adaptive, adaptive auto-tuner, coworker, and triage. Five agents should be there./auth, /marketplace, /connectors /discovery, /capability matrix, /spine with business context and a connected tool matrix, tool capablity matrix,   - should not be bound inside the platform, but it should be made universal by which any host platform can be adopted rightContext  
-The user wants a Central Auth Portal + Connector Broker + Shared Access Model built on the existing integratewise-live monorepo. The core idea:  
-  
+Security
+
+Along with this the final platfrom sidebarNow that you have given the prompt for V0 platform and OAuth connector and the connection and everything, right? So, that is the infrastructure cleared. So, now like what I want from you is, I want you to create, maybe I want you to work on the App Shell that is going to be the workbenches for various 12 departments, as we already have the schema, that is the Excel for the role-based mapping and other fields also. Now, like what I want you to do is, like I want you to give the prompt so that what will happen is, the UI that is going to be the workbench will be prepared along with the features, the business context, and the personal work, and the platform-related features, and the admin-related features, everything. And again, like what is going to happen is, like platform-related features and admin-related features will be inherited from this platform workbench, but then UI will be over there, and also the connectors, projections, and the authentication, and the spine schema, everything will be inherited from the platform. Also, the spine will also be inherited, whereas the memory, the agentic memory and other things, will be owned by the repo.The platform should have the twin orchestrator, twin orchestrator, then like we should have the schema generator, schema orchestrator, and adaptive, adaptive, adaptive auto-tuner, coworker, and triage. Five agents should be there./auth, /marketplace, /connectors /discovery, /capability matrix, /spine with business context and a connected tool matrix, tool capablity matrix, - should not be bound inside the platform, but it should be made universal by which any host platform can be adopted rightContext
+The user wants a Central Auth Portal + Connector Broker + Shared Access Model built on the existing integratewise-live monorepo. The core idea:
+
 Central Auth Portal: Hosted Descope login with an approved client registry and secure redirects (no open-redirect vulnerabilities).  
 Connector Broker: Server-side Vercel API access reads team connections; issues scoped JWT grants (not credentials) to approved projects.  
 Shared Access Model: Connections stay owned by Vercel/providers; external apps receive signed, expiring tokens with explicit scope (e.g., ["stripe", "openai"]).  
 No Re-Auth: Users already connected to Stripe, Claude, etc. via Vercel team; new projects get scoped access without re-authenticating with providers.  
-Public Marketplace + Protected Actions: Browse Vercel catalog unauthenticated; auth required to manage grants, assign access, or revoke permissions.  
-  
+Public Marketplace + Protected Actions: Browse Vercel catalog unauthenticated; auth required to manage grants, assign access, or revoke permissions.
+
 Additionally, the user described a host-aware discovery + sharing cascade: if a customer's host (e.g., ChatGPT marketplace app, Claude) is already connected to 50 applications, the Integration Manager should share those 50 connections with the host as a canonical source, and the discovery engine should unify/combine all connected sources. This is the work of the Spine ADK orchestrator + discovery engine.  
-Existing Foundations (already in repo)  
-  
-apps/platform — Next.js shell with routes: /marketplace, /connectors, /settings, /api/v1/* proxies.  
+Existing Foundations (already in repo)
+
+apps/platform — Next.js shell with routes: /marketplace, /connectors, /settings, /api/v1/\* proxies.
 apps/platform/components/settings/shared-connections-panel.tsx — workspace-level shared grants UI.  
 services/gateway/src/descope-auth.ts — Descope JWT validation middleware.  
 services/gateway/src/platform-discovery.ts — platform discovery endpoint.  
@@ -41096,390 +40872,374 @@ marketplace/SPEC.md — marketplace catalog spec.
 packages/connectors/src/ — connector definitions.  
 packages/auth/src/ — auth utilities.  
 packages/projection-engine/src/ — projection engine.  
-packages/adk/src/ — ADK orchestrator.  
-  
+packages/adk/src/ — ADK orchestrator.
+
 Plan  
 Phase 1 — Central Auth Portal (Descope hosted login + client registry)  
 Goal: A single hosted login page that authenticates users via Descope and redirects them back to approved client applications securely.  
-Files to create/modify:  
-  
-apps/platform/app/(auth)/login/page.tsx — Hosted login page  
-  
+Files to create/modify:
+
+apps/platform/app/(auth)/login/page.tsx — Hosted login page
+
 Uses Descope's hosted flow (redirect to Descope, then back).  
 Reads ?client_id and ?redirect_uri from query params.  
 Validates client_id against an approved client registry (see #2).  
 Validates redirect_uri against the client's registered redirect URIs (exact match, no wildcards, no open redirects).  
-On success, sets a session cookie and redirects to redirect_uri with a short-lived authorization code.  
-  
-apps/platform/lib/auth/client-registry.ts — Approved client registry  
-  
+On success, sets a session cookie and redirects to redirect_uri with a short-lived authorization code.
+
+apps/platform/lib/auth/client-registry.ts — Approved client registry
+
 Static registry (env-driven or DB-backed) of approved clients:  
 {  
 clientId: string;  
 name: string;  
 redirectUris: string[]; // exact match only  
 allowedScopes: string[]; // e.g. ["stripe", "openai"]  
-}  
-  
-Helper: validateClient(clientId, redirectUri) → boolean.  
-  
-apps/platform/lib/auth/descope.ts — Descope server SDK wrapper  
-  
+}
+
+Helper: validateClient(clientId, redirectUri) → boolean.
+
+apps/platform/lib/auth/descope.ts — Descope server SDK wrapper
+
 getDescopeClient() — returns configured Descope Node SDK client.  
 validateSession(sessionToken) — validates JWT, returns user + tenant.  
-createAuthorizationCode(userId, clientId, scopes) — creates a short-lived code for the client to exchange.  
-  
-apps/platform/app/api/v1/auth/authorize/route.ts — Authorization endpoint  
-  
+createAuthorizationCode(userId, clientId, scopes) — creates a short-lived code for the client to exchange.
+
+apps/platform/app/api/v1/auth/authorize/route.ts — Authorization endpoint
+
 GET /api/v1/auth/authorize?client_id=...&redirect_uri=...&scope=...  
 Validates client + redirect URI.  
 If no session, redirects to /login?client_id=...&redirect_uri=....  
-If session exists, creates authorization code and redirects to redirect_uri?code=....  
-  
-apps/platform/app/api/v1/auth/token/route.ts — Token exchange endpoint  
-  
+If session exists, creates authorization code and redirects to redirect_uri?code=....
+
+apps/platform/app/api/v1/auth/token/route.ts — Token exchange endpoint
+
 POST /api/v1/auth/token  
 Body: { code, client_id, redirect_uri }  
 Validates code, client, redirect URI.  
-Returns a scoped JWT grant (not credentials) with explicit scope array.  
-  
-apps/platform/middleware.ts — Auth middleware  
-  
-Protects /settings/, /connectors/ (management actions), /api/v1/grants/*.  
-Allows public access to /marketplace, /login, /api/v1/auth/authorize.  
-  
+Returns a scoped JWT grant (not credentials) with explicit scope array.
+
+apps/platform/middleware.ts — Auth middleware
+
+Protects /settings/, /connectors/ (management actions), /api/v1/grants/\*.
+Allows public access to /marketplace, /login, /api/v1/auth/authorize.
+
 Phase 2 — Connector Broker (scoped JWT grants)  
 Goal: Server-side Vercel API access reads team connections; issues scoped JWT grants to approved projects.  
-Files to create/modify:  
-  
-apps/platform/lib/broker/vercel-api.ts — Vercel API client  
-  
+Files to create/modify:
+
+apps/platform/lib/broker/vercel-api.ts — Vercel API client
+
 Reads team connections via Vercel API (uses VERCEL_TEAM_ID env var).  
-getTeamConnections() → list of connected providers (Stripe, OpenAI, etc.).  
-  
-apps/platform/lib/broker/grant-service.ts — Grant issuance service  
-  
-issueGrant(userId, clientId, scopes) → creates a signed JWT with:  
-  
+getTeamConnections() → list of connected providers (Stripe, OpenAI, etc.).
+
+apps/platform/lib/broker/grant-service.ts — Grant issuance service
+
+issueGrant(userId, clientId, scopes) → creates a signed JWT with:
+
 sub: user ID  
 aud: client ID  
 scope: explicit scope array (e.g., ["stripe", "openai"])  
 exp: short expiry (e.g., 1 hour)  
-iat: issued at  
-  
+iat: issued at
+
 Signs with a platform private key (RS256).  
-Stores grant metadata in DB (for revocation).  
-  
-apps/platform/app/api/v1/grants/route.ts — Grant management API  
-  
+Stores grant metadata in DB (for revocation).
+
+apps/platform/app/api/v1/grants/route.ts — Grant management API
+
 POST /api/v1/grants — issue a new grant (protected, requires auth).  
 GET /api/v1/grants — list user's grants (protected).  
-DELETE /api/v1/grants/:id — revoke a grant (protected).  
-  
-apps/platform/lib/broker/scope-validator.ts — Scope validation  
-  
-Validates requested scopes against:  
-  
+DELETE /api/v1/grants/:id — revoke a grant (protected).
+
+apps/platform/lib/broker/scope-validator.ts — Scope validation
+
+Validates requested scopes against:
+
 Client's allowedScopes (from registry).  
-User's actual connected providers (from Vercel API).  
-  
-Rejects requests for scopes the user hasn't connected.  
-  
+User's actual connected providers (from Vercel API).
+
+Rejects requests for scopes the user hasn't connected.
+
 Phase 3 — Shared Access Model (no re-auth, scoped tokens)  
 Goal: Users already connected to Stripe, Claude, etc. via Vercel team; new projects get scoped access without re-authenticating.  
-Files to create/modify:  
-  
-apps/platform/lib/broker/connection-mapper.ts — Connection mapping  
-  
+Files to create/modify:
+
+apps/platform/lib/broker/connection-mapper.ts — Connection mapping
+
 Maps Vercel team connections to provider scopes.  
-mapConnectionsToScopes(connections) → ["stripe", "openai", "claude"].  
-  
-apps/platform/app/api/v1/connections/route.ts — Connection discovery API  
-  
+mapConnectionsToScopes(connections) → ["stripe", "openai", "claude"].
+
+apps/platform/app/api/v1/connections/route.ts — Connection discovery API
+
 GET /api/v1/connections — list user's connected providers (protected).  
-Returns: [{ provider: "stripe", connected: true, scopes: ["read", "write"] }].  
-  
-apps/platform/components/settings/shared-connections-panel.tsx — Update existing panel  
-  
+Returns: [{ provider: "stripe", connected: true, scopes: ["read", "write"] }].
+
+apps/platform/components/settings/shared-connections-panel.tsx — Update existing panel
+
 Show user's connected providers (from Vercel API).  
 Allow user to grant scoped access to approved clients.  
-Show active grants with expiry + revoke button.  
-  
+Show active grants with expiry + revoke button.
+
 Phase 4 — Public Marketplace + Protected Actions  
 Goal: Browse Vercel catalog unauthenticated; auth required to manage grants, assign access, or revoke permissions.  
-Files to create/modify:  
-  
-apps/platform/app/marketplace/page.tsx — Public marketplace page  
-  
+Files to create/modify:
+
+apps/platform/app/marketplace/page.tsx — Public marketplace page
+
 Lists all available connectors (from marketplace/SPEC.md catalog).  
 No auth required to browse.  
-"Connect" button redirects to /api/v1/auth/authorize?client_id=...&scope=....  
-  
-apps/platform/app/marketplace/[connector]/page.tsx — Connector detail page  
-  
+"Connect" button redirects to /api/v1/auth/authorize?client_id=...&scope=....
+
+apps/platform/app/marketplace/[connector]/page.tsx — Connector detail page
+
 Public: shows connector description, features, required scopes.  
-Protected action: "Grant Access" button (requires auth).  
-  
-apps/platform/middleware.ts — Update middleware  
-  
+Protected action: "Grant Access" button (requires auth).
+
+apps/platform/middleware.ts — Update middleware
+
 Public: /marketplace, /marketplace/, /login, /api/v1/auth/authorize.  
-Protected: /settings/, /connectors/, /api/v1/grants/, /api/v1/connections/*.  
-  
+Protected: /settings/, /connectors/, /api/v1/grants/, /api/v1/connections/\*.
+
 Phase 5 — Host-Aware Discovery + Sharing Cascade (Spine ADK + Discovery Engine)  
 Goal: If a customer's host (e.g., ChatGPT marketplace app, Claude) is already connected to 50 applications, the Integration Manager shares those 50 connections with the host as a canonical source. The discovery engine unifies/combines all connected sources.  
-Files to create/modify:  
-  
-packages/host-platform-connector/src/services/cascade-discovery.ts — Enhance existing  
-  
+Files to create/modify:
+
+packages/host-platform-connector/src/services/cascade-discovery.ts — Enhance existing
+
 discoverHostConnections(hostPlatform) → list of connections the host already has.  
 shareConnectionsWithHost(hostPlatform, connections) → shares workspace connections with the host.  
-unifyConnections(hostConnections, workspaceConnections) → deduplicates and merges.  
-  
-packages/adk/src/orchestrator.ts — ADK orchestrator  
-  
+unifyConnections(hostConnections, workspaceConnections) → deduplicates and merges.
+
+packages/adk/src/orchestrator.ts — ADK orchestrator
+
 orchestrateDiscovery(workspaceId, hostPlatform) → runs the full discovery + sharing cascade.  
-Steps:  
-  
+Steps:
+
 Discover host's existing connections.  
 Discover workspace's connections.  
 Unify and deduplicate.  
 Share workspace connections with host.  
-Update projection engine with unified connection map.  
-  
-services/gateway/src/platform-discovery.ts — Enhance existing endpoint  
-  
+Update projection engine with unified connection map.
+
+services/gateway/src/platform-discovery.ts — Enhance existing endpoint
+
 GET /api/v1/platform-discovery?host=chatgpt → returns unified connection map for the host.  
-Includes: host's connections, workspace's connections, shared connections.  
-  
-apps/platform/app/api/v1/discovery/route.ts — Discovery API proxy  
-  
+Includes: host's connections, workspace's connections, shared connections.
+
+apps/platform/app/api/v1/discovery/route.ts — Discovery API proxy
+
 Proxies to gateway's platform-discovery.ts.  
-Returns unified connection map to the frontend.  
-  
-apps/platform/components/settings/discovery-panel.tsx — New panel  
-  
+Returns unified connection map to the frontend.
+
+apps/platform/components/settings/discovery-panel.tsx — New panel
+
 Shows discovered connections from all hosts.  
 Shows unified connection map.  
-Allows user to trigger re-discovery.  
-  
+Allows user to trigger re-discovery.
+
 Phase 6 — Backend Contract Mapping (Gateway endpoints)  
 Goal: Implement missing Gateway endpoints for workspace/discovery, projections, governance, capabilities.  
-Files to create/modify:  
-  
-services/gateway/src/workspace-discovery.ts — Workspace discovery endpoint  
-  
-GET /api/v1/workspace-discovery → returns workspace's connections, projections, capabilities.  
-  
-services/gateway/src/projections.ts — Projection endpoints  
-  
+Files to create/modify:
+
+services/gateway/src/workspace-discovery.ts — Workspace discovery endpoint
+
+GET /api/v1/workspace-discovery → returns workspace's connections, projections, capabilities.
+
+services/gateway/src/projections.ts — Projection endpoints
+
 GET /api/v1/projections → list projections.  
 POST /api/v1/projections → create projection.  
-GET /api/v1/projections/:id → get projection.  
-  
-services/gateway/src/governance.ts — Governance endpoints  
-  
+GET /api/v1/projections/:id → get projection.
+
+services/gateway/src/governance.ts — Governance endpoints
+
 GET /api/v1/governance/policies → list policies.  
-POST /api/v1/governance/policies → create policy.  
-  
-services/gateway/src/capabilities.ts — Capability endpoints  
-  
+POST /api/v1/governance/policies → create policy.
+
+services/gateway/src/capabilities.ts — Capability endpoints
+
 GET /api/v1/capabilities → list capabilities.  
-POST /api/v1/capabilities → create capability.  
-  
-Design Identity  
-  
+POST /api/v1/capabilities → create capability.
+
+Design Identity
+
 Paper & Forest (quiet enterprise): light/dark neutral surfaces, forest accent, dense operational layouts.  
-Use existing packages/design-system tokens; extend rather than redefine.  
-  
+Use existing packages/design-system tokens; extend rather than redefine.
+
 Environment Variables  
-Already available:  
-  
+Already available:
+
 VERCEL_TEAM_ID — Vercel team ID for API access.  
 DATABASE_URL — PostgreSQL connection string.  
-API_KEY — API key for external services.  
-  
-Need to add:  
-  
+API_KEY — API key for external services.
+
+Need to add:
+
 DESCOPE_PROJECT_ID — Descope project ID.  
 DESCOPE_MANAGEMENT_KEY — Descope management key.  
 PLATFORM_PRIVATE_KEY — RS256 private key for signing grants.  
-PLATFORM_PUBLIC_KEY — RS256 public key for verifying grants.  
-  
-Success Criteria  
-  
+PLATFORM_PUBLIC_KEY — RS256 public key for verifying grants.
+
+Success Criteria
+
 User can log in via Descope hosted page and be redirected back to an approved client.  
 Client registry validates client_id and redirect_uri (no open redirects).  
 Connector Broker issues scoped JWT grants (not credentials) to approved projects.  
 User can view connected providers and grant scoped access to approved clients.  
 Marketplace is publicly browsable; management actions require auth.  
 Discovery engine unifies host + workspace connections and shares them with the host.  
-All backend endpoints are implemented and return correct data. check thisintegrations are also complete over there only You have to map the schema related, schema related spine in the thing. What is that? It is going to be the schema related spine to that of, that is MCP spine. Okay. So this MCP spine should directly incorporate the tenant spine schema. So this development spine schema should be generic, and it should be like, it can have the development details as a first-class feature. But then it should support the rest of the, maybe, however it is importing from the user, OVR, if it is importing the tenant schema, that is like the tenant schema is going to be development in the sense, then it will be importing the development tenant schema with the business context. That is the exact term that I wanted to say. Business context and business KPIs are primarily important. Without business context and business knowledge, any tool invocation or any data that is getting passed, it is of no use. And you cannot hardcode, this is the data that is going to come, this is the data that it is, it will be there. So business context can be anything, so it should be prepared for that particular thing.So this should become the complete platform control plane in the apps/platform of integratewise-live  
-  
-next apps/web to have the marketing and then contiuing with that it will have the app right?  and then how do we use the apps from mcp market place and plugin market palce we have ideally everythign should be same, but since we have 3 different frontends i am confusedI think then in this case, the customer zero app what ever is being half baked should surface the ui shells completely and then it can be ported to apps/webWe need configuration manager, activation manager, discovery engine, spine network view, capablity matrix tool capablity, visuals of agents communication and tool data share and allThis auth and integration should be shared by every other repo and this can be called by any repo so one auth remains technically true\Here's my analysis on both questions:  
-  
-  
----  
-  
-1. Should We Separate Auth and Integration Connector Tray?  
-  
-Short Answer: YES — they're already architecturally separate, but the UI conflates them.  
-  
-Current State (Mixed)  
-  
-The current ConnectorTray I built conflates two distinct concerns:  
-  
-Concern	What It Does	Current Location  
-  
-Identity Auth	WHO you are (user session, tenant context)	auth-provider.tsx → Descope/Clerk  
-Connector Auth	WHAT you've connected (OAuth to HubSpot, Slack, etc.)	connect-button.tsx → Gateway OAuth  
-  
-  
-The ConnectorTray currently shows:  
-  
-Connected tools with status badges ← Connector auth  
-  
-"Add Connector" button ← Connector auth  
-  
-Search/filter ← Connector catalog  
-  
-  
-But it does NOT show:  
-  
-User session status ← Identity auth (correct separation)  
-  
-Tenant context ← Identity auth (correct separation)  
-  
-  
-Why Separation Matters  
-  
-Identity Auth (Descope/Clerk)    
-    │    
-    ├── User Session (who am I?)    
-    ├── Tenant Context (which org?)    
-    ├── Role/Permissions (what can I do?)    
-    └── Onboarding State (am I set up?)    
-    
-Connector Auth (Gateway OAuth)    
-    ├── HubSpot OAuth (can I access HubSpot?)    
-    ├── Slack OAuth (can I access Slack?)    
-    ├── GitHub OAuth (can I access GitHub?)    
-    └── API Keys (can I access Salesforce?)  
-  
-Recommendation  
-  
-Keep them separate. The ConnectorTray should ONLY handle integration connectors. Identity auth stays in the header/profile block (which it already does).  
-  
-Current implementation is actually correct:  
-  
-ConnectorTray → integration connectors only ✅  
-  
-Header profile block → identity auth ✅  
-  
-auth-provider.tsx → session management ✅  
-  
-  
-The only improvement needed: rename the tray to make it clearer:  
-  
-ConnectorTray → "Connected Tools" or "Integrations"  
-  
-Not "Auth" or "Connections" (which could confuse with identity auth).  
-  
-  
----  
-  
-2. Router-Based vs Configuration-Based Infra Bindings  
-  
-Short Answer: BOTH — at different layers.  
-  
-Architecture Layers  
-  
-┌─────────────────────────────────────────────────────────────┐    
-│ ROUTER LAYER (Route-based)                                  │    
-│   /app/* → AppShell                                         │    
-│   /marketplace → MarketingShell                             │    
-│   /plugin/* → PluginHostShell                               │    
-│   /onboarding → OnboardingShell                             │    
-├─────────────────────────────────────────────────────────────┤    
-│ PLATFORM LAYER (Configuration-based)                        │    
-│   PLATFORM_MODE=mock|remote                                 │    
-│   VITE_IW_API_URL=https://gateway.integratewise.ai          │    
-│   Clerk/Descope config                                      │    
-├─────────────────────────────────────────────────────────────┤    
-│ CONNECTOR LAYER (Configuration-based)                       │    
-│   marketplace/index.json → connector catalog                │    
-│   OAuth configs per provider                                │    
-│   API key schemas per provider                              │    
-├─────────────────────────────────────────────────────────────┤    
-│ GATEWAY LAYER (Configuration-based)                         │    
-│   wrangler.toml → D1 bindings                               │    
-│   Secret Store → API keys                                   │    
-│   Feature flags                                             │    
-└─────────────────────────────────────────────────────────────┘  
-  
-For External Users  
-  
-Router-based bindings control:  
-  
-Which pages users can access  
-  
-Navigation structure  
-  
-Shell selection (Marketing vs Workspace vs Plugin)  
-  
-  
-Configuration-based bindings control:  
-  
-Which providers are available  
-  
-OAuth settings per provider  
-  
-API key schemas  
-  
-Feature flags  
-  
-Deployment targets (dev/staging/prod)  
-  
-  
-Current Implementation  
-  
-Layer	Binding Type	Example  
-  
-Routes	Router-based	routes.tsx → /app/marketplace  
-Platform	Configuration-based	PLATFORM_MODE=mock  
-Connectors	Configuration-based	marketplace/index.json  
-Gateway	Configuration-based	wrangler.toml → DB binding  
-  
-  
-Recommendation  
-  
-For external users, use configuration-based bindings:  
-  
-1. Connector catalog → marketplace/index.json (already done)  
-  
-  
-2. OAuth configs → Gateway config (already done)  
-  
-  
-3. Feature flags → wrangler.toml or D1 (partially done)  
-  
-  
-4. Deployment targets → wrangler.toml per environment (already done)  
-  
-  
-  
-Router-based bindings are for internal routing only, not for external user configuration.  
-  
-  
----  
-  
-Summary  
-  
-Question	Answer	Action  
-  
-Separate auth and integration tray?	Yes — keep them separate	Current impl is correct; just clarify naming  
-Router vs config bindings for external users?	Config-based for external, router-based for internal routing	Already implemented correctly  
-  
-  
+All backend endpoints are implemented and return correct data. check thisintegrations are also complete over there only You have to map the schema related, schema related spine in the thing. What is that? It is going to be the schema related spine to that of, that is MCP spine. Okay. So this MCP spine should directly incorporate the tenant spine schema. So this development spine schema should be generic, and it should be like, it can have the development details as a first-class feature. But then it should support the rest of the, maybe, however it is importing from the user, OVR, if it is importing the tenant schema, that is like the tenant schema is going to be development in the sense, then it will be importing the development tenant schema with the business context. That is the exact term that I wanted to say. Business context and business KPIs are primarily important. Without business context and business knowledge, any tool invocation or any data that is getting passed, it is of no use. And you cannot hardcode, this is the data that is going to come, this is the data that it is, it will be there. So business context can be anything, so it should be prepared for that particular thing.So this should become the complete platform control plane in the apps/platform of integratewise-live
+
+next apps/web to have the marketing and then contiuing with that it will have the app right? and then how do we use the apps from mcp market place and plugin market palce we have ideally everythign should be same, but since we have 3 different frontends i am confusedI think then in this case, the customer zero app what ever is being half baked should surface the ui shells completely and then it can be ported to apps/webWe need configuration manager, activation manager, discovery engine, spine network view, capablity matrix tool capablity, visuals of agents communication and tool data share and allThis auth and integration should be shared by every other repo and this can be called by any repo so one auth remains technically true\Here's my analysis on both questions:
+
+---
+
+1. Should We Separate Auth and Integration Connector Tray?
+
+Short Answer: YES — they're already architecturally separate, but the UI conflates them.
+
+Current State (Mixed)
+
+The current ConnectorTray I built conflates two distinct concerns:
+
+Concern What It Does Current Location
+
+Identity Auth WHO you are (user session, tenant context) auth-provider.tsx → Descope/Clerk
+Connector Auth WHAT you've connected (OAuth to HubSpot, Slack, etc.) connect-button.tsx → Gateway OAuth
+
+The ConnectorTray currently shows:
+
+Connected tools with status badges ← Connector auth
+
+"Add Connector" button ← Connector auth
+
+Search/filter ← Connector catalog
+
+But it does NOT show:
+
+User session status ← Identity auth (correct separation)
+
+Tenant context ← Identity auth (correct separation)
+
+Why Separation Matters
+
+Identity Auth (Descope/Clerk)
+ │
+ ├── User Session (who am I?)
+ ├── Tenant Context (which org?)
+ ├── Role/Permissions (what can I do?)
+ └── Onboarding State (am I set up?)
+
+Connector Auth (Gateway OAuth)
+ ├── HubSpot OAuth (can I access HubSpot?)
+ ├── Slack OAuth (can I access Slack?)
+ ├── GitHub OAuth (can I access GitHub?)
+ └── API Keys (can I access Salesforce?)
+
+Recommendation
+
+Keep them separate. The ConnectorTray should ONLY handle integration connectors. Identity auth stays in the header/profile block (which it already does).
+
+Current implementation is actually correct:
+
+ConnectorTray → integration connectors only ✅
+
+Header profile block → identity auth ✅
+
+auth-provider.tsx → session management ✅
+
+The only improvement needed: rename the tray to make it clearer:
+
+ConnectorTray → "Connected Tools" or "Integrations"
+
+Not "Auth" or "Connections" (which could confuse with identity auth).
+
+---
+
+2. Router-Based vs Configuration-Based Infra Bindings
+
+Short Answer: BOTH — at different layers.
+
+Architecture Layers
+
+┌─────────────────────────────────────────────────────────────┐
+│ ROUTER LAYER (Route-based) │
+│ /app/_ → AppShell │
+│ /marketplace → MarketingShell │
+│ /plugin/_ → PluginHostShell │
+│ /onboarding → OnboardingShell │
+├─────────────────────────────────────────────────────────────┤
+│ PLATFORM LAYER (Configuration-based) │
+│ PLATFORM_MODE=mock|remote │
+│ VITE_IW_API_URL=https://gateway.integratewise.ai │
+│ Clerk/Descope config │
+├─────────────────────────────────────────────────────────────┤
+│ CONNECTOR LAYER (Configuration-based) │
+│ marketplace/index.json → connector catalog │
+│ OAuth configs per provider │
+│ API key schemas per provider │
+├─────────────────────────────────────────────────────────────┤
+│ GATEWAY LAYER (Configuration-based) │
+│ wrangler.toml → D1 bindings │
+│ Secret Store → API keys │
+│ Feature flags │
+└─────────────────────────────────────────────────────────────┘
+
+For External Users
+
+Router-based bindings control:
+
+Which pages users can access
+
+Navigation structure
+
+Shell selection (Marketing vs Workspace vs Plugin)
+
+Configuration-based bindings control:
+
+Which providers are available
+
+OAuth settings per provider
+
+API key schemas
+
+Feature flags
+
+Deployment targets (dev/staging/prod)
+
+Current Implementation
+
+Layer Binding Type Example
+
+Routes Router-based routes.tsx → /app/marketplace
+Platform Configuration-based PLATFORM_MODE=mock
+Connectors Configuration-based marketplace/index.json
+Gateway Configuration-based wrangler.toml → DB binding
+
+Recommendation
+
+For external users, use configuration-based bindings:
+
+1. Connector catalog → marketplace/index.json (already done)
+
+2. OAuth configs → Gateway config (already done)
+
+3. Feature flags → wrangler.toml or D1 (partially done)
+
+4. Deployment targets → wrangler.toml per environment (already done)
+
+Router-based bindings are for internal routing only, not for external user configuration.
+
+---
+
+Summary
+
+Question Answer Action
+
+Separate auth and integration tray? Yes — keep them separate Current impl is correct; just clarify naming
+Router vs config bindings for external users? Config-based for external, router-based for internal routing Already implemented correctly
+
 The current architecture is sound. The main improvement is clarity in naming and documentation.
 
 ---
@@ -41716,22 +41476,22 @@ Every host and product surface must receive two contexts.
 
 ```ts
 interface AccessContext {
-  actorId: string
-  tenantId: string
-  workspaceId: string
-  hostId: string
-  clientId: string
+  actorId: string;
+  tenantId: string;
+  workspaceId: string;
+  hostId: string;
+  clientId: string;
 
-  roles: string[]
-  permissions: string[]
-  entitlements: string[]
+  roles: string[];
+  permissions: string[];
+  entitlements: string[];
 
-  consent: string[]
-  grants: string[]
+  consent: string[];
+  grants: string[];
 
-  connectionReferences: string[]
-  authorizedHosts: string[]
-  authorizedAgents: string[]
+  connectionReferences: string[];
+  authorizedHosts: string[];
+  authorizedAgents: string[];
 }
 ```
 
@@ -41739,27 +41499,27 @@ interface AccessContext {
 
 ```ts
 interface PlatformProjectionContext {
-  tenantId: string
-  workspaceId: string
+  tenantId: string;
+  workspaceId: string;
 
-  role: string
-  department: string
-  industry: string
-  domain: string
+  role: string;
+  department: string;
+  industry: string;
+  domain: string;
 
-  spineSchemaVersion: string
-  projectionVersion: string
+  spineSchemaVersion: string;
+  projectionVersion: string;
 
-  businessContext: unknown
-  businessKPIs: unknown[]
-  businessKnowledge: unknown[]
+  businessContext: unknown;
+  businessKPIs: unknown[];
+  businessKnowledge: unknown[];
 
-  connectedTools: unknown[]
-  connectedAgents: unknown[]
-  capabilities: unknown[]
+  connectedTools: unknown[];
+  connectedAgents: unknown[];
+  capabilities: unknown[];
 
-  memoryScope: unknown
-  governanceState: unknown
+  memoryScope: unknown;
+  governanceState: unknown;
 }
 ```
 
@@ -41776,7 +41536,7 @@ The product must not independently resolve:
 - Approval requirements
 - Canonical data authority
 
-The earlier architecture correctly established that the Spine, connectors and entities are shared while only the UI surface changes. 
+The earlier architecture correctly established that the Spine, connectors and entities are shared while only the UI surface changes.
 
 ---
 
@@ -41968,7 +41728,7 @@ Short-lived scoped grant is issued
 Approved host, Twin or agent invokes capability
 ```
 
-The tenant relationship exists once, not once per product surface. Once authorized, the same tenant connection can be projected into Web, Ops, Twin, MCP and other permitted surfaces without a second OAuth flow. 
+The tenant relationship exists once, not once per product surface. Once authorized, the same tenant connection can be projected into Web, Ops, Twin, MCP and other permitted surfaces without a second OAuth flow.
 
 ---
 
@@ -42178,7 +41938,7 @@ Invoices
 
 Tenant entities are imported, discovered, generated or mapped.
 
-The Base Spine remains available even when optional connectors are absent, while connector-specific data and actions can become unavailable or degraded. 
+The Base Spine remains available even when optional connectors are absent, while connector-specific data and actions can become unavailable or degraded.
 
 ## 9.2 Spine Fabric
 
@@ -42344,7 +42104,7 @@ Authentication scopes
 Rate limits
 ```
 
-Its output is attributed discovery state and registration proposals. Discovery cannot silently promote external structure into canonical truth. 
+Its output is attributed discovery state and registration proposals. Discovery cannot silently promote external structure into canonical truth.
 
 ## Host-aware connector projection
 
@@ -42410,7 +42170,7 @@ Declared capability
 Resolved capability
 ```
 
-The Capability Matrix resolves across tenant, workspace, role, department, industry, connector, authentication state, data availability, governance and execution runtime. 
+The Capability Matrix resolves across tenant, workspace, role, department, industry, connector, authentication state, data availability, governance and execution runtime.
 
 ---
 
@@ -42456,7 +42216,7 @@ Twin combines and validates results
 Spine, KPIs, memory, lineage and audit update
 ```
 
-Twin is the cognitive orchestrator, but it cannot directly mutate the Spine, approve its own actions, directly execute provider mutations, promote canonical memory or own credentials. 
+Twin is the cognitive orchestrator, but it cannot directly mutate the Spine, approve its own actions, directly execute provider mutations, promote canonical memory or own credentials.
 
 ---
 
@@ -42543,7 +42303,7 @@ Concurrency
 Cost controls
 ```
 
-It modifies projections and configuration proposals, not canonical truth. 
+It modifies projections and configuration proposals, not canonical truth.
 
 ## 13.4 Coworker
 
@@ -42600,7 +42360,7 @@ Required capabilities
 Approval requirement
 ```
 
-Triage is also the governed cognitive and memory-promotion path. 
+Triage is also the governed cognitive and memory-promotion path.
 
 ---
 
@@ -42864,7 +42624,7 @@ Entitlement
 × Runtime availability
 ```
 
-The Work section is adaptive. View 1 through View N are compiled from role, department, industry, domain, connected systems, source-data coverage, capabilities, lifecycle state, permissions, policies and user preferences. 
+The Work section is adaptive. View 1 through View N are compiled from role, department, industry, domain, connected systems, source-data coverage, capabilities, lifecycle state, permissions, policies and user preferences.
 
 ## Federated Platform entries
 
@@ -42895,7 +42655,7 @@ type DepartmentKey =
   | "IT_ADMIN"
   | "STUDENT_TEACHER"
   | "BIZOPS"
-  | "PERSONAL"
+  | "PERSONAL";
 ```
 
 The workbench is resolved using:
@@ -42929,7 +42689,7 @@ Tenant
 Effective Workbench
 ```
 
-The Workbench is an operating surface rather than a dashboard. The sidebar selects projections over the same Spine, and the role, department and industry dimensions control what data and operations surface. 
+The Workbench is an operating surface rather than a dashboard. The sidebar selects projections over the same Spine, and the role, department and industry dimensions control what data and operations surface.
 
 All twelve domains share the same shell. Only these change:
 
@@ -43124,7 +42884,7 @@ Shared execution
 Projection Engine
 ```
 
-External AI surfaces receive semantic business tools rather than raw Spine or database primitives. Consequential writes still follow preparation, review, approval, execution and canonical reconciliation. 
+External AI surfaces receive semantic business tools rather than raw Spine or database primitives. Consequential writes still follow preparation, review, approval, execution and canonical reconciliation.
 
 ---
 
@@ -43610,50 +43370,50 @@ Every surface must receive the same base envelope:
 ```ts
 interface IntegrateWiseSurfaceContext {
   access: {
-    actorId: string
-    tenantId: string
-    workspaceId: string
-    hostId: string
+    actorId: string;
+    tenantId: string;
+    workspaceId: string;
+    hostId: string;
 
-    roles: string[]
-    permissions: string[]
-    entitlements: string[]
-    grants: string[]
-  }
+    roles: string[];
+    permissions: string[];
+    entitlements: string[];
+    grants: string[];
+  };
 
   projection: {
-    product: string
-    domain?: string
-    role?: string
-    department?: string
-    industry?: string
-    projectionVersion: string
-  }
+    product: string;
+    domain?: string;
+    role?: string;
+    department?: string;
+    industry?: string;
+    projectionVersion: string;
+  };
 
   spine: {
-    schemaVersion: string
-    businessContext: unknown
-    entities: unknown[]
-    relationships: unknown[]
-    events: unknown[]
-    kpis: unknown[]
-    knowledge: unknown[]
-    memory: unknown[]
-  }
+    schemaVersion: string;
+    businessContext: unknown;
+    entities: unknown[];
+    relationships: unknown[];
+    events: unknown[];
+    kpis: unknown[];
+    knowledge: unknown[];
+    memory: unknown[];
+  };
 
   runtime: {
-    connectedTools: unknown[]
-    connectedAgents: unknown[]
-    capabilities: unknown[]
-    approvals: unknown[]
-    featureAvailability: unknown[]
-  }
+    connectedTools: unknown[];
+    connectedAgents: unknown[];
+    capabilities: unknown[];
+    approvals: unknown[];
+    featureAvailability: unknown[];
+  };
 
   navigation: {
-    work: unknown[]
-    platform: unknown[]
-    administration: unknown[]
-  }
+    work: unknown[];
+    platform: unknown[];
+    administration: unknown[];
+  };
 }
 ```
 
@@ -43795,7 +43555,7 @@ Package
 Distribution artifact
 ```
 
-The prior platform doctrine supports this boundary: frontends share the same Spine, connectors and entities, and differ only in their UI surfaces. 
+The prior platform doctrine supports this boundary: frontends share the same Spine, connectors and entities, and differ only in their UI surfaces.
 
 ---
 
@@ -43821,18 +43581,19 @@ A pre-existing syntax error in "ooda-buttons.tsx" on the main branch is the sole
 12:13 AM
 The sequence of implementation should prioritize: 1. Authentication and Connector Projections (based on host-connected projections, our MCP, and a single authentication), followed by 2. Onboarding, and then 3. The full platform. Subsequently, all other applications will share the same architecture, encompassing Operations, Sales, Customer Success, Technical Account Success, RevOps, Marketing, and Content. Three distinct user profiles—Developer, Customer Zero, and External Users—will be established. The MCP pool will be accessible exclusively to internal developers and Customer Zero users; all other users will have MCP access only. Every product interface must integrate with the platform and authentication for shared data access. Products are essentially projections, operating with Authentication and Connectors.
 The proposed structure includes:
+
 - 1. Onboarding
 - 2. Platform
 - 3. Microfrontends: The aforementioned three components (Authentication + Connector, Onboarding, Platform) will function as microfrontends, with other services invoking them. These can either be separate deployments or integrated as follows:
-   - Platform + Web as a microfrontend
-   - Platform + Operations as a microfrontend
+  - Platform + Web as a microfrontend
+  - Platform + Operations as a microfrontend
 - 4. Web
 - 5. Marketing
 - 6. Documentation
 - 7. Operations
-IntegrateWise Platform - Final Framing
-Platform Definition:
-IntegrateWise is a tenant-aware business operating system that unifies a semantic Spine, a Twin Orchestrator, bounded AI agents, governed capabilities, inherited connections, business context, knowledge, KPIs, memory, and operational control into a single platform. It is designed not as a generic AI assistant nor as a system hardcoded to a single business domain. Instead, it adapts to each tenant by importing and resolving:
+     IntegrateWise Platform - Final Framing
+     Platform Definition:
+     IntegrateWise is a tenant-aware business operating system that unifies a semantic Spine, a Twin Orchestrator, bounded AI agents, governed capabilities, inherited connections, business context, knowledge, KPIs, memory, and operational control into a single platform. It is designed not as a generic AI assistant nor as a system hardcoded to a single business domain. Instead, it adapts to each tenant by importing and resolving:
 - Tenant schema
 - Business context
 - Business terminology
@@ -43843,47 +43604,49 @@ IntegrateWise is a tenant-aware business operating system that unifies a semanti
 - Available tools and capabilities
 - Existing connection authorities
 - Governance and approval policies
+
 1. Platform Architecture:
-IntegrateWise
-├── "apps/web"
-│ ├── Public marketing
-│ ├── Authenticated business application
-│ ├── Customer Zero tenant
-│ ├── Role-based workbenches
-│ ├── Marketplace projections
-│ ├── Coworker experience
-│ └── Business-user Twin interface
-├── "apps/platform"
-│ ├── Twin Orchestrator
-│ ├── Platform Agents
-│ ├── Tenant Spine
-│ ├── Business Context
-│ ├── Business KPIs
-│ ├── Business Knowledge
-│ ├── Configuration Manager
-│ ├── Activation Manager
-│ ├── Discovery Engine
-│ ├── Capability Management
-│ ├── Agent Management
-│ ├── Memory and Continuity
-│ ├── Governance
-│ ├── Deployments
-│ └── Observability
-└── One Auth + Connectors
-├── Authentication
-├── Tenant identity
-├── Host authorization
-├── Consent and grants
-├── Connector marketplace
-├── Connection discovery
-├── Connection references
-├── Capability discovery
-├── Connected-tool matrix
-├── Tool-capability matrix
-├── MCP projections
-└── Shared access for every host
+   IntegrateWise
+   ├── "apps/web"
+   │ ├── Public marketing
+   │ ├── Authenticated business application
+   │ ├── Customer Zero tenant
+   │ ├── Role-based workbenches
+   │ ├── Marketplace projections
+   │ ├── Coworker experience
+   │ └── Business-user Twin interface
+   ├── "apps/platform"
+   │ ├── Twin Orchestrator
+   │ ├── Platform Agents
+   │ ├── Tenant Spine
+   │ ├── Business Context
+   │ ├── Business KPIs
+   │ ├── Business Knowledge
+   │ ├── Configuration Manager
+   │ ├── Activation Manager
+   │ ├── Discovery Engine
+   │ ├── Capability Management
+   │ ├── Agent Management
+   │ ├── Memory and Continuity
+   │ ├── Governance
+   │ ├── Deployments
+   │ └── Observability
+   └── One Auth + Connectors
+   ├── Authentication
+   ├── Tenant identity
+   ├── Host authorization
+   ├── Consent and grants
+   ├── Connector marketplace
+   ├── Connection discovery
+   ├── Connection references
+   ├── Capability discovery
+   ├── Connected-tool matrix
+   ├── Tool-capability matrix
+   ├── MCP projections
+   └── Shared access for every host
 2. One Auth + Connectors:
-One Auth + Connectors serves as the universal layer for identity, connection, discovery, and capability access. Its functionality extends beyond "apps/platform", making it consumable by:
+   One Auth + Connectors serves as the universal layer for identity, connection, discovery, and capability access. Its functionality extends beyond "apps/platform", making it consumable by:
+
 - "apps/web"
 - "apps/platform"
 - Twin Orchestrator
@@ -43895,7 +43658,7 @@ One Auth + Connectors serves as the universal layer for identity, connection, di
 - External applications
 - Customer systems
 - Agent runtimes
-Universal Surfaces:
+  Universal Surfaces:
 - "/auth"
 - "/marketplace"
 - "/connectors"
@@ -43907,7 +43670,7 @@ Universal Surfaces:
 - "/hosts"
 - "/grants"
 - "/activity"
-One Auth Responsibilities:
+  One Auth Responsibilities:
 - Identity
 - Tenant and workspace context
 - Client applications
@@ -43918,7 +43681,7 @@ One Auth Responsibilities:
 - Scoped grants
 - Host access
 - Audit
-Connector Responsibilities:
+  Connector Responsibilities:
 - Connector catalog
 - Marketplace
 - Connection discovery
@@ -43930,15 +43693,17 @@ Connector Responsibilities:
 - Capability discovery
 - Host assignments
 - Revocation
+
 3. Connections are Inherited, Not Owned:
-IntegrateWise avoids creating duplicate provider connections for each project. Connections remain under the ownership of an approved authority:
+   IntegrateWise avoids creating duplicate provider connections for each project. Connections remain under the ownership of an approved authority:
+
 - Vercel team
 - Tenant account
 - Descope connection
 - Enterprise vault
 - Provider broker
 - Approved external authority
-IntegrateWise stores only:
+  IntegrateWise stores only:
 - Connection reference
 - Provider identity
 - Authority identity
@@ -43950,13 +43715,14 @@ IntegrateWise stores only:
 - Authorized hosts
 - Authorized agents
 - Usage and audit records
-IntegrateWise does not distribute:
+  IntegrateWise does not distribute:
 - Raw API keys
 - OAuth refresh tokens
 - Provider credentials
 - Secret environment variables
 - Host-owned credentials
-Connection Flow:
+  Connection Flow:
+
 1. Tenant or Vercel owns connection.
 2. One Auth + Connectors discovers it.
 3. Connection reference is registered.
@@ -43964,28 +43730,29 @@ Connection Flow:
 5. Tenant policy evaluates access.
 6. Short-lived scoped grant is issued.
 7. Twin or approved host invokes capability.
-4. Tenant Spine:
-The Tenant Spine forms the semantic and operational bedrock of the platform.
-Tenant Spine
-├── Generic Spine Schema
-├── Tenant Schema
-├── Source Schemas
-├── Entity Types
-├── Entities
-├── Relationships
-├── Events
-├── Business Context
-├── Business Knowledge
-├── Business Processes
-├── Business Objectives
-├── Business KPIs
-├── Capability Bindings
-├── Agent Bindings
-├── Schema Mappings
-├── Lineage
-├── Memory
-└── Operational State
-The Spine must maintain its generic nature. While it may support development as a primary domain pack, it cannot assume that all tenants utilize:
+8. Tenant Spine:
+   The Tenant Spine forms the semantic and operational bedrock of the platform.
+   Tenant Spine
+   ├── Generic Spine Schema
+   ├── Tenant Schema
+   ├── Source Schemas
+   ├── Entity Types
+   ├── Entities
+   ├── Relationships
+   ├── Events
+   ├── Business Context
+   ├── Business Knowledge
+   ├── Business Processes
+   ├── Business Objectives
+   ├── Business KPIs
+   ├── Capability Bindings
+   ├── Agent Bindings
+   ├── Schema Mappings
+   ├── Lineage
+   ├── Memory
+   └── Operational State
+   The Spine must maintain its generic nature. While it may support development as a primary domain pack, it cannot assume that all tenants utilize:
+
 - Accounts
 - Opportunities
 - Tickets
@@ -43993,9 +43760,11 @@ The Spine must maintain its generic nature. While it may support development as 
 - Deployments
 - Campaigns
 - Invoices
-All domain entities are defined, imported, generated, or mapped by the tenant.
+  All domain entities are defined, imported, generated, or mapped by the tenant.
+
 5. Business Context is Mandatory:
-No tool, capability, or agent should operate solely on raw data. Every meaningful operation must resolve:
+   No tool, capability, or agent should operate solely on raw data. Every meaningful operation must resolve:
+
 - Tenant
 - Workspace
 - Actor
@@ -44008,10 +43777,12 @@ No tool, capability, or agent should operate solely on raw data. Every meaningfu
 - Applicable policies
 - Available capabilities
 - Connection authority
-The operating sequence is:
-Intent → Tenant context → Business context → Entity context → KPI context → Knowledge context → Capability resolution → Policy evaluation → Execution → Spine reconciliation → Memory and audit.
+  The operating sequence is:
+  Intent → Tenant context → Business context → Entity context → KPI context → Knowledge context → Capability resolution → Policy evaluation → Execution → Spine reconciliation → Memory and audit.
+
 6. Twin Orchestrator:
-The Twin Orchestrator serves as the platform's central intelligence and coordination layer, distinct from a generic chatbot. It manages:
+   The Twin Orchestrator serves as the platform's central intelligence and coordination layer, distinct from a generic chatbot. It manages:
+
 - Intent interpretation
 - Context resolution
 - Agent selection
@@ -44025,34 +43796,36 @@ The Twin Orchestrator serves as the platform's central intelligence and coordina
 - Result reconciliation
 - Memory updates
 - User explanation
-Twin Operating Flow:
-User, host, event, or system request
-↓
-Triage
-↓
-Twin resolves tenant and business context
-↓
-Twin creates a governed execution plan
-↓
-Twin delegates bounded work
-↓
-Platform agents and capabilities execute
-↓
-Twin combines and validates results
-↓
-Spine, KPIs, memory, and audit are updated
-All platform-agent runs must remain synchronized with the Twin. No platform agent should function as a separate, independent assistant.
+  Twin Operating Flow:
+  User, host, event, or system request
+  ↓
+  Triage
+  ↓
+  Twin resolves tenant and business context
+  ↓
+  Twin creates a governed execution plan
+  ↓
+  Twin delegates bounded work
+  ↓
+  Platform agents and capabilities execute
+  ↓
+  Twin combines and validates results
+  ↓
+  Spine, KPIs, memory, and audit are updated
+  All platform-agent runs must remain synchronized with the Twin. No platform agent should function as a separate, independent assistant.
+
 7. Five Bounded Platform Agents:
-The platform incorporates five platform agents operating under the Twin Orchestrator.
-Twin Orchestrator
-├── Schema Generator
-├── Schema Orchestrator
-├── Adaptive Auto-Tuner
-├── Coworker
-└── Triage
-7.1. Schema Generator:
-Purpose: To convert discovered technical structures into proposed tenant schema definitions.
-Responsibilities:
+   The platform incorporates five platform agents operating under the Twin Orchestrator.
+   Twin Orchestrator
+   ├── Schema Generator
+   ├── Schema Orchestrator
+   ├── Adaptive Auto-Tuner
+   ├── Coworker
+   └── Triage
+   7.1. Schema Generator:
+   Purpose: To convert discovered technical structures into proposed tenant schema definitions.
+   Responsibilities:
+
 - Inspect source schemas
 - Detect entities and fields
 - Detect relationships
@@ -44062,10 +43835,10 @@ Responsibilities:
 - Detect duplicates
 - Assign confidence scores
 - Identify ambiguity
-It generates proposals but does not activate schemas.
-7.2. Schema Orchestrator:
-Purpose: To manage the complete lifecycle of tenant schema integration and evolution.
-Responsibilities:
+  It generates proposals but does not activate schemas.
+  7.2. Schema Orchestrator:
+  Purpose: To manage the complete lifecycle of tenant schema integration and evolution.
+  Responsibilities:
 - Coordinate discovery
 - Invoke Schema Generator
 - Compare against active tenant schema
@@ -44078,8 +43851,8 @@ Responsibilities:
 - Coordinate review and approval
 - Activate schema versions
 - Rollback schema versions
-7.3. Adaptive Auto-Tuner:
-Purpose: To continuously improve platform behavior under governance. It can tune:
+  7.3. Adaptive Auto-Tuner:
+  Purpose: To continuously improve platform behavior under governance. It can tune:
 - Model selection
 - Prompt configuration
 - Tool ordering
@@ -44092,11 +43865,11 @@ Purpose: To continuously improve platform behavior under governance. It can tune
 - Caching
 - Concurrency
 - Cost controls
-Operating Lifecycle:
-Observe → Recommend → Simulate → Canary → Approve → Apply → Monitor → Roll back.
-High-impact changes require approval.
-7.4. Coworker:
-Purpose: To provide a role-aware and category-aware collaboration experience for users. The Coworker adapts to:
+  Operating Lifecycle:
+  Observe → Recommend → Simulate → Canary → Approve → Apply → Monitor → Roll back.
+  High-impact changes require approval.
+  7.4. Coworker:
+  Purpose: To provide a role-aware and category-aware collaboration experience for users. The Coworker adapts to:
 - User role
 - Department
 - Business process
@@ -44107,17 +43880,17 @@ Purpose: To provide a role-aware and category-aware collaboration experience for
 - Available capabilities
 - Recent work
 - Tenant terminology
-Examples:
+  Examples:
 - Sales Coworker
 - Finance Coworker
 - Engineering Coworker
 - Customer Success Coworker
 - Operations Coworker
 - Platform Administrator Coworker
-The Coworker submits structured intent to Twin; it does not independently use unrestricted tools.
-7.5. Triage:
-Purpose: To classify, prioritize, enrich, and route incoming work.
-Inputs may include:
+  The Coworker submits structured intent to Twin; it does not independently use unrestricted tools.
+  7.5. Triage:
+  Purpose: To classify, prioritize, enrich, and route incoming work.
+  Inputs may include:
 - User requests
 - Emails
 - Tickets
@@ -44129,7 +43902,7 @@ Inputs may include:
 - Approval requests
 - Deployment events
 - Discovery events
-Outputs include:
+  Outputs include:
 - Category
 - Business function
 - Priority
@@ -44141,29 +43914,31 @@ Outputs include:
 - Recommended agent
 - Required capabilities
 - Approval requirement
+
 8. Category-Specific Agents:
-Beyond the five platform agents, business agents must be category-specific. There should be no unrestricted generic agent.
-Category → Business function → Agent definition → Entity access → Knowledge access → KPI relationships → Capability assignments → Policies → Runtime
-Examples:
-Sales
-├── Account Research Agent
-├── Opportunity Qualification Agent
-└── Forecast Review Agent
-Engineering
-├── Pull Request Review Agent
-├── Incident Triage Agent
-└── Deployment Verification Agent
-Finance
-├── Revenue Reconciliation Agent
-├── Invoice Review Agent
-└── Cash Forecast Agent
-Customer Success
-├── Account Health Agent
-├── Renewal Risk Agent
-└── Escalation Agent
-These category agents should always operate under Twin supervision.
+   Beyond the five platform agents, business agents must be category-specific. There should be no unrestricted generic agent.
+   Category → Business function → Agent definition → Entity access → Knowledge access → KPI relationships → Capability assignments → Policies → Runtime
+   Examples:
+   Sales
+   ├── Account Research Agent
+   ├── Opportunity Qualification Agent
+   └── Forecast Review Agent
+   Engineering
+   ├── Pull Request Review Agent
+   ├── Incident Triage Agent
+   └── Deployment Verification Agent
+   Finance
+   ├── Revenue Reconciliation Agent
+   ├── Invoice Review Agent
+   └── Cash Forecast Agent
+   Customer Success
+   ├── Account Health Agent
+   ├── Renewal Risk Agent
+   └── Escalation Agent
+   These category agents should always operate under Twin supervision.
 9. Capability Model:
-A capability is defined beyond just a tool name. Each capability must declare:
+   A capability is defined beyond just a tool name. Each capability must declare:
+
 - Provider
 - Connection requirement
 - Input schema
@@ -44180,43 +43955,45 @@ A capability is defined beyond just a tool name. Each capability must declare:
 - Supported hosts
 - Supported agents
 - Environment availability
-Effective capability access is calculated as:
-Declared agent or host capability ∩ Tenant available capability ∩ Inherited connection scope ∩ User or agent permission ∩ Host compatibility ∩ Environment policy ∩ Risk policy ∩ Approval policy
+  Effective capability access is calculated as:
+  Declared agent or host capability ∩ Tenant available capability ∩ Inherited connection scope ∩ User or agent permission ∩ Host compatibility ∩ Environment policy ∩ Risk policy ∩ Approval policy
+
 10. Platform Control-Plane Surfaces:
-"apps/platform" should manage:
-"/platform"
-├── "/twin"
-├── "/agents"
-│ ├── "/agents/schema-generator"
-│ ├── "/agents/schema-orchestrator"
-│ ├── "/agents/adaptive-auto-tuner"
-│ ├── "/agents/coworker"
-│ └── "/agents/triage"
-├── "/spine"
-│ ├── "/spine/schema"
-│ ├── "/spine/business-context"
-│ ├── "/spine/kpis"
-│ ├── "/spine/knowledge"
-│ ├── "/spine/mappings"
-│ └── "/spine/lineage"
-├── "/configuration"
-├── "/activation"
-├── "/discovery"
-├── "/capabilities"
-├── "/capability-matrix"
-├── "/connected-tool-matrix"
-├── "/tool-capability-matrix"
-├── "/memory"
-├── "/deployments"
-├── "/governance"
-├── "/approvals"
-├── "/observability"
-├── "/agent-communication"
-├── "/tool-executions"
-└── "/data-sharing"
+    "apps/platform" should manage:
+    "/platform"
+    ├── "/twin"
+    ├── "/agents"
+    │ ├── "/agents/schema-generator"
+    │ ├── "/agents/schema-orchestrator"
+    │ ├── "/agents/adaptive-auto-tuner"
+    │ ├── "/agents/coworker"
+    │ └── "/agents/triage"
+    ├── "/spine"
+    │ ├── "/spine/schema"
+    │ ├── "/spine/business-context"
+    │ ├── "/spine/kpis"
+    │ ├── "/spine/knowledge"
+    │ ├── "/spine/mappings"
+    │ └── "/spine/lineage"
+    ├── "/configuration"
+    ├── "/activation"
+    ├── "/discovery"
+    ├── "/capabilities"
+    ├── "/capability-matrix"
+    ├── "/connected-tool-matrix"
+    ├── "/tool-capability-matrix"
+    ├── "/memory"
+    ├── "/deployments"
+    ├── "/governance"
+    ├── "/approvals"
+    ├── "/observability"
+    ├── "/agent-communication"
+    ├── "/tool-executions"
+    └── "/data-sharing"
 11. Management Domains:
-The platform should manage the following domains:
-Business semantics:
+    The platform should manage the following domains:
+    Business semantics:
+
 - Tenant schema
 - Business context
 - Business knowledge
@@ -44224,7 +44001,7 @@ Business semantics:
 - Business processes
 - Business terminology
 - Business KPIs
-Integrations and capabilities:
+  Integrations and capabilities:
 - Discovery
 - Connection references
 - Configuration
@@ -44233,7 +44010,7 @@ Integrations and capabilities:
 - Capability assignments
 - Host projections
 - Tool matrices
-Intelligence:
+  Intelligence:
 - Twin Orchestrator
 - Five platform agents
 - Category agents
@@ -44241,7 +44018,7 @@ Intelligence:
 - Agent policies
 - Agent evaluations
 - Agent deployments
-Continuity:
+  Continuity:
 - Working memory
 - Task memory
 - Entity memory
@@ -44249,7 +44026,7 @@ Continuity:
 - Operational memory
 - Historical decisions
 - Lessons learned
-Governance:
+  Governance:
 - Permissions
 - Policies
 - Approvals
@@ -44258,7 +44035,7 @@ Governance:
 - Consent
 - Grants
 - Audit
-Operations:
+  Operations:
 - Agent communication
 - Tool executions
 - Data sharing
@@ -44268,33 +44045,37 @@ Operations:
 - Failures
 - Traces
 - KPI influence
+
 12. Customer Zero:
-Customer Zero will be the first fully configured internal tenant, utilizing the same platform as all other tenants.
-Customer Zero = Tenant configuration + Business context + Tenant schema + KPI definitions + Knowledge + Category agents + Workbenches + Connection references.
-It should not remain a separate product architecture. The existing Customer Zero UI can serve as a proving ground until its shells and workflows are extracted into:
+    Customer Zero will be the first fully configured internal tenant, utilizing the same platform as all other tenants.
+    Customer Zero = Tenant configuration + Business context + Tenant schema + KPI definitions + Knowledge + Category agents + Workbenches + Connection references.
+    It should not remain a separate product architecture. The existing Customer Zero UI can serve as a proving ground until its shells and workflows are extracted into:
+
 - "apps/web"
 - "apps/platform"
 - Shared UI packages
+
 13. Final Operating Model:
 1. Tenant defines business context.
-2. Tenant Spine represents the business.
-3. One Auth + Connectors resolves identity and inherited access.
-4. Capability Matrix determines effective capabilities.
-5. Triage classifies incoming work.
-6. Twin Orchestrator plans and supervises.
-7. Platform or category agents perform bounded functions.
-8. Brokered tools execute through inherited connections.
-9. Twin reconciles results into the Spine.
-10. Business KPIs, memory, lineage, and audit are updated.
-Canonical Platform Statement:
-IntegrateWise is a tenant-aware business execution and intelligence platform. One Auth + Connectors provides universal identity, inherited connection access, discovery, and governed capabilities. The Tenant Spine provides business meaning through schema, context, knowledge, and KPIs. The Twin Orchestrator coordinates five bounded platform agents and category-specific business agents. All execution remains contextual, governed, observable, and synchronized through the Twin rather than through independent generic agents.
-This framework will serve as the canonical architectural statement for the repository README, platform specification, and v0 UI direction. With the V0 platform, OAuth connector, and connection infrastructure now defined, I request a prompt to develop the App Shell. This App Shell will create workbenches for the 12 departments, leveraging the existing schema (Excel-based role mapping and other fields). The prompt should focus on generating the UI for these workbenches, encompassing features, business context, personal work, platform-related features, and admin-related features. Platform and admin features will be inherited from the platform workbench, with their UI presented there. Connectors, projections, authentication, and the Spine schema will also be inherited from the platform. The Spine itself will be inherited, while memory, including agentic memory, will be owned by the repository.
-I could not retrieve the original Excel file, but the repository clearly outlines the canonical 12-domain configuration and specifies that the current role projection supersedes the earlier context lens, utilizing the comprehensive Excel-based role mapping. The projection is determined by role, department, industry, depth, Twin tier, and entitlements; department expansion is intended to be configuration-only.
-Use this prompt for v0:
-Build the IntegrateWise Schema-Driven Role Workbench App Shell
-Create the complete frontend-only authenticated application shell and role-based workbenches for "apps/web" within the "integratewise-live" monorepo. This effort follows the completion of the universal One Auth + Connectors Platform UI. Do not build another authentication system, connector manager, Projection Engine, Spine engine, schema generator, capability service, or platform backend. The application must consume these systems as inherited platform contracts.
-Primary Objective:
-Create one configurable IntegrateWise application shell that generates role-aware workbenches for the 12 canonical schema domains. The same shell must support:
+1. Tenant Spine represents the business.
+1. One Auth + Connectors resolves identity and inherited access.
+1. Capability Matrix determines effective capabilities.
+1. Triage classifies incoming work.
+1. Twin Orchestrator plans and supervises.
+1. Platform or category agents perform bounded functions.
+1. Brokered tools execute through inherited connections.
+1. Twin reconciles results into the Spine.
+1. Business KPIs, memory, lineage, and audit are updated.
+   Canonical Platform Statement:
+   IntegrateWise is a tenant-aware business execution and intelligence platform. One Auth + Connectors provides universal identity, inherited connection access, discovery, and governed capabilities. The Tenant Spine provides business meaning through schema, context, knowledge, and KPIs. The Twin Orchestrator coordinates five bounded platform agents and category-specific business agents. All execution remains contextual, governed, observable, and synchronized through the Twin rather than through independent generic agents.
+   This framework will serve as the canonical architectural statement for the repository README, platform specification, and v0 UI direction. With the V0 platform, OAuth connector, and connection infrastructure now defined, I request a prompt to develop the App Shell. This App Shell will create workbenches for the 12 departments, leveraging the existing schema (Excel-based role mapping and other fields). The prompt should focus on generating the UI for these workbenches, encompassing features, business context, personal work, platform-related features, and admin-related features. Platform and admin features will be inherited from the platform workbench, with their UI presented there. Connectors, projections, authentication, and the Spine schema will also be inherited from the platform. The Spine itself will be inherited, while memory, including agentic memory, will be owned by the repository.
+   I could not retrieve the original Excel file, but the repository clearly outlines the canonical 12-domain configuration and specifies that the current role projection supersedes the earlier context lens, utilizing the comprehensive Excel-based role mapping. The projection is determined by role, department, industry, depth, Twin tier, and entitlements; department expansion is intended to be configuration-only.
+   Use this prompt for v0:
+   Build the IntegrateWise Schema-Driven Role Workbench App Shell
+   Create the complete frontend-only authenticated application shell and role-based workbenches for "apps/web" within the "integratewise-live" monorepo. This effort follows the completion of the universal One Auth + Connectors Platform UI. Do not build another authentication system, connector manager, Projection Engine, Spine engine, schema generator, capability service, or platform backend. The application must consume these systems as inherited platform contracts.
+   Primary Objective:
+   Create one configurable IntegrateWise application shell that generates role-aware workbenches for the 12 canonical schema domains. The same shell must support:
+
 - Personal work
 - Department work
 - Cross-department business context
@@ -44307,9 +44088,11 @@ Create one configurable IntegrateWise application shell that generates role-awar
 - Operational memory
 - Inherited platform features
 - Inherited administration features
-The product must not appear as 12 separately designed applications. It must function as a single operating system whose navigation, sections, metrics, entities, actions, tools, agents, and depth adapt according to the active projection.
+  The product must not appear as 12 separately designed applications. It must function as a single operating system whose navigation, sections, metrics, entities, actions, tools, agents, and depth adapt according to the active projection.
+
 1. Architectural Boundary:
-This "apps/web" UI exclusively owns the creation of frontend surfaces for:
+   This "apps/web" UI exclusively owns the creation of frontend surfaces for:
+
 - Authenticated App Shell
 - Personal Workbench
 - Department Workbenches
@@ -44328,8 +44111,8 @@ This "apps/web" UI exclusively owns the creation of frontend surfaces for:
 - User Notifications
 - Personal Activity
 - Approvals (Presented in Work Context)
-Inherited from One Auth + Connectors Platform:
-The UI must assume these are provided through typed projections:
+  Inherited from One Auth + Connectors Platform:
+  The UI must assume these are provided through typed projections:
 - Authentication and session
 - User identity
 - Tenant and workspace context
@@ -44352,40 +44135,41 @@ The UI must assume these are provided through typed projections:
 - Platform policies
 - Platform feature availability
 - Administration feature availability
-Do not implement their backend behavior. Create mock adapters and mock responses that represent these inherited contracts.
-Platform and Administration Features:
-Platform and administration UI must be visible within the app shell when permitted by the projection. However, treat them as inherited or federated modules. Do not duplicate the complete platform control plane in "apps/web". Utilize route slots, launch cards, summaries, embedded previews, and inherited navigation entries for:
-Platform
-├── Integration Manager
-├── Discovery Engine
-├── Configuration Manager
-├── Activation Manager
-├── Capabilities
-├── Capability Matrix
-├── Connected Tool Matrix
-├── Tool Capability Matrix
-├── Tenant Spine
-├── Business Context Studio
-├── KPI Studio
-├── Agent Control Plane
-├── Deployments
-├── Governance
-└── Observability
-Administration
-├── Organization
-├── Workspaces
-├── Users
-├── Teams
-├── Roles
-├── Permissions
-├── Policies
-├── Billing
-├── API Keys
-├── Security
-└── Audit
-The app shell should render these only when returned by the mock projection.
+  Do not implement their backend behavior. Create mock adapters and mock responses that represent these inherited contracts.
+  Platform and Administration Features:
+  Platform and administration UI must be visible within the app shell when permitted by the projection. However, treat them as inherited or federated modules. Do not duplicate the complete platform control plane in "apps/web". Utilize route slots, launch cards, summaries, embedded previews, and inherited navigation entries for:
+  Platform
+  ├── Integration Manager
+  ├── Discovery Engine
+  ├── Configuration Manager
+  ├── Activation Manager
+  ├── Capabilities
+  ├── Capability Matrix
+  ├── Connected Tool Matrix
+  ├── Tool Capability Matrix
+  ├── Tenant Spine
+  ├── Business Context Studio
+  ├── KPI Studio
+  ├── Agent Control Plane
+  ├── Deployments
+  ├── Governance
+  └── Observability
+  Administration
+  ├── Organization
+  ├── Workspaces
+  ├── Users
+  ├── Teams
+  ├── Roles
+  ├── Permissions
+  ├── Policies
+  ├── Billing
+  ├── API Keys
+  ├── Security
+  └── Audit
+  The app shell should render these only when returned by the mock projection.
+
 2. Canonical Projection Model:
-The UI must be generated from a s
+   The UI must be generated from a s
 
 ---
 
@@ -44397,7 +44181,7 @@ One contradiction in the pasted framework should be removed before implementatio
 
 **`apps/web` must not own canonical, operational, or agentic memory.** It may own only drafts, filters, layout preferences, unsaved notes, and other ephemeral UI state. Canonical memory, agent memory, promotion, continuity, and reconciliation remain Platform capabilities and are projected into every product surface.
 
-The source architecture supports the rest of the framing: the global navigation is stable, `Work` is compiled from role, department, industry, connected systems, capabilities, data availability, policies, and preferences, while Platform and Administration visibility is projected by permissions and activation state. 
+The source architecture supports the rest of the framing: the global navigation is stable, `Work` is compiled from role, department, industry, connected systems, capabilities, data availability, policies, and preferences, while Platform and Administration visibility is projected by permissions and activation state.
 
 Use the following as the definitive implementation prompt.
 
@@ -44550,13 +44334,7 @@ effective Platform experience
 Example host modes:
 
 ```ts
-type PlatformHostMode =
-  | "web"
-  | "ops"
-  | "customer-zero"
-  | "marketplace"
-  | "embedded"
-  | "external"
+type PlatformHostMode = "web" | "ops" | "customer-zero" | "marketplace" | "embedded" | "external";
 ```
 
 ---
@@ -45227,12 +45005,12 @@ Products must not directly import vendor SDKs.
 Product code calls contracts such as:
 
 ```ts
-platform.spine.getProjection()
-platform.capabilities.resolve()
-platform.memory.getPermittedMemory()
-platform.actions.prepare()
-platform.actions.approve()
-platform.actions.execute()
+platform.spine.getProjection();
+platform.capabilities.resolve();
+platform.memory.getPermittedMemory();
+platform.actions.prepare();
+platform.actions.approve();
+platform.actions.execute();
 ```
 
 Product code must not call:
@@ -45823,7 +45601,7 @@ type DepartmentKey =
   | "IT_ADMIN"
   | "STUDENT_TEACHER"
   | "BIZOPS"
-  | "PERSONAL"
+  | "PERSONAL";
 ```
 
 Do not build twelve unrelated applications.
@@ -45875,85 +45653,70 @@ Create typed mock contracts first, then wire them to real Platform APIs.
 ```ts
 interface WorkbenchProjection {
   context: {
-    userId: string
-    tenantId: string
-    workspaceId: string
-    hostId: string
+    userId: string;
+    tenantId: string;
+    workspaceId: string;
+    hostId: string;
 
-    role:
-      | "owner"
-      | "admin"
-      | "manager"
-      | "practitioner"
-      | "readonly"
+    role: "owner" | "admin" | "manager" | "practitioner" | "readonly";
 
-    department: DepartmentKey
-    industry: string
-    subsector?: string
+    department: DepartmentKey;
+    industry: string;
+    subsector?: string;
 
     depth: {
-      crossDepartment:
-        | "none"
-        | "summary"
-        | "operational"
-        | "strategic"
+      crossDepartment: "none" | "summary" | "operational" | "strategic";
 
-      entityDepth:
-        | "summary"
-        | "standard"
-        | "complete"
-    }
+      entityDepth: "summary" | "standard" | "complete";
+    };
 
-    twinTier:
-      | "none"
-      | "basic"
-      | "full"
+    twinTier: "none" | "basic" | "full";
 
-    entitlements: string[]
-  }
+    entitlements: string[];
+  };
 
-  navigation: NavigationSection[]
+  navigation: NavigationSection[];
 
-  personal: PersonalWorkbenchProjection
-  workbench: DepartmentWorkbenchProjection
+  personal: PersonalWorkbenchProjection;
+  workbench: DepartmentWorkbenchProjection;
 
-  businessContext: BusinessContextProjection
-  kpis: KPIProjection[]
-  entities: EntityProjection[]
-  relationships: RelationshipProjection[]
-  processes: ProcessProjection[]
-  objectives: ObjectiveProjection[]
-  knowledge: KnowledgeProjection[]
-  signals: SignalProjection[]
+  businessContext: BusinessContextProjection;
+  kpis: KPIProjection[];
+  entities: EntityProjection[];
+  relationships: RelationshipProjection[];
+  processes: ProcessProjection[];
+  objectives: ObjectiveProjection[];
+  knowledge: KnowledgeProjection[];
+  signals: SignalProjection[];
 
-  actions: ActionProjection[]
-  capabilities: CapabilityProjection[]
-  connectedTools: ConnectedToolProjection[]
-  connectedAgents: ConnectedAgentProjection[]
+  actions: ActionProjection[];
+  capabilities: CapabilityProjection[];
+  connectedTools: ConnectedToolProjection[];
+  connectedAgents: ConnectedAgentProjection[];
 
-  coworker: CoworkerProjection
-  twin: TwinProjection
-  agents: AgentProjection[]
+  coworker: CoworkerProjection;
+  twin: TwinProjection;
+  agents: AgentProjection[];
 
-  memory: PermittedMemoryProjection
+  memory: PermittedMemoryProjection;
 
-  platformFeatures: InheritedFeatureProjection[]
-  adminFeatures: InheritedFeatureProjection[]
+  platformFeatures: InheritedFeatureProjection[];
+  adminFeatures: InheritedFeatureProjection[];
 
   permissions: {
-    canRead: boolean
-    canAct: boolean
-    canApprove: boolean
-    canConfigure: boolean
-    canAdmin: boolean
-  }
+    canRead: boolean;
+    canAct: boolean;
+    canApprove: boolean;
+    canConfigure: boolean;
+    canAdmin: boolean;
+  };
 
   versions: {
-    accessVersion: string
-    schemaVersion: string
-    projectionVersion: string
-    capabilityVersion: string
-  }
+    accessVersion: string;
+    schemaVersion: string;
+    projectionVersion: string;
+    capabilityVersion: string;
+  };
 }
 ```
 
@@ -46471,7 +46234,7 @@ ObservabilityClient
 Support:
 
 ```ts
-type RuntimeMode = "mock" | "remote"
+type RuntimeMode = "mock" | "remote";
 ```
 
 The same UI components must operate against either mode without modification.
@@ -46620,7 +46383,7 @@ I’m adding the missing capability architecture now: **Tool Capabilities, Cogni
 
 You are right. The capability architecture must explicitly separate **Tool/Operational Capabilities** from **Cognitive Capabilities**. They cannot be represented as one undifferentiated capability list.
 
-The source architecture defines two distinct MCP and capability planes: operational systems answer **“what happened”**, while cognitive providers answer **“what might be true.”** Cognitive output must cross approval and truth-promotion boundaries before becoming durable Spine truth. 
+The source architecture defines two distinct MCP and capability planes: operational systems answer **“what happened”**, while cognitive providers answer **“what might be true.”** Cognitive output must cross approval and truth-promotion boundaries before becoming durable Spine truth.
 
 Add the following section to the canonical implementation prompt.
 
@@ -46663,7 +46426,7 @@ Cognitive capability
 = reasons, classifies, synthesizes, recommends or prepares something
 ```
 
-The Capability Fabric may resolve execution through tool-to-tool, memory fetch, MCP, agent-to-agent, API, workflow, browser, local runtime or human-task routes. Governance evaluates authority before Hermes coordinates execution and reconciliation. 
+The Capability Fabric may resolve execution through tool-to-tool, memory fetch, MCP, agent-to-agent, API, workflow, browser, local runtime or human-task routes. Governance evaluates authority before Hermes coordinates execution and reconciliation.
 
 ---
 
@@ -46826,7 +46589,7 @@ Permitted Spine context
 → Approve, reject or retain
 ```
 
-AI-originated plans, proposals, tool calls, generated artifacts, candidate memory, candidate knowledge and agent outcomes belong to the cognitive flow and cannot directly mutate operational truth. 
+AI-originated plans, proposals, tool calls, generated artifacts, candidate memory, candidate knowledge and agent outcomes belong to the cognitive flow and cannot directly mutate operational truth.
 
 ---
 
@@ -46979,55 +46742,47 @@ Each tool capability must declare:
 
 ```ts id="oarg0e"
 interface ToolCapabilityDefinition {
-  capabilityId: string
-  name: string
-  description: string
+  capabilityId: string;
+  name: string;
+  description: string;
 
-  plane: "operational"
-  category: string
+  plane: "operational";
+  category: string;
 
-  provider?: string
-  connectorRequirement?: string
-  connectionRequirement?: string
+  provider?: string;
+  connectorRequirement?: string;
+  connectionRequirement?: string;
 
-  supportedHosts: string[]
+  supportedHosts: string[];
   supportedExecutionModes: Array<
-    | "api"
-    | "mcp"
-    | "workflow"
-    | "browser"
-    | "human_task"
-    | "tool_to_tool"
-  >
+    "api" | "mcp" | "workflow" | "browser" | "human_task" | "tool_to_tool"
+  >;
 
-  inputSchema: unknown
-  outputSchema: unknown
+  inputSchema: unknown;
+  outputSchema: unknown;
 
-  entitiesRead: string[]
-  entitiesWritten: string[]
+  entitiesRead: string[];
+  entitiesWritten: string[];
 
-  processes: string[]
-  objectives: string[]
-  kpis: string[]
+  processes: string[];
+  objectives: string[];
+  kpis: string[];
 
-  requiredScopes: string[]
-  requiredPermissions: string[]
+  requiredScopes: string[];
+  requiredPermissions: string[];
 
-  risk: "low" | "medium" | "high" | "critical"
-  approval:
-    | "not_required"
-    | "policy_resolved"
-    | "human_required"
+  risk: "low" | "medium" | "high" | "critical";
+  approval: "not_required" | "policy_resolved" | "human_required";
 
   idempotency: {
-    required: boolean
-    strategy?: string
-  }
+    required: boolean;
+    strategy?: string;
+  };
 
   reconciliation: {
-    required: boolean
-    strategy?: string
-  }
+    required: boolean;
+    strategy?: string;
+  };
 }
 ```
 
@@ -47035,25 +46790,19 @@ A resolved tool capability must include:
 
 ```ts id="ip0qn8"
 interface ResolvedToolCapability {
-  capabilityId: string
-  implementationId?: string
+  capabilityId: string;
+  implementationId?: string;
 
-  provider?: string
-  connectionRef?: string
+  provider?: string;
+  connectionRef?: string;
 
-  state:
-    | "declared"
-    | "configured"
-    | "authenticated"
-    | "available"
-    | "degraded"
-    | "unavailable"
+  state: "declared" | "configured" | "authenticated" | "available" | "degraded" | "unavailable";
 
-  allowed: boolean
-  approvalRequired: boolean
+  allowed: boolean;
+  approvalRequired: boolean;
 
-  missingRequirements: string[]
-  health?: string
+  missingRequirements: string[];
+  health?: string;
 }
 ```
 
@@ -47092,11 +46841,11 @@ Each cognitive capability must declare:
 
 ```ts id="b0lgrk"
 interface CognitiveCapabilityDefinition {
-  capabilityId: string
-  name: string
-  description: string
+  capabilityId: string;
+  name: string;
+  description: string;
 
-  plane: "cognitive"
+  plane: "cognitive";
 
   function:
     | "observe"
@@ -47112,42 +46861,32 @@ interface CognitiveCapabilityDefinition {
     | "recommend"
     | "explain"
     | "propose"
-    | "validate"
+    | "validate";
 
-  providerTypes: Array<
-    | "model"
-    | "agent"
-    | "mcp"
-    | "search"
-    | "local"
-    | "human"
-  >
+  providerTypes: Array<"model" | "agent" | "mcp" | "search" | "local" | "human">;
 
-  supportedProviders: string[]
-  supportedModels: string[]
-  supportedAgents: string[]
+  supportedProviders: string[];
+  supportedModels: string[];
+  supportedAgents: string[];
 
-  inputSchema: unknown
-  outputSchema: unknown
+  inputSchema: unknown;
+  outputSchema: unknown;
 
-  requiredContext: string[]
-  permittedMemoryScopes: string[]
-  permittedKnowledgeScopes: string[]
+  requiredContext: string[];
+  permittedMemoryScopes: string[];
+  permittedKnowledgeScopes: string[];
 
-  evidenceRequired: boolean
-  confidenceRequired: boolean
+  evidenceRequired: boolean;
+  confidenceRequired: boolean;
 
-  outputAuthority:
-    | "ephemeral"
-    | "candidate"
-    | "review_required"
+  outputAuthority: "ephemeral" | "candidate" | "review_required";
 
-  promotionPolicy?: string
-  risk: "low" | "medium" | "high" | "critical"
+  promotionPolicy?: string;
+  risk: "low" | "medium" | "high" | "critical";
 
-  dataResidency?: string[]
-  costClass?: string
-  latencyClass?: string
+  dataResidency?: string[];
+  costClass?: string;
+  latencyClass?: string;
 }
 ```
 
@@ -47155,27 +46894,22 @@ A resolved cognitive capability must include:
 
 ```ts id="10gk4u"
 interface ResolvedCognitiveCapability {
-  capabilityId: string
+  capabilityId: string;
 
-  providerId?: string
-  modelId?: string
-  agentId?: string
+  providerId?: string;
+  modelId?: string;
+  agentId?: string;
 
-  state:
-    | "declared"
-    | "configured"
-    | "available"
-    | "degraded"
-    | "unavailable"
+  state: "declared" | "configured" | "available" | "degraded" | "unavailable";
 
-  permittedContext: string[]
-  permittedMemoryScopes: string[]
-  permittedKnowledgeScopes: string[]
+  permittedContext: string[];
+  permittedMemoryScopes: string[];
+  permittedKnowledgeScopes: string[];
 
-  evidenceRequired: boolean
-  approvalForPromotion: boolean
+  evidenceRequired: boolean;
+  approvalForPromotion: boolean;
 
-  missingRequirements: string[]
+  missingRequirements: string[];
 }
 ```
 
@@ -47189,18 +46923,18 @@ Return a capability projection with explicit planes:
 
 ```ts id="v0lrlw"
 interface CapabilityProjection {
-  toolCapabilities: ResolvedToolCapability[]
-  cognitiveCapabilities: ResolvedCognitiveCapability[]
+  toolCapabilities: ResolvedToolCapability[];
+  cognitiveCapabilities: ResolvedCognitiveCapability[];
 
   contextual: {
-    observe: string[]
-    orient: string[]
-    decide: string[]
-    act: string[]
-  }
+    observe: string[];
+    orient: string[];
+    decide: string[];
+    act: string[];
+  };
 
-  bindings: CapabilityBindingProjection[]
-  unavailable: UnavailableCapabilityProjection[]
+  bindings: CapabilityBindingProjection[];
+  unavailable: UnavailableCapabilityProjection[];
 }
 ```
 
@@ -47310,7 +47044,7 @@ Twin
 → tool, provider, workflow or agent
 ```
 
-Hermes may coordinate approved plans, invoke capabilities, manage queues, retry failures, collect evidence and initiate reconciliation. It may not bypass Capability Fabric or Governance, define truth, or promote memory. 
+Hermes may coordinate approved plans, invoke capabilities, manage queues, retry failures, collect evidence and initiate reconciliation. It may not bypass Capability Fabric or Governance, define truth, or promote memory.
 
 ---
 
@@ -47320,23 +47054,23 @@ Every Platform agent and category agent must declare both capability classes sep
 
 ```ts id="6b7m5o"
 interface AgentCapabilityAssignment {
-  agentId: string
+  agentId: string;
 
-  cognitiveCapabilities: string[]
-  toolCapabilities: string[]
+  cognitiveCapabilities: string[];
+  toolCapabilities: string[];
 
-  entityAccess: string[]
-  knowledgeAccess: string[]
-  memoryAccess: string[]
+  entityAccess: string[];
+  knowledgeAccess: string[];
+  memoryAccess: string[];
 
-  permittedHosts: string[]
-  permittedConnections: string[]
+  permittedHosts: string[];
+  permittedConnections: string[];
 
-  mayPrepareActions: boolean
-  mayRequestExecution: boolean
-  mayApprove: boolean
+  mayPrepareActions: boolean;
+  mayRequestExecution: boolean;
+  mayApprove: boolean;
 
-  policies: string[]
+  policies: string[];
 }
 ```
 
@@ -47402,19 +47136,19 @@ interface WorkbenchProjection {
   // existing context, workbench and navigation fields
 
   capabilities: {
-    tool: ResolvedToolCapability[]
-    cognitive: ResolvedCognitiveCapability[]
+    tool: ResolvedToolCapability[];
+    cognitive: ResolvedCognitiveCapability[];
 
     contextual: {
-      observe: CapabilityActionProjection[]
-      orient: CapabilityActionProjection[]
-      decide: CapabilityActionProjection[]
-      act: CapabilityActionProjection[]
-    }
-  }
+      observe: CapabilityActionProjection[];
+      orient: CapabilityActionProjection[];
+      decide: CapabilityActionProjection[];
+      act: CapabilityActionProjection[];
+    };
+  };
 
-  connectedTools: ConnectedToolProjection[]
-  connectedAgents: ConnectedAgentProjection[]
+  connectedTools: ConnectedToolProjection[];
+  connectedAgents: ConnectedAgentProjection[];
 }
 ```
 
@@ -47545,24 +47279,24 @@ The Discovery Engine must return separate discovered resources:
 
 ```ts id="8nztxd"
 interface DiscoveryEngineResponse {
-  host: HostDescriptor
+  host: HostDescriptor;
 
-  connections: ProjectedConnection[]
-  tools: DiscoveredTool[]
-  agents: DiscoveredAgent[]
-  models: DiscoveredModel[]
-  resources: DiscoveredResource[]
-  prompts: DiscoveredPrompt[]
+  connections: ProjectedConnection[];
+  tools: DiscoveredTool[];
+  agents: DiscoveredAgent[];
+  models: DiscoveredModel[];
+  resources: DiscoveredResource[];
+  prompts: DiscoveredPrompt[];
 
-  toolCapabilityCandidates: ToolCapabilityCandidate[]
-  cognitiveCapabilityCandidates: CognitiveCapabilityCandidate[]
+  toolCapabilityCandidates: ToolCapabilityCandidate[];
+  cognitiveCapabilityCandidates: CognitiveCapabilityCandidate[];
 
-  schemaCandidates: SchemaCandidate[]
-  mappingCandidates: MappingCandidate[]
+  schemaCandidates: SchemaCandidate[];
+  mappingCandidates: MappingCandidate[];
 
-  unsupported: UnsupportedResource[]
+  unsupported: UnsupportedResource[];
 
-  discoveryVersion: string
+  discoveryVersion: string;
 }
 ```
 
@@ -47576,24 +47310,24 @@ Activation must materialize both planes.
 
 ```ts id="5zj3si"
 interface ActiveWorkspaceManifest {
-  tenantId: string
-  workspaceId: string
-  hostId: string
+  tenantId: string;
+  workspaceId: string;
+  hostId: string;
 
-  activeConnections: string[]
+  activeConnections: string[];
 
-  activeToolCapabilities: string[]
-  activeCognitiveCapabilities: string[]
+  activeToolCapabilities: string[];
+  activeCognitiveCapabilities: string[];
 
-  activeTools: string[]
-  activeAgents: string[]
-  activeModels: string[]
+  activeTools: string[];
+  activeAgents: string[];
+  activeModels: string[];
 
-  memoryScopes: string[]
-  knowledgeScopes: string[]
+  memoryScopes: string[];
+  knowledgeScopes: string[];
 
-  projectionId: string
-  policySetId: string
+  projectionId: string;
+  policySetId: string;
 }
 ```
 
@@ -47667,4 +47401,5 @@ Reconciliation determines how verified outcomes update the Spine.
 This section should replace the earlier single generic capability model.
 
 ---
+
 Powered by [AI Exporter](https://saveai.net)

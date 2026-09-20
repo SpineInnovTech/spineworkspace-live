@@ -14,11 +14,7 @@
  * Spine entities (deal amounts, ticket SLA status, invoice balances, account health).
  */
 
-import type {
-  BusinessObjective,
-  BusinessGoal,
-  BusinessKPI,
-} from "../types/index";
+import type { BusinessObjective, BusinessGoal, BusinessKPI } from "../types/index";
 import type { SpineEntity, LegacyProjectionRequest } from "../types";
 
 export interface BusinessContext {
@@ -190,7 +186,8 @@ export class BusinessContextEnricher {
         {
           suffix: "obj_org_health",
           name: "Sustain High Team Velocity and Customer Satisfaction",
-          description: "Maintain organizational excellence across leadership and customer satisfaction",
+          description:
+            "Maintain organizational excellence across leadership and customer satisfaction",
           priority: "high",
           goals: [
             {
@@ -230,7 +227,8 @@ export class BusinessContextEnricher {
         {
           suffix: "obj_sales_quota",
           name: "Exceed Quarterly New-Business Pipeline Quota ($1.2M)",
-          description: "Accelerate deal qualification, reduce sales cycle days, and improve win rate",
+          description:
+            "Accelerate deal qualification, reduce sales cycle days, and improve win rate",
           priority: "critical",
           goals: [
             {
@@ -299,7 +297,8 @@ export class BusinessContextEnricher {
         {
           suffix: "obj_retention",
           name: "Maintain Customer Retention Above 95% & Zero Enterprise Churn",
-          description: "Focus on proactive intervention for at-risk accounts, onboarding speed, and QBR coverage",
+          description:
+            "Focus on proactive intervention for at-risk accounts, onboarding speed, and QBR coverage",
           priority: "critical",
           goals: [
             {
@@ -368,7 +367,8 @@ export class BusinessContextEnricher {
         {
           suffix: "obj_cash_flow",
           name: "Optimize Working Capital & Operating Cash Collections",
-          description: "Accelerate invoice collection, lower DSO, and maintain gross margins above 80%",
+          description:
+            "Accelerate invoice collection, lower DSO, and maintain gross margins above 80%",
           priority: "critical",
           goals: [
             {
@@ -437,7 +437,8 @@ export class BusinessContextEnricher {
         {
           suffix: "obj_support_sla",
           name: "Deliver World-Class Support with Sub-15 Minute SLA Response",
-          description: "Exceed SLA response thresholds on critical incidents and maintain CSAT > 92%",
+          description:
+            "Exceed SLA response thresholds on critical incidents and maintain CSAT > 92%",
           priority: "critical",
           goals: [
             {
@@ -506,7 +507,8 @@ export class BusinessContextEnricher {
         {
           suffix: "obj_pipeline_gen",
           name: "Generate $3.5M Sourced Qualified Pipeline with Efficient CAC",
-          description: "Drive multi-channel acquisition, improve content conversions, and scale ROAS",
+          description:
+            "Drive multi-channel acquisition, improve content conversions, and scale ROAS",
           priority: "critical",
           goals: [
             {
@@ -685,7 +687,8 @@ export class BusinessContextEnricher {
         {
           suffix: "obj_talent_growth",
           name: "Accelerate Hiring Velocity and Sustain Employee Retention",
-          description: "Reduce time to hire, fill critical positions, and maintain voluntary attrition < 8%",
+          description:
+            "Reduce time to hire, fill critical positions, and maintain voluntary attrition < 8%",
           priority: "high",
           goals: [
             {
@@ -726,7 +729,8 @@ export class BusinessContextEnricher {
         {
           suffix: "obj_contract_velocity",
           name: "Accelerate Commercial Contract Turnaround with Zero High-Risk Concessions",
-          description: "Maintain continuous SOC2/GDPR compliance and reduce contract execution cycles",
+          description:
+            "Maintain continuous SOC2/GDPR compliance and reduce contract execution cycles",
           priority: "high",
           goals: [
             {
@@ -767,7 +771,8 @@ export class BusinessContextEnricher {
         {
           suffix: "obj_on_time_delivery",
           name: "Deliver 95%+ of Milestone Commitments on Agreed Schedule",
-          description: "Maintain predictable sprint completion velocity and eliminate blocking dependencies",
+          description:
+            "Maintain predictable sprint completion velocity and eliminate blocking dependencies",
           priority: "high",
           goals: [
             {
@@ -808,7 +813,8 @@ export class BusinessContextEnricher {
         {
           suffix: "obj_deep_work",
           name: "Maximize Daily Deep Focus & High-Leverage Strategic Output",
-          description: "Protect deep work blocks, eliminate meeting bloat, and close top daily priorities",
+          description:
+            "Protect deep work blocks, eliminate meeting bloat, and close top daily priorities",
           priority: "high",
           goals: [
             {
@@ -845,7 +851,10 @@ export class BusinessContextEnricher {
     },
   };
 
-  async enrich(entities: SpineEntity[], request: LegacyProjectionRequest): Promise<BusinessContext> {
+  async enrich(
+    entities: SpineEntity[],
+    request: LegacyProjectionRequest
+  ): Promise<BusinessContext> {
     const { tenant_id, department } = request;
     const normalizedDomain = this.resolveDomain(department);
 
@@ -914,7 +923,10 @@ export class BusinessContextEnricher {
             kpiCurrent = liveMetrics.pipelineValue;
           } else if (kpiTpl.suffix === "win_rate" && liveMetrics.winRate !== null) {
             kpiCurrent = liveMetrics.winRate;
-          } else if (kpiTpl.suffix === "customer_health_score" && liveMetrics.averageHealthScore > 0) {
+          } else if (
+            kpiTpl.suffix === "customer_health_score" &&
+            liveMetrics.averageHealthScore > 0
+          ) {
             kpiCurrent = liveMetrics.averageHealthScore;
           } else if (kpiTpl.suffix === "overdue_ar" && liveMetrics.overdueInvoicesAmount > 0) {
             kpiCurrent = liveMetrics.overdueInvoicesAmount;
@@ -996,10 +1008,7 @@ export class BusinessContextEnricher {
    * Pipeline worker is the sole Spine reader/writer). Returns [] on any error
    * or when the binding is unavailable, so KPI surfacing is purely additive.
    */
-  private async fetchFirstClassKPIs(
-    tenantId: string,
-    now: string
-  ): Promise<BusinessKPI[]> {
+  private async fetchFirstClassKPIs(tenantId: string, now: string): Promise<BusinessKPI[]> {
     const pipeline = (this.env as Record<string, unknown> | undefined)?.PIPELINE as
       | { fetch?: (url: string, init?: RequestInit) => Promise<Response> }
       | undefined;

@@ -53,7 +53,11 @@ export function SalesClientDetailAdapter(props: SalesClientDetailAdapterProps) {
 
   if (accounts.some((entity) => entity.entity_type.toLowerCase() !== "account")) {
     return (
-      <div role="status" aria-label="Client detail unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Client detail unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload carried records outside this view's declared entity kind.
       </div>
     );
@@ -76,8 +80,7 @@ export function SalesClientDetailAdapter(props: SalesClientDetailAdapterProps) {
           <p className="text-xs font-semibold uppercase">Client detail</p>
           <p className="text-sm">
             <span className="font-mono font-semibold">{accounts.length}</span> authorized{" "}
-            {accounts.length === 1 ? "client" : "clients"} — select a record to inspect its
-            evidence
+            {accounts.length === 1 ? "client" : "clients"} — select a record to inspect its evidence
           </p>
         </div>
       </div>
@@ -99,12 +102,7 @@ export function SalesClientDetailAdapter(props: SalesClientDetailAdapterProps) {
             "onboardingDate",
             "created_at"
           );
-          const lastTouch = metadataDate(
-            entity,
-            "last_touch",
-            "lastTouch",
-            "last_engagement_date"
-          );
+          const lastTouch = metadataDate(entity, "last_touch", "lastTouch", "last_engagement_date");
           const selected = props.selectedId === entity.id;
           return (
             <section
@@ -144,10 +142,7 @@ export function SalesClientDetailAdapter(props: SalesClientDetailAdapterProps) {
                   value={metadataText(entity, "size", "company_size", "segment")}
                 />
                 <Field label="Health score" value={health} />
-                <Field
-                  label="Revenue"
-                  value={revenue === NOT_AVAILABLE ? null : revenue}
-                />
+                <Field label="Revenue" value={revenue === NOT_AVAILABLE ? null : revenue} />
                 <Field
                   label="Primary contact"
                   value={metadataText(

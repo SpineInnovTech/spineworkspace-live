@@ -84,16 +84,16 @@ const discovery: SourceDiscovery = {
 const hostProvider: CapabilitySourceProvider = {
   source: "host",
   priority: 1,
-    async discover() {
-      return { discoveries: [discovery], capabilityFound: true };
-    },
+  async discover() {
+    return { discoveries: [discovery], capabilityFound: true };
+  },
 };
 
 describe("resolver authority context", () => {
   it("preserves trusted tenant, workspace, actor, and binding authority", async () => {
     const result = await resolveCapability(
       { providers: [hostProvider], authorizationChecker: PERMISSIVE_AUTH },
-      input,
+      input
     );
 
     expect("resolved" in result && result.resolved).toBeTruthy();

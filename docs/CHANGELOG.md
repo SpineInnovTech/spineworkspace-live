@@ -161,7 +161,6 @@ architecture decisions
     does not change Work route resolution or L1 domain projections.
   - Evidence: `docs/evidence/2026-09-15/fixed-sidebar-canonical-order.md`
 
-
 - **[SPINE-DOC → SPINE-UI]** Recorded canonical navigation grouping in the
   spreadsheet importer source (`workbenchGroupsSection`) so a future
   reconciliation emits the locked structure. Also recorded the
@@ -176,7 +175,6 @@ architecture decisions
     full reconciliation belongs on a dedicated branch. Intent-only change —
     no runtime behavior.
   - Evidence: `docs/evidence/2026-09-15/navigation-importer-drift.md`
-
 
 - **[SPINE-PROJ → SPINE-UI]** Workbench visual proof runs green. Fixed the
   pre-existing dev-server blockers (dead Clerk `[[...sign-in]]`/`[[...sign-up]]`
@@ -209,7 +207,6 @@ architecture decisions
     still pending — they require a deployed runtime / credentials / human.
   - Evidence: `docs/evidence/2026-09-15/workbench-certification-gates.md`
 
-
 - **[SPINE-VERIFY / SPINE-OPS]** The remaining KPI evaluation trigger
   producers. `freshness_check`: a 15-minute `scheduled()` handler in the
   signals worker enumerates non-terminal signal holders via
@@ -224,10 +221,9 @@ architecture decisions
     signals (no new-condition scan); verify-path only; not deployed.
   - Evidence: `docs/evidence/2026-09-15/evaluation-trigger-producers.md`
 
-
 - **[SPINE-CTX / SPINE-AUTH]** Canonical entity linkage. `CanonicalEntityLink`
   contract + `isRecordLinkedToAnchor` predicate; `GET
-  /api/v1/pipeline/relationships` exposes the tenant-scoped
+/api/v1/pipeline/relationships` exposes the tenant-scoped
   `spine_relationships` store (normalized-written); migration 0015 adds
   tenant scope + verification fields to `link_data` and tenant-scopes its
   routes. Signals assembly reads the verified relationship lane first, legacy
@@ -237,7 +233,6 @@ architecture decisions
   - Boundary: normalizer edge emission unverified; no live cross-tenant probe;
     pre-0015 link rows excluded by design.
   - Evidence: `docs/evidence/2026-09-15/entity-linkage-verification.md`
-
 
 - **[SPINE-SIG → SPINE-PROJ → SPINE-UI]** Canonical KPI signals now compose
   into the authorized WorkbenchProjection. `POST /api/v1/spine/signals`
@@ -254,7 +249,6 @@ architecture decisions
   - Boundary: `SPINE` binding optional and unbound in dev config — canonical
     lane unexercised in any deployed environment; visual verification not run.
   - Evidence: `docs/evidence/2026-09-15/canonical-signal-projection.md`
-
 
 - **[SPINE-CTX → SPINE-KPI]** Account-wide Business Context assembly for KPI
   evaluation. `assembleAccountContext`

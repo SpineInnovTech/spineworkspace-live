@@ -67,7 +67,7 @@ export class IntegrationManagementRegistryClient
 
   async getSemantic(capabilityId: string): Promise<SemanticCapability | undefined> {
     const res = await this.fetch(
-      `/api/v1/capability-registry/semantic/${encodeURIComponent(capabilityId)}`,
+      `/api/v1/capability-registry/semantic/${encodeURIComponent(capabilityId)}`
     );
     if (res.status === 404) return undefined;
     this.assertAvailable(res);
@@ -92,7 +92,7 @@ export class IntegrationManagementRegistryClient
   }): Promise<readonly CapabilityRouteDescriptor[]> {
     const res = await this.fetch(
       `/api/v1/capability-registry/routes?capabilityId=${encodeURIComponent(query.capabilityId)}`,
-      { headers: { "x-tenant-id": query.tenantId, "x-workspace-id": query.workspaceId } },
+      { headers: { "x-tenant-id": query.tenantId, "x-workspace-id": query.workspaceId } }
     );
     this.assertAvailable(res);
     const body = (await res.json()) as { routes: CapabilityRouteDescriptor[] };

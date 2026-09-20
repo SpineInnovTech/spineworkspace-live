@@ -40,15 +40,17 @@ export function OpsAnalyticsAdapter(props: OpsAnalyticsAdapterProps) {
   }
   if (metrics.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Ops analytics unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Ops analytics unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only ops metric records for this view.
       </div>
     );
   }
 
-  const withoutValue = metrics.filter(
-    (entity) => metadataNumber(entity, "value") === null
-  ).length;
+  const withoutValue = metrics.filter((entity) => metadataNumber(entity, "value") === null).length;
 
   return (
     <div className="space-y-4" data-authorized-record-count={metrics.length}>
@@ -93,7 +95,8 @@ export function OpsAnalyticsAdapter(props: OpsAnalyticsAdapterProps) {
                     </button>
                   </td>
                   <td className="p-3 text-xs capitalize">
-                    {metadataText(entity, "category", "domain")?.replace(/_/g, " ") ?? NOT_AVAILABLE}
+                    {metadataText(entity, "category", "domain")?.replace(/_/g, " ") ??
+                      NOT_AVAILABLE}
                   </td>
                   <td className="p-3 font-mono text-xs">
                     {value !== null ? `${value.toLocaleString()}${unit ?? ""}` : NOT_AVAILABLE}

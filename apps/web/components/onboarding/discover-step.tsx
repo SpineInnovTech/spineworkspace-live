@@ -71,7 +71,9 @@ export function DiscoverStep({ connectedIds, onComplete, onError }: DiscoverStep
   }, [connected]);
 
   if (isLoading) {
-    return <p className="py-8 text-center text-sm text-muted-foreground">Reviewing your sources…</p>;
+    return (
+      <p className="py-8 text-center text-sm text-muted-foreground">Reviewing your sources…</p>
+    );
   }
 
   return (

@@ -52,7 +52,11 @@ export function ProjectsAdapter(props: ProjectsAdapterProps) {
   }
   if (projects.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Projects unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Projects unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only project records for this view.
       </div>
     );
@@ -103,12 +107,7 @@ export function ProjectsAdapter(props: ProjectsAdapterProps) {
                   .sort((a, b) => a.name.localeCompare(b.name))
                   .map((entity) => {
                     const objective = metadataText(entity, "objective", "goal");
-                    const account = metadataText(
-                      entity,
-                      "account_name",
-                      "accountName",
-                      "account"
-                    );
+                    const account = metadataText(entity, "account_name", "accountName", "account");
                     const owner =
                       metadataText(entity, "owner_name", "ownerName", "owner") ??
                       metadataText(entity, "owner.name");
@@ -163,9 +162,7 @@ export function ProjectsAdapter(props: ProjectsAdapterProps) {
                           {pastDue ? " (past due)" : ""}
                         </p>
                         <div className="mt-1 flex items-center gap-2 text-xs">
-                          {progress !== null && (
-                            <span className="font-mono">{progress}%</span>
-                          )}
+                          {progress !== null && <span className="font-mono">{progress}%</span>}
                           {taskCount !== null && completedTasks !== null && (
                             <span className="text-muted-foreground">
                               {completedTasks}/{taskCount} tasks

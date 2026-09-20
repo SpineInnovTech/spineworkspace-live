@@ -17,7 +17,13 @@ export type SignalPriority = "urgent" | "high" | "medium" | "low";
 
 export type SignalDirection = "spiked" | "dropped" | "deviated" | "stalled" | "breached";
 
-export type SignalStatus = "active" | "acknowledged" | "investigating" | "work_created" | "resolved" | "dismissed";
+export type SignalStatus =
+  | "active"
+  | "acknowledged"
+  | "investigating"
+  | "work_created"
+  | "resolved"
+  | "dismissed";
 
 /**
  * Standard Operational Signal Types across domains (Canon 6.1 §9)
@@ -40,7 +46,7 @@ export const OPERATIONAL_SIGNAL_TYPES = [
   "unusual_burn",
 ] as const;
 
-export type OperationalSignalType = typeof OPERATIONAL_SIGNAL_TYPES[number] | (string & {});
+export type OperationalSignalType = (typeof OPERATIONAL_SIGNAL_TYPES)[number] | (string & {});
 
 /**
  * Canon 6.1 §9 First-Class Signal Contract (26 canonical fields)
@@ -114,14 +120,22 @@ export function createSignalFromKPI(params: {
   baseline?: number;
   capability_refs?: string[];
 }): Signal {
-  const { kpi, signal_id, signal_type, severity, impact, recommended_work, capability_refs } = params;
+  const { kpi, signal_id, signal_type, severity, impact, recommended_work, capability_refs } =
+    params;
   const now = new Date().toISOString();
   const baseline = params.baseline ?? kpi.target;
   const delta = kpi.value - baseline;
-  const delta_percent = baseline === 0 ? 0 : Number(((delta / Math.abs(baseline)) * 100).toFixed(2));
+  const delta_percent =
+    baseline === 0 ? 0 : Number(((delta / Math.abs(baseline)) * 100).toFixed(2));
 
   const priority: SignalPriority =
-    severity === "critical" ? "urgent" : severity === "high" ? "high" : severity === "medium" ? "medium" : "low";
+    severity === "critical"
+      ? "urgent"
+      : severity === "high"
+        ? "high"
+        : severity === "medium"
+          ? "medium"
+          : "low";
 
   const direction: SignalDirection =
     kpi.trend === "up" ? "spiked" : kpi.trend === "down" ? "dropped" : "deviated";

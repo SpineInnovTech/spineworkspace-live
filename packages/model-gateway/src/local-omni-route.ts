@@ -149,14 +149,16 @@ export class LocalOmniRouteAdapter implements OmniRouteAdapter {
     return response;
   }
 
-  async listProfiles(): Promise<Array<{
-    profile: RouteProfile;
-    healthy: boolean;
-    current_provider?: string;
-    current_model?: string;
-    latency_p50_ms?: number;
-    latency_p99_ms?: number;
-  }>> {
+  async listProfiles(): Promise<
+    Array<{
+      profile: RouteProfile;
+      healthy: boolean;
+      current_provider?: string;
+      current_model?: string;
+      latency_p50_ms?: number;
+      latency_p99_ms?: number;
+    }>
+  > {
     return Object.entries(this.profileMappings).map(([profile, mapping]) => ({
       profile: profile as RouteProfile,
       healthy: true, // Local adapter is always "healthy"

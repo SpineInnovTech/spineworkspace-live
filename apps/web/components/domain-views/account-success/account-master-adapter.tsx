@@ -35,11 +35,7 @@ function roster(entity: AuthorizedSpineEntity): string[] {
       `AE ${metadataText(entity, "account_executive", "accountExecutive")}`,
     metadataText(entity, "solutions_architect", "solutionsArchitect") &&
       `SA ${metadataText(entity, "solutions_architect", "solutionsArchitect")}`,
-    metadataText(
-      entity,
-      "executive_sponsor_customer",
-      "executiveSponsorCustomer"
-    ) &&
+    metadataText(entity, "executive_sponsor_customer", "executiveSponsorCustomer") &&
       `Sponsor ${metadataText(entity, "executive_sponsor_customer", "executiveSponsorCustomer")}`,
     metadataText(entity, "executive_sponsor", "executiveSponsorMuleSoft") &&
       `IW sponsor ${metadataText(entity, "executive_sponsor", "executiveSponsorMuleSoft")}`,
@@ -128,11 +124,7 @@ export function AccountMasterAdapter(props: AccountMasterAdapterProps) {
             "healthScoreTrend3M",
             "health_trend"
           );
-          const change = metadataNumber(
-            entity,
-            "health_score_change",
-            "healthScoreChange"
-          );
+          const change = metadataNumber(entity, "health_score_change", "healthScoreChange");
           const arr = formatEntityCurrency(entity, "arr", "arr_amount");
           const acv = formatEntityCurrency(entity, "acv", "acv_amount");
           const geography = metadataText(entity, "geography", "country", "region");

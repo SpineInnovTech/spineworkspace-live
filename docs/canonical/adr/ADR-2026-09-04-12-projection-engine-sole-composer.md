@@ -14,7 +14,7 @@ freshness diverges, and the AI and human sides see different realities.
   Gateways, frontend components, connectors and agents request authorized projections; they do
   not independently compose the Workbench or read physical data stores.
 - Resolution formula: `Role × Department × Industry × Connector Category × Active Context ×
-  Policy` over the Effective Spine.
+Policy` over the Effective Spine.
 - Projection is **dual-sided**: the same engine composes the Human Workbench projection and the
   AI Workbench context (with the recipient's continuity augmentation), so human and AI share the
   same business reality without identical representations.

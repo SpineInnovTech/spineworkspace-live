@@ -52,8 +52,8 @@ founder formulation.
 §13 keeps three AI-side concepts distinct:
 
 - **Twin** — the user's primary AI work partner.
-- **Coworker** — *"the contextual companion that helps assemble active context and
-  communication."*
+- **Coworker** — _"the contextual companion that helps assemble active context and
+  communication."_
 - **Spine Agents** — specialized agents performing bounded work through approved capabilities.
 
 This is a **later founder decision** than the Founder Canon (2026-08-31) resolution recorded in

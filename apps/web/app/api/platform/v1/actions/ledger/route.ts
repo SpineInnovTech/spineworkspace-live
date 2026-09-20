@@ -27,9 +27,7 @@ interface ActionLedgerResponse {
 
 export async function GET(request: NextRequest) {
   const correlationId =
-    request.headers.get("x-correlation-id") ||
-    request.headers.get("x-trace-id") ||
-    createTraceId();
+    request.headers.get("x-correlation-id") || request.headers.get("x-trace-id") || createTraceId();
 
   const tenantId = await getTenantId();
 
@@ -95,13 +93,13 @@ export async function GET(request: NextRequest) {
       policy: {
         decision: normalizePolicy(p.policyDecision),
         policyRefs: p.policyRefs ?? [],
-        riskLevel:
-          p.riskLevel === "low" || p.riskLevel === "high" ? p.riskLevel : "medium",
+        riskLevel: p.riskLevel === "low" || p.riskLevel === "high" ? p.riskLevel : "medium",
       },
       ...(p.decisionStatus
         ? {
             decision: {
-              status: p.decisionStatus === "approved" ? ("approved" as const) : ("rejected" as const),
+              status:
+                p.decisionStatus === "approved" ? ("approved" as const) : ("rejected" as const),
               decidedBy: p.decidedBy ?? "unknown",
               decidedAt: p.decidedAt ?? new Date().toISOString(),
               comment: p.comment,

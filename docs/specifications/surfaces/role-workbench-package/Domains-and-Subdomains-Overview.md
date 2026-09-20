@@ -15,6 +15,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 1. Platform Foundation
 
 ## Core Platform
+
 - Platform Configuration
 - Platform Registry
 - Service Discovery
@@ -23,6 +24,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Tenant Isolation
 
 ## Infrastructure
+
 - Compute
 - Storage
 - Networking
@@ -36,6 +38,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 2. Integration Domain
 
 ## Integration Manager
+
 - Integration Registry
 - Integration Lifecycle
 - Version Management
@@ -43,6 +46,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Health Monitoring
 
 ## Connector Framework
+
 - Connector SDK
 - Connector Runtime
 - Connector Registry
@@ -50,6 +54,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Connector Validation
 
 ## Connector Marketplace
+
 - Connector Catalog
 - Discovery
 - Ratings
@@ -57,6 +62,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Certification
 
 ## Activation Hub
+
 - Connector Activation
 - Authentication
 - Authorization
@@ -65,6 +71,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Lifecycle
 
 ## Integration Templates
+
 - Blueprints
 - Recipes
 - Quick Starts
@@ -75,6 +82,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 3. Discovery Domain
 
 ## Discovery Engine
+
 - Capability Discovery
 - Connector Discovery
 - Schema Discovery
@@ -82,6 +90,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Metadata Discovery
 
 ## Discovery Agents
+
 - Connector Discovery Agent
 - Schema Discovery Agent
 - Capability Discovery Agent
@@ -92,6 +101,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 4. Configuration Domain
 
 ## Configuration Manager
+
 - Environment Configuration
 - Connector Configuration
 - Runtime Configuration
@@ -99,6 +109,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Variable Resolution
 
 ## Policy Configuration
+
 - Validation Rules
 - Constraints
 - Limits
@@ -110,6 +121,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 5. Capability Domain
 
 ## Capability Manager
+
 - Capability Registry
 - Capability Versioning
 - Capability Lifecycle
@@ -117,6 +129,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Capability Composition
 
 ## Capability Marketplace
+
 - Browse
 - Search
 - Install
@@ -127,6 +140,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 6. MCP Domain
 
 ## MCP Pool
+
 - MCP Registry
 - MCP Discovery
 - MCP Health
@@ -134,6 +148,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - MCP Allocation
 
 ## MCP Runtime
+
 - Session Management
 - Context Management
 - Resource Allocation
@@ -144,6 +159,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 7. AI Domain
 
 ## AI Models
+
 - Model Registry
 - Model Routing
 - Model Selection
@@ -151,6 +167,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Model Monitoring
 
 ## AI Gateway
+
 - Request Routing
 - Load Balancing
 - Rate Limiting
@@ -158,12 +175,14 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Failover
 
 ## Prompt Management
+
 - Prompt Templates
 - Prompt Versioning
 - Prompt Testing
 - Prompt Registry
 
 ## AI Safety
+
 - Guardrails
 - Moderation
 - Content Policies
@@ -174,6 +193,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 8. Knowledge Domain
 
 ## Knowledge Sources
+
 - Documents
 - Databases
 - APIs
@@ -181,6 +201,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Files
 
 ## Knowledge Processing
+
 - Parsing
 - Chunking
 - Embeddings
@@ -188,6 +209,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Metadata Extraction
 
 ## Retrieval
+
 - Search
 - Semantic Search
 - Hybrid Search
@@ -199,6 +221,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 9. Memory Domain
 
 ## Memory Management
+
 - Session Memory
 - User Memory
 - Workspace Memory
@@ -206,6 +229,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Shared Memory
 
 ## Context Engine
+
 - Context Assembly
 - Context Ranking
 - Context Compression
@@ -216,6 +240,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 10. Automation Domain
 
 ## Workflow Engine
+
 - Workflow Designer
 - Workflow Runtime
 - Scheduling
@@ -223,12 +248,14 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Recovery
 
 ## Pipelines
+
 - Data Pipelines
 - AI Pipelines
 - Integration Pipelines
 - ETL Pipelines
 
 ## Event Processing
+
 - Event Bus
 - Event Routing
 - Event Triggers
@@ -239,12 +266,14 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 11. Orchestration Domain
 
 ## Agent Orchestration
+
 - Agent Registry
 - Agent Scheduling
 - Agent Routing
 - Agent Collaboration
 
 ## Task Management
+
 - Task Queue
 - Execution
 - Retry
@@ -255,12 +284,14 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 12. Governance Domain
 
 ## Governance
+
 - Policies
 - Standards
 - Compliance
 - Approval Workflows
 
 ## Data Governance
+
 - Classification
 - Lineage
 - Retention
@@ -271,29 +302,34 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 13. Security Domain
 
 ## Identity
+
 - Users
 - Organizations
 - Teams
 - Groups
 
 ## Authentication
+
 - OAuth
 - OIDC
 - SAML
 - API Keys
 
 ## Authorization
+
 - Roles
 - Permissions
 - RBAC
 - ABAC
 
 ## Secrets
+
 - Secret Store
 - Credential Rotation
 - Vault Integration
 
 ## Audit
+
 - Audit Logs
 - Security Logs
 - Activity History
@@ -303,17 +339,20 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 14. Administration Domain
 
 ## Administration
+
 - Organizations
 - Workspaces
 - Users
 - Teams
 
 ## Tenant Management
+
 - Tenant Creation
 - Tenant Configuration
 - Tenant Isolation
 
 ## Billing
+
 - Plans
 - Usage
 - Invoices
@@ -324,12 +363,14 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 15. Deployment Domain
 
 ## Deployments
+
 - Development
 - Staging
 - Production
 - Rollbacks
 
 ## Release Management
+
 - Releases
 - Canary
 - Blue/Green
@@ -340,20 +381,24 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 16. Observability Domain
 
 ## Monitoring
+
 - Metrics
 - Dashboards
 - Health
 
 ## Logging
+
 - Application Logs
 - Connector Logs
 - Audit Logs
 
 ## Tracing
+
 - Distributed Tracing
 - Request Tracking
 
 ## Alerting
+
 - Rules
 - Notifications
 - Incidents
@@ -363,12 +408,14 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 17. API Domain
 
 ## API Gateway
+
 - REST APIs
 - GraphQL
 - MCP
 - WebSockets
 
 ## API Management
+
 - API Registry
 - API Keys
 - Rate Limits
@@ -379,6 +426,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 18. Marketplace Domain
 
 ## Marketplace
+
 - Connectors
 - Capabilities
 - Templates
@@ -386,6 +434,7 @@ Given the platform modules you listed previously (Integration Manager, Connector
 - Workflows
 
 ## Publishing
+
 - Submission
 - Review
 - Certification
@@ -396,12 +445,14 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 19. Analytics Domain
 
 ## Analytics
+
 - Usage Analytics
 - Cost Analytics
 - Performance Analytics
 - AI Analytics
 
 ## Reporting
+
 - Dashboards
 - Reports
 - Exports
@@ -411,21 +462,25 @@ Given the platform modules you listed previously (Integration Manager, Connector
 # 20. Developer Experience Domain
 
 ## SDKs
+
 - Connector SDK
 - Agent SDK
 - Workflow SDK
 
 ## CLI
+
 - Build
 - Test
 - Deploy
 
 ## Documentation
+
 - API Docs
 - Tutorials
 - Samples
 
 ## Developer Portal
+
 - Projects
 - Tokens
 - Sandbox
@@ -487,17 +542,17 @@ external.spineworkspace.com → External Frontend (profile-specific for external
 ops.spineworkspace.com → Ops repo (separate repo)
 brandstore.spineworkspace.com → Brandstore repo (separate repo, to be added)
 Complete Deployment Matrix (9 Vercel Projects + 2 Repos)
-App	Type	Root Dir	Vercel Project	Domain	Profile(s)	Status
-Marketing	App	apps/marketing	iw-marketing	spineworkspace.com	All	Needs deployment enable
-Docs	App	apps/docs	iw-docs	docs.spineworkspace.com	All	Create project
-Web/Workspace	App	apps/web	iw-web	app.spineworkspace.com	All	Create project
-Platform	App	apps/platform	iw-platform	platform.spineworkspace.com	dev, customer-zero, external-users	Enable + profile routing
-Portfolio	App	apps/portfolio	iw-portfolio	portfolio.spineworkspace.com	All	Create project
-Dev Frontend	App (NEW)	apps/frontend-dev	iw-frontend-dev	dev.spineworkspace.com	dev	Create app + project
-Customer Frontend	App (NEW)	apps/frontend-customer	iw-frontend-customer	dashboard.spineworkspace.com	customer-zero	Create app + project
-External Frontend	App (NEW)	apps/frontend-external	iw-frontend-external	external.spineworkspace.com	external-users	Create app + project
-Ops	Repo	-	iw-ops	ops.spineworkspace.com	dev, customer-zero	Separate repo
-Brandstore	Repo	-	iw-brandstore	brandstore.spineworkspace.com	All	Separate repo (TBD)
+App Type Root Dir Vercel Project Domain Profile(s) Status
+Marketing App apps/marketing iw-marketing spineworkspace.com All Needs deployment enable
+Docs App apps/docs iw-docs docs.spineworkspace.com All Create project
+Web/Workspace App apps/web iw-web app.spineworkspace.com All Create project
+Platform App apps/platform iw-platform platform.spineworkspace.com dev, customer-zero, external-users Enable + profile routing
+Portfolio App apps/portfolio iw-portfolio portfolio.spineworkspace.com All Create project
+Dev Frontend App (NEW) apps/frontend-dev iw-frontend-dev dev.spineworkspace.com dev Create app + project
+Customer Frontend App (NEW) apps/frontend-customer iw-frontend-customer dashboard.spineworkspace.com customer-zero Create app + project
+External Frontend App (NEW) apps/frontend-external iw-frontend-external external.spineworkspace.com external-users Create app + project
+Ops Repo - iw-ops ops.spineworkspace.com dev, customer-zero Separate repo
+Brandstore Repo - iw-brandstore brandstore.spineworkspace.com All Separate repo (TBD)
 Note:
 
 Marketing has /changelog and /int-docs routes (not separate apps)
@@ -591,7 +646,7 @@ Each frontend renders profile-specific features
 Cross-domain communication via token-based auth
 Implementation Order (by dependencies)
 Enable deployments (vercel.json changes)
-Create 3 new frontend apps (apps/frontend-*)
+Create 3 new frontend apps (apps/frontend-\*)
 Create 9 Vercel projects (dashboard)
 Add Ignored Build Steps (dashboard)
 Configure DNS (DNS provider)
@@ -744,19 +799,19 @@ This should function as the **workspace control plane and application launcher**
 
 ### Profile visibility
 
-| Platform area | Dev | Customer Zero | External Users |
-|---|---:|---:|---:|
-| Agents | Full | Managed | Limited/hidden |
-| Connectors | Full | Assigned and approved | Read-only assigned |
-| Marketplace | Full | Approved catalog | Limited catalog |
-| Capability Manager | Full | View/use | Hidden |
-| MCP Pool | Full | Restricted | Hidden |
-| AI Models | Full | Approved models | Hidden |
-| Knowledge | Full | Workspace scope | Shared scope only |
-| Memory | Debug/full | Workspace scope | Personal/shared scope |
-| Automation | Full | Workspace workflows | Trigger/view only |
-| Governance | Full | Workspace policies | Read-only |
-| Observability | System-wide | Workspace metrics | Limited status |
+| Platform area      |         Dev |         Customer Zero |        External Users |
+| ------------------ | ----------: | --------------------: | --------------------: |
+| Agents             |        Full |               Managed |        Limited/hidden |
+| Connectors         |        Full | Assigned and approved |    Read-only assigned |
+| Marketplace        |        Full |      Approved catalog |       Limited catalog |
+| Capability Manager |        Full |              View/use |                Hidden |
+| MCP Pool           |        Full |            Restricted |                Hidden |
+| AI Models          |        Full |       Approved models |                Hidden |
+| Knowledge          |        Full |       Workspace scope |     Shared scope only |
+| Memory             |  Debug/full |       Workspace scope | Personal/shared scope |
+| Automation         |        Full |   Workspace workflows |     Trigger/view only |
+| Governance         |        Full |    Workspace policies |             Read-only |
+| Observability      | System-wide |     Workspace metrics |        Limited status |
 
 ---
 
@@ -1006,18 +1061,18 @@ That produces:
 
 ## Corrected deployment matrix
 
-| No. | Vercel project | Source | Hostname |
-|---:|---|---|---|
-| 1 | `iw-marketing` | `apps/marketing` | `spineworkspace.com` |
-| 2 | `iw-docs` | `apps/docs` | `docs.spineworkspace.com` |
-| 3 | `iw-web` | `apps/web` | `app.spineworkspace.com` |
-| 4 | `iw-platform` | `apps/platform` | `platform.spineworkspace.com` |
-| 5 | `iw-portfolio` | `apps/portfolio` | `portfolio.spineworkspace.com` |
-| 6 | `iw-frontend-dev` | `apps/frontend-dev` | `dev.spineworkspace.com` |
-| 7 | `iw-frontend-customer` | `apps/frontend-customer` | `dashboard.spineworkspace.com` |
-| 8 | `iw-frontend-external` | `apps/frontend-external` | `external.spineworkspace.com` |
-| 9 | `iw-ops` | Separate repository | `ops.spineworkspace.com` |
-| 10 | `iw-brandstore` | Separate repository | `brandstore.spineworkspace.com` |
+| No. | Vercel project         | Source                   | Hostname                        |
+| --: | ---------------------- | ------------------------ | ------------------------------- |
+|   1 | `iw-marketing`         | `apps/marketing`         | `spineworkspace.com`            |
+|   2 | `iw-docs`              | `apps/docs`              | `docs.spineworkspace.com`       |
+|   3 | `iw-web`               | `apps/web`               | `app.spineworkspace.com`        |
+|   4 | `iw-platform`          | `apps/platform`          | `platform.spineworkspace.com`   |
+|   5 | `iw-portfolio`         | `apps/portfolio`         | `portfolio.spineworkspace.com`  |
+|   6 | `iw-frontend-dev`      | `apps/frontend-dev`      | `dev.spineworkspace.com`        |
+|   7 | `iw-frontend-customer` | `apps/frontend-customer` | `dashboard.spineworkspace.com`  |
+|   8 | `iw-frontend-external` | `apps/frontend-external` | `external.spineworkspace.com`   |
+|   9 | `iw-ops`               | Separate repository      | `ops.spineworkspace.com`        |
+|  10 | `iw-brandstore`        | Separate repository      | `brandstore.spineworkspace.com` |
 
 The project should therefore be described as:
 
@@ -1147,24 +1202,22 @@ type ConnectorPolicy = {
   requiredRoles?: string[];
   requiredEntitlements?: string[];
   visibility: "public" | "organization" | "workspace" | "assigned";
-  operations: Array<
-    "view" | "activate" | "configure" | "test" | "execute" | "administer"
-  >;
+  operations: Array<"view" | "activate" | "configure" | "test" | "execute" | "administer">;
 };
 ```
 
 ### Default policy matrix
 
-| Operation | Dev | Customer Zero | External Users |
-|---|---:|---:|---:|
-| View connectors | All | Approved/assigned | Assigned only |
-| Activate | Yes | Approved connectors | No |
-| Configure | Yes | Workspace scope | No |
-| Test | Yes | Approved environments | No |
-| Execute | Yes | Entitlement-based | Limited |
-| View health | Full diagnostics | Workspace health | Basic status |
-| Manage credentials | Yes | Authorized admins | No |
-| Publish connectors | Yes | No | No |
+| Operation          |              Dev |         Customer Zero | External Users |
+| ------------------ | ---------------: | --------------------: | -------------: |
+| View connectors    |              All |     Approved/assigned |  Assigned only |
+| Activate           |              Yes |   Approved connectors |             No |
+| Configure          |              Yes |       Workspace scope |             No |
+| Test               |              Yes | Approved environments |             No |
+| Execute            |              Yes |     Entitlement-based |        Limited |
+| View health        | Full diagnostics |      Workspace health |   Basic status |
+| Manage credentials |              Yes |     Authorized admins |             No |
+| Publish connectors |              Yes |                    No |             No |
 
 ---
 
@@ -1225,6 +1278,7 @@ Yes. Split it by **business capability**, not by deployment target or frontend.
 Owns who the user is and what they may access.
 
 Subdomains:
+
 - Authentication
 - User Profiles
 - Organizations
@@ -1238,6 +1292,7 @@ Subdomains:
 - Service Accounts
 
 Primary consumers:
+
 - `app.spineworkspace.com`
 - `dev.spineworkspace.com`
 - `dashboard.spineworkspace.com`
@@ -1247,24 +1302,21 @@ Primary consumers:
 Core entities:
 
 ```ts
-User
-Organization
-Workspace
-Membership
-Profile
-Role
-Permission
-Entitlement
-Session
+User;
+Organization;
+Workspace;
+Membership;
+Profile;
+Role;
+Permission;
+Entitlement;
+Session;
 ```
 
 The three profiles belong here:
 
 ```ts
-type UserProfile =
-  | "dev"
-  | "customer-zero"
-  | "external-users";
+type UserProfile = "dev" | "customer-zero" | "external-users";
 ```
 
 ---
@@ -1274,6 +1326,7 @@ type UserProfile =
 Owns the customer workspace and its lifecycle.
 
 Subdomains:
+
 - Workspace Provisioning
 - Workspace Configuration
 - Team Management
@@ -1284,18 +1337,19 @@ Subdomains:
 - Onboarding
 
 Primary application:
+
 - `app.spineworkspace.com`
 
 Core entities:
 
 ```ts
-Workspace
-WorkspaceSettings
-Environment
-Team
-Invitation
-Preference
-Notification
+Workspace;
+WorkspaceSettings;
+Environment;
+Team;
+Invitation;
+Preference;
+Notification;
 ```
 
 This domain is the shared entry point for all users.
@@ -1307,6 +1361,7 @@ This domain is the shared entry point for all users.
 Owns integrations between SpineWorkspace and external systems.
 
 Subdomains:
+
 - Integrations
 - Connections
 - Credentials
@@ -1318,6 +1373,7 @@ Subdomains:
 - Integration Lifecycle
 
 Primary applications:
+
 - `platform.spineworkspace.com`
 - `dashboard.spineworkspace.com`
 - `dev.spineworkspace.com`
@@ -1325,13 +1381,13 @@ Primary applications:
 Core entities:
 
 ```ts
-Integration
-Connection
-CredentialReference
-ConnectorInstance
-SyncJob
-WebhookSubscription
-IntegrationHealth
+Integration;
+Connection;
+CredentialReference;
+ConnectorInstance;
+SyncJob;
+WebhookSubscription;
+IntegrationHealth;
 ```
 
 ---
@@ -1341,6 +1397,7 @@ IntegrationHealth
 Owns reusable connector definitions and discovery.
 
 Subdomains:
+
 - Connector Registry
 - Connector Marketplace
 - Connector Catalog
@@ -1352,18 +1409,19 @@ Subdomains:
 - Connector Compatibility
 
 Primary application:
+
 - `platform.spineworkspace.com`
 
 Core entities:
 
 ```ts
-Connector
-ConnectorVersion
-ConnectorManifest
-ConnectorSchema
-ConnectorCapability
-ConnectorPublisher
-Certification
+Connector;
+ConnectorVersion;
+ConnectorManifest;
+ConnectorSchema;
+ConnectorCapability;
+ConnectorPublisher;
+Certification;
 ```
 
 Important distinction:
@@ -1378,6 +1436,7 @@ Important distinction:
 Owns what the platform can do independently of a specific connector.
 
 Subdomains:
+
 - Capability Registry
 - Capability Definitions
 - Capability Versions
@@ -1388,17 +1447,18 @@ Subdomains:
 - Capability Execution Contracts
 
 Primary applications:
+
 - `platform.spineworkspace.com`
 - `dev.spineworkspace.com`
 
 Core entities:
 
 ```ts
-Capability
-CapabilityVersion
-CapabilityContract
-CapabilityDependency
-CapabilityPolicy
+Capability;
+CapabilityVersion;
+CapabilityContract;
+CapabilityDependency;
+CapabilityPolicy;
 ```
 
 Example capabilities:
@@ -1419,6 +1479,7 @@ sync-customer-records
 Owns AI agents, models and execution.
 
 Subdomains:
+
 - Agent Registry
 - Agent Configuration
 - Agent Runtime
@@ -1431,21 +1492,22 @@ Subdomains:
 - AI Usage
 
 Primary applications:
+
 - `platform.spineworkspace.com`
 - `dev.spineworkspace.com`
 
 Core entities:
 
 ```ts
-Agent
-AgentVersion
-AgentRun
-Model
-ModelRoute
-Prompt
-ToolBinding
-Guardrail
-Evaluation
+Agent;
+AgentVersion;
+AgentRun;
+Model;
+ModelRoute;
+Prompt;
+ToolBinding;
+Guardrail;
+Evaluation;
 ```
 
 ---
@@ -1455,6 +1517,7 @@ Evaluation
 Owns MCP servers, tools and runtime routing.
 
 Subdomains:
+
 - MCP Server Registry
 - MCP Pool
 - Tool Registry
@@ -1466,19 +1529,20 @@ Subdomains:
 - Schema Inspection
 
 Primary applications:
+
 - `platform.spineworkspace.com`
 - `dev.spineworkspace.com`
 
 Core entities:
 
 ```ts
-McpServer
-McpServerInstance
-McpTool
-McpResource
-McpSession
-McpRoute
-ToolSchema
+McpServer;
+McpServerInstance;
+McpTool;
+McpResource;
+McpSession;
+McpRoute;
+ToolSchema;
 ```
 
 ---
@@ -1488,6 +1552,7 @@ ToolSchema
 Owns organizational knowledge and retrieval.
 
 Subdomains:
+
 - Knowledge Sources
 - Documents
 - Ingestion
@@ -1501,6 +1566,7 @@ Subdomains:
 - Access Policies
 
 Primary applications:
+
 - `platform.spineworkspace.com`
 - `dashboard.spineworkspace.com`
 - `external.spineworkspace.com`
@@ -1508,15 +1574,15 @@ Primary applications:
 Core entities:
 
 ```ts
-KnowledgeSource
-Document
-DocumentVersion
-Chunk
-Index
-SearchQuery
-SearchResult
-Citation
-KnowledgePolicy
+KnowledgeSource;
+Document;
+DocumentVersion;
+Chunk;
+Index;
+SearchQuery;
+SearchResult;
+Citation;
+KnowledgePolicy;
 ```
 
 ---
@@ -1526,6 +1592,7 @@ KnowledgePolicy
 Owns persistent context across sessions and applications.
 
 Subdomains:
+
 - User Memory
 - Workspace Memory
 - Agent Memory
@@ -1537,18 +1604,19 @@ Subdomains:
 - Continuity Policies
 
 Primary applications:
+
 - `app.spineworkspace.com`
 - `platform.spineworkspace.com`
 
 Core entities:
 
 ```ts
-Memory
-MemoryScope
-MemoryEntry
-ConversationContext
-ContextSnapshot
-RetentionPolicy
+Memory;
+MemoryScope;
+MemoryEntry;
+ConversationContext;
+ContextSnapshot;
+RetentionPolicy;
 ```
 
 ---
@@ -1558,6 +1626,7 @@ RetentionPolicy
 Owns workflows, scheduling and event-driven execution.
 
 Subdomains:
+
 - Workflow Definitions
 - Workflow Execution
 - Triggers
@@ -1570,20 +1639,21 @@ Subdomains:
 - Workflow History
 
 Primary applications:
+
 - `platform.spineworkspace.com`
 - `dashboard.spineworkspace.com`
 
 Core entities:
 
 ```ts
-Workflow
-WorkflowVersion
-WorkflowRun
-WorkflowStep
-Trigger
-Schedule
-Approval
-Task
+Workflow;
+WorkflowVersion;
+WorkflowRun;
+WorkflowStep;
+Trigger;
+Schedule;
+Approval;
+Task;
 ```
 
 ---
@@ -1593,6 +1663,7 @@ Task
 Owns structured data processing across systems.
 
 Subdomains:
+
 - Data Pipelines
 - Integration Pipelines
 - AI Pipelines
@@ -1604,19 +1675,20 @@ Subdomains:
 - Pipeline Monitoring
 
 Primary applications:
+
 - `platform.spineworkspace.com`
 - `dev.spineworkspace.com`
 
 Core entities:
 
 ```ts
-Pipeline
-PipelineVersion
-PipelineRun
-Stage
-Transformation
-Mapping
-DataContract
+Pipeline;
+PipelineVersion;
+PipelineRun;
+Stage;
+Transformation;
+Mapping;
+DataContract;
 ```
 
 ---
@@ -1626,6 +1698,7 @@ DataContract
 Owns platform-wide rules and enforcement.
 
 Subdomains:
+
 - Policy Management
 - Approval Policies
 - Data Governance
@@ -1638,19 +1711,20 @@ Subdomains:
 - Audit Requirements
 
 Primary applications:
+
 - `platform.spineworkspace.com`
 - `ops.spineworkspace.com`
 
 Core entities:
 
 ```ts
-Policy
-PolicyRule
-PolicyDecision
-ApprovalPolicy
-DataClassification
-RetentionPolicy
-ComplianceControl
+Policy;
+PolicyRule;
+PolicyDecision;
+ApprovalPolicy;
+DataClassification;
+RetentionPolicy;
+ComplianceControl;
 ```
 
 This is where profile-aware connector rules should ultimately be enforced.
@@ -1674,6 +1748,7 @@ type ConnectorAccessPolicy = {
 Owns discoverability and distribution of platform assets.
 
 Subdomains:
+
 - Connector Marketplace
 - Agent Marketplace
 - Capability Marketplace
@@ -1686,19 +1761,20 @@ Subdomains:
 - Installation
 
 Primary application:
+
 - `platform.spineworkspace.com`
 
 Core entities:
 
 ```ts
-MarketplaceItem
-Listing
-Publisher
-Release
-Installation
-Review
-Rating
-License
+MarketplaceItem;
+Listing;
+Publisher;
+Release;
+Installation;
+Review;
+Rating;
+License;
 ```
 
 ---
@@ -1708,6 +1784,7 @@ License
 Owns product usage and commercial controls.
 
 Subdomains:
+
 - Metering
 - Usage Tracking
 - Plans
@@ -1720,6 +1797,7 @@ Subdomains:
 - Usage Analytics
 
 Primary applications:
+
 - `dashboard.spineworkspace.com`
 - `app.spineworkspace.com`
 - `ops.spineworkspace.com`
@@ -1727,14 +1805,14 @@ Primary applications:
 Core entities:
 
 ```ts
-UsageEvent
-UsageMetric
-Plan
-Subscription
-Quota
-Invoice
-Credit
-BillingAccount
+UsageEvent;
+UsageMetric;
+Plan;
+Subscription;
+Quota;
+Invoice;
+Credit;
+BillingAccount;
 ```
 
 ---
@@ -1744,6 +1822,7 @@ BillingAccount
 Owns system operation and production reliability.
 
 Subdomains:
+
 - Deployments
 - Environments
 - Service Health
@@ -1756,21 +1835,22 @@ Subdomains:
 - Capacity Management
 
 Primary applications:
+
 - `ops.spineworkspace.com`
 - `dev.spineworkspace.com`
 
 Core entities:
 
 ```ts
-Deployment
-Environment
-Service
-Incident
-Alert
-MaintenanceWindow
-Runbook
-FeatureFlag
-Release
+Deployment;
+Environment;
+Service;
+Incident;
+Alert;
+MaintenanceWindow;
+Runbook;
+FeatureFlag;
+Release;
 ```
 
 ---
@@ -1780,6 +1860,7 @@ Release
 Owns telemetry and operational visibility.
 
 Subdomains:
+
 - Logs
 - Metrics
 - Traces
@@ -1791,6 +1872,7 @@ Subdomains:
 - Connector Health
 
 Primary applications:
+
 - `ops.spineworkspace.com`
 - `dev.spineworkspace.com`
 - `platform.spineworkspace.com`
@@ -1798,13 +1880,13 @@ Primary applications:
 Core entities:
 
 ```ts
-LogEvent
-Metric
-Trace
-Span
-Dashboard
-AuditEvent
-HealthCheck
+LogEvent;
+Metric;
+Trace;
+Span;
+Dashboard;
+AuditEvent;
+HealthCheck;
 ```
 
 Observability should remain distinct from Operations:
@@ -1819,6 +1901,7 @@ Observability should remain distinct from Operations:
 Owns support interactions and service requests.
 
 Subdomains:
+
 - Support Cases
 - Customer Requests
 - External Requests
@@ -1829,6 +1912,7 @@ Subdomains:
 - SLA Tracking
 
 Primary applications:
+
 - `dashboard.spineworkspace.com`
 - `external.spineworkspace.com`
 - `dev.spineworkspace.com`
@@ -1836,12 +1920,12 @@ Primary applications:
 Core entities:
 
 ```ts
-SupportCase
-Request
-Ticket
-Escalation
-Conversation
-SlaPolicy
+SupportCase;
+Request;
+Ticket;
+Escalation;
+Conversation;
+SlaPolicy;
 ```
 
 ---
@@ -1851,6 +1935,7 @@ SlaPolicy
 Owns product documentation and public content.
 
 Subdomains:
+
 - Product Documentation
 - API Documentation
 - Integration Documentation
@@ -1861,6 +1946,7 @@ Subdomains:
 - Content Publishing
 
 Primary applications:
+
 - `docs.spineworkspace.com`
 - `spineworkspace.com/int-docs`
 - `spineworkspace.com/changelog`
@@ -1868,12 +1954,12 @@ Primary applications:
 Core entities:
 
 ```ts
-DocumentPage
-Guide
-Tutorial
-ReleaseNote
-ChangelogEntry
-ContentVersion
+DocumentPage;
+Guide;
+Tutorial;
+ReleaseNote;
+ChangelogEntry;
+ContentVersion;
 ```
 
 ---
@@ -1883,6 +1969,7 @@ ContentVersion
 Owns products, projects and case studies.
 
 Subdomains:
+
 - Products
 - Solutions
 - Projects
@@ -1892,17 +1979,18 @@ Subdomains:
 - Demonstrations
 
 Primary application:
+
 - `portfolio.spineworkspace.com`
 
 Core entities:
 
 ```ts
-Product
-Project
-CaseStudy
-Solution
-RoadmapItem
-Demo
+Product;
+Project;
+CaseStudy;
+Solution;
+RoadmapItem;
+Demo;
 ```
 
 ---
@@ -1912,6 +2000,7 @@ Demo
 Owns brand assets and visual standards.
 
 Subdomains:
+
 - Brand Guidelines
 - Logos
 - Typography
@@ -1923,33 +2012,34 @@ Subdomains:
 - Asset Distribution
 
 Primary application:
+
 - `brandstore.spineworkspace.com`
 
 Core entities:
 
 ```ts
-BrandAsset
-AssetVersion
-DesignToken
-Template
-Guideline
-AssetCollection
+BrandAsset;
+AssetVersion;
+DesignToken;
+Template;
+Guideline;
+AssetCollection;
 ```
 
 # Business domains mapped to applications
 
-| Application | Primary business domains |
-|---|---|
-| `apps/marketing` | Content, Product Marketing, Acquisition |
-| `apps/docs` | Documentation and Developer Education |
-| `apps/web` | Identity, Workspace Management, User Experience |
-| `apps/platform` | Integrations, Connectors, Capabilities, Agents, MCP, Knowledge, Automation, Governance |
-| `apps/portfolio` | Portfolio and Product Showcase |
-| `apps/frontend-dev` | Developer Operations, Platform Administration, Observability |
-| `apps/frontend-customer` | Workspace Operations, Integrations, Usage, Billing, Support |
-| `apps/frontend-external` | External Collaboration, Shared Resources, Support |
-| `iw-ops` | Operations, Reliability, Deployment, Incident Management |
-| `iw-brandstore` | Brand and Design System |
+| Application              | Primary business domains                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| `apps/marketing`         | Content, Product Marketing, Acquisition                                                |
+| `apps/docs`              | Documentation and Developer Education                                                  |
+| `apps/web`               | Identity, Workspace Management, User Experience                                        |
+| `apps/platform`          | Integrations, Connectors, Capabilities, Agents, MCP, Knowledge, Automation, Governance |
+| `apps/portfolio`         | Portfolio and Product Showcase                                                         |
+| `apps/frontend-dev`      | Developer Operations, Platform Administration, Observability                           |
+| `apps/frontend-customer` | Workspace Operations, Integrations, Usage, Billing, Support                            |
+| `apps/frontend-external` | External Collaboration, Shared Resources, Support                                      |
+| `iw-ops`                 | Operations, Reliability, Deployment, Incident Management                               |
+| `iw-brandstore`          | Brand and Design System                                                                |
 
 # Recommended package split
 
@@ -1992,10 +2082,10 @@ packages/external-features
 Instead, organize by domain and expose profile-aware policies:
 
 ```ts
-canActivateConnector(context, connector)
-canViewAgent(context, agent)
-canManageWorkspace(context, workspace)
-canAccessOperations(context)
+canActivateConnector(context, connector);
+canViewAgent(context, agent);
+canManageWorkspace(context, workspace);
+canAccessOperations(context);
 ```
 
 # Bounded-context recommendation
@@ -2044,24 +2134,24 @@ Yes. Those are **business functional domains** (Enterprise Business Domains), wh
 
 A possible business-domain map is:
 
-| Business Domain | Subdomains |
-|-----------------|------------|
-| **Sales** | Leads, Accounts, Contacts, Opportunities, Quotes, Orders, Sales Pipeline, Forecasting, Revenue, Sales Analytics |
-| **Marketing** | Campaigns, Email Marketing, Social Media, SEO, Content, Events, Landing Pages, Forms, Brand Management, Analytics |
-| **Customer Success** | Customer Health, Onboarding, Renewals, Adoption, Success Plans, Feedback, QBRs |
-| **Support** | Tickets, Live Chat, Knowledge Base, SLA, Escalations, Help Desk, Remote Support, Customer Portal |
-| **Finance** | Billing, Invoicing, Payments, Expenses, Budgets, Procurement, Taxes, Accounting, Financial Reporting |
-| **Human Resources (HR)** | Employees, Recruitment, Onboarding, Payroll, Attendance, Leave, Performance, Learning |
-| **Operations** | Projects, Tasks, Assets, Inventory, Procurement, Logistics, Scheduling, Work Orders |
-| **Legal & Compliance** | Contracts, Policies, Compliance, Risk, Audit, Regulatory Documents |
-| **IT & Administration** | Devices, Software Assets, Identity, Access, Infrastructure, Security, Helpdesk |
-| **Product Management** | Roadmaps, Requirements, Features, Releases, Backlog, Product Analytics |
-| **Engineering** | Repositories, CI/CD, Deployments, Architecture, API Management, DevOps |
-| **AI & Automation** | AI Agents, Automations, Workflows, Prompts, Models, MCP Servers, Integrations |
-| **Knowledge Management** | Documents, Wikis, SOPs, Search, Knowledge Graph, Document AI |
-| **Analytics & BI** | Dashboards, Reports, KPIs, Data Warehouse, Forecasting, Insights |
-| **Partner Ecosystem** | Partners, Vendors, Resellers, Marketplace, Integrations, Contracts |
-| **Governance** | Organizations, Workspaces, Roles, Permissions, Policies, Audit Logs |
+| Business Domain          | Subdomains                                                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| **Sales**                | Leads, Accounts, Contacts, Opportunities, Quotes, Orders, Sales Pipeline, Forecasting, Revenue, Sales Analytics   |
+| **Marketing**            | Campaigns, Email Marketing, Social Media, SEO, Content, Events, Landing Pages, Forms, Brand Management, Analytics |
+| **Customer Success**     | Customer Health, Onboarding, Renewals, Adoption, Success Plans, Feedback, QBRs                                    |
+| **Support**              | Tickets, Live Chat, Knowledge Base, SLA, Escalations, Help Desk, Remote Support, Customer Portal                  |
+| **Finance**              | Billing, Invoicing, Payments, Expenses, Budgets, Procurement, Taxes, Accounting, Financial Reporting              |
+| **Human Resources (HR)** | Employees, Recruitment, Onboarding, Payroll, Attendance, Leave, Performance, Learning                             |
+| **Operations**           | Projects, Tasks, Assets, Inventory, Procurement, Logistics, Scheduling, Work Orders                               |
+| **Legal & Compliance**   | Contracts, Policies, Compliance, Risk, Audit, Regulatory Documents                                                |
+| **IT & Administration**  | Devices, Software Assets, Identity, Access, Infrastructure, Security, Helpdesk                                    |
+| **Product Management**   | Roadmaps, Requirements, Features, Releases, Backlog, Product Analytics                                            |
+| **Engineering**          | Repositories, CI/CD, Deployments, Architecture, API Management, DevOps                                            |
+| **AI & Automation**      | AI Agents, Automations, Workflows, Prompts, Models, MCP Servers, Integrations                                     |
+| **Knowledge Management** | Documents, Wikis, SOPs, Search, Knowledge Graph, Document AI                                                      |
+| **Analytics & BI**       | Dashboards, Reports, KPIs, Data Warehouse, Forecasting, Insights                                                  |
+| **Partner Ecosystem**    | Partners, Vendors, Resellers, Marketplace, Integrations, Contracts                                                |
+| **Governance**           | Organizations, Workspaces, Roles, Permissions, Policies, Audit Logs                                               |
 
 ## How this maps to SpineWorkspace
 
@@ -2170,12 +2260,14 @@ If you're designing the **SpineWorkspace platform**, "Repo Hooks" is best treate
 ### Subdomains
 
 #### 1. Repository Management
+
 - Repository Registry
 - Repository Connections
 - Repository Metadata
 - Branch Management
 
 #### 2. Webhooks
+
 - GitHub Webhooks
 - GitLab Webhooks
 - Bitbucket Webhooks
@@ -2183,6 +2275,7 @@ If you're designing the **SpineWorkspace platform**, "Repo Hooks" is best treate
 - Generic Webhooks
 
 #### 3. Event Processing
+
 - Push Events
 - Pull Request Events
 - Commit Events
@@ -2192,6 +2285,7 @@ If you're designing the **SpineWorkspace platform**, "Repo Hooks" is best treate
 - Discussion Events
 
 #### 4. CI/CD Integration
+
 - Build Triggers
 - Deployment Triggers
 - Pipeline Triggers
@@ -2199,6 +2293,7 @@ If you're designing the **SpineWorkspace platform**, "Repo Hooks" is best treate
 - Rollback Triggers
 
 #### 5. Automation
+
 - Code Review Agents
 - PR Validation
 - Auto Labeling
@@ -2207,6 +2302,7 @@ If you're designing the **SpineWorkspace platform**, "Repo Hooks" is best treate
 - Changelog Updates
 
 #### 6. AI Actions
+
 - PR Summaries
 - Code Review
 - Security Analysis
@@ -2215,6 +2311,7 @@ If you're designing the **SpineWorkspace platform**, "Repo Hooks" is best treate
 - Architecture Validation
 
 #### 7. Notifications
+
 - Slack
 - Microsoft Teams
 - Email
@@ -2222,6 +2319,7 @@ If you're designing the **SpineWorkspace platform**, "Repo Hooks" is best treate
 - Webhooks
 
 #### 8. Governance
+
 - Branch Protection
 - Required Reviews
 - Compliance Checks
@@ -2268,16 +2366,16 @@ Automation Engine
 
 ## Repository Hook Types
 
-| Category | Examples |
-|----------|----------|
-| Source Control | Push, Pull Request, Merge, Branch, Tag |
-| Issues | Open, Close, Assign, Label |
-| Releases | Release Created, Published |
-| Packages | Package Published |
-| CI/CD | Build Started, Build Completed |
-| Security | Dependabot, Code Scanning, Secret Scanning |
-| Discussions | Discussion Created, Comment Added |
-| Custom | Organization-specific events |
+| Category       | Examples                                   |
+| -------------- | ------------------------------------------ |
+| Source Control | Push, Pull Request, Merge, Branch, Tag     |
+| Issues         | Open, Close, Assign, Label                 |
+| Releases       | Release Created, Published                 |
+| Packages       | Package Published                          |
+| CI/CD          | Build Started, Build Completed             |
+| Security       | Dependabot, Code Scanning, Secret Scanning |
+| Discussions    | Discussion Created, Comment Added          |
+| Custom         | Organization-specific events               |
 
 ---
 
@@ -2467,11 +2565,11 @@ If you're using a **coding agent** (Claude Code, Cursor, Codex CLI, VS Code Agen
 
 The three specialist agents provided by the plugin are:
 
-| Agent | Purpose |
-|--------|---------|
-| **deployment-expert** | Vercel deployments, CI/CD, domains, environment variables, build troubleshooting |
-| **performance-optimizer** | Next.js performance, caching, rendering, Core Web Vitals |
-| **ai-architect** | AI SDK, AI Gateway, MCP integration, model architecture |
+| Agent                     | Purpose                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------- |
+| **deployment-expert**     | Vercel deployments, CI/CD, domains, environment variables, build troubleshooting |
+| **performance-optimizer** | Next.js performance, caching, rendering, Core Web Vitals                         |
+| **ai-architect**          | AI SDK, AI Gateway, MCP integration, model architecture                          |
 
 ### In a coding agent
 
@@ -2591,24 +2689,20 @@ Other
 Avatar for founder-7650
 founder-7650
 
-
 Connect
 Browse Connectors
 Search connectors…
 Featured
-
 
 Slack
 Send messages and alerts to your workspace.
 Managed
 OAuth
 
-
 GitHub
 Automate repos, issues, and pull requests.
 Managed
 OAuth
-
 
 Notion
 Read and update pages and databases.
@@ -2616,18 +2710,15 @@ OAuth
 MCP
 API Key
 
-
 Linear
 Sync issues, projects, and cycles.
 Managed
 OAuth
 
-
 Snowflake
 Query and load your data warehouse.
 Managed
 OAuth
-
 
 Salesforce
 Work with CRM records, leads, and opportunities.
@@ -2641,41 +2732,34 @@ Connect any OAuth 2.0 provider.
 API Key
 Store an API key for any service.
 
-
 Slack
 Send messages and alerts to your workspace.
 Managed
 OAuth
 
-
 Discord
 Post messages and manage your server.
 OAuth
-
 
 GitHub
 Automate repos, issues, and pull requests.
 Managed
 OAuth
 
-
 Snowflake
 Query and load your data warehouse.
 Managed
 OAuth
-
 
 Salesforce
 Work with CRM records, leads, and opportunities.
 Managed
 OAuth
 
-
 Linear
 Sync issues, projects, and cycles.
 Managed
 OAuth
-
 
 Notion
 Read and update pages and databases.
@@ -2687,21 +2771,17 @@ WorkOS
 Add SSO, directory sync, and audit logs.
 OAuth
 
-
 Okta
 Okta identity and SSO
 OAuth
-
 
 Figma
 Pull designs, files, and comments.
 OAuth
 
-
 Vercel
 Manage projects, deployments, and env vars.
 MCP
-
 
 Resend
 Send transactional and marketing email.
@@ -2709,22 +2789,18 @@ OAuth
 MCP
 API Key
 
-
 Workday
 Access HR, workforce, and finance data.
 OAuth
-
 
 Shopify
 Manage products, orders, and customers.
 OAuth
 
-
 Jira
 Track issues, sprints, and workflows.
 OAuth
 MCP
-
 
 Sanity
 Fetch and manage structured content.
@@ -2732,28 +2808,23 @@ OAuth
 MCP
 API Key
 
-
 BambooHR
 BambooHR HR platform
 OAuth
 API Key
 
-
 Docusign
 Docusign electronic signature and agreement platform
 OAuth
-
 
 Dovetail
 Dovetail customer intelligence platform
 API Key
 
-
 Kernel
 Kernel cloud browsers for AI agents
 MCP
 API Key
-
 
 beehiiv
 Newsletter publishing, subscriptions, and automations
@@ -2761,455 +2832,366 @@ OAuth
 MCP
 API Key
 
-
 Webflow
 Manage Webflow CMS, pages, assets and sites
 OAuth
 MCP
 API Key
 
-
 Datadog
 Cloud monitoring and observability
 API Key
-
 
 Databricks
 Data intelligence and lakehouse platform
 OAuth
 
-
 n8n
 n8n workflow automation
 API Key
 
-
 Photon
 Multi-platform messaging for AI agents
 API Key
-
 
 Fathom
 AI meeting notes and transcripts
 MCP
 API Key
 
-
 npm
 JavaScript package registry
 API Key
-
 
 WHOOP
 WHOOP wearable recovery, sleep, strain, and workout data
 OAuth
 
-
 Airtable
 Airtable bases, tables, and records
 MCP
-
 
 Asana
 Connect to Asana to coordinate tasks, projects, and goals
 MCP
 
-
 Bitly
 Shorten links, generate QR Codes, and track performance
 MCP
-
 
 Box
 Search, edit and get insights on your Box content
 MCP
 
-
 Brex
 Intelligent finance automation
 MCP
-
 
 Candid
 Research nonprofits and funders using Candid's data
 MCP
 
-
 ClickHouse
 Query and explore your ClickHouse Cloud data
 MCP
-
 
 Cloudflare
 Build applications with compute, storage, and AI
 MCP
 
-
 Cloudinary
 Manage, transform and deliver your images & videos
 MCP
-
 
 Coda
 Create, search, update docs and tables
 MCP
 
-
 Egnyte
 Securely access and analyze Egnyte content
 MCP
-
 
 Embat
 Ask Embat about cash, debt, payments, and accounting
 MCP
 
-
 G2
 Bring real buyer signals into AI workflows
 MCP
-
 
 Hugging Face
 Access the Hugging Face Hub and thousands of Gradio Apps
 MCP
 
-
 Local Falcon
 AI visibility and local search intelligence platform
 MCP
-
 
 Make
 Run Make scenarios and manage your Make account
 MCP
 
-
 Manufact
 Deploy and monitor MCP servers
 MCP
-
 
 Mem0
 Persistent memory for AI agents & assistants
 MCP
 
-
 Miro
 Access and create new content on Miro boards
 MCP
-
 
 Mixpanel
 Analyze, query, and manage your Mixpanel data
 MCP
 
-
 Netlify
 Create, deploy, manage, and secure websites on Netlify.
 MCP
-
 
 O’Reilly
 Discover O'Reilly's expert learning content
 MCP
 
-
 PagerDuty
 Manage incidents, services and on-call schedules
 MCP
-
 
 PlanetScale
 Authenticated access to your Postgres and MySQL DB's
 MCP
 
-
 PostHog
 Query, analyze, and manage your PostHog insights
 MCP
-
 
 Postman
 Give API context to your coding agents
 MCP
 
-
 Razorpay
 Razorpay payments, settlements, and dashboard data
 MCP
-
 
 Sentry
 Search, query, and debug errors intelligently
 MCP
 
-
 Similarweb
 Real time web, mobile app, and market data.
 MCP
-
 
 Stripe
 Payment processing and financial infrastructure tools
 MCP
 
-
 Supabase
 Manage databases, authentication, and storage
 MCP
-
 
 Ticket Tailor
 Event platform for managing tickets, orders & more
 MCP
 
-
 TickTick
 Search, create and manage your tasks/habit it TickTick.
 MCP
-
 
 Todoist
 Search, complete, and manage your tasks in Todoist
 MCP
 
-
 Wix
 Manage and build sites and apps on Wix
 MCP
-
 
 Xero
 Access your Xero financials from any conversation
 MCP
 
-
 Zapier
 Automate workflows across thousands of apps via conversation
 MCP
-
 
 Zomato
 Fast & easy online food ordering and delivery service
 MCP
 
-
 Anthropic
 Anthropic Claude models and the Messages API
 API Key
-
 
 Calendly
 Calendly scheduling, event types, and invitees
 OAuth
 API Key
 
-
 Canva
 Canva designs, assets, and brand templates
 OAuth
-
 
 CircleCI
 CircleCI pipelines, workflows, and jobs
 API Key
 
-
 Clerk
 Clerk users, organizations, and sessions
 API Key
-
 
 ClickUp
 ClickUp tasks, lists, and workspaces
 OAuth
 API Key
 
-
 Cohere
 Cohere command, embed, and rerank models
 API Key
-
 
 Contentful
 Contentful content entries, assets, and spaces
 API Key
 
-
 Convex
 Convex projects, deployments, and team management
 OAuth
-
 
 Crowdin
 Crowdin localization projects and translations
 OAuth
 API Key
 
-
 Deepgram
 Deepgram speech-to-text and audio intelligence
 API Key
-
 
 DeepSeek
 DeepSeek chat and reasoning models
 API Key
 
-
 Dropbox
 Dropbox files, folders, and sharing
 OAuth
-
 
 ElevenLabs
 ElevenLabs text-to-speech and voice cloning
 API Key
 
-
 Firecrawl
 Firecrawl web scraping and crawling for LLMs
 API Key
-
 
 Google Gemini
 Google Gemini models and generation API
 API Key
 
-
 Gitee
 Gitee repositories, issues, and pull requests
 OAuth
-
 
 GitLab
 GitLab projects, issues, and merge requests
 OAuth
 API Key
 
-
 Google
 Google APIs — Gmail, Drive, Calendar, Sheets, YouTube, and more
 OAuth
-
 
 Harvest
 Harvest time tracking, projects, invoices, and reports
 OAuth
 
-
 HubSpot
 HubSpot CRM contacts, companies, deals, and tickets
 OAuth
-
 
 Intercom
 Intercom conversations, contacts, and articles
 OAuth
 
-
 LinkedIn
 LinkedIn profile data and content posting
 OAuth
 
-
 Mailgun
 Send and receive email with Mailgun
 API Key
-
 
 monday.com
 monday.com boards, items, and workspaces
 OAuth
 API Key
 
-
 Neon
 Neon Postgres projects and branches
 API Key
-
 
 ngrok
 ngrok tunnels, endpoints, and edge configuration
 API Key
 
-
 OpenAI
 OpenAI models, chat completions, and embeddings
 API Key
-
 
 OpenRouter
 Route requests across models with OpenRouter
 API Key
 
-
 Perplexity
 Perplexity Sonar search-grounded models
 API Key
-
 
 Pinecone
 Pinecone vector database indexes and queries
 API Key
 
-
 Railway
 Railway projects, services, and deployments
 API Key
-
 
 Reddit
 Reddit posts, comments, and subreddits
 OAuth
 
-
 Render
 Render services, deploys, and environments
 API Key
-
 
 Replicate
 Run and manage models on Replicate
 API Key
 
-
 Segment
 Segment event tracking and customer data
 API Key
-
 
 SendGrid
 Send email with the SendGrid API
 API Key
 
-
 Spotify
 Spotify playlists, library, and playback
 OAuth
-
 
 Telegram Bot
 Send messages via the Telegram Bot API
 API Key
 
-
 Twitch
 Twitch streams, users, and channel data
 OAuth
-
 
 Typeform
 Typeform forms and response retrieval
 OAuth
 API Key
 
-
 Zeplin
 Zeplin design projects, screens, and styleguides
 OAuth
-
 
 Zoom
 Zoom meetings, webinars, and recordings
@@ -3217,7 +3199,7 @@ OAuth
 
 Suggest a connector
 Not seeing what you need? We'll add it next.
-integratewise-live-desktop – Connect – Vercel 
+integratewise-live-desktop – Connect – Vercel
 
 this managed connectors is the best one to go ahead i think
 
@@ -3236,6 +3218,7 @@ Here's how I'd structure it.
 These are first-party connectors that SpineWorkspace owns.
 
 Examples:
+
 - GitHub
 - Slack
 - Salesforce
@@ -3247,6 +3230,7 @@ Examples:
 - Shopify
 
 Characteristics:
+
 - OAuth handled by SpineWorkspace
 - Credentials stored securely
 - Versioned connector implementation
@@ -3264,6 +3248,7 @@ This should be the default experience for 90%+ of users.
 For platforms exposing an MCP server.
 
 Examples:
+
 - Vercel
 - Supabase
 - Stripe
@@ -3281,6 +3266,7 @@ These provide AI agents with structured tools and resources rather than raw REST
 For services without OAuth or MCP.
 
 Examples:
+
 - OpenAI
 - Anthropic
 - Cohere
@@ -3403,12 +3389,12 @@ This gives your platform a uniform way to discover and use connectors.
 
 For your three user profiles:
 
-| Connector Type | Dev | Customer Zero | External |
-|---------------|:---:|:-------------:|:--------:|
-| Managed | ✅ | ✅ | Assigned only |
-| MCP | ✅ | Approved only | Rarely |
-| API Key | ✅ | Workspace admins | ❌ |
-| Custom | ✅ | Approved | ❌ |
+| Connector Type | Dev |  Customer Zero   |   External    |
+| -------------- | :-: | :--------------: | :-----------: |
+| Managed        | ✅  |        ✅        | Assigned only |
+| MCP            | ✅  |  Approved only   |    Rarely     |
+| API Key        | ✅  | Workspace admins |      ❌       |
+| Custom         | ✅  |     Approved     |      ❌       |
 
 ---
 
@@ -3482,23 +3468,17 @@ Connector Marketplace
 Your own connectors should use the same connector contract as external ones, but receive a distinct trust classification.
 
 ```ts
-type ConnectorOrigin =
-  | "spineworkspace"
-  | "managed-partner"
-  | "community"
-  | "customer-private";
+type ConnectorOrigin = "spineworkspace" | "managed-partner" | "community" | "customer-private";
 
-type ConnectorTrustLevel =
-  | "first-party"
-  | "verified"
-  | "unverified"
-  | "private";
+type ConnectorTrustLevel = "first-party" | "verified" | "unverified" | "private";
 ```
 
 ## Recommended connector creation paths
 
 ### Connector Builder
+
 A UI for creating connectors from:
+
 - OpenAPI specifications
 - GraphQL schemas
 - REST endpoints
@@ -3507,6 +3487,7 @@ A UI for creating connectors from:
 - Database schemas
 
 ### Connector SDK
+
 For engineering teams that need custom logic:
 
 ```text
@@ -3517,9 +3498,11 @@ packages/connector-testing
 ```
 
 ### Private Connectors
+
 Organizations should be able to build connectors visible only within their workspace.
 
 ### Marketplace Publishing
+
 A private connector can later move through:
 
 ```text
@@ -3664,18 +3647,18 @@ Installation created
 
 So the distinction should not permanently be:
 
-| Connector | Experience |
-|---|---|
-| Managed | Click to connect |
-| Custom | Manually configure forever |
+| Connector | Experience                 |
+| --------- | -------------------------- |
+| Managed   | Click to connect           |
+| Custom    | Manually configure forever |
 
 It should be:
 
-| Connector state | Experience |
-|---|---|
-| Published connector definition | Click to connect |
-| Draft custom connector | Build and configure |
-| Published private connector | Click to connect within its organization |
+| Connector state                 | Experience                               |
+| ------------------------------- | ---------------------------------------- |
+| Published connector definition  | Click to connect                         |
+| Draft custom connector          | Build and configure                      |
+| Published private connector     | Click to connect within its organization |
 | Published marketplace connector | Click to connect for permitted customers |
 
 ## Recommended SpineWorkspace model
@@ -3778,4 +3761,5 @@ OpenAPI-generated connector ─┘    Click-to-connect installation
 Therefore, **your own connectors are not one-click during their initial development**, but once built, validated, and published to the private catalog, they should behave exactly like managed connectors for end users.
 
 ---
+
 Powered by [AI Exporter](https://saveai.net)

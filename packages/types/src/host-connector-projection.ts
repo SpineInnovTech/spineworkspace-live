@@ -318,7 +318,11 @@ export async function projectHostMcpServer(
   const name = String(server?.name || "").trim();
   const serverUrl = String(server?.url || "").trim();
   if (!name || !serverUrl) {
-    return { name: name || serverUrl || "unknown", outcome: "rejected", reason: "name_and_url_required" };
+    return {
+      name: name || serverUrl || "unknown",
+      outcome: "rejected",
+      reason: "name_and_url_required",
+    };
   }
   let parsed: URL;
   try {

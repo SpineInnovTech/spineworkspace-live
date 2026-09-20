@@ -64,7 +64,11 @@ describe("G-18: MappingActivationStore full lifecycle", () => {
     const store = new MappingActivationStore();
 
     // register a draft version, then activate it
-    const version = makeMappingVersion({ status: "active", activated_at: NOW, activated_by: "user-1" });
+    const version = makeMappingVersion({
+      status: "active",
+      activated_at: NOW,
+      activated_by: "user-1",
+    });
     store.activate(version);
 
     // resolve returns the active version
@@ -80,7 +84,7 @@ describe("G-18: MappingActivationStore full lifecycle", () => {
       "salesforce",
       "BUSINESS_ENTITY",
       "Account",
-      { connectionRevoked: true },
+      { connectionRevoked: true }
     );
     expect(revokedWhileActive).toBeUndefined();
 
@@ -101,7 +105,7 @@ describe("G-18: MappingActivationStore full lifecycle", () => {
       "salesforce",
       "BUSINESS_ENTITY",
       "Account",
-      { connectionRevoked: true },
+      { connectionRevoked: true }
     );
     expect(revokedAfterRetire).toBeUndefined();
   });
@@ -147,14 +151,12 @@ describe("G-18: MappingActivationStore full lifecycle", () => {
     store.activate(identity);
 
     expect(
-      store.resolve("tnt_lifecycle", "salesforce", "BUSINESS_ENTITY", "Account")?.mapping_version.id,
+      store.resolve("tnt_lifecycle", "salesforce", "BUSINESS_ENTITY", "Account")?.mapping_version.id
     ).toBe("mpv_be");
     expect(
-      store.resolve("tnt_lifecycle", "salesforce", "IDENTITY", "Contact")?.mapping_version.id,
+      store.resolve("tnt_lifecycle", "salesforce", "IDENTITY", "Contact")?.mapping_version.id
     ).toBe("mpv_id");
     // A class mismatch does not resolve the other class's activation
-    expect(
-      store.resolve("tnt_lifecycle", "salesforce", "IDENTITY", "Account"),
-    ).toBeUndefined();
+    expect(store.resolve("tnt_lifecycle", "salesforce", "IDENTITY", "Account")).toBeUndefined();
   });
 });

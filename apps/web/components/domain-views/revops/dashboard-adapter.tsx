@@ -32,19 +32,25 @@ export interface RevOpsDashboardAdapterProps {
 // when authorized; pipeline value, win rate, and stage distribution are
 // never aggregated from partial records.
 export function RevOpsDashboardAdapter(props: RevOpsDashboardAdapterProps) {
-  const deals = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "deal"
-  );
+  const deals = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "deal");
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty revenue operations dashboard" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty revenue operations dashboard"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized deal records were returned for this view.
       </div>
     );
   }
   if (deals.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Revenue operations dashboard unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Revenue operations dashboard unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only deal records for this view.
       </div>
     );

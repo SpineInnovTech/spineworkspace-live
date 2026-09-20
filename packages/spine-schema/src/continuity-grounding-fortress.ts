@@ -99,7 +99,7 @@ export async function emitContinuityFormationTrace(args: {
       createdAt,
       retentionClass: "standard",
     },
-    subjectKeyOf(item),
+    subjectKeyOf(item)
   );
 }
 
@@ -161,7 +161,7 @@ export async function auditContinuityGrounding(args: {
       createdAt: assessedAt,
       retentionClass: "standard",
     },
-    subjectKeyOf(item),
+    subjectKeyOf(item)
   );
 
   return { assessment, record };

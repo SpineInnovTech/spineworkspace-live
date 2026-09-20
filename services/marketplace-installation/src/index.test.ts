@@ -64,7 +64,11 @@ function createDb(status = "binding") {
   };
 }
 
-function activate(body: Record<string, unknown>, db: ReturnType<typeof createDb>, loader?: Fetcher) {
+function activate(
+  body: Record<string, unknown>,
+  db: ReturnType<typeof createDb>,
+  loader?: Fetcher
+) {
   return worker.fetch!(
     new Request(
       "https://marketplace.internal/api/v1/marketplace/installations/installation-a/activate",
@@ -79,10 +83,7 @@ function activate(body: Record<string, unknown>, db: ReturnType<typeof createDb>
   );
 }
 
-function hydrationComplete(
-  body: Record<string, unknown>,
-  db: ReturnType<typeof createDb>
-) {
+function hydrationComplete(body: Record<string, unknown>, db: ReturnType<typeof createDb>) {
   return worker.fetch!(
     new Request(
       "https://marketplace.internal/api/v1/marketplace/installations/installation-a/hydration-complete",

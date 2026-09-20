@@ -96,7 +96,14 @@ function sb(env: Env): DbConfig {
 // App Setup
 // ============================================================================
 
-const app = new Hono<{ Bindings: Env; Variables: { requestId: string; tenantId?: string; actor?: { tenantId: string; userId?: string; role?: string } } }>();
+const app = new Hono<{
+  Bindings: Env;
+  Variables: {
+    requestId: string;
+    tenantId?: string;
+    actor?: { tenantId: string; userId?: string; role?: string };
+  };
+}>();
 app.use("*", cors());
 
 /**
@@ -117,8 +124,7 @@ app.use("/v1/continuity/*", async (c, next) => {
   const assertion = c.req.header("x-iw-gateway-auth");
   const secret = c.env.GATEWAY_CONNECTOR_AUTH_SECRET;
   const isServiceBinding = c.req.header("cf-worker") !== undefined;
-  const trusted =
-    isServiceBinding && Boolean(secret) && assertion === secret;
+  const trusted = isServiceBinding && Boolean(secret) && assertion === secret;
 
   if (!trusted) {
     return c.json(

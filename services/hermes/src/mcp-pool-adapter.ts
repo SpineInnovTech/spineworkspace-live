@@ -88,7 +88,9 @@ export class MCPPoolCapabilityAdapter implements ProviderCapabilityAdapter {
     return {
       acknowledged: true,
       providerReference:
-        typeof body.data?.provider_reference === "string" ? body.data.provider_reference : undefined,
+        typeof body.data?.provider_reference === "string"
+          ? body.data.provider_reference
+          : undefined,
       raw: body.data,
     };
   }

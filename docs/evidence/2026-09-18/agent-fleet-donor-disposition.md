@@ -6,15 +6,15 @@ present in this repository — not a port source.
 
 ## Item dispositions
 
-| Donor item | Disposition | Evidence |
-| ---------- | ----------- | -------- |
-| Fleet taxonomy (7 core + 18 domain twins + 4 subagents) | **PRESERVE** | `apps/web/lib/agents/agent-registry.ts` — 29 definitions; registry tests 7/7 |
-| Agent activation drawer | **PRESERVE** | `apps/web/components/projections/agent-activation-drawer.tsx` — switcher, OODA stream, four-button bindings (Store in Spine / Ask / Assign / Approve) |
-| OODA action grammar | **PRESERVE** | drawer bindings + `services/iw-agent-runtime` `/v1/twin/act` |
-| Continuity-gated activation | **PRESERVE** | `services/iw-agent-runtime/src/activation.ts` — Twin activates because continuity exists, not onboarding |
-| Model-routing abstraction | **PRESERVE** | `apps/web/lib/ai/catalog.ts` + `ToolRuntimeAdapter`; GATE-04 rule keeps literal model ids out of the registry |
-| Fleet page runtime state | **GAP** | `apps/platform/components/admin/agent-fleet.tsx` renders `initialAgents` demo data |
-| "mimo" model claim | **UNVERIFIED / NOT CANONICAL** | not in `apps/web/lib/ai/catalog.ts` |
+| Donor item                                              | Disposition                    | Evidence                                                                                                                                              |
+| ------------------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fleet taxonomy (7 core + 18 domain twins + 4 subagents) | **PRESERVE**                   | `apps/web/lib/agents/agent-registry.ts` — 29 definitions; registry tests 7/7                                                                          |
+| Agent activation drawer                                 | **PRESERVE**                   | `apps/web/components/projections/agent-activation-drawer.tsx` — switcher, OODA stream, four-button bindings (Store in Spine / Ask / Assign / Approve) |
+| OODA action grammar                                     | **PRESERVE**                   | drawer bindings + `services/iw-agent-runtime` `/v1/twin/act`                                                                                          |
+| Continuity-gated activation                             | **PRESERVE**                   | `services/iw-agent-runtime/src/activation.ts` — Twin activates because continuity exists, not onboarding                                              |
+| Model-routing abstraction                               | **PRESERVE**                   | `apps/web/lib/ai/catalog.ts` + `ToolRuntimeAdapter`; GATE-04 rule keeps literal model ids out of the registry                                         |
+| Fleet page runtime state                                | **GAP**                        | `apps/platform/components/admin/agent-fleet.tsx` renders `initialAgents` demo data                                                                    |
+| "mimo" model claim                                      | **UNVERIFIED / NOT CANONICAL** | not in `apps/web/lib/ai/catalog.ts`                                                                                                                   |
 
 ## Corrections recorded
 
@@ -32,12 +32,12 @@ present in this repository — not a port source.
 Checked for an authoritative runtime source exposing agent activation,
 health, current work, autonomy, last activity, execution state:
 
-| Candidate | Exposes | Fleet state? |
-| --------- | ------- | ------------ |
-| `services/iw-agent-runtime` | `/health` (binding checks), `/v1/agent/invoke` (stub), `/v1/twin/act`, `/v1/twin/config`, `/v1/execution-packages`, `/do/brain/:tenant_id/*` | No per-agent enumeration or activity state |
-| `services/twin-orchestrator` | `/health`, `/v1/chat/completions`, `/v1/models`, `/v1/twin/observe` | No |
-| `apps/platform/app/api/**` | connectors, auth, workspace/discovery, connections, keys, profiles | No `agents` route — `admin-data.ts` declares `/api/v1/agents` but it is demo metadata, not a live endpoint |
-| `activation.ts` | continuity snapshot → activation decision | Twin only, evaluation not telemetry |
+| Candidate                    | Exposes                                                                                                                                      | Fleet state?                                                                                               |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `services/iw-agent-runtime`  | `/health` (binding checks), `/v1/agent/invoke` (stub), `/v1/twin/act`, `/v1/twin/config`, `/v1/execution-packages`, `/do/brain/:tenant_id/*` | No per-agent enumeration or activity state                                                                 |
+| `services/twin-orchestrator` | `/health`, `/v1/chat/completions`, `/v1/models`, `/v1/twin/observe`                                                                          | No                                                                                                         |
+| `apps/platform/app/api/**`   | connectors, auth, workspace/discovery, connections, keys, profiles                                                                           | No `agents` route — `admin-data.ts` declares `/api/v1/agents` but it is demo metadata, not a live endpoint |
+| `activation.ts`              | continuity snapshot → activation decision                                                                                                    | Twin only, evaluation not telemetry                                                                        |
 
 **Verdict:** no runtime contract for fleet state exists. Wiring the fleet
 page would require designing that contract — an architectural decision

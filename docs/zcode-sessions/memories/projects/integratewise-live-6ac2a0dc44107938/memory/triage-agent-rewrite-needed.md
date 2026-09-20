@@ -13,6 +13,7 @@ metadata:
 **Current `triage-agent.md`** implements "interrupter" behavior: activates when confidence < 70% OR urgency high, analyzes missing context, flags for expedited handling, requests clarification, routes to domain agents. **This role does not exist in canonical docs.**
 
 **Canonical Triage Role (Doc 03 §1, §6; Doc 05):**
+
 - **Flow C cognitive intake boundary** for AI/cognitive evidence
 - Classifies incoming evidence, links to entities, detects duplicates/conflicts/ambiguity
 - Evaluates materiality, sensitivity, freshness, completeness
@@ -22,6 +23,7 @@ metadata:
 - **Never decides** — "Triage classifies. Governance decides. The Pipeline promotes."
 
 **Required JSON output shape (Doc 03 §6):**
+
 ```json
 {
   "classification": {},
@@ -35,6 +37,7 @@ metadata:
 ```
 
 **Also missing canonical agents:**
+
 - **Coworker** — contextual companion observing active-screen context, bridging Human Workbench ↔ Twin (Doc 01 §14, Doc 01 §39 hierarchy)
 - **Hermes subagent rename** — rename to `reasoning-agent.md` (see `hermes-naming-collision`)
 

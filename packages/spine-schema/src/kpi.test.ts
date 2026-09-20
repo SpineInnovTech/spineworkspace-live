@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  computeKPIVariance,
-  ENTERPRISE_KPI_CATALOG,
-  evaluateKPIStatus,
-  type KPI,
-} from "./kpi.js";
+import { computeKPIVariance, ENTERPRISE_KPI_CATALOG, evaluateKPIStatus, type KPI } from "./kpi.js";
 
 describe("First-Class KPI Contract & Enterprise KPI Catalog", () => {
   it("provides comprehensive enterprise KPIs across 13 families", () => {

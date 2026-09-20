@@ -1,11 +1,11 @@
-import { describe, it, expect } from 'vitest';
-import { validateSpinePlatformCapabilities } from './platform-stack.js';
+import { describe, it, expect } from "vitest";
+import { validateSpinePlatformCapabilities } from "./platform-stack.js";
 
-describe('Cloudflare Native Platform Architecture Stack', () => {
-  it('validates a complete holistic Spine environment', () => {
+describe("Cloudflare Native Platform Architecture Stack", () => {
+  it("validates a complete holistic Spine environment", () => {
     const completeEnv = {
       DB: {},
-      HYPERDRIVE_FORTRESS: { connectionString: 'postgres://...' },
+      HYPERDRIVE_FORTRESS: { connectionString: "postgres://..." },
       R2_BLOBS: {},
       VECTORIZE_SPINE: {},
       WORKFLOWS: {},
@@ -20,7 +20,7 @@ describe('Cloudflare Native Platform Architecture Stack', () => {
     expect(status.isFullyHolistic).toBe(true);
   });
 
-  it('detects missing Fortress bridge or Blob storage', () => {
+  it("detects missing Fortress bridge or Blob storage", () => {
     // Only D1 provided — missing Fortress and Blob tiers
     const edgeOnlyEnv = {
       DB: {},
@@ -33,10 +33,10 @@ describe('Cloudflare Native Platform Architecture Stack', () => {
     expect(status.isFullyHolistic).toBe(false);
   });
 
-  it('accepts alternative canonical environment variable names', () => {
+  it("accepts alternative canonical environment variable names", () => {
     const altEnv = {
       SPINE_DB: {},
-      DATABASE_URL: 'postgres://user:pass@ep-xyz.neon.tech/neondb',
+      DATABASE_URL: "postgres://user:pass@ep-xyz.neon.tech/neondb",
       FILES: {},
       VECTOR_INDEX: {},
       PIPELINE: {},

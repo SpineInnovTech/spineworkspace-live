@@ -45,7 +45,10 @@ export class TwinAgent {
     }
   }
 
-  async run(prompt: string, options?: { tools?: Record<string, Tool>; maxTokens?: number }): Promise<RunResult> {
+  async run(
+    prompt: string,
+    options?: { tools?: Record<string, Tool>; maxTokens?: number }
+  ): Promise<RunResult> {
     const start = performance.now();
     const route = await this.router.route({
       mode: this.config.mode,
@@ -54,7 +57,8 @@ export class TwinAgent {
       preferFree: true,
     });
     const provider = createOpenAI({
-      baseURL: this.config.omnirouteBase || process.env.OMNIROUTE_BASE_URL || "http://127.0.0.1:20128/v1",
+      baseURL:
+        this.config.omnirouteBase || process.env.OMNIROUTE_BASE_URL || "http://127.0.0.1:20128/v1",
       apiKey: this.config.omnirouteKey || process.env.OMNIROUTE_API_KEY || "omniroute",
     });
     const systemPrompt = this.buildSystemPrompt();
@@ -72,17 +76,20 @@ export class TwinAgent {
       text: result.text,
       model: route.modelId,
       route,
-      usage: result.usage ? {
-        promptTokens: result.usage.promptTokens,
-        completionTokens: result.usage.completionTokens,
-        totalTokens: result.usage.totalTokens,
-      } : undefined,
+      usage: result.usage
+        ? {
+            promptTokens: result.usage.promptTokens,
+            completionTokens: result.usage.completionTokens,
+            totalTokens: result.usage.totalTokens,
+          }
+        : undefined,
       toolCalls: result.steps?.flatMap((step: any) =>
         (step.toolCalls || []).map((tc: any) => ({
           toolName: tc.toolName,
           args: tc.args as Record<string, unknown>,
-          result: (step.toolResults || []).find((tr: any) => tr.toolCallId === tc.toolCallId)?.result,
-       }))
+          result: (step.toolResults || []).find((tr: any) => tr.toolCallId === tc.toolCallId)
+            ?.result,
+        }))
       ),
       durationMs: performance.now() - start,
     };
@@ -95,7 +102,8 @@ export class TwinAgent {
       preferFree: true,
     });
     const provider = createOpenAI({
-      baseURL: this.config.omnirouteBase || process.env.OMNIROUTE_BASE_URL || "http://127.0.0.1:20128/v1",
+      baseURL:
+        this.config.omnirouteBase || process.env.OMNIROUTE_BASE_URL || "http://127.0.0.1:20128/v1",
       apiKey: this.config.omnirouteKey || process.env.OMNIROUTE_API_KEY || "omniroute",
     });
     const model = provider(route.modelId);
@@ -117,13 +125,16 @@ export class TwinAgent {
       parts.push(
         `You are the IntegrateWise ${modeDef.description}.`,
         `Mode: ${this.config.mode} | Channel: ${modeDef.channel} | Risk: ${modeDef.risk}`,
-        "",
+        ""
       );
     }
     const skillCtx = this.skillRegistry.getSystemContext();
     if (skillCtx) parts.push("## Active Skills", skillCtx, "");
     if (modeDef?.channel === "agent") {
-      parts.push("## Directive", "Act as an autonomous agent. Produce precise, structured output. Use tools when needed.");
+      parts.push(
+        "## Directive",
+        "Act as an autonomous agent. Produce precise, structured output. Use tools when needed."
+      );
     } else {
       parts.push("## Directive", "Act as an interactive pair programmer. Be concise and helpful.");
     }

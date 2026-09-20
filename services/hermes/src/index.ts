@@ -255,7 +255,11 @@ app.post("/execute", async (c) => {
     );
   } else {
     adapters.register(
-      new ConnectorCapabilityAdapter(command.toolCapabilityId, c.env.CONNECTOR, c.env.SERVICE_SECRET)
+      new ConnectorCapabilityAdapter(
+        command.toolCapabilityId,
+        c.env.CONNECTOR,
+        c.env.SERVICE_SECRET
+      )
     );
   }
 

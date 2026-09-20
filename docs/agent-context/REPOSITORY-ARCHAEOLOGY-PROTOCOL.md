@@ -13,15 +13,15 @@ demonstrably does before any proposal, design or implementation.
 3. **Cite precisely.** `path/to/file.ts:LINE` plus a short verbatim quote for every claim.
 4. **Classify with the strict labels:**
 
-| Label | Meaning |
-|---|---|
-| **Implemented** | Confirmed by current, relevant code and/or live operational evidence. |
-| **Partial** | Some elements confirmed; one or more required properties missing. |
-| **Absent** | The area was sufficiently surveyed and contains no implementation evidence. |
-| **Unknown** | Insufficient access or evidence. *Not* permission to declare a gap. |
-| **Conflicting** | Current implementation visibly violates an accepted canonical rule. |
-| **Deferred** | Consciously not yet implemented, with an approved rationale. |
-| **Superseded** | The canonical rule changed through a later approved decision. |
+| Label           | Meaning                                                                     |
+| --------------- | --------------------------------------------------------------------------- |
+| **Implemented** | Confirmed by current, relevant code and/or live operational evidence.       |
+| **Partial**     | Some elements confirmed; one or more required properties missing.           |
+| **Absent**      | The area was sufficiently surveyed and contains no implementation evidence. |
+| **Unknown**     | Insufficient access or evidence. _Not_ permission to declare a gap.         |
+| **Conflicting** | Current implementation visibly violates an accepted canonical rule.         |
+| **Deferred**    | Consciously not yet implemented, with an approved rationale.                |
+| **Superseded**  | The canonical rule changed through a later approved decision.               |
 
 5. **Mark the unknowns.** Anything not closed by reading is **Unknown**, with what would close it.
 6. **No solutions.** The survey answers only: what does the code demonstrably implement; which

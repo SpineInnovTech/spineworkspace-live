@@ -43,7 +43,11 @@ export function TaxAdapter(props: TaxAdapterProps) {
   }
   if (records.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Tax records unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Tax records unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only tax records for this view.
       </div>
     );
@@ -121,7 +125,8 @@ export function TaxAdapter(props: TaxAdapterProps) {
                     {filed !== null ? formatShortDate(filed) : NOT_AVAILABLE}
                   </td>
                   <td className="p-3 text-xs capitalize">
-                    {entity.status ?? metadataText(entity, "status", "filing_status") ??
+                    {entity.status ??
+                      metadataText(entity, "status", "filing_status") ??
                       NOT_AVAILABLE}
                   </td>
                   <td className="p-3">

@@ -35,14 +35,22 @@ export function OperationsDashboardAdapter(props: OperationsDashboardAdapterProp
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty operations dashboard" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty operations dashboard"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized project records were returned for this view.
       </div>
     );
   }
   if (projects.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Operations dashboard unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Operations dashboard unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only project records for this view.
       </div>
     );

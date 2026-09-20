@@ -27,15 +27,15 @@ import { handleUpstreamProxy } from "../proxy/upstream";
 
 export interface SpineGatewayEnv {
   // Auth (optional — not required for health/initialize)
-  AUTH_SECRET?: string;            // HMAC secret for service-signed HS256 JWTs
-  JWKS_URL?: string;               // JWKS endpoint for user JWTs (Stack/Neon Auth, Descope)
+  AUTH_SECRET?: string; // HMAC secret for service-signed HS256 JWTs
+  JWKS_URL?: string; // JWKS endpoint for user JWTs (Stack/Neon Auth, Descope)
   OAUTH_CLIENT_ID?: string;
   OAUTH_CLIENT_SECRET?: string;
 
   // Spine
-  DATABASE_URL?: string;           // Neon Postgres
-  EDGE_DB?: D1Database;            // D1 edge cache
-  SPINE_URL?: string;              // Spine service URL
+  DATABASE_URL?: string; // Neon Postgres
+  EDGE_DB?: D1Database; // D1 edge cache
+  SPINE_URL?: string; // Spine service URL
 
   // Storage (optional)
   FILES?: R2Bucket;
@@ -149,10 +149,7 @@ export async function handleMCPRequest(
 /**
  * Handle MCP protocol requests (tools/list, tools/call, etc.)
  */
-async function handleMCPProtocol(
-  request: Request,
-  env: SpineGatewayEnv
-): Promise<Response> {
+async function handleMCPProtocol(request: Request, env: SpineGatewayEnv): Promise<Response> {
   if (request.method !== "POST") {
     return httpError(405, "method_not_allowed", "MCP requires POST");
   }
@@ -327,19 +324,27 @@ async function handleResourceRead(
 
   if (!env.SPINE) {
     return mcpResponse(id, {
-      contents: [{ uri, mimeType: "application/json", text: JSON.stringify({ error: "Spine service not available" }) }],
+      contents: [
+        {
+          uri,
+          mimeType: "application/json",
+          text: JSON.stringify({ error: "Spine service not available" }),
+        },
+      ],
     });
   }
 
   // Route through Spine service
   const spineUrl = `${env.SPINE_URL ?? "http://spine"}/api/v1/spine/resource?uri=${encodeURIComponent(uri)}`;
-  const response = await env.SPINE.fetch(new Request(spineUrl, {
-    headers: {
-      "x-tenant-id": context.tenantId,
-      "x-user-id": context.userId,
-      "x-account-id": context.accountId ?? "",
-    },
-  }));
+  const response = await env.SPINE.fetch(
+    new Request(spineUrl, {
+      headers: {
+        "x-tenant-id": context.tenantId,
+        "x-user-id": context.userId,
+        "x-account-id": context.accountId ?? "",
+      },
+    })
+  );
 
   const data = await response.json();
   return mcpResponse(id, {
@@ -370,11 +375,13 @@ async function handleConnectorRoute(
 
   // Forward to connector service
   const connectorUrl = `${env.SPINE_URL ?? "http://spine"}/api/v1/connector/${connectorPath}`;
-  return env.CONNECTOR.fetch(new Request(connectorUrl, {
-    method: request.method,
-    headers: request.headers,
-    body: request.body,
-  }));
+  return env.CONNECTOR.fetch(
+    new Request(connectorUrl, {
+      method: request.method,
+      headers: request.headers,
+      body: request.body,
+    })
+  );
 }
 
 /**

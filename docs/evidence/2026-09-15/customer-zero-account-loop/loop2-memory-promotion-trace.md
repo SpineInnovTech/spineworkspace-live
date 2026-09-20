@@ -28,16 +28,16 @@ end-to-end on live test infrastructure.
 
 ## Live trace
 
-| Stage | What happened | Evidence |
-|---|---|---|
-| Governed outcome (Loop 1 product) | `run-cz-renewal-001` verified, chain `verified` | prior cert |
-| Canonical write emits candidate | `POST /v1/spine/renewal` + `/v1/spine/outcome` → `spine.written` → `memory-promote-test` consumed | `200 written:1` ×2 |
-| Triage classifies | `scoreForPromotion` fired `strategic`+`important` (renewal) and `decision` (outcome interpretation, `decided_by` set) | `memory_promotion_audit` rows |
-| Governance boundary | salesforce-sourced renewal → `approved`; triage-sourced outcome → `staging` (AI-origin can never auto-approve) | `org_memory.governance_state` |
-| Staging excluded from grounding | `GET /v1/memory/org-search` returned only the approved renewal memory — the staging candidate was invisible | org-search `count=1` |
-| Separate memory approval | Human review committed via the governed `/v1/memory/write` boundary: `governance_state=approved`, `approved_by=user-cz-cert-operator`, `approved_at`, `metadata.review` carries reason + `run_id`/`work_id` | org_memory row `6211b57f` |
-| Published Organizational Memory | org-search now returns both rows — the outcome interpretation is Twin-visible governed context | org-search `count=2` |
-| Audit | Every promotion decision recorded: `signals`, `score`, `category`, `promoted`, `governance_state`, `rationale`, `decided_by='memory-promoter'` | `memory_promotion_audit` |
+| Stage                             | What happened                                                                                                                                                                                               | Evidence                      |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Governed outcome (Loop 1 product) | `run-cz-renewal-001` verified, chain `verified`                                                                                                                                                             | prior cert                    |
+| Canonical write emits candidate   | `POST /v1/spine/renewal` + `/v1/spine/outcome` → `spine.written` → `memory-promote-test` consumed                                                                                                           | `200 written:1` ×2            |
+| Triage classifies                 | `scoreForPromotion` fired `strategic`+`important` (renewal) and `decision` (outcome interpretation, `decided_by` set)                                                                                       | `memory_promotion_audit` rows |
+| Governance boundary               | salesforce-sourced renewal → `approved`; triage-sourced outcome → `staging` (AI-origin can never auto-approve)                                                                                              | `org_memory.governance_state` |
+| Staging excluded from grounding   | `GET /v1/memory/org-search` returned only the approved renewal memory — the staging candidate was invisible                                                                                                 | org-search `count=1`          |
+| Separate memory approval          | Human review committed via the governed `/v1/memory/write` boundary: `governance_state=approved`, `approved_by=user-cz-cert-operator`, `approved_at`, `metadata.review` carries reason + `run_id`/`work_id` | org_memory row `6211b57f`     |
+| Published Organizational Memory   | org-search now returns both rows — the outcome interpretation is Twin-visible governed context                                                                                                              | org-search `count=2`          |
+| Audit                             | Every promotion decision recorded: `signals`, `score`, `category`, `promoted`, `governance_state`, `rationale`, `decided_by='memory-promoter'`                                                              | `memory_promotion_audit`      |
 
 ## What this proves
 

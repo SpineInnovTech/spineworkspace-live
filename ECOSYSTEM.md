@@ -30,32 +30,32 @@ You are inside one node of a connected ecosystem. This file tells you what the o
    Vectorize · AI Search · Workers AI · AI Gateway · R2
 ```
 
-**The principle:** *Cloudflare handles the edge and AI infrastructure.
+**The principle:** _Cloudflare handles the edge and AI infrastructure.
 DigitalOcean handles durable application infrastructure. Spine owns
-truth. AI SDK owns agent execution.* The infrastructure can change
+truth. AI SDK owns agent execution._ The infrastructure can change
 without changing the product ontology.
 
-| Capability                        | Primary                              |
-| --------------------------------- | ------------------------------------ |
-| DNS                               | Cloudflare                           |
-| WAF / CDN                         | Cloudflare                           |
-| Edge API                          | Cloudflare Workers                   |
-| Event ingestion                   | Cloudflare Pipelines                 |
-| Global object storage             | Cloudflare R2                        |
-| AI Gateway                        | Cloudflare                           |
-| Vector retrieval                  | Cloudflare Vectorize                 |
-| AI Search                         | Cloudflare                           |
-| Browser automation                | Cloudflare                           |
-| Lightweight inference             | Cloudflare Workers AI                |
-| **Canonical relational Spine**    | **PostgreSQL** (Neon dev / DO prod) |
-| **Redis-compatible cache**        | **DigitalOcean Valkey**              |
-| **AI SDK Agent Runtime**          | **DigitalOcean**                     |
-| MCP servers                       | DigitalOcean                         |
-| Long-running workers              | DigitalOcean                         |
-| Docker workloads                  | DigitalOcean                         |
-| Backups / snapshots               | DigitalOcean + independent backup    |
-| Agent Memory (provider)           | Cloudflare Agent Memory (optional)   |
-| Business truth                    | **Spine PostgreSQL**                 |
+| Capability                     | Primary                             |
+| ------------------------------ | ----------------------------------- |
+| DNS                            | Cloudflare                          |
+| WAF / CDN                      | Cloudflare                          |
+| Edge API                       | Cloudflare Workers                  |
+| Event ingestion                | Cloudflare Pipelines                |
+| Global object storage          | Cloudflare R2                       |
+| AI Gateway                     | Cloudflare                          |
+| Vector retrieval               | Cloudflare Vectorize                |
+| AI Search                      | Cloudflare                          |
+| Browser automation             | Cloudflare                          |
+| Lightweight inference          | Cloudflare Workers AI               |
+| **Canonical relational Spine** | **PostgreSQL** (Neon dev / DO prod) |
+| **Redis-compatible cache**     | **DigitalOcean Valkey**             |
+| **AI SDK Agent Runtime**       | **DigitalOcean**                    |
+| MCP servers                    | DigitalOcean                        |
+| Long-running workers           | DigitalOcean                        |
+| Docker workloads               | DigitalOcean                        |
+| Backups / snapshots            | DigitalOcean + independent backup   |
+| Agent Memory (provider)        | Cloudflare Agent Memory (optional)  |
+| Business truth                 | **Spine PostgreSQL**                |
 
 Do **not** expose PostgreSQL, Valkey, or internal agent services directly
 to the Internet. Cloudflare is the public front door.
@@ -84,16 +84,16 @@ SDK on DO (not Cloudflare Agents SDK).
 
 ## Repo Registry
 
-| Repo | Role | Stack | Status |
-|------|------|-------|--------|
-| `integratewise-live` | **Backend engine + architecture authority** — 25 Cloudflare Workers (D1→PostgreSQL migration pending). AI SDK Agent Runtime deploys to DigitalOcean. 86-test CZ gate; route-binding frozen. | TypeScript, Cloudflare Workers → PG, AI SDK | PRODUCTION |
-| `Business Intelligence` | **BI Hub frontend** — TanStack Start. | TypeScript | ACTIVE |
-| `Account Success & TAM` | **Account Success frontend** — TanStack Start. | TypeScript | ACTIVE |
-| `iw-evolutional-memory` | Org memory content repo — not architecture authority. | Markdown, JSON | CANONICAL-CONTENT |
-| `integratewise-ops` | **Ops platform** — Vue 3 dashboard + 3 CF Workers + VPS ops stack; **agent runtime deploys to DigitalOcean**. | TypeScript, Vue 3, DO | ACTIVE |
-| `integratewise-docs` | Public documentation | TypeScript | PLANNED |
-| `org-mem.bookofprojects-integratewise` | Book of Projects front door | React, TypeScript | ACTIVE |
-| `integratewise-business-intelligence-hub` | Deprecated — superseded by `Business Intelligence`. | — | DEPRECATED |
+| Repo                                      | Role                                                                                                                                                                                        | Stack                                       | Status            |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------- |
+| `integratewise-live`                      | **Backend engine + architecture authority** — 25 Cloudflare Workers (D1→PostgreSQL migration pending). AI SDK Agent Runtime deploys to DigitalOcean. 86-test CZ gate; route-binding frozen. | TypeScript, Cloudflare Workers → PG, AI SDK | PRODUCTION        |
+| `Business Intelligence`                   | **BI Hub frontend** — TanStack Start.                                                                                                                                                       | TypeScript                                  | ACTIVE            |
+| `Account Success & TAM`                   | **Account Success frontend** — TanStack Start.                                                                                                                                              | TypeScript                                  | ACTIVE            |
+| `iw-evolutional-memory`                   | Org memory content repo — not architecture authority.                                                                                                                                       | Markdown, JSON                              | CANONICAL-CONTENT |
+| `integratewise-ops`                       | **Ops platform** — Vue 3 dashboard + 3 CF Workers + VPS ops stack; **agent runtime deploys to DigitalOcean**.                                                                               | TypeScript, Vue 3, DO                       | ACTIVE            |
+| `integratewise-docs`                      | Public documentation                                                                                                                                                                        | TypeScript                                  | PLANNED           |
+| `org-mem.bookofprojects-integratewise`    | Book of Projects front door                                                                                                                                                                 | React, TypeScript                           | ACTIVE            |
+| `integratewise-business-intelligence-hub` | Deprecated — superseded by `Business Intelligence`.                                                                                                                                         | —                                           | DEPRECATED        |
 
 ---
 

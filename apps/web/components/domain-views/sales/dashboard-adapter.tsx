@@ -41,7 +41,11 @@ export function SalesDashboardAdapter(props: SalesDashboardAdapterProps) {
 
   if (metrics.some((entity) => entity.entity_type.toLowerCase() !== "pipeline_metric")) {
     return (
-      <div role="status" aria-label="Sales dashboard unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Sales dashboard unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload carried records outside this view's declared entity kind.
       </div>
     );
@@ -49,7 +53,11 @@ export function SalesDashboardAdapter(props: SalesDashboardAdapterProps) {
 
   if (metrics.length === 0) {
     return (
-      <div role="status" aria-label="Empty sales dashboard" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty sales dashboard"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized pipeline metric records were returned for this view.
       </div>
     );

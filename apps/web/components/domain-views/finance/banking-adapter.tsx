@@ -51,8 +51,7 @@ export function BankingAdapter(props: BankingAdapterProps) {
   }
 
   const withoutBalance = accounts.filter(
-    (entity) =>
-      metadataNumber(entity, "balance", "current_balance", "available_balance") === null
+    (entity) => metadataNumber(entity, "balance", "current_balance", "available_balance") === null
   ).length;
   const withoutAsOf = accounts.filter(
     (entity) => metadataDate(entity, "as_of", "asOf", "balance_as_of", "synced_at") === null
@@ -112,7 +111,12 @@ export function BankingAdapter(props: BankingAdapterProps) {
                       NOT_AVAILABLE}
                   </td>
                   <td className="p-3 font-mono text-xs font-semibold">
-                    {formatEntityCurrency(entity, "balance", "current_balance", "available_balance")}
+                    {formatEntityCurrency(
+                      entity,
+                      "balance",
+                      "current_balance",
+                      "available_balance"
+                    )}
                   </td>
                   <td className="p-3 text-xs text-muted-foreground">
                     {asOf !== null ? formatShortDate(asOf) : NOT_AVAILABLE}

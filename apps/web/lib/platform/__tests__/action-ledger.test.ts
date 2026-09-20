@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  deriveLedgerStage,
-  type ActionLedgerEntry,
-} from "../action-ledger";
+import { deriveLedgerStage, type ActionLedgerEntry } from "../action-ledger";
 
 const NOW = "2026-09-02T12:00:00.000Z";
 
@@ -51,7 +48,12 @@ describe("Action Ledger stage derivation (failure-mode matrix)", () => {
   it("human rejection is durable and terminal — no execution record", () => {
     const r = deriveLedgerStage(
       entry({
-        decision: { status: "rejected", decidedBy: "user-2", decidedAt: NOW, comment: "wrong target" },
+        decision: {
+          status: "rejected",
+          decidedBy: "user-2",
+          decidedAt: NOW,
+          comment: "wrong target",
+        },
       }),
       NOW
     );
@@ -119,7 +121,11 @@ describe("Action Ledger stage derivation (failure-mode matrix)", () => {
     const r = deriveLedgerStage(
       entry({
         decision: { status: "approved", decidedBy: "user-2", decidedAt: NOW },
-        execution: { status: "succeeded", evidenceRefs: ["receipt-1"], reconciliationStatus: "pending" },
+        execution: {
+          status: "succeeded",
+          evidenceRefs: ["receipt-1"],
+          reconciliationStatus: "pending",
+        },
       }),
       NOW
     );

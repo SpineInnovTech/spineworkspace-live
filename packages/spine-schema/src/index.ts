@@ -42,7 +42,11 @@ export * from "./accounts-intelligence-os.js";
 export * from "./cognitive-artifacts.js";
 export * from "./adaptive-spine-12x11.js";
 export * as MemoryContinuity from "./memory-continuity-reconciliation.js";
-export type { MemoryTier, MemoryVisibilityScope, MemoryPromotionStatus } from "./memory-continuity-reconciliation.js";
+export type {
+  MemoryTier,
+  MemoryVisibilityScope,
+  MemoryPromotionStatus,
+} from "./memory-continuity-reconciliation.js";
 
 // G-15: Fortress audit plane (append-oriented, tamper-evident, retention-governed)
 export * from "./fortress.js";
@@ -57,7 +61,11 @@ export * from "./continuity-grounding-fortress.js";
 // Operational Business Schema (Real ground truth fields from v0-core migrations)
 // Concrete models for Emails, Chat/Slack/Discord, Meetings, Tasks, Deals, Invoices, Marketing, etc.
 export * as OperationalBusinessSchema from "./operational-business-schema.js";
-export type { SpineDealRecord, SpineCampaignRecord, SpineWebsiteVisitor } from "./operational-business-schema.js";
+export type {
+  SpineDealRecord,
+  SpineCampaignRecord,
+  SpineWebsiteVisitor,
+} from "./operational-business-schema.js";
 
 // Canonical Object Inventory (Section 19) — Full field definitions for all40 canonical objects
 export * from "./canonical-object-inventory.js";
@@ -87,7 +95,10 @@ export * from "./account-anchor.js";
 
 // Real database schema — mirrors Neon Postgres + D1 tables
 export * as SpineDatabaseSchema from "./spine-database-schema.js";
-export type { SpineMetric as SpineDatabaseSpineMetric, SupportTicket as SpineDatabaseSupportTicket } from "./spine-database-schema.js";
+export type {
+  SpineMetric as SpineDatabaseSpineMetric,
+  SupportTicket as SpineDatabaseSupportTicket,
+} from "./spine-database-schema.js";
 
 // Internal Domain Schemas — 17-table schema across Personal, HR, Legal, and Founder Ops
 export * as InternalDomainSchema from "./domain-schemas/internal-domain.js";

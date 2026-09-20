@@ -2,9 +2,7 @@
   "mcpServers": {
     "iw-mcp": {
       "command": "node",
-      "args": [
-        "/Users/nirmal/Github/integratewise-live/scripts/integratewise-mcp-bridge.mjs"
-      ],
+      "args": ["/Users/nirmal/Github/integratewise-live/scripts/integratewise-mcp-bridge.mjs"],
       "env": {
         "INTEGRATEWISE_MCP_URL": "https://mcp.integratewise.ai",
         "INTEGRATEWISE_TENANT_ID": "iw-customer-zero",
@@ -14,9 +12,7 @@
     },
     "omniroute": {
       "command": "/Users/nirmal/.npm-global/bin/omniroute",
-      "args": [
-        "--mcp"
-      ],
+      "args": ["--mcp"],
       "env": {
         "OMNIROUTE_BASE_URL": "http://localhost:20128/v1",
         "PATH": "/Users/nirmal/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
@@ -25,19 +21,14 @@
     },
     "perplexity": {
       "command": "node",
-      "args": [
-        "/Users/nirmal/dev-spine-vault/agent-tools/home_.perplexity-mcp/start.mjs"
-      ],
+      "args": ["/Users/nirmal/dev-spine-vault/agent-tools/home_.perplexity-mcp/start.mjs"],
       "env": {
         "PATH": "/Users/nirmal/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
       }
     },
     "mintlify": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@mintlify/mcp@latest"
-      ]
+      "args": ["-y", "@mintlify/mcp@latest"]
     },
     "cloudflare-api": {
       "url": "https://mcp.cloudflare.com/mcp",
@@ -204,9 +195,7 @@
     },
     "openapi-integratewise": {
       "command": "uvx",
-      "args": [
-        "awslabs.openapi-mcp-server@latest"
-      ],
+      "args": ["awslabs.openapi-mcp-server@latest"],
       "env": {
         "OPENAPI_SPEC_URL": "https://api.integratewise.ai/openapi.json",
         "API_BASE_URL": "https://api.integratewise.ai",
@@ -216,9 +205,7 @@
     },
     "pipedrive-openapi": {
       "command": "uvx",
-      "args": [
-        "awslabs.openapi-mcp-server@latest"
-      ],
+      "args": ["awslabs.openapi-mcp-server@latest"],
       "env": {
         "OPENAPI_SPEC_URL": "${PIPEDRIVE_OPENAPI_SPEC_URL}",
         "API_BASE_URL": "https://api.pipedrive.com",
@@ -245,35 +232,22 @@
     },
     "playwright": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@latest"
-      ]
+      "args": ["-y", "@playwright/mcp@latest"]
     },
     "memory": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-memory"
-      ],
+      "args": ["-y", "@modelcontextprotocol/server-memory"],
       "env": {
         "MEMORY_FILE_PATH": "/Users/nirmal/.hermes/cus0-memory.jsonl"
       }
     },
     "sequential-thinking": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-sequential-thinking"
-      ]
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
     },
     "time": {
       "command": "uvx",
-      "args": [
-        "mcp-server-time",
-        "--local-timezone",
-        "Asia/Kolkata"
-      ]
+      "args": ["mcp-server-time", "--local-timezone", "Asia/Kolkata"]
     },
     "grafana": {
       "command": "docker",
@@ -296,10 +270,7 @@
     },
     "brave-search": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-brave-search"
-      ],
+      "args": ["-y", "@modelcontextprotocol/server-brave-search"],
       "env": {
         "BRAVE_API_KEY": "${BRAVE_API_KEY}"
       }

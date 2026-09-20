@@ -19,9 +19,11 @@
 ## Document Map
 
 ### 1. ARCHITECTURE_COMPLETION_SUMMARY.md
+
 **Length**: 435 lines | **For**: Project overview & executive summary
 
 **Contents**:
+
 - What was built (7,318 lines total)
 - Files created (with line counts)
 - Architecture overview (3 profiles)
@@ -40,9 +42,11 @@
 ---
 
 ### 2. DEPLOYMENT_ARCHITECTURE_VISUAL.md
+
 **Length**: 494 lines | **For**: Visual architecture diagrams
 
 **Contents**:
+
 - High-level 3-profile overview
 - Dev profile architecture (diagram + metrics)
 - Customer Zero profile architecture (diagram + metrics)
@@ -57,9 +61,11 @@
 ---
 
 ### 3. PLATFORM_BACKEND_MAP.md
+
 **Length**: 774 lines | **For**: Complete backend service audit
 
 **Contents**:
+
 - Platform application overview
 - 14 platform pages → 32 backend services mapping
 - Entry & auth services (tenants, admin, identity)
@@ -82,9 +88,11 @@
 ---
 
 ### 4. PLATFORM_ARCHITECTURE_DIAGRAM.md
+
 **Length**: 387 lines | **For**: Visual service topology
 
 **Contents**:
+
 - Single-diagram overview of platform → services → storage
 - Component responsibilities breakdown
 - Service-to-page mapping table
@@ -97,9 +105,11 @@
 ---
 
 ### 5. PLATFORM_SERVICE_CLIENT_SUMMARY.md
+
 **Length**: 344 lines | **For**: Service client library overview
 
 **Contents**:
+
 - Service client library structure
 - 15 client modules (gateway, tenants, admin, connectors, mcp, capabilities, knowledge, memory, governance, observability, spine, agents)
 - Each client's methods and types
@@ -112,11 +122,13 @@
 ---
 
 ### 6. PLATFORM_SERVICE_CLIENT_README.md
+
 **Length**: 437 lines | **For**: Complete service client usage documentation
 
 **Location**: `apps/platform/lib/services/README.md`
 
 **Contents**:
+
 - Quick start guide
 - All 12 service clients documented
 - Usage patterns (async/await, SWR, error handling)
@@ -130,9 +142,11 @@
 ---
 
 ### 7. DEPLOYMENT_PROFILES.md
+
 **Length**: 570 lines | **For**: 3-profile architecture & configuration
 
 **Contents**:
+
 - Overview of 3 profiles
 - Dev profile (configuration, components, connection flow)
 - Customer Zero profile (configuration, components, connection flow, tunnel config)
@@ -153,9 +167,11 @@
 ---
 
 ### 8. NEON_TUNNEL_CONFIG.md
+
 **Length**: 599 lines | **For**: Step-by-step tunnel setup for all profiles
 
 **Contents**:
+
 - Overview of tunnel architecture
 - Dev tunnel setup (endpoint, JWT, testing)
 - Customer Zero tunnel setup (mTLS certificates, Let's Encrypt, backup certs)
@@ -173,6 +189,7 @@
 ### 9. Service Client Files (apps/platform/lib/services/)
 
 **Files**:
+
 - `index.ts` (32 lines) — Central export hub
 - `types.ts` (138 lines) — Base ServiceClient class & types
 - `gateway.ts` (79 lines) — Gateway client methods
@@ -197,6 +214,7 @@
 ### 10. Cloudflare Configuration Files
 
 **Files**:
+
 - `wrangler.dev.toml` (70 lines)
   - Dev profile Cloudflare configuration
   - KV & D1 bindings for dev
@@ -222,7 +240,9 @@
 ## Implementation Phases
 
 ### Phase 1: Setup (Week 1)
+
 **Reference**: `DEPLOYMENT_PROFILES.md` section "Deployment Pipeline"
+
 - [ ] Create Neon projects (1 per profile)
 - [ ] Generate JWT tokens (dev)
 - [ ] Generate certificates (Customer Zero, External Users)
@@ -230,7 +250,9 @@
 - [ ] Deploy service clients
 
 ### Phase 2: Tunnels (Week 2)
+
 **Reference**: `NEON_TUNNEL_CONFIG.md`
+
 - [ ] Create dev tunnel
 - [ ] Create customer-zero tunnel
 - [ ] Create external-users tunnel (3 regions)
@@ -238,7 +260,9 @@
 - [ ] Test connectivity
 
 ### Phase 3: Platform Integration (Week 3)
+
 **Reference**: `apps/platform/lib/services/README.md`
+
 - [ ] Add profile middleware
 - [ ] Wire platform pages to clients
 - [ ] Test service calls
@@ -246,14 +270,18 @@
 - [ ] Verify Golden Loop
 
 ### Phase 4: Monitoring (Week 4)
+
 **Reference**: `DEPLOYMENT_PROFILES.md` section "Monitoring & Alerting"
+
 - [ ] Deploy health checks
 - [ ] Certificate alerts
 - [ ] Performance dashboards
 - [ ] Runbooks
 
 ### Phase 5: Handoff (Week 5)
+
 **Reference**: `ARCHITECTURE_COMPLETION_SUMMARY.md` section "Implementation Checklist"
+
 - [ ] Documentation review
 - [ ] Team training
 - [ ] Go-live strategy
@@ -263,13 +291,16 @@
 ## Key Concepts
 
 ### The Golden Loop
+
 ```
-USER ACTION → PLATFORM UI → SERVICE CLIENT → GATEWAY → SERVICE → 
+USER ACTION → PLATFORM UI → SERVICE CLIENT → GATEWAY → SERVICE →
 NEON TUNNEL → POSTGRESQL → EVENT → CACHE → UI REFRESH → USER SEES RESULT
 ```
+
 See: `DEPLOYMENT_ARCHITECTURE_VISUAL.md` section "Data Flow: The Golden Loop"
 
 ### 3 Deployment Profiles
+
 1. **Dev** — Internal development (95% SLA, TLS 1.2 + JWT)
 2. **Customer Zero** — First customer production (99.5% SLA, TLS 1.3 + mTLS)
 3. **External Users** — Public multi-tenant (99.9% SLA, TLS 1.3 + mTLS + pinning)
@@ -277,12 +308,15 @@ See: `DEPLOYMENT_ARCHITECTURE_VISUAL.md` section "Data Flow: The Golden Loop"
 See: `DEPLOYMENT_PROFILES.md` section "Deployment Profiles"
 
 ### Service Client Library
+
 15 type-safe clients wrapping all 31 Cloudflare Workers services.
 
 See: `apps/platform/lib/services/README.md`
 
 ### Neon ↔ Cloudflare Tunnels
+
 Secure encrypted connections from Workers to Neon PostgreSQL, using:
+
 - Dev: TLS 1.2 + JWT
 - Customer Zero: TLS 1.3 + mTLS
 - External Users: TLS 1.3 + mTLS + pinning (multi-region)
@@ -294,6 +328,7 @@ See: `NEON_TUNNEL_CONFIG.md`
 ## Quick Reference Tables
 
 ### Services by Function
+
 **See**: `PLATFORM_BACKEND_MAP.md` section "Platform Application"
 
 **Core**: Gateway, Tenants, Admin, Identity (always used)
@@ -303,50 +338,58 @@ See: `NEON_TUNNEL_CONFIG.md`
 **Support**: Observability, Audit, Hermes, Signals, Task-Management, Billing, Telemetry
 
 ### Environment Variables by Profile
+
 **See**: `DEPLOYMENT_PROFILES.md` section "Environment Variables by Profile"
 
 ### Security by Profile
+
 **See**: `DEPLOYMENT_PROFILES.md` section "Security & Isolation"
 
 ### Costs by Profile
+
 **See**: `ARCHITECTURE_COMPLETION_SUMMARY.md` section "Costs by Profile"
 
 ---
 
 ## File Statistics
 
-| Category | Count | Lines |
-|----------|-------|-------|
-| Architecture Docs | 7 | 3,168 |
-| Service Clients | 15 | 3,541 |
-| Wrangler Configs | 3 | 284 |
-| **Total** | **25 files** | **7,318 lines** |
+| Category          | Count        | Lines           |
+| ----------------- | ------------ | --------------- |
+| Architecture Docs | 7            | 3,168           |
+| Service Clients   | 15           | 3,541           |
+| Wrangler Configs  | 3            | 284             |
+| **Total**         | **25 files** | **7,318 lines** |
 
 ---
 
 ## For Different Audiences
 
 ### For Architects
+
 1. Start: `ARCHITECTURE_COMPLETION_SUMMARY.md`
 2. Then: `DEPLOYMENT_ARCHITECTURE_VISUAL.md`
 3. Deep dive: `PLATFORM_BACKEND_MAP.md`
 
 ### For Backend Engineers
+
 1. Start: `NEON_TUNNEL_CONFIG.md`
 2. Then: `PLATFORM_BACKEND_MAP.md`
 3. Reference: `DEPLOYMENT_PROFILES.md`
 
 ### For Frontend Engineers
+
 1. Start: `apps/platform/lib/services/README.md`
 2. Then: `PLATFORM_ARCHITECTURE_DIAGRAM.md`
 3. Reference: `PLATFORM_SERVICE_CLIENT_SUMMARY.md`
 
 ### For DevOps/Platform Engineers
+
 1. Start: `DEPLOYMENT_PROFILES.md`
 2. Then: `NEON_TUNNEL_CONFIG.md`
 3. Reference: `wrangler.*.toml` files
 
 ### For PMs/Stakeholders
+
 1. Start: `ARCHITECTURE_COMPLETION_SUMMARY.md`
 2. Then: `DEPLOYMENT_ARCHITECTURE_VISUAL.md`
 3. Quick read: Cost & SLA tables
@@ -356,6 +399,7 @@ See: `NEON_TUNNEL_CONFIG.md`
 ## Saved to Memory
 
 These persist across conversations:
+
 - `v0_memories/user/platform-backend-audit-2026-08-06.md`
 - `v0_memories/user/platform-service-client-library-2026-08-06.md`
 - `v0_memories/user/deployment-profiles-tunnel-config-2026-08-06.md`

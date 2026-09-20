@@ -17,15 +17,15 @@
 
 ## Commit and deployment record
 
-| Commit | Content | Deployed |
-|---|---|---|
-| `c1997803` | 2026-09-16 alignment pass | — |
-| `a77a7e97` | G-39 outbox, G-41 review endpoints, G-42 `execution_memory` translation, G-43 tenant policy | `pipeline-test` `27987b41` |
-| `8a3fd13a` | G-40 `org_memory` authority + consolidator repoint | knowledge deploy blocked (R2) |
-| `ac027489` | knowledge `env.test` secrets_store_secrets fix | — |
-| `c1623eab` | G-39 atomicity: entity write + outbox intent in one `db.batch` | `pipeline-test` `c3673fde` |
-| `a33238f0` | G-41 requester provenance + server-side SoD | `pipeline-test` `d496684f` |
-| `a4e47815` | `CanonicalOperationalView` widening — real readiness, signal badges on all kinds, freshness strip, provenance column, derived table columns, data-derived board stages | web — not deployed |
+| Commit     | Content                                                                                                                                                                | Deployed                      |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `c1997803` | 2026-09-16 alignment pass                                                                                                                                              | —                             |
+| `a77a7e97` | G-39 outbox, G-41 review endpoints, G-42 `execution_memory` translation, G-43 tenant policy                                                                            | `pipeline-test` `27987b41`    |
+| `8a3fd13a` | G-40 `org_memory` authority + consolidator repoint                                                                                                                     | knowledge deploy blocked (R2) |
+| `ac027489` | knowledge `env.test` secrets_store_secrets fix                                                                                                                         | —                             |
+| `c1623eab` | G-39 atomicity: entity write + outbox intent in one `db.batch`                                                                                                         | `pipeline-test` `c3673fde`    |
+| `a33238f0` | G-41 requester provenance + server-side SoD                                                                                                                            | `pipeline-test` `d496684f`    |
+| `a4e47815` | `CanonicalOperationalView` widening — real readiness, signal badges on all kinds, freshness strip, provenance column, derived table columns, data-derived board stages | web — not deployed            |
 
 ## What is proven (Loop 2)
 
@@ -103,7 +103,7 @@ Verify ownership before committing or discarding.
   `memory/promotion/pending` + `decision` endpoints — the UI half of the
   G-41 review chain.
 - Browser/visual proof of the widened renderer (needs dev server on 3123
-  + gateway profile; cert JWT via `page.addInitScript` fetch-patch).
+  - gateway profile; cert JWT via `page.addInitScript` fetch-patch).
 
 Then infrastructure: R2 enablement → knowledge-test deploy + verify
 consolidator writes `org_memory`; `VISION_API_KEY`; MCP/Continuity

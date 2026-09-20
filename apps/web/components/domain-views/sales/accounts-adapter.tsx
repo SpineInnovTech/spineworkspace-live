@@ -42,7 +42,11 @@ export function SalesAccountsAdapter(props: SalesAccountsAdapterProps) {
 
   if (accounts.some((entity) => entity.entity_type.toLowerCase() !== "account")) {
     return (
-      <div role="status" aria-label="Accounts unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Accounts unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload carried records outside this view's declared entity kind.
       </div>
     );
@@ -61,8 +65,7 @@ export function SalesAccountsAdapter(props: SalesAccountsAdapterProps) {
     (entity) => (entity.status ?? metadataText(entity, "status")) === null
   ).length;
   const unowned = accounts.filter(
-    (entity) =>
-      metadataText(entity, "owner", "owner_name", "ownerName", "account_owner") === null
+    (entity) => metadataText(entity, "owner", "owner_name", "ownerName", "account_owner") === null
   ).length;
 
   return (

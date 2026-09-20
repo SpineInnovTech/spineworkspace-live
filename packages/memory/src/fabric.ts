@@ -71,7 +71,9 @@ export class MemoryFabric {
   }
 
   /** Contextual retrieve across providers serving the requested levels. */
-  async retrieve(input: RetrieveInput): Promise<{ records: MemoryRecord[]; source: "fabric" | "fabric_degraded"; reasons: string[] }> {
+  async retrieve(
+    input: RetrieveInput
+  ): Promise<{ records: MemoryRecord[]; source: "fabric" | "fabric_degraded"; reasons: string[] }> {
     const levels = input.levels ?? (["L1", "L2", "L3", "L4"] as const);
     const reasons: string[] = [];
     const records: MemoryRecord[] = [];
@@ -95,7 +97,9 @@ export class MemoryFabric {
     return { records, source: "fabric", reasons };
   }
 
-  async search(input: SearchInput): Promise<{ records: MemoryRecord[]; source: "fabric" | "fabric_degraded"; reasons: string[] }> {
+  async search(
+    input: SearchInput
+  ): Promise<{ records: MemoryRecord[]; source: "fabric" | "fabric_degraded"; reasons: string[] }> {
     const reasons: string[] = [];
     const records: MemoryRecord[] = [];
     let anySuccess = false;

@@ -31,9 +31,7 @@ export interface StrategicObjectivesAdapterProps {
 const UNSPECIFIED = "Unspecified";
 
 function objectivePillar(entity: AuthorizedSpineEntity): string {
-  return (
-    metadataText(entity, "strategic_pillar", "strategicPillar", "pillar") ?? UNSPECIFIED
-  );
+  return metadataText(entity, "strategic_pillar", "strategicPillar", "pillar") ?? UNSPECIFIED;
 }
 
 function objectiveStatus(entity: AuthorizedSpineEntity): string | null {
@@ -45,12 +43,7 @@ function objectiveHealth(entity: AuthorizedSpineEntity): string | null {
 }
 
 function objectiveProgress(entity: AuthorizedSpineEntity): number | null {
-  const value = metadataNumber(
-    entity,
-    "progress_percent",
-    "progressPercent",
-    "progress"
-  );
+  const value = metadataNumber(entity, "progress_percent", "progressPercent", "progress");
   if (value === null) return null;
   return Math.min(100, Math.max(0, value));
 }
@@ -171,11 +164,7 @@ export function StrategicObjectivesAdapter(props: StrategicObjectivesAdapterProp
                   "linked_value_streams",
                   "linkedValueStreams"
                 );
-                const initiatives = metadataList(
-                  entity,
-                  "linked_initiatives",
-                  "linkedInitiatives"
-                );
+                const initiatives = metadataList(entity, "linked_initiatives", "linkedInitiatives");
                 const metrics = metadataList(entity, "linked_metrics", "linkedMetrics");
                 return (
                   <article key={entity.id} className="rounded-lg border bg-card p-3">
@@ -231,11 +220,7 @@ export function StrategicObjectivesAdapter(props: StrategicObjectivesAdapterProp
                           Business value
                         </dt>
                         <dd className="font-medium">
-                          {formatEntityCurrency(
-                            entity,
-                            "business_value_usd",
-                            "businessValueUsd"
-                          )}
+                          {formatEntityCurrency(entity, "business_value_usd", "businessValueUsd")}
                         </dd>
                       </div>
                       <div>

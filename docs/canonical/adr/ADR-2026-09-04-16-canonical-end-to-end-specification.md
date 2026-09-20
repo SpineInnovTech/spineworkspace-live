@@ -10,12 +10,15 @@ supersedes: []
 # ADR-2026-09-04-16: Canonical End-to-End Specification
 
 ## Status
+
 **APPROVED / FOUNDER-CANONICAL**
 
 ## Context
+
 IntegrateWise previously documented capabilities across separate domain specifications (Spine schema, Projection Engine, Capability Fabric, Hermes execution, Reconciliation). While accurate, describing capabilities in isolation created the risk of fragmented understanding.
 
 The product needed a single continuous end-to-end architectural specification expressing the entire system as one unbroken continuum:
+
 > **Humans and AI work toward the same business objective, from their own workbenches, using the same governed business context.**
 
 ## Decision
@@ -47,7 +50,7 @@ The product needed a single continuous end-to-end architectural specification ex
    - **Organizational Memory**: Shared tenant-level truth (accounts, contracts, policies, KPIs).
    - **User Memory**: Individual working context (preferences, personal drafts, focused views).
    - **Agentic Memory**: AI operational continuity (plans, working state, candidate memories).
-   Agentic outputs require explicit human approval before being promoted to organizational truth.
+     Agentic outputs require explicit human approval before being promoted to organizational truth.
 
 7. **Projections as Ephemeral Contracts**:
    The Workbench never stores independent state. The Projection Engine composes authorized context contracts based on:
@@ -60,6 +63,7 @@ The product needed a single continuous end-to-end architectural specification ex
    `Know the user → Learn the user → Grow with the user`.
 
 ## Consequences
+
 - Every subsystem operates as an integrated phase of the master flywheel.
 - Eliminates security and compliance risks associated with cross-host credential leakage.
 - Guarantees zero context drift for AI while maintaining 100% human decision authority.

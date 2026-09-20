@@ -110,10 +110,7 @@ type CapabilityLayer = "spine" | "connector" | "a2a" | "governance";
  */
 function classifyCapability(toolName: string): CapabilityLayer {
   // Governance capabilities (must be checked before the connector fallthrough)
-  const governanceCapabilities = [
-    "approve_proposal",
-    "reject_proposal",
-  ];
+  const governanceCapabilities = ["approve_proposal", "reject_proposal"];
 
   if (governanceCapabilities.includes(toolName)) {
     return "governance";
@@ -179,11 +176,7 @@ async function routeSpineCapability(
 
   // Enforce domain scoping when the caller specified a domain filter
   const domain = args.domain as string | undefined;
-  if (
-    domain &&
-    !context.allowedDomains.includes("*") &&
-    !context.allowedDomains.includes(domain)
-  ) {
+  if (domain && !context.allowedDomains.includes("*") && !context.allowedDomains.includes(domain)) {
     return {
       success: false,
       error: `Permission denied: domain ${domain} is not in the allowed set`,
@@ -205,10 +198,12 @@ async function routeSpineCapability(
   }
 
   try {
-    const response = await env.SPINE.fetch(new Request(spineUrl, {
-      method: "GET",
-      headers,
-    }));
+    const response = await env.SPINE.fetch(
+      new Request(spineUrl, {
+        method: "GET",
+        headers,
+      })
+    );
 
     if (!response.ok) {
       const errorBody = await response.text();
@@ -338,20 +333,22 @@ async function routeConnectorCapability(
 
   try {
     const connectorUrl = `${env.SPINE_URL ?? "http://spine"}/api/v1/connector/invoke`;
-    const response = await env.CONNECTOR.fetch(new Request(connectorUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-tenant-id": context.tenantId,
-        "x-user-id": context.userId,
-        "x-request-id": context.requestId,
-      },
-      body: JSON.stringify({
-        tool: toolName,
-        arguments: args,
-        account_id: context.accountId,
-      }),
-    }));
+    const response = await env.CONNECTOR.fetch(
+      new Request(connectorUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": context.tenantId,
+          "x-user-id": context.userId,
+          "x-request-id": context.requestId,
+        },
+        body: JSON.stringify({
+          tool: toolName,
+          arguments: args,
+          account_id: context.accountId,
+        }),
+      })
+    );
 
     if (!response.ok) {
       const errorBody = await response.text();
@@ -421,22 +418,24 @@ async function routeGovernanceCapability(
 
   try {
     const governUrl = `${env.SPINE_URL ?? "http://spine"}/api/v1/govern/proposals/${decision}`;
-    const response = await env.GOVERN.fetch(new Request(governUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-tenant-id": context.tenantId,
-        "x-user-id": context.userId,
-        "x-request-id": context.requestId,
-      },
-      body: JSON.stringify({
-        proposal_id: args.proposal_id,
-        decision,
-        notes: args.notes,
-        reason: args.reason,
-        decided_by: context.userId,
-      }),
-    }));
+    const response = await env.GOVERN.fetch(
+      new Request(governUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": context.tenantId,
+          "x-user-id": context.userId,
+          "x-request-id": context.requestId,
+        },
+        body: JSON.stringify({
+          proposal_id: args.proposal_id,
+          decision,
+          notes: args.notes,
+          reason: args.reason,
+          decided_by: context.userId,
+        }),
+      })
+    );
 
     if (!response.ok) {
       const errorBody = await response.text();
@@ -496,21 +495,23 @@ async function routeA2ACapability(
 
   try {
     const hermesUrl = `${env.SPINE_URL ?? "http://spine"}/api/v1/hermes/dispatch`;
-    const response = await env.HERMES.fetch(new Request(hermesUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-tenant-id": context.tenantId,
-        "x-user-id": context.userId,
-        "x-request-id": context.requestId,
-      },
-      body: JSON.stringify({
-        action: toolName,
-        arguments: args,
-        account_id: context.accountId,
-        work_id: context.workId,
-      }),
-    }));
+    const response = await env.HERMES.fetch(
+      new Request(hermesUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-tenant-id": context.tenantId,
+          "x-user-id": context.userId,
+          "x-request-id": context.requestId,
+        },
+        body: JSON.stringify({
+          action: toolName,
+          arguments: args,
+          account_id: context.accountId,
+          work_id: context.workId,
+        }),
+      })
+    );
 
     if (!response.ok) {
       const errorBody = await response.text();

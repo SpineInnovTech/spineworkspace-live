@@ -103,7 +103,14 @@ export interface ProposalFixture {
   entity_type: string;
   action_description: string;
   signal_severity: "critical" | "high" | "medium" | "low";
-  status: "pending_review" | "approved" | "rejected" | "executing" | "acknowledged" | "verified" | "unresolved";
+  status:
+    | "pending_review"
+    | "approved"
+    | "rejected"
+    | "executing"
+    | "acknowledged"
+    | "verified"
+    | "unresolved";
   prepared_at: string;
 }
 
@@ -175,7 +182,8 @@ export const ACCOUNT_FIXTURE_STATES: AccountFixtureState[] = [
   },
   {
     state: "account-at-risk",
-    description: "Account flagged at-risk — declining health, high renewal risk, overdue engagement.",
+    description:
+      "Account flagged at-risk — declining health, high renewal risk, overdue engagement.",
     account: {
       ...baseAccount,
       healthScore: 52,
@@ -304,7 +312,12 @@ export const ACCOUNT_FIXTURE_STATES: AccountFixtureState[] = [
   {
     state: "account-provider-acknowledged",
     description: "The executing action has been acknowledged by the provider — acknowledged state.",
-    account: { ...baseAccount, healthScore: 63, healthScoreTrend3M: "Improving", healthScoreChange: 3 },
+    account: {
+      ...baseAccount,
+      healthScore: 63,
+      healthScoreTrend3M: "Improving",
+      healthScoreChange: 3,
+    },
     proposals: [
       {
         id: "prop-001",
@@ -326,8 +339,15 @@ export const ACCOUNT_FIXTURE_STATES: AccountFixtureState[] = [
   },
   {
     state: "account-verified-outcome",
-    description: "The action completed and the outcome was verified — verified state, KPI improved.",
-    account: { ...baseAccount, healthScore: 82, healthScoreTrend3M: "Improving", healthScoreChange: 12, renewalRiskLevel: "Low" },
+    description:
+      "The action completed and the outcome was verified — verified state, KPI improved.",
+    account: {
+      ...baseAccount,
+      healthScore: 82,
+      healthScoreTrend3M: "Improving",
+      healthScoreChange: 12,
+      renewalRiskLevel: "Low",
+    },
     proposals: [
       {
         id: "prop-001",

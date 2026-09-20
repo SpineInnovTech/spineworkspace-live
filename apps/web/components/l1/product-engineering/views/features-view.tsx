@@ -220,10 +220,7 @@ export function ProductsView() {
           const tier = tierConfig.find((t) => t.id === product.tier);
 
           return (
-            <Card
-              key={product.id}
-              className="group hover:shadow-md transition border-border/50"
-            >
+            <Card key={product.id} className="group hover:shadow-md transition border-border/50">
               <CardContent className="p-5">
                 {/* Header */}
                 <div className="flex items-start gap-3 mb-3">

@@ -82,13 +82,15 @@ export class SkillRegistry {
   }
 
   listActive(): SkillDefinition[] {
-    return Array.from(this.active).map(id => this.skills.get(id)!).filter(Boolean);
+    return Array.from(this.active)
+      .map((id) => this.skills.get(id)!)
+      .filter(Boolean);
   }
 
   getSystemContext(): string {
     const contexts = this.listActive()
-      .filter(s => s.systemContext)
-      .map(s => `### ${s.name}\n${s.systemContext}`);
+      .filter((s) => s.systemContext)
+      .map((s) => `### ${s.name}\n${s.systemContext}`);
     return contexts.join("\n\n");
   }
 

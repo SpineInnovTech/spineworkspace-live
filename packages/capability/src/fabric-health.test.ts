@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { createCanonicalRegistry } from "./catalog";
 import { CapabilityFabric, StaticConnectionLookup, StaticPolicySource } from "./fabric";
-import { gmailConnection, humanActor, emailSendEffects, emailSendInput, executionContext, TENANT } from "./fixtures";
+import {
+  gmailConnection,
+  humanActor,
+  emailSendEffects,
+  emailSendInput,
+  executionContext,
+  TENANT,
+} from "./fixtures";
 import { policySnapshot } from "./governance";
 
 describe("CapabilityFabric binding health", () => {
@@ -11,7 +18,7 @@ describe("CapabilityFabric binding health", () => {
     const fabric = new CapabilityFabric(
       createCanonicalRegistry(),
       new StaticConnectionLookup([degraded]),
-      new StaticPolicySource(policySnapshot(TENANT)),
+      new StaticPolicySource(policySnapshot(TENANT))
     );
 
     const result = await fabric.prepareAction({

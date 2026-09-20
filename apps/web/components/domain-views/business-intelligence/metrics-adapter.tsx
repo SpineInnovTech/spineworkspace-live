@@ -28,9 +28,7 @@ export interface BiMetricsAdapterProps {
 // verbatim. No KPI is recomputed, aggregated, or scored against its target —
 // variance is never derived.
 export function BiMetricsAdapter(props: BiMetricsAdapterProps) {
-  const metrics = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "kpi"
-  );
+  const metrics = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "kpi");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty metrics" className="rounded-lg border p-4 text-sm">
@@ -108,7 +106,7 @@ export function BiMetricsAdapter(props: BiMetricsAdapterProps) {
                   <td className="p-3 font-mono text-xs">
                     {change !== null
                       ? `${change > 0 ? "+" : ""}${change}%${direction ? ` ${direction}` : ""}`
-                      : direction ?? NOT_AVAILABLE}
+                      : (direction ?? NOT_AVAILABLE)}
                   </td>
                   <td className="p-3">
                     <SignalPill signals={signalsForEntity(entity, props.signals)} />

@@ -30,17 +30,20 @@ import { createHash } from "node:crypto";
  * activation lifecycle fields. Two drafts with the same hash are equivalent
  * and one may be safely dropped.
  */
-export function hashMappingVersion(mapping: Omit<MappingVersion,
-  | "id"
-  | "status"
-  | "activated_at"
-  | "activated_by"
-  | "retired_at"
-  | "retired_by"
-  | "retirement_reason"
-  | "created_at"
-  | "updated_at"
->): string {
+export function hashMappingVersion(
+  mapping: Omit<
+    MappingVersion,
+    | "id"
+    | "status"
+    | "activated_at"
+    | "activated_by"
+    | "retired_at"
+    | "retired_by"
+    | "retirement_reason"
+    | "created_at"
+    | "updated_at"
+  >
+): string {
   const projected = {
     tenant_id: mapping.tenant_id,
     provider: mapping.provider,
@@ -86,8 +89,10 @@ export function validateMappingVersion(mapping: MappingVersion): {
   if (!mapping.tenant_id) errors.push("tenant_id is required");
   if (!mapping.provider) errors.push("provider is required");
   if (!mapping.provider_object_name) errors.push("provider_object_name is required");
-  if (mapping.field_mappings.length === 0) errors.push("at least one field_mappings entry is required");
-  if (mapping.identity.provider_keys.length === 0) errors.push("identity.provider_keys is required");
+  if (mapping.field_mappings.length === 0)
+    errors.push("at least one field_mappings entry is required");
+  if (mapping.identity.provider_keys.length === 0)
+    errors.push("identity.provider_keys is required");
 
   // Every required canonical field must have a mapping.
   const mappedFields = new Set(mapping.field_mappings.map((f) => f.canonical_field));
@@ -162,7 +167,11 @@ export function evaluateSampleTest(
     for (const field of requiredFields) {
       const raw = record[field.provider_field];
       const transformed = applyTransformation(raw, field.transformation);
-      if (transformed.value === null || transformed.value === undefined || transformed.value === "") {
+      if (
+        transformed.value === null ||
+        transformed.value === undefined ||
+        transformed.value === ""
+      ) {
         unmapped.add(field.canonical_field);
         recordValid = false;
       }
@@ -204,25 +213,25 @@ export interface TransformResult {
  * and side-effect free. Returns `{valid: false}` rather than throwing so the
  * plane can collect invalid transformations without aborting a record.
  */
-export function applyTransformation(
-  raw: unknown,
-  transform: FieldTransformation
-): TransformResult {
+export function applyTransformation(raw: unknown, transform: FieldTransformation): TransformResult {
   const args = (transform.args ?? {}) as Record<string, unknown>;
   try {
     switch (transform.kind) {
       case "passthrough":
         return { value: raw, valid: true };
       case "trim": {
-        if (typeof raw !== "string") return { value: raw, valid: false, reason: "trim requires string" };
+        if (typeof raw !== "string")
+          return { value: raw, valid: false, reason: "trim requires string" };
         return { value: raw.trim(), valid: true };
       }
       case "lowercase": {
-        if (typeof raw !== "string") return { value: raw, valid: false, reason: "lowercase requires string" };
+        if (typeof raw !== "string")
+          return { value: raw, valid: false, reason: "lowercase requires string" };
         return { value: raw.toLowerCase(), valid: true };
       }
       case "uppercase": {
-        if (typeof raw !== "string") return { value: raw, valid: false, reason: "uppercase requires string" };
+        if (typeof raw !== "string")
+          return { value: raw, valid: false, reason: "uppercase requires string" };
         return { value: raw.toUpperCase(), valid: true };
       }
       case "numeric_normalization": {
@@ -286,13 +295,15 @@ export function applyTransformation(
         return { value: cursor, valid: true };
       }
       case "split": {
-        if (typeof raw !== "string") return { value: raw, valid: false, reason: "split requires string" };
+        if (typeof raw !== "string")
+          return { value: raw, valid: false, reason: "split requires string" };
         const sep = String(args.separator ?? ",");
         return { value: raw.split(sep), valid: true };
       }
       case "concatenate": {
         const parts = Array.isArray(args.parts) ? args.parts : [];
-        if (typeof raw !== "string") return { value: raw, valid: false, reason: "concatenate requires string base" };
+        if (typeof raw !== "string")
+          return { value: raw, valid: false, reason: "concatenate requires string base" };
         return { value: parts.map((p: unknown) => String(p)).join("") + raw, valid: true };
       }
       case "lookup_table": {
@@ -303,7 +314,8 @@ export function applyTransformation(
         return { value: null, valid: false, reason: `lookup miss for ${key}` };
       }
       case "regex_extract": {
-        if (typeof raw !== "string") return { value: raw, valid: false, reason: "regex_extract requires string" };
+        if (typeof raw !== "string")
+          return { value: raw, valid: false, reason: "regex_extract requires string" };
         const pattern = String(args.pattern ?? "");
         const group = Number(args.group ?? 0);
         const re = new RegExp(pattern);
@@ -314,9 +326,17 @@ export function applyTransformation(
       case "constant":
         return { value: args.value ?? null, valid: true };
       case "expression":
-        return { value: raw, valid: false, reason: "expression transformation not yet implemented" };
+        return {
+          value: raw,
+          valid: false,
+          reason: "expression transformation not yet implemented",
+        };
       default:
-        return { value: raw, valid: false, reason: `unknown transformation: ${String((transform as { kind: string }).kind)}` };
+        return {
+          value: raw,
+          valid: false,
+          reason: `unknown transformation: ${String((transform as { kind: string }).kind)}`,
+        };
     }
   } catch (err) {
     return {
@@ -338,7 +358,12 @@ export class MappingActivationStore {
   private readonly current = new Map<string, MappingActivation>();
   private readonly retired = new Map<string, string[]>(); // activation key → retired version ids
 
-  private activationKey(a: Pick<MappingActivation, "tenant_id" | "provider" | "provider_object_class" | "provider_object_name">): string {
+  private activationKey(
+    a: Pick<
+      MappingActivation,
+      "tenant_id" | "provider" | "provider_object_class" | "provider_object_name"
+    >
+  ): string {
     return `${a.tenant_id}::${a.provider}::${a.provider_object_class}::${a.provider_object_name}`;
   }
 
@@ -406,7 +431,11 @@ export class MappingActivationStore {
   activate(version: MappingVersion): void {
     const key = this.activationKey(version);
     const existing = this.current.get(key);
-    if (existing && existing.mapping_version.id !== version.id && existing.mapping_version.status === "active") {
+    if (
+      existing &&
+      existing.mapping_version.id !== version.id &&
+      existing.mapping_version.status === "active"
+    ) {
       throw new Error(
         `Refusing to overwrite active mapping ${existing.mapping_version.id} (version ${existing.mapping_version.version}) with ${version.id} (version ${version.version}) for ${key}. Retire the prior version first.`
       );
@@ -631,7 +660,13 @@ export function resolveFieldConflict(input: ConflictInput): FieldResolution {
     }
     case "weighted_average": {
       const numeric = present
-        .map((c) => ({ value: typeof c.value === "number" ? c.value : Number(c.value), confidence: c.confidence, valid: typeof c.value === "number" || (typeof c.value === "string" && Number.isFinite(Number(c.value))) }))
+        .map((c) => ({
+          value: typeof c.value === "number" ? c.value : Number(c.value),
+          confidence: c.confidence,
+          valid:
+            typeof c.value === "number" ||
+            (typeof c.value === "string" && Number.isFinite(Number(c.value))),
+        }))
         .filter((c) => c.valid && Number.isFinite(c.value));
       if (numeric.length === 0) {
         return {
@@ -722,7 +757,14 @@ export interface ResolveRecordInput {
 }
 
 export interface ResolveRecordResult {
-  record_state: "resolved" | "source_conflict" | "stale" | "unverified" | "missing" | "invalid" | "pending_promotion";
+  record_state:
+    | "resolved"
+    | "source_conflict"
+    | "stale"
+    | "unverified"
+    | "missing"
+    | "invalid"
+    | "pending_promotion";
   resolutions: FieldResolution[];
   /** When the activation's mapping was retired, the result is fully `stale`. */
   mapping_retired: boolean;

@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  assembleAccountContext,
-  type AssembledRecord,
-} from "./account-context-assembly.js";
+import { assembleAccountContext, type AssembledRecord } from "./account-context-assembly.js";
 import { evaluateKPI } from "./kpi-evaluator.js";
 import { ACCOUNT_KPI_REQUIREMENTS } from "./kpi-requirements.js";
 
@@ -62,8 +59,7 @@ function commitment(overrides: Record<string, unknown> = {}): AssembledRecord {
   };
 }
 
-const req = (kpiId: string) =>
-  ACCOUNT_KPI_REQUIREMENTS.find((r) => r.kpiId === kpiId)!;
+const req = (kpiId: string) => ACCOUNT_KPI_REQUIREMENTS.find((r) => r.kpiId === kpiId)!;
 
 describe("assembleAccountContext", () => {
   it("reports all domains unmet when the account record is missing", () => {
@@ -136,7 +132,9 @@ describe("assembleAccountContext", () => {
     const ctx = assembleAccountContext({
       account: account(),
       related: {
-        invoices: [invoice({ status: "sent", data: { due_date: "2026-08-01T00:00:00Z", amount_due: 100 } })],
+        invoices: [
+          invoice({ status: "sent", data: { due_date: "2026-08-01T00:00:00Z", amount_due: 100 } }),
+        ],
       },
       now: NOW,
     });
@@ -148,10 +146,7 @@ describe("assembleAccountContext", () => {
     const ctx = assembleAccountContext({
       account: account(),
       related: {
-        commitments: [
-          commitment(),
-          commitment({ id: "com_2", status: "fulfilled" }),
-        ],
+        commitments: [commitment(), commitment({ id: "com_2", status: "fulfilled" })],
       },
       now: NOW,
     });
@@ -168,7 +163,12 @@ describe("assembleAccountContext", () => {
       account: acct,
       related: {
         renewals: [
-          { id: "ren_1", type: "renewal", updated_at: "2026-09-15T09:00:00Z", data: { renewal_date: "2026-11-01T00:00:00Z" } },
+          {
+            id: "ren_1",
+            type: "renewal",
+            updated_at: "2026-09-15T09:00:00Z",
+            data: { renewal_date: "2026-11-01T00:00:00Z" },
+          },
         ],
       },
       now: NOW,
@@ -177,7 +177,10 @@ describe("assembleAccountContext", () => {
   });
 
   it("marks a domain stale when its contributing records exceed maxAge", () => {
-    const staleTicket = ticket({ updated_at: "2026-08-01T00:00:00Z", created_at: "2026-07-01T00:00:00Z" });
+    const staleTicket = ticket({
+      updated_at: "2026-08-01T00:00:00Z",
+      created_at: "2026-07-01T00:00:00Z",
+    });
     const ctx = assembleAccountContext({
       account: account(),
       related: { tickets: [staleTicket] },
@@ -203,7 +206,12 @@ describe("assembleAccountContext", () => {
       account: account(),
       related: {
         usageMetrics: [
-          { id: "m_1", type: "ops_metric", updated_at: "2026-09-15T07:00:00Z", data: { value: 340, baseline: 500 } },
+          {
+            id: "m_1",
+            type: "ops_metric",
+            updated_at: "2026-09-15T07:00:00Z",
+            data: { value: 340, baseline: 500 },
+          },
         ],
       },
       now: NOW,

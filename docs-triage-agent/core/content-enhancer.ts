@@ -3,7 +3,7 @@
  * Intelligently enhances existing documents with new content
  */
 
-import { DocumentRepository } from '../database/repositories';
+import { DocumentRepository } from "../database/repositories";
 
 interface EnhancementOpportunity {
   documentId: string;
@@ -39,16 +39,16 @@ export class ContentEnhancer {
       if (similarDoc.score >= this.threshold && similarDoc.score < 0.95) {
         // This is a candidate for enhancement (similar but not duplicate)
         const existingDoc = await this.documentRepo.findById(similarDoc.documentId);
-        
+
         if (existingDoc) {
           const analysis = this.analyzeEnhancementPotential(newContent, existingDoc.content);
-          
+
           if (analysis.hasEnhancementOpportunity) {
             return {
               documentId: similarDoc.documentId,
               score: similarDoc.score,
               summary: analysis.summary,
-              changes: analysis.changes
+              changes: analysis.changes,
             };
           }
         }
@@ -61,12 +61,9 @@ export class ContentEnhancer {
   /**
    * Enhance an existing document with new content
    */
-  async enhance(
-    documentId: string,
-    newContent: string
-  ): Promise<EnhancementResult> {
+  async enhance(documentId: string, newContent: string): Promise<EnhancementResult> {
     const existingDoc = await this.documentRepo.findById(documentId);
-    
+
     if (!existingDoc) {
       throw new Error(`Document ${documentId} not found`);
     }
@@ -77,43 +74,48 @@ export class ContentEnhancer {
     // Update the document
     const updatedDoc = await this.documentRepo.update(documentId, {
       content: enhancedContent,
-      updated_at: new Date()
+      updated_at: new Date(),
     });
 
     return {
       documentId: updatedDoc.id,
       originalContent: existingDoc.content,
       enhancedContent: enhancedContent,
-      changes: analysis.changes
+      changes: analysis.changes,
     };
   }
 
   /**
    * Analyze if new content can enhance existing content
    */
-  private analyzeEnhancementPotential(newContent: string, existingContent: string): {
+  private analyzeEnhancementPotential(
+    newContent: string,
+    existingContent: string
+  ): {
     hasEnhancementOpportunity: boolean;
     summary: string;
     changes: string[];
   } {
     const changes: string[] = [];
-    
+
     // Extract sections from both contents
     const newSections = this.extractSections(newContent);
     const existingSections = this.extractSections(existingContent);
 
     // Find new sections that don't exist in existing content
     const newSectionsToAdd = newSections.filter(
-      newSection => !existingSections.some(
-        existingSection => this.sectionsSimilar(newSection, existingSection)
-      )
+      (newSection) =>
+        !existingSections.some((existingSection) =>
+          this.sectionsSimilar(newSection, existingSection)
+        )
     );
 
     // Find sections that can be enhanced
-    const enhancedSections = newSections.filter(newSection => {
-      const similarExisting = existingSections.find(existingSection =>
-        this.sectionsSimilar(newSection, existingSection) && 
-        !this.sectionsEqual(newSection, existingSection)
+    const enhancedSections = newSections.filter((newSection) => {
+      const similarExisting = existingSections.find(
+        (existingSection) =>
+          this.sectionsSimilar(newSection, existingSection) &&
+          !this.sectionsEqual(newSection, existingSection)
       );
       return similarExisting !== undefined;
     });
@@ -121,8 +123,8 @@ export class ContentEnhancer {
     if (newSectionsToAdd.length === 0 && enhancedSections.length === 0) {
       return {
         hasEnhancementOpportunity: false,
-        summary: 'No enhancement opportunities found',
-        changes: []
+        summary: "No enhancement opportunities found",
+        changes: [],
       };
     }
 
@@ -137,7 +139,7 @@ export class ContentEnhancer {
     return {
       hasEnhancementOpportunity: true,
       summary: `Can enhance with ${newSectionsToAdd.length} new sections and ${enhancedSections.length} enhanced sections`,
-      changes
+      changes,
     };
   }
 
@@ -155,8 +157,8 @@ export class ContentEnhancer {
     let mergedContent = existingContent;
 
     // Add new sections
-    newSections.forEach(newSection => {
-      const exists = existingSections.some(existingSection =>
+    newSections.forEach((newSection) => {
+      const exists = existingSections.some((existingSection) =>
         this.sectionsSimilar(newSection, existingSection)
       );
 
@@ -166,8 +168,8 @@ export class ContentEnhancer {
     });
 
     // Enhance existing sections
-    newSections.forEach(newSection => {
-      const similarExisting = existingSections.find(existingSection =>
+    newSections.forEach((newSection) => {
+      const similarExisting = existingSections.find((existingSection) =>
         this.sectionsSimilar(newSection, existingSection)
       );
 
@@ -186,7 +188,7 @@ export class ContentEnhancer {
   private extractSections(content: string): string[] {
     // Split by headers (##, ###)
     const sections = content.split(/\n(?=#{1,3}\s)/);
-    return sections.filter(section => section.trim().length > 0);
+    return sections.filter((section) => section.trim().length > 0);
   }
 
   /**
@@ -196,7 +198,7 @@ export class ContentEnhancer {
     const words1 = section1.toLowerCase().split(/\s+/);
     const words2 = section2.toLowerCase().split(/\s+/);
 
-    const intersection = words1.filter(word => words2.includes(word));
+    const intersection = words1.filter((word) => words2.includes(word));
     const union = [...new Set([...words1, ...words2])];
 
     const similarity = intersection.length / union.length;

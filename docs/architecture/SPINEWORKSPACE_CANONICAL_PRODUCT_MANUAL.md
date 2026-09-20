@@ -8,7 +8,8 @@
 > which is the only document permitted to redefine architecture.
 >
 > Superseded in these areas:
-> - **Layer 10 "Twin Workbench"** → superseded by **AI Workbench**, which hosts Twin *and* Spine
+>
+> - **Layer 10 "Twin Workbench"** → superseded by **AI Workbench**, which hosts Twin _and_ Spine
 >   Agents rather than belonging to a single user's Twin.
 >   See [ADR-2026-08-31-01](../canonical/adr/ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md).
 > - **Layer 9 "Coworker"** → has no place in the Founder Canon. Status unresolved; pending founder

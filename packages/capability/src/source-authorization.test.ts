@@ -89,7 +89,7 @@ describe("BINDING_AUTHORIZATION", () => {
           health: "healthy",
         },
       }),
-      input,
+      input
     );
     expect(result.authorized).toBe(false);
     expect(result.reason).toBe("host_authorization_revoked");
@@ -99,7 +99,7 @@ describe("BINDING_AUTHORIZATION", () => {
     const result = await BINDING_AUTHORIZATION.check(
       { ...actor, roles: ["Member"] },
       hostDiscovery(),
-      input,
+      input
     );
     expect(result.authorized).toBe(false);
     expect(result.reason).toBe("host_role_not_allowed");
@@ -120,7 +120,7 @@ describe("BINDING_AUTHORIZATION", () => {
           health: "healthy",
         },
       }),
-      input,
+      input
     );
     expect(result.authorized).toBe(false);
     expect(result.reason).toBe("insufficient_connection_scopes");

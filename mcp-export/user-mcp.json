@@ -2,9 +2,7 @@
   "mcpServers": {
     "perplexity": {
       "command": "node",
-      "args": [
-        "/Users/nirmal/dev-spine-vault/agent-tools/home_.perplexity-mcp/start.mjs"
-      ],
+      "args": ["/Users/nirmal/dev-spine-vault/agent-tools/home_.perplexity-mcp/start.mjs"],
       "type": "stdio",
       "env": {
         "PATH": "/Users/nirmal/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/Users/nirmal/.local/bin:/Users/nirmal/.toolbox/bin:/Users/nirmal/.npm-packages/bin:/Users/nirmal/.local/share/mise/shims:/Users/nirmal/.volta/bin:/Users/nirmal/.local/share/mise/installs/node/22.22.2/bin:/Users/nirmal/.local/share/mise/installs/node/22.22/bin:/Users/nirmal/.local/share/mise/installs/node/22/bin:/Users/nirmal/.local/share/mise/installs/node/lts-jod/bin:/Users/nirmal/.local/share/mise/installs/node/latest/bin:/usr/sbin:/sbin:/Applications/KiroCrew.app/Contents/Resources/backend-dist/kirocrew-backend-arm64/bin"
@@ -12,10 +10,7 @@
     },
     "mintlify": {
       "command": "npx",
-      "args": [
-        "-y",
-        "@mintlify/mcp@latest"
-      ],
+      "args": ["-y", "@mintlify/mcp@latest"],
       "type": "stdio"
     },
     "cloudflare-api": {

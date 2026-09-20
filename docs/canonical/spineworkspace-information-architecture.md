@@ -33,44 +33,44 @@ hostname → host normalization → canonical projectionId
 
 Canonical business projections (subdomain = projectionId):
 
-| Subdomain | Projection | Notes |
-|---|---|---|
-| `founder.spineworkspace.com` | `founder` | Founder workspace |
-| `sales.spineworkspace.com` | `sales` | Sales execution |
-| `marketing.spineworkspace.com` | `marketing` | Marketing operations |
-| `finance.spineworkspace.com` | `finance` | Finance operations |
-| `product.spineworkspace.com` | `product` | Product management |
-| `account-success.spineworkspace.com` | `account-success` | Customer success |
-| `technical-account-success.spineworkspace.com` | `technical-account-success` | TAS overlay |
-| `business-intelligence.spineworkspace.com` | `business-intelligence` | BI analytics |
-| `campaigns.spineworkspace.com` | `campaigns` | Campaign management |
-| `knowledge-management.spineworkspace.com` | `knowledge-management` | Knowledge management |
-| `revops.spineworkspace.com` | `revops` | Revenue operations |
-| `support.spineworkspace.com` | `support` | Support operations |
-| `brandstore.spineworkspace.com` | `brandstore` | Brand store |
-| `book-of-records.spineworkspace.com` | `book-of-records` | Book of records |
-| `ops.spineworkspace.com` | `ops` | IT/infra operations |
+| Subdomain                                      | Projection                  | Notes                |
+| ---------------------------------------------- | --------------------------- | -------------------- |
+| `founder.spineworkspace.com`                   | `founder`                   | Founder workspace    |
+| `sales.spineworkspace.com`                     | `sales`                     | Sales execution      |
+| `marketing.spineworkspace.com`                 | `marketing`                 | Marketing operations |
+| `finance.spineworkspace.com`                   | `finance`                   | Finance operations   |
+| `product.spineworkspace.com`                   | `product`                   | Product management   |
+| `account-success.spineworkspace.com`           | `account-success`           | Customer success     |
+| `technical-account-success.spineworkspace.com` | `technical-account-success` | TAS overlay          |
+| `business-intelligence.spineworkspace.com`     | `business-intelligence`     | BI analytics         |
+| `campaigns.spineworkspace.com`                 | `campaigns`                 | Campaign management  |
+| `knowledge-management.spineworkspace.com`      | `knowledge-management`      | Knowledge management |
+| `revops.spineworkspace.com`                    | `revops`                    | Revenue operations   |
+| `support.spineworkspace.com`                   | `support`                   | Support operations   |
+| `brandstore.spineworkspace.com`                | `brandstore`                | Brand store          |
+| `book-of-records.spineworkspace.com`           | `book-of-records`           | Book of records      |
+| `ops.spineworkspace.com`                       | `ops`                       | IT/infra operations  |
 
 Additional registered projections (routable, not in the canonical list):
 
-| Subdomain | Projection | Notes |
-|---|---|---|
-| `founderops.spineworkspace.com` | `founderops` | Founder operations (legacy) |
-| `operations.spineworkspace.com` | `operations` | Business operations |
-| `productengineering.spineworkspace.com` | `productengineering` | Product & engineering |
-| `content.spineworkspace.com` | `content` | Editorial & brand |
-| `humanresources.spineworkspace.com` | `humanresources` | People operations |
-| `legal.spineworkspace.com` | `legal` | Legal & compliance |
-| `personal.spineworkspace.com` | `personal` | Personal workspace |
+| Subdomain                               | Projection           | Notes                       |
+| --------------------------------------- | -------------------- | --------------------------- |
+| `founderops.spineworkspace.com`         | `founderops`         | Founder operations (legacy) |
+| `operations.spineworkspace.com`         | `operations`         | Business operations         |
+| `productengineering.spineworkspace.com` | `productengineering` | Product & engineering       |
+| `content.spineworkspace.com`            | `content`            | Editorial & brand           |
+| `humanresources.spineworkspace.com`     | `humanresources`     | People operations           |
+| `legal.spineworkspace.com`              | `legal`              | Legal & compliance          |
+| `personal.spineworkspace.com`           | `personal`           | Personal workspace          |
 
 Normalization aliases (legacy shorthand → canonical projectionId):
 
-| Subdomain | Projection | Notes |
-|---|---|---|
-| `cs.spineworkspace.com` | `account-success` | CS alias |
-| `businessops.spineworkspace.com` | `operations` | Business ops alias |
-| `service.spineworkspace.com` | `support` | Service alias |
-| `engineering.spineworkspace.com` | `productengineering` | Engineering alias |
+| Subdomain                        | Projection               | Notes                  |
+| -------------------------------- | ------------------------ | ---------------------- |
+| `cs.spineworkspace.com`          | `account-success`        | CS alias               |
+| `businessops.spineworkspace.com` | `operations`             | Business ops alias     |
+| `service.spineworkspace.com`     | `support`                | Service alias          |
+| `engineering.spineworkspace.com` | `productengineering`     | Engineering alias      |
 | `acme--sales.spineworkspace.com` | `sales` (tenant: `acme`) | Tenant-projection form |
 
 Reserved labels (never projection hints): `www`, `app`, `api`, `auth`,
@@ -115,15 +115,15 @@ Implemented by `components/shell/ia-sidebar.tsx` (`IASidebar`).
 The sidebar is fixed in its primary structure. Only the Work section
 adapts per subdomain. Visibility is permission- and entitlement-aware.
 
-| Section | Source | Adapts per subdomain? |
-|---|---|---|
-| Home | `profile.navigation.common` (group: home) | No |
-| My Work | `profile.navigation.common` (group: my-work) | No |
-| Communications | `profile.navigation.common` (group: communications) | No |
-| Personal | `profile.navigation.common` (group: personal) | No |
-| Work | `profile.navigation.work` | Yes — dynamic projection views |
-| Platform | `profile.navigation.platform` (group: platform) + `profile.navigation.ecosystem` | No |
-| Administration | `profile.navigation.platform` (group: administration + commercial) | No |
+| Section        | Source                                                                           | Adapts per subdomain?          |
+| -------------- | -------------------------------------------------------------------------------- | ------------------------------ |
+| Home           | `profile.navigation.common` (group: home)                                        | No                             |
+| My Work        | `profile.navigation.common` (group: my-work)                                     | No                             |
+| Communications | `profile.navigation.common` (group: communications)                              | No                             |
+| Personal       | `profile.navigation.common` (group: personal)                                    | No                             |
+| Work           | `profile.navigation.work`                                                        | Yes — dynamic projection views |
+| Platform       | `profile.navigation.platform` (group: platform) + `profile.navigation.ecosystem` | No                             |
+| Administration | `profile.navigation.platform` (group: administration + commercial)               | No                             |
 
 Platform nests Connected Ecosystem as a subsection. Administration nests
 Plan & Usage (commercial) as a subsection.
@@ -148,14 +148,14 @@ The Work region renders only Views today. The shell is architected so that
 Canvas, Skills, Agents, Workflows, and Twin-OODA components slot in
 cleanly when they arrive — no placeholder panels are rendered.
 
-| Section | Status | Implementation path |
-|---|---|---|
-| Views | Implemented | `(workspace)/[...view]/page.tsx` → `loadProjectionRoute` → `ProjectionRouteRuntime` |
-| Canvas | Not yet | Projection manifest `ViewManifest.canvas` field defined; no renderer |
-| Skills | Not yet | Projection manifest `SkillManifest[]` defined; no UI |
-| Agents | Not yet | Projection manifest `AgentBinding[]` defined; no UI |
-| Workflows | Not yet | Projection manifest `WorkflowBinding[]` defined; no UI |
-| Twin-OODA | Not yet | Twin orchestrator service exists; no workbench surface |
+| Section   | Status      | Implementation path                                                                 |
+| --------- | ----------- | ----------------------------------------------------------------------------------- |
+| Views     | Implemented | `(workspace)/[...view]/page.tsx` → `loadProjectionRoute` → `ProjectionRouteRuntime` |
+| Canvas    | Not yet     | Projection manifest `ViewManifest.canvas` field defined; no renderer                |
+| Skills    | Not yet     | Projection manifest `SkillManifest[]` defined; no UI                                |
+| Agents    | Not yet     | Projection manifest `AgentBinding[]` defined; no UI                                 |
+| Workflows | Not yet     | Projection manifest `WorkflowBinding[]` defined; no UI                              |
+| Twin-OODA | Not yet     | Twin orchestrator service exists; no workbench surface                              |
 
 ---
 

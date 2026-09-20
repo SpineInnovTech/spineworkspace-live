@@ -40,7 +40,11 @@ export function KnowledgeHubAdapter(props: KnowledgeHubAdapterProps) {
   }
   if (articles.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Knowledge hub unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Knowledge hub unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only article records for this view.
       </div>
     );

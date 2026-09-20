@@ -16,7 +16,7 @@ This directory contains **5 levels of Mermaid diagrams** that provide a **comple
 ```
 LEVEL 0: TOP-LEVEL VIEW
     ↓
-LEVEL 1: PRODUCT ARCHITECTURE  
+LEVEL 1: PRODUCT ARCHITECTURE
     ↓
 LEVEL 2: SYSTEM ARCHITECTURE
     ↓
@@ -28,6 +28,7 @@ LEVEL 5: IMPLEMENTATION DETAILS
 ```
 
 Each level:
+
 - **Builds on the previous level**
 - **Can be understood independently**
 - **Includes multiple diagrams** covering different aspects
@@ -38,9 +39,11 @@ Each level:
 ## 📖 LEVELS BREAKDOWN
 
 ### 🏔️ [Level 0: Top-Level View](./00_TOP_LEVEL_VIEW.md)
+
 **Purpose:** Executive summary, big picture, company-product boundary
 **Audience:** CEO, Investors, Enterprise Architects
 **Contents:**
+
 - Company-Product Boundary (IntegrateWise vs SpineWorkspace)
 - North Star (Business Outcomes)
 - Core Problem (4 Generations of Fragmentation)
@@ -53,9 +56,11 @@ Each level:
 ---
 
 ### 🏗️ [Level 1: Product Architecture](./01_PRODUCT_ARCHITECTURE.md)
+
 **Purpose:** Define what SpineWorkspace IS at different levels of abstraction
 **Audience:** Product Managers, Architects, Technical Leads
 **Contents:**
+
 - Three-Level Definition (One Sentence → Product → Architectural)
 - Three Planes Model (Human, Intelligence, Operational)
 - Central Thesis (Humans + AI working together)
@@ -72,9 +77,11 @@ Each level:
 ---
 
 ### 🖥️ [Level 2: System Architecture](./02_SYSTEM_ARCHITECTURE.md)
+
 **Purpose:** Map the product ontology to actual technical implementation
 **Audience:** Engineers, Technical Architects, DevOps
 **Contents:**
+
 - 6-Layer Stack (Identity, Ingress, Capability, Continuity, Governance, Provider Fabric)
 - 19 Platform Planes → 6 Layers Mapping
 - Service Topology (Edge, Workers, Durable Objects, Queues, D1)
@@ -92,9 +99,11 @@ Each level:
 ---
 
 ### 🌊 [Level 3: Data Flow Diagrams](./03_DATA_FLOW.md)
+
 **Purpose:** Show how data moves through the system at different stages
 **Audience:** Engineers, Data Architects, Integration Specialists
 **Contents:**
+
 - Ultimate Loop (Business Goal → Work → Spine → Twin → Execution → Outcome → Learn → Continuity)
 - Event Flow (Capability → Execution → Spine Commit → Event Bus → Engines)
 - Work Lifecycle (Created → Understanding → Planned → Ready → Executing → Waiting → Verifying → Reconciling → Completed + Side States)
@@ -113,9 +122,11 @@ Each level:
 ---
 
 ### 🔍 [Level 4: Component Deep Dives](./04_COMPONENT_DEEP_DIVES.md)
+
 **Purpose:** Deep dive into each major component with its internal structure
 **Audience:** Senior Engineers, Component Owners, Technical Leads
 **Contents:**
+
 - Spine Deep Dive (Four Founding Pieces, Fortress Write Path, Projections, The Moat)
 - Twin Deep Dive (Definition, OODA Loop with Controls, Memory Layers, Capabilities)
 - Workbench Deep Dive (Doctrine, Four-Button OODA Grammar, UI Structure)
@@ -130,9 +141,11 @@ Each level:
 ---
 
 ### 🛠️ [Level 5: Implementation Details](./05_IMPLEMENTATION_DETAILS.md)
+
 **Purpose:** Map the architecture to actual code, services, and infrastructure
 **Audience:** Engineers, DevOps, Implementation Teams
 **Contents:**
+
 - Monorepo Structure (Actual apps, services, packages, infra)
 - Service Boundaries (Gateway, Pipeline, Twin, Governance, Execution, Continuity)
 - Data Schemas (Root Concepts, Entity Envelope, Entity Status, Relationship Edge)
@@ -152,14 +165,14 @@ Each level:
 
 All diagrams follow consistent styling:
 
-| Element Type | Color | Stroke | Usage |
-|-------------|-------|--------|-------|
-| **Core Concepts** | `#ff9` (Light Orange) | `#333` | High-level abstractions, invariants |
-| **Product Components** | `#f96` (Darker Orange) | `#333` | Product definitions, doctrine |
-| **System Components** | `#9f9` (Light Green) | `#333` | Services, layers, technical parts |
-| **Spine/Infrastructure** | `#bbf` (Light Blue) | `#333` | Spine, connectivity, foundations |
-| **Data/Information** | `#f99` (Light Red) | `#333` | Problems, risks, warnings |
-| **Actions/Processes** | `#ff9` (Light Orange) | `#333` | Flows, operations |
+| Element Type             | Color                  | Stroke | Usage                               |
+| ------------------------ | ---------------------- | ------ | ----------------------------------- |
+| **Core Concepts**        | `#ff9` (Light Orange)  | `#333` | High-level abstractions, invariants |
+| **Product Components**   | `#f96` (Darker Orange) | `#333` | Product definitions, doctrine       |
+| **System Components**    | `#9f9` (Light Green)   | `#333` | Services, layers, technical parts   |
+| **Spine/Infrastructure** | `#bbf` (Light Blue)    | `#333` | Spine, connectivity, foundations    |
+| **Data/Information**     | `#f99` (Light Red)     | `#333` | Problems, risks, warnings           |
+| **Actions/Processes**    | `#ff9` (Light Orange)  | `#333` | Flows, operations                   |
 
 ---
 
@@ -168,6 +181,7 @@ All diagrams follow consistent styling:
 These diagrams are **fully aligned** with your existing documentation:
 
 ### Canonical References:
+
 - **[CANONICAL_PLATFORM_ARCHITECTURE.md](../CANONICAL_PLATFORM_ARCHITECTURE.md)** - Primary source
 - **[SPINE_MODEL.md](../SPINE_MODEL.md)** - Spine definition
 - **[TWIN_CONSTITUTION.md](../TWIN_CONSTITUTION.md)** - Twin behavior
@@ -177,7 +191,9 @@ These diagrams are **fully aligned** with your existing documentation:
 - **[PLANE_LAYER_CROSS_REFERENCE.md](../PLANE_LAYER_CROSS_REFERENCE.md)** - Plane-to-layer mapping
 
 ### Your Ontology (From User Message):
+
 All **108 points** from your ontology are **mapped to diagrams** across these levels, including:
+
 - The ultimate abstraction (#1)
 - IntegrateWise vs SpineWorkspace boundary (#2)
 - Three-level definition (#3)
@@ -206,6 +222,7 @@ All **108 points** from your ontology are **mapped to diagrams** across these le
 ## 🚀 HOW TO USE THESE DIAGRAMS
 
 ### For Development:
+
 1. **Start at Level 0** to understand the big picture
 2. **Drill down to Level 2** to see how components fit together
 3. **Use Level 3** to understand data flow for your feature
@@ -213,6 +230,7 @@ All **108 points** from your ontology are **mapped to diagrams** across these le
 5. **Check Level 5** for implementation details
 
 ### For Onboarding:
+
 1. **Level 0** - Day 1: Company vision and product purpose
 2. **Level 1** - Day 2: Product architecture and concepts
 3. **Level 2** - Week 1: System architecture and services
@@ -220,14 +238,16 @@ All **108 points** from your ontology are **mapped to diagrams** across these le
 5. **Level 4-5** - As needed for specific components
 
 ### For Presentations:
+
 - **Executive audiences**: Level 0 + selected Level 1 diagrams
 - **Technical audiences**: Level 2 + selected Level 3-5 diagrams
 - **Deep dives**: Start at Level 4-5 for specific components
 
 ### For Documentation:
-- Embed diagrams in markdown using: ```` ```mermaid
+
+- Embed diagrams in markdown using: ` ```mermaid
   ...diagram code...
-``` ````
+``` `
 - Link to these files from other docs
 - Use as reference for architecture decisions
 
@@ -236,6 +256,7 @@ All **108 points** from your ontology are **mapped to diagrams** across these le
 ## ✅ VERIFICATION
 
 ### Aligned With:
+
 - ✅ Your complete ontology (108 points)
 - ✅ Existing codebase structure
 - ✅ Canonical architecture documents
@@ -245,6 +266,7 @@ All **108 points** from your ontology are **mapped to diagrams** across these le
 - ✅ API contracts and communication patterns
 
 ### Validated Against:
+
 - ✅ `/packages/spine-schema/` - Entity definitions
 - ✅ `/services/` - Service structure
 - ✅ `/apps/` - Application structure
@@ -255,9 +277,9 @@ All **108 points** from your ontology are **mapped to diagrams** across these le
 
 ## 📝 CHANGELOG
 
-| Date | Change | Author |
-|------|--------|--------|
-| July 2026 | Initial creation of all 5 levels | Vibe Code |
+| Date      | Change                                      | Author    |
+| --------- | ------------------------------------------- | --------- |
+| July 2026 | Initial creation of all 5 levels            | Vibe Code |
 | July 2026 | Aligned with existing codebase and ontology | Vibe Code |
 
 ---

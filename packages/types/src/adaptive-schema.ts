@@ -287,32 +287,50 @@ export async function resolveTenantAdaptiveSchema(params: {
     try {
       const [configResult, registryResult, expectedResult] = await Promise.allSettled([
         db.prepare("SELECT * FROM tenant_spine_config WHERE tenant_id = ?").bind(tenantId).first(),
-        db.prepare("SELECT entity_type, field_path, field_key FROM spine_schema_registry WHERE tenant_id = ?").bind(tenantId).all(),
+        db
+          .prepare(
+            "SELECT entity_type, field_path, field_key FROM spine_schema_registry WHERE tenant_id = ?"
+          )
+          .bind(tenantId)
+          .all(),
         db.prepare("SELECT entity_type, expected_fields FROM spine_expected_fields").all(),
       ]);
 
       if (configResult.status === "fulfilled" && configResult.value) {
         const configRow: any = configResult.value;
-        const registryObj = registryResult.status === "fulfilled" ? registryResult.value : { results: [] };
-        const expectedObj = expectedResult.status === "fulfilled" ? expectedResult.value : { results: [] };
+        const registryObj =
+          registryResult.status === "fulfilled" ? registryResult.value : { results: [] };
+        const expectedObj =
+          expectedResult.status === "fulfilled" ? expectedResult.value : { results: [] };
 
         let domains: string[] = [];
         try {
-          domains = typeof configRow.domains === "string" ? JSON.parse(configRow.domains) : (configRow.domains || []);
+          domains =
+            typeof configRow.domains === "string"
+              ? JSON.parse(configRow.domains)
+              : configRow.domains || [];
         } catch {
           domains = configRow.domains ? [configRow.domains] : [];
         }
 
         let connected_connectors: string[] = [];
         try {
-          connected_connectors = typeof configRow.connected_connectors === "string" ? JSON.parse(configRow.connected_connectors) : (configRow.connected_connectors || []);
+          connected_connectors =
+            typeof configRow.connected_connectors === "string"
+              ? JSON.parse(configRow.connected_connectors)
+              : configRow.connected_connectors || [];
         } catch {
-          connected_connectors = configRow.connected_connectors ? [configRow.connected_connectors] : [];
+          connected_connectors = configRow.connected_connectors
+            ? [configRow.connected_connectors]
+            : [];
         }
 
         let depth_matrix_snapshot: any = {};
         try {
-          depth_matrix_snapshot = typeof configRow.depth_matrix_snapshot === "string" ? JSON.parse(configRow.depth_matrix_snapshot) : (configRow.depth_matrix_snapshot || {});
+          depth_matrix_snapshot =
+            typeof configRow.depth_matrix_snapshot === "string"
+              ? JSON.parse(configRow.depth_matrix_snapshot)
+              : configRow.depth_matrix_snapshot || {};
         } catch {
           depth_matrix_snapshot = {};
         }
@@ -453,7 +471,11 @@ export function getAllowedFieldSetForEntity(
   if (!schema || !entityType) return null;
   const fields = schema.fieldsByEntity[entityType];
   if (!fields || fields.length === 0) return null;
-  return new Set<string>([...fields, ...ADAPTIVE_SCHEMA_PRESERVED_FIELDS, ...OPERATIONAL_BUSINESS_PRESERVED_FIELDS]);
+  return new Set<string>([
+    ...fields,
+    ...ADAPTIVE_SCHEMA_PRESERVED_FIELDS,
+    ...OPERATIONAL_BUSINESS_PRESERVED_FIELDS,
+  ]);
 }
 
 export function pruneRecordToResolvedSchema(

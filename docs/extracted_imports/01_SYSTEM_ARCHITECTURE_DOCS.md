@@ -1,4 +1,5 @@
 # IntegrateWise System & Architecture Documentation
+
 ## Engineering & IT Reference Guide
 
 **Version:** 1.0  
@@ -28,6 +29,7 @@
 ## 1.1 What IntegrateWise Is
 
 IntegrateWise is a **cloud-native unified workspace platform** that:
+
 - Connects to your existing business tools via secure OAuth 2.0
 - Normalizes data into a consistent schema (one source of truth)
 - Routes data to appropriate teams with role-based permissions
@@ -36,13 +38,13 @@ IntegrateWise is a **cloud-native unified workspace platform** that:
 
 ## 1.2 Architecture Philosophy
 
-| Principle | Implementation |
-|-----------|----------------|
-| **Edge-First** | API runs on Cloudflare's global edge network (300+ PoPs) |
-| **Zero Trust** | All requests authenticated, no implicit trust |
-| **Data Isolation** | Tenant data isolated via Row-Level Security |
-| **User Control** | All automations require explicit user approval |
-| **No Data Training** | Customer data never used for AI model training |
+| Principle            | Implementation                                           |
+| -------------------- | -------------------------------------------------------- |
+| **Edge-First**       | API runs on Cloudflare's global edge network (300+ PoPs) |
+| **Zero Trust**       | All requests authenticated, no implicit trust            |
+| **Data Isolation**   | Tenant data isolated via Row-Level Security              |
+| **User Control**     | All automations require explicit user approval           |
+| **No Data Training** | Customer data never used for AI model training           |
 
 ## 1.3 Technology Stack Summary
 
@@ -223,16 +225,16 @@ IntegrateWise is a **cloud-native unified workspace platform** that:
 
 ### Detailed Steps:
 
-| Step | Component | Action | Duration |
-|------|-----------|--------|----------|
-| 1 | Frontend | User initiates OAuth flow | < 1s |
-| 2 | OAuth Handler | Redirect to provider, receive tokens | 5-10s |
-| 3 | Sync Engine | Fetch data via API, handle pagination | 10s - 5min |
-| 4 | Transform Pipeline | Clean, dedupe, format data | < 1s/record |
-| 5 | Zod Validation | Validate against schema contract | < 1ms/record |
-| 6 | Audit Logger | Log sync event with metadata | < 10ms |
-| 7 | Routing Engine | Determine target hub(s) | < 5ms |
-| 8 | Database | Insert/update with RLS | < 50ms |
+| Step | Component          | Action                                | Duration     |
+| ---- | ------------------ | ------------------------------------- | ------------ |
+| 1    | Frontend           | User initiates OAuth flow             | < 1s         |
+| 2    | OAuth Handler      | Redirect to provider, receive tokens  | 5-10s        |
+| 3    | Sync Engine        | Fetch data via API, handle pagination | 10s - 5min   |
+| 4    | Transform Pipeline | Clean, dedupe, format data            | < 1s/record  |
+| 5    | Zod Validation     | Validate against schema contract      | < 1ms/record |
+| 6    | Audit Logger       | Log sync event with metadata          | < 10ms       |
+| 7    | Routing Engine     | Determine target hub(s)               | < 5ms        |
+| 8    | Database           | Insert/update with RLS                | < 50ms       |
 
 ## 3.2 Automation Flow (AUTOMATE)
 
@@ -402,16 +404,16 @@ IntegrateWise is a **cloud-native unified workspace platform** that:
 
 ## 4.2 Data by Storage Type
 
-| Data Type | Storage | Location | Retention | Encryption |
-|-----------|---------|----------|-----------|------------|
-| **Core Business Data** | PostgreSQL | Supabase (AWS) | Until deleted | AES-256 |
-| **Vector Embeddings** | pgvector | Supabase (AWS) | Until deleted | AES-256 |
-| **Audit Logs** | PostgreSQL | Supabase (AWS) | 2 years | AES-256 |
-| **Session Tokens** | KV | Cloudflare Edge | 24 hours | TLS only |
-| **API Cache** | KV | Cloudflare Edge | 5-60 min | TLS only |
-| **Generated Docs** | R2 | Cloudflare | 24 hours | AES-256 |
-| **Attachments** | R2 | Cloudflare | Until deleted | AES-256 |
-| **Sync Jobs** | Queues | Cloudflare | Until processed | TLS only |
+| Data Type              | Storage    | Location        | Retention       | Encryption |
+| ---------------------- | ---------- | --------------- | --------------- | ---------- |
+| **Core Business Data** | PostgreSQL | Supabase (AWS)  | Until deleted   | AES-256    |
+| **Vector Embeddings**  | pgvector   | Supabase (AWS)  | Until deleted   | AES-256    |
+| **Audit Logs**         | PostgreSQL | Supabase (AWS)  | 2 years         | AES-256    |
+| **Session Tokens**     | KV         | Cloudflare Edge | 24 hours        | TLS only   |
+| **API Cache**          | KV         | Cloudflare Edge | 5-60 min        | TLS only   |
+| **Generated Docs**     | R2         | Cloudflare      | 24 hours        | AES-256    |
+| **Attachments**        | R2         | Cloudflare      | Until deleted   | AES-256    |
+| **Sync Jobs**          | Queues     | Cloudflare      | Until processed | TLS only   |
 
 ## 4.3 Database Schema (Simplified)
 
@@ -534,17 +536,18 @@ SELECT * FROM accounts;  -- Only returns org_abc123's accounts
 
 ## 5.2 Data Never Leaves Cloud Boundary
 
-| Data Type | Where Processed | Where Stored | Customer Access |
-|-----------|-----------------|--------------|-----------------|
-| Business data | IntegrateWise API | Supabase DB | Via app/API |
-| Generated docs | IntegrateWise Workers | R2 (temp) | Download link |
-| AI conversations | OpenAI/Anthropic | Supabase DB | Via Brain search |
-| Audit logs | IntegrateWise API | Supabase DB | Via app/API |
-| Files/attachments | IntegrateWise API | R2 | Download link |
+| Data Type         | Where Processed       | Where Stored | Customer Access  |
+| ----------------- | --------------------- | ------------ | ---------------- |
+| Business data     | IntegrateWise API     | Supabase DB  | Via app/API      |
+| Generated docs    | IntegrateWise Workers | R2 (temp)    | Download link    |
+| AI conversations  | OpenAI/Anthropic      | Supabase DB  | Via Brain search |
+| Audit logs        | IntegrateWise API     | Supabase DB  | Via app/API      |
+| Files/attachments | IntegrateWise API     | R2           | Download link    |
 
 ## 5.3 No On-Premise Deployment (Currently)
 
 IntegrateWise is **cloud-only**. We do not currently offer:
+
 - On-premise installation
 - Private cloud deployment
 - Air-gapped deployments
@@ -647,13 +650,13 @@ IntegrateWise is **cloud-only**. We do not currently offer:
 
 ## 6.3 Integration Permissions Matrix
 
-| Integration | Read | Write | Delete | Webhook | OAuth Scopes |
-|-------------|------|-------|--------|---------|--------------|
-| **Slack** | ✅ | ✅ | ❌ | ✅ | `channels:read`, `users:read`, `chat:write` |
-| **HubSpot** | ✅ | ✅ | ❌ | ❌ | `crm.objects.contacts.read`, `crm.objects.companies.read` |
-| **Gmail** | ✅ | ❌ | ❌ | ❌ | `gmail.readonly` |
-| **Notion** | ✅ | ✅ | ❌ | ❌ | `read_content`, `update_content` |
-| **Sheets** | ✅ | ✅ | ❌ | ❌ | `spreadsheets` |
+| Integration | Read | Write | Delete | Webhook | OAuth Scopes                                              |
+| ----------- | ---- | ----- | ------ | ------- | --------------------------------------------------------- |
+| **Slack**   | ✅   | ✅    | ❌     | ✅      | `channels:read`, `users:read`, `chat:write`               |
+| **HubSpot** | ✅   | ✅    | ❌     | ❌      | `crm.objects.contacts.read`, `crm.objects.companies.read` |
+| **Gmail**   | ✅   | ❌    | ❌     | ❌      | `gmail.readonly`                                          |
+| **Notion**  | ✅   | ✅    | ❌     | ❌      | `read_content`, `update_content`                          |
+| **Sheets**  | ✅   | ✅    | ❌     | ❌      | `spreadsheets`                                            |
 
 **Note:** Write and delete permissions are optional. Users can connect in read-only mode.
 
@@ -690,27 +693,27 @@ IntegrateWise is **cloud-only**. We do not currently offer:
 
 ## 7.2 Retry Configuration by Operation
 
-| Operation | Max Retries | Initial Delay | Max Delay | Timeout |
-|-----------|-------------|---------------|-----------|---------|
-| **API Sync** | 5 | 1s | 32s | 30s |
-| **Webhook Delivery** | 10 | 1s | 5 min | 10s |
-| **Document Generation** | 3 | 5s | 30s | 60s |
-| **AI Completion** | 3 | 2s | 10s | 30s |
-| **Email Send** | 5 | 5s | 5 min | 15s |
-| **Database Write** | 3 | 100ms | 2s | 5s |
+| Operation               | Max Retries | Initial Delay | Max Delay | Timeout |
+| ----------------------- | ----------- | ------------- | --------- | ------- |
+| **API Sync**            | 5           | 1s            | 32s       | 30s     |
+| **Webhook Delivery**    | 10          | 1s            | 5 min     | 10s     |
+| **Document Generation** | 3           | 5s            | 30s       | 60s     |
+| **AI Completion**       | 3           | 2s            | 10s       | 30s     |
+| **Email Send**          | 5           | 5s            | 5 min     | 15s     |
+| **Database Write**      | 3           | 100ms         | 2s        | 5s      |
 
 ## 7.3 Error Handling by Type
 
-| Error Type | HTTP Code | Retry? | Action |
-|------------|-----------|--------|--------|
-| **Rate Limited** | 429 | Yes | Wait for `Retry-After` header |
-| **Server Error** | 500-599 | Yes | Exponential backoff |
-| **Bad Request** | 400 | No | Log error, alert user |
-| **Unauthorized** | 401 | Once | Refresh token, retry |
-| **Forbidden** | 403 | No | Alert user, check permissions |
-| **Not Found** | 404 | No | Log, continue sync |
-| **Timeout** | - | Yes | Exponential backoff |
-| **Connection** | - | Yes | Exponential backoff |
+| Error Type       | HTTP Code | Retry? | Action                        |
+| ---------------- | --------- | ------ | ----------------------------- |
+| **Rate Limited** | 429       | Yes    | Wait for `Retry-After` header |
+| **Server Error** | 500-599   | Yes    | Exponential backoff           |
+| **Bad Request**  | 400       | No     | Log error, alert user         |
+| **Unauthorized** | 401       | Once   | Refresh token, retry          |
+| **Forbidden**    | 403       | No     | Alert user, check permissions |
+| **Not Found**    | 404       | No     | Log, continue sync            |
+| **Timeout**      | -         | Yes    | Exponential backoff           |
+| **Connection**   | -         | Yes    | Exponential backoff           |
 
 ## 7.4 Circuit Breaker Pattern
 
@@ -734,20 +737,20 @@ IntegrateWise is **cloud-only**. We do not currently offer:
           └─────────────────────────────────────────────────────────────────┘
 ```
 
-| State | Behavior |
-|-------|----------|
-| **CLOSED** | Normal operation, all requests pass through |
-| **OPEN** | All requests fail immediately (no external calls) |
-| **HALF-OPEN** | Limited requests allowed to test recovery |
+| State         | Behavior                                          |
+| ------------- | ------------------------------------------------- |
+| **CLOSED**    | Normal operation, all requests pass through       |
+| **OPEN**      | All requests fail immediately (no external calls) |
+| **HALF-OPEN** | Limited requests allowed to test recovery         |
 
 ## 7.5 Failure Notification
 
-| Failure Type | Alert Channel | Recipient |
-|--------------|---------------|-----------|
-| **Sync failure (3x)** | Email + App | Connection owner |
-| **Webhook delivery failed (10x)** | Email | Admin |
-| **Circuit breaker open** | Slack + Email | Engineering |
-| **Database connection lost** | PagerDuty | On-call |
+| Failure Type                      | Alert Channel | Recipient        |
+| --------------------------------- | ------------- | ---------------- |
+| **Sync failure (3x)**             | Email + App   | Connection owner |
+| **Webhook delivery failed (10x)** | Email         | Admin            |
+| **Circuit breaker open**          | Slack + Email | Engineering      |
+| **Database connection lost**      | PagerDuty     | On-call          |
 
 ---
 
@@ -755,16 +758,16 @@ IntegrateWise is **cloud-only**. We do not currently offer:
 
 ## 8.1 Response Time Targets (P95)
 
-| Operation | Target | Location | Notes |
-|-----------|--------|----------|-------|
-| **API Request (simple)** | < 100ms | Edge | Cached or simple query |
-| **API Request (complex)** | < 500ms | Edge → DB | Multi-table joins |
-| **Dashboard Load** | < 2s | Edge → DB | With prefetch |
-| **Search (text)** | < 200ms | DB | PostgreSQL FTS |
-| **Search (vector)** | < 300ms | DB | pgvector cosine |
-| **Document Generation** | < 5s | Worker | Depends on size |
-| **Initial Sync** | 1-10 min | Background | Depends on data volume |
-| **Incremental Sync** | < 1 min | Background | Delta only |
+| Operation                 | Target   | Location   | Notes                  |
+| ------------------------- | -------- | ---------- | ---------------------- |
+| **API Request (simple)**  | < 100ms  | Edge       | Cached or simple query |
+| **API Request (complex)** | < 500ms  | Edge → DB  | Multi-table joins      |
+| **Dashboard Load**        | < 2s     | Edge → DB  | With prefetch          |
+| **Search (text)**         | < 200ms  | DB         | PostgreSQL FTS         |
+| **Search (vector)**       | < 300ms  | DB         | pgvector cosine        |
+| **Document Generation**   | < 5s     | Worker     | Depends on size        |
+| **Initial Sync**          | 1-10 min | Background | Depends on data volume |
+| **Incremental Sync**      | < 1 min  | Background | Delta only             |
 
 ## 8.2 Latency by Region
 
@@ -790,14 +793,14 @@ IntegrateWise is **cloud-only**. We do not currently offer:
 
 ## 8.3 Performance Optimization
 
-| Optimization | Implementation | Impact |
-|--------------|----------------|--------|
-| **Edge Caching** | Cloudflare KV | 80% of reads served from edge |
-| **Connection Pooling** | Supabase built-in | Reduced connection overhead |
-| **Query Optimization** | Indexed columns | < 50ms for common queries |
-| **Lazy Loading** | Frontend chunking | Faster initial render |
-| **Prefetching** | Predictive loads | Perceived instant navigation |
-| **Compression** | Brotli/gzip | 70% smaller payloads |
+| Optimization           | Implementation    | Impact                        |
+| ---------------------- | ----------------- | ----------------------------- |
+| **Edge Caching**       | Cloudflare KV     | 80% of reads served from edge |
+| **Connection Pooling** | Supabase built-in | Reduced connection overhead   |
+| **Query Optimization** | Indexed columns   | < 50ms for common queries     |
+| **Lazy Loading**       | Frontend chunking | Faster initial render         |
+| **Prefetching**        | Predictive loads  | Perceived instant navigation  |
+| **Compression**        | Brotli/gzip       | 70% smaller payloads          |
 
 ---
 
@@ -805,14 +808,14 @@ IntegrateWise is **cloud-only**. We do not currently offer:
 
 ## 9.1 Current Capacity
 
-| Resource | Current Limit | Scaling Path |
-|----------|---------------|--------------|
-| **Concurrent Users** | 10,000 | Horizontal (Workers auto-scale) |
-| **Requests/Second** | 100,000 | Horizontal (Cloudflare) |
-| **Database Storage** | 8 GB | Vertical (Supabase Pro: 8GB) |
-| **Database Connections** | 60 | Connection pooling |
-| **File Storage** | Unlimited | Pay-as-you-go (R2) |
-| **Records per Org** | 1,000,000 | Partitioning at scale |
+| Resource                 | Current Limit | Scaling Path                    |
+| ------------------------ | ------------- | ------------------------------- |
+| **Concurrent Users**     | 10,000        | Horizontal (Workers auto-scale) |
+| **Requests/Second**      | 100,000       | Horizontal (Cloudflare)         |
+| **Database Storage**     | 8 GB          | Vertical (Supabase Pro: 8GB)    |
+| **Database Connections** | 60            | Connection pooling              |
+| **File Storage**         | Unlimited     | Pay-as-you-go (R2)              |
+| **Records per Org**      | 1,000,000     | Partitioning at scale           |
 
 ## 9.2 Scaling Strategy
 
@@ -904,11 +907,11 @@ IntegrateWise is **cloud-only**. We do not currently offer:
 
 **For customers with egress filtering:**
 
-| Direction | Source | Destination | Port | Protocol | Purpose |
-|-----------|--------|-------------|------|----------|---------|
-| Outbound | User | *.integratewise.com | 443 | HTTPS | Application |
-| Outbound | User | *.cloudflare.com | 443 | HTTPS | CDN |
-| Outbound | User | *.supabase.co | 443 | HTTPS | Auth/Realtime |
+| Direction | Source | Destination          | Port | Protocol | Purpose       |
+| --------- | ------ | -------------------- | ---- | -------- | ------------- |
+| Outbound  | User   | \*.integratewise.com | 443  | HTTPS    | Application   |
+| Outbound  | User   | \*.cloudflare.com    | 443  | HTTPS    | CDN           |
+| Outbound  | User   | \*.supabase.co       | 443  | HTTPS    | Auth/Realtime |
 
 **No inbound rules required** - IntegrateWise does not need to connect to customer networks.
 
@@ -920,7 +923,7 @@ IntegrateWise uses Cloudflare's IP ranges. For allowlisting:
 # Cloudflare IPv4 ranges
 https://www.cloudflare.com/ips-v4
 
-# Cloudflare IPv6 ranges  
+# Cloudflare IPv6 ranges
 https://www.cloudflare.com/ips-v6
 ```
 
@@ -930,31 +933,31 @@ https://www.cloudflare.com/ips-v6
 
 # Appendix A: Technology Decision Log
 
-| Decision | Choice | Alternatives Considered | Rationale |
-|----------|--------|------------------------|-----------|
-| **Frontend** | React | Vue, Svelte | Ecosystem, hiring pool |
-| **API** | Cloudflare Workers | AWS Lambda, Vercel | Edge performance, cost |
-| **Database** | Supabase PostgreSQL | PlanetScale, Neon | Auth integration, realtime |
-| **Queue** | Cloudflare Queues | SQS, RabbitMQ | Same vendor, simplicity |
-| **Storage** | Cloudflare R2 | S3, GCS | No egress fees |
-| **Automation** | n8n | Temporal, Step Functions | Visual builder, self-hostable |
-| **AI** | OpenAI + Anthropic | Single vendor | Best models, redundancy |
+| Decision       | Choice              | Alternatives Considered  | Rationale                     |
+| -------------- | ------------------- | ------------------------ | ----------------------------- |
+| **Frontend**   | React               | Vue, Svelte              | Ecosystem, hiring pool        |
+| **API**        | Cloudflare Workers  | AWS Lambda, Vercel       | Edge performance, cost        |
+| **Database**   | Supabase PostgreSQL | PlanetScale, Neon        | Auth integration, realtime    |
+| **Queue**      | Cloudflare Queues   | SQS, RabbitMQ            | Same vendor, simplicity       |
+| **Storage**    | Cloudflare R2       | S3, GCS                  | No egress fees                |
+| **Automation** | n8n                 | Temporal, Step Functions | Visual builder, self-hostable |
+| **AI**         | OpenAI + Anthropic  | Single vendor            | Best models, redundancy       |
 
 ---
 
 # Appendix B: Glossary
 
-| Term | Definition |
-|------|------------|
-| **Edge** | Cloudflare's global network (300+ data centers) |
-| **Worker** | Serverless function running on Cloudflare's edge |
-| **RLS** | Row-Level Security - PostgreSQL feature for multi-tenancy |
-| **pgvector** | PostgreSQL extension for vector similarity search |
-| **KV** | Key-Value store for edge caching |
-| **R2** | S3-compatible object storage by Cloudflare |
-| **Spine** | IntegrateWise's core data layer |
-| **Hub** | Team/function-based routing layer |
-| **Brain** | AI memory and vector search system |
+| Term         | Definition                                                |
+| ------------ | --------------------------------------------------------- |
+| **Edge**     | Cloudflare's global network (300+ data centers)           |
+| **Worker**   | Serverless function running on Cloudflare's edge          |
+| **RLS**      | Row-Level Security - PostgreSQL feature for multi-tenancy |
+| **pgvector** | PostgreSQL extension for vector similarity search         |
+| **KV**       | Key-Value store for edge caching                          |
+| **R2**       | S3-compatible object storage by Cloudflare                |
+| **Spine**    | IntegrateWise's core data layer                           |
+| **Hub**      | Team/function-based routing layer                         |
+| **Brain**    | AI memory and vector search system                        |
 
 ---
 

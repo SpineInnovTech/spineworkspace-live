@@ -1,4 +1,5 @@
 <!-- PERPLEXITY-MCP-START -->
+
 # Perplexity MCP Server
 
 ## Available Tools
@@ -29,10 +30,11 @@
 
 ## Model Selection
 
-| Tool | Default Model | Best For |
-|------|--------------|----------|
-| perplexity_search | pplx_pro | General web search |
-| perplexity_reason | claude46sonnetthinking | Step-by-step analysis |
-| perplexity_research | pplx_alpha | Deep research reports |
-| perplexity_compute | pplx_asi | Complex multi-step tasks |
+| Tool                | Default Model          | Best For                 |
+| ------------------- | ---------------------- | ------------------------ |
+| perplexity_search   | pplx_pro               | General web search       |
+| perplexity_reason   | claude46sonnetthinking | Step-by-step analysis    |
+| perplexity_research | pplx_alpha             | Deep research reports    |
+| perplexity_compute  | pplx_asi               | Complex multi-step tasks |
+
 <!-- PERPLEXITY-MCP-END -->

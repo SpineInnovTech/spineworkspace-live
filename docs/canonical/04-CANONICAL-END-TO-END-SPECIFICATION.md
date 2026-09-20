@@ -860,17 +860,17 @@ WORKBENCH
 
 The Workbench can show:
 
-* Accounts
-* Tasks
-* Signals
-* KPIs
-* Communications
-* Documents
-* Timeline
-* Work
-* Approvals
-* Relevant connector capabilities
-* Twin interactions
+- Accounts
+- Tasks
+- Signals
+- KPIs
+- Communications
+- Documents
+- Timeline
+- Work
+- Approvals
+- Relevant connector capabilities
+- Twin interactions
 
 These are projections, not independent truth stores.
 

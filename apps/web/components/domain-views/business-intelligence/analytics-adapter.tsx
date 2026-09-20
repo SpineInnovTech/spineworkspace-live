@@ -40,15 +40,17 @@ export function BiAnalyticsAdapter(props: BiAnalyticsAdapterProps) {
   }
   if (metrics.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Analytics unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Analytics unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only analytics metric records for this view.
       </div>
     );
   }
 
-  const withoutValue = metrics.filter(
-    (entity) => metadataNumber(entity, "value") === null
-  ).length;
+  const withoutValue = metrics.filter((entity) => metadataNumber(entity, "value") === null).length;
 
   return (
     <div className="space-y-4" data-authorized-record-count={metrics.length}>

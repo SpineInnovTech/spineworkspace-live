@@ -32,9 +32,14 @@ export function isNativeLevel(level: MemoryLevel): boolean {
  *  - Promotion to L6 requires governance approval.
  *  - L7/L8 are native-only.
  */
-export function assertLevelInvariants(record: Pick<MemoryRecord, "level" | "evidenceRefs" | "governance">): void {
+export function assertLevelInvariants(
+  record: Pick<MemoryRecord, "level" | "evidenceRefs" | "governance">
+): void {
   if (record.level === "L5" && record.evidenceRefs.length === 0) {
-    throw new LevelViolationError("EVIDENCE_REQUIRED", "L5 Evidence requires at least one evidence ref.");
+    throw new LevelViolationError(
+      "EVIDENCE_REQUIRED",
+      "L5 Evidence requires at least one evidence ref."
+    );
   }
   if (record.level === "L6" && !record.governance?.approvedBy) {
     throw new LevelViolationError(

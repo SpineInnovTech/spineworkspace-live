@@ -32,7 +32,11 @@ export type HandoffState =
   | "reconciled"
   | "completed";
 
-export type VerificationState = "unverified" | "pending_verification" | "verified_passed" | "verified_failed";
+export type VerificationState =
+  | "unverified"
+  | "pending_verification"
+  | "verified_passed"
+  | "verified_failed";
 
 export type ReconciliationState = "not_required" | "pending" | "reconciled" | "exception";
 
@@ -164,11 +168,7 @@ export type ContinuityRunStage =
   | "reconciliation"
   | "canonical_refresh";
 
-export type ContinuityRunStatus =
-  | "in_progress"
-  | "completed"
-  | "failed"
-  | "cancelled";
+export type ContinuityRunStatus = "in_progress" | "completed" | "failed" | "cancelled";
 
 /**
  * Canon 6.1 §19 ContinuityRun — end-to-end execution trace.

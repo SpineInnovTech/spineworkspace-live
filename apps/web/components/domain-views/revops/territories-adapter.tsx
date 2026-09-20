@@ -41,7 +41,11 @@ export function RevOpsTerritoriesAdapter(props: RevOpsTerritoriesAdapterProps) {
   }
   if (records.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Territories unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Territories unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only territory records for this view.
       </div>
     );

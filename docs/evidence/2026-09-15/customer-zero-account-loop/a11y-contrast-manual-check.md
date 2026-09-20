@@ -10,13 +10,13 @@ in both themes, all button states.
 
 ## Measured ratios
 
-| State | Light theme | Dark theme | Requirement | Result |
-|---|---|---|---|---|
-| Default (fg glyph / card bg) | 20.74:1 | 14.98:1 | 4.5:1 text / 3:1 graphic | Pass |
-| Hover (`--iw-primary` glyph / `--iw-primary-soft` wash over card) | 4.05:1 | 6.22:1 | 3:1 non-text component | Pass |
-| Focus-visible (`--iw-ring` ring / card bg) | 4.63:1 | 7.11:1 | 3:1 focus indicator | Pass |
-| Disabled (50% fg / card) | 3.92:1 | 4.09:1 | exempt (inactive component) | Pass |
-| Pressed / collapsed | = default (no `active:` override) | = default | — | Pass |
+| State                                                             | Light theme                       | Dark theme | Requirement                 | Result |
+| ----------------------------------------------------------------- | --------------------------------- | ---------- | --------------------------- | ------ |
+| Default (fg glyph / card bg)                                      | 20.74:1                           | 14.98:1    | 4.5:1 text / 3:1 graphic    | Pass   |
+| Hover (`--iw-primary` glyph / `--iw-primary-soft` wash over card) | 4.05:1                            | 6.22:1     | 3:1 non-text component      | Pass   |
+| Focus-visible (`--iw-ring` ring / card bg)                        | 4.63:1                            | 7.11:1     | 3:1 focus indicator         | Pass   |
+| Disabled (50% fg / card)                                          | 3.92:1                            | 4.09:1     | exempt (inactive component) | Pass   |
+| Pressed / collapsed                                               | = default (no `active:` override) | = default  | —                           | Pass   |
 
 ## Judgment
 

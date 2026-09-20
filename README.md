@@ -301,21 +301,21 @@ Organizational memory is validated, contextualized and governed business knowled
 
 IntegrateWise provides the infrastructure required to make SpineWorkspace operate:
 
-| Platform capability | Responsibility |
-|---|---|
-| **Identity** | Tenant, user and authority boundary |
-| **Connectivity** | Connected systems and integration substrate |
-| **Discovery / Activation** | Available and activated connectors, capabilities and resources |
-| **Business Context** | Synthesis of fragmented operational reality |
-| **Spine** | Contextual business memory and organizational continuity |
-| **Projection** | Authorized participant/workbench context |
-| **AI Runtime** | Twin and governed agent participation |
-| **Capabilities** | What can be performed |
-| **Governance** | Whether it may be performed and under whose authority |
-| **Hermes** | Reliable coordination of approved execution |
-| **Bridge** | Communication/interoperability between participants and systems |
-| **Verification / Reconciliation** | Proves resulting business state and closes the continuity loop |
-| **Observability / Audit** | Runtime evidence, accountability and operational visibility |
+| Platform capability               | Responsibility                                                  |
+| --------------------------------- | --------------------------------------------------------------- |
+| **Identity**                      | Tenant, user and authority boundary                             |
+| **Connectivity**                  | Connected systems and integration substrate                     |
+| **Discovery / Activation**        | Available and activated connectors, capabilities and resources  |
+| **Business Context**              | Synthesis of fragmented operational reality                     |
+| **Spine**                         | Contextual business memory and organizational continuity        |
+| **Projection**                    | Authorized participant/workbench context                        |
+| **AI Runtime**                    | Twin and governed agent participation                           |
+| **Capabilities**                  | What can be performed                                           |
+| **Governance**                    | Whether it may be performed and under whose authority           |
+| **Hermes**                        | Reliable coordination of approved execution                     |
+| **Bridge**                        | Communication/interoperability between participants and systems |
+| **Verification / Reconciliation** | Proves resulting business state and closes the continuity loop  |
+| **Observability / Audit**         | Runtime evidence, accountability and operational visibility     |
 
 > **IntegrateWise provides the infrastructure substrate; SpineWorkspace provides the business work environment.**
 

@@ -11,13 +11,27 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { MappingActivationStore, type MappingVersion } from "@integratewise/spine-schema";
 import { MappingResolver } from "../canonical/mapping-resolver";
 import { CanonicalSpineWriter } from "../canonical/canonical-writer";
-import { KPICanonicalWriter, SignalCanonicalWriter, KPISignalChainWriter } from "../canonical/kpi-signal-writer";
-import { WorkCanonicalWriter, ContinuityRunCanonicalWriter, DecisionCanonicalWriter, CommitmentCanonicalWriter } from "../canonical/work-continuity-writer";
+import {
+  KPICanonicalWriter,
+  SignalCanonicalWriter,
+  KPISignalChainWriter,
+} from "../canonical/kpi-signal-writer";
+import {
+  WorkCanonicalWriter,
+  ContinuityRunCanonicalWriter,
+  DecisionCanonicalWriter,
+  CommitmentCanonicalWriter,
+} from "../canonical/work-continuity-writer";
 import { ingestWork, verifyWorkChain } from "../canonical/work-ingestion";
 import { ContinuityBundleCompiler } from "../continuity/continuity-bundle";
 import { PromotionQueue } from "../promotion/promotion-queue";
 import type { CanonicalKPIRecord, CanonicalSignalRecord } from "../canonical/kpi-signal-writer";
-import type { CanonicalWorkRecord, CanonicalContinuityRun, CanonicalDecisionRecord, CanonicalCommitmentRecord } from "../canonical/work-continuity-writer";
+import type {
+  CanonicalWorkRecord,
+  CanonicalContinuityRun,
+  CanonicalDecisionRecord,
+  CanonicalCommitmentRecord,
+} from "../canonical/work-continuity-writer";
 import type { CompileBundleInput } from "../continuity/continuity-bundle";
 
 const TENANT_ID = "tenant-e2e-test";
@@ -52,10 +66,38 @@ function salesforceAccountMapping(): MappingVersion {
     write_mode: "governed_canonical",
     sync_direction: "inbound_only",
     field_mappings: [
-      { provider_field: "Name", canonical_field: "name", transformation: { kind: "passthrough" }, required: true, authoritative: true, confidence: 1.0 },
-      { provider_field: "Industry", canonical_field: "industry", transformation: { kind: "passthrough" }, required: false, authoritative: true, confidence: 0.9 },
-      { provider_field: "AnnualRevenue", canonical_field: "annual_revenue", transformation: { kind: "numeric_normalization" }, required: false, authoritative: true, confidence: 0.95 },
-      { provider_field: "BillingCountry", canonical_field: "billing_country", transformation: { kind: "uppercase" }, required: false, authoritative: false, confidence: 0.8 },
+      {
+        provider_field: "Name",
+        canonical_field: "name",
+        transformation: { kind: "passthrough" },
+        required: true,
+        authoritative: true,
+        confidence: 1.0,
+      },
+      {
+        provider_field: "Industry",
+        canonical_field: "industry",
+        transformation: { kind: "passthrough" },
+        required: false,
+        authoritative: true,
+        confidence: 0.9,
+      },
+      {
+        provider_field: "AnnualRevenue",
+        canonical_field: "annual_revenue",
+        transformation: { kind: "numeric_normalization" },
+        required: false,
+        authoritative: true,
+        confidence: 0.95,
+      },
+      {
+        provider_field: "BillingCountry",
+        canonical_field: "billing_country",
+        transformation: { kind: "uppercase" },
+        required: false,
+        authoritative: false,
+        confidence: 0.8,
+      },
     ],
     identity: { provider_keys: ["Id"], namespace: "salesforce.Account.Id" },
     relationships: [],
@@ -111,7 +153,12 @@ describe("E2E: Canonicalization-to-Continuity", () => {
       id: "sf-001xx000003DGP0",
       tenant_id: TENANT_ID,
       type: "account",
-      data: { Id: "001xx000003DGP0", Name: "Acme Corporation", Industry: "Technology", AnnualRevenue: "5000000" },
+      data: {
+        Id: "001xx000003DGP0",
+        Name: "Acme Corporation",
+        Industry: "Technology",
+        AnnualRevenue: "5000000",
+      },
       source_tool: "salesforce",
       source_id: "001xx000003DGP0",
     });
@@ -121,25 +168,44 @@ describe("E2E: Canonicalization-to-Continuity", () => {
 
     const kpiWriter = new KPICanonicalWriter(sql);
     const kpiResult = await kpiWriter.write({
-      kpi_id: "kpi-nrr-acme", tenant_id: TENANT_ID, domain: "CustomerSuccess",
-      metric_name: "Net Revenue Retention", metric_key: "nrr",
-      value: 112, unit: "%", target_value: 110, status: "on_track", period: "monthly",
-      entity_type: "Account", entity_id: "001xx000003DGP0",
+      kpi_id: "kpi-nrr-acme",
+      tenant_id: TENANT_ID,
+      domain: "CustomerSuccess",
+      metric_name: "Net Revenue Retention",
+      metric_key: "nrr",
+      value: 112,
+      unit: "%",
+      target_value: 110,
+      status: "on_track",
+      period: "monthly",
+      entity_type: "Account",
+      entity_id: "001xx000003DGP0",
     });
     expect(kpiResult.success).toBe(true);
 
     const signalWriter = new SignalCanonicalWriter(sql);
     const signalResult = await signalWriter.write({
-      signal_id: "sig-renewal-acme", tenant_id: TENANT_ID,
-      signal_type: "renewal_risk", domain: "CustomerSuccess",
-      entity_type: "Account", entity_id: "001xx000003DGP0",
-      severity: "high", direction: "dropped", status: "active",
+      signal_id: "sig-renewal-acme",
+      tenant_id: TENANT_ID,
+      signal_type: "renewal_risk",
+      domain: "CustomerSuccess",
+      entity_type: "Account",
+      entity_id: "001xx000003DGP0",
+      severity: "high",
+      direction: "dropped",
+      status: "active",
       source_kpi_id: "kpi-nrr-acme",
     });
     expect(signalResult.success).toBe(true);
 
     const chainWriter = new KPISignalChainWriter(sql);
-    await chainWriter.linkKpiToSignal(TENANT_ID, "kpi-nrr-acme", "nrr", "sig-renewal-acme", "renewal_risk");
+    await chainWriter.linkKpiToSignal(
+      TENANT_ID,
+      "kpi-nrr-acme",
+      "nrr",
+      "sig-renewal-acme",
+      "renewal_risk"
+    );
   });
 
   it("4: Start and resume ContinuityRun", async () => {
@@ -149,32 +215,48 @@ describe("E2E: Canonicalization-to-Continuity", () => {
     const commitmentWriter = new CommitmentCanonicalWriter(sql);
 
     await workWriter.write({
-      work_id: "work-renewal-acme", tenant_id: TENANT_ID,
-      work_type: "renewal_intervention", title: "Acme Renewal",
-      objective: "Ensure renewal", status: "in_progress", priority: "high",
-      owner_id: "user-cs-lead", initiator: "signal-engine",
-      current_holder: "cs-twin", handoff_state: "delegated_to_twin",
+      work_id: "work-renewal-acme",
+      tenant_id: TENANT_ID,
+      work_type: "renewal_intervention",
+      title: "Acme Renewal",
+      objective: "Ensure renewal",
+      status: "in_progress",
+      priority: "high",
+      owner_id: "user-cs-lead",
+      initiator: "signal-engine",
+      current_holder: "cs-twin",
+      handoff_state: "delegated_to_twin",
     });
 
     await decisionWriter.write({
-      decision_id: "dec-acme-001", tenant_id: TENANT_ID,
-      title: "Discount Decision", question: "Offer discount?",
-      decision: "10% with 2-year commitment", rationale: "Health dropped",
-      decided_by: "cs-manager", decided_at: new Date().toISOString(),
+      decision_id: "dec-acme-001",
+      tenant_id: TENANT_ID,
+      title: "Discount Decision",
+      question: "Offer discount?",
+      decision: "10% with 2-year commitment",
+      rationale: "Health dropped",
+      decided_by: "cs-manager",
+      decided_at: new Date().toISOString(),
       work_id: "work-renewal-acme",
     });
 
     await commitmentWriter.write({
-      commitment_id: "com-acme-001", tenant_id: TENANT_ID,
-      statement: "Schedule renewal meeting", committed_by: "cs-twin",
-      committed_to: "user-cs-lead", due_at: new Date(Date.now() + 5 * 86400000).toISOString(),
+      commitment_id: "com-acme-001",
+      tenant_id: TENANT_ID,
+      statement: "Schedule renewal meeting",
+      committed_by: "cs-twin",
+      committed_to: "user-cs-lead",
+      due_at: new Date(Date.now() + 5 * 86400000).toISOString(),
       owner_id: "user-cs-lead",
     });
 
     const runResult = await runWriter.write({
-      run_id: "run-acme-001", tenant_id: TENANT_ID,
-      work_id: "work-renewal-acme", trace_id: TEST_TRACE_ID,
-      correlation_id: "corr-001", intent_source: "signal-engine",
+      run_id: "run-acme-001",
+      tenant_id: TENANT_ID,
+      work_id: "work-renewal-acme",
+      trace_id: TEST_TRACE_ID,
+      correlation_id: "corr-001",
+      intent_source: "signal-engine",
       intent_description: "Renewal risk signal for Acme",
     });
     expect(runResult.success).toBe(true);
@@ -232,19 +314,22 @@ describe("E2E: Canonicalization-to-Continuity", () => {
     // Work outcome verified → chain advances to 'verified'.
     const verified = await verifyWorkChain(chainSql, "tenant-abc", "sig-renewal-acme");
     expect(verified).toBe(true);
-    expect(
-      queries.some((q) => q.includes("kpi_signal_links") && q.includes("'verified'"))
-    ).toBe(true);
+    expect(queries.some((q) => q.includes("kpi_signal_links") && q.includes("'verified'"))).toBe(
+      true
+    );
   });
 
   it("5: Assemble ContinuityBundle", async () => {
     const compiler = new ContinuityBundleCompiler(sql);
     const bundle = await compiler.compile({
-      tenant_id: TENANT_ID, workspace_id: WORKSPACE_ID,
-      principal_id: "user-cs-lead", role: "customer_success",
+      tenant_id: TENANT_ID,
+      workspace_id: WORKSPACE_ID,
+      principal_id: "user-cs-lead",
+      role: "customer_success",
       entity_refs: [{ entity_type: "Account", entity_id: "001xx000003DGP0" }],
       work_refs: ["work-renewal-acme"],
-      scope: "organizational", trace_id: TEST_TRACE_ID,
+      scope: "organizational",
+      trace_id: TEST_TRACE_ID,
     });
 
     expect(bundle.tenant_id).toBe(TENANT_ID);
@@ -259,22 +344,40 @@ describe("E2E: Canonicalization-to-Continuity", () => {
 
     // High confidence insight → auto-approved
     const r1 = await queue.submit({
-      promotion_id: "promo-001", tenant_id: TENANT_ID,
-      scope: "organizational", candidate_type: "insight", asset_class: "INSIGHT",
-      source_ref: "run-acme-001", entity_refs: ["Account:001xx"], work_refs: [],
-      candidate_ref: "artifact://001", evidence_refs: [], confidence: 0.98,
-      freshness: "current", contradiction_state: "no_contradiction", classification: "internal",
+      promotion_id: "promo-001",
+      tenant_id: TENANT_ID,
+      scope: "organizational",
+      candidate_type: "insight",
+      asset_class: "INSIGHT",
+      source_ref: "run-acme-001",
+      entity_refs: ["Account:001xx"],
+      work_refs: [],
+      candidate_ref: "artifact://001",
+      evidence_refs: [],
+      confidence: 0.98,
+      freshness: "current",
+      contradiction_state: "no_contradiction",
+      classification: "internal",
     });
     expect(r1.state).toBe("approved");
     expect(r1.requires_review).toBe(false);
 
     // Decision → always requires review
     const r2 = await queue.submit({
-      promotion_id: "promo-002", tenant_id: TENANT_ID,
-      scope: "organizational", candidate_type: "decision", asset_class: "DECISION",
-      source_ref: "run-acme-001", entity_refs: ["Account:001xx"], work_refs: [],
-      candidate_ref: "artifact://002", evidence_refs: [], confidence: 0.85,
-      freshness: "current", contradiction_state: "no_contradiction", classification: "confidential",
+      promotion_id: "promo-002",
+      tenant_id: TENANT_ID,
+      scope: "organizational",
+      candidate_type: "decision",
+      asset_class: "DECISION",
+      source_ref: "run-acme-001",
+      entity_refs: ["Account:001xx"],
+      work_refs: [],
+      candidate_ref: "artifact://002",
+      evidence_refs: [],
+      confidence: 0.85,
+      freshness: "current",
+      contradiction_state: "no_contradiction",
+      classification: "confidential",
     });
     expect(r2.state).toBe("awaiting_review");
 
@@ -285,11 +388,20 @@ describe("E2E: Canonicalization-to-Continuity", () => {
 
     // Contradiction → requires review
     const r4 = await queue.submit({
-      promotion_id: "promo-003", tenant_id: TENANT_ID,
-      scope: "organizational", candidate_type: "insight", asset_class: "INSIGHT",
-      source_ref: "run-acme-001", entity_refs: [], work_refs: [],
-      candidate_ref: "artifact://003", evidence_refs: [], confidence: 0.6,
-      freshness: "current", contradiction_state: "contradicted", classification: "internal",
+      promotion_id: "promo-003",
+      tenant_id: TENANT_ID,
+      scope: "organizational",
+      candidate_type: "insight",
+      asset_class: "INSIGHT",
+      source_ref: "run-acme-001",
+      entity_refs: [],
+      work_refs: [],
+      candidate_ref: "artifact://003",
+      evidence_refs: [],
+      confidence: 0.6,
+      freshness: "current",
+      contradiction_state: "contradicted",
+      classification: "internal",
     });
     expect(r4.state).toBe("awaiting_review");
     expect(r4.requires_review).toBe(true);
@@ -298,14 +410,22 @@ describe("E2E: Canonicalization-to-Continuity", () => {
   it("7: Tenant isolation", async () => {
     const compiler = new ContinuityBundleCompiler(sql);
     const b1 = await compiler.compile({
-      tenant_id: TENANT_ID, workspace_id: WORKSPACE_ID,
-      principal_id: "user-1", role: "cs",
-      entity_refs: [], scope: "organizational", trace_id: "t1",
+      tenant_id: TENANT_ID,
+      workspace_id: WORKSPACE_ID,
+      principal_id: "user-1",
+      role: "cs",
+      entity_refs: [],
+      scope: "organizational",
+      trace_id: "t1",
     });
     const b2 = await compiler.compile({
-      tenant_id: "tenant-other", workspace_id: WORKSPACE_ID,
-      principal_id: "user-2", role: "cs",
-      entity_refs: [], scope: "organizational", trace_id: "t2",
+      tenant_id: "tenant-other",
+      workspace_id: WORKSPACE_ID,
+      principal_id: "user-2",
+      role: "cs",
+      entity_refs: [],
+      scope: "organizational",
+      trace_id: "t2",
     });
     expect(b1.tenant_id).toBe(TENANT_ID);
     expect(b2.tenant_id).toBe("tenant-other");
@@ -317,14 +437,14 @@ describe("E2E: Canonicalization-to-Continuity", () => {
 
     // Known capabilities, meets floor
     const good = new Set(["reasoning", "tool_calling", "structured_output"]);
-    expect(required.filter(c => !good.has(c)).length).toBe(0);
+    expect(required.filter((c) => !good.has(c)).length).toBe(0);
 
     // Unknown capabilities (empty set) — INV-03: excluded
     const unknown = new Set<string>();
-    expect(required.filter(c => !unknown.has(c)).length).toBe(required.length);
+    expect(required.filter((c) => !unknown.has(c)).length).toBe(required.length);
 
     // Known but doesn't meet floor — INV-02: fails closed
     const weak = new Set(["conversation"]);
-    expect(required.filter(c => !weak.has(c)).length).toBeGreaterThan(0);
+    expect(required.filter((c) => !weak.has(c)).length).toBeGreaterThan(0);
   });
 });

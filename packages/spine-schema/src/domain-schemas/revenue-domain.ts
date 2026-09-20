@@ -33,13 +33,7 @@ export interface SalesPipeline {
   /** Classification of the deal type. */
   opportunity_type: "new_business" | "expansion" | "renewal" | "upsell";
   /** Current stage in the sales pipeline. */
-  stage:
-    | "discovery"
-    | "qualification"
-    | "proposal"
-    | "negotiation"
-    | "closed_won"
-    | "closed_lost";
+  stage: "discovery" | "qualification" | "proposal" | "negotiation" | "closed_won" | "closed_lost";
   /** ISO-8601 date when the opportunity entered the current stage. */
   stage_entered_date: string;
   /** Total deal value in USD. */
@@ -173,13 +167,7 @@ export interface LeadManagement {
     | "social"
     | "paid";
   /** Current status in the lead lifecycle. */
-  lead_status:
-    | "new"
-    | "contacted"
-    | "qualified"
-    | "unqualified"
-    | "converted"
-    | "recycled";
+  lead_status: "new" | "contacted" | "qualified" | "unqualified" | "converted" | "recycled";
   /** Marketing / sales qualification stage. */
   qualification_status: "unqualified" | "mql" | "sql" | "sal";
   /** Composite lead score (0–100). */

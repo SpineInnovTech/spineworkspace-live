@@ -86,6 +86,7 @@ node tests/visual/release-gate.mjs --human-walkthrough  # emit walkthrough templ
 ```
 
 The gate checks:
+
 1. Projection contract tests pass
 2. Component tests pass
 3. Fixture matrix renders (screenshots captured)
@@ -113,32 +114,32 @@ Every main Workbench screen is reviewed against:
 
 11 states × 4 breakpoints = 44 full-page screenshots, plus region crops:
 
-| State | What it tests |
-| --- | --- |
-| account-healthy | Good standing, improving trend |
-| account-at-risk | Declining health, high renewal risk |
-| account-partial-context | Some sources missing — coverage gap |
-| account-stale-context | Data is stale — freshness warning |
-| account-restricted-finance | User lacks permission for financial data |
-| account-source-degraded | A connected source is degraded |
-| account-awaiting-approval | Prepared action pending human approval |
-| account-executing-action | Approved action currently executing |
-| account-provider-acknowledged | Action acknowledged by provider |
-| account-verified-outcome | Action completed and outcome verified |
-| account-indeterminate-outcome | Action completed but outcome unverified |
+| State                         | What it tests                            |
+| ----------------------------- | ---------------------------------------- |
+| account-healthy               | Good standing, improving trend           |
+| account-at-risk               | Declining health, high renewal risk      |
+| account-partial-context       | Some sources missing — coverage gap      |
+| account-stale-context         | Data is stale — freshness warning        |
+| account-restricted-finance    | User lacks permission for financial data |
+| account-source-degraded       | A connected source is degraded           |
+| account-awaiting-approval     | Prepared action pending human approval   |
+| account-executing-action      | Approved action currently executing      |
+| account-provider-acknowledged | Action acknowledged by provider          |
+| account-verified-outcome      | Action completed and outcome verified    |
+| account-indeterminate-outcome | Action completed but outcome unverified  |
 
 ## Multiple visual reviewers
 
 Do not rely on one model. Use a design-review ensemble:
 
-| Reviewer | Primary job |
-| --- | --- |
-| Vision design critic | Hierarchy, density, spacing, alignment |
-| UX/workflow critic | Can a user understand what matters and what to do next? |
-| Accessibility critic | Contrast, focus, labels, state communication |
-| Product-doctrine critic | Does the screen reflect SpineWorkspace principles? |
-| Responsive-layout critic | Desktop, tablet, mobile behavior |
-| Data-state critic | Loading, empty, restricted, stale, degraded, error states |
+| Reviewer                 | Primary job                                               |
+| ------------------------ | --------------------------------------------------------- |
+| Vision design critic     | Hierarchy, density, spacing, alignment                    |
+| UX/workflow critic       | Can a user understand what matters and what to do next?   |
+| Accessibility critic     | Contrast, focus, labels, state communication              |
+| Product-doctrine critic  | Does the screen reflect SpineWorkspace principles?        |
+| Responsive-layout critic | Desktop, tablet, mobile behavior                          |
+| Data-state critic        | Loading, empty, restricted, stale, degraded, error states |
 
 The vision reviewer returns structured JSON, not vague feedback. Every issue
 names the exact UI region, the concrete problem, why it matters, and a specific
@@ -179,11 +180,11 @@ versioned `WorkbenchProjection`.
 
 The vision reviewer is model-agnostic via an OpenAI-compatible endpoint:
 
-| Env var | Default | Purpose |
-| --- | --- | --- |
+| Env var               | Default                     | Purpose                    |
+| --------------------- | --------------------------- | -------------------------- |
 | `VISION_API_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible base URL |
-| `VISION_API_KEY` | (none) | API key; dry-run if unset |
-| `VISION_MODEL` | `gpt-4.1` | Model name |
+| `VISION_API_KEY`      | (none)                      | API key; dry-run if unset  |
+| `VISION_MODEL`        | `gpt-4.1`                   | Model name                 |
 
 Use the strongest available multimodal model for final design review; run
 cheaper models for frequent CI feedback.

@@ -61,7 +61,11 @@ export function AccountHealthAdapter(props: AccountHealthAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty Account Health" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty Account Health"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized health scores were returned for this view.
       </div>
     );

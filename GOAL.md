@@ -143,12 +143,12 @@ Governance is the authority boundary. The Twin can propose. The human can decide
 
 The canonical interaction model follows OODA:
 
-| OODA | Human action |
-| --- | --- |
-| Observe | **Store in Spine** |
-| Orient | **Ask Your Twin** |
-| Decide | **Assign Your Twin** |
-| Act | **Approve Twin's Action** |
+| OODA    | Human action              |
+| ------- | ------------------------- |
+| Observe | **Store in Spine**        |
+| Orient  | **Ask Your Twin**         |
+| Decide  | **Assign Your Twin**      |
+| Act     | **Approve Twin's Action** |
 
 ```text
 Twin proposes → Governance authorizes → Capability executes → Outcome is observed → Continuity is updated
@@ -342,7 +342,7 @@ Optimize for **architectural fidelity, not document fidelity**. Never resurrect 
 
 ### The next milestone
 
-**P2.4 live slice** — the decisive runtime-proof boundary. Acceptance: *the governed, approved route produced a real observable external effect and the system reconciled that effect back into continuity.* Session plan: `apps/web/public/docs/operations/P2.4_LIVE_PROOF_SESSION_PLAN.md` (Annex A criteria; stage 5 auto-fails on synthetic receipts).
+**P2.4 live slice** — the decisive runtime-proof boundary. Acceptance: _the governed, approved route produced a real observable external effect and the system reconciled that effect back into continuity._ Session plan: `apps/web/public/docs/operations/P2.4_LIVE_PROOF_SESSION_PLAN.md` (Annex A criteria; stage 5 auto-fails on synthetic receipts).
 
 ### After P2.4
 

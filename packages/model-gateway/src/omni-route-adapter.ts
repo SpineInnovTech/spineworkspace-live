@@ -30,19 +30,19 @@ import type { RouteProfile } from "@integratewise/types";
  * Execution modes that control how the runtime request is handled.
  */
 export type ExecutionMode =
-  | "read_only"     // No side effects, context retrieval only
-  | "dry_run"       // Simulate execution without actual writes
-  | "proposal"      // Generate proposal for human approval
-  | "live";         // Execute with real-world effects
+  | "read_only" // No side effects, context retrieval only
+  | "dry_run" // Simulate execution without actual writes
+  | "proposal" // Generate proposal for human approval
+  | "live"; // Execute with real-world effects
 
 /**
  * Governance status resolved before the request reaches OmniRoute.
  */
 export type GovernanceStatus =
-  | "allowed"           // Pre-authorized under explicit policy
+  | "allowed" // Pre-authorized under explicit policy
   | "approval_required" // Needs human approval before execution
-  | "blocked"           // Denied by policy
-  | "indeterminate";    // Cannot determine — fails closed
+  | "blocked" // Denied by policy
+  | "indeterminate"; // Cannot determine — fails closed
 
 // ─── OmniRoute Request ──────────────────────────────────────────────────────
 
@@ -157,14 +157,17 @@ export interface OmniRouteResponse {
  * Default route profile configuration.
  * OmniRoute may override these with tenant-specific policies.
  */
-export const DEFAULT_ROUTE_PROFILES: Record<RouteProfile, {
-  description: string;
-  typical_use_cases: string[];
-  default_fallback_policy: "approved_only" | "best_effort" | "none";
-  max_latency_ms: number;
-  supports_streaming: boolean;
-  supports_tools: boolean;
-}> = {
+export const DEFAULT_ROUTE_PROFILES: Record<
+  RouteProfile,
+  {
+    description: string;
+    typical_use_cases: string[];
+    default_fallback_policy: "approved_only" | "best_effort" | "none";
+    max_latency_ms: number;
+    supports_streaming: boolean;
+    supports_tools: boolean;
+  }
+> = {
   "fast-interactive": {
     description: "Low latency conversational responses",
     typical_use_cases: ["chat", "quick_questions", "status_updates"],
@@ -242,14 +245,16 @@ export interface OmniRouteAdapter {
   /**
    * List available route profiles and their current health.
    */
-  listProfiles(): Promise<Array<{
-    profile: RouteProfile;
-    healthy: boolean;
-    current_provider?: string;
-    current_model?: string;
-    latency_p50_ms?: number;
-    latency_p99_ms?: number;
-  }>>;
+  listProfiles(): Promise<
+    Array<{
+      profile: RouteProfile;
+      healthy: boolean;
+      current_provider?: string;
+      current_model?: string;
+      latency_p50_ms?: number;
+      latency_p99_ms?: number;
+    }>
+  >;
 
   /**
    * Record telemetry feedback after a request completes.

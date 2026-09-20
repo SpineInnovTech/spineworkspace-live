@@ -52,7 +52,11 @@ export function InsightsAdapter(props: InsightsAdapterProps) {
   }
   if (insights.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Insights unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Insights unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only insight records for this view.
       </div>
     );
@@ -140,7 +144,9 @@ export function InsightsAdapter(props: InsightsAdapterProps) {
                 {account ?? NOT_AVAILABLE}
                 {csm && ` · ${csm}`}
                 {" · "}
-                {generated ? `generated ${formatShortDate(generated)}` : "generated date unavailable"}
+                {generated
+                  ? `generated ${formatShortDate(generated)}`
+                  : "generated date unavailable"}
                 {source && ` · via ${source}`}
                 {confidence !== null && ` · confidence ${confidence}%`}
               </p>

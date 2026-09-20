@@ -3,7 +3,7 @@
  * Uses vector embeddings and similarity thresholds to detect duplicate content
  */
 
-import { DocumentRepository } from '../database/repositories';
+import { DocumentRepository } from "../database/repositories";
 
 interface SimilarDocument {
   documentId: string;
@@ -34,10 +34,10 @@ export class DuplicateDetector {
       limit
     );
 
-    return similarDocs.map(doc => ({
+    return similarDocs.map((doc) => ({
       documentId: doc.id,
       score: doc.similarity,
-      title: doc.title
+      title: doc.title,
     }));
   }
 
@@ -61,7 +61,7 @@ export class DuplicateDetector {
     //   input: content
     // });
     // return response.data[0].embedding;
-    
+
     // Placeholder: simple hash-based embedding
     return this.simpleEmbedding(content);
   }
@@ -72,7 +72,7 @@ export class DuplicateDetector {
   private simpleEmbedding(content: string): number[] {
     const embedding = new Array(1536).fill(0);
     const words = content.toLowerCase().split(/\s+/);
-    
+
     words.forEach((word, index) => {
       const hash = this.hashWord(word);
       embedding[index % 1536] = (hash % 1000) / 1000;
@@ -80,7 +80,7 @@ export class DuplicateDetector {
 
     // Normalize
     const magnitude = Math.sqrt(embedding.reduce((sum, val) => sum + val * val, 0));
-    return embedding.map(val => val / magnitude);
+    return embedding.map((val) => val / magnitude);
   }
 
   /**
@@ -89,7 +89,7 @@ export class DuplicateDetector {
   private hashWord(word: string): number {
     let hash = 0;
     for (let i = 0; i < word.length; i++) {
-      hash = ((hash << 5) - hash) + word.charCodeAt(i);
+      hash = (hash << 5) - hash + word.charCodeAt(i);
       hash = hash & hash;
     }
     return Math.abs(hash);
@@ -100,7 +100,7 @@ export class DuplicateDetector {
    */
   private cosineSimilarity(embedding1: number[], embedding2: number[]): number {
     if (embedding1.length !== embedding2.length) {
-      throw new Error('Embeddings must have the same length');
+      throw new Error("Embeddings must have the same length");
     }
 
     let dotProduct = 0;

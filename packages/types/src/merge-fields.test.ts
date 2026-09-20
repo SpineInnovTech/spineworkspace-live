@@ -34,7 +34,7 @@ describe("applyMergeFields — different connectors collapse into one canonical 
     expect(data.amount).toBe(1200);
     expect(data.payment_status).toBe("open");
     expect(appliedMap.amount_cents).toBe("amount");
-    
+
     // Provenance metadata is now tracked
     expect(provenance.amount).toBeDefined();
     expect(provenance.amount.source_system).toBe("stripe");
@@ -48,7 +48,7 @@ describe("applyMergeFields — different connectors collapse into one canonical 
     const hs = applyMergeFields("opportunity", "hubspot", { amount_usd: 5000 });
     expect(sf.data.amount).toBe(5000);
     expect(hs.data.amount).toBe(5000);
-    
+
     // Provenance tracks different sources
     expect(sf.provenance.amount.source_system).toBe("salesforce");
     expect(hs.provenance.amount.source_system).toBe("hubspot");
@@ -80,7 +80,7 @@ describe("applyMergeFieldsWithHistory — temporal tracking", () => {
         track_temporal: true,
       },
     ];
-    
+
     const { data } = applyMergeFieldsWithHistory(
       "opportunity",
       "salesforce",
@@ -88,7 +88,7 @@ describe("applyMergeFieldsWithHistory — temporal tracking", () => {
       undefined, // No existing values
       temporalRegistry
     );
-    
+
     // First observation creates temporal value
     const amount = data.amount as any;
     expect(amount).toBeDefined();
@@ -107,7 +107,7 @@ describe("applyMergeFieldsWithHistory — temporal tracking", () => {
         track_temporal: true,
       },
     ];
-    
+
     // First observation
     const first = applyMergeFieldsWithHistory(
       "opportunity",
@@ -116,9 +116,9 @@ describe("applyMergeFieldsWithHistory — temporal tracking", () => {
       undefined,
       temporalRegistry
     );
-    
+
     console.log("First call data.amount:", JSON.stringify(first.data.amount));
-    
+
     // Second observation with different value
     const second = applyMergeFieldsWithHistory(
       "opportunity",
@@ -127,10 +127,10 @@ describe("applyMergeFieldsWithHistory — temporal tracking", () => {
       first.data as Record<string, any>, // Pass entire data as existing values map
       temporalRegistry
     );
-    
+
     console.log("Second call changedFields:", second.changedFields);
     console.log("Second call history:", JSON.stringify(second.history));
-    
+
     // History should contain the change
     expect(second.changedFields).toContain("amount");
     expect(second.history.amount).toBeDefined();
@@ -165,19 +165,19 @@ describe("applyRelationshipMergeFields — relationship field support", () => {
         relationship_type: "works_for",
       },
     ];
-    
+
     const { data, provenance } = applyRelationshipMergeFields(
       "works_for",
       "hr_system",
       { job_title: "Software Engineer", hire_date: "2024-01-15", department: "Engineering" },
       relationshipRegistry
     );
-    
+
     // Relationship fields should be mapped
     expect(data.role).toBe("Software Engineer");
     expect(data.start_date).toBeDefined();
     expect(data.department).toBe("Engineering");
-    
+
     // Provenance should be tracked
     expect(provenance.role).toBeDefined();
     expect(provenance.role.source_system).toBe("hr_system");
@@ -192,7 +192,7 @@ describe("calculateDerivedFields — derived field chain", () => {
       probability: 100,
       amount: 5000,
     };
-    
+
     const derived = calculateDerivedFields("opportunity", entity);
     expect(derived.win_rate).toBe(100); // Closed won = 100% win rate
   });
@@ -205,7 +205,7 @@ describe("calculateDerivedFields — derived field chain", () => {
       support_tickets: 1,
       engagement: 80,
     };
-    
+
     const derived = calculateDerivedFields("account", entity);
     expect(derived.customer_health).toBeGreaterThan(50);
     expect(derived.customer_health).toBeLessThanOrEqual(100);
@@ -217,7 +217,7 @@ describe("calculateDerivedFields — derived field chain", () => {
       amount: 10000,
       probability: 75,
     };
-    
+
     const derived = calculateDerivedFields("opportunity", entity);
     expect(derived.revenue_forecast).toBe(7500); // 10000 * 0.75
   });
@@ -230,10 +230,10 @@ describe("calculateKPIContributions — KPI calculation", () => {
       mrr: 1000,
       revenue_forecast: 7500,
     };
-    
+
     const contributions = calculateKPIContributions(entity);
-    const revenueKpi = contributions.find(c => c.kpi_id === "revenue");
-    
+    const revenueKpi = contributions.find((c) => c.kpi_id === "revenue");
+
     expect(revenueKpi).toBeDefined();
     expect(revenueKpi!.contribution_value).toBe(13500); // 5000 + 1000 + 7500
   });
@@ -243,10 +243,10 @@ describe("calculateKPIContributions — KPI calculation", () => {
       amount: 10000,
       probability: 75,
     };
-    
+
     const contributions = calculateKPIContributions(entity);
-    const pipelineKpi = contributions.find(c => c.kpi_id === "pipeline_value");
-    
+    const pipelineKpi = contributions.find((c) => c.kpi_id === "pipeline_value");
+
     expect(pipelineKpi).toBeDefined();
     expect(pipelineKpi!.contribution_value).toBe(10000);
   });

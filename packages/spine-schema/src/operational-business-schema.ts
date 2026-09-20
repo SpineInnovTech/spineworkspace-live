@@ -671,7 +671,14 @@ export interface SpineToolRegistration {
   id: string;
   name: string;
   description?: string;
-  category: "crm" | "sales" | "analytics" | "productivity" | "marketing" | "development" | "internal";
+  category:
+    | "crm"
+    | "sales"
+    | "analytics"
+    | "productivity"
+    | "marketing"
+    | "development"
+    | "internal";
   tool_type: "saas" | "internal" | "api" | "extension";
   vendor: string;
   url?: string;

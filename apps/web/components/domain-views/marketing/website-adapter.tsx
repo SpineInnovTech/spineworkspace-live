@@ -37,14 +37,22 @@ export function WebsiteAdapter(props: WebsiteAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty website metrics" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty website metrics"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized web metrics were returned for this view.
       </div>
     );
   }
   if (pages.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Website metrics unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Website metrics unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only web metric records for this view.
       </div>
     );
@@ -90,7 +98,12 @@ export function WebsiteAdapter(props: WebsiteAdapterProps) {
           <tbody className="divide-y">
             {pages.map((entity) => {
               const views = metadataNumber(entity, "views", "pageviews", "page_views");
-              const uniques = metadataNumber(entity, "unique_visitors", "uniqueVisitors", "visitors");
+              const uniques = metadataNumber(
+                entity,
+                "unique_visitors",
+                "uniqueVisitors",
+                "visitors"
+              );
               const bounce = metadataNumber(entity, "bounce_rate", "bounceRate");
               const conversions = metadataNumber(entity, "conversions");
               const seo = metadataNumber(entity, "seo_score", "seoScore");
@@ -129,9 +142,7 @@ export function WebsiteAdapter(props: WebsiteAdapterProps) {
                   <td className="p-3 font-mono text-xs">
                     {conversions !== null ? conversions.toLocaleString() : NOT_AVAILABLE}
                   </td>
-                  <td className="p-3 font-mono text-xs">
-                    {seo !== null ? seo : NOT_AVAILABLE}
-                  </td>
+                  <td className="p-3 font-mono text-xs">{seo !== null ? seo : NOT_AVAILABLE}</td>
                   <td className="p-3 text-xs text-muted-foreground">
                     {published !== null ? formatShortDate(published) : NOT_AVAILABLE}
                   </td>

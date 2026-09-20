@@ -12,17 +12,17 @@ quoted strings — bypassed deliberately, branch discarded after verification).
 
 ### Tables created (all `IF NOT EXISTS`, additive only)
 
-| Table | Schema source | Key constraints |
-|---|---|---|
-| `public.tenant_spine_config` | 051 verbatim | PK `tenant_id`; GIN on domains |
-| `spine.account` | 055 verbatim | PK `account_id`; FK `tenant_id → tenant_spine_config`; `status_enum` |
-| `spine.kpi_records` | 090 verbatim | PK `id`; FK `tenant_id → platform.tenants`; 5 tenant-first indexes |
-| `spine.signal_records` | 090 verbatim | PK `id`; FK `tenant_id → platform.tenants`; 7 indexes incl. `source_kpi_id` |
-| `spine.kpi_signal_links` | 090 verbatim | PK `id`; FK `tenant_id → platform.tenants`; **`uq_kpi_signal_links_tenant_signal` UNIQUE (tenant_id, signal_id) — 096** |
-| `spine.work_records` | 091 verbatim | PK `id`; UNIQUE `work_id`; FK `tenant_id → platform.tenants`; 5 tenant-first indexes |
-| `spine.decision_records` | 091 verbatim | PK `id`; UNIQUE `decision_id`; FK `tenant_id` |
-| `spine.commitment_records` | 091 verbatim | PK `id`; UNIQUE `commitment_id`; FK `tenant_id` |
-| `spine.continuity_runs` | 091 verbatim | PK `id`; UNIQUE `run_id`; FK `tenant_id`; **FK `work_id → spine.work_records`** |
+| Table                        | Schema source | Key constraints                                                                                                         |
+| ---------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `public.tenant_spine_config` | 051 verbatim  | PK `tenant_id`; GIN on domains                                                                                          |
+| `spine.account`              | 055 verbatim  | PK `account_id`; FK `tenant_id → tenant_spine_config`; `status_enum`                                                    |
+| `spine.kpi_records`          | 090 verbatim  | PK `id`; FK `tenant_id → platform.tenants`; 5 tenant-first indexes                                                      |
+| `spine.signal_records`       | 090 verbatim  | PK `id`; FK `tenant_id → platform.tenants`; 7 indexes incl. `source_kpi_id`                                             |
+| `spine.kpi_signal_links`     | 090 verbatim  | PK `id`; FK `tenant_id → platform.tenants`; **`uq_kpi_signal_links_tenant_signal` UNIQUE (tenant_id, signal_id) — 096** |
+| `spine.work_records`         | 091 verbatim  | PK `id`; UNIQUE `work_id`; FK `tenant_id → platform.tenants`; 5 tenant-first indexes                                    |
+| `spine.decision_records`     | 091 verbatim  | PK `id`; UNIQUE `decision_id`; FK `tenant_id`                                                                           |
+| `spine.commitment_records`   | 091 verbatim  | PK `id`; UNIQUE `commitment_id`; FK `tenant_id`                                                                         |
+| `spine.continuity_runs`      | 091 verbatim  | PK `id`; UNIQUE `run_id`; FK `tenant_id`; **FK `work_id → spine.work_records`**                                         |
 
 ### Types created (unconditional — target had none; see file §0 note)
 

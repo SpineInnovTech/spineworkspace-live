@@ -88,25 +88,22 @@ export default {
         try {
           principal = await resolveRequestContext(request, env);
         } catch {
-          return new Response(
-            JSON.stringify({ error: "authentication_required" }),
-            {
-              status: 401,
-              headers: {
-                "Content-Type": "application/json",
-                "WWW-Authenticate": 'Bearer realm="mcp.spineworkspace.com"',
-                ...CORS_HEADERS,
-              },
-            }
-          );
+          return new Response(JSON.stringify({ error: "authentication_required" }), {
+            status: 401,
+            headers: {
+              "Content-Type": "application/json",
+              "WWW-Authenticate": 'Bearer realm="mcp.spineworkspace.com"',
+              ...CORS_HEADERS,
+            },
+          });
         }
 
         const route = apiRouteToTool(request.method, pathname);
         if (!route) {
-          return new Response(
-            JSON.stringify({ error: "not_found", path: pathname }),
-            { status: 404, headers: { "Content-Type": "application/json", ...CORS_HEADERS } }
-          );
+          return new Response(JSON.stringify({ error: "not_found", path: pathname }), {
+            status: 404,
+            headers: { "Content-Type": "application/json", ...CORS_HEADERS },
+          });
         }
 
         let args: Record<string, unknown> = {};
@@ -126,17 +123,18 @@ export default {
 
       // ─── Legacy routes (backward compatibility during migration) ───
       // These will be deprecated once all clients migrate to /mcp
-      if (pathname.startsWith("/claude/") ||
-          pathname.startsWith("/openai/") ||
-          pathname.startsWith("/github/") ||
-          pathname.startsWith("/slack/") ||
-          pathname.startsWith("/postgres/") ||
-          pathname.startsWith("/brave-search/") ||
-          pathname.startsWith("/playwright/") ||
-          pathname.startsWith("/sentry/") ||
-          pathname.startsWith("/grafana/") ||
-          pathname === "/registry") {
-
+      if (
+        pathname.startsWith("/claude/") ||
+        pathname.startsWith("/openai/") ||
+        pathname.startsWith("/github/") ||
+        pathname.startsWith("/slack/") ||
+        pathname.startsWith("/postgres/") ||
+        pathname.startsWith("/brave-search/") ||
+        pathname.startsWith("/playwright/") ||
+        pathname.startsWith("/sentry/") ||
+        pathname.startsWith("/grafana/") ||
+        pathname === "/registry"
+      ) {
         console.warn(`[MCP Gateway] Legacy route accessed: ${pathname}. Migrate to /mcp`);
 
         // Forward to the gateway's connector namespace with legacy path context
@@ -172,7 +170,10 @@ export default {
   /**
    * Queue handler for async MCP processing.
    */
-  async queue(batch: MessageBatch<{ id: string; type: string; payload: unknown }>, env: SpineGatewayEnv): Promise<void> {
+  async queue(
+    batch: MessageBatch<{ id: string; type: string; payload: unknown }>,
+    env: SpineGatewayEnv
+  ): Promise<void> {
     for (const message of batch.messages) {
       console.log(`[MCP Gateway] Processing queue message: ${message.body.id}`);
       // Process async MCP requests (e.g., long-running tool calls)

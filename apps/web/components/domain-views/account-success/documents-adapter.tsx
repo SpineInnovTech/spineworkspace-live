@@ -53,8 +53,7 @@ export function DocumentsAdapter(props: DocumentsAdapterProps) {
     (entity) => metadataText(entity, "source", "origin", "source_tool") === null
   ).length;
   const missingOwner = documents.filter(
-    (entity) =>
-      metadataText(entity, "uploaded_by", "uploadedBy", "author", "owner") === null
+    (entity) => metadataText(entity, "uploaded_by", "uploadedBy", "author", "owner") === null
   ).length;
 
   return (
@@ -129,9 +128,7 @@ export function DocumentsAdapter(props: DocumentsAdapterProps) {
                   {metadataText(entity, "uploaded_by", "uploadedBy", "author", "owner") ??
                     NOT_AVAILABLE}
                 </td>
-                <td className="py-2 pr-2">
-                  {updated ? formatShortDate(updated) : NOT_AVAILABLE}
-                </td>
+                <td className="py-2 pr-2">{updated ? formatShortDate(updated) : NOT_AVAILABLE}</td>
                 <td className="py-2 pr-2">{linked || NOT_AVAILABLE}</td>
                 <td className="py-2">
                   <SignalPill signals={signals} />

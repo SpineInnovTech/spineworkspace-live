@@ -175,11 +175,7 @@ maybeDescribe("promotion review — separation of duties (G-41)", () => {
   });
 
   it("pending list exposes requester provenance", async () => {
-    const res = await pipeline.fetch(
-      reviewRequest("/v1/memory/promotion/pending", "t1"),
-      env,
-      ctx
-    );
+    const res = await pipeline.fetch(reviewRequest("/v1/memory/promotion/pending", "t1"), env, ctx);
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
     const m = body.data.find((r: any) => r.id === "mem-2");

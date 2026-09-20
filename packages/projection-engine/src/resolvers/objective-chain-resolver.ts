@@ -87,10 +87,7 @@ export function resolveEntityObjectiveChain(
   const objectiveById = new Map<string, BusinessObjective>(objectives.map((o) => [o.id, o]));
   const ranks = rankObjectivesByBusinessPriority(objectives);
 
-  const build = (
-    goal: BusinessGoal,
-    matchedKpiIds: string[]
-  ): EntityObjectiveChain | null => {
+  const build = (goal: BusinessGoal, matchedKpiIds: string[]): EntityObjectiveChain | null => {
     const objective = objectiveById.get(goal.objective_id);
     if (!objective) return null;
     const priorityRank = ranks.get(objective.id);
@@ -379,7 +376,8 @@ export function computePriorityRank(input: PriorityRankingInput): number | undef
     const now = input.now ?? new Date();
     const dueMs = Date.parse(input.workDueDate as string);
     const days = (dueMs - now.getTime()) / 86_400_000;
-    if (days <= 0) score += 25; // overdue
+    if (days <= 0)
+      score += 25; // overdue
     else if (days <= 3) score += 18;
     else if (days <= 7) score += 12;
     else if (days <= 30) score += 6;

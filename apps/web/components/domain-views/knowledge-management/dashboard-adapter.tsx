@@ -32,22 +32,28 @@ export function KnowledgeDashboardAdapter(props: KnowledgeDashboardAdapterProps)
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty knowledge dashboard" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty knowledge dashboard"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized knowledge metrics were returned for this view.
       </div>
     );
   }
   if (metrics.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Knowledge dashboard unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Knowledge dashboard unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only knowledge metric records for this view.
       </div>
     );
   }
 
-  const withoutValue = metrics.filter(
-    (entity) => metadataNumber(entity, "value") === null
-  ).length;
+  const withoutValue = metrics.filter((entity) => metadataNumber(entity, "value") === null).length;
 
   return (
     <div className="space-y-4" data-authorized-record-count={metrics.length}>

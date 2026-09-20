@@ -12,11 +12,7 @@ const CodeBlock: React.FC<{ code: string }> = ({ code }) => {
 
   return (
     <div className="bg-muted rounded-lg relative border border-border">
-      <IconButton
-        label="Copy code"
-        onClick={handleCopy}
-        className="absolute top-2 right-2"
-      >
+      <IconButton label="Copy code" onClick={handleCopy} className="absolute top-2 right-2">
         {copied ? (
           <svg
             xmlns="http://www.w3.org/2000/svg"

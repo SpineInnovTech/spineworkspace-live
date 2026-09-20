@@ -13,8 +13,8 @@
  * promotion goes through services/pipeline/memory-promoter, never from here.
  */
 
-import { DurableObject } from 'cloudflare:workers';
-import type { Env } from '../types';
+import { DurableObject } from "cloudflare:workers";
+import type { Env } from "../types";
 
 const WINDOW_LIMIT = 200;
 const CONSOLIDATE_AFTER_MS = 60 * 60 * 1000; // hourly
@@ -47,22 +47,22 @@ const EMPTY = (source: string): MemoryState => ({
 
 export class SessionMemoryDO extends DurableObject<Env> {
   private async state(): Promise<MemoryState> {
-    const s = await this.ctx.storage.get<MemoryState>('state');
+    const s = await this.ctx.storage.get<MemoryState>("state");
     if (s) return s;
-    const fresh = EMPTY(this.ctx.id.name ?? 'unknown');
-    await this.ctx.storage.put('state', fresh);
+    const fresh = EMPTY(this.ctx.id.name ?? "unknown");
+    await this.ctx.storage.put("state", fresh);
     return fresh;
   }
 
   private async save(s: MemoryState): Promise<void> {
-    await this.ctx.storage.put('state', s);
+    await this.ctx.storage.put("state", s);
     await this.ctx.storage.setAlarm(Date.now() + CONSOLIDATE_AFTER_MS);
   }
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
 
-    if (url.pathname === '/update' && request.method === 'POST') {
+    if (url.pathname === "/update" && request.method === "POST") {
       const body = (await request.json()) as SessionPointer & { source: string };
       const s = await this.state();
       if (!s.window.some((p) => p.id === body.id)) {
@@ -82,17 +82,17 @@ export class SessionMemoryDO extends DurableObject<Env> {
       return Response.json({ ok: true, total: s.total_sessions });
     }
 
-    if (url.pathname === '/state') {
+    if (url.pathname === "/state") {
       return Response.json(await this.state());
     }
 
-    if (url.pathname === '/recent') {
+    if (url.pathname === "/recent") {
       const s = await this.state();
-      const limit = Number(url.searchParams.get('limit') ?? 20);
+      const limit = Number(url.searchParams.get("limit") ?? 20);
       return Response.json({ sessions: s.window.slice(0, limit) });
     }
 
-    return new Response('not found', { status: 404 });
+    return new Response("not found", { status: 404 });
   }
 
   async alarm(): Promise<void> {

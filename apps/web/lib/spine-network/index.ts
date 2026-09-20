@@ -3,7 +3,12 @@
  * Exposes Spine-native tool verbs for workbenches
  */
 
-export { SpineNetworkClient, createSpineNetworkClient, getSpineNetworkClient, resetSpineNetworkClient } from "./client";
+export {
+  SpineNetworkClient,
+  createSpineNetworkClient,
+  getSpineNetworkClient,
+  resetSpineNetworkClient,
+} from "./client";
 
 export type {
   SpineQueryRequest,

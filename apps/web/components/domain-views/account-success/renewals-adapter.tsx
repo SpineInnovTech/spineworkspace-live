@@ -59,7 +59,11 @@ export function RenewalsAdapter(props: RenewalsAdapterProps) {
   }
   if (renewals.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Renewals unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Renewals unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only renewal records for this view.
       </div>
     );

@@ -19,7 +19,7 @@ Two things follow, and the second is the more important one.
 appear wherever the work is, and only where they legitimately apply.
 
 **They are governed by business context, not by UI selection.** A record, section, selection,
-signal or canvas object is only the *carrier* — the place the action surfaces. What gives the
+signal or canvas object is only the _carrier_ — the place the action surfaces. What gives the
 action meaning, availability and priority is the **business context** behind it: the entity and its
 relationships, its place in the intent chain, the KPIs it moves, the lifecycle state it sits in,
 and the evidence supporting it.
@@ -62,30 +62,30 @@ ACT      →  Approve               →  governed execution
 Canon calls this "the constitution of the human-agent system," and the load-bearing rule inside it
 is:
 
-> **Twin does not own ACT.** The human owns consequential authority. Twin can *prepare* the action;
-> the capability layer can *execute* it; Governance determines whether approval is required.
+> **Twin does not own ACT.** The human owns consequential authority. Twin can _prepare_ the action;
+> the capability layer can _execute_ it; Governance determines whether approval is required.
 
 A toolbar breaks this in a specific way. A global control strip implies the four actions are modes
-of the *application* — always available, uniformly meaningful, detached from any object. But their
+of the _application_ — always available, uniformly meaningful, detached from any object. But their
 meaning is entirely contextual: "Store in Spine" is meaningless on a record that is already
 canonical, and "Approve" is meaningless without a pending proposal matching the user's authority.
 Rendering them globally forces the interface to either lie about availability or disable four
 buttons most of the time.
 
-Making them ambient also keeps the experience promise in canon §10 — the user performs *natural
-work actions*, not OODA ceremony. Appendix C item 25 states the constraint negatively:
+Making them ambient also keeps the experience promise in canon §10 — the user performs _natural
+work actions_, not OODA ceremony. Appendix C item 25 states the constraint negatively:
 
 > OODA is retained as internal operating grammar rather than a requirement that the interface
 > expose four literal controls everywhere.
 
-**This ADR states the positive form:** OODA is not exposed as four global controls *because* the
+**This ADR states the positive form:** OODA is not exposed as four global controls _because_ the
 four actions live inside every action, governed per context.
 
 ## Consequences
 
 - Every surface that renders work must host the four actions **against business context**, not
-  against a UI selection. The carrier identifies *where* the action appears; the business context
-  determines *whether it applies, what it means, and how it ranks*.
+  against a UI selection. The carrier identifies _where_ the action appears; the business context
+  determines _whether it applies, what it means, and how it ranks_.
 - **Business context is carried, not re-derived.** An action must reach the governed path with its
   business context attached — entity, relationships, goals/KPIs, lifecycle state and evidence. A
   surface that can only say "the user clicked this row" has not supplied enough to act on.
@@ -97,8 +97,8 @@ four actions live inside every action, governed per context.
   attention, the ranking comes from objectives, goals and KPIs — not from recency or screen
   position.
 - No surface may implement these actions with local component state. They route through the
-  governed path: *Intent → Twin Proposal → Capability Resolution → Policy Check → Approval (if
-  required) → Execution → Provider Acceptance → Reconciliation → Spine Update.*
+  governed path: _Intent → Twin Proposal → Capability Resolution → Policy Check → Approval (if
+  required) → Execution → Provider Acceptance → Reconciliation → Spine Update._
 - New surfaces get these actions by hosting the shared slot, not by rebuilding the buttons.
 
 ## Implementation status
@@ -129,7 +129,7 @@ The four actions resolve against `ActiveContextBundle`. That contract carries `p
 objectives, goals or KPIs**. There is no match for those terms anywhere in
 `packages/context-contracts`.
 
-KPI *measures* do exist, but only as entity-level fields in the Projection Engine
+KPI _measures_ do exist, but only as entity-level fields in the Projection Engine
 (`target_value`, `current_value`, `health_score`, `probability`, `stage`, `target_date`, under a
 comment reading "Canonical KPI & Business Context dimensions (§11.1a)" in
 `packages/projection-engine/src/types.ts:137`). They are assembled at entity level and stop there.
@@ -141,7 +141,7 @@ product thesis and the code, not a peripheral one.
 
 **One non-conforming surface.** `apps/web/app/app/workbench/sales/page.tsx` renders "Store in
 Spine" three times (lines 117, 155, 194) driven by local `setShowStoreModal` state rather than the
-governed slot. The *placement* is right — per-card, not a toolbar — but the path is not: no
+governed slot. The _placement_ is right — per-card, not a toolbar — but the path is not: no
 governance decision, no evidence requirement, no proposal or approval. It has no inbound links and
 appears to be an orphaned demo page. Recorded as `G-11`.
 
@@ -149,4 +149,4 @@ appears to be an orphaned demo page. Recorded as `G-11`.
 
 The visual treatment — whether ambient actions surface on hover, in an overflow menu, in a
 persistent inline row, or some mix per owner kind. That is a design decision. This ADR fixes
-*where the actions belong and what governs them*, not how they are drawn.
+_where the actions belong and what governs them_, not how they are drawn.

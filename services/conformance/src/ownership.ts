@@ -97,7 +97,12 @@ export const OWNERSHIP: readonly OwnershipEntry[] = [
     component: "Spine Tools",
     owns: "Governed semantic interface Runtime ↔ Spine",
     mustNotOwn: "Storage details, truth authority",
-    paths: ["services/context", "services/context-fetch", "packages/context", "packages/context-contracts"],
+    paths: [
+      "services/context",
+      "services/context-fetch",
+      "packages/context",
+      "packages/context-contracts",
+    ],
     status: "PARTIAL",
     // Resolves design.md's `Code present: UNVERIFIED` on this row (RCC-REPO-01 AC2).
     note:
@@ -118,7 +123,11 @@ export const OWNERSHIP: readonly OwnershipEntry[] = [
     component: "Capability Fabric",
     owns: "Resolve enterprise capability identity → executable source",
     mustNotOwn: "Truth, execution, authority",
-    paths: ["packages/capability/src/fabric.ts", "packages/capability/src/registry.ts", "packages/capability/src/catalog.ts"],
+    paths: [
+      "packages/capability/src/fabric.ts",
+      "packages/capability/src/registry.ts",
+      "packages/capability/src/catalog.ts",
+    ],
     status: "UNVERIFIED",
   },
   {
@@ -171,7 +180,11 @@ export const OWNERSHIP: readonly OwnershipEntry[] = [
     component: "Verification / Reconciliation",
     owns: "Establish what actually happened; emit outcome for re-ingestion",
     mustNotOwn: "Truth authority",
-    paths: ["packages/capability/src/reconciliation.ts", "services/connector-sync", "services/webhook-ingress"],
+    paths: [
+      "packages/capability/src/reconciliation.ts",
+      "services/connector-sync",
+      "services/webhook-ingress",
+    ],
     status: "UNVERIFIED",
   },
   {
@@ -265,7 +278,11 @@ export const OWNERSHIP: readonly OwnershipEntry[] = [
  * responsibility has an owner, the requested spelling does not. Recorded rather than
  * silently resolved so nobody re-derives the same absence as a missing component.
  */
-export const NAMING_CLARIFICATIONS: readonly { requested: string; canonicalOwner: string; reason: string }[] = [
+export const NAMING_CLARIFICATIONS: readonly {
+  requested: string;
+  canonicalOwner: string;
+  reason: string;
+}[] = [
   {
     requested: "packages/continuity",
     canonicalOwner: "services/continuity + packages/hermes-spine-memory",
@@ -287,5 +304,7 @@ export const NAMING_CLARIFICATIONS: readonly { requested: string; canonicalOwner
 
 /** Entries whose classification is a recorded conformance finding. */
 export function findings(): OwnershipEntry[] {
-  return OWNERSHIP.filter((e) => e.status === "DUPLICATE" || e.status === "NON-CONFORMANT" || e.status === "STALE");
+  return OWNERSHIP.filter(
+    (e) => e.status === "DUPLICATE" || e.status === "NON-CONFORMANT" || e.status === "STALE"
+  );
 }

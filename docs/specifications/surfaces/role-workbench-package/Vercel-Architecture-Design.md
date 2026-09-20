@@ -7,31 +7,32 @@ message time: 2026-08-01 20:29:55
 Architecture
 Three independently deployed Vercel zones behind one origin:
 integratewise.ai (this repo — platform shell)
-├── /network/*  →  iw-spine-network-mcp.vercel.app
-├── /auth/*     →  iw-one-auth-ecosystem.vercel.app
-└── /*          →  platform (this repo)
+├── /network/_ → iw-spine-network-mcp.vercel.app
+├── /auth/_ → iw-one-auth-ecosystem.vercel.app
+└── /\* → platform (this repo)
 
 What each repo owns
-RepoRouteRoleintegratewise-live (this)/*Platform shell, canonical truth, session issueriw-spine-network-mcp/network/*MCP channel frontend — connector catalog, MCP hub, network surfacesiw-one-auth-ecosystem/auth/*Identity UI — login, signup, session issuance
+RepoRouteRoleintegratewise-live (this)/*Platform shell, canonical truth, session issueriw-spine-network-mcp/network/*MCP channel frontend — connector catalog, MCP hub, network surfacesiw-one-auth-ecosystem/auth/\*Identity UI — login, signup, session issuance
 Shared session contract
 The platform already issues an HMAC-SHA256-signed iw_session cookie scoped to .integratewise.ai. Both microfrontends read this cookie — no local auth state.
 Session payload (already implemented in apps/platform/lib/server/session.ts):
 { userId, tenantId, profile, exp }
 Cookie: iw_session, httpOnly, sameSite: lax, domain: .integratewise.ai
 Changes per repo
+
 1. integratewise-live (this repo) — platform shell
-apps/platform/next.config.mjs — add rewrites:
-async rewrites() {
-  return [
-    { source: '/network/:path*', destination: 'https://iw-spine-network-mcp.vercel.app/network/:path*' },
-    { source: '/auth/:path*',    destination: 'https://iw-one-auth-ecosystem.vercel.app/auth/:path*' },
-  ]
-}
-apps/platform/app/(shell)/network/page.tsx — remove local network page (now owned by spine-network-mcp zone). Replace with a redirect or remove entirely.
-apps/platform/app/(shell)/network/mcp/page.tsx — same — remove or redirect.
-apps/platform/components/network/ — keep as reference; the zone will render its own UI. The platform shell's sidebar link to /network now hits the zone.
+   apps/platform/next.config.mjs — add rewrites:
+   async rewrites() {
+   return [
+   { source: '/network/:path*', destination: 'https://iw-spine-network-mcp.vercel.app/network/:path*' },
+   { source: '/auth/:path*', destination: 'https://iw-one-auth-ecosystem.vercel.app/auth/:path*' },
+   ]
+   }
+   apps/platform/app/(shell)/network/page.tsx — remove local network page (now owned by spine-network-mcp zone). Replace with a redirect or remove entirely.
+   apps/platform/app/(shell)/network/mcp/page.tsx — same — remove or redirect.
+   apps/platform/components/network/ — keep as reference; the zone will render its own UI. The platform shell's sidebar link to /network now hits the zone.
 2. iw-spine-network-mcp — network zone
-lib/auth-context.tsx — replace mock localStorage auth with shared session:
+   lib/auth-context.tsx — replace mock localStorage auth with shared session:
 
 On mount: fetch('/api/v1/auth/session') (proxied through platform origin)
 If 401: redirect to /auth/login?returnTo=/network
@@ -39,8 +40,7 @@ Expose { user, tenantId, profile, isLoading, signOut } from the shared session
 signOut: DELETE /api/v1/auth/session then redirect to /auth/login
 
 next.config.mjs — add basePath: '/network' so all internal links resolve correctly when proxied.
-app/(auth)/login/page.tsx — remove local login; redirect to /auth/login (the auth zone).
-3. iw-one-auth-ecosystem — auth zone
+app/(auth)/login/page.tsx — remove local login; redirect to /auth/login (the auth zone). 3. iw-one-auth-ecosystem — auth zone
 app/auth/login/page.tsx — replace Supabase/mock auth with platform session issuance:
 
 On submit: POST /api/v1/auth/session with { userId, profile }
@@ -103,7 +103,7 @@ This is the largest issue in the proposed changes.
 When the auth project has:
 
 ```js
-basePath: '/auth'
+basePath: "/auth";
 ```
 
 its route should normally be:
@@ -139,7 +139,7 @@ The same principle applies to the network project.
 With:
 
 ```js
-basePath: '/network'
+basePath: "/network";
 ```
 
 use routes such as:
@@ -157,7 +157,7 @@ Do not retain an additional top-level `app/network/...` route hierarchy.
 With:
 
 ```js
-basePath: '/auth'
+basePath: "/auth";
 ```
 
 use:
@@ -214,15 +214,14 @@ A robust helper should distinguish production-origin access from direct deployme
 
 ```ts
 export function getPlatformApiUrl(path: string): string {
-  if (typeof window !== 'undefined' &&
-      window.location.hostname.endsWith('integratewise.ai')) {
+  if (typeof window !== "undefined" && window.location.hostname.endsWith("integratewise.ai")) {
     return path;
   }
 
   const origin = process.env.NEXT_PUBLIC_PLATFORM_ORIGIN;
 
   if (!origin) {
-    throw new Error('NEXT_PUBLIC_PLATFORM_ORIGIN is not configured');
+    throw new Error("NEXT_PUBLIC_PLATFORM_ORIGIN is not configured");
   }
 
   return new URL(path, origin).toString();
@@ -232,9 +231,9 @@ export function getPlatformApiUrl(path: string): string {
 Then:
 
 ```ts
-fetch(getPlatformApiUrl('/api/v1/auth/session'), {
-  credentials: 'include',
-  cache: 'no-store',
+fetch(getPlatformApiUrl("/api/v1/auth/session"), {
+  credentials: "include",
+  cache: "no-store",
 });
 ```
 
@@ -268,11 +267,11 @@ The auth and network frontends should not sign or verify the session cookie them
 
 Recommended ownership:
 
-| Variable | Platform | Auth zone | Network zone |
-|---|---:|---:|---:|
-| `AUTH_SHARED_SECRET` | Yes | No | No |
-| `AUTH_COOKIE_DOMAIN` | Yes | No | No |
-| `NEXT_PUBLIC_PLATFORM_ORIGIN` | Optional | Yes | Yes |
+| Variable                      | Platform | Auth zone | Network zone |
+| ----------------------------- | -------: | --------: | -----------: |
+| `AUTH_SHARED_SECRET`          |      Yes |        No |           No |
+| `AUTH_COOKIE_DOMAIN`          |      Yes |        No |           No |
+| `NEXT_PUBLIC_PLATFORM_ORIGIN` | Optional |       Yes |          Yes |
 
 Distributing the HMAC secret to more deployments unnecessarily enlarges the signing trust boundary. A compromised channel project could mint arbitrary user or tenant sessions.
 
@@ -334,11 +333,11 @@ Platform
 The browser must not control authoritative values such as:
 
 ```ts
-userId
-tenantId
-roles
-permissions
-profile
+userId;
+tenantId;
+roles;
+permissions;
+profile;
 ```
 
 At most, it may submit non-authoritative presentation data that the platform validates or ignores.
@@ -358,10 +357,7 @@ The platform then derives:
 
 ```ts
 {
-  userId,
-  tenantId,
-  profile,
-  exp
+  (userId, tenantId, profile, exp);
 }
 ```
 
@@ -376,7 +372,7 @@ If the existing session route currently trusts `{ userId, profile }`, it is not 
 This is unsafe when used directly:
 
 ```ts
-router.push(searchParams.get('returnTo') ?? '/')
+router.push(searchParams.get("returnTo") ?? "/");
 ```
 
 An attacker could provide:
@@ -389,10 +385,10 @@ Only allow same-origin application paths.
 
 ```ts
 function safeReturnTo(value: string | null): string {
-  if (!value) return '/';
+  if (!value) return "/";
 
-  if (!value.startsWith('/') || value.startsWith('//')) {
-    return '/';
+  if (!value.startsWith("/") || value.startsWith("//")) {
+    return "/";
   }
 
   return value;
@@ -479,8 +475,8 @@ Consider adding explicit asset prefixes only if actual testing shows they are ne
 
 ```js
 const nextConfig = {
-  basePath: '/network',
-  assetPrefix: '/network',
+  basePath: "/network",
+  assetPrefix: "/network",
 };
 ```
 
@@ -565,7 +561,7 @@ Cookie deletion must match:
 Then perform a full navigation:
 
 ```ts
-window.location.assign('/auth/login');
+window.location.assign("/auth/login");
 ```
 
 ---
@@ -575,7 +571,7 @@ window.location.assign('/auth/login');
 For session reads:
 
 ```ts
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 export const revalidate = 0;
 ```
 
@@ -589,9 +585,9 @@ Vary: Cookie
 Client requests should use:
 
 ```ts
-fetch('/api/v1/auth/session', {
-  credentials: 'include',
-  cache: 'no-store',
+fetch("/api/v1/auth/session", {
+  credentials: "include",
+  cache: "no-store",
 });
 ```
 
@@ -604,7 +600,9 @@ This is especially important because the application spans multiple deployments 
 The session payload contains:
 
 ```ts
-{ userId, tenantId, profile, exp }
+{
+  (userId, tenantId, profile, exp);
+}
 ```
 
 That is sufficient as a session identity envelope, but not as the final authorization decision for sensitive operations.
@@ -740,27 +738,20 @@ https://spineworkspace.com
 ### Updated login redirect
 
 ```ts
-const DEFAULT_RETURN_TO = 'https://spineworkspace.com';
+const DEFAULT_RETURN_TO = "https://spineworkspace.com";
 
-const returnTo = searchParams.get('returnTo');
+const returnTo = searchParams.get("returnTo");
 
-window.location.assign(
-  returnTo && returnTo.startsWith('/')
-    ? returnTo
-    : DEFAULT_RETURN_TO
-);
+window.location.assign(returnTo && returnTo.startsWith("/") ? returnTo : DEFAULT_RETURN_TO);
 ```
 
 For stronger security, allow only approved destinations:
 
 ```ts
-const ALLOWED_ORIGINS = new Set([
-  'https://integratewise.ai',
-  'https://spineworkspace.com',
-]);
+const ALLOWED_ORIGINS = new Set(["https://integratewise.ai", "https://spineworkspace.com"]);
 
 function getSafeReturnTo(value: string | null): string {
-  const fallback = 'https://spineworkspace.com';
+  const fallback = "https://spineworkspace.com";
 
   if (!value) return fallback;
 
@@ -781,9 +772,7 @@ function getSafeReturnTo(value: string | null): string {
 Then:
 
 ```ts
-window.location.assign(
-  getSafeReturnTo(searchParams.get('returnTo'))
-);
+window.location.assign(getSafeReturnTo(searchParams.get("returnTo")));
 ```
 
 The intended flow becomes:
@@ -819,4 +808,5 @@ spineworkspace.com sets its own secure session cookie
 Do **not** place the `iw_session` value, HMAC payload, user ID, tenant ID, or permanent token in the redirect URL.
 
 ---
+
 Powered by [AI Exporter](https://saveai.net)

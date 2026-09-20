@@ -103,7 +103,7 @@ function sseStream(res: ServerResponse, chunks: string[], model: string) {
   res.writeHead(200, {
     "Content-Type": "text/event-stream",
     "Cache-Control": "no-cache",
-    "Connection": "keep-alive",
+    Connection: "keep-alive",
     "Access-Control-Allow-Origin": "*",
     "x-twin-model": model,
   });
@@ -143,9 +143,9 @@ async function handleChatCompletion(res: ServerResponse, body: Record<string, un
   const validMode = Object.keys(AGENT_MODES).includes(mode) ? mode : "chat";
 
   // Build prompt from messages
-  const userMessages = messages.filter(m => m.role !== "system");
-  const systemMessage = messages.find(m => m.role === "system");
-  const prompt = userMessages.map(m => `[${m.role}] ${m.content}`).join("\n");
+  const userMessages = messages.filter((m) => m.role !== "system");
+  const systemMessage = messages.find((m) => m.role === "system");
+  const prompt = userMessages.map((m) => `[${m.role}] ${m.content}`).join("\n");
 
   const agent = new TwinAgent({
     mode: validMode,
@@ -168,11 +168,13 @@ async function handleChatCompletion(res: ServerResponse, body: Record<string, un
       object: "chat.completion",
       created: Math.floor(Date.now() / 1000),
       model: result.model,
-      choices: [{
-        index: 0,
-        message: { role: "assistant", content: result.text },
-        finish_reason: "stop",
-      }],
+      choices: [
+        {
+          index: 0,
+          message: { role: "assistant", content: result.text },
+          finish_reason: "stop",
+        },
+      ],
       usage: result.usage || { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
       x_twin: {
         mode: validMode,
@@ -202,14 +204,19 @@ const server = createServer(async (req, res) => {
   try {
     // GET /health
     if (path === "/health" && req.method === "GET") {
-      return json(res, 200, { ok: true, service: "twin-local", port: PORT, omniroute: OMNIROUTE_BASE });
+      return json(res, 200, {
+        ok: true,
+        service: "twin-local",
+        port: PORT,
+        omniroute: OMNIROUTE_BASE,
+      });
     }
 
     // GET /v1/models
     if (path === "/v1/models" && req.method === "GET") {
       return json(res, 200, {
         object: "list",
-        data: TWIN_AGENTS.map(a => ({
+        data: TWIN_AGENTS.map((a) => ({
           id: a.id,
           name: a.name,
           description: a.description,
@@ -256,6 +263,6 @@ loadLocalSkills().then(() => {
     console.log(`  Listening on http://127.0.0.1:${PORT}`);
     console.log(`  OmniRoute: ${OMNIROUTE_BASE}`);
     console.log(`  Skills: ${skillRegistry.list().length} registered`);
-    console.log(`  Agents: ${TWIN_AGENTS.map(a => a.id).join(", ")}\n`);
+    console.log(`  Agents: ${TWIN_AGENTS.map((a) => a.id).join(", ")}\n`);
   });
 });

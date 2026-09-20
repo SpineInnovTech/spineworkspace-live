@@ -43,7 +43,11 @@ export function CodeReviewsAdapter(props: CodeReviewsAdapterProps) {
   }
   if (records.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Code reviews unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Code reviews unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only code review records for this view.
       </div>
     );
@@ -51,9 +55,8 @@ export function CodeReviewsAdapter(props: CodeReviewsAdapterProps) {
 
   const groups = new Map<string, AuthorizedSpineEntity[]>();
   for (const entity of records) {
-    const status = (
-      entity.status ?? metadataText(entity, "status", "state")
-    )?.toLowerCase() ?? UNSPECIFIED;
+    const status =
+      (entity.status ?? metadataText(entity, "status", "state"))?.toLowerCase() ?? UNSPECIFIED;
     groups.set(status, [...(groups.get(status) ?? []), entity]);
   }
   const unspecified = groups.get(UNSPECIFIED)?.length ?? 0;
@@ -89,9 +92,7 @@ export function CodeReviewsAdapter(props: CodeReviewsAdapterProps) {
                 <span className="text-xs font-semibold capitalize">
                   {status.replace(/_/g, " ")}
                 </span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {reviews.length}
-                </span>
+                <span className="font-mono text-xs text-muted-foreground">{reviews.length}</span>
               </div>
               {reviews.map((entity) => {
                 const author = metadataText(entity, "author", "author_name", "opened_by");
@@ -118,9 +119,7 @@ export function CodeReviewsAdapter(props: CodeReviewsAdapterProps) {
                         {" → "}
                         {reviewer ?? NOT_AVAILABLE}
                       </span>
-                      <span>
-                        {updated !== null ? formatShortDate(updated) : NOT_AVAILABLE}
-                      </span>
+                      <span>{updated !== null ? formatShortDate(updated) : NOT_AVAILABLE}</span>
                       <SignalPill signals={signalsForEntity(entity, props.signals)} />
                     </div>
                   </article>

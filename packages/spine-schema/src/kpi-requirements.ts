@@ -39,12 +39,7 @@ export type ContextDomain =
  * Whether a domain's inputs exist from permitted sources — independent of
  * whether those inputs are good enough to trust.
  */
-export type ContextCoverageStatus =
-  | "met"
-  | "partially_met"
-  | "unmet"
-  | "restricted"
-  | "unresolved";
+export type ContextCoverageStatus = "met" | "partially_met" | "unmet" | "restricted" | "unresolved";
 
 /**
  * Whether the available inputs are usable for a KPI decision. A domain can
@@ -214,7 +209,11 @@ export const ACCOUNT_KPI_REQUIREMENTS: KPIRequirement[] = [
     ],
     minimumCoverage: 1.0,
     freshnessPolicy: "strict",
-    evaluationPolicy: { varianceWindow: "30d", threshold: { decline_percent: 20 }, confidenceFloor: 0.7 },
+    evaluationPolicy: {
+      varianceWindow: "30d",
+      threshold: { decline_percent: 20 },
+      confidenceFloor: 0.7,
+    },
     signalPolicy: {
       emitOn: ["material_change", "at_risk"],
       recommendedWorkTemplate: "investigate_adoption_risk",
@@ -290,8 +289,8 @@ export interface KPIEvaluationRequested {
   tenantId: string;
 
   trigger:
-    | "sync_completed"          // new/changed source facts may alter a KPI
-    | "freshness_check"         // renewal/overdue conditions change with time
+    | "sync_completed" // new/changed source facts may alter a KPI
+    | "freshness_check" // renewal/overdue conditions change with time
     | "reconciliation_completed"; // a verified action may resolve or worsen a condition
 
   entityRefs: string[];
@@ -340,12 +339,12 @@ export interface SignalWorkLink {
  * What the Work layer should do for a signal in its current lifecycle state.
  */
 export type SignalWorkAction =
-  | "create_work"          // new critical signal → high-priority Work + owner notification
-  | "propose_work"         // new at-risk signal → proposed Work / recommended next step
-  | "update_work"          // existing active signal with linked Work → refresh evidence/priority/due date
-  | "escalate_work"        // signal escalated → update priority + add escalation evidence
-  | "review_closure"       // signal resolved → mark related Work "condition resolved — review closure" (never auto-close)
-  | "flag_basis_refresh"   // signal stale/unresolved → keep Work open, mark its basis needs refresh/repair
+  | "create_work" // new critical signal → high-priority Work + owner notification
+  | "propose_work" // new at-risk signal → proposed Work / recommended next step
+  | "update_work" // existing active signal with linked Work → refresh evidence/priority/due date
+  | "escalate_work" // signal escalated → update priority + add escalation evidence
+  | "review_closure" // signal resolved → mark related Work "condition resolved — review closure" (never auto-close)
+  | "flag_basis_refresh" // signal stale/unresolved → keep Work open, mark its basis needs refresh/repair
   | "none";
 
 export interface SignalWorkDecision {
@@ -411,7 +410,10 @@ export function decideSignalWorkAction(input: {
   }
 
   // New condition → severity-driven creation vs proposal.
-  if (transition === "new" || (!hasActiveWorkLink && (signalStatus === "critical" || signalStatus === "at_risk"))) {
+  if (
+    transition === "new" ||
+    (!hasActiveWorkLink && (signalStatus === "critical" || signalStatus === "at_risk"))
+  ) {
     if (signalStatus === "critical" || severity === "critical") {
       return {
         action: "create_work",

@@ -179,35 +179,35 @@ export interface AccountActivityCounters {
  * No duplicate connections through different hosts or agents.
  */
 export type ConnectorCategory =
-  | "crm"                  // Salesforce, HubSpot, Zoho
-  | "support"              // Zendesk, Freshdesk, Intercom
-  | "billing"              // Stripe, Chargebee, Zuora
-  | "communication"        // Slack, Teams, Email, Zoom
-  | "product_analytics"    // Mixpanel, Amplitude, Pendo
-  | "project_management"   // Jira, Linear, Asana
+  | "crm" // Salesforce, HubSpot, Zoho
+  | "support" // Zendesk, Freshdesk, Intercom
+  | "billing" // Stripe, Chargebee, Zuora
+  | "communication" // Slack, Teams, Email, Zoom
+  | "product_analytics" // Mixpanel, Amplitude, Pendo
+  | "project_management" // Jira, Linear, Asana
   | "marketing_automation" // Marketo, Mailchimp, Pardot
-  | "erp"                  // NetSuite, SAP, QuickBooks
-  | "hris"                 // BambooHR, Workday, Gusto
-  | "document"             // Google Drive, Notion, Confluence
-  | "code_repository"      // GitHub, GitLab, Bitbucket
-  | "infrastructure"       // AWS, GCP, Azure, Cloudflare
-  | "security"             // Okta, 1Password, CrowdStrike
-  | "custom_api"           // Custom integrations
-  | "mcp_server"           // MCP-based integrations
-  | "database"             // PostgreSQL, MySQL, MongoDB
-  | "data_warehouse"       // Snowflake, BigQuery, Redshift
-  | "bi_tool"              // Looker, Tableau, Metabase
-  | "esign"                // DocuSign, HelloSign
-  | "legal_management"     // Ironclad, Juro, ContractPodAi
-  | "video"                // Loom, Gong, Chorus
-  | "survey"               // Typeform, SurveyMonkey, Delighted
-  | "calendar"             // Google Calendar, Calendly
-  | "social"               // LinkedIn, Twitter, Facebook
-  | "payment"              // PayPal, Wise, Bill.com
-  | "logistics"            // ShipStation, Flexport
-  | "iot"                  // IoT platforms
-  | "ai_provider"          // OpenAI, Anthropic, Google AI
-  | "agent_platform"       // Agent hosting platforms
+  | "erp" // NetSuite, SAP, QuickBooks
+  | "hris" // BambooHR, Workday, Gusto
+  | "document" // Google Drive, Notion, Confluence
+  | "code_repository" // GitHub, GitLab, Bitbucket
+  | "infrastructure" // AWS, GCP, Azure, Cloudflare
+  | "security" // Okta, 1Password, CrowdStrike
+  | "custom_api" // Custom integrations
+  | "mcp_server" // MCP-based integrations
+  | "database" // PostgreSQL, MySQL, MongoDB
+  | "data_warehouse" // Snowflake, BigQuery, Redshift
+  | "bi_tool" // Looker, Tableau, Metabase
+  | "esign" // DocuSign, HelloSign
+  | "legal_management" // Ironclad, Juro, ContractPodAi
+  | "video" // Loom, Gong, Chorus
+  | "survey" // Typeform, SurveyMonkey, Delighted
+  | "calendar" // Google Calendar, Calendly
+  | "social" // LinkedIn, Twitter, Facebook
+  | "payment" // PayPal, Wise, Bill.com
+  | "logistics" // ShipStation, Flexport
+  | "iot" // IoT platforms
+  | "ai_provider" // OpenAI, Anthropic, Google AI
+  | "agent_platform" // Agent hosting platforms
   | "other";
 
 /**
@@ -276,9 +276,11 @@ export function isCategoryConnected(
   account_id: string,
   category: ConnectorCategory
 ): ConnectorConnection | null {
-  return registry.connections.find(
-    (c) => c.account_id === account_id && c.category === category && c.status === "connected"
-  ) ?? null;
+  return (
+    registry.connections.find(
+      (c) => c.account_id === account_id && c.category === category && c.status === "connected"
+    ) ?? null
+  );
 }
 
 /**
@@ -297,10 +299,7 @@ export function getAccountConnectors(
  * Gets which domains are data-complete for an account
  * (i.e. have at least one connected connector feeding them).
  */
-export function getDataCompleteDomains(
-  registry: ConnectorRegistry,
-  account_id: string
-): string[] {
+export function getDataCompleteDomains(registry: ConnectorRegistry, account_id: string): string[] {
   const connectors = getAccountConnectors(registry, account_id);
   const domains = new Set<string>();
   for (const c of connectors) {
@@ -417,7 +416,12 @@ export function determineStage(
   has_automation: boolean,
   has_ai_insights: boolean
 ): MaturationStage {
-  if (bridge_key_coverage >= 0.8 && has_automation && has_ai_insights && field_completeness >= 0.7) {
+  if (
+    bridge_key_coverage >= 0.8 &&
+    has_automation &&
+    has_ai_insights &&
+    field_completeness >= 0.7
+  ) {
     return "stage3_optimization";
   }
   if (bridge_key_coverage >= 0.5 && field_completeness >= 0.4) {
@@ -483,16 +487,22 @@ export function computeAccountHub(
 
   const top_risks: string[] = [];
   if (counters.critical_risks > 0) top_risks.push(`${counters.critical_risks} critical risks`);
-  if (counters.sla_breached_tickets > 0) top_risks.push(`${counters.sla_breached_tickets} SLA breaches`);
-  if (counters.overdue_invoices > 0) top_risks.push(`${counters.overdue_invoices} overdue invoices`);
-  if (counters.contracts_expiring_90d > 0) top_risks.push(`${counters.contracts_expiring_90d} contracts expiring in 90d`);
-  if (counters.initiatives_at_risk > 0) top_risks.push(`${counters.initiatives_at_risk} initiatives at risk`);
+  if (counters.sla_breached_tickets > 0)
+    top_risks.push(`${counters.sla_breached_tickets} SLA breaches`);
+  if (counters.overdue_invoices > 0)
+    top_risks.push(`${counters.overdue_invoices} overdue invoices`);
+  if (counters.contracts_expiring_90d > 0)
+    top_risks.push(`${counters.contracts_expiring_90d} contracts expiring in 90d`);
+  if (counters.initiatives_at_risk > 0)
+    top_risks.push(`${counters.initiatives_at_risk} initiatives at risk`);
 
   const next_actions: string[] = [];
   if (counters.days_to_renewal < 90) next_actions.push("Renewal approaching — schedule QBR");
   if (counters.open_risks > 3) next_actions.push("Multiple open risks — review risk register");
-  if (counters.engagements_last_30d === 0) next_actions.push("No recent engagement — schedule check-in");
-  if (counters.feature_adoption_percent < 50) next_actions.push("Low feature adoption — run adoption playbook");
+  if (counters.engagements_last_30d === 0)
+    next_actions.push("No recent engagement — schedule check-in");
+  if (counters.feature_adoption_percent < 50)
+    next_actions.push("Low feature adoption — run adoption playbook");
 
   return {
     account_id,

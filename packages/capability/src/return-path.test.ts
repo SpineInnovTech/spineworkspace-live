@@ -90,7 +90,10 @@ const decision = {
   planHash: "hash",
 } as never;
 
-function reconciliation(state: ReconciliationResult["state"], matches: unknown[] = []): ReconciliationResult {
+function reconciliation(
+  state: ReconciliationResult["state"],
+  matches: unknown[] = []
+): ReconciliationResult {
   return {
     id: `rec_${state}`,
     executionId: "exe_1",
@@ -144,11 +147,14 @@ describe("10.6 · return path — one canonical outcome per reconciliation", () 
     ] as const;
     fc.assert(
       fc.property(fc.constantFrom(...states), fc.integer({ min: 0, max: 3 }), (state, n) => {
-        const rec = reconciliation(state, Array.from({ length: n }, (_, i) => ({ id: `m${i}` })));
+        const rec = reconciliation(
+          state,
+          Array.from({ length: n }, (_, i) => ({ id: `m${i}` }))
+        );
         const outcome = resolvePromotionOutcome(rec);
         if (isPresentableAsComplete(state)) expect(outcome).toBe("PROMOTE");
         else expect(["HOLD", "REJECT", "NO_OP"]).toContain(outcome);
-      }),
+      })
     );
   });
 });
@@ -162,7 +168,7 @@ describe("10.6 · ingestOutcome — honest workbench states and projection keys"
       plan,
       decision,
       reconciliation("provider_acknowledged"),
-      new Date("2026-09-13T00:00:00Z"),
+      new Date("2026-09-13T00:00:00Z")
     );
     expect(result.workbenchState).toBe("verification_pending");
     expect(result.outcome).toBe("NO_OP");
@@ -176,7 +182,7 @@ describe("10.6 · ingestOutcome — honest workbench states and projection keys"
       plan,
       decision,
       reconciliation("reconciled", [{ id: "m1", kind: "effect", ok: true }]),
-      new Date("2026-09-13T00:00:00Z"),
+      new Date("2026-09-13T00:00:00Z")
     );
     expect(result.workbenchState).toBe("completed");
     expect(result.outcome).toBe("PROMOTE");
@@ -190,7 +196,7 @@ describe("10.6 · ingestOutcome — honest workbench states and projection keys"
       plan,
       decision,
       reconciliation("reconciliation_failed"),
-      new Date("2026-09-13T00:00:00Z"),
+      new Date("2026-09-13T00:00:00Z")
     );
     expect(result.workbenchState).toBe("reconciliation_required");
     expect(result.outcome).toBe("REJECT");
@@ -203,7 +209,7 @@ describe("10.6 · ingestOutcome — honest workbench states and projection keys"
       plan,
       decision,
       reconciliation("reconciled", [{ id: "m1" }]),
-      new Date("2026-09-13T00:00:00Z"),
+      new Date("2026-09-13T00:00:00Z")
     );
     expect(result.projectionInvalidationKeys.length).toBeGreaterThan(0);
     for (const key of result.projectionInvalidationKeys) {
@@ -240,7 +246,11 @@ describe("10.6 · projection is Spine-backed; grammar is domain-agnostic", () =>
       const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
       // The projection engine reads projections/Spine state; it must not call
       // provider APIs or hold its own canonical store.
-      if (/fetch\s*\(\s*[`'"]https?:\/\/(api\.(anthropic|openai)|api\.hubapi|.*\.salesforce\.com)/i.test(code)) {
+      if (
+        /fetch\s*\(\s*[`'"]https?:\/\/(api\.(anthropic|openai)|api\.hubapi|.*\.salesforce\.com)/i.test(
+          code
+        )
+      ) {
         violations.push(`${file}: provider call from projection engine`);
       }
       if (/(CREATE TABLE|INSERT INTO)\s+(canonical_|spine_)/i.test(code)) {
@@ -253,10 +263,7 @@ describe("10.6 · projection is Spine-backed; grammar is domain-agnostic", () =>
   it("the interaction grammar primitives are domain-agnostic", async () => {
     const { readFileSync } = await import("node:fs");
     const { join } = await import("node:path");
-    const paths = [
-      "../../workbenches/src",
-      "../../workbench-config/src",
-    ];
+    const paths = ["../../workbenches/src", "../../workbench-config/src"];
     const { existsSync, readdirSync } = await import("node:fs");
     const violations: string[] = [];
     for (const rel of paths) {

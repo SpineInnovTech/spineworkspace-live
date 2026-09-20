@@ -128,7 +128,9 @@ const TopicsPage: React.FC = () => {
                   <li key={topic.id} className="p-4 flex justify-between items-center">
                     <div>
                       <p className="font-semibold text-foreground">{topic.name}</p>
-                      <p className="text-sm text-muted-foreground capitalize">{topic.cadence} Sync</p>
+                      <p className="text-sm text-muted-foreground capitalize">
+                        {topic.cadence} Sync
+                      </p>
                     </div>
                     <div className="space-x-2">
                       <button

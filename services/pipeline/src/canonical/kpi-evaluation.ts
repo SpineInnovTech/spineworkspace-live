@@ -16,10 +16,7 @@
  * No new KPI fields are introduced.
  */
 
-import type {
-  CanonicalKPIRecord,
-  CanonicalSignalRecord,
-} from "./kpi-signal-writer";
+import type { CanonicalKPIRecord, CanonicalSignalRecord } from "./kpi-signal-writer";
 
 export type KPIBreachSeverity = "critical" | "high" | "medium";
 
@@ -54,11 +51,7 @@ export interface KPIEvaluationOptions {
  *                     threshold is provided (thresholds for range KPIs encode
  *                     the outer bound that should not be crossed)
  */
-function crossesThreshold(
-  value: number,
-  threshold: number,
-  direction: string
-): boolean {
+function crossesThreshold(value: number, threshold: number, direction: string): boolean {
   if (direction === "lower_is_better") {
     return value > threshold;
   }
@@ -151,8 +144,7 @@ export function evaluateKPI(
   }
 
   const now = options.now ?? new Date().toISOString();
-  const signalId =
-    options.signalId ?? `sig-${kpi.kpi_id}-${kpi.period ?? "period"}`;
+  const signalId = options.signalId ?? `sig-${kpi.kpi_id}-${kpi.period ?? "period"}`;
 
   const baseline =
     typeof kpi.previous_value === "number"
@@ -161,11 +153,9 @@ export function evaluateKPI(
         ? kpi.target_value
         : value;
   const delta = value - baseline;
-  const deltaPercent =
-    baseline === 0 ? 0 : Number(((delta / Math.abs(baseline)) * 100).toFixed(2));
+  const deltaPercent = baseline === 0 ? 0 : Number(((delta / Math.abs(baseline)) * 100).toFixed(2));
 
-  const priority =
-    severity === "critical" ? "urgent" : severity === "high" ? "high" : "medium";
+  const priority = severity === "critical" ? "urgent" : severity === "high" ? "high" : "medium";
 
   const signal: CanonicalSignalRecord = {
     signal_id: signalId,

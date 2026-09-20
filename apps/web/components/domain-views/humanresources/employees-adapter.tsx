@@ -41,7 +41,11 @@ export function HrEmployeesAdapter(props: HrEmployeesAdapterProps) {
   }
   if (employees.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Employees unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Employees unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only employee records for this view.
       </div>
     );

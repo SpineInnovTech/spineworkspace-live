@@ -104,9 +104,7 @@ export async function ingestOutcome(
   // ContinuityRun failure fail the handoff.
   const runId = pkg.continuity_run_id ?? pkg.run_id;
   const continuityRun: ContinuityRunAdvanceContext | undefined =
-    env.PIPELINE && runId
-      ? { pipeline: env.PIPELINE, runId, tenantId, actor: source }
-      : undefined;
+    env.PIPELINE && runId ? { pipeline: env.PIPELINE, runId, tenantId, actor: source } : undefined;
   const transition = await transitionTo(
     env.D1,
     handoff_id,

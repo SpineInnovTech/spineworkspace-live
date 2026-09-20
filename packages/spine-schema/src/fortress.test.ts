@@ -57,16 +57,16 @@ function makeTrace(overrides: Partial<FortressDecisionTrace> = {}): FortressDeci
     model: { name: "twin-planner", version: "1.2.0" },
     proposalRef: "prop_001",
     approvalRef: "appr_001",
-    toolCalls: [{ tool: "schedule_review", argsSummary: "exec review next week", resultRef: "res_001" }],
+    toolCalls: [
+      { tool: "schedule_review", argsSummary: "exec review next week", resultRef: "res_001" },
+    ],
     outcomeRefs: ["out_001"],
     verificationState: "pending_verification",
     ...overrides,
   };
 }
 
-function makeInput(
-  overrides: Partial<FortressAppendInput> = {},
-): FortressAppendInput {
+function makeInput(overrides: Partial<FortressAppendInput> = {}): FortressAppendInput {
   return {
     id: "fr_001",
     tenantId: "tenant_acme",
@@ -139,12 +139,12 @@ describe("Fortress append-writer + hash chain", () => {
     const r2 = await appendFortressRecord(
       store,
       makeInput({ id: "fr_002", createdAt: "2026-09-08T12:05:00Z" }),
-      subjectKey(),
+      subjectKey()
     );
     const r3 = await appendFortressRecord(
       store,
       makeInput({ id: "fr_003", createdAt: "2026-09-08T12:10:00Z", recordType: "outcomes" }),
-      subjectKey(),
+      subjectKey()
     );
 
     expect(r1.prevHash).toBeNull();
@@ -163,12 +163,12 @@ describe("Fortress append-writer + hash chain", () => {
     await appendFortressRecord(
       store,
       makeInput({ id: "fr_002", createdAt: "2026-09-08T12:05:00Z" }),
-      subjectKey(),
+      subjectKey()
     );
     await appendFortressRecord(
       store,
       makeInput({ id: "fr_003", createdAt: "2026-09-08T12:10:00Z" }),
-      subjectKey(),
+      subjectKey()
     );
 
     const records = await store.list(subjectKey());
@@ -178,9 +178,7 @@ describe("Fortress append-writer + hash chain", () => {
     // Tamper with the FIRST record's rationale summary (content only; hashes
     // left intact, simulating an attacker rewriting history).
     const tampered = records.map((r, i) =>
-      i === 0
-        ? { ...r, trace: { ...r.trace, rationaleSummary: "backdated approval" } }
-        : r,
+      i === 0 ? { ...r, trace: { ...r.trace, rationaleSummary: "backdated approval" } } : r
     );
 
     const verification = await verifyFortressChain(tampered);
@@ -194,7 +192,7 @@ describe("Fortress append-writer + hash chain", () => {
     await appendFortressRecord(
       store,
       makeInput({ id: "fr_002", createdAt: "2026-09-08T12:05:00Z" }),
-      subjectKey(),
+      subjectKey()
     );
 
     const records = await store.list(subjectKey());
@@ -202,10 +200,7 @@ describe("Fortress append-writer + hash chain", () => {
     // it is internally consistent but no longer chained to record 1.
     const severedPrev = "0".repeat(64);
     const rehashed = await computeRecordHash({ ...records[1] }, severedPrev);
-    const broken = [
-      records[0],
-      { ...records[1], prevHash: severedPrev, recordHash: rehashed },
-    ];
+    const broken = [records[0], { ...records[1], prevHash: severedPrev, recordHash: rehashed }];
 
     const verification = await verifyFortressChain(broken);
     expect(verification.valid).toBe(false);
@@ -220,7 +215,7 @@ describe("Fortress append-writer + hash chain", () => {
     });
 
     await expect(appendFortressRecord(store, bad, subjectKey())).rejects.toBeInstanceOf(
-      FortressRationaleRequiredError,
+      FortressRationaleRequiredError
     );
     // Nothing was written.
     expect(await store.list(subjectKey())).toHaveLength(0);

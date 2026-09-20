@@ -65,8 +65,7 @@ export function SalesDealsAdapter(props: SalesDealsAdapterProps) {
     (entity) => metadataNumber(entity, "probability", "win_probability") === null
   ).length;
   const unowned = deals.filter(
-    (entity) =>
-      metadataText(entity, "owner", "owner_name", "ownerName", "assigned_to") === null
+    (entity) => metadataText(entity, "owner", "owner_name", "ownerName", "assigned_to") === null
   ).length;
 
   return (

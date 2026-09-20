@@ -13,8 +13,8 @@ retention-governed audit plane over decisions, approvals, policy checks, actions
 verification. Audit logs already exist in fragments (gateway `audit_logs`, `action_audit`), but there
 was no unified Fortress plane and no defined **decision-trace** type. Without a named plane and a
 canonical trace shape, the governed lifecycle (propose → govern → execute → verify → reconcile) had
-nowhere durable and verifiable to record *why* a decision was made, *what* evidence grounded it, and
-*whether* the outcome was verified — and nothing prevented an implementation from quietly persisting
+nowhere durable and verifiable to record _why_ a decision was made, _what_ evidence grounded it, and
+_whether_ the outcome was verified — and nothing prevented an implementation from quietly persisting
 a model's raw chain-of-thought as an enterprise record.
 
 There is no live store in the current environment, so this ADR settles the **contract and

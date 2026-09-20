@@ -64,10 +64,7 @@ export function formatShortDate(date: Date): string {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
-export function formatEntityCurrency(
-  entity: AuthorizedSpineEntity,
-  ...keys: string[]
-): string {
+export function formatEntityCurrency(entity: AuthorizedSpineEntity, ...keys: string[]): string {
   const value = metadataNumber(entity, ...keys);
   if (value === null) return NOT_AVAILABLE;
   const currency = metadataText(entity, "currency", "currencyCode")?.toUpperCase() ?? "USD";

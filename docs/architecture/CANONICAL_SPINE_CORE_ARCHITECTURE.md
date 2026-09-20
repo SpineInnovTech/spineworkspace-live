@@ -55,16 +55,16 @@ This document defines the canonical architecture for Spine Core, establishing th
 
 ### Core's Actual Primitives
 
-| Primitive | Meaning | Architectural Role | Authoritative Store |
-|-----------|---------|-------------------|-------------------|
-| **Context** | What the business currently knows and what it means | Gives Work meaning | Core Spine Graph (`spine_*`) |
-| **Memory** | Persistent evidence, knowledge, decisions, signals and history | Gives Work continuity | D1 Typed Memory (`memory_*`) |
-| **Work** | The unit through which business objectives get executed | Central coordination object | Task / Objective Store |
-| **Decision** | A meaningful choice made by human or governed AI | Explicit choice | HITL Governance / Decision Records |
-| **Action** | An authorized change to the business | Authorized mutation | Execution / Dispatch Engine (Hermes) |
-| **Outcome** | What actually happened as a result | Observed result | Re-ingestion pipeline |
-| **Governance** | Who/what is allowed to decide and act | Authority & permissions | Governance Plane (`services/govern`) |
-| **Reconciliation** | Verification that external reality matches Spine's understanding | Reality verification | Normalizer & Reconciliation Engine |
+| Primitive          | Meaning                                                          | Architectural Role          | Authoritative Store                  |
+| ------------------ | ---------------------------------------------------------------- | --------------------------- | ------------------------------------ |
+| **Context**        | What the business currently knows and what it means              | Gives Work meaning          | Core Spine Graph (`spine_*`)         |
+| **Memory**         | Persistent evidence, knowledge, decisions, signals and history   | Gives Work continuity       | D1 Typed Memory (`memory_*`)         |
+| **Work**           | The unit through which business objectives get executed          | Central coordination object | Task / Objective Store               |
+| **Decision**       | A meaningful choice made by human or governed AI                 | Explicit choice             | HITL Governance / Decision Records   |
+| **Action**         | An authorized change to the business                             | Authorized mutation         | Execution / Dispatch Engine (Hermes) |
+| **Outcome**        | What actually happened as a result                               | Observed result             | Re-ingestion pipeline                |
+| **Governance**     | Who/what is allowed to decide and act                            | Authority & permissions     | Governance Plane (`services/govern`) |
+| **Reconciliation** | Verification that external reality matches Spine's understanding | Reality verification        | Normalizer & Reconciliation Engine   |
 
 ### The Central Object
 
@@ -271,6 +271,7 @@ Core
 ### Example
 
 **Core:**
+
 ```text
 Work #482
 Context: Enterprise Renewal
@@ -280,6 +281,7 @@ Twin proposal: Ready
 ```
 
 **Workbench renders:**
+
 ```text
 ┌──────────────────────────────────────────┐
 │ Enterprise Renewal                       │
@@ -384,18 +386,22 @@ The clean hierarchy is:
 ## Clear Boundaries
 
 ### 1. Spine Core is not an AI model or a chatbot
+
 - It maintains operational truth, entity graphs, pending work, and reconciliation state
 - It does not depend on any specific LLM provider
 
 ### 2. Agentic Home is not a separate database or competing product
+
 - It is the **work-oriented front door** inside Spine Workbench
 - It renders what needs attention, pending decisions, and active work without maintaining its own siloed operational state
 
 ### 3. AI Providers are replaceable execution infrastructure
-- The Core requests: *"Reason over this Work and prepare a proposal."*
+
+- The Core requests: _"Reason over this Work and prepare a proposal."_
 - The AI Router/Gateway (Cloudflare AI Gateway) fulfills that capability across Grok, Anthropic, OpenAI, or Perplexity without the Core caring which model executed the step
 
 ### 4. Workbench controls emit governed commands, not raw DB mutations
+
 - When a user clicks `[ Approve ]`, it creates a signed, governed command sent to the Core
 - Core dispatches through Hermes, awaits provider confirmation, reconciles the outcome, and updates the projection
 
@@ -462,18 +468,21 @@ The providers are **substrate for retrieval mechanics**, not authorities on busi
 ## Success Metrics
 
 ### Architectural Clarity
+
 - Clear separation between truth, interaction, work coordination, and AI execution
 - No competing authorities for business meaning
 - Provider swapability without architectural disruption
 - User mental model: "Spine remembers" not "Zep remembered"
 
 ### Business Impact
+
 - Improved operational truth consistency
 - Better governance control
 - Enhanced provider flexibility
 - Reduced architectural complexity
 
 ### Operational
+
 - Provider independence
 - Simplified mental model
 - Clear boundaries for development
@@ -484,6 +493,7 @@ The providers are **substrate for retrieval mechanics**, not authorities on busi
 ## Current Status
 
 ### ✅ Completed (2026-09-03)
+
 - Memory table TTL standardization
 - Business context and KPI integration
 - Evidence restructure with causal observations
@@ -492,11 +502,13 @@ The providers are **substrate for retrieval mechanics**, not authorities on busi
 - **Canonical Spine Core architecture definition and lock**
 
 ### 🔄 In Progress
+
 - Subdomain architecture definition
 - Common sidebar structure specification
 - Platform component documentation
 
 ### 📋 Pending
+
 - Create 19 missing memory tables
 - Fix role-to-projection mapping
 - Fix endpoint truncation in generator
@@ -506,6 +518,7 @@ The providers are **substrate for retrieval mechanics**, not authorities on busi
 ## Architectural Decision Record
 
 ### Decision
+
 - **Spine Core** = canonical state and work coordination engine
 - **Spine Workbench** = interaction layer over Core
 - **Agentic Home** = primary work-oriented surface within Workbench
@@ -513,6 +526,7 @@ The providers are **substrate for retrieval mechanics**, not authorities on busi
 - **Memory Providers** = substrate for retrieval mechanics, not authorities
 
 ### Rationale
+
 - Establishes clear boundaries between truth, interaction, work coordination, and AI execution
 - Preserves governance boundaries
 - Enables provider swapability
@@ -520,11 +534,13 @@ The providers are **substrate for retrieval mechanics**, not authorities on busi
 - Aligns with "AI rented. Memory owned" principle
 
 ### Alternatives Considered
+
 - Agentic Home as Core (rejected - confuses interaction with coordination)
 - Providers as authorities (rejected - governance boundary risk)
 - Workbench as separate database (rejected - truth fragmentation)
 
 ### Impact
+
 - Core maintains canonical authority
 - Workbench renders projections, not truth
 - Providers are implementation details

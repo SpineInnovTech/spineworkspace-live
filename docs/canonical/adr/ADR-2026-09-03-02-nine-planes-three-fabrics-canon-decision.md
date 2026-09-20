@@ -8,7 +8,7 @@ explanation, review, and onboarding. The frozen guardrail:
 
 > **Lenses never become authority.** Planes and fabrics never appear as the
 > authority for a normative claim; any conflict resolves to the Founder Canon
-> chain. No runtime abstraction may be introduced *because* a plane or fabric
+> chain. No runtime abstraction may be introduced _because_ a plane or fabric
 > names it — runtime components enter the architecture through canon or ADR,
 > not through taxonomy.
 
@@ -25,7 +25,7 @@ The Founder Canon (v6.0.0, §14/§31) defines the runtime as a single chain and 
 
 ### Option A — Adopt both as analytical vocabulary (non-authoritative)
 
-Canon stays the sole authority for semantics. The plane/fabric terms become *permitted analytical lenses* for documentation, review, and onboarding — usable to explain, never to define. The Companion's labels change from "PROPOSED" to "adopted as analytical vocabulary; canon wins conflicts."
+Canon stays the sole authority for semantics. The plane/fabric terms become _permitted analytical lenses_ for documentation, review, and onboarding — usable to explain, never to define. The Companion's labels change from "PROPOSED" to "adopted as analytical vocabulary; canon wins conflicts."
 
 - Gain: compression for review conversations; stable words for gap-register mapping (the in-tree §17 register already maps planes to code).
 - Cost: two vocabularies coexist; requires discipline that no normative statement ever cites only a plane.
@@ -43,9 +43,9 @@ The Companion's §21/§22 move to an appendix marked "historical synthesis, supe
 
 ## Ruling (as approved)
 
-Option A with the guardrail sentence frozen: *planes and fabrics are lenses for
+Option A with the guardrail sentence frozen: _planes and fabrics are lenses for
 explanation and review; they never appear as the authority for a normative
-claim, and any conflict resolves to the Founder Canon chain.*
+claim, and any conflict resolves to the Founder Canon chain._
 
 ## Consequences
 

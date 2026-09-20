@@ -503,15 +503,43 @@ const PRE_WIRED: PreWiredRegistration[] = [
       id: "deployment",
       name: "Deployment MCP",
       version: "1.0.0",
-      description: "Governed deployment execution — build, gates, health verification, spine recording",
+      description:
+        "Governed deployment execution — build, gates, health verification, spine recording",
       visibility: "internal",
       healthEndpoint: "/health",
       capabilities: [
-        { name: "deployment.create", version: "1.0.0", description: "Create a deployment (service, environment, version) — approval-class for production", machineClient: true },
-        { name: "deployment.status", version: "1.0.0", description: "Get a deployment record by id", machineClient: true },
-        { name: "deployment.list", version: "1.0.0", description: "List deployment records (service/environment filters)", machineClient: true },
-        { name: "deployment.rollback", version: "1.0.0", description: "Roll back an environment to a previous deployment (critical risk — approval required)", machineClient: true },
-        { name: "deployment.health", version: "1.0.0", description: "Verify deployment health via the provider adapter", machineClient: true },
+        {
+          name: "deployment.create",
+          version: "1.0.0",
+          description:
+            "Create a deployment (service, environment, version) — approval-class for production",
+          machineClient: true,
+        },
+        {
+          name: "deployment.status",
+          version: "1.0.0",
+          description: "Get a deployment record by id",
+          machineClient: true,
+        },
+        {
+          name: "deployment.list",
+          version: "1.0.0",
+          description: "List deployment records (service/environment filters)",
+          machineClient: true,
+        },
+        {
+          name: "deployment.rollback",
+          version: "1.0.0",
+          description:
+            "Roll back an environment to a previous deployment (critical risk — approval required)",
+          machineClient: true,
+        },
+        {
+          name: "deployment.health",
+          version: "1.0.0",
+          description: "Verify deployment health via the provider adapter",
+          machineClient: true,
+        },
       ],
     },
     plane: "operational",
@@ -537,9 +565,7 @@ export function registerPreWired(pool: Pool, env: Record<string, unknown>): numb
     if (!binding) {
       // Binding not available — record it so a misconfigured Worker is obvious.
       // Expected only in Workers legitimately without the full binding set.
-      missing.push(
-        `${registration.manifest.id} (${registration.bindingName})`
-      );
+      missing.push(`${registration.manifest.id} (${registration.bindingName})`);
       continue;
     }
 

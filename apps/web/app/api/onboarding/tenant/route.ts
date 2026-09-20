@@ -41,11 +41,13 @@ export async function POST(request: NextRequest) {
   const safeSlug =
     typeof slug === "string" && /^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$/.test(slug)
       ? slug
-      : `${name
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "")
-          .slice(0, 40) || "org"}-${Date.now().toString(36)}`;
+      : `${
+          name
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "")
+            .slice(0, 40) || "org"
+        }-${Date.now().toString(36)}`;
 
   try {
     const res = await fetch(`${gatewayOrigin()}/api/v1/tenants`, {

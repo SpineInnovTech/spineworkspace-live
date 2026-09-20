@@ -40,13 +40,13 @@ HUMAN WORKBENCH           AI WORKBENCH
 
 The Founder Canon establishes the governing principle:
 
-> **Humans govern. AI helps. Spine preserves continuity.** 
+> **Humans govern. AI helps. Spine preserves continuity.**
 
 The architectural rule is:
 
 > **The Workbench is one. The Spine is one. The Projection is many.**
 
-The core Spine remains stable; projections vary according to role, industry, department, connector availability, active context and policy. 
+The core Spine remains stable; projections vary according to role, industry, department, connector availability, active context and policy.
 
 ---
 
@@ -56,14 +56,14 @@ The **Spine Fabric** is the tenant-scoped organizational context and continuity 
 
 It is not:
 
-* the CRM
-* the ERP
-* the AI model
-* MCP
-* an agent runtime
-* a UI
-* a connector
-* a second source system
+- the CRM
+- the ERP
+- the AI model
+- MCP
+- an agent runtime
+- a UI
+- a connector
+- a second source system
 
 It is the **governed representation of the organization's operational context**, with provenance, relationships, work state, evidence, continuity and capabilities.
 
@@ -108,7 +108,7 @@ Organization
 └── Execution / reconciliation state
 ```
 
-This is consistent with the existing tenant model, which defines Organization, User/Actor, DigitalTwin, Goal, WorkItem, Task, Decision/Approval, Proposal/Plan, Evidence, KPI/Metric, Policy/Rule, Capability/Tool and AuditLog as major shared-context objects. 
+This is consistent with the existing tenant model, which defines Organization, User/Actor, DigitalTwin, Goal, WorkItem, Task, Decision/Approval, Proposal/Plan, Evidence, KPI/Metric, Policy/Rule, Capability/Tool and AuditLog as major shared-context objects.
 
 ---
 
@@ -179,7 +179,7 @@ PROJECTION ENGINE
 USER / TWIN / AGENT CONTEXT
 ```
 
-The existing architecture explicitly separates canonical mapping, validation, the Spine Write Bus and Projection Engine. Connectors and Twin do not directly mutate canonical storage. 
+The existing architecture explicitly separates canonical mapping, validation, the Spine Write Bus and Projection Engine. Connectors and Twin do not directly mutate canonical storage.
 
 ---
 
@@ -238,13 +238,13 @@ Dynamics Account ───────┼──► Canonical Account
 Salesforce Account ─────┘
 ```
 
-The universal schema already defines source-to-Spine mapping fields such as `destination_field`, transformation rules, required status, AI suggestion state, confidence and approval. 
+The universal schema already defines source-to-Spine mapping fields such as `destination_field`, transformation rules, required status, AI suggestion state, confidence and approval.
 
 ---
 
 # 5. Four primary ingestion flows
 
-The canonical material distinguishes four flows rather than treating all connector data identically. 
+The canonical material distinguishes four flows rather than treating all connector data identically.
 
 ## Flow A — Structured business data
 
@@ -319,7 +319,7 @@ Source links
 Conversational context
 ```
 
-This feeds organizational retrieval and context assembly rather than becoming indiscriminately flattened into structured business tables. 
+This feeds organizational retrieval and context assembly rather than becoming indiscriminately flattened into structured business tables.
 
 ---
 
@@ -417,7 +417,7 @@ canonical_record_id
 canonical_version
 ```
 
-This provides the bridge between **information that exists** and **information the organization has decided to preserve as shared continuity**. 
+This provides the bridge between **information that exists** and **information the organization has decided to preserve as shared continuity**.
 
 ---
 
@@ -559,7 +559,7 @@ This gives the Twin and human user an answer to:
 
 > **Where did this come from?**
 
-The retrieval contract similarly requires record reference, source reference, locator, score components, classification, freshness, permission decision and index version. 
+The retrieval contract similarly requires record reference, source reference, locator, score components, classification, freshness, permission decision and index version.
 
 ---
 
@@ -619,7 +619,7 @@ CS Manager
 VP Customer Success
 ```
 
-The role determines the job; the department determines the domain; permissions determine authority; the projection determines what is surfaced. 
+The role determines the job; the department determines the domain; permissions determine authority; the projection determines what is surfaced.
 
 ---
 
@@ -660,7 +660,7 @@ workspace
 own
 ```
 
-The role model includes department, permissions, capability grants and projection manifest. 
+The role model includes department, permissions, capability grants and projection manifest.
 
 Therefore:
 
@@ -847,17 +847,17 @@ OUTCOME
 
 The Twin may:
 
-* observe
-* summarize
-* prepare
-* recommend
-* draft
-* analyze
-* plan
-* identify risks
-* assemble context
-* request approval
-* hand work to another agent
+- observe
+- summarize
+- prepare
+- recommend
+- draft
+- analyze
+- plan
+- identify risks
+- assemble context
+- request approval
+- hand work to another agent
 
 The human remains the authority boundary for governed consequences.
 
@@ -1016,7 +1016,7 @@ The provider can change without changing the business capability contract.
                   Source System
 ```
 
-MCP is therefore **one communication mechanism inside the capability/runtime architecture**, not the Spine itself. The architecture documents explicitly establish this distinction. 
+MCP is therefore **one communication mechanism inside the capability/runtime architecture**, not the Spine itself. The architecture documents explicitly establish this distinction.
 
 ---
 
@@ -1438,4 +1438,4 @@ And the product-level abstraction remains deliberately simple:
 
 > **One Workspace. All Connected Software. Business Context. Shared Work. Human + AI Working Together.**
 
-The platform underneath can be extremely sophisticated; the user's experience should remain centered on **goals, context, work, decisions and outcomes**. 
+The platform underneath can be extremely sophisticated; the user's experience should remain centered on **goals, context, work, decisions and outcomes**.

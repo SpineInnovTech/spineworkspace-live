@@ -78,7 +78,9 @@ function sampleDecision(overrides?: Partial<CanonicalDecisionRecord>): Canonical
   };
 }
 
-function sampleCommitment(overrides?: Partial<CanonicalCommitmentRecord>): CanonicalCommitmentRecord {
+function sampleCommitment(
+  overrides?: Partial<CanonicalCommitmentRecord>
+): CanonicalCommitmentRecord {
   return {
     commitment_id: "commitment-001",
     tenant_id: "tenant-abc",
@@ -116,7 +118,9 @@ describe("WorkCanonicalWriter", () => {
   });
 
   it("handles write failure gracefully", async () => {
-    const failSql = (() => { throw new Error("DB connection failed"); }) as any;
+    const failSql = (() => {
+      throw new Error("DB connection failed");
+    }) as any;
     const writer = new WorkCanonicalWriter(failSql);
     const result = await writer.write(sampleWork());
 
@@ -137,7 +141,9 @@ describe("DecisionCanonicalWriter", () => {
   });
 
   it("handles write failure gracefully", async () => {
-    const failSql = (() => { throw new Error("DB connection failed"); }) as any;
+    const failSql = (() => {
+      throw new Error("DB connection failed");
+    }) as any;
     const writer = new DecisionCanonicalWriter(failSql);
     const result = await writer.write(sampleDecision());
 
@@ -158,7 +164,9 @@ describe("CommitmentCanonicalWriter", () => {
   });
 
   it("handles write failure gracefully", async () => {
-    const failSql = (() => { throw new Error("DB connection failed"); }) as any;
+    const failSql = (() => {
+      throw new Error("DB connection failed");
+    }) as any;
     const writer = new CommitmentCanonicalWriter(failSql);
     const result = await writer.write(sampleCommitment());
 
@@ -179,7 +187,9 @@ describe("ContinuityRunCanonicalWriter", () => {
   });
 
   it("handles write failure gracefully", async () => {
-    const failSql = (() => { throw new Error("DB connection failed"); }) as any;
+    const failSql = (() => {
+      throw new Error("DB connection failed");
+    }) as any;
     const writer = new ContinuityRunCanonicalWriter(failSql);
     const result = await writer.write(sampleContinuityRun());
 
@@ -195,14 +205,24 @@ describe("ContinuityRunCanonicalWriter", () => {
 
   it("returns false when the run_id does not exist (fail-closed)", async () => {
     const writer = new ContinuityRunCanonicalWriter(makeNeonSql());
-    const advanced = await writer.appendStage("run-missing", "governance", "governance-engine", "allowed");
+    const advanced = await writer.appendStage(
+      "run-missing",
+      "governance",
+      "governance-engine",
+      "allowed"
+    );
     expect(advanced).toBe(false);
   });
 
   it("returns true when a run row matched", async () => {
     const hitSql = (() => Promise.resolve([{ run_id: "run-001" }])) as any;
     const writer = new ContinuityRunCanonicalWriter(hitSql);
-    const advanced = await writer.appendStage("run-001", "governance", "governance-engine", "allowed");
+    const advanced = await writer.appendStage(
+      "run-001",
+      "governance",
+      "governance-engine",
+      "allowed"
+    );
     expect(advanced).toBe(true);
   });
 });

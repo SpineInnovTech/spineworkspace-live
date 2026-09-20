@@ -8,18 +8,18 @@ The Tenants service handles tenant lifecycle, user management, workspace provisi
 
 ### Governance Infrastructure (Outside Spine Fabric)
 
-| Table | Purpose | Spine Fabric? |
-|-------|---------|---------------|
-| `tenants` | Tenant identity and configuration | **NO** — Governance infrastructure |
-| `tenant_users` | Tenant membership and roles | **NO** — Governance infrastructure |
-| `workspaces` | Workspace definitions | **NO** — Governance infrastructure |
-| `connectors` | Connector installation state | **NO** — Governance infrastructure |
+| Table          | Purpose                           | Spine Fabric?                      |
+| -------------- | --------------------------------- | ---------------------------------- |
+| `tenants`      | Tenant identity and configuration | **NO** — Governance infrastructure |
+| `tenant_users` | Tenant membership and roles       | **NO** — Governance infrastructure |
+| `workspaces`   | Workspace definitions             | **NO** — Governance infrastructure |
+| `connectors`   | Connector installation state      | **NO** — Governance infrastructure |
 
 ### Spine Fabric Entities (Inside Spine Fabric)
 
-| Table | Purpose | Spine Fabric? |
-|-------|---------|---------------|
-| (none currently) | — | — |
+| Table            | Purpose | Spine Fabric? |
+| ---------------- | ------- | ------------- |
+| (none currently) | —       | —             |
 
 ## Architectural Principle
 
@@ -71,7 +71,7 @@ await pipeline.fetch("http://pipeline/v1/spine/event", {
 
 ## Summary
 
-| Category | Tables | Write Path |
-|----------|--------|------------|
+| Category                      | Tables                                        | Write Path                |
+| ----------------------------- | --------------------------------------------- | ------------------------- |
 | **Governance Infrastructure** | tenants, tenant_users, workspaces, connectors | Direct D1 (tenants-owned) |
-| **Spine Fabric Entities** | (none currently) | Route through Pipeline |
+| **Spine Fabric Entities**     | (none currently)                              | Route through Pipeline    |

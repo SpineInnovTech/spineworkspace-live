@@ -8,9 +8,23 @@ import { describe, it, expect } from "vitest";
 import { ContinuityBundleCompiler } from "./continuity-bundle.js";
 import type { CompileBundleInput } from "./continuity-bundle.js";
 
-function makeNeonSql(entityRows?: any[], workRows?: any[], signalRows?: any[], decisionRows?: any[], commitmentRows?: any[], kpiRows?: any[]) {
+function makeNeonSql(
+  entityRows?: any[],
+  workRows?: any[],
+  signalRows?: any[],
+  decisionRows?: any[],
+  commitmentRows?: any[],
+  kpiRows?: any[]
+) {
   let callCount = 0;
-  const allRows = [entityRows ?? [], workRows ?? [], signalRows ?? [], decisionRows ?? [], commitmentRows ?? [], kpiRows ?? []];
+  const allRows = [
+    entityRows ?? [],
+    workRows ?? [],
+    signalRows ?? [],
+    decisionRows ?? [],
+    commitmentRows ?? [],
+    kpiRows ?? [],
+  ];
   const handler = (strings: TemplateStringsArray, ...values: unknown[]) => {
     const result = allRows[callCount] ?? [];
     callCount++;
@@ -58,9 +72,17 @@ describe("ContinuityBundleCompiler", () => {
   });
 
   it("compiles a bundle with work items", async () => {
-    const entityRows = [{ id: "acct-acme", entity_type: "Account", name: "Acme Corp", status: "active" }];
+    const entityRows = [
+      { id: "acct-acme", entity_type: "Account", name: "Acme Corp", status: "active" },
+    ];
     const workRows = [
-      { work_id: "work-renewal-001", work_type: "renewal_intervention", title: "Acme Renewal", status: "in_progress", owner_id: "user-cs-lead" },
+      {
+        work_id: "work-renewal-001",
+        work_type: "renewal_intervention",
+        title: "Acme Renewal",
+        status: "in_progress",
+        owner_id: "user-cs-lead",
+      },
     ];
     const compiler = new ContinuityBundleCompiler(makeNeonSql(entityRows, workRows));
     const bundle = await compiler.compile(sampleInput());
@@ -71,10 +93,19 @@ describe("ContinuityBundleCompiler", () => {
   });
 
   it("compiles a bundle with signals", async () => {
-    const entityRows = [{ id: "acct-acme", entity_type: "Account", name: "Acme Corp", status: "active" }];
+    const entityRows = [
+      { id: "acct-acme", entity_type: "Account", name: "Acme Corp", status: "active" },
+    ];
     const workRows: any[] = [];
     const signalRows = [
-      { signal_id: "sig-001", signal_type: "renewal_risk", severity: "high", status: "active", entity_type: "Account", entity_id: "acct-acme" },
+      {
+        signal_id: "sig-001",
+        signal_type: "renewal_risk",
+        severity: "high",
+        status: "active",
+        entity_type: "Account",
+        entity_id: "acct-acme",
+      },
     ];
     const compiler = new ContinuityBundleCompiler(makeNeonSql(entityRows, workRows, signalRows));
     const bundle = await compiler.compile(sampleInput());
@@ -85,15 +116,31 @@ describe("ContinuityBundleCompiler", () => {
   });
 
   it("compiles a bundle with decisions", async () => {
-    const entityRows = [{ id: "acct-acme", entity_type: "Account", name: "Acme Corp", status: "active" }];
+    const entityRows = [
+      { id: "acct-acme", entity_type: "Account", name: "Acme Corp", status: "active" },
+    ];
     const workRows = [
-      { work_id: "work-renewal-001", work_type: "renewal_intervention", title: "Acme Renewal", status: "in_progress", owner_id: "user-cs-lead" },
+      {
+        work_id: "work-renewal-001",
+        work_type: "renewal_intervention",
+        title: "Acme Renewal",
+        status: "in_progress",
+        owner_id: "user-cs-lead",
+      },
     ];
     const signalRows: any[] = [];
     const decisionRows = [
-      { decision_id: "dec-001", title: "Discount Decision", decision: "Offer 10% discount", decided_at: new Date().toISOString(), status: "active" },
+      {
+        decision_id: "dec-001",
+        title: "Discount Decision",
+        decision: "Offer 10% discount",
+        decided_at: new Date().toISOString(),
+        status: "active",
+      },
     ];
-    const compiler = new ContinuityBundleCompiler(makeNeonSql(entityRows, workRows, signalRows, decisionRows));
+    const compiler = new ContinuityBundleCompiler(
+      makeNeonSql(entityRows, workRows, signalRows, decisionRows)
+    );
     const bundle = await compiler.compile(sampleInput());
 
     expect(bundle.decisions.length).toBe(1);
@@ -101,14 +148,24 @@ describe("ContinuityBundleCompiler", () => {
   });
 
   it("compiles a bundle with commitments", async () => {
-    const entityRows = [{ id: "acct-acme", entity_type: "Account", name: "Acme Corp", status: "active" }];
+    const entityRows = [
+      { id: "acct-acme", entity_type: "Account", name: "Acme Corp", status: "active" },
+    ];
     const workRows: any[] = [];
     const signalRows: any[] = [];
     const decisionRows: any[] = [];
     const commitmentRows = [
-      { commitment_id: "com-001", statement: "Schedule renewal meeting", due_at: new Date(Date.now() + 86400000).toISOString(), status: "pending", owner_id: "user-cs-lead" },
+      {
+        commitment_id: "com-001",
+        statement: "Schedule renewal meeting",
+        due_at: new Date(Date.now() + 86400000).toISOString(),
+        status: "pending",
+        owner_id: "user-cs-lead",
+      },
     ];
-    const compiler = new ContinuityBundleCompiler(makeNeonSql(entityRows, workRows, signalRows, decisionRows, commitmentRows));
+    const compiler = new ContinuityBundleCompiler(
+      makeNeonSql(entityRows, workRows, signalRows, decisionRows, commitmentRows)
+    );
     const bundle = await compiler.compile(sampleInput());
 
     expect(bundle.commitments.length).toBe(1);
@@ -116,19 +173,32 @@ describe("ContinuityBundleCompiler", () => {
   });
 
   it("compiles a bundle with KPIs as facts", async () => {
-    const entityRows = [{ id: "acct-acme", entity_type: "Account", name: "Acme Corp", status: "active" }];
+    const entityRows = [
+      { id: "acct-acme", entity_type: "Account", name: "Acme Corp", status: "active" },
+    ];
     const workRows: any[] = [];
     const signalRows: any[] = [];
     const decisionRows: any[] = [];
     const commitmentRows: any[] = [];
     const kpiRows = [
-      { metric_name: "Net Revenue Retention", value: 112, unit: "%", status: "on_track", confidence: 0.95, freshness_at: new Date().toISOString(), entity_type: "Account", entity_id: "acct-acme" },
+      {
+        metric_name: "Net Revenue Retention",
+        value: 112,
+        unit: "%",
+        status: "on_track",
+        confidence: 0.95,
+        freshness_at: new Date().toISOString(),
+        entity_type: "Account",
+        entity_id: "acct-acme",
+      },
     ];
-    const compiler = new ContinuityBundleCompiler(makeNeonSql(entityRows, workRows, signalRows, decisionRows, commitmentRows, kpiRows));
+    const compiler = new ContinuityBundleCompiler(
+      makeNeonSql(entityRows, workRows, signalRows, decisionRows, commitmentRows, kpiRows)
+    );
     const bundle = await compiler.compile(sampleInput());
 
     expect(bundle.facts.length).toBeGreaterThan(1); // entity fact + KPI fact
-    const kpiFact = bundle.facts.find(f => f.statement.includes("Net Revenue Retention"));
+    const kpiFact = bundle.facts.find((f) => f.statement.includes("Net Revenue Retention"));
     expect(kpiFact).toBeTruthy();
     expect(kpiFact?.type).toBe("FACT");
   });

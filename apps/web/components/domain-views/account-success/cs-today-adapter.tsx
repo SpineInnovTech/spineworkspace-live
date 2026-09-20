@@ -59,9 +59,7 @@ export function CsTodayAdapter(props: CsTodayAdapterProps) {
     keys.some(
       (kind) =>
         !ALLOWED_KINDS.includes(kind as (typeof ALLOWED_KINDS)[number]) ||
-        byKind[kind].some(
-          (entity) => entity.entity_type.toLowerCase() !== kind.toLowerCase()
-        )
+        byKind[kind].some((entity) => entity.entity_type.toLowerCase() !== kind.toLowerCase())
     )
   ) {
     return (
@@ -220,9 +218,7 @@ export function CsTodayAdapter(props: CsTodayAdapterProps) {
 
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         <section aria-label="Renewals due soon" className="rounded-lg border p-3">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider">
-            Renewals due soon
-          </h3>
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider">Renewals due soon</h3>
           {dueSoon.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No authorized renewals due within 30 days.
@@ -241,9 +237,7 @@ export function CsTodayAdapter(props: CsTodayAdapterProps) {
                     >
                       {entity.name}
                     </button>
-                    <span className="text-xs text-muted-foreground">
-                      {formatShortDate(date)}
-                    </span>
+                    <span className="text-xs text-muted-foreground">{formatShortDate(date)}</span>
                   </li>
                 );
               })}
@@ -259,9 +253,7 @@ export function CsTodayAdapter(props: CsTodayAdapterProps) {
         <section aria-label="Open tasks" className="rounded-lg border p-3">
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider">Open tasks</h3>
           {openTasks.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No authorized open tasks were returned.
-            </p>
+            <p className="text-sm text-muted-foreground">No authorized open tasks were returned.</p>
           ) : (
             <ul className="space-y-1 text-sm">
               {openTasks.map((entity) => {
@@ -292,9 +284,7 @@ export function CsTodayAdapter(props: CsTodayAdapterProps) {
         </section>
 
         <section aria-label="Upcoming meetings" className="rounded-lg border p-3">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider">
-            Upcoming meetings
-          </h3>
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider">Upcoming meetings</h3>
           {upcomingMeetings.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               No authorized upcoming meetings were returned.
@@ -319,9 +309,7 @@ export function CsTodayAdapter(props: CsTodayAdapterProps) {
                     >
                       {entity.name}
                     </button>
-                    <span className="text-xs text-muted-foreground">
-                      {formatShortDate(start)}
-                    </span>
+                    <span className="text-xs text-muted-foreground">{formatShortDate(start)}</span>
                   </li>
                 );
               })}
@@ -370,13 +358,7 @@ export function CsTodayAdapter(props: CsTodayAdapterProps) {
           ) : (
             <ul className="space-y-1 text-sm">
               {recentEngagements.slice(0, 5).map((entity) => {
-                const when = metadataDate(
-                  entity,
-                  "occurred_at",
-                  "occurredAt",
-                  "timestamp",
-                  "date"
-                );
+                const when = metadataDate(entity, "occurred_at", "occurredAt", "timestamp", "date");
                 return (
                   <li key={entity.id} className="flex items-center justify-between gap-2">
                     <button
@@ -400,9 +382,7 @@ export function CsTodayAdapter(props: CsTodayAdapterProps) {
         <section aria-label="Recent insights" className="rounded-lg border p-3">
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider">Recent insights</h3>
           {recentInsights.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No authorized insights were returned.
-            </p>
+            <p className="text-sm text-muted-foreground">No authorized insights were returned.</p>
           ) : (
             <ul className="space-y-1 text-sm">
               {recentInsights.slice(0, 5).map((entity) => {

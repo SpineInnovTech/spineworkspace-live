@@ -84,7 +84,13 @@ const authority: ProjectionProfileAuthority = {
   entitlements: [],
   effectiveCapabilities: ["sales_pipeline_intelligence"],
   fieldPolicy: {
-    allowedFieldIds: ["name", "metadata.public", "metadata.parent_id", "metadata.amount", "metadata.stage"],
+    allowedFieldIds: [
+      "name",
+      "metadata.public",
+      "metadata.parent_id",
+      "metadata.amount",
+      "metadata.stage",
+    ],
     deniedFieldIds: ["secret"],
   },
   contextLimits: {
@@ -173,9 +179,13 @@ describe("Projection Engine", () => {
 
     expect(workbenchEntities.map((entity) => entity.id)).toEqual(["e1", "e2"]);
     // Canonical name derivation: payload.name/title when present, else canonical_id
-    expect(workbenchEntities.every((entity) => typeof entity.name === "string" && entity.name.length > 0)).toBe(true);
+    expect(
+      workbenchEntities.every((entity) => typeof entity.name === "string" && entity.name.length > 0)
+    ).toBe(true);
     // Field redaction: allowlisted metadata survives, denied fields never surface
-    expect(workbenchEntities.some((entity) => (entity.metadata as any)?.public === "one")).toBe(true);
+    expect(workbenchEntities.some((entity) => (entity.metadata as any)?.public === "one")).toBe(
+      true
+    );
     expect(JSON.stringify(response.workbench)).not.toContain("do-not-return");
     expect(JSON.stringify(response.workbench)).not.toContain("also-secret");
     expect(response.workbench.relationships).toHaveLength(1);
@@ -289,7 +299,9 @@ describe("Projection Engine", () => {
     expect(response.workbench.business_objectives.length).toBeGreaterThan(0);
     expect(response.workbench.business_objectives[0].name).toContain("Pipeline Quota");
 
-    const pipelineKpi = response.workbench.business_kpis.find((k) => k.id.includes("pipeline_value"));
+    const pipelineKpi = response.workbench.business_kpis.find((k) =>
+      k.id.includes("pipeline_value")
+    );
     expect(pipelineKpi).toBeDefined();
     expect(pipelineKpi?.name).toBe("Total Open Pipeline Value");
     // Computed from live deals in entities

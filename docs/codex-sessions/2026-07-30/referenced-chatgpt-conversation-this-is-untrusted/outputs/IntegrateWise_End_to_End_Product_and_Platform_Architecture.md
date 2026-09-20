@@ -167,11 +167,11 @@ Profiles define capabilities and security posture. Environments define technical
 
 ### 6.1 Profiles
 
-| Profile | Intended users | Data posture | MCP access | Platform visibility |
-|---|---|---|---|---|
-| Standard Development | IntegrateWise builders and authorized testers | Synthetic, test, or explicitly approved development data | Internal MCP Pool and development MCP endpoints | Full engineering and platform diagnostics, subject to role |
-| Customer Zero | IntegrateWise operating IntegrateWise | Real production-grade Customer Zero tenant data | Internal MCP Pool with production policies | Role-filtered platform operations and full internal administration for authorized staff |
-| External User | Customer organizations and individual users | Tenant-isolated customer data | Public tenant-scoped MCP only | Product capabilities plus tenant administration permitted by role; never internal MCP Pool |
+| Profile              | Intended users                                | Data posture                                             | MCP access                                      | Platform visibility                                                                        |
+| -------------------- | --------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Standard Development | IntegrateWise builders and authorized testers | Synthetic, test, or explicitly approved development data | Internal MCP Pool and development MCP endpoints | Full engineering and platform diagnostics, subject to role                                 |
+| Customer Zero        | IntegrateWise operating IntegrateWise         | Real production-grade Customer Zero tenant data          | Internal MCP Pool with production policies      | Role-filtered platform operations and full internal administration for authorized staff    |
+| External User        | Customer organizations and individual users   | Tenant-isolated customer data                            | Public tenant-scoped MCP only                   | Product capabilities plus tenant administration permitted by role; never internal MCP Pool |
 
 ### 6.2 Environments
 
@@ -316,11 +316,11 @@ When an event occurs, the platform resolves:
 
 ### 8.5 Projection forms
 
-| Projection | Job | Contents |
-|---|---|---|
-| Table | Operate across many entities | Rows, properties, owners, state, dates, signals, scores, relationships, bulk actions |
-| Saved View | Preserve a business lens | Query, filters, grouping, time window, relationship traversal, relevance rules, personal/team/tenant scope |
-| Canvas | Work deeply in one context | Primary entity or situation, related entities, timeline, communications, documents, meetings, tasks, knowledge, signals, Twin context, approvals, and governed actions |
+| Projection | Job                          | Contents                                                                                                                                                               |
+| ---------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Table      | Operate across many entities | Rows, properties, owners, state, dates, signals, scores, relationships, bulk actions                                                                                   |
+| Saved View | Preserve a business lens     | Query, filters, grouping, time window, relationship traversal, relevance rules, personal/team/tenant scope                                                             |
+| Canvas     | Work deeply in one context   | Primary entity or situation, related entities, timeline, communications, documents, meetings, tasks, knowledge, signals, Twin context, approvals, and governed actions |
 
 A Canvas is an executable context, not a static dashboard. The same canonical entity may appear in multiple canvases without creating competing copies of truth.
 
@@ -425,19 +425,19 @@ The platform runtime owns reusable, tenant-governed control and data services.
 
 Repository boundaries organize source ownership. Runtime contracts move data. Repositories never synchronize databases directly.
 
-| Concern | Product/host repository | Platform repository |
-|---|---|---|
-| Host packaging | Owns plugin metadata, host adapters, embedded UI resources | Supplies stable remote endpoints and capability manifests |
-| Workbench | Owns shell, navigation, tables, views, canvases | Supplies governed projections and actions |
-| Operational data | Owns sessions, projection cache, drafts, working state | Receives only promoted commands/events |
-| Agent state | Owns active run and working memory | Owns governed continuity records and durable outcomes |
-| Identity UI | Owns sign-in/onboarding experience | Owns identity, tenant, role, permission, and session authority |
-| Connections UI | Owns activation and management experiences | Owns Integration Manager, credentials, connectors, and sync |
-| Canonical truth | Never writes directly | Owns Pipeline and canonical Spine writer |
-| Knowledge | Renders and temporarily assembles context | Owns governed knowledge, lineage, retrieval, and promotion |
-| Governance | Renders proposals and approvals | Owns policy evaluation, approval state, execution gates, and audit |
-| Models | Uses host model by default | Owns optional model registry, routing policy, cost, and fallback |
-| Observability | Emits product and host telemetry | Aggregates platform telemetry, audit, SLOs, and usage |
+| Concern          | Product/host repository                                    | Platform repository                                                |
+| ---------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ |
+| Host packaging   | Owns plugin metadata, host adapters, embedded UI resources | Supplies stable remote endpoints and capability manifests          |
+| Workbench        | Owns shell, navigation, tables, views, canvases            | Supplies governed projections and actions                          |
+| Operational data | Owns sessions, projection cache, drafts, working state     | Receives only promoted commands/events                             |
+| Agent state      | Owns active run and working memory                         | Owns governed continuity records and durable outcomes              |
+| Identity UI      | Owns sign-in/onboarding experience                         | Owns identity, tenant, role, permission, and session authority     |
+| Connections UI   | Owns activation and management experiences                 | Owns Integration Manager, credentials, connectors, and sync        |
+| Canonical truth  | Never writes directly                                      | Owns Pipeline and canonical Spine writer                           |
+| Knowledge        | Renders and temporarily assembles context                  | Owns governed knowledge, lineage, retrieval, and promotion         |
+| Governance       | Renders proposals and approvals                            | Owns policy evaluation, approval state, execution gates, and audit |
+| Models           | Uses host model by default                                 | Owns optional model registry, routing policy, cost, and fallback   |
+| Observability    | Emits product and host telemetry                           | Aggregates platform telemetry, audit, SLOs, and usage              |
 
 ### 11.1 Operational-to-canonical synchronization
 
@@ -464,16 +464,16 @@ The reverse path is not a canonical database copy. It is a projection stream car
 
 ## 12. State ownership and memory model
 
-| State class | Owner | Durability | Canonical? | Examples |
-|---|---|---|---|---|
-| Host conversation state | AI host | Host-defined | No | Conversation, host memory, host app selections |
-| Product session state | Product runtime | Short-lived | No | Active tenant, selected canvas, navigation, hydration progress |
-| Operational projection | Product runtime | Reconstructable | No | Table rows, badges, user queue, cached canvas context |
-| Agent working memory | Product runtime | Run/session scoped | No | Plan, scratch context, intermediate tool outputs, checkpoints |
-| Continuity memory | Platform runtime | Governed durable | Derived and promoted | Decisions, preferences, commitments, summaries, learned patterns |
-| Knowledge | Platform runtime | Governed durable | Evidence-backed | Documents, chunks, citations, promoted knowledge objects |
-| Canonical Spine | Platform runtime | Durable and versioned | Yes | Entities, relationships, lifecycle state, events, lineage |
-| Audit ledger | Platform runtime | Append-only | Authoritative for control evidence | Access, proposal, approval, execution, reconciliation |
+| State class             | Owner            | Durability            | Canonical?                         | Examples                                                         |
+| ----------------------- | ---------------- | --------------------- | ---------------------------------- | ---------------------------------------------------------------- |
+| Host conversation state | AI host          | Host-defined          | No                                 | Conversation, host memory, host app selections                   |
+| Product session state   | Product runtime  | Short-lived           | No                                 | Active tenant, selected canvas, navigation, hydration progress   |
+| Operational projection  | Product runtime  | Reconstructable       | No                                 | Table rows, badges, user queue, cached canvas context            |
+| Agent working memory    | Product runtime  | Run/session scoped    | No                                 | Plan, scratch context, intermediate tool outputs, checkpoints    |
+| Continuity memory       | Platform runtime | Governed durable      | Derived and promoted               | Decisions, preferences, commitments, summaries, learned patterns |
+| Knowledge               | Platform runtime | Governed durable      | Evidence-backed                    | Documents, chunks, citations, promoted knowledge objects         |
+| Canonical Spine         | Platform runtime | Durable and versioned | Yes                                | Entities, relationships, lifecycle state, events, lineage        |
+| Audit ledger            | Platform runtime | Append-only           | Authoritative for control evidence | Access, proposal, approval, execution, reconciliation            |
 
 Promotion into continuity memory or Spine requires tenant policy, provenance, classification, and an explicit promotion path. Host memory is never treated as canonical organizational memory.
 
@@ -650,13 +650,13 @@ No UI, host model, agent, connector, or tool writes arbitrary canonical state di
 
 ### 15.1 Integration modes
 
-| Mode | Use | Credential owner | Data availability | Write behavior |
-|---|---|---|---|---|
-| Host-mediated app | Another app is already connected to ChatGPT, Claude, or Perplexity | Host/other app | Request-scoped results or host-authorized context | Host governs invocation; IntegrateWise does not inherit credentials |
-| IntegrateWise native connector | Continuous sync, rich provider API, webhooks, or write-back | Integration Manager | Initial and incremental ingestion | Governed platform capability |
-| Public IntegrateWise MCP | External host/customer access to IntegrateWise tools and context | Tenant/user OAuth against IntegrateWise | Tenant-scoped resources and tools | Policy and approval controlled |
-| Internal MCP Pool | Development and Customer Zero capability routing | IntegrateWise internal trust boundary | Internal providers, tools, diagnostics, and test capabilities | Internal policy; never exposed directly to external tenants |
-| Direct API/webhook | Provider or partner contract requires native transport | Integration Manager/service identity | Contract-specific | Schema, policy, idempotency, and audit required |
+| Mode                           | Use                                                                | Credential owner                        | Data availability                                             | Write behavior                                                      |
+| ------------------------------ | ------------------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Host-mediated app              | Another app is already connected to ChatGPT, Claude, or Perplexity | Host/other app                          | Request-scoped results or host-authorized context             | Host governs invocation; IntegrateWise does not inherit credentials |
+| IntegrateWise native connector | Continuous sync, rich provider API, webhooks, or write-back        | Integration Manager                     | Initial and incremental ingestion                             | Governed platform capability                                        |
+| Public IntegrateWise MCP       | External host/customer access to IntegrateWise tools and context   | Tenant/user OAuth against IntegrateWise | Tenant-scoped resources and tools                             | Policy and approval controlled                                      |
+| Internal MCP Pool              | Development and Customer Zero capability routing                   | IntegrateWise internal trust boundary   | Internal providers, tools, diagnostics, and test capabilities | Internal policy; never exposed directly to external tenants         |
+| Direct API/webhook             | Provider or partner contract requires native transport             | Integration Manager/service identity    | Contract-specific                                             | Schema, policy, idempotency, and audit required                     |
 
 ### 15.2 Integration Manager
 
@@ -1190,10 +1190,10 @@ Knowledge + Memory + Continuity → Next session / next host
 
 ## Appendix C — Sources and evidence
 
-- **[E1]** *Codebase Excavation — Folder-by-Folder Trace*, 30 July 2026, HEAD `d941a422`, supplied as the implementation evidence baseline.
-- **[H1]** OpenAI, [*Apps in ChatGPT*](https://help.openai.com/en/articles/11487775-connectors-in-chatgpt): plugins may include apps; each app has its own capabilities, access grant, permissions, workspace controls, and connection requirements. Accessed 30 July 2026.
-- **[H2]** OpenAI, [*Build with the Apps SDK*](https://help.openai.com/en/articles/12515353-build-with-the-apps-sdk): apps define logic and interactive UI, connect to an existing backend, and run inside ChatGPT. Accessed 30 July 2026.
-- **[H3]** OpenAI, [*Developer mode and MCP apps in ChatGPT*](https://help.openai.com/en/articles/12584461-developer-mode-apps-and-full-mcp-connectors-in-chatgpt-beta): remote MCP app configuration, OAuth, tool snapshots, RBAC, permissions, multi-app invocation, and write-action controls. Accessed 30 July 2026.
-- **[H4]** Anthropic, [*Claude can now connect to your world*](https://www.anthropic.com/news/integrations): Claude Integrations connect remote MCP servers and connected sources in web and desktop experiences.
-- **[H5]** Perplexity, [*App Connectors*](https://www.perplexity.ai/help-center/en/collections/15347354-app-connectors): official connector, file, and custom remote MCP guidance.
-- **[H6]** Model Context Protocol, [*What is MCP?*](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro): MCP is a standard through which AI applications connect to data sources, tools, and workflows.
+- **[E1]** _Codebase Excavation — Folder-by-Folder Trace_, 30 July 2026, HEAD `d941a422`, supplied as the implementation evidence baseline.
+- **[H1]** OpenAI, [_Apps in ChatGPT_](https://help.openai.com/en/articles/11487775-connectors-in-chatgpt): plugins may include apps; each app has its own capabilities, access grant, permissions, workspace controls, and connection requirements. Accessed 30 July 2026.
+- **[H2]** OpenAI, [_Build with the Apps SDK_](https://help.openai.com/en/articles/12515353-build-with-the-apps-sdk): apps define logic and interactive UI, connect to an existing backend, and run inside ChatGPT. Accessed 30 July 2026.
+- **[H3]** OpenAI, [_Developer mode and MCP apps in ChatGPT_](https://help.openai.com/en/articles/12584461-developer-mode-apps-and-full-mcp-connectors-in-chatgpt-beta): remote MCP app configuration, OAuth, tool snapshots, RBAC, permissions, multi-app invocation, and write-action controls. Accessed 30 July 2026.
+- **[H4]** Anthropic, [_Claude can now connect to your world_](https://www.anthropic.com/news/integrations): Claude Integrations connect remote MCP servers and connected sources in web and desktop experiences.
+- **[H5]** Perplexity, [_App Connectors_](https://www.perplexity.ai/help-center/en/collections/15347354-app-connectors): official connector, file, and custom remote MCP guidance.
+- **[H6]** Model Context Protocol, [_What is MCP?_](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro): MCP is a standard through which AI applications connect to data sources, tools, and workflows.

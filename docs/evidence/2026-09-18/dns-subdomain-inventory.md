@@ -35,11 +35,11 @@ resolve via wildcard; middleware maps them per `HOST_TO_PROJECTION`.
 
 ### Platform/reserved labels — deployment state
 
-| Label | Expected per IA doc | DNS reality |
-|---|---|---|
-| `platform` | distinct deploy | ✅ Vercel (unproxied) |
-| `aigateway` | — | ✅ `gateway.ai.cloudflare.com` |
-| `omniroute` | — | ✅ Cloudflare Tunnel |
+| Label                                                                                                                                 | Expected per IA doc                                | DNS reality                                                                                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `platform`                                                                                                                            | distinct deploy                                    | ✅ Vercel (unproxied)                                                                                                                                                                                  |
+| `aigateway`                                                                                                                           | —                                                  | ✅ `gateway.ai.cloudflare.com`                                                                                                                                                                         |
+| `omniroute`                                                                                                                           | —                                                  | ✅ Cloudflare Tunnel                                                                                                                                                                                   |
 | `auth`, `connector`, `mcp`, `marketplace`, `admin`, `onboarding`, `activation`, `docs`, `orgmemory`, `portfolio`, `changelog`, `blog` | linked external applications with distinct deploys | ⚠️ **no explicit record — fall through to the Vercel wildcard** → resolve inside `apps/web` as canonical hosts (no projection hint). Distinct deploys are not provisioned at DNS level on this domain. |
 
 ### Anomaly

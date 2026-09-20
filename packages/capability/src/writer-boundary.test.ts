@@ -19,7 +19,11 @@ import {
   type ResolvedCapability,
   type ReconciliationResult,
 } from "./index";
-import type { MemoryPromotionStatus, MemoryTier, MemoryVisibilityScope } from "@integratewise/spine-schema";
+import type {
+  MemoryPromotionStatus,
+  MemoryTier,
+  MemoryVisibilityScope,
+} from "@integratewise/spine-schema";
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -70,7 +74,13 @@ async function planFor(entityType: string) {
     actor,
     context,
     normalizedInput: { entityId: `e_${entityType}` },
-    expectedEffects: [{ description: `update ${entityType} stage`, targetId: `e_${entityType}`, assertions: { stage: "closed" } }],
+    expectedEffects: [
+      {
+        description: `update ${entityType} stage`,
+        targetId: `e_${entityType}`,
+        assertions: { stage: "closed" },
+      },
+    ],
   });
 }
 
@@ -94,7 +104,11 @@ describe("5.5 · writer boundary — canonical write only via promotion", () => 
   it("the envelope is the only promotion artifact and its promotable flag is derived", async () => {
     const env = buildPromotionEnvelope({
       plan: await planFor("account"),
-      decision: { id: "gd_1", decision: "allowed", planHash: (await planFor("account")).planHash } as never,
+      decision: {
+        id: "gd_1",
+        decision: "allowed",
+        planHash: (await planFor("account")).planHash,
+      } as never,
       reconciliation: reconciliation("reconciled"),
       executionId: "exe_1",
       approvedBy: "human-1",
@@ -110,7 +124,16 @@ describe("5.5 · writer boundary — canonical write only via promotion", () => 
   it("a caller asserting promotable on an unreconciled execution cannot make it true", async () => {
     const env = buildPromotionEnvelope({
       plan: await planFor("account"),
-      decision: { id: "gd_1", decision: "allowed", reasonCodes: [], capabilityId: "c", toolCapabilityId: "t", tenantId: "t_1", workspaceId: "w_1", actorId: "a_1" } as never,
+      decision: {
+        id: "gd_1",
+        decision: "allowed",
+        reasonCodes: [],
+        capabilityId: "c",
+        toolCapabilityId: "t",
+        tenantId: "t_1",
+        workspaceId: "w_1",
+        actorId: "a_1",
+      } as never,
       reconciliation: reconciliation("partially_reconciled"),
       executionId: "exe_1",
     });
@@ -146,9 +169,7 @@ describe("5.5 · region and scope distinction", () => {
       "REJECTED",
       "EXPIRED",
     ];
-    const canonicalEligible = statuses.filter(
-      (s) => s === "PROMOTED" || s === "AUTO_PROMOTED"
-    );
+    const canonicalEligible = statuses.filter((s) => s === "PROMOTED" || s === "AUTO_PROMOTED");
     // Only the governed promotion outcomes cross into canonical eligibility.
     expect(canonicalEligible).toEqual(["AUTO_PROMOTED", "PROMOTED"]);
     expect(statuses).toContain("REJECTED");
@@ -189,7 +210,16 @@ describe("5.5 · entity-type neutrality of the shared contracts", () => {
       expect(plan.planHash).toBeTruthy();
       const env = buildPromotionEnvelope({
         plan,
-        decision: { id: "gd_1", decision: "allowed", reasonCodes: [], capabilityId: "c", toolCapabilityId: "t", tenantId: "t_1", workspaceId: "w_1", actorId: "a_1" } as never,
+        decision: {
+          id: "gd_1",
+          decision: "allowed",
+          reasonCodes: [],
+          capabilityId: "c",
+          toolCapabilityId: "t",
+          tenantId: "t_1",
+          workspaceId: "w_1",
+          actorId: "a_1",
+        } as never,
         reconciliation: reconciliation("reconciled"),
         executionId: "exe_1",
       });

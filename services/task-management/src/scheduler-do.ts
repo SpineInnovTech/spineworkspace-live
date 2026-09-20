@@ -200,9 +200,7 @@ export class SchedulerDO extends DurableObject<Env, {}> {
   private async invokeCapability(task: ScheduledTask, correlationId: string): Promise<unknown> {
     // Opt-in: forward the Pool bearer secret only when this worker has it
     // provisioned; the Pool's guard is dormant without its own copy.
-    const poolAuth = this.env.MCP_POOL_API_KEY
-      ? `Bearer ${this.env.MCP_POOL_API_KEY}`
-      : undefined;
+    const poolAuth = this.env.MCP_POOL_API_KEY ? `Bearer ${this.env.MCP_POOL_API_KEY}` : undefined;
     const invoke = async (url: string, auth?: string) => {
       const resp = await fetch(url, {
         method: "POST",

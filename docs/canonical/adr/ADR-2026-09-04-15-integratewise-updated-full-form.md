@@ -5,6 +5,7 @@
 ## Context
 
 Previous iterations treated the Spine alternatively as a database, an ETL repository, or a static registry. This failed to capture the dynamic reality:
+
 1. Companies already have their tools connected to hosts and SaaS suites.
 2. The user repeatedly faces "Day 0" context bankruptcy in AI tools, paying an immense "context tax".
 3. AI cannot be granted 100% blind authority, nor should humans be forced to act as manual routers.
@@ -14,8 +15,8 @@ Previous iterations treated the Spine alternatively as a database, an ETL reposi
 
 1. **The Continuity Layer Invariant:**
    The complete platform is a **continuity layer between the user's AI environment, the user's business ecosystem, and the user's workbench**.
-   * Core thesis: **Know the user. Learn the user. Grow with the user.**
-   * Core problem solved: **Don't start from zero. Start from context.**
+   - Core thesis: **Know the user. Learn the user. Grow with the user.**
+   - Core problem solved: **Don't start from zero. Start from context.**
 
 2. **Prima Facie Discovery at AI Host Marketplace Entry:**
    - Entry point: AI Host Marketplace (ChatGPT, Claude, Cursor, Slack).

@@ -5,6 +5,7 @@
 > Canon now lives at [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
 >
 > Superseded in these areas:
+>
 > - **§8, §15 "Twin Workbench"** → superseded by **AI Workbench**. Twin is an actor operating
 >   inside the AI Workbench, not the environment itself.
 >   See [ADR-2026-08-31-01](../../../../../docs/canonical/adr/ADR-2026-08-31-01-ai-workbench-supersedes-twin-workbench.md).
@@ -26,12 +27,12 @@
 
 ## 1. Company and product
 
-| Term | Canonical meaning |
-|---|---|
-| **IntegrateWise** | The company and platform builder. |
-| **integratewise.ai** | IntegrateWise company/platform domain. |
-| **SpineWorkspace** | The customer product and work environment built by IntegrateWise. |
-| **spineworkspace.com** | SpineWorkspace product domain. |
+| Term                   | Canonical meaning                                                 |
+| ---------------------- | ----------------------------------------------------------------- |
+| **IntegrateWise**      | The company and platform builder.                                 |
+| **integratewise.ai**   | IntegrateWise company/platform domain.                            |
+| **SpineWorkspace**     | The customer product and work environment built by IntegrateWise. |
+| **spineworkspace.com** | SpineWorkspace product domain.                                    |
 
 Never use IntegrateWise as the product name. Never use SpineWorkspace as the company name.
 
@@ -315,26 +316,26 @@ The commercial/product model can therefore be expressed as:
 
 ## 15. Canonical terminology
 
-| Term | Definition |
-|---|---|
-| Business Context | Connected representation of the organization's relevant business reality. |
-| Spine Fabric | Contextual business-memory and operational-continuity substrate. |
-| Canonical Spine | Governed organizational truth. |
-| Operational Sandbox | Bounded working representation exposed to AI/runtime participants. |
-| Work | Primary unit of coordinated business activity. |
-| Work Graph | Connected representation of objectives, work, entities, people, agents, actions, decisions and outcomes. |
-| Projection | Role/domain/responsibility/authority-specific view of shared business context. |
-| Human Workbench | Human-facing operational work surface. |
-| Twin Workbench | Agentic work environment used by the user's Twin. |
-| Twin | User-specific AI work partner and work coordinator. |
-| Coworker | Contextual companion for active Workbench interaction and communication. |
-| Work Allocation | Decision about who/what should perform each part of Work. |
-| Capability | Governed statement of what can be done. |
-| Execution Fabric | Mechanisms that perform authorized work. |
-| Governance | Authority, policy, risk, approval, evidence and accountability controls. |
-| Bridge | Governed communication and execution boundary. |
-| Reconciliation | Verification that intended work produced the expected external/business state. |
-| Continuity | Preservation of relevant context, state, decisions and progress across time, systems, people and AI. |
+| Term                | Definition                                                                                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------- |
+| Business Context    | Connected representation of the organization's relevant business reality.                                |
+| Spine Fabric        | Contextual business-memory and operational-continuity substrate.                                         |
+| Canonical Spine     | Governed organizational truth.                                                                           |
+| Operational Sandbox | Bounded working representation exposed to AI/runtime participants.                                       |
+| Work                | Primary unit of coordinated business activity.                                                           |
+| Work Graph          | Connected representation of objectives, work, entities, people, agents, actions, decisions and outcomes. |
+| Projection          | Role/domain/responsibility/authority-specific view of shared business context.                           |
+| Human Workbench     | Human-facing operational work surface.                                                                   |
+| Twin Workbench      | Agentic work environment used by the user's Twin.                                                        |
+| Twin                | User-specific AI work partner and work coordinator.                                                      |
+| Coworker            | Contextual companion for active Workbench interaction and communication.                                 |
+| Work Allocation     | Decision about who/what should perform each part of Work.                                                |
+| Capability          | Governed statement of what can be done.                                                                  |
+| Execution Fabric    | Mechanisms that perform authorized work.                                                                 |
+| Governance          | Authority, policy, risk, approval, evidence and accountability controls.                                 |
+| Bridge              | Governed communication and execution boundary.                                                           |
+| Reconciliation      | Verification that intended work produced the expected external/business state.                           |
+| Continuity          | Preservation of relevant context, state, decisions and progress across time, systems, people and AI.     |
 
 ## 16. Relationship to the technical architecture lock
 

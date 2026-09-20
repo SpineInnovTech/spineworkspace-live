@@ -36,7 +36,7 @@ function tool(
   connectionType: string,
   operation: string,
   route: ToolCapability["route"],
-  transport: ToolCapability["transport"],
+  transport: ToolCapability["transport"]
 ): ToolCapability {
   return {
     id,
@@ -62,7 +62,7 @@ const hostTool = tool(
   "host_binding",
   "account.update",
   "mcp_pool",
-  "mcp",
+  "mcp"
 );
 const managedTool = tool(
   "pipedream.salesforce.account.update@1",
@@ -70,7 +70,7 @@ const managedTool = tool(
   "pipedream_connect",
   "salesforce-account-update",
   "connector",
-  "host_api",
+  "host_api"
 );
 const nativeTool = tool(
   "salesforce.account.update@3",
@@ -78,7 +78,7 @@ const nativeTool = tool(
   "salesforce",
   "sobjects.Account.patch",
   "connector",
-  "native_oauth",
+  "native_oauth"
 );
 
 const registry = new CapabilityRegistry([semantic], [hostTool, managedTool, nativeTool]);
@@ -176,7 +176,7 @@ function fabric(authorizationChecker = PERMISSIVE_AUTH) {
     registry,
     connections,
     new StaticPolicySource(policySnapshot(actor.tenantId)),
-    { providers: providers(connections), authorizationChecker },
+    { providers: providers(connections), authorizationChecker }
   );
 }
 

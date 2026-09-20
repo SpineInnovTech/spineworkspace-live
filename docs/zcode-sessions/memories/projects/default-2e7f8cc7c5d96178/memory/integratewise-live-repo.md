@@ -12,18 +12,19 @@ metadata:
 
 ## Key Services (model-calling)
 
-| Service | Path | Observability | Inference Path |
-|---------|------|---------------|----------------|
-| **iw-agent-runtime** | `services/iw-agent-runtime/` | NEW: traces @ 1.0 | `gatewayChat` → `env.AI.run()` / REST |
-| **intelligence** | `services/intelligence/` | EXISTING: traces @ 0.1 | `/v1/chat/completions` hop |
-| **knowledge** | `services/knowledge/` | EXISTING: traces @ 0.1 | `env.AI.run()` for embeddings |
-| **twin-orchestrator** | `services/twin-orchestrator/` | NEW: traces @ 1.0 | service bindings → intelligence |
-| **schema-ai** | `services/schema-ai/` | NEW: traces @ 1.0 | — |
-| **mcp-connector** | `services/mcp-connector/` | NEW: traces @ 1.0 (added to logs) | — |
+| Service               | Path                          | Observability                     | Inference Path                        |
+| --------------------- | ----------------------------- | --------------------------------- | ------------------------------------- |
+| **iw-agent-runtime**  | `services/iw-agent-runtime/`  | NEW: traces @ 1.0                 | `gatewayChat` → `env.AI.run()` / REST |
+| **intelligence**      | `services/intelligence/`      | EXISTING: traces @ 0.1            | `/v1/chat/completions` hop            |
+| **knowledge**         | `services/knowledge/`         | EXISTING: traces @ 0.1            | `env.AI.run()` for embeddings         |
+| **twin-orchestrator** | `services/twin-orchestrator/` | NEW: traces @ 1.0                 | service bindings → intelligence       |
+| **schema-ai**         | `services/schema-ai/`         | NEW: traces @ 1.0                 | —                                     |
+| **mcp-connector**     | `services/mcp-connector/`     | NEW: traces @ 1.0 (added to logs) | —                                     |
 
 ## iw-agent-runtime Implementation Details
 
 **Key files**:
+
 - `src/twin-agent.ts` — `TwinAgent extends Agent<Env, TwinState>` (DO), 4 callable turns: `chat`, `getMorningBrief`, `reason`, `dailyReflection`
 - `src/tenant-brain-do.ts` — `TenantBrainDO extends DurableObject` — governance state (signals, executions, approvals, alarms)
 - `src/runtime.ts` — `AISDKRuntime.invoke()` — turn boundary for non-DO callers
@@ -45,6 +46,7 @@ metadata:
 ## Documentation Wiki
 
 Separate repo: `/Users/nirmal/Github/Integratewise-docs-wiki.zip` → extracted at `/tmp/iw-docs-wiki/Integratewise-docs-wiki/`
+
 - Mintlify-based, deploys to `docs.integratewise.ai`
 - `docs.json` sidebar config with tabs: Home, Get Started, The Problem, The Solution, Product, Agents & AI, Integrations, Resources, Security & Governance, Company
 - **Three-View Abstraction Model**: Level 1 (ONE VIEW - public), Level 2 (OPERATOR VIEWS - partial), Level 3 (HIDDEN SYSTEM - never exposed)

@@ -66,7 +66,12 @@ export function WorkbenchShell({
   onApproveAction,
   isLoading = false,
 }: WorkbenchShellProps) {
-  const { data: workspace, error, isLoading: loading, refresh: refreshWorkspace } = useWorkspaceDiscovery();
+  const {
+    data: workspace,
+    error,
+    isLoading: loading,
+    refresh: refreshWorkspace,
+  } = useWorkspaceDiscovery();
   const [showTwinSignals, setShowTwinSignals] = useState(false);
   const displayTitle =
     title || (role ? `${role.charAt(0).toUpperCase() + role.slice(1)} Workbench` : "Workbench");
@@ -125,10 +130,7 @@ export function WorkbenchShell({
               <div className="flex items-center gap-3">
                 <span className="text-xs font-medium text-muted-foreground">Spine</span>
                 <span className="text-sm">
-                  {Object.values(workspace.spine?.entityCounts ?? {}).reduce(
-                    (a, b) => a + b,
-                    0
-                  )}{" "}
+                  {Object.values(workspace.spine?.entityCounts ?? {}).reduce((a, b) => a + b, 0)}{" "}
                   records · {workspace.spine?.freshness ?? "unknown"}
                 </span>
               </div>

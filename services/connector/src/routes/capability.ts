@@ -125,7 +125,10 @@ async function loadConnection(
   return row ?? null;
 }
 
-function registryUnavailable(c: { json: (body: unknown, status?: number) => Response }, error: unknown) {
+function registryUnavailable(
+  c: { json: (body: unknown, status?: number) => Response },
+  error: unknown
+) {
   const status = error instanceof ToolRegistryUnavailableError ? error.status : 503;
   return c.json(
     {
@@ -136,7 +139,7 @@ function registryUnavailable(c: { json: (body: unknown, status?: number) => Resp
         retryable: true,
       },
     },
-    503,
+    503
   );
 }
 
@@ -282,10 +285,11 @@ app.post("/internal/capability/connections/revoke", async (c) => {
     const setClause = withAuthorization
       ? "status = 'revoked', authorization_status = 'revoked', updated_at = ?"
       : "status = 'revoked', updated_at = ?";
-    await db.prepare(
-      `UPDATE tenant_connections SET ${setClause}
+    await db
+      .prepare(
+        `UPDATE tenant_connections SET ${setClause}
           WHERE tenant_id = ? AND ${column} = ?`
-    )
+      )
       .bind(now, tenantId, key)
       .run();
   };

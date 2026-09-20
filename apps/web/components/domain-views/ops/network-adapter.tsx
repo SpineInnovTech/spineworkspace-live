@@ -89,7 +89,8 @@ export function OpsNetworkAdapter(props: OpsNetworkAdapterProps) {
                   </button>
                 </td>
                 <td className="p-3 text-xs capitalize">
-                  {metadataText(entity, "type", "network_type")?.replace(/_/g, " ") ?? NOT_AVAILABLE}
+                  {metadataText(entity, "type", "network_type")?.replace(/_/g, " ") ??
+                    NOT_AVAILABLE}
                 </td>
                 <td className="p-3 text-xs capitalize">
                   {metadataText(entity, "scope", "region", "zone")?.replace(/_/g, " ") ??

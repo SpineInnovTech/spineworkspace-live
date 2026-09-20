@@ -36,14 +36,22 @@ export function LegalDashboardAdapter(props: LegalDashboardAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty legal dashboard" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty legal dashboard"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized contract records were returned for this view.
       </div>
     );
   }
   if (contracts.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Legal dashboard unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Legal dashboard unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only contract records for this view.
       </div>
     );

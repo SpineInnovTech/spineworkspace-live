@@ -7,7 +7,7 @@ description: "Complete unified writeup: 3 operational lifecycles, human-in-the-l
 
 **Status:** Canonical Product and Architectural Specification  
 **Date:** 2026-09-04  
-**Authority:** Founder Direction & Final Product Canon  
+**Authority:** Founder Direction & Final Product Canon
 
 The additional clarification changes the architecture in one important way:
 
@@ -27,12 +27,12 @@ And the central business problem is:
 
 The industry is currently focused heavily on questions such as:
 
-* Will AI replace humans?
-* Can AI operate autonomously?
-* Can AI become rogue?
-* How much authority should AI receive?
-* Which human jobs can AI automate?
-* Where are humans still required?
+- Will AI replace humans?
+- Can AI operate autonomously?
+- Can AI become rogue?
+- How much authority should AI receive?
+- Which human jobs can AI automate?
+- Where are humans still required?
 
 IntegrateWise approaches the problem differently.
 
@@ -44,23 +44,23 @@ It is:
 
 AI can:
 
-* retrieve information;
-* correlate information;
-* reason over large amounts of information;
-* generate possibilities;
-* prepare work;
-* coordinate capabilities;
-* execute authorized actions.
+- retrieve information;
+- correlate information;
+- reason over large amounts of information;
+- generate possibilities;
+- prepare work;
+- coordinate capabilities;
+- execute authorized actions.
 
 Humans remain responsible for:
 
-* intent;
-* judgment;
-* business interpretation;
-* architectural decisions;
-* deciding what actually matters;
-* determining whether a proposed solution is appropriate;
-* accountability.
+- intent;
+- judgment;
+- business interpretation;
+- architectural decisions;
+- deciding what actually matters;
+- determining whether a proposed solution is appropriate;
+- accountability.
 
 Therefore:
 
@@ -107,17 +107,17 @@ ChatGPT
 
 And the user has already produced:
 
-* conversations;
-* decisions;
-* documents;
-* meetings;
-* emails;
-* tasks;
-* account information;
-* execution history;
-* AI interactions;
-* plans;
-* commitments.
+- conversations;
+- decisions;
+- documents;
+- meetings;
+- emails;
+- tasks;
+- account information;
+- execution history;
+- AI interactions;
+- plans;
+- commitments.
 
 But every new session often behaves as if:
 
@@ -693,7 +693,7 @@ The canonical distinction is:
 > **Capabilities provide bounded actions.**  
 > **Governance provides permission.**  
 > **Hermes coordinates execution.**  
-> **Spine remembers.**  
+> **Spine remembers.**
 
 ---
 
@@ -1015,14 +1015,14 @@ The Workbench is therefore the user's operating surface.
 
 It shows:
 
-* what matters;
-* what changed;
-* which accounts require attention;
-* relevant KPIs;
-* relevant context;
-* connected capabilities;
-* prepared work;
-* decisions requiring the user.
+- what matters;
+- what changed;
+- which accounts require attention;
+- relevant KPIs;
+- relevant context;
+- connected capabilities;
+- prepared work;
+- decisions requiring the user.
 
 ---
 
@@ -1451,4 +1451,4 @@ The boundary between AI recommendation and authorized execution.
 And the fundamental product promise remains:
 
 > **Don't start from zero. Start from context.**  
-> **Know the user. Learn the user. Grow with the user.**  
+> **Know the user. Learn the user. Grow with the user.**

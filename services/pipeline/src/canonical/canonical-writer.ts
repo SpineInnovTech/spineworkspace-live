@@ -45,7 +45,7 @@ import type { ProviderObjectClass } from "@integratewise/spine-schema";
  */
 export type ProviderObjectClassifier = (
   provider: string,
-  providerObjectName: string,
+  providerObjectName: string
 ) => ProviderObjectClass | undefined;
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -340,11 +340,14 @@ export class CanonicalSpineWriter {
       // Extract common fields from canonical_fields for typed columns
       const cf = canonicalFields;
       const nameVal = (cf.name as string) ?? (data as Record<string, unknown>).name ?? null;
-      const statusVal = (cf.status as string) ?? (data as Record<string, unknown>).status ?? "active";
+      const statusVal =
+        (cf.status as string) ?? (data as Record<string, unknown>).status ?? "active";
       const domainVal = (cf.domain as string) ?? (data as Record<string, unknown>).domain ?? null;
-      const industryVal = (cf.industry as string) ?? (data as Record<string, unknown>).industry ?? null;
+      const industryVal =
+        (cf.industry as string) ?? (data as Record<string, unknown>).industry ?? null;
       const roleVal = (cf.role as string) ?? (data as Record<string, unknown>).role ?? null;
-      const deptVal = (cf.department as string) ?? (data as Record<string, unknown>).department ?? null;
+      const deptVal =
+        (cf.department as string) ?? (data as Record<string, unknown>).department ?? null;
 
       await this.neonSql`
         INSERT INTO spine_entities (

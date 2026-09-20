@@ -11,7 +11,7 @@ app.onError((error, c) => {
         error: "capability_registry_unavailable",
         upstream_status: error.status,
       },
-      503,
+      503
     );
   }
 

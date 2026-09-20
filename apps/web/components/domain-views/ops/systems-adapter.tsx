@@ -27,9 +27,7 @@ export interface OpsSystemsAdapterProps {
 // independent authorized fields. No compliance or health verdict is inferred
 // and no provisioning action is performed by this surface.
 export function OpsSystemsAdapter(props: OpsSystemsAdapterProps) {
-  const systems = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "system"
-  );
+  const systems = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "system");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty systems" className="rounded-lg border p-4 text-sm">

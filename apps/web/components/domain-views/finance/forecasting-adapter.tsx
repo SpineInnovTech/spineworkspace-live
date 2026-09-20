@@ -42,15 +42,18 @@ export function ForecastingAdapter(props: ForecastingAdapterProps) {
   }
   if (forecasts.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Forecasts unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Forecasts unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only forecast records for this view.
       </div>
     );
   }
 
   const withoutForecast = forecasts.filter(
-    (entity) =>
-      metadataNumber(entity, "forecast_amount", "forecastAmount", "amount") === null
+    (entity) => metadataNumber(entity, "forecast_amount", "forecastAmount", "amount") === null
   ).length;
   const withoutActual = forecasts.filter(
     (entity) => metadataNumber(entity, "actual_amount", "actualAmount", "actual") === null

@@ -105,8 +105,7 @@ export async function discoverCapabilities(
 ): Promise<unknown> {
   const query = input.intent.toLowerCase();
 
-  const scored = CAPABILITIES
-    .filter((c) => !input.domain || c.domain === input.domain)
+  const scored = CAPABILITIES.filter((c) => !input.domain || c.domain === input.domain)
     .map((c) => scoreCapability(c, query))
     .filter((s): s is ScoredCapability => s !== null)
     .sort((a, b) => b.score - a.score)

@@ -43,7 +43,11 @@ body {
   overflow: hidden;
   background: var(--bg0);
   color: var(--tx);
-  font-family: "Inter", -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    "Inter",
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
 }
 
 .mono {
@@ -87,7 +91,11 @@ body {
 .vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 92% 82% at 50% 45%, transparent 52%, rgba(5, 7, 10, 0.6) 100%);
+  background: radial-gradient(
+    ellipse 92% 82% at 50% 45%,
+    transparent 52%,
+    rgba(5, 7, 10, 0.6) 100%
+  );
 }
 .grain {
   position: absolute;

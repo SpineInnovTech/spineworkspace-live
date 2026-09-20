@@ -2,9 +2,7 @@
   "mcpServers": {
     "Perplexity": {
       "command": "/usr/local/bin/node",
-      "args": [
-        "/Users/nirmal/.perplexity-mcp/start.mjs"
-      ],
+      "args": ["/Users/nirmal/.perplexity-mcp/start.mjs"],
       "env": {}
     }
   }

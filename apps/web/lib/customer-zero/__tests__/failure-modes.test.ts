@@ -4,10 +4,10 @@ import type { TwinProposal } from "@/lib/platform";
 
 /**
  * Customer Zero Failure-Mode Matrix
- * 
+ *
  * Proves the system fails safely, explains its state, recovers predictably,
  * and produces traceable evidence under realistic runtime conditions.
- * 
+ *
  * These tests verify that the governed system is defined by what it REFUSES
  * as much as what it permits.
  */
@@ -27,7 +27,7 @@ describe("Customer Zero failure-mode matrix", () => {
         decidedAt: new Date().toISOString(),
         comment: "Insufficient evidence",
       };
-      
+
       // Verify: denied approval has no execution
       expect(deniedApproval.status).toBe("rejected");
       expect(deniedApproval.decidedBy).toBeTruthy();
@@ -41,10 +41,10 @@ describe("Customer Zero failure-mode matrix", () => {
         status: "expired" as const,
         expiresAt: new Date(Date.now() - 3600000).toISOString(), // 1 hour ago
       };
-      
+
       const now = new Date();
       const expiresAt = new Date(expiredApproval.expiresAt);
-      
+
       // Verify: expired approval is in the past
       expect(expiresAt.getTime()).toBeLessThan(now.getTime());
       expect(expiredApproval.status).toBe("expired");
@@ -61,7 +61,7 @@ describe("Customer Zero failure-mode matrix", () => {
           riskLevel: "high",
         },
       };
-      
+
       // Verify: proposal requires approval but has none
       expect(proposalWithoutApproval.governance?.policyDecision).toBe("approval_required");
       expect(proposalWithoutApproval.status).toBe("pending");
@@ -76,7 +76,7 @@ describe("Customer Zero failure-mode matrix", () => {
         revokedAt: new Date().toISOString(),
         reason: "Policy violation detected",
       };
-      
+
       // Verify: revoked approval is explicitly blocked
       expect(revokedApproval.status).toBe("revoked");
       expect(revokedApproval.revokedBy).toBeTruthy();
@@ -98,7 +98,7 @@ describe("Customer Zero failure-mode matrix", () => {
           creamy: false,
         },
       };
-      
+
       // Verify: disconnected status, not ready
       expect(connectorWithoutAuth.syncStatus).toBe("disconnected");
       expect(connectorWithoutAuth.onboarding.hydrationState).toBe("not_started");
@@ -115,7 +115,7 @@ describe("Customer Zero failure-mode matrix", () => {
           creamy: false,
         },
       };
-      
+
       // Verify: connected but not ready
       expect(connectedNotReady.syncStatus).toBe("connected");
       expect(connectedNotReady.onboarding.hydrationState).toBe("hydrating");
@@ -134,11 +134,11 @@ describe("Customer Zero failure-mode matrix", () => {
           hydratedAt: new Date(Date.now() - 86400000).toISOString(), // 24 hours ago
         },
       };
-      
+
       const now = new Date();
       const hydratedAt = new Date(staleConnector.onboarding.hydratedAt!);
       const hoursSinceHydration = (now.getTime() - hydratedAt.getTime()) / (1000 * 60 * 60);
-      
+
       // Verify: stale data (>12 hours)
       expect(hoursSinceHydration).toBeGreaterThan(12);
       expect(staleConnector.syncStatus).toBe("degraded");
@@ -157,13 +157,17 @@ describe("Customer Zero failure-mode matrix", () => {
         steps: [
           { step: "gateway_resolve", timestamp: "2026-09-02T10:00:00Z", status: "success" },
           { step: "twin_proposal", timestamp: "2026-09-02T10:00:01Z", status: "success" },
-          { step: "policy_evaluation", timestamp: "2026-09-02T10:00:02Z", status: "approval_required" },
+          {
+            step: "policy_evaluation",
+            timestamp: "2026-09-02T10:00:02Z",
+            status: "approval_required",
+          },
           { step: "human_approval", timestamp: "2026-09-02T10:00:05Z", status: "approved" },
           { step: "mcp_execution", timestamp: "2026-09-02T10:00:06Z", status: "success" },
           { step: "reconciliation", timestamp: "2026-09-02T10:00:07Z", status: "reconciled" },
         ],
       };
-      
+
       // Verify: all steps have the same operation ID
       expect(operationTrace.operationId).toBeTruthy();
       expect(operationTrace.steps.every((s) => s.status)).toBe(true);
@@ -177,11 +181,15 @@ describe("Customer Zero failure-mode matrix", () => {
         actor: { principalId: "user-1", tenantId: "tenant-customer-zero", role: "operator" },
         proposal: { id: "prop-1", evidenceRefs: ["ev-1", "ev-2"], confidenceScore: 0.85 },
         policy: { decision: "approval_required", refs: ["policy-1"], riskLevel: "medium" },
-        approval: { decidedBy: "approver-1", decidedAt: "2026-09-02T10:00:05Z", status: "approved" },
+        approval: {
+          decidedBy: "approver-1",
+          decidedAt: "2026-09-02T10:00:05Z",
+          status: "approved",
+        },
         execution: { toolName: "create_artifact", idempotencyKey: "idem-123", status: "succeeded" },
         reconciliation: { status: "reconciled", spineRevision: "rev-456" },
       };
-      
+
       // Verify: all audit fields present
       expect(auditRecord.actor.principalId).toBeTruthy();
       expect(auditRecord.proposal.evidenceRefs.length).toBeGreaterThan(0);
@@ -220,7 +228,7 @@ describe("Customer Zero failure-mode matrix", () => {
       // External tenants should not see internal tools
       const internalOnlyTools = ["diagnose_internal", "admin_override", "debug_trace"];
       const publicCatalog = ["ask_twin", "assign_twin", "store_in_spine", "approve_action"];
-      
+
       // Verify: public catalog does not contain internal tools
       const hasInternalTools = publicCatalog.some((tool) => internalOnlyTools.includes(tool));
       expect(hasInternalTools).toBe(false);
@@ -233,7 +241,7 @@ describe("Customer Zero failure-mode matrix", () => {
         tenantId: "tenant-customer-zero",
         verified: true,
       };
-      
+
       // Verify: tenant is server-resolved
       expect(serverResolvedTenant.source).toBe("authenticated_identity");
       expect(serverResolvedTenant.verified).toBe(true);
@@ -242,10 +250,10 @@ describe("Customer Zero failure-mode matrix", () => {
     it("internal diagnostic routes return 403/404 for external tenants", () => {
       // Internal routes should be inaccessible to external tenants
       const internalRoutes = ["/api/internal/debug", "/api/internal/admin", "/api/internal/diag"];
-      
+
       // Simulate: external tenant access attempt
       const externalTenantResponse = { status: 403, body: "Forbidden" };
-      
+
       // Verify: blocked
       expect(externalTenantResponse.status).toBe(403);
     });
@@ -266,7 +274,7 @@ describe("Customer Zero failure-mode matrix", () => {
         reconciliationStatus: "pending",
         traceId: "trace-12345",
       };
-      
+
       // Verify: artifact has all required fields
       expect(failureArtifact.tenantId).toBeTruthy();
       expect(failureArtifact.policySnapshot).toBeTruthy();
@@ -281,7 +289,7 @@ describe("Customer Zero failure-mode matrix", () => {
         policyDecision: "approval_required", // Not "Requires Approval"
         stateTransition: "pending → approved → executed", // Not UI labels
       };
-      
+
       // Verify: all assertions are semantic/stable
       expect(stableAssertions.connectorSlug).not.toContain(" ");
       expect(stableAssertions.capabilityId).toMatch(/^cap-/);

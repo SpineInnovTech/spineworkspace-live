@@ -21,7 +21,7 @@ The product-level expression:
 
 ### The correction this makes
 
-> **SpineWorkspace is not a workspace with a Spine. It is a workspace *constituted by* the Business
+> **SpineWorkspace is not a workspace with a Spine. It is a workspace _constituted by_ the Business
 > Context Spine.**
 
 A view without business context is a table. An action without it is an untyped write. A Twin
@@ -92,29 +92,29 @@ and the meaning last.
 
 ## The 12 Kernel Terms
 
-| Term | Definition | Owner |
-|------|------------|-------|
-| **WORK** | A human or machine is moving an objective through state | Spine |
-| **CONTEXT** | The minimum relevant connected state required to understand current work | Continuity |
-| **SPINE** | The Business Context Spine — the canonical connected model of operational work state | Spine |
-| **CONTINUITY** | The preservation and bounded transfer of relevant context across time, systems, humans, and agents | Bridge |
-| **WORKBENCH** | The role-specific projection of work and context presented to a human or AI | Product |
-| **TWIN** | The human-facing contextual AI coworker inside the AI Workbench | Intelligence |
-| **CAPABILITY** | A registered operation that may read, derive, or change work state | Capability Fabric |
-| **GOVERNANCE** | The authority that determines whether a capability or proposed consequence is permitted | Governance |
-| **HERMES** | The execution coordinator for authorized capability invocations | Execution |
-| **SYNC** | The reconciliation of resulting state across connected systems | Sync |
-| **BRIDGE** | The governed exchange boundary through which an authorized consumer receives or contributes bounded continuity | Bridge |
-| **OUTCOME** | The observed result of work or execution that may become new canonical state | Spine |
+| Term           | Definition                                                                                                     | Owner             |
+| -------------- | -------------------------------------------------------------------------------------------------------------- | ----------------- |
+| **WORK**       | A human or machine is moving an objective through state                                                        | Spine             |
+| **CONTEXT**    | The minimum relevant connected state required to understand current work                                       | Continuity        |
+| **SPINE**      | The Business Context Spine — the canonical connected model of operational work state                           | Spine             |
+| **CONTINUITY** | The preservation and bounded transfer of relevant context across time, systems, humans, and agents             | Bridge            |
+| **WORKBENCH**  | The role-specific projection of work and context presented to a human or AI                                    | Product           |
+| **TWIN**       | The human-facing contextual AI coworker inside the AI Workbench                                                | Intelligence      |
+| **CAPABILITY** | A registered operation that may read, derive, or change work state                                             | Capability Fabric |
+| **GOVERNANCE** | The authority that determines whether a capability or proposed consequence is permitted                        | Governance        |
+| **HERMES**     | The execution coordinator for authorized capability invocations                                                | Execution         |
+| **SYNC**       | The reconciliation of resulting state across connected systems                                                 | Sync              |
+| **BRIDGE**     | The governed exchange boundary through which an authorized consumer receives or contributes bounded continuity | Bridge            |
+| **OUTCOME**    | The observed result of work or execution that may become new canonical state                                   | Spine             |
 
 ## The OODA Grammar (Behavioral Grammar)
 
-| OODA | Behavioral Affordance | Meaning |
-|------|----------------------|---------|
-| **Observe** | **Store in Spine** | The system captures business context from whatever the user is doing |
-| **Orient** | **Ask your Twin** | The system surfaces relevant context and understanding |
-| **Decide** | **Assign your Twin** | The system enables delegation of intent |
-| **Act** | **Approve Twin's Action** | The system governs execution authorization |
+| OODA        | Behavioral Affordance     | Meaning                                                              |
+| ----------- | ------------------------- | -------------------------------------------------------------------- |
+| **Observe** | **Store in Spine**        | The system captures business context from whatever the user is doing |
+| **Orient**  | **Ask your Twin**         | The system surfaces relevant context and understanding               |
+| **Decide**  | **Assign your Twin**      | The system enables delegation of intent                              |
+| **Act**     | **Approve Twin's Action** | The system governs execution authorization                           |
 
 > **OODA is not a button set or a toolbar. It is the behavioral grammar embedded in every block of
 > the system.** Every module — whether it's an account view, a task list, a document, a meeting
@@ -158,13 +158,13 @@ and the meaning last.
         ORGANIZATIONAL MEMORY
 ```
 
-| Domain | What it holds |
-|--------|---------------|
+| Domain                               | What it holds                                                                    |
+| ------------------------------------ | -------------------------------------------------------------------------------- |
 | **Business / Organizational Memory** | What the organization knows, and what has become part of organizational reality. |
-| **Personal Contextual Memory** | What matters to the individual human **while they operate on the business**. |
-| **AI Continuity Memory** | What the AI needs to maintain continuity **while helping with business work**. |
+| **Personal Contextual Memory**       | What matters to the individual human **while they operate on the business**.     |
+| **AI Continuity Memory**             | What the AI needs to maintain continuity **while helping with business work**.   |
 
-> **Both personal and AI memory operate *on* Business Context. They do not replace it.**
+> **Both personal and AI memory operate _on_ Business Context. They do not replace it.**
 
 ---
 
@@ -204,6 +204,7 @@ The Workbench is **one surface**. No L1/L2/L4/L7 layers in the UI.
 > **The AI Workbench is the AI operating environment.**
 
 The AI Workbench contains:
+
 - **Twin** — human-facing contextual AI coworker
 - **Spine Agents** — governed digital employees
 - **AI Continuity Memory** — AI's own working memory
@@ -218,29 +219,29 @@ The AI Workbench contains:
 
 ## The Nine Planes
 
-| Plane | Purpose | Key Components |
-|-------|---------|----------------|
-| **1. Business Context** | Semantic foundation | Business Context Spine, Entity Graph, Relationships |
-| **2. Human Experience** | Human operating surface | Human Workbench, Personal Contextual Memory |
-| **3. AI Intelligence** | AI operating environment | AI Workbench, Twin, Spine Agents, AI Continuity |
-| **4. Work Continuity** | Shared work state | Work Allocation, Shared Work, Decisions |
-| **5. Capability Fabric** | How work gets done | MCP Pool, Provider Registry, Capability Resolution |
-| **6. Governance** | Authority and approval | Policy Engine, Approval Flows, Audit Trail |
-| **7. Execution (Hermes)** | Reliable coordination | Execution Engine, Provider Routing, Evidence |
-| **8. Verification** | Outcome verification | Reconciliation, State Comparison, Evidence |
-| **9. Bridge** | Exchange boundary | External Systems, SDKs, APIs, Marketplace |
+| Plane                     | Purpose                  | Key Components                                      |
+| ------------------------- | ------------------------ | --------------------------------------------------- |
+| **1. Business Context**   | Semantic foundation      | Business Context Spine, Entity Graph, Relationships |
+| **2. Human Experience**   | Human operating surface  | Human Workbench, Personal Contextual Memory         |
+| **3. AI Intelligence**    | AI operating environment | AI Workbench, Twin, Spine Agents, AI Continuity     |
+| **4. Work Continuity**    | Shared work state        | Work Allocation, Shared Work, Decisions             |
+| **5. Capability Fabric**  | How work gets done       | MCP Pool, Provider Registry, Capability Resolution  |
+| **6. Governance**         | Authority and approval   | Policy Engine, Approval Flows, Audit Trail          |
+| **7. Execution (Hermes)** | Reliable coordination    | Execution Engine, Provider Routing, Evidence        |
+| **8. Verification**       | Outcome verification     | Reconciliation, State Comparison, Evidence          |
+| **9. Bridge**             | Exchange boundary        | External Systems, SDKs, APIs, Marketplace           |
 
 ## The Seven Pillars
 
-| Pillar | Purpose |
-|--------|---------|
-| **Twin** | Human-facing contextual AI coworker |
-| **Spine Fabric** | The machinery + contracts + storage abstractions + semantic layer that maintain the Business Context Spine |
-| **Identity** | Authentication, authorization, tenant isolation |
-| **Capability Fabric** | How an intent could be performed |
-| **Governance** | Authority and approval |
-| **Hermes** | Reliable coordination of approved execution |
-| **Verification/Reconciliation** | Outcome verification and state reconciliation |
+| Pillar                          | Purpose                                                                                                    |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **Twin**                        | Human-facing contextual AI coworker                                                                        |
+| **Spine Fabric**                | The machinery + contracts + storage abstractions + semantic layer that maintain the Business Context Spine |
+| **Identity**                    | Authentication, authorization, tenant isolation                                                            |
+| **Capability Fabric**           | How an intent could be performed                                                                           |
+| **Governance**                  | Authority and approval                                                                                     |
+| **Hermes**                      | Reliable coordination of approved execution                                                                |
+| **Verification/Reconciliation** | Outcome verification and state reconciliation                                                              |
 
 ---
 
@@ -252,59 +253,59 @@ The AI Workbench contains:
 
 ### Env Bindings (Frozen)
 
-| Category | Binding | Type |
-|----------|---------|------|
-| **Database** | DB | D1Database |
-| **KV** | RATE_LIMITS | KVNamespace |
-| **KV** | SESSIONS | KVNamespace |
-| **KV** | CONNECTOR_STATUS | KVNamespace |
-| **KV** | SIGNAL_CACHE | KVNamespace |
-| **KV** | METRICS | KVNamespace |
-| **KV** | OAUTH_STATE_KV | KVNamespace |
-| **R2** | FILES | R2Bucket |
-| **Services** | CONNECTOR | Fetcher |
-| **Services** | CONNECTOR_SYNC | Fetcher |
-| **Services** | PIPELINE | Fetcher |
-| **Services** | INTELLIGENCE | Fetcher |
-| **Services** | KNOWLEDGE | Fetcher |
-| **Services** | BFF | Fetcher |
-| **Services** | L2 | Fetcher |
-| **Services** | AGENT_RUNTIME | Fetcher |
-| **Services** | ADMIN | Fetcher |
-| **Services** | BILLING | Fetcher |
-| **Services** | TENANTS | Fetcher |
-| **Services** | WEBHOOK_INGRESS | Fetcher |
-| **Services** | HUB_CONTROLLER | Fetcher |
+| Category     | Binding          | Type        |
+| ------------ | ---------------- | ----------- |
+| **Database** | DB               | D1Database  |
+| **KV**       | RATE_LIMITS      | KVNamespace |
+| **KV**       | SESSIONS         | KVNamespace |
+| **KV**       | CONNECTOR_STATUS | KVNamespace |
+| **KV**       | SIGNAL_CACHE     | KVNamespace |
+| **KV**       | METRICS          | KVNamespace |
+| **KV**       | OAUTH_STATE_KV   | KVNamespace |
+| **R2**       | FILES            | R2Bucket    |
+| **Services** | CONNECTOR        | Fetcher     |
+| **Services** | CONNECTOR_SYNC   | Fetcher     |
+| **Services** | PIPELINE         | Fetcher     |
+| **Services** | INTELLIGENCE     | Fetcher     |
+| **Services** | KNOWLEDGE        | Fetcher     |
+| **Services** | BFF              | Fetcher     |
+| **Services** | L2               | Fetcher     |
+| **Services** | AGENT_RUNTIME    | Fetcher     |
+| **Services** | ADMIN            | Fetcher     |
+| **Services** | BILLING          | Fetcher     |
+| **Services** | TENANTS          | Fetcher     |
+| **Services** | WEBHOOK_INGRESS  | Fetcher     |
+| **Services** | HUB_CONTROLLER   | Fetcher     |
 
 ### Gateway Route Table (Frozen)
 
-| Route | Target | Purpose |
-|-------|--------|---------|
-| `/api/v1/auth` | INTERNAL_AUTH | Authentication |
-| `/api/v1/projections` | INTERNAL_PROJECTIONS | Projection Engine |
-| `/api/v1/billing` | INTERNAL_BILLING | Billing |
-| `/api/v1/tenants` | INTERNAL_TENANTS | Tenant management |
-| `/api/v1/support` | INTERNAL_SUPPORT | Support |
-| `/api/v1/analytics` | BFF | Analytics |
-| `/api/v1/agents` | INTELLIGENCE | Agent management |
-| `/api/v1/continuity-bridge` | CONNECTOR | Continuity Bridge |
-| `/api/v1/connectors` | CONNECTOR | Connector management |
-| `/api/v1/pipeline` | PIPELINE | Data pipeline |
-| `/api/v1/intelligence` | INTELLIGENCE | Intelligence layer |
-| `/api/v1/cognitive/spine` | PIPELINE | Spine operations |
-| `/api/v1/cognitive/entity360` | PIPELINE | Entity 360 |
-| `/api/v1/cognitive/memories` | KNOWLEDGE | Memory operations |
-| `/api/v1/cognitive/signals` | INTELLIGENCE | Signal processing |
-| `/api/v1/cognitive/think` | INTELLIGENCE | Think/Twin |
-| `/api/v1/cognitive/act` | INTELLIGENCE | Act execution |
-| `/api/v1/cognitive/govern` | INTELLIGENCE | Governance |
-| `/api/v1/cognitive/twin` | AGENT_RUNTIME | Twin runtime |
-| `/api/v1/knowledge` | KNOWLEDGE | Knowledge management |
-| `/api/v1/workspace` | BFF | Workspace operations |
-| `/api/v1/l2` | L2 | L2 cognitive overlay |
-| `/admin` | INTERNAL_ADMIN | Admin operations |
-| `/oauth` | INTERNAL_AUTH | OAuth flows |
-| `/ws`, `/sse`, `/stream` | BFF | Real-time connections |
+| Route                         | Target               | Purpose               |
+| ----------------------------- | -------------------- | --------------------- |
+| `/api/v1/auth`                | INTERNAL_AUTH        | Authentication        |
+| `/api/v1/projections`         | INTERNAL_PROJECTIONS | Projection Engine     |
+| `/api/v1/billing`             | INTERNAL_BILLING     | Billing               |
+| `/api/v1/tenants`             | INTERNAL_TENANTS     | Tenant management     |
+| `/api/v1/support`             | INTERNAL_SUPPORT     | Support               |
+| `/api/v1/analytics`           | BFF                  | Analytics             |
+| `/api/v1/agents`              | INTELLIGENCE         | Agent management      |
+| `/api/v1/continuity-bridge`   | CONNECTOR            | Continuity Bridge     |
+| `/api/v1/connectors`          | CONNECTOR            | Connector management  |
+| `/api/v1/pipeline`            | PIPELINE             | Data pipeline         |
+| `/api/v1/intelligence`        | INTELLIGENCE         | Intelligence layer    |
+| `/api/v1/cognitive/spine`     | PIPELINE             | Spine operations      |
+| `/api/v1/cognitive/entity360` | PIPELINE             | Entity 360            |
+| `/api/v1/cognitive/memories`  | KNOWLEDGE            | Memory operations     |
+| `/api/v1/cognitive/signals`   | INTELLIGENCE         | Signal processing     |
+| `/api/v1/cognitive/think`     | INTELLIGENCE         | Think/Twin            |
+| `/api/v1/cognitive/act`       | INTELLIGENCE         | Act execution         |
+| `/api/v1/cognitive/govern`    | INTELLIGENCE         | Governance            |
+| `/api/v1/cognitive/twin`      | AGENT_RUNTIME        | Twin runtime          |
+| `/api/v1/knowledge`           | KNOWLEDGE            | Knowledge management  |
+| `/api/v1/workspace`           | BFF                  | Workspace operations  |
+| `/api/v1/l2`                  | L2                   | L2 cognitive overlay  |
+| `/admin`                      | INTERNAL_ADMIN       | Admin operations      |
+| `/oauth`                      | INTERNAL_AUTH        | OAuth flows           |
+| `/ws`, `/sse`, `/stream`      | BFF                  | Real-time connections |
 
 ---
 
@@ -318,11 +319,11 @@ The AI Workbench contains:
 
 ### Registered MCPs
 
-| MCP | Capabilities | Status |
-|-----|--------------|--------|
-| Provider Management | 15 (`provider.*`, `apps.*`, `connections.*`, `oauth.*`) | ✅ Built |
+| MCP                    | Capabilities                                             | Status   |
+| ---------------------- | -------------------------------------------------------- | -------- |
+| Provider Management    | 15 (`provider.*`, `apps.*`, `connections.*`, `oauth.*`)  | ✅ Built |
 | Integration Management | 28 (`connectors.*`, `sync.*`, `webhooks.*`, `schemas.*`) | ✅ Built |
-| Task Management | 12 (`tasks.*`) | ✅ Built |
+| Task Management        | 12 (`tasks.*`)                                           | ✅ Built |
 
 ### Capability API
 
@@ -340,29 +341,29 @@ pool.capabilities();
 
 ## Canonical Entities
 
-| Entity | Source | Status |
-|--------|--------|--------|
-| **Connection** | `packages/spine-entities/src/connection.ts` | ✅ Built |
-| **Connector** | `packages/spine-entities/src/connector.ts` | ✅ Built |
-| **SyncJob** | `packages/spine-entities/src/sync-job.ts` | ✅ Built |
-| **Webhook** | `packages/spine-entities/src/webhook.ts` | ✅ Built |
-| **Schema** | `packages/spine-entities/src/schema.ts` | ✅ Built |
-| **Capability** | `packages/spine-entities/src/capability.ts` | ✅ Built |
-| **TimelineEvent** | `packages/spine-entities/src/timeline.ts` | ✅ Built |
+| Entity            | Source                                      | Status   |
+| ----------------- | ------------------------------------------- | -------- |
+| **Connection**    | `packages/spine-entities/src/connection.ts` | ✅ Built |
+| **Connector**     | `packages/spine-entities/src/connector.ts`  | ✅ Built |
+| **SyncJob**       | `packages/spine-entities/src/sync-job.ts`   | ✅ Built |
+| **Webhook**       | `packages/spine-entities/src/webhook.ts`    | ✅ Built |
+| **Schema**        | `packages/spine-entities/src/schema.ts`     | ✅ Built |
+| **Capability**    | `packages/spine-entities/src/capability.ts` | ✅ Built |
+| **TimelineEvent** | `packages/spine-entities/src/timeline.ts`   | ✅ Built |
 
 ### Entity Contract (Frozen)
 
 Every entity owns:
 
-| Property | Meaning |
-|----------|---------|
-| **identity** | Canonical entity reference (id, provider, tenant) |
-| **fields** | Structured attributes |
-| **relationships** | Connected entities |
-| **timeline** | Temporal history (TimelineEvent) |
-| **provenance** | Source and lineage |
-| **permissions** | Access governance |
-| **capabilities** | Available operations |
+| Property          | Meaning                                           |
+| ----------------- | ------------------------------------------------- |
+| **identity**      | Canonical entity reference (id, provider, tenant) |
+| **fields**        | Structured attributes                             |
+| **relationships** | Connected entities                                |
+| **timeline**      | Temporal history (TimelineEvent)                  |
+| **provenance**    | Source and lineage                                |
+| **permissions**   | Access governance                                 |
+| **capabilities**  | Available operations                              |
 
 ### Spine Fabric Contracts
 
@@ -441,20 +442,20 @@ The Workbench is **one surface**. No L1/L2/L4/L7 layers in the UI.
 
 ### The User Never Sees Layers
 
-| ❌ Never in UI | ✅ Always in UI |
-|----------------|-----------------|
-| "Open L2" | "Open Twin" |
-| "Switch to L4" | "Open Continuity" |
-| "Go to L7" | "Open Governance" |
-| "Layer 1 Workbench" | "Open Home" |
+| ❌ Never in UI      | ✅ Always in UI   |
+| ------------------- | ----------------- |
+| "Open L2"           | "Open Twin"       |
+| "Switch to L4"      | "Open Continuity" |
+| "Go to L7"          | "Open Governance" |
+| "Layer 1 Workbench" | "Open Home"       |
 
 ### Documentation Convention
 
-| Context | Reference |
-|---------|-----------|
-| **Product docs** | Workbench, Operational Modules, Platform Capabilities, Twin, Adaptive Spine |
-| **Engineering docs** | L1 (Workbench), L2 (Cognitive), L4 (Memory), L7 (Governance) |
-| **User-facing** | Never mention L1–L7 |
+| Context              | Reference                                                                   |
+| -------------------- | --------------------------------------------------------------------------- |
+| **Product docs**     | Workbench, Operational Modules, Platform Capabilities, Twin, Adaptive Spine |
+| **Engineering docs** | L1 (Workbench), L2 (Cognitive), L4 (Memory), L7 (Governance)                |
+| **User-facing**      | Never mention L1–L7                                                         |
 
 ---
 
@@ -462,12 +463,12 @@ The Workbench is **one surface**. No L1/L2/L4/L7 layers in the UI.
 
 ## The Four Flows
 
-| Flow | Purpose | Writes to Spine? |
-|------|---------|------------------|
-| **Flow A** | Structured ingestion (webhooks, polls) | ✅ Yes (pipeline-normalized) |
-| **Flow B** | Connector sync (8-stage pipeline) | ✅ Yes (pipeline-normalized) |
-| **Flow C** | AI sessions / unstructured input | ❌ No (contributes knowledge, not truth) |
-| **Flow D** | Approved actions → external systems | ✅ Yes (via Act → pipeline re-ingestion) |
+| Flow       | Purpose                                | Writes to Spine?                         |
+| ---------- | -------------------------------------- | ---------------------------------------- |
+| **Flow A** | Structured ingestion (webhooks, polls) | ✅ Yes (pipeline-normalized)             |
+| **Flow B** | Connector sync (8-stage pipeline)      | ✅ Yes (pipeline-normalized)             |
+| **Flow C** | AI sessions / unstructured input       | ❌ No (contributes knowledge, not truth) |
+| **Flow D** | Approved actions → external systems    | ✅ Yes (via Act → pipeline re-ingestion) |
 
 ## The Pipeline Stages (8-Stage)
 
@@ -496,26 +497,26 @@ The Workbench is **one surface**. No L1/L2/L4/L7 layers in the UI.
 
 ## D1 (Primary)
 
-| Database | Binding | Purpose |
-|----------|---------|---------|
+| Database                    | Binding      | Purpose                    |
+| --------------------------- | ------------ | -------------------------- |
 | `integratewise-spine-cache` | DB (gateway) | Auth, tenant, user records |
 
 ## KV (Hot Cache)
 
-| Namespace | Binding | Purpose |
-|-----------|---------|---------|
-| Rate Limits | RATE_LIMITS | API rate limiting |
-| Sessions | SESSIONS | User sessions |
+| Namespace        | Binding          | Purpose                          |
+| ---------------- | ---------------- | -------------------------------- |
+| Rate Limits      | RATE_LIMITS      | API rate limiting                |
+| Sessions         | SESSIONS         | User sessions                    |
 | Connector Status | CONNECTOR_STATUS | Connector install/runtime status |
-| Signal Cache | SIGNAL_CACHE | Signal event cache |
-| Metrics | METRICS | Application metrics |
-| OAuth State | OAUTH_STATE_KV | OAuth flow state |
+| Signal Cache     | SIGNAL_CACHE     | Signal event cache               |
+| Metrics          | METRICS          | Application metrics              |
+| OAuth State      | OAUTH_STATE_KV   | OAuth flow state                 |
 
 ## R2 (Blobs)
 
-| Bucket | Binding | Purpose |
-|--------|---------|---------|
-| Files | FILES | Files, attachments, evidence, raw payloads |
+| Bucket | Binding | Purpose                                    |
+| ------ | ------- | ------------------------------------------ |
+| Files  | FILES   | Files, attachments, evidence, raw payloads |
 
 ---
 
@@ -523,24 +524,24 @@ The Workbench is **one surface**. No L1/L2/L4/L7 layers in the UI.
 
 ## Authentication Stack
 
-| Layer | Provider | Status |
-|-------|----------|--------|
-| **Primary** | Descope (OIDC) | ✅ Active |
-| **JWT** | Descope session validation | ✅ Active |
-| **OAuth** | Google, GitHub, Slack, Salesforce, HubSpot | ✅ Active |
-| **MCP Auth** | Cloudflare Access | ✅ Active |
-| **Webhook Auth** | HMAC signature verification | ✅ Active |
+| Layer            | Provider                                   | Status    |
+| ---------------- | ------------------------------------------ | --------- |
+| **Primary**      | Descope (OIDC)                             | ✅ Active |
+| **JWT**          | Descope session validation                 | ✅ Active |
+| **OAuth**        | Google, GitHub, Slack, Salesforce, HubSpot | ✅ Active |
+| **MCP Auth**     | Cloudflare Access                          | ✅ Active |
+| **Webhook Auth** | HMAC signature verification                | ✅ Active |
 
 ---
 
 # XIII. FOUR CONNECTION PATHS
 
-| Path | Purpose | Contract |
-|------|---------|----------|
-| **MCP** | Connects tools and resource protocols | Tool protocol |
-| **AI Connector** | Connects intelligence providers and AI runtimes | Intelligence provider contract |
-| **API Connector** | Connects operational systems | Provider integration contract |
-| **API Wrapper** | Converts existing callable operations into governed capabilities | Capability abstraction contract |
+| Path              | Purpose                                                          | Contract                        |
+| ----------------- | ---------------------------------------------------------------- | ------------------------------- |
+| **MCP**           | Connects tools and resource protocols                            | Tool protocol                   |
+| **AI Connector**  | Connects intelligence providers and AI runtimes                  | Intelligence provider contract  |
+| **API Connector** | Connects operational systems                                     | Provider integration contract   |
+| **API Wrapper**   | Converts existing callable operations into governed capabilities | Capability abstraction contract |
 
 ---
 
@@ -548,15 +549,15 @@ The Workbench is **one surface**. No L1/L2/L4/L7 layers in the UI.
 
 ## Platform Version Rules
 
-| Change | Version |
-|--------|---------|
-| New kernel concept | Major (2.0) |
-| New runtime step | Major (2.0) |
-| New doctrine | Minor (1.1) |
-| New capability type | Minor (1.1) |
+| Change                     | Version       |
+| -------------------------- | ------------- |
+| New kernel concept         | Major (2.0)   |
+| New runtime step           | Major (2.0)   |
+| New doctrine               | Minor (1.1)   |
+| New capability type        | Minor (1.1)   |
 | Implementation improvement | Patch (1.0.1) |
-| New projection | Patch (1.0.1) |
-| New role composition | Patch (1.0.1) |
+| New projection             | Patch (1.0.1) |
+| New role composition       | Patch (1.0.1) |
 
 ## Current Status
 
@@ -574,13 +575,13 @@ The Workbench is **one surface**. No L1/L2/L4/L7 layers in the UI.
 
 # XVI. RETIRED TERMS
 
-| Retired Term | Disposition |
-|--------------|-------------|
-| Twin Workbench | Superseded by AI Workbench (ADR-2026-08-31-01) |
-| Coworker | Retired, absorbed into Twin |
-| AI Orchestrator (monolith) | Retired; responsibilities split across Twin, ADK, agents, Capability Fabric, Governance, Hermes |
-| "Spine database" as product definition | Retired; Spine is a continuity substrate |
-| Provider success as final truth | Retired; execution closes only after verification and reconciliation |
-| MCP as core data plane | Retired; MCP is one capability transport |
-| Continuity Bridge as full product | Retired; it is the distribution/access boundary |
-| "SpineWorkspace" (two words) | Never appears in Founder Canon; brand is **SpineWorkspace** |
+| Retired Term                           | Disposition                                                                                     |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Twin Workbench                         | Superseded by AI Workbench (ADR-2026-08-31-01)                                                  |
+| Coworker                               | Retired, absorbed into Twin                                                                     |
+| AI Orchestrator (monolith)             | Retired; responsibilities split across Twin, ADK, agents, Capability Fabric, Governance, Hermes |
+| "Spine database" as product definition | Retired; Spine is a continuity substrate                                                        |
+| Provider success as final truth        | Retired; execution closes only after verification and reconciliation                            |
+| MCP as core data plane                 | Retired; MCP is one capability transport                                                        |
+| Continuity Bridge as full product      | Retired; it is the distribution/access boundary                                                 |
+| "SpineWorkspace" (two words)           | Never appears in Founder Canon; brand is **SpineWorkspace**                                     |

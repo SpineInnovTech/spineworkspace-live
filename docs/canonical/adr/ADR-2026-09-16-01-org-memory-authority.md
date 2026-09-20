@@ -56,7 +56,7 @@ Concretely:
   consolidations and promoted memories surface together.
 - **`continuity.memories` (Neon)** is not an organizational-memory store;
   the unwired `writeMemory` helper was removed.
-- **`spine.memory_*` (Neon)** remains the *reserved* family for a future
+- **`spine.memory_*` (Neon)** remains the _reserved_ family for a future
   prod-tier placement. It is dark, unwired, and not authoritative. If it is
   ever provisioned, a new ADR must revise this record and demonstrate the
   ADR-2026-09-15-01 §3 invariants.

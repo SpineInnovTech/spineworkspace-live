@@ -56,11 +56,7 @@ export type FortressRecordType =
  * Retention governance class. Fortress is retention-governed; each record
  * declares the class that drives its retention/expiry policy downstream.
  */
-export type FortressRetentionClass =
-  | "standard"
-  | "extended"
-  | "legal_hold"
-  | "ephemeral";
+export type FortressRetentionClass = "standard" | "extended" | "legal_hold" | "ephemeral";
 
 /**
  * Model attribution for an audited decision/action. Optional and additive:

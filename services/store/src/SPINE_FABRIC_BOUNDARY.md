@@ -8,16 +8,16 @@ The Store service handles file uploads, metadata storage, and blob storage (R2).
 
 ### Ingestion Layer Infrastructure (Outside Spine Fabric)
 
-| Table | Purpose | Spine Fabric? |
-|-------|---------|---------------|
+| Table   | Purpose       | Spine Fabric?            |
+| ------- | ------------- | ------------------------ |
 | `files` | File metadata | **NO** — Ingestion layer |
-| R2 | File blobs | **NO** — Object storage |
+| R2      | File blobs    | **NO** — Object storage  |
 
 ### Spine Fabric Entities (Inside Spine Fabric)
 
-| Table | Purpose | Spine Fabric? |
-|-------|---------|---------------|
-| (none currently) | — | — |
+| Table            | Purpose | Spine Fabric? |
+| ---------------- | ------- | ------------- |
+| (none currently) | —       | —             |
 
 ## Architectural Principle
 
@@ -52,7 +52,7 @@ The Store service handles file uploads, metadata storage, and blob storage (R2).
 
 ## Summary
 
-| Category | Tables | Write Path |
-|----------|--------|------------|
-| **Ingestion Layer** | files, R2 | Direct D1/R2 (store-owned) |
-| **Spine Fabric Entities** | (none currently) | Route through Pipeline |
+| Category                  | Tables           | Write Path                 |
+| ------------------------- | ---------------- | -------------------------- |
+| **Ingestion Layer**       | files, R2        | Direct D1/R2 (store-owned) |
+| **Spine Fabric Entities** | (none currently) | Route through Pipeline     |

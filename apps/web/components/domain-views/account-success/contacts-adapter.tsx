@@ -50,15 +50,19 @@ export function ContactsAdapter(props: ContactsAdapterProps) {
   }
   if (contacts.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Contacts unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Contacts unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only contact records for this view.
       </div>
     );
   }
 
   const ordered = [...contacts].sort((a, b) => a.name.localeCompare(b.name));
-  const linked = ordered.filter(
-    (entity) => metadataText(entity, "account_name", "accountName", "account_id", "accountId")
+  const linked = ordered.filter((entity) =>
+    metadataText(entity, "account_name", "accountName", "account_id", "accountId")
   ).length;
 
   return (
@@ -113,9 +117,7 @@ export function ContactsAdapter(props: ContactsAdapterProps) {
                     >
                       {entity.name}
                     </button>
-                    {title ? (
-                      <p className="text-xs text-muted-foreground">{title}</p>
-                    ) : null}
+                    {title ? <p className="text-xs text-muted-foreground">{title}</p> : null}
                   </td>
                   <td className="p-3 text-xs">
                     {metadataText(entity, "account_name", "accountName") ?? NOT_AVAILABLE}

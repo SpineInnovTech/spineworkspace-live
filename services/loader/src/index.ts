@@ -625,13 +625,12 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
   // tenant_id, so a real row could never match. Resolve by id, then enforce
   // tenant isolation against the caller's x-tenant-id header when present.
   const callerTenant = c.req.header("x-tenant-id");
-  const connectionRow = (await (callerTenant
-    ? db
-        .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
-        .bind(connectionId, callerTenant)
-    : db
-        .prepare(`SELECT * FROM tenant_connections WHERE id = ?`)
-        .bind(connectionId)
+  const connectionRow = (await (
+    callerTenant
+      ? db
+          .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
+          .bind(connectionId, callerTenant)
+      : db.prepare(`SELECT * FROM tenant_connections WHERE id = ?`).bind(connectionId)
   ).first()) as {
     id: string;
     tenant_id: string;
@@ -660,11 +659,10 @@ app.post("/internal/connections/:connectionId/operations/:operation", async (c) 
   const toolCapabilityId = `${connectionRow.provider}-${connectionRow.connection_type}`;
 
   // Check if there's a bindable tool capability
-const { NeonCapabilityRegistryStore } = await import(
-      "../../integration-management-mcp/src/capability-registry-store"
-    );
-    const durableRegistry = new NeonCapabilityRegistryStore(sql as any);
-    const tools = await durableRegistry.listTools();
+  const { NeonCapabilityRegistryStore } =
+    await import("../../integration-management-mcp/src/capability-registry-store");
+  const durableRegistry = new NeonCapabilityRegistryStore(sql as any);
+  const tools = await durableRegistry.listTools();
   const bindableTool = tools.find(
     (tool) =>
       tool.provider === connectionRow.provider &&
@@ -699,10 +697,10 @@ const { NeonCapabilityRegistryStore } = await import(
       503
     );
   }
-  
+
   // Build idempotency key for idempotent dispatch
   const idempotencyKey = body.idempotency_key || crypto.randomUUID();
-  
+
   // Call connector's dispatch route
   const connectorReq = new Request("https://connector/internal/capability/dispatch", {
     method: "POST",
@@ -721,9 +719,9 @@ const { NeonCapabilityRegistryStore } = await import(
       execution_plan_id: body.execution_plan_id || crypto.randomUUID(),
     }),
   });
-  
+
   const connectorRes = await c.env.CONNECTOR.fetch(connectorReq).catch(() => null);
-  
+
   if (!connectorRes) {
     return c.json(
       {
@@ -736,9 +734,11 @@ const { NeonCapabilityRegistryStore } = await import(
       502
     );
   }
-  
+
   if (!connectorRes.ok) {
-    const errorBody = await connectorRes.json().catch(() => ({})) as { error?: { code?: string; message?: string } } | {};
+    const errorBody = (await connectorRes.json().catch(() => ({}))) as
+      | { error?: { code?: string; message?: string } }
+      | {};
     return c.json(
       {
         error: errorBody.error || {
@@ -749,9 +749,9 @@ const { NeonCapabilityRegistryStore } = await import(
       connectorRes.status >= 500 ? 502 : 409
     );
   }
-  
+
   const connectorBody = await connectorRes.json().catch(() => ({}));
-  
+
   // Return the real provider response (not stub)
   return c.json({
     correlationId,
@@ -839,13 +839,12 @@ app.get("/internal/connections/:connectionId", async (c) => {
   // tenant_id, so a real row could never match. Resolve by id, then enforce
   // tenant isolation against the caller's x-tenant-id header when present.
   const callerTenant = c.req.header("x-tenant-id");
-  const connectionRow = (await (callerTenant
-    ? db
-        .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
-        .bind(connectionId, callerTenant)
-    : db
-        .prepare(`SELECT * FROM tenant_connections WHERE id = ?`)
-        .bind(connectionId)
+  const connectionRow = (await (
+    callerTenant
+      ? db
+          .prepare(`SELECT * FROM tenant_connections WHERE id = ? AND tenant_id = ?`)
+          .bind(connectionId, callerTenant)
+      : db.prepare(`SELECT * FROM tenant_connections WHERE id = ?`).bind(connectionId)
   ).first()) as {
     id: string;
     tenant_id: string;

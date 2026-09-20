@@ -76,9 +76,7 @@ describe("hasProjectionHint", () => {
   });
 
   it("returns true for tenant-projection hosts", () => {
-    expect(
-      hasProjectionHint(resolveSubdomainFromHost("acme--sales.integratewise.ai"))
-    ).toBe(true);
+    expect(hasProjectionHint(resolveSubdomainFromHost("acme--sales.integratewise.ai"))).toBe(true);
   });
 
   it("returns false for canonical hosts", () => {

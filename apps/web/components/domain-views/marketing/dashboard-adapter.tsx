@@ -33,14 +33,22 @@ export function MarketingDashboardAdapter(props: MarketingDashboardAdapterProps)
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty marketing dashboard" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty marketing dashboard"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized marketing metrics were returned for this view.
       </div>
     );
   }
   if (metrics.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Marketing dashboard unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Marketing dashboard unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only marketing metric records for this view.
       </div>
     );
@@ -93,7 +101,9 @@ export function MarketingDashboardAdapter(props: MarketingDashboardAdapterProps)
                     </button>
                   </td>
                   <td className="p-3 font-mono text-xs">
-                    {value !== null ? `${value.toLocaleString()}${unit === "%" ? "%" : ""}` : NOT_AVAILABLE}
+                    {value !== null
+                      ? `${value.toLocaleString()}${unit === "%" ? "%" : ""}`
+                      : NOT_AVAILABLE}
                   </td>
                   <td className="p-3 text-xs">{unit ?? NOT_AVAILABLE}</td>
                   <td className="p-3 text-xs">

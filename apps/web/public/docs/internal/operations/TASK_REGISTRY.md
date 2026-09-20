@@ -1,14 +1,13 @@
 # IntegrateWise — Task Registry
 
-
 > **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
-**Version:** 1.0  
-**Date:** May 28, 2026  
-**Authority:** Nirmal (Founder)  
-**Branch:** `feat/continuity-convergence`  
-**Total Tasks:** 58
+> **Version:** 1.0
+> **Date:** May 28, 2026
+> **Authority:** Nirmal (Founder)
+> **Branch:** `feat/continuity-convergence`
+> **Total Tasks:** 58
 
 > This is the canonical task inventory. Update status in-place as tasks complete.  
 > Next session: start with P1. Read `AGENTS.md` and `HANDOVER_2026-05-28.md` first.

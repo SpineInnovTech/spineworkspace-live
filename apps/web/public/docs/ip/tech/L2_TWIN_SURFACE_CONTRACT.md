@@ -1,14 +1,13 @@
 # L2 Twin Surface Contract
 
-
 > **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
-**Status:** Draft v1 — foundational ontology
-**Last updated:** May 15, 2026
-**Owner:** Nirmal
-**Referenced from:** `CONTINUOUS_KM_PLAN.md` §10
-**Supersedes (partial):** the "14 components" enumeration in `docs/tech/SYSTEM_FLOW_DEFINITIVE.md` §L2 and `docs/design/FIGMA_DESIGN_CONTEXT.md` §L2
+> **Status:** Draft v1 — foundational ontology
+> **Last updated:** May 15, 2026
+> **Owner:** Nirmal
+> **Referenced from:** `CONTINUOUS_KM_PLAN.md` §10
+> **Supersedes (partial):** the "14 components" enumeration in `docs/tech/SYSTEM_FLOW_DEFINITIVE.md` §L2 and `docs/design/FIGMA_DESIGN_CONTEXT.md` §L2
 
 ---
 

@@ -93,7 +93,10 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
           )}
         >
           <div className="absolute inset-0 bg-black/50" onClick={() => setIsMobileOpen(false)} />
-          <nav aria-label="Workspace mobile" className="absolute left-0 top-0 bottom-0 w-64 bg-background">
+          <nav
+            aria-label="Workspace mobile"
+            className="absolute left-0 top-0 bottom-0 w-64 bg-background"
+          >
             <IASidebar />
           </nav>
         </div>
@@ -127,7 +130,10 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
             {department && (
               <div className="flex items-center gap-2 min-w-0">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full" style={{ backgroundColor: department.color }} />
+                  <div
+                    className="w-2 h-2 rounded-full"
+                    style={{ backgroundColor: department.color }}
+                  />
                   <span className="text-sm font-medium text-foreground">{department.name}</span>
                 </div>
                 {profile?.selectedView && (

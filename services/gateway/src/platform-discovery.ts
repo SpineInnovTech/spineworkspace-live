@@ -391,8 +391,7 @@ export async function handleWorkspaceDiscovery(request: Request, env: Env): Prom
     errors.connectedTools = "Activated connected tools are temporarily unavailable.";
   }
   if (!catalogResolved) {
-    errors.connectors =
-      "Connector catalog count is unresolved; 'available' is not authoritative.";
+    errors.connectors = "Connector catalog count is unresolved; 'available' is not authoritative.";
   }
   if (payload.capabilities.length === 0) {
     errors.capabilities =

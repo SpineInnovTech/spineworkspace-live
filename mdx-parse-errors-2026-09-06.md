@@ -1,4 +1,5 @@
 # MDX Parse Errors — Build Output Log
+
 Date: 2026-09-06
 
 ## Summary
@@ -8,9 +9,11 @@ Date: 2026-09-06
 ## Error Categories
 
 ### 1. Unexpected character before name (digit-starting tags)
+
 Files where MDX content contains what the parser interprets as JSX tags starting with digits.
 
 **Affected files:**
+
 - architecture/ARCHITECTURE_VISUALIZATION_COMPLETE.mdx
 - architecture/CAPABILITY_FABRIC_IMPLEMENTATION.mdx
 - architecture/GOVERNANCE_AND_CONTINUITY.mdx
@@ -98,9 +101,11 @@ Files where MDX content contains what the parser interprets as JSX tags starting
 - strategy/product-strategy/ui-spec.mdx
 
 ### 2. Could not parse expression with acorn
+
 Files with invalid JSX/JS expressions that acorn cannot parse.
 
 **Affected files:**
+
 - architecture/ONE_AUTH_WORKBENCH_PLATFORM_REFERENCE_ARCHITECTURE.mdx
 - architecture/integratewise-data-flow-kt.mdx
 - business/11-workflow-engine.mdx
@@ -125,9 +130,11 @@ Files with invalid JSX/JS expressions that acorn cannot parse.
 - strategy/business-strategy/doctrine-and-sales-narrative.mdx
 
 ### 3. Unexpected end of file / unclosed tags
+
 Files with unclosed JSX tags or expressions.
 
 **Affected files:**
+
 - architecture/CUSTOMER_ZERO_CONSTITUTION.mdx
 - business/session-ses_1716.mdx
 - platform/08-connector-framework.mdx
@@ -135,25 +142,31 @@ Files with unclosed JSX tags or expressions.
 - strategy/business-strategy/CUSTOMER_ZERO_CONSTITUTION.mdx
 
 ### 4. Expected closing tag for `<br>`
+
 Files using `<br>` in markdown tables without self-closing.
 
 **Affected files:**
+
 - architecture/FEATURE_MAP.mdx
 - business/FEATURE_MAP.mdx
 
 ### 5. Unexpected character `=` before name
+
 Files with `=` in what the parser expects to be a tag name.
 
 **Affected files:**
+
 - business/10-signal-engine.mdx
 - platform/10-signal-engine.mdx
 
 ### 6. Frontmatter parse error
+
 - index.mdx — multiline key may not be an implicit key
 
 ## Build Status
 
 Despite the errors:
+
 - Build deployed successfully
 - 1136 pages built
 - Search indexing queued

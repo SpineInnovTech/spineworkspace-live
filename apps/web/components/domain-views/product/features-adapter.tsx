@@ -29,9 +29,7 @@ export interface ProductFeaturesAdapterProps {
 // threshold (>=80 green, >=40 amber); this adapter renders the authorized
 // figure only and never turns progress into a health verdict.
 export function ProductFeaturesAdapter(props: ProductFeaturesAdapterProps) {
-  const records = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "feature"
-  );
+  const records = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "feature");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty features" className="rounded-lg border p-4 text-sm">
@@ -41,7 +39,11 @@ export function ProductFeaturesAdapter(props: ProductFeaturesAdapterProps) {
   }
   if (records.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Features unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Features unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only feature records for this view.
       </div>
     );

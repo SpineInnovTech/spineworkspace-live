@@ -25,8 +25,13 @@ function loadChromium() {
 (async () => {
   const chromium = loadChromium();
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 512, height: 512 }, deviceScaleFactor: 1 });
-  await page.goto("file:///Users/nirmal/Github/integratewise-live/apps/web/public/integratewise-logomark-woven.svg");
+  const page = await browser.newPage({
+    viewport: { width: 512, height: 512 },
+    deviceScaleFactor: 1,
+  });
+  await page.goto(
+    "file:///Users/nirmal/Github/integratewise-live/apps/web/public/integratewise-logomark-woven.svg"
+  );
   await page.screenshot({
     path: path.join(__dirname, "deck", "assets", "logomark.png"),
     omitBackground: true,

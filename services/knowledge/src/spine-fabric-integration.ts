@@ -1,19 +1,15 @@
 /**
  * Knowledge Service — Spine Fabric Integration
- * 
+ *
  * This module provides the bridge between the knowledge service and Spine Fabric.
  * It ensures all knowledge artifacts are stored using Spine Fabric contracts.
- * 
+ *
  * ARCHITECTURAL PRINCIPLE:
  *   Knowledge derives from Spine, never replaces it.
  *   Memory informs truth. Memory is not truth.
  */
 
-import type {
-  CanonicalEntityEnvelope,
-  SpineEvidenceRef,
-  RootConcept,
-} from "@integratewise/types";
+import type { CanonicalEntityEnvelope, SpineEvidenceRef, RootConcept } from "@integratewise/types";
 
 // ============================================================================
 // Types
@@ -25,16 +21,16 @@ import type {
 export interface SpineKnowledgeDocument {
   /** Canonical ID (generated from content hash) */
   canonical_id: string;
-  
+
   /** Entity type (always 'knowledge') */
   entity_type: RootConcept;
-  
+
   /** Tenant ID */
   tenant_id: string;
-  
+
   /** Version number */
   version: number;
-  
+
   /** Document payload */
   payload: {
     name: string;
@@ -45,10 +41,10 @@ export interface SpineKnowledgeDocument {
     chunk_count: number;
     status: "processing" | "ready" | "failed";
   };
-  
+
   /** Evidence references */
   evidence_refs: SpineEvidenceRef[];
-  
+
   /** Metadata */
   metadata: {
     tags: string[];
@@ -67,16 +63,16 @@ export interface SpineKnowledgeDocument {
 export interface SpineKnowledgeChunk {
   /** Canonical ID (generated from document + chunk index) */
   canonical_id: string;
-  
+
   /** Entity type (always 'knowledge') */
   entity_type: RootConcept;
-  
+
   /** Tenant ID */
   tenant_id: string;
-  
+
   /** Version number */
   version: number;
-  
+
   /** Chunk payload */
   payload: {
     document_id: string;
@@ -85,10 +81,10 @@ export interface SpineKnowledgeChunk {
     content_hash: string;
     token_count: number;
   };
-  
+
   /** Evidence references */
   evidence_refs: SpineEvidenceRef[];
-  
+
   /** Metadata */
   metadata: {
     tags: string[];
@@ -107,22 +103,22 @@ export interface SpineKnowledgeChunk {
 export interface SpineKnowledgeEmbedding {
   /** Canonical ID */
   canonical_id: string;
-  
+
   /** Resource type (document, chunk, memory) */
   resource_kind: "document" | "chunk" | "memory";
-  
+
   /** Resource ID */
   resource_id: string;
-  
+
   /** Embedding model */
   model_key: string;
-  
+
   /** Vector store */
   vector_store: "pgvector" | "vectorize" | "dual";
-  
+
   /** Embedding vector */
   embedding: number[];
-  
+
   /** Status */
   status: "active" | "stale" | "archived";
 }
@@ -149,10 +145,13 @@ export function generateCanonicalId(content: string, tenant_id: string): string 
  */
 export function generateContentHash(content: string): string {
   // In production, use SHA-256 or similar
-  return content.split("").reduce((a, b) => {
-    a = (a << 5) - a + b.charCodeAt(0);
-    return a & a;
-  }, 0).toString(16);
+  return content
+    .split("")
+    .reduce((a, b) => {
+      a = (a << 5) - a + b.charCodeAt(0);
+      return a & a;
+    }, 0)
+    .toString(16);
 }
 
 /**
@@ -180,7 +179,7 @@ export function createEvidenceRef(
 
 /**
  * Write a knowledge document to Spine Fabric.
- * 
+ *
  * This replaces the legacy `files` table write.
  */
 export async function writeKnowledgeDocument(
@@ -195,11 +194,11 @@ export async function writeKnowledgeDocument(
   }
 ): Promise<SpineKnowledgeDocument> {
   const { tenant_id, name, content, doc_type, entity_type, entity_id } = params;
-  
+
   const content_hash = generateContentHash(content);
   const canonical_id = generateCanonicalId(content, tenant_id);
   const now = new Date().toISOString();
-  
+
   const document: SpineKnowledgeDocument = {
     canonical_id,
     entity_type: "knowledge",
@@ -214,9 +213,7 @@ export async function writeKnowledgeDocument(
       chunk_count: 0,
       status: "processing",
     },
-    evidence_refs: [
-      createEvidenceRef("knowledge_service", "content", "payload.content"),
-    ],
+    evidence_refs: [createEvidenceRef("knowledge_service", "content", "payload.content")],
     metadata: {
       tags: [doc_type],
       labels: { doc_type },
@@ -227,7 +224,7 @@ export async function writeKnowledgeDocument(
       updated_by: "knowledge_service",
     },
   };
-  
+
   // Write to knowledge.documents (canonical schema)
   await sql`
     INSERT INTO knowledge.documents (
@@ -262,13 +259,13 @@ export async function writeKnowledgeDocument(
       status = 'processing'
     RETURNING canonical_id
   `;
-  
+
   return document;
 }
 
 /**
  * Write knowledge chunks to Spine Fabric.
- * 
+ *
  * This replaces the legacy `document_chunks` table write.
  */
 export async function writeKnowledgeChunks(
@@ -281,13 +278,13 @@ export async function writeKnowledgeChunks(
 ): Promise<SpineKnowledgeChunk[]> {
   const { tenant_id, document_id, chunks } = params;
   const now = new Date().toISOString();
-  
+
   const spineChunks: SpineKnowledgeChunk[] = [];
-  
+
   for (let i = 0; i < chunks.length; i++) {
     const content_hash = generateContentHash(chunks[i]);
     const canonical_id = generateCanonicalId(`${document_id}:${i}`, tenant_id);
-    
+
     const chunk: SpineKnowledgeChunk = {
       canonical_id,
       entity_type: "knowledge",
@@ -300,9 +297,7 @@ export async function writeKnowledgeChunks(
         content_hash,
         token_count: chunks[i].split(/\s+/).length,
       },
-      evidence_refs: [
-        createEvidenceRef("knowledge_service", "content", "payload.content"),
-      ],
+      evidence_refs: [createEvidenceRef("knowledge_service", "content", "payload.content")],
       metadata: {
         tags: [],
         labels: { document_id, chunk_index: i.toString() },
@@ -313,7 +308,7 @@ export async function writeKnowledgeChunks(
         updated_by: "knowledge_service",
       },
     };
-    
+
     // Write to knowledge.document_chunks (canonical schema)
     await sql`
       INSERT INTO knowledge.document_chunks (
@@ -338,10 +333,10 @@ export async function writeKnowledgeChunks(
         content_hash = ${content_hash},
         updated_at = NOW()
     `;
-    
+
     spineChunks.push(chunk);
   }
-  
+
   // Update document chunk count
   await sql`
     UPDATE knowledge.documents
@@ -350,13 +345,13 @@ export async function writeKnowledgeChunks(
         updated_at = NOW()
     WHERE canonical_id = ${document_id}
   `;
-  
+
   return spineChunks;
 }
 
 /**
  * Write knowledge embeddings to Spine Fabric.
- * 
+ *
  * This replaces the legacy `file_embeddings` and `chunk_embeddings` table writes.
  */
 export async function writeKnowledgeEmbeddings(
@@ -370,12 +365,12 @@ export async function writeKnowledgeEmbeddings(
   }
 ): Promise<SpineKnowledgeEmbedding[]> {
   const { tenant_id, resource_kind, resource_id, embeddings, model_key } = params;
-  
+
   const spineEmbeddings: SpineKnowledgeEmbedding[] = [];
-  
+
   for (const emb of embeddings) {
     const canonical_id = generateCanonicalId(`${resource_id}:${emb.index}`, tenant_id);
-    
+
     const embedding: SpineKnowledgeEmbedding = {
       canonical_id,
       resource_kind,
@@ -385,7 +380,7 @@ export async function writeKnowledgeEmbeddings(
       embedding: emb.embedding,
       status: "active",
     };
-    
+
     // Write to knowledge.embeddings (canonical schema)
     await sql`
       INSERT INTO knowledge.embeddings (
@@ -412,10 +407,10 @@ export async function writeKnowledgeEmbeddings(
         status = 'active',
         updated_at = NOW()
     `;
-    
+
     spineEmbeddings.push(embedding);
   }
-  
+
   return spineEmbeddings;
 }
 

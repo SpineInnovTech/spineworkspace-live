@@ -165,9 +165,7 @@ export function EngagementLogAdapter(props: EngagementLogAdapterProps) {
                 </div>
 
                 <p className="mt-2 text-xs text-muted-foreground">
-                  <span className="font-medium text-foreground">
-                    {channel ?? NOT_AVAILABLE}
-                  </span>
+                  <span className="font-medium text-foreground">{channel ?? NOT_AVAILABLE}</span>
                   {" · "}
                   {occurred ? (
                     <time dateTime={occurred.toISOString()}>{formatDateTime(occurred)}</time>

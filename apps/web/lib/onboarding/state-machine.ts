@@ -7,11 +7,7 @@
  * total functions — invalid actions are ignored, never thrown.
  */
 
-import {
-  ONBOARDING_STEP_ORDER,
-  onboardingStepMeta,
-  type OnboardingStepId,
-} from "./steps";
+import { ONBOARDING_STEP_ORDER, onboardingStepMeta, type OnboardingStepId } from "./steps";
 
 export interface OnboardingStepRecord {
   completed: boolean;

@@ -13,6 +13,7 @@ Complete Zed settings.json at `/Users/nirmal/.config/zed/settings.json` with:
 **Editor config**: vim_mode=true, base_keymap="Vim", JetBrains Mono, LSP/formatters/languages for TS/Python/Rust/Go, space-leader keymaps (sf=format, se=errors, sb=buffers, etc.)
 
 **language_models (5 providers)**:
+
 - `omniroute`: api_url https://omniroute.z.ai/v1, models: qwen3-coder (32k), llama-4-maverick (128k), deepseek-v3 (64k)
 - `cloudflare`: api_url https://api.cloudflare.com/client/v4/accounts/a1bbbb12a32cdbb68dd170b09fe8b5f3/ai/v1, models: @cf/openai/gpt-oss-120b (128k, reasoning medium), @cf/moonshotai/kimi-k2.7-code (262k, tools+images+parallel), @cf/zai-org/glm-5.2 (262k, reasoning medium), @cf/deepseek-ai/deepseek-v4-pro-0813 (1M, reasoning medium), @cf/qwen/qwen2.5-coder-32b-instruct (32k), @cf/meta/llama-3.3-70b-instruct-fp8-fast (24k), @cf/deepseek-ai/deepseek-r1-distill-qwen-32b (80k, reasoning medium, no tools)
 - `openrouter`: api_url https://openrouter.ai/api/v1, models: google/gemini-2.5-pro, anthropic/claude-3.5-sonnet, openai/gpt-4o, deepseek/deepseek-chat
@@ -20,6 +21,7 @@ Complete Zed settings.json at `/Users/nirmal/.config/zed/settings.json` with:
 - `integratewise`: api_url https://api.integratewise.ai/v1, models: twin-orchestrator
 
 **agent block** (doc-verified schema):
+
 - default_model: {provider: "omniroute", model: "qwen3-coder"}
 - inline_assistant_model: {provider: "omniroute", model: "qwen3-coder"}
 - commit_message_model: {provider: "cloudflare", model: "@cf/qwen/qwen2.5-coder-32b-instruct"}

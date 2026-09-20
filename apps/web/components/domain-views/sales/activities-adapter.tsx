@@ -72,8 +72,7 @@ export function SalesActivitiesAdapter(props: SalesActivitiesAdapterProps) {
   ];
 
   const noOutcome = activities.filter(
-    (entity) =>
-      (entity.status ?? metadataText(entity, "status", "outcome", "result")) === null
+    (entity) => (entity.status ?? metadataText(entity, "status", "outcome", "result")) === null
   ).length;
 
   return (
@@ -93,9 +92,16 @@ export function SalesActivitiesAdapter(props: SalesActivitiesAdapterProps) {
       <ul className="space-y-2">
         {sorted.map((entity) => {
           const type = metadataText(entity, "type", "activity_type", "activityType", "kind");
-          const subject =
-            metadataText(entity, "subject", "summary", "title") ?? entity.name;
-          const owner = metadataText(entity, "owner", "owner_name", "ownerName", "actor", "actor_name", "created_by");
+          const subject = metadataText(entity, "subject", "summary", "title") ?? entity.name;
+          const owner = metadataText(
+            entity,
+            "owner",
+            "owner_name",
+            "ownerName",
+            "actor",
+            "actor_name",
+            "created_by"
+          );
           const linkage =
             metadataText(entity, "account_name", "accountName", "account") ??
             metadataText(entity, "deal_name", "dealName", "deal") ??

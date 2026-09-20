@@ -4,14 +4,8 @@ import {
   validateBaseAccountInvariants,
   SchemaInvarianceViolationError,
 } from "./account-base-schema.js";
-import {
-  DomainInteractionEngine,
-  DomainEvent,
-} from "./domain-interaction-graph.js";
-import {
-  AdaptiveSchemaManager,
-  INVARIANT_BASE_FIELDS,
-} from "./adaptive-schema-manager.js";
+import { DomainInteractionEngine, DomainEvent } from "./domain-interaction-graph.js";
+import { AdaptiveSchemaManager, INVARIANT_BASE_FIELDS } from "./adaptive-schema-manager.js";
 
 describe("Fixed Base Account Schema & Invariants", () => {
   it("creates a valid BaseAccount conforming to all invariants", () => {
@@ -55,8 +49,8 @@ describe("Fixed Base Account Schema & Invariants", () => {
 
     const validation = validateBaseAccountInvariants(invalidAccount);
     expect(validation.valid).toBe(false);
-    expect(validation.errors.some(e => e.includes("tenant_id"))).toBe(true);
-    expect(validation.errors.some(e => e.includes("name"))).toBe(true);
+    expect(validation.errors.some((e) => e.includes("tenant_id"))).toBe(true);
+    expect(validation.errors.some((e) => e.includes("name"))).toBe(true);
   });
 });
 
@@ -148,7 +142,11 @@ describe("Adaptive Schema Growth & Extension Registry", () => {
       lifecycle_stage: "customer",
     });
 
-    const updated = AdaptiveSchemaManager.bindExternalId(account, "stripe_customer_id", "cus_abc123");
+    const updated = AdaptiveSchemaManager.bindExternalId(
+      account,
+      "stripe_customer_id",
+      "cus_abc123"
+    );
     expect(updated.external_ids.stripe_customer_id).toBe("cus_abc123");
   });
 });
@@ -191,12 +189,12 @@ describe("Inter-Domain Interaction & Cascading Signal Contracts", () => {
     // Cascading signals generated for other domains
     expect(result.cascading_signals).toHaveLength(2);
 
-    const csSignal = result.cascading_signals.find(s => s.target_domain === "CustomerSuccess");
+    const csSignal = result.cascading_signals.find((s) => s.target_domain === "CustomerSuccess");
     expect(csSignal).toBeDefined();
     expect(csSignal?.signal_name).toBe("CS_CHURN_RISK_ELEVATED");
     expect(csSignal?.severity).toBe("critical");
 
-    const revSignal = result.cascading_signals.find(s => s.target_domain === "Revenue");
+    const revSignal = result.cascading_signals.find((s) => s.target_domain === "Revenue");
     expect(revSignal).toBeDefined();
     expect(revSignal?.signal_name).toBe("REVENUE_RENEWAL_FORECAST_RISK");
     expect(revSignal?.severity).toBe("warning");
@@ -230,10 +228,10 @@ describe("Inter-Domain Interaction & Cascading Signal Contracts", () => {
 
     expect(result.updated_account.kpis.product_adoption_rate).toBeCloseTo(0.75);
 
-    const csSignal = result.cascading_signals.find(s => s.target_domain === "CustomerSuccess");
+    const csSignal = result.cascading_signals.find((s) => s.target_domain === "CustomerSuccess");
     expect(csSignal?.signal_name).toBe("FEATURE_RELEASE_ADOPTION_OPPORTUNITY");
 
-    const supSignal = result.cascading_signals.find(s => s.target_domain === "Support");
+    const supSignal = result.cascading_signals.find((s) => s.target_domain === "Support");
     expect(supSignal?.signal_name).toBe("SUPPORT_BACKLOG_DEFLECTION");
   });
 });

@@ -19,6 +19,7 @@ source_of_truth: true
 This standard defines the rules, invariants, and architectural contracts for creating and evolving the **IntegrateWise Business Context Spine Schema**.
 
 The fundamental requirements are:
+
 1. **Tenant Organization Standard**: Multi-tenant isolation at the root; tenant-level governance and departmental sub-scopes.
 2. **Domain-Based Architecture**: Strict functional domain boundaries (Revenue/Sales, Customer Success, Customer Support, Product & Engineering, Finance & Billing, Communications, AI & Execution).
 3. **The Universal Anchor**: The **Account** is the fixed, immutable gravitational center connecting all domains. Domains do not connect via ad-hoc spaghetti links; they link through the Account hub.
@@ -49,11 +50,14 @@ The fundamental requirements are:
 ```
 
 ### 2.1 Tenant Organization Boundary
+
 - Every record in the Spine is scoped to an immutable `tenant_id`.
 - Tenant boundaries are strictly isolated: no cross-tenant query, cross-tenant foreign key, or cross-tenant vector search is permitted.
 
 ### 2.2 Departmental Scopes & Lenses
+
 Departments represent the functional operating units within an organization:
+
 - **Revenue / Sales**: Focuses on pipelines, deal stages, quotas, close dates, win/loss.
 - **Customer Success**: Focuses on onboarding milestones, adoption, product utilization, health score, churn risks.
 - **Customer Support**: Focuses on incident response, ticket SLAs, escalation paths, bug verifications.
@@ -68,6 +72,7 @@ Departments do not own private databases. They operate on **projections** compos
 ## 3. The Universal Anchor: Account
 
 ### 3.1 Why Account is the Universal Center
+
 In B2B business operations, every transaction, communication, problem, and dollar ultimately relates to an **Account** (Customer or Prospect).
 
 If systems link to each other peer-to-peer (e.g. Zendesk linking directly to Jira, Jira to Stripe, Stripe to Salesforce), the result is an unmaintainable $N \times M$ integration tangle.
@@ -95,22 +100,22 @@ In IntegrateWise, **all domains link to the Account anchor**:
 ```
 
 ### 3.2 Invariant Base Account Schema
+
 The base Account schema is **fixed and immutable across all tenants**:
 
-| Field | Type | Invariant Rule | Description |
-| :--- | :--- | :--- | :--- |
-| `id` | UUID | Immutable Primary Key | Canonical Spine entity ID |
-| `tenant_id` | UUID | Immutable Partition Key | Tenant organization boundary |
-| `name` | String | Required | Legal or operating account name |
-| `domain` | String | Required for Deduplication | Primary web domain (e.g. acme.com) |
-| `lifecycle_stage` | Enum | Required State Machine | `lead` \| `opportunity` \| `customer` \| `churned` \| `partner` |
-| `external_ids` | `Record<string, string>` | Fixed System Mapping | Pointers to source tools (`salesforce_id`, `hubspot_id`, `zendesk_id`, `stripe_id`, etc.) |
-| `kpis` | BaseAccountKPIs | Guaranteed Computation | `arr`, `mrr`, `health_score`, `open_tickets_count`, `active_users` |
-| `relations` | BaseDomainRelations | Standard Foreign Refs | Arrays of IDs referencing deals, tickets, invoices, contacts, and issues |
-| `extensions` | `Record<string, DomainExtension>` | Adaptive Extension Bag | Namespace-isolated slot for dynamic connector fields |
+| Field             | Type                              | Invariant Rule             | Description                                                                               |
+| :---------------- | :-------------------------------- | :------------------------- | :---------------------------------------------------------------------------------------- |
+| `id`              | UUID                              | Immutable Primary Key      | Canonical Spine entity ID                                                                 |
+| `tenant_id`       | UUID                              | Immutable Partition Key    | Tenant organization boundary                                                              |
+| `name`            | String                            | Required                   | Legal or operating account name                                                           |
+| `domain`          | String                            | Required for Deduplication | Primary web domain (e.g. acme.com)                                                        |
+| `lifecycle_stage` | Enum                              | Required State Machine     | `lead` \| `opportunity` \| `customer` \| `churned` \| `partner`                           |
+| `external_ids`    | `Record<string, string>`          | Fixed System Mapping       | Pointers to source tools (`salesforce_id`, `hubspot_id`, `zendesk_id`, `stripe_id`, etc.) |
+| `kpis`            | BaseAccountKPIs                   | Guaranteed Computation     | `arr`, `mrr`, `health_score`, `open_tickets_count`, `active_users`                        |
+| `relations`       | BaseDomainRelations               | Standard Foreign Refs      | Arrays of IDs referencing deals, tickets, invoices, contacts, and issues                  |
+| `extensions`      | `Record<string, DomainExtension>` | Adaptive Extension Bag     | Namespace-isolated slot for dynamic connector fields                                      |
 
 ---
-
 
 ### 3.3 Exhaustive Multi-Domain KPI Inventory
 
@@ -157,19 +162,20 @@ Domains do not operate in silos. An event in one domain cascades context into ot
 
 ### 4.2 Interaction Rules Matrix
 
-| Triggering Domain | Event / Trigger | Account-Level Action | Cascading Domain Impact |
-| :--- | :--- | :--- | :--- |
-| **Customer Support** | P0 Ticket Opened | Increments `unresolved_critical_incidents` | **CS**: Flags churn warning; **Comms**: Alerts Slack channel |
-| **Product & Engineering**| Feature Shipped | Updates `shipped_requested_features` | **CS**: Notifies waiting contacts; **Support**: Closes backlog tickets |
-| **Finance & Billing** | Invoice Overdue > 30d | Sets `payment_status = "overdue"` | **Revenue**: Blocks expansion quotes; **CS**: Alerts CSM |
-| **Customer Success** | Product Usage Drops 30% | Decrements `health_score` | **Revenue**: Flags renewal risk; **AI**: Drafts recovery proposal |
-| **Communications** | Executive Sponsor Leaves | Sets `executive_sponsor_id = null` | **CS**: Triggers stakeholder re-mapping workflow |
+| Triggering Domain         | Event / Trigger          | Account-Level Action                       | Cascading Domain Impact                                                |
+| :------------------------ | :----------------------- | :----------------------------------------- | :--------------------------------------------------------------------- |
+| **Customer Support**      | P0 Ticket Opened         | Increments `unresolved_critical_incidents` | **CS**: Flags churn warning; **Comms**: Alerts Slack channel           |
+| **Product & Engineering** | Feature Shipped          | Updates `shipped_requested_features`       | **CS**: Notifies waiting contacts; **Support**: Closes backlog tickets |
+| **Finance & Billing**     | Invoice Overdue > 30d    | Sets `payment_status = "overdue"`          | **Revenue**: Blocks expansion quotes; **CS**: Alerts CSM               |
+| **Customer Success**      | Product Usage Drops 30%  | Decrements `health_score`                  | **Revenue**: Flags renewal risk; **AI**: Drafts recovery proposal      |
+| **Communications**        | Executive Sponsor Leaves | Sets `executive_sponsor_id = null`         | **CS**: Triggers stakeholder re-mapping workflow                       |
 
 ---
 
 ## 5. Fixed Base + Adaptive Adaptations (Schema Growth)
 
 ### 5.1 The Principle of Schema Growth vs Schema Freeze
+
 - **Schema Freeze** is rigid and fails because every business has unique tools, custom CRM fields, and industry-specific metrics.
 - **Schema Drift** is chaotic and fails because uncontrolled custom fields break standardized queries, projections, and AI models.
 - **IntegrateWise Solution**: **Fixed Base + Adaptive Extensions**.
@@ -193,6 +199,7 @@ Domains do not operate in silos. An event in one domain cascades context into ot
 ```
 
 ### 5.2 Extension Invariants
+
 1. **Namespace Isolation**: Every extension must be namespaced by connector or domain (e.g. `gong:call_summary`, `hubspot:custom_properties`).
 2. **Non-Colliding Keys**: An extension can NEVER overwrite, mask, or redefine a fixed base field. Attempting to do so triggers a validation rejection.
 3. **Additive-Only**: Adding an extension must not invalidate existing queries or cached projections.

@@ -14,10 +14,7 @@
  * pre-G-18 legacy behaviour exactly.
  */
 
-import {
-  MappingActivationStore,
-  type MappingVersion,
-} from "@integratewise/spine-schema";
+import { MappingActivationStore, type MappingVersion } from "@integratewise/spine-schema";
 import { MappingResolver } from "./mapping-resolver";
 
 /** Neon SQL tagged template function (from @neondatabase/serverless). */
@@ -69,16 +66,27 @@ export function rowToMappingVersion(row: Record<string, unknown>): MappingVersio
     id: asString(row.id),
     tenant_id: asString(row.tenant_id),
     provider: asString(row.provider),
-    provider_object_class: asString(row.provider_object_class) as MappingVersion["provider_object_class"],
+    provider_object_class: asString(
+      row.provider_object_class
+    ) as MappingVersion["provider_object_class"],
     provider_object_name: asString(row.provider_object_name),
     version: Number(row.version ?? 1),
     hash: asString(row.hash),
     canonical_object: asString(row.canonical_object) as MappingVersion["canonical_object"],
     canonical_object_table: asString(row.canonical_object_table),
-    source_precedence: asString(row.source_precedence, "tenant_authoritative") as MappingVersion["source_precedence"],
-    conflict_policy: asString(row.conflict_policy, "most_recent") as MappingVersion["conflict_policy"],
+    source_precedence: asString(
+      row.source_precedence,
+      "tenant_authoritative"
+    ) as MappingVersion["source_precedence"],
+    conflict_policy: asString(
+      row.conflict_policy,
+      "most_recent"
+    ) as MappingVersion["conflict_policy"],
     write_mode: asString(row.write_mode, "governed_canonical") as MappingVersion["write_mode"],
-    sync_direction: asString(row.sync_direction, "inbound_only") as MappingVersion["sync_direction"],
+    sync_direction: asString(
+      row.sync_direction,
+      "inbound_only"
+    ) as MappingVersion["sync_direction"],
     field_mappings: asArray(row.field_mappings) as MappingVersion["field_mappings"],
     identity: {
       provider_keys: asArray<string>(identity.provider_keys),
@@ -106,7 +114,7 @@ export interface LoadMappingResolverOptions {
  */
 export async function loadMappingResolver(
   neonSql: NeonSqlFunction,
-  options: LoadMappingResolverOptions = {},
+  options: LoadMappingResolverOptions = {}
 ): Promise<MappingResolver | undefined> {
   try {
     const { tenantId } = options;
@@ -152,7 +160,7 @@ export async function loadMappingResolver(
     console.warn(
       `[loadMappingResolver] mapping plane unavailable, falling back to legacy write path: ${
         err instanceof Error ? err.message : String(err)
-      }`,
+      }`
     );
     return undefined;
   }

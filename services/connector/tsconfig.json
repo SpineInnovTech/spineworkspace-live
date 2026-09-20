@@ -6,9 +6,7 @@
     "moduleResolution": "bundler",
     "outDir": "./dist",
     "rootDir": "../../",
-    "types": [
-      "@cloudflare/workers-types"
-    ],
+    "types": ["@cloudflare/workers-types"],
     "noUnusedLocals": false,
     "noUnusedParameters": false,
     "skipLibCheck": true
@@ -28,9 +26,5 @@
     "../gateway/src/descope-auth.ts",
     "test/**/*.ts"
   ],
-  "exclude": [
-    "**/*.test.ts",
-    "node_modules",
-    "dist"
-  ]
+  "exclude": ["**/*.test.ts", "node_modules", "dist"]
 }

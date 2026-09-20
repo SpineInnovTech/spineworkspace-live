@@ -69,12 +69,19 @@ function fabricWith(tools: readonly ToolCapability[], connections: readonly Conn
 describe("8.5 · capability identity is provider-independent", () => {
   it("the same semantic capability resolves through different provider sources", async () => {
     const fabric = fabricWith(
-      [toolFor("salesforce", "salesforce.account.update@1"), toolFor("hubspot", "hubspot.account.update@1")],
-      [connectionFor("salesforce"), connectionFor("hubspot")],
+      [
+        toolFor("salesforce", "salesforce.account.update@1"),
+        toolFor("hubspot", "hubspot.account.update@1"),
+      ],
+      [connectionFor("salesforce"), connectionFor("hubspot")]
     );
     for (const provider of ["salesforce", "hubspot"]) {
       const prepared = await fabric.prepareAction({
-        intent: { capabilityId: semantic.id, input: { account_id: "acc_1" }, preferredProvider: provider },
+        intent: {
+          capabilityId: semantic.id,
+          input: { account_id: "acc_1" },
+          preferredProvider: provider,
+        },
         actor: humanActor,
         context: executionContext,
         expectedEffects: [{ targetId: "acc_1", description: "stage updated", assertions: {} }],
@@ -94,7 +101,14 @@ describe("8.5 · capability identity is provider-independent", () => {
     const domainKeyedId = "crm.account.update";
     const vendorPrefix = vendorKeyedId.split(".")[0];
     const domainPrefix = domainKeyedId.split(".")[0];
-    const VENDOR_NAMES = new Set(["salesforce", "hubspot", "zendesk", "pipedrive", "gong", "slack"]);
+    const VENDOR_NAMES = new Set([
+      "salesforce",
+      "hubspot",
+      "zendesk",
+      "pipedrive",
+      "gong",
+      "slack",
+    ]);
     const DOMAIN_NAMES = new Set(["crm", "support", "finance", "hr", "eng", "product"]);
     expect(VENDOR_NAMES.has(vendorPrefix)).toBe(true);
     expect(DOMAIN_NAMES.has(domainPrefix)).toBe(true);
@@ -115,7 +129,10 @@ describe("8.5 · capability identity is provider-independent", () => {
 
 describe("8.5 · the Fabric routes, it does not select models", () => {
   it("the resolved capability and prepared plan carry no concrete model id", async () => {
-    const fabric = fabricWith([toolFor("salesforce", "salesforce.account.update@1")], [connectionFor("salesforce")]);
+    const fabric = fabricWith(
+      [toolFor("salesforce", "salesforce.account.update@1")],
+      [connectionFor("salesforce")]
+    );
     const prepared = await fabric.prepareAction({
       intent: { capabilityId: semantic.id, input: { account_id: "acc_1" } },
       actor: humanActor,

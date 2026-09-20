@@ -10,29 +10,29 @@
 
 ## 1. Ownership model
 
-| Plane | Owner | Rule |
-|---|---|---|
-| **Spine Core** | Canonical business context + truth | Business Context (goals/KPIs/processes/risks), Entities (customers/people/systems), Work (decisions/actions/outcomes), Evidence, Governance, Reconciliation |
-| **Memory Fabric** | Recallable, relational, temporal context | Six kinds: contextual · semantic · episodic · temporal · graph · working. Providers hold rich contextual **copies** — never authoritative business state |
-| **Agent Home** | Runtime working state | Twin orchestration + continuity; scoped specialist runs |
-| **Fortress** | Trace + integrity evidence | Hashes, references, approvals, traces; retention-governed |
+| Plane             | Owner                                    | Rule                                                                                                                                                        |
+| ----------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Spine Core**    | Canonical business context + truth       | Business Context (goals/KPIs/processes/risks), Entities (customers/people/systems), Work (decisions/actions/outcomes), Evidence, Governance, Reconciliation |
+| **Memory Fabric** | Recallable, relational, temporal context | Six kinds: contextual · semantic · episodic · temporal · graph · working. Providers hold rich contextual **copies** — never authoritative business state    |
+| **Agent Home**    | Runtime working state                    | Twin orchestration + continuity; scoped specialist runs                                                                                                     |
+| **Fortress**      | Trace + integrity evidence               | Hashes, references, approvals, traces; retention-governed                                                                                                   |
 
-**The principle:** *Spine owns canonical business context and truth. The Memory Fabric makes that context recallable, relational, temporal, and usable by humans, Twins, and agents.*
+**The principle:** _Spine owns canonical business context and truth. The Memory Fabric makes that context recallable, relational, temporal, and usable by humans, Twins, and agents._
 
 **AI rented. Memory owned. Context retained. Truth governed.**
 
 ## 2. L1–L8 level model (memory planes by kind)
 
-| Level | Kind | Served by | Authority |
-|---|---|---|---|
-| L1 | Interaction | Memory Fabric (provider) | Non-authoritative |
-| L2 | Working Context | Memory Fabric (provider) | Non-authoritative |
-| L3 | Episodic Memory | Memory Fabric (provider) | Non-authoritative |
-| L4 | Semantic Context | Memory Fabric (provider) | Non-authoritative |
-| L5 | Evidence | Spine-governed memory (`memory_evidence`) | Governed — evidence refs required |
-| L6 | Governed Knowledge | Spine-governed memory (`memory_knowledge`, `memory_risk`, `memory_signal`, `memory_forecast`, `memory_kpi`) | Governed — approval required for promotion |
-| L7 | Canonical Business State | Spine Core native (`spine_*`) | Spine Core only |
-| L8 | Reconciled Truth | Spine Core native | Spine Core only |
+| Level | Kind                     | Served by                                                                                                   | Authority                                  |
+| ----- | ------------------------ | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| L1    | Interaction              | Memory Fabric (provider)                                                                                    | Non-authoritative                          |
+| L2    | Working Context          | Memory Fabric (provider)                                                                                    | Non-authoritative                          |
+| L3    | Episodic Memory          | Memory Fabric (provider)                                                                                    | Non-authoritative                          |
+| L4    | Semantic Context         | Memory Fabric (provider)                                                                                    | Non-authoritative                          |
+| L5    | Evidence                 | Spine-governed memory (`memory_evidence`)                                                                   | Governed — evidence refs required          |
+| L6    | Governed Knowledge       | Spine-governed memory (`memory_knowledge`, `memory_risk`, `memory_signal`, `memory_forecast`, `memory_kpi`) | Governed — approval required for promotion |
+| L7    | Canonical Business State | Spine Core native (`spine_*`)                                                                               | Spine Core only                            |
+| L8    | Reconciled Truth         | Spine Core native                                                                                           | Spine Core only                            |
 
 Provider-backed adapters may serve **L1–L4 only**. L5–L6 writes pass through
 promotion validation. L7–L8 are written only by the governed pipeline writers.
@@ -58,11 +58,11 @@ record without business context is a contract violation at `remember()`.
 
 ```ts
 interface BusinessContextEnvelope {
-  type: string;                 // e.g. "customer_renewal"
-  entityId?: string;            // e.g. "acme"
-  objectiveId?: string;         // e.g. "renewal_q3"
-  kpiId?: string;               // e.g. "net_retention"
-  workId?: string;              // e.g. "renewal_acme_2026"
+  type: string; // e.g. "customer_renewal"
+  entityId?: string; // e.g. "acme"
+  objectiveId?: string; // e.g. "renewal_q3"
+  kpiId?: string; // e.g. "net_retention"
+  workId?: string; // e.g. "renewal_acme_2026"
   processId?: string;
 }
 
@@ -70,29 +70,38 @@ interface MemoryRecord {
   id: string;
   tenantId: string;
   workspaceId?: string;
-  level: "L1"|"L2"|"L3"|"L4"|"L5"|"L6"|"L7"|"L8";
-  kind: "interaction"|"working"|"episodic"|"semantic"|"evidence"|"knowledge"
-      | "risk"|"signal"|"forecast"|"kpi";
-  content: string;              // "Acme renewal is at risk because of the unresolved billing dispute."
+  level: "L1" | "L2" | "L3" | "L4" | "L5" | "L6" | "L7" | "L8";
+  kind:
+    | "interaction"
+    | "working"
+    | "episodic"
+    | "semantic"
+    | "evidence"
+    | "knowledge"
+    | "risk"
+    | "signal"
+    | "forecast"
+    | "kpi";
+  content: string; // "Acme renewal is at risk because of the unresolved billing dispute."
   businessContext?: BusinessContextEnvelope;
   entityRefs: string[];
   workId?: string;
   objectiveId?: string;
   kpiRefs: string[];
-  evidenceRefs: string[];       // zendesk_ticket_1842, slack_thread_9281, invoice_inv_928
-  why?: string;                 // "billing dispute unresolved"
+  evidenceRefs: string[]; // zendesk_ticket_1842, slack_thread_9281, invoice_inv_928
+  why?: string; // "billing dispute unresolved"
   impact?: { description?: string; arrAtRisk?: number; currency?: string };
-  confidence?: number;          // 0..1
-  importance?: number;          // 0..1 retrieval weighting
-  sensitivity?: "public"|"internal"|"confidential"|"restricted";
+  confidence?: number; // 0..1
+  importance?: number; // 0..1 retrieval weighting
+  sensitivity?: "public" | "internal" | "confidential" | "restricted";
   temporal?: { validFrom?: string; validUntil?: string };
   governance?: { requiredApproval: boolean; policyRefs: string[]; approvedBy?: string };
-  nextAction?: string;          // "resolve billing dispute"
+  nextAction?: string; // "resolve billing dispute"
   ownerRef?: string;
-  source: string;               // generating surface: twin, slack-ingest, human
-  generatedBy: string;          // actor id
+  source: string; // generating surface: twin, slack-ingest, human
+  generatedBy: string; // actor id
   episodeId?: string;
-  status: "active"|"superseded"|"expired"|"rejected"|"corrected"|"promoted";
+  status: "active" | "superseded" | "expired" | "rejected" | "corrected" | "promoted";
   createdAt: string;
   updatedAt?: string;
 }
@@ -107,8 +116,8 @@ Outcome — not isolated sentences.
 
 ```ts
 interface MemoryProvider {
-  readonly id: string;                      // "mem0" | "zep" | "graphiti" | "letta" | "native-spine"
-  readonly levels: readonly ("L1"|"L2"|"L3"|"L4")[];  // L5+ is native/governed only
+  readonly id: string; // "mem0" | "zep" | "graphiti" | "letta" | "native-spine"
+  readonly levels: readonly ("L1" | "L2" | "L3" | "L4")[]; // L5+ is native/governed only
   remember(input: RememberInput): Promise<MemoryRef>;
   retrieve(input: RetrieveInput): Promise<MemoryRecord[]>;
   search(input: SearchInput): Promise<MemoryRecord[]>;
@@ -140,6 +149,7 @@ Business Context → Work / KPI / Risk / Decision
 ```
 
 **Invariants (enforced in `packages/memory`):**
+
 - `remember()` rejects records at L5+ from non-native providers.
 - Promotion to L5 requires ≥1 `evidenceRefs`.
 - Promotion to L6 requires `governance.approvedBy`.
@@ -149,7 +159,7 @@ Business Context → Work / KPI / Risk / Decision
 
 ## 7. Agentic Home context package
 
-Agent Home asks Core: *"What context does this work require?"* Core assembles
+Agent Home asks Core: _"What context does this work require?"_ Core assembles
 the **context package** (not chat history): Work → Business Context → Relevant
 Memory (Fabric, in context) → Evidence → Current State → KPI/Risk → Available
 Actions → Governance. Example (Acme renewal): work = renewal; business context
@@ -171,7 +181,7 @@ resolve billing dispute → Finance approval required.
 
 ## 9. Acceptance criteria
 
-1. A memory remembered via any provider adapter round-trips with its business context intact and retrievable *by context* (`retrieve({businessContext})`).
+1. A memory remembered via any provider adapter round-trips with its business context intact and retrievable _by context_ (`retrieve({businessContext})`).
 2. A record at L5 without evidence refs is rejected; L6 without approval is rejected; L7/L8 via a non-native adapter is rejected.
 3. Swapping the active provider (Mem0 → NativeSpine) changes no caller code and no record meaning.
 4. Fabric outage returns `degraded` with reasons — never an empty set that reads as "no memory."
@@ -190,3 +200,4 @@ Slack: "Acme billing dispute still unresolved, renewal in 18 days"
   → governed writer → Spine: renewal work flagged at-risk
   → context package for renewal_acme_2026 updated → Twin proposes contact Finance
   → Approve Twin Action → governed execution → reconciliation
+```

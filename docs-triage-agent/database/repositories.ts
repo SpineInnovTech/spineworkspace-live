@@ -3,7 +3,7 @@
  * Database access layer for document triage operations
  */
 
-import { Pool } from 'pg';
+import { Pool } from "pg";
 
 interface Document {
   id: string;
@@ -69,13 +69,13 @@ export class DocumentRepository {
   /**
    * Create a new document
    */
-  async create(document: Omit<Document, 'id' | 'created_at' | 'updated_at'>): Promise<Document> {
+  async create(document: Omit<Document, "id" | "created_at" | "updated_at">): Promise<Document> {
     const query = `
       INSERT INTO documents (content_hash, title, content, source_repo, source_path, is_duplicate, duplicate_of, enhancement_of, decision_version, status)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
       RETURNING *
     `;
-    
+
     const values = [
       document.content_hash,
       document.title,
@@ -86,7 +86,7 @@ export class DocumentRepository {
       document.duplicate_of || null,
       document.enhancement_of || null,
       document.decision_version,
-      document.status
+      document.status,
     ];
 
     const result = await this.pool.query(query, values);
@@ -97,7 +97,7 @@ export class DocumentRepository {
    * Find document by content hash
    */
   async findByHash(contentHash: string): Promise<Document | null> {
-    const query = 'SELECT * FROM documents WHERE content_hash = $1';
+    const query = "SELECT * FROM documents WHERE content_hash = $1";
     const result = await this.pool.query(query, [contentHash]);
     return result.rows[0] || null;
   }
@@ -106,7 +106,7 @@ export class DocumentRepository {
    * Find document by ID
    */
   async findById(id: string): Promise<Document | null> {
-    const query = 'SELECT * FROM documents WHERE id = $1';
+    const query = "SELECT * FROM documents WHERE id = $1";
     const result = await this.pool.query(query, [id]);
     return result.rows[0] || null;
   }
@@ -131,12 +131,12 @@ export class DocumentRepository {
     `;
 
     const result = await this.pool.query(query, [embedding, limit]);
-    
+
     return result.rows
-      .filter(row => row.similarity >= threshold)
-      .map(row => ({
+      .filter((row) => row.similarity >= threshold)
+      .map((row) => ({
         ...row,
-        similarity: parseFloat(row.similarity)
+        similarity: parseFloat(row.similarity),
       }));
   }
 
@@ -144,9 +144,9 @@ export class DocumentRepository {
    * Update document
    */
   async update(id: string, updates: Partial<Document>): Promise<Document> {
-    const fields = Object.keys(updates).filter(key => key !== 'id');
+    const fields = Object.keys(updates).filter((key) => key !== "id");
     const values = Object.values(updates);
-    const setClause = fields.map((field, index) => `${field} = $${index + 2}`).join(', ');
+    const setClause = fields.map((field, index) => `${field} = $${index + 2}`).join(", ");
 
     const query = `
       UPDATE documents
@@ -162,7 +162,7 @@ export class DocumentRepository {
   /**
    * Create evolution record
    */
-  async createEvolution(evolution: Omit<Evolution, 'id' | 'changed_at'>): Promise<void> {
+  async createEvolution(evolution: Omit<Evolution, "id" | "changed_at">): Promise<void> {
     const query = `
       INSERT INTO document_evolution (document_id, previous_version_id, change_type, change_summary, similarity_score, changed_at)
       VALUES ($1, $2, $3, $4, $5, $6)
@@ -174,7 +174,7 @@ export class DocumentRepository {
       evolution.change_type,
       evolution.change_summary,
       evolution.similarity_score || null,
-      evolution.changed_at
+      evolution.changed_at,
     ]);
   }
 
@@ -208,7 +208,9 @@ export class DocumentRepository {
   /**
    * Create decision
    */
-  async createDecision(decision: Omit<Decision, 'id' | 'first_seen_at' | 'last_updated_at' | 'is_active'>): Promise<Decision> {
+  async createDecision(
+    decision: Omit<Decision, "id" | "first_seen_at" | "last_updated_at" | "is_active">
+  ): Promise<Decision> {
     const query = `
       INSERT INTO decisions (decision_key, current_value, document_id, version, first_seen_at, last_updated_at, is_active)
       VALUES ($1, $2, $3, $4, NOW(), NOW(), true)
@@ -219,7 +221,7 @@ export class DocumentRepository {
       decision.decisionKey,
       decision.currentValue,
       decision.documentId,
-      decision.version
+      decision.version,
     ]);
 
     return result.rows[0];
@@ -253,7 +255,7 @@ export class DocumentRepository {
       decision.currentValue,
       decision.documentId,
       decision.version,
-      decision.lastUpdatedAt
+      decision.lastUpdatedAt,
     ]);
 
     return result.rows[0];
@@ -262,7 +264,9 @@ export class DocumentRepository {
   /**
    * Create decision history entry
    */
-  async createDecisionHistory(history: Omit<DecisionHistoryEntry, 'id' | 'changed_at'>): Promise<void> {
+  async createDecisionHistory(
+    history: Omit<DecisionHistoryEntry, "id" | "changed_at">
+  ): Promise<void> {
     const query = `
       INSERT INTO decision_history (decision_id, version, value, document_id, replaced_by, change_reason, changed_at)
       VALUES ($1, $2, $3, $4, $5, $6, NOW())
@@ -274,7 +278,7 @@ export class DocumentRepository {
       history.value,
       history.documentId,
       history.replacedBy || null,
-      history.changeReason || null
+      history.changeReason || null,
     ]);
   }
 

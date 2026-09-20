@@ -12,9 +12,9 @@ the Business Contextual Spine Fabric. It has **zero presence** in the repository
 `services`, `packages`, `apps` or `contracts`.
 
 The nearest existing construct is the `personal` memory namespace in
-`packages/hermes-spine-memory`. That is a memory *store*: a place to put records. A contextual
+`packages/hermes-spine-memory`. That is a memory _store_: a place to put records. A contextual
 spine is more than storage — it is the substrate that holds a participant's priorities, active
-work, unfinished threads and what currently matters to them, and that can be *projected* into a
+work, unfinished threads and what currently matters to them, and that can be _projected_ into a
 workbench the way the Business Spine is.
 
 Without it, "what matters to this user right now" has nowhere canonical to live, and the Human

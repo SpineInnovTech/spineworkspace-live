@@ -31,9 +31,7 @@ export interface BudgetsAdapterProps {
 // spent ÷ allocated; both render only when the record authorizes them.
 // No over/under-budget verdict is inferred.
 export function BudgetsAdapter(props: BudgetsAdapterProps) {
-  const budgets = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "budget"
-  );
+  const budgets = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "budget");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty budgets" className="rounded-lg border p-4 text-sm">
@@ -104,7 +102,12 @@ export function BudgetsAdapter(props: BudgetsAdapterProps) {
                     </div>
                   </td>
                   <td className="p-3 font-mono text-xs">
-                    {formatEntityCurrency(entity, "allocated", "budget_allocated", "budgetAllocated")}
+                    {formatEntityCurrency(
+                      entity,
+                      "allocated",
+                      "budget_allocated",
+                      "budgetAllocated"
+                    )}
                   </td>
                   <td className="p-3 font-mono text-xs">
                     {formatEntityCurrency(entity, "spent", "actual_spent", "actualSpent")}
@@ -116,7 +119,8 @@ export function BudgetsAdapter(props: BudgetsAdapterProps) {
                     {utilization !== null ? `${utilization}%` : NOT_AVAILABLE}
                   </td>
                   <td className="p-3 text-xs text-muted-foreground">
-                    {metadataText(entity, "period", "time_period", "fiscal_period") ?? NOT_AVAILABLE}
+                    {metadataText(entity, "period", "time_period", "fiscal_period") ??
+                      NOT_AVAILABLE}
                   </td>
                   <td className="p-3">
                     <SignalPill signals={signalsForEntity(entity, props.signals)} />

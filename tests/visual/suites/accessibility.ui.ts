@@ -53,10 +53,13 @@ test.describe("Accessibility — WCAG A/AA", () => {
     test(`${name} — no WCAG A/AA violations`, async ({ page }) => {
       if (fixture) {
         const f = getProjectionFixture(fixture)!;
-        await page.addInitScript((p) => {
-          window.__WORKBENCH_PROJECTION__ = p;
-          window.__WORKBENCH_QA_MODE__ = true;
-        }, f.projection as unknown as Record<string, unknown>);
+        await page.addInitScript(
+          (p) => {
+            window.__WORKBENCH_PROJECTION__ = p;
+            window.__WORKBENCH_QA_MODE__ = true;
+          },
+          f.projection as unknown as Record<string, unknown>
+        );
       }
       await page.goto(route);
       await page.waitForLoadState("networkidle");

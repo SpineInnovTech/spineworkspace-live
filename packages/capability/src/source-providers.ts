@@ -56,7 +56,7 @@ export interface CapabilityRouteLookup {
  * ToolCapability.sourceKind overrides this whenever present.
  */
 export type ConnectionSourceClassifier = (
-  connection: Connection,
+  connection: Connection
 ) => Extract<CapabilitySource, "managed" | "iw-native"> | null;
 
 /**
@@ -121,7 +121,7 @@ export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
   constructor(
     private readonly metadata: CapabilityMetadataLookup,
     private readonly bindings: ConnectionBindingLookup,
-    private readonly routes: CapabilityRouteLookup,
+    private readonly routes: CapabilityRouteLookup
   ) {}
 
   async discover(input: ResolveCapabilityInput): Promise<SourceDiscoveryResult> {
@@ -143,7 +143,7 @@ export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
     ]);
 
     const tools = allTools.filter(
-      (tool) => tool.enabled && (!tool.sourceKind || tool.sourceKind === "host"),
+      (tool) => tool.enabled && (!tool.sourceKind || tool.sourceKind === "host")
     );
     const discoveries: SourceDiscovery[] = [];
 
@@ -156,7 +156,7 @@ export class HostCapabilitySourceProvider implements CapabilitySourceProvider {
       const bindingRoutes = routes.filter(
         (route) =>
           route.capabilityId === input.intent.capabilityId &&
-          route.connectionBindingId === binding.id,
+          route.connectionBindingId === binding.id
       );
 
       for (const route of bindingRoutes) {
@@ -197,7 +197,7 @@ export class ManagedCapabilitySourceProvider implements CapabilitySourceProvider
   constructor(
     private readonly metadata: CapabilityMetadataLookup,
     private readonly connections: ConnectionLookup,
-    private readonly classify: ConnectionSourceClassifier,
+    private readonly classify: ConnectionSourceClassifier
   ) {}
 
   async discover(input: ResolveCapabilityInput): Promise<SourceDiscoveryResult> {
@@ -207,7 +207,7 @@ export class ManagedCapabilitySourceProvider implements CapabilitySourceProvider
       this.connections,
       this.classify,
       input,
-      "host_api",
+      "host_api"
     );
   }
 }
@@ -220,7 +220,7 @@ export class IWNativeCapabilitySourceProvider implements CapabilitySourceProvide
   constructor(
     private readonly metadata: CapabilityMetadataLookup,
     private readonly connections: ConnectionLookup,
-    private readonly classify: ConnectionSourceClassifier,
+    private readonly classify: ConnectionSourceClassifier
   ) {}
 
   async discover(input: ResolveCapabilityInput): Promise<SourceDiscoveryResult> {
@@ -230,7 +230,7 @@ export class IWNativeCapabilitySourceProvider implements CapabilitySourceProvide
       this.connections,
       this.classify,
       input,
-      "native_oauth",
+      "native_oauth"
     );
   }
 }
@@ -241,7 +241,7 @@ async function discoverOperationalConnections(
   connections: ConnectionLookup,
   classify: ConnectionSourceClassifier,
   input: ResolveCapabilityInput,
-  defaultTransport: CapabilityTransport,
+  defaultTransport: CapabilityTransport
 ): Promise<SourceDiscoveryResult> {
   const [semanticCapability, allTools, available] = await Promise.all([
     metadata.getSemantic(input.intent.capabilityId),
@@ -293,7 +293,8 @@ async function discoverOperationalConnections(
 }
 
 function bindingIsDiscoverable(binding: ConnectionBinding, input: ResolveCapabilityInput): boolean {
-  if (binding.tenantId !== input.tenantId || binding.workspaceId !== input.workspaceId) return false;
+  if (binding.tenantId !== input.tenantId || binding.workspaceId !== input.workspaceId)
+    return false;
   if (binding.health !== "healthy") return false;
   if (input.intent.connectionId && binding.id !== input.intent.connectionId) return false;
   if (input.intent.preferredProvider && binding.provider !== input.intent.preferredProvider) {
@@ -305,7 +306,7 @@ function bindingIsDiscoverable(binding: ConnectionBinding, input: ResolveCapabil
 function selectHostTool(
   tools: readonly ToolCapability[],
   binding: ConnectionBinding,
-  route: CapabilityRouteDescriptor,
+  route: CapabilityRouteDescriptor
 ): ToolCapability | undefined {
   return tools.find((tool) => {
     if (binding.provider && tool.provider !== binding.provider) return false;

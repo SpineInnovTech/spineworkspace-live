@@ -5,8 +5,8 @@ import { ArrowRight, Network, ShieldCheck, GitMerge, Cpu, Lock, RefreshCw } from
 
 export const metadata: Metadata = {
   title: "Spine Network | IntegrateWise",
-    description:
-      "The connected engine behind SpineWorkspace. One governed context layer across authorized applications, agents, knowledge, memory, and operational capabilities.",
+  description:
+    "The connected engine behind SpineWorkspace. One governed context layer across authorized applications, agents, knowledge, memory, and operational capabilities.",
 };
 
 const SPINE_CAPABILITIES = [

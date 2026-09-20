@@ -100,15 +100,15 @@ These should be consolidated from existing material where possible; do not creat
 
 ## Required actions
 
-| Priority | Owner | Action |
-|---|---|---|
-| P0 | Founder / Architecture | Resolve the remaining Business Context → Objectives → Goals → KPIs → Work contract and record it as an ADR-backed canonical contract. |
-| P0 | Security / Identity | Decide and document the Clerk/Descope/One Auth layering state. |
-| P0 | Platform | Define Activation Bridge and Discovery bootstrap contracts or explicitly map the existing implementations to those canonical concepts. |
-| P0 | Spine / Memory | Close the three-continuity-scope implementation gap. |
-| P1 | Projection Platform | Verify the MCP/Projection L1 read path end to end. |
-| P1 | Product / Frontend | Finish the Projection/View terminology consolidation and keep AI Workbench as the canonical user-facing AI surface. |
-| P1 | Documentation Owner | Synchronize these evidence changes into the Coda Canonical Document Register when interactive Coda access is available; do not infer approval from repository state. |
+| Priority | Owner                  | Action                                                                                                                                                               |
+| -------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0       | Founder / Architecture | Resolve the remaining Business Context → Objectives → Goals → KPIs → Work contract and record it as an ADR-backed canonical contract.                                |
+| P0       | Security / Identity    | Decide and document the Clerk/Descope/One Auth layering state.                                                                                                       |
+| P0       | Platform               | Define Activation Bridge and Discovery bootstrap contracts or explicitly map the existing implementations to those canonical concepts.                               |
+| P0       | Spine / Memory         | Close the three-continuity-scope implementation gap.                                                                                                                 |
+| P1       | Projection Platform    | Verify the MCP/Projection L1 read path end to end.                                                                                                                   |
+| P1       | Product / Frontend     | Finish the Projection/View terminology consolidation and keep AI Workbench as the canonical user-facing AI surface.                                                  |
+| P1       | Documentation Owner    | Synchronize these evidence changes into the Coda Canonical Document Register when interactive Coda access is available; do not infer approval from repository state. |
 
 ## Maintenance rule
 

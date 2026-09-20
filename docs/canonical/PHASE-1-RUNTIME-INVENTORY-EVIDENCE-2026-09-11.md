@@ -26,12 +26,12 @@ Both were untracked when this survey began and therefore are **not part of sourc
 
 Evidence maturity follows the controlled vocabulary in `.kiro/steering/integratewise-runtime-conformance.md`:
 
-| Maturity | Meaning |
-|---|---|
-| **Documented** | Architecture or a contract exists in current documentation. |
-| **Code present** | An implementation surface exists at the exact audited SHA. |
-| **Statically verified** | Relevant build, type, schema, dependency, or architecture checks pass. |
-| **Runtime verified** | Behavior is demonstrated in a named environment with traceable evidence tied to the deployed artifact. |
+| Maturity                 | Meaning                                                                                                                       |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Documented**           | Architecture or a contract exists in current documentation.                                                                   |
+| **Code present**         | An implementation surface exists at the exact audited SHA.                                                                    |
+| **Statically verified**  | Relevant build, type, schema, dependency, or architecture checks pass.                                                        |
+| **Runtime verified**     | Behavior is demonstrated in a named environment with traceable evidence tied to the deployed artifact.                        |
 | **Production certified** | Required positive, negative, failure, recovery, security, and reconciliation scenarios pass under production-like conditions. |
 
 `Deployment-declared` and `probe-observed` are report-local evidence dimensions, not maturity states. A manifest can be deployment-declared without a provider resource existing; a DNS/HTTP response can be probe-observed without being attributable to the audited SHA. No conformance gate reached **Runtime verified** or **Production certified** during this pass.
@@ -91,27 +91,27 @@ This pass performed no deployment, database mutation, queue publication, externa
 
 ### 4.1 Source identity
 
-| Item | Evidence | Result |
-|---|---|---|
-| Local HEAD | `git rev-parse HEAD` | `d4203efaf9997c5162d374a330febd295a58046f` |
-| Remote main | `git ls-remote origin refs/heads/main` | Same SHA as local HEAD |
-| Tree | `git rev-parse HEAD^{tree}` | `16c220abbd1d55ea5016dc64ead230487276ce18` |
-| Branch | `git branch --show-current` | `main` |
-| Tag at HEAD | `git tag --points-at HEAD` | None |
-| Nearest description | `git describe --tags --always --dirty` | `v0-descope-foundation-761-gd4203efa` |
-| Baseline dirty state | `git status --short` | Only two untracked steering files before this report |
+| Item                 | Evidence                               | Result                                               |
+| -------------------- | -------------------------------------- | ---------------------------------------------------- |
+| Local HEAD           | `git rev-parse HEAD`                   | `d4203efaf9997c5162d374a330febd295a58046f`           |
+| Remote main          | `git ls-remote origin refs/heads/main` | Same SHA as local HEAD                               |
+| Tree                 | `git rev-parse HEAD^{tree}`            | `16c220abbd1d55ea5016dc64ead230487276ce18`           |
+| Branch               | `git branch --show-current`            | `main`                                               |
+| Tag at HEAD          | `git tag --points-at HEAD`             | None                                                 |
+| Nearest description  | `git describe --tags --always --dirty` | `v0-descope-foundation-761-gd4203efa`                |
+| Baseline dirty state | `git status --short`                   | Only two untracked steering files before this report |
 
 ### 4.2 Current-SHA automation evidence
 
-| Evidence search | Result | Interpretation |
-|---|---|---|
-| GitHub Actions runs returned for `d4203ef` | One run: `34596037051`, `startup_failure` | No workflow jobs completed for the current SHA. |
-| Current-SHA artifacts returned | `0` | No accessible deployable or evidence artifact is tied to the SHA. |
-| Check runs returned | Mintlify Deployment: `skipped` | Not build, runtime, or deployment evidence. |
-| Successful CI record for current SHA | None found | Static quality of the current merge is not certified by accessible GitHub CI evidence. |
-| Worker release correlation for current SHA | None found | No accessible source-to-Worker correlation evidence. |
-| Pages release correlation for current SHA | None found | No accessible source-to-frontend correlation evidence. |
-| Live-verification correlation for current SHA | None found | No accessible current-SHA runtime proof. |
+| Evidence search                               | Result                                    | Interpretation                                                                         |
+| --------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------- |
+| GitHub Actions runs returned for `d4203ef`    | One run: `34596037051`, `startup_failure` | No workflow jobs completed for the current SHA.                                        |
+| Current-SHA artifacts returned                | `0`                                       | No accessible deployable or evidence artifact is tied to the SHA.                      |
+| Check runs returned                           | Mintlify Deployment: `skipped`            | Not build, runtime, or deployment evidence.                                            |
+| Successful CI record for current SHA          | None found                                | Static quality of the current merge is not certified by accessible GitHub CI evidence. |
+| Worker release correlation for current SHA    | None found                                | No accessible source-to-Worker correlation evidence.                                   |
+| Pages release correlation for current SHA     | None found                                | No accessible source-to-frontend correlation evidence.                                 |
+| Live-verification correlation for current SHA | None found                                | No accessible current-SHA runtime proof.                                               |
 
 The latest successful records are historical only:
 
@@ -150,12 +150,12 @@ At the audited SHA, the source tree contains:
 
 Within the 47-file Wrangler scope, parser/entrypoint classification found:
 
-| Category | Files | Meaning |
-|---|---:|---|
-| Valid root executable entry | 24 | TOML parses and has a root-level `main` or assets entry. |
-| Mis-scoped entry fields | 20 | TOML parses, but `main`/compatibility fields are nested under `[observability.traces]` rather than the root; `services/continuity/wrangler.toml` is a canonical-target example. |
-| Invalid TOML | 2 | `services/govern/wrangler.toml` and `wrangler.dev.toml` fail parsing. |
-| No executable entry | 1 | Root `wrangler.toml` has no root `main` or assets entry. |
+| Category                    | Files | Meaning                                                                                                                                                                         |
+| --------------------------- | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Valid root executable entry |    24 | TOML parses and has a root-level `main` or assets entry.                                                                                                                        |
+| Mis-scoped entry fields     |    20 | TOML parses, but `main`/compatibility fields are nested under `[observability.traces]` rather than the root; `services/continuity/wrangler.toml` is a canonical-target example. |
+| Invalid TOML                |     2 | `services/govern/wrangler.toml` and `wrangler.dev.toml` fail parsing.                                                                                                           |
+| No executable entry         |     1 | Root `wrangler.toml` has no root `main` or assets entry.                                                                                                                        |
 
 These are reproducible **source-file/configuration counts**, not provider-resource totals. Direct application/service manifests count immediate manifest-bearing children of `apps/` and `services/`; workspace candidates are package-side candidates rather than all positive workspace-glob matches. The release validator's lexical `^main` check does not establish TOML parse validity or root-level entrypoint scope. Provider-side scripts, versions, and attachments remain unverified.
 
@@ -174,20 +174,20 @@ The source nevertheless contains direct Worker routes, alternate gateway/base UR
 
 `scripts/release/deploy-platform.sh` targets the following deployment order when executed; this table does not establish that any attempt completed or that the named provider resources exist:
 
-| Order | Service | Customer-zero Worker | External Worker |
-|---:|---|---|---|
-| 1 | pipeline | `pipeline-test` | `pipeline-prod` |
-| 2 | connector | `connector-test` | `connector-prod` |
-| 3 | mcp-connector | `mcp-connector-test` | `mcp-connector-prod` |
-| 4 | connector-sync | `connector-sync-test` | `connector-sync-prod` |
-| 5 | knowledge | `knowledge-test` | `knowledge-prod` |
-| 6 | continuity | `continuity-test` | `continuity-prod` |
-| 7 | intelligence | `intelligence-test` | `intelligence-prod` |
-| 8 | iw-agent-runtime | `iw-agent-runtime-test` | `iw-agent-runtime-prod` |
-| 9 | hermes | `integratewise-hermes-test` | `integratewise-hermes-prod` |
-| 10 | workflow | `workflow-test` | `workflow-prod` |
-| 11 | mcp-pool | `integratewise-mcp-pool-test` | `integratewise-mcp-pool-prod` |
-| 12 | gateway | `gateway-test` | `gateway-prod` |
+| Order | Service          | Customer-zero Worker          | External Worker               |
+| ----: | ---------------- | ----------------------------- | ----------------------------- |
+|     1 | pipeline         | `pipeline-test`               | `pipeline-prod`               |
+|     2 | connector        | `connector-test`              | `connector-prod`              |
+|     3 | mcp-connector    | `mcp-connector-test`          | `mcp-connector-prod`          |
+|     4 | connector-sync   | `connector-sync-test`         | `connector-sync-prod`         |
+|     5 | knowledge        | `knowledge-test`              | `knowledge-prod`              |
+|     6 | continuity       | `continuity-test`             | `continuity-prod`             |
+|     7 | intelligence     | `intelligence-test`           | `intelligence-prod`           |
+|     8 | iw-agent-runtime | `iw-agent-runtime-test`       | `iw-agent-runtime-prod`       |
+|     9 | hermes           | `integratewise-hermes-test`   | `integratewise-hermes-prod`   |
+|    10 | workflow         | `workflow-test`               | `workflow-prod`               |
+|    11 | mcp-pool         | `integratewise-mcp-pool-test` | `integratewise-mcp-pool-prod` |
+|    12 | gateway          | `gateway-test`                | `gateway-prod`                |
 
 Both static release validators passed:
 
@@ -219,44 +219,44 @@ No active canonical source declaration for Hyperdrive, browser-rendering, Analyt
 
 ### 5.4 Material declaration mismatches
 
-| Priority | Area | Source evidence | Consequence |
-|---|---|---|---|
-| P0 | Connector production | Prod loses all downstream service bindings declared in test/top-level config. | Canonical connector execution can deploy without required internal dependencies. |
-| P0 | Agent Runtime production | Prod omits AI, seven Durable Objects, five service bindings, and runtime security/config fields. | The declared production Agent Runtime is not equivalent to test/dev and cannot establish OmniRoute/agent execution. |
-| P0 | Hermes MCP Pool | Intended env-specific `MCP_POOL` entries are scoped as root `[[services]]`, not env service tables. | Approved MCP execution can fail because the runtime binding is absent. |
-| P0 | MCP Pool targets | Spine/Continuity/provider/task target names conflict with declared canonical/environment names. | Readiness/invocation can bind to nonexistent or cross-environment Workers. |
-| P0 | Release closure | Pool/Gateway bind services not deployed by the canonical 12, including Provider/Integration/Task management and a separate Spine Worker. | A clean canonical release is not self-contained. |
-| P0 | Wrangler parse/entrypoint integrity | Of 47 scoped configs, 20 mis-scope entrypoint fields under `[observability.traces]`, two fail TOML parsing, and one has no entrypoint; the validator uses a lexical root-line check. | Release validation can pass without establishing deployable Wrangler configuration. |
-| P0 | Govern | Attempted prod section is malformed and Govern is not in the canonical 12 although MCP Connector/Hermes depend on it. | Governance service availability cannot be assumed. |
-| P1 | Connector Sync | Remote envs omit queue, KV, and scheduler DO declarations; target names conflict with callers. | Sync/scheduling and outcome closure can be absent or misbound. |
-| P1 | Pipeline | Remote envs omit top-level AI and cache aliases; multiple logical bindings alias physical namespaces. | Behavior differs by environment; state boundaries are unclear. |
-| P1 | Knowledge/Intelligence | Test and prod share Vectorize/AI Search/Workflow names in source. | Environment isolation is not demonstrated. |
-| P1 | Workflow | Test aliases analytics DB to Spine DB; caller target names differ from canonical connector-sync names. | State-plane separation and binding closure are at risk. |
-| P1 | Gateway | Gateway binds 29/30 services, many noncanonical, missing, placeholder, or differently named. | Readiness and route closure cannot be inferred from the canonical release. |
-| P1 | Release workflow/operator UI | `.github/workflows/deploy-workers.yml` individual-service choices and its displayed sequence omit `iw-agent-runtime`, `hermes`, and `mcp-pool`; validator help text also says nine, while `core` dispatch reaches the 12-target script and validator array. | Core and individual/operator-facing release surfaces communicate different release closures. |
-| P1 | Cleanup workflow | Keep names conflict with canonical prod names and deletion logic can remove unknown route-less Workers. | A cleanup run can delete required canonical Workers. |
-| P2 | Public exposure | Several route-less internal Workers do not explicitly set `workers_dev=false`. | Static config does not prove they are private. |
+| Priority | Area                                | Source evidence                                                                                                                                                                                                                                             | Consequence                                                                                                         |
+| -------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| P0       | Connector production                | Prod loses all downstream service bindings declared in test/top-level config.                                                                                                                                                                               | Canonical connector execution can deploy without required internal dependencies.                                    |
+| P0       | Agent Runtime production            | Prod omits AI, seven Durable Objects, five service bindings, and runtime security/config fields.                                                                                                                                                            | The declared production Agent Runtime is not equivalent to test/dev and cannot establish OmniRoute/agent execution. |
+| P0       | Hermes MCP Pool                     | Intended env-specific `MCP_POOL` entries are scoped as root `[[services]]`, not env service tables.                                                                                                                                                         | Approved MCP execution can fail because the runtime binding is absent.                                              |
+| P0       | MCP Pool targets                    | Spine/Continuity/provider/task target names conflict with declared canonical/environment names.                                                                                                                                                             | Readiness/invocation can bind to nonexistent or cross-environment Workers.                                          |
+| P0       | Release closure                     | Pool/Gateway bind services not deployed by the canonical 12, including Provider/Integration/Task management and a separate Spine Worker.                                                                                                                    | A clean canonical release is not self-contained.                                                                    |
+| P0       | Wrangler parse/entrypoint integrity | Of 47 scoped configs, 20 mis-scope entrypoint fields under `[observability.traces]`, two fail TOML parsing, and one has no entrypoint; the validator uses a lexical root-line check.                                                                        | Release validation can pass without establishing deployable Wrangler configuration.                                 |
+| P0       | Govern                              | Attempted prod section is malformed and Govern is not in the canonical 12 although MCP Connector/Hermes depend on it.                                                                                                                                       | Governance service availability cannot be assumed.                                                                  |
+| P1       | Connector Sync                      | Remote envs omit queue, KV, and scheduler DO declarations; target names conflict with callers.                                                                                                                                                              | Sync/scheduling and outcome closure can be absent or misbound.                                                      |
+| P1       | Pipeline                            | Remote envs omit top-level AI and cache aliases; multiple logical bindings alias physical namespaces.                                                                                                                                                       | Behavior differs by environment; state boundaries are unclear.                                                      |
+| P1       | Knowledge/Intelligence              | Test and prod share Vectorize/AI Search/Workflow names in source.                                                                                                                                                                                           | Environment isolation is not demonstrated.                                                                          |
+| P1       | Workflow                            | Test aliases analytics DB to Spine DB; caller target names differ from canonical connector-sync names.                                                                                                                                                      | State-plane separation and binding closure are at risk.                                                             |
+| P1       | Gateway                             | Gateway binds 29/30 services, many noncanonical, missing, placeholder, or differently named.                                                                                                                                                                | Readiness and route closure cannot be inferred from the canonical release.                                          |
+| P1       | Release workflow/operator UI        | `.github/workflows/deploy-workers.yml` individual-service choices and its displayed sequence omit `iw-agent-runtime`, `hermes`, and `mcp-pool`; validator help text also says nine, while `core` dispatch reaches the 12-target script and validator array. | Core and individual/operator-facing release surfaces communicate different release closures.                        |
+| P1       | Cleanup workflow                    | Keep names conflict with canonical prod names and deletion logic can remove unknown route-less Workers.                                                                                                                                                     | A cleanup run can delete required canonical Workers.                                                                |
+| P2       | Public exposure                     | Several route-less internal Workers do not explicitly set `workers_dev=false`.                                                                                                                                                                              | Static config does not prove they are private.                                                                      |
 
 ## 6. Public runtime observations
 
 These are timestamped public DNS/HTTP probe results collected at `2026-09-11T13:33:46Z`. They are report-local observations—not maturity states—and are not attributable to `d4203ef` because responses expose no SHA and provider deployment records are unavailable. A DNS or HTTP failure from this probe position does not establish that a provider route or service is absent.
 
-| Endpoint | Timestamped probe result | Bounded interpretation |
-|---|---|---|
-| `gateway.integratewise.ai/health` | DNS resolution failed; HTTP probe recorded `000`. | Application health and provider-route state unverified. |
-| `gateway.test.integratewise.ai/health` | Cloudflare managed-challenge `403`. | Edge reachable; application health not observed. |
-| `gateway.test.integratewise.ai/health/ready` | Cloudflare managed-challenge `403`. | Dependency readiness not observed. |
-| `gateway.dev.integratewise.ai/health` | Cloudflare managed-challenge `403`. | Edge reachable; application health not observed. |
-| `pipeline.integratewise.ai/health` | Cloudflare managed-challenge `403`. | Edge reachable; application health not observed. |
-| `pipeline.test.integratewise.ai/health` | Cloudflare managed-challenge `403`. | Edge reachable; application health not observed. |
-| `intelligence.integratewise.ai/health` | DNS resolution failed; HTTP probe recorded `000`. | Application health and provider-route state unverified. |
-| `intelligence.test.integratewise.ai/health` | Cloudflare managed-challenge `403`. | Edge reachable; application health not observed. |
-| `mcp.integratewise.ai/health` | Cloudflare managed-challenge `403`. | Edge reachable; application health not observed. |
-| `mcp.integratewise.ai/.well-known/oauth-protected-resource` | `200 application/json`; metadata reports `private_alpha`. | Protected-resource metadata observed only; activation not proved. |
-| `auth.integratewise.ai/.well-known/jwks.json` | Cloudflare `522`. | JWKS was not retrieved from this probe; cause and provider state unverified. |
-| `mcp.test.integratewise.ai/.well-known/oauth-protected-resource` | `200 application/json`; metadata reports `private_alpha`. | Protected-resource metadata observed only; activation not proved. |
-| `auth.test.integratewise.ai/.well-known/jwks.json` | DNS resolution failed; HTTP probe recorded `000`. | JWKS and provider-route state unverified. |
-| `integratewise.ai/` | Cloudflare managed-challenge `403`. | Edge reachable; frontend readiness not observed. |
+| Endpoint                                                         | Timestamped probe result                                  | Bounded interpretation                                                       |
+| ---------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `gateway.integratewise.ai/health`                                | DNS resolution failed; HTTP probe recorded `000`.         | Application health and provider-route state unverified.                      |
+| `gateway.test.integratewise.ai/health`                           | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
+| `gateway.test.integratewise.ai/health/ready`                     | Cloudflare managed-challenge `403`.                       | Dependency readiness not observed.                                           |
+| `gateway.dev.integratewise.ai/health`                            | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
+| `pipeline.integratewise.ai/health`                               | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
+| `pipeline.test.integratewise.ai/health`                          | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
+| `intelligence.integratewise.ai/health`                           | DNS resolution failed; HTTP probe recorded `000`.         | Application health and provider-route state unverified.                      |
+| `intelligence.test.integratewise.ai/health`                      | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
+| `mcp.integratewise.ai/health`                                    | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
+| `mcp.integratewise.ai/.well-known/oauth-protected-resource`      | `200 application/json`; metadata reports `private_alpha`. | Protected-resource metadata observed only; activation not proved.            |
+| `auth.integratewise.ai/.well-known/jwks.json`                    | Cloudflare `522`.                                         | JWKS was not retrieved from this probe; cause and provider state unverified. |
+| `mcp.test.integratewise.ai/.well-known/oauth-protected-resource` | `200 application/json`; metadata reports `private_alpha`. | Protected-resource metadata observed only; activation not proved.            |
+| `auth.test.integratewise.ai/.well-known/jwks.json`               | DNS resolution failed; HTTP probe recorded `000`.         | JWKS and provider-route state unverified.                                    |
+| `integratewise.ai/`                                              | Cloudflare managed-challenge `403`.                       | Edge reachable; frontend readiness not observed.                             |
 
 The observed challenge policy blocks unattended application-health evaluation from this probe position. A production health contract should use an authenticated machine probe or a minimal non-sensitive liveness endpoint with an explicitly reviewed edge policy.
 
@@ -425,14 +425,14 @@ At the recorded probe timestamp, production and test protected-resource metadata
 
 ### 9.1 Source surfaces present
 
-| Surface | Evidence | Maturity |
-|---|---|---|
-| OmniRoute request/profile contract | `packages/model-gateway/src/omni-route-adapter.ts` | Code present |
-| Local profile resolver | `packages/model-gateway/src/local-omni-route.ts` | Code present; selects names only |
-| OpenAI-compatible OmniRoute HTTP client | `packages/model-gateway/src/providers/omniroute.ts` | Code present; no deployed consumer proved |
-| Agent Runtime AI SDK adapter | `services/iw-agent-runtime/src/ai-sdk-adapter.ts` | Code present; default local endpoint `127.0.0.1:20128` |
-| Model routing policy YAML | `infrastructure/config/models.yaml` | Documented; no runtime loader found |
-| Developer MCP declaration | `.mcp.json` | Tracked developer configuration; not deployment proof |
+| Surface                                 | Evidence                                            | Maturity                                               |
+| --------------------------------------- | --------------------------------------------------- | ------------------------------------------------------ |
+| OmniRoute request/profile contract      | `packages/model-gateway/src/omni-route-adapter.ts`  | Code present                                           |
+| Local profile resolver                  | `packages/model-gateway/src/local-omni-route.ts`    | Code present; selects names only                       |
+| OpenAI-compatible OmniRoute HTTP client | `packages/model-gateway/src/providers/omniroute.ts` | Code present; no deployed consumer proved              |
+| Agent Runtime AI SDK adapter            | `services/iw-agent-runtime/src/ai-sdk-adapter.ts`   | Code present; default local endpoint `127.0.0.1:20128` |
+| Model routing policy YAML               | `infrastructure/config/models.yaml`                 | Documented; no runtime loader found                    |
+| Developer MCP declaration               | `.mcp.json`                                         | Tracked developer configuration; not deployment proof  |
 
 ### 9.2 Audited-source wiring
 
@@ -472,16 +472,16 @@ Available runtime evidence is insufficient:
 
 ## 10. Security and governance findings
 
-| Priority | Finding | Required disposition |
-|---|---|---|
-| P0 | Static inspection found at least five distinct credential-shaped literals replicated across tracked configuration, source, script, export/snapshot, and documentation files. Representative locations include `.envrc`, `.kiro/settings/mcp.json`, `.mcp.json`, MCP export files, `services/intelligence/src/agents/specialized/twin-orchestrator.ts`, `scripts/merge-mcp-configs.sh`, and docs/snapshots. Values are intentionally omitted; active validity was not tested, and the extent of reachable-history persistence/exposure has not yet been bounded. | Determine validity without reproducing values; revoke/rotate any live credentials; replace with managed references; remove every tracked copy and scrub history as appropriate. |
-| P0 | OAuth activation is not demonstrated from observed endpoints: the production JWKS probe returned 522 and the test JWKS DNS probe failed. | Verify provider resources, DNS, JWKS, issuer/audience, and end-to-end positive/negative token flows in a trusted environment. |
-| P0 | Machine health endpoints returned interactive challenges to the public probe. | Establish authenticated machine probing or an explicitly reviewed minimal health policy. |
-| P0 | Several internal MCP/control-plane endpoints trust caller tenant/user context or lack a fail-closed boundary; MCP Pool's API-key guard permits requests when no key is configured. | Enforce Gateway/service assertions, require explicit production secrets, and fail closed at each service boundary. |
-| P0 | Direct-D1/unsafe alternate MCP paths remain in source/deployment declarations. | Quarantine or prove unreachable; do not expose them as canonical business tools. |
-| P1 | `services/iw-agent-runtime/wrangler.toml` base/development and test sections contain plaintext `JWT_SECRET` placeholder/reference-like configuration strings. No evidence establishes that they are live credentials or three-segment JWTs. | Keep non-secret placeholders explicitly marked; move any sensitive/live value to managed secret bindings and rotate it if it was ever used. |
-| P1 | Provider Management secret resolver mishandles Secrets Store object values. | Correct secret retrieval before treating Descope provider health as valid. |
-| P1 | Widespread shared physical KV/D1 aliases obscure logical state-plane boundaries. | Document intentional sharing and add checks for prohibited cross-plane access. |
+| Priority | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Required disposition                                                                                                                                                            |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P0       | Static inspection found at least five distinct credential-shaped literals replicated across tracked configuration, source, script, export/snapshot, and documentation files. Representative locations include `.envrc`, `.kiro/settings/mcp.json`, `.mcp.json`, MCP export files, `services/intelligence/src/agents/specialized/twin-orchestrator.ts`, `scripts/merge-mcp-configs.sh`, and docs/snapshots. Values are intentionally omitted; active validity was not tested, and the extent of reachable-history persistence/exposure has not yet been bounded. | Determine validity without reproducing values; revoke/rotate any live credentials; replace with managed references; remove every tracked copy and scrub history as appropriate. |
+| P0       | OAuth activation is not demonstrated from observed endpoints: the production JWKS probe returned 522 and the test JWKS DNS probe failed.                                                                                                                                                                                                                                                                                                                                                                                                                        | Verify provider resources, DNS, JWKS, issuer/audience, and end-to-end positive/negative token flows in a trusted environment.                                                   |
+| P0       | Machine health endpoints returned interactive challenges to the public probe.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Establish authenticated machine probing or an explicitly reviewed minimal health policy.                                                                                        |
+| P0       | Several internal MCP/control-plane endpoints trust caller tenant/user context or lack a fail-closed boundary; MCP Pool's API-key guard permits requests when no key is configured.                                                                                                                                                                                                                                                                                                                                                                              | Enforce Gateway/service assertions, require explicit production secrets, and fail closed at each service boundary.                                                              |
+| P0       | Direct-D1/unsafe alternate MCP paths remain in source/deployment declarations.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Quarantine or prove unreachable; do not expose them as canonical business tools.                                                                                                |
+| P1       | `services/iw-agent-runtime/wrangler.toml` base/development and test sections contain plaintext `JWT_SECRET` placeholder/reference-like configuration strings. No evidence establishes that they are live credentials or three-segment JWTs.                                                                                                                                                                                                                                                                                                                     | Keep non-secret placeholders explicitly marked; move any sensitive/live value to managed secret bindings and rotate it if it was ever used.                                     |
+| P1       | Provider Management secret resolver mishandles Secrets Store object values.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Correct secret retrieval before treating Descope provider health as valid.                                                                                                      |
+| P1       | Widespread shared physical KV/D1 aliases obscure logical state-plane boundaries.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Document intentional sharing and add checks for prohibited cross-plane access.                                                                                                  |
 
 ## 11. Twelve-gate conformance evidence matrix
 
@@ -491,64 +491,64 @@ The locked canon names Gate 7 **Bridge boundary**; the runtime-conformance steer
 
 ### 11.1 Source and static conformance findings
 
-| # | Canonical gate | Selected source/code finding | Static conformance result |
-|---:|---|---|---|
-| 1 | Spine authority | Spine/Pipeline/Continuity code exists; alternate direct-D1 paths also exist. | Selected paths inventoried; exclusive-writer authority not statically proved. |
-| 2 | Canonical ingestion | Loader/Normalizer/Pipeline and governed-writer concepts exist. | Declarations inspected; real-source replay/idempotency path not executed. |
-| 3 | Unified continuity | Continuity assembler and scope-filtered semantic tools exist. | Actor/tenant handling traced in selected paths; unified authority not proved. |
-| 4 | OmniRoute reuse | OmniRoute clients/contracts exist; the audited-source Twin path bypasses them. | Accepted vendored runtime is not implemented/proved in the selected path. |
-| 5 | Federated connectivity | MCP Pool and host-discovery prototypes exist. | Discovery-to-durable-registration/binding/invocation chain is disconnected. |
-| 6 | Semantic Spine interface | A best-aligned exact 19-tool public business-semantic Bridge catalog exists. | Contracts traced; placeholders and an approval-schema mismatch remain. |
-| 7 | Bridge boundary | Bridge code is release-targeted and largely semantic/governed. | Context/proposal paths traced; delivery and deployment authority remain incomplete. |
-| 8 | Provider-independent capabilities | Capability/MCP abstractions exist. | Source catalog/handler naming and contract risks remain; runtime behavior not inferred. |
-| 9 | Execution responsibility | Governance/Hermes adapters and reconciliation code exist, but the specialized Intelligence Twin directly executes model-produced MCP steps and queues playbook work. | **P0 static violation observed:** Twin bypasses proposal/Governance/ExecutionPlan/Hermes ownership; Plan Builder and Runtime Adapters also remain unassessed. |
-| 10 | Governed promotion and provenance | Proposal/spawn/provenance-oriented code exists. | Contracts inspected; rejection, immutability, and origin-preservation were not executed. |
-| 11 | Closed outcome loop | Hermes has an asynchronous Pipeline promotion handoff. | Handoff failure is unchecked/swallowed and does not prove re-ingestion through refreshed Workbench. |
-| 12 | Existing ecosystem first | A large adapter/MCP ecosystem and overlapping routers are present. | Reuse through the accepted runtime and evidence-based retirement are not proved. |
+|   # | Canonical gate                    | Selected source/code finding                                                                                                                                         | Static conformance result                                                                                                                                     |
+| --: | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   1 | Spine authority                   | Spine/Pipeline/Continuity code exists; alternate direct-D1 paths also exist.                                                                                         | Selected paths inventoried; exclusive-writer authority not statically proved.                                                                                 |
+|   2 | Canonical ingestion               | Loader/Normalizer/Pipeline and governed-writer concepts exist.                                                                                                       | Declarations inspected; real-source replay/idempotency path not executed.                                                                                     |
+|   3 | Unified continuity                | Continuity assembler and scope-filtered semantic tools exist.                                                                                                        | Actor/tenant handling traced in selected paths; unified authority not proved.                                                                                 |
+|   4 | OmniRoute reuse                   | OmniRoute clients/contracts exist; the audited-source Twin path bypasses them.                                                                                       | Accepted vendored runtime is not implemented/proved in the selected path.                                                                                     |
+|   5 | Federated connectivity            | MCP Pool and host-discovery prototypes exist.                                                                                                                        | Discovery-to-durable-registration/binding/invocation chain is disconnected.                                                                                   |
+|   6 | Semantic Spine interface          | A best-aligned exact 19-tool public business-semantic Bridge catalog exists.                                                                                         | Contracts traced; placeholders and an approval-schema mismatch remain.                                                                                        |
+|   7 | Bridge boundary                   | Bridge code is release-targeted and largely semantic/governed.                                                                                                       | Context/proposal paths traced; delivery and deployment authority remain incomplete.                                                                           |
+|   8 | Provider-independent capabilities | Capability/MCP abstractions exist.                                                                                                                                   | Source catalog/handler naming and contract risks remain; runtime behavior not inferred.                                                                       |
+|   9 | Execution responsibility          | Governance/Hermes adapters and reconciliation code exist, but the specialized Intelligence Twin directly executes model-produced MCP steps and queues playbook work. | **P0 static violation observed:** Twin bypasses proposal/Governance/ExecutionPlan/Hermes ownership; Plan Builder and Runtime Adapters also remain unassessed. |
+|  10 | Governed promotion and provenance | Proposal/spawn/provenance-oriented code exists.                                                                                                                      | Contracts inspected; rejection, immutability, and origin-preservation were not executed.                                                                      |
+|  11 | Closed outcome loop               | Hermes has an asynchronous Pipeline promotion handoff.                                                                                                               | Handoff failure is unchecked/swallowed and does not prove re-ingestion through refreshed Workbench.                                                           |
+|  12 | Existing ecosystem first          | A large adapter/MCP ecosystem and overlapping routers are present.                                                                                                   | Reuse through the accepted runtime and evidence-based retirement are not proved.                                                                              |
 
 ### 11.2 Evidence maturity
 
-| # | Canonical gate | Highest demonstrated maturity | Runtime verified | Production certified | Primary blocker |
-|---:|---|---|---|---|---|
-| 1 | Spine authority | **Code present** | No | No | Provider state unavailable; exclusive authorized-writer proof absent. |
-| 2 | Canonical ingestion | **Code present** | No | No | No attributable real source-to-Spine trace. |
-| 3 | Unified continuity | **Code present** | No | No | Authenticated cross-scope runtime and denial evidence absent. |
-| 4 | OmniRoute reuse | **Code present** | No | No | Accepted vendored IntegrateWise Runtime not demonstrated. |
-| 5 | Federated connectivity | **Code present** | No | No | In-memory registry; no durable authorized binding chain. |
-| 6 | Semantic Spine interface | **Code present** | No | No | No authenticated semantic-tool invocation tied to the SHA. |
-| 7 | Bridge boundary | **Code present** | No | No | Deployment/auth evidence and completed delivery adapter absent. |
-| 8 | Provider-independent capabilities | **Code present** | No | No | No attributable capability invocation/failover evidence. |
-| 9 | Execution responsibility | **Code present** | No | No | Direct Twin execution violation; Plan Builder/Runtime Adapters unassessed; no real approved execution. |
-| 10 | Governed promotion and provenance | **Code present** | No | No | No cognitive-to-operational trace or negative provenance tests. |
-| 11 | Closed outcome loop | **Code present** | No | No | No verified provider outcome through re-ingestion and rehydration. |
-| 12 | Existing ecosystem first | **Code present** | No | No | Runtime reuse path and duplicate-retirement evidence absent. |
+|   # | Canonical gate                    | Highest demonstrated maturity | Runtime verified | Production certified | Primary blocker                                                                                        |
+| --: | --------------------------------- | ----------------------------- | ---------------- | -------------------- | ------------------------------------------------------------------------------------------------------ |
+|   1 | Spine authority                   | **Code present**              | No               | No                   | Provider state unavailable; exclusive authorized-writer proof absent.                                  |
+|   2 | Canonical ingestion               | **Code present**              | No               | No                   | No attributable real source-to-Spine trace.                                                            |
+|   3 | Unified continuity                | **Code present**              | No               | No                   | Authenticated cross-scope runtime and denial evidence absent.                                          |
+|   4 | OmniRoute reuse                   | **Code present**              | No               | No                   | Accepted vendored IntegrateWise Runtime not demonstrated.                                              |
+|   5 | Federated connectivity            | **Code present**              | No               | No                   | In-memory registry; no durable authorized binding chain.                                               |
+|   6 | Semantic Spine interface          | **Code present**              | No               | No                   | No authenticated semantic-tool invocation tied to the SHA.                                             |
+|   7 | Bridge boundary                   | **Code present**              | No               | No                   | Deployment/auth evidence and completed delivery adapter absent.                                        |
+|   8 | Provider-independent capabilities | **Code present**              | No               | No                   | No attributable capability invocation/failover evidence.                                               |
+|   9 | Execution responsibility          | **Code present**              | No               | No                   | Direct Twin execution violation; Plan Builder/Runtime Adapters unassessed; no real approved execution. |
+|  10 | Governed promotion and provenance | **Code present**              | No               | No                   | No cognitive-to-operational trace or negative provenance tests.                                        |
+|  11 | Closed outcome loop               | **Code present**              | No               | No                   | No verified provider outcome through re-ingestion and rehydration.                                     |
+|  12 | Existing ecosystem first          | **Code present**              | No               | No                   | Runtime reuse path and duplicate-retirement evidence absent.                                           |
 
 No row is a pass: each gate still lacks attributable runtime evidence and required negative/failure evidence.
 
 ## 12. Gap and mismatch register
 
-| ID | Priority | Gap/mismatch | Evidence boundary | Conformance consequence | Required proof/action |
-|---|---|---|---|---|---|
-| RI-G01 | P0 | Deployed SHA cannot be determined. | No readable version endpoint/manifest; provider APIs inaccessible. | No observed result can be attributed to the audited source. | Obtain read-only provider inventory and immutable deployment provenance. |
-| RI-G02 | P0 | Accessible current-SHA automation evidence is a startup-failed run with no artifacts. | Run `34596037051`; zero artifacts returned. | The current source is not CI/build certified. | Diagnose startup failure and produce reproducible current-SHA build evidence. |
-| RI-G03 | P0 | Cloudflare inventory is unavailable. | Wrangler unauthenticated; no token/profile/resource mapping. | Actual services, stores, routes, and bindings remain unknown. | Run a sanitized read-only inventory in trusted operator/CI context. |
-| RI-G04 | P0 | Production Gateway/Intelligence public probes failed DNS resolution at the recorded timestamp. | DNS/HTTP probes recorded `000`; provider-route state is unverified. | Public application health and canonical-path reachability are unknown. | Reconcile intended routes with provider/DNS inventory; repeat attributable probes. |
-| RI-G05 | P0 | Interactive edge challenges block unattended application-health evaluation. | Declared health paths returned managed-challenge 403. | Automated runtime go/no-go cannot be established from this probe position. | Add authenticated machine probes or an explicitly reviewed safe health policy. |
-| RI-G06 | P0 | OAuth activation is not demonstrated. | Protected-resource metadata responded; prod JWKS returned 522 and test JWKS DNS failed. | External-host authorization cannot be certified. | Verify provider resources and execute end-to-end OAuth positive/negative tests. |
-| RI-G07 | P0 | Credential-shaped literals are replicated across tracked config, source, scripts, exports/snapshots, and docs; the extent of reachable-history persistence/exposure has not yet been bounded. | Static scan found at least five distinct shapes, including a hard-coded bearer fallback in the specialized Intelligence Twin; values omitted. | Potential credential exposure is a release/security blocker until triaged. | Determine validity, revoke/rotate live values, replace references, remove all copies, and scrub reachable history as appropriate. |
-| RI-G08 | P0 | Canonical release closure and Wrangler config integrity are incomplete in source. | Gateway/Pool/Hermes bind Workers outside the 12 targets; names drift; 20 scoped configs mis-scope entry fields, two are invalid TOML, and one has no entrypoint. | A clean 12-target release cannot be assumed self-contained or deployable as declared. | Produce a resolved binding graph, fix/validate parsed root entrypoints, and reconcile deployment ownership. |
-| RI-G09 | P0 | Customer-zero Connector closure is not demonstrated. | Test-profile declarations were inspected, but provider attachments and an attributable Connector→downstream invocation are unavailable; unresolved release-target dependencies remain. | The Phase 2 customer-zero ingestion path cannot yet be trusted. | Resolve the customer-zero binding graph and prove one authenticated invocation before the transactional trace. |
-| RI-G10 | P0 | Connector production profile drifts from test/top-level declarations. | Production omits the downstream service bindings present elsewhere in source. | A production Connector path may lack required internal dependencies. | Make environment intent explicit and verify the resolved production attachment graph. |
-| RI-G11 | P0 | Agent Runtime production profile and Phase 3 target drift from lower environments. | Production omits AI, seven Durable Objects, five service bindings, and runtime security/config fields. | The accepted IntegrateWise Runtime/agent proof cannot rely on this profile. | Reconcile declarations with the accepted runtime ADR and verify deployed attachments. |
-| RI-G12 | P0 | A specialized Intelligence Twin directly executes model-produced MCP steps and queues playbook work. | `services/intelligence/src/agents/specialized/twin-orchestrator.ts` selected-path inspection. | Twin bypasses the required proposal→Governance→immutable ExecutionPlan→Hermes→Runtime Adapter boundary. | Remove direct execution; emit proposals and route all consequential work through the canonical governed execution chain. |
-| RI-G13 | P0 | Hermes routing has preflight, binding, and identity-contract mismatches. | Connector is required before route selection; `MCP_POOL` is mis-scoped; Hermes sends `actorId` while Pool requires/reads `userId`. | An approved MCP execution can be blocked before route resolution, unavailable, or lose required caller identity. | Correct preflight/route ownership and identity contracts, validate attachment scope, and prove identity-preserving invocation. |
-| RI-G14 | P0 | The accepted vendored OmniRoute/IntegrateWise Runtime is not implemented or runtime-proved in the selected path. | The `services/twin-orchestrator` path bypasses model-gateway; no attributable runtime endpoint/invocation found. | Gate 4 and Phase 3 cannot pass. | Implement and prove the already accepted vendored runtime ADR; do not reopen implementation selection or retire duplicates before workload proof. |
-| RI-G15 | P0 | Host discovery/federation is disconnected and MCP Pool has source-level authorization/catalog contract risks. | No deployable durable discovery→authorization→registration→binding chain; Pool guard permits requests when no key is configured; static names differ from Workers; advertised 20-tool Continuity catalog has no matching `/invoke`; no runtime collision was observed. | Federation cannot be certified and capabilities may be unauthorized, ambiguously advertised, or fail if deployed as declared. | Require fail-closed Pool auth, prove one authorized durable host binding, then generate/validate manifests against actual handlers and the runtime-authorized catalog. |
-| RI-G16 | P1 | Multiple raw/direct-D1 alternate MCP implementations remain. | Selected source trace; deployment/reachability not established. | Canonical semantic/governance boundaries could be bypassed if exposed. | Quarantine or prove unreachable; add boundary checks before retirement decisions. |
-| RI-G17 | P1 | Release validator scope and workflow/operator interfaces drift from the 12-target script. | Validators use lexical checks; workflow individual choices and displayed sequence omit three canonical targets; validator help text says nine, although `core` reaches the 12-target script/array. | A validator pass or operator UI can be misread as broader/complete release conformance. | Parse TOML in validation, document exact scope, and align workflow choices/help/summary with the canonical 12-target release. |
-| RI-G18 | P1 | Complete state-plane ownership is unproved. | Shared IDs/aliases and selected direct-access paths exist; provider stores unavailable. | Canonical truth authority remains at risk. | Inventory physical stores and prove authorized readers/writers per plane. |
-| RI-G19 | P1 | The best-aligned exact 19-tool public catalog contains placeholders and a contract mismatch. | `get_prepared_work`, `get_related`, and approval schema inspection; internal definitions exist separately. | Initial business-context calls may not satisfy their advertised semantics. | Use only demonstrated public reads in the first trace; repair and test required contracts. |
-| RI-G20 | P0 | No live correlated trace/identity contract was observed. | No attributable runtime trace carrying the required IDs. | Cross-service attribution, isolation, diagnosis, and closure cannot be proved. | Carry and verify tenant/workspace/principal/capability/plan/execution/correlation/trace IDs across the selected path. |
+| ID     | Priority | Gap/mismatch                                                                                                                                                                                  | Evidence boundary                                                                                                                                                                                                                                                      | Conformance consequence                                                                                                       | Required proof/action                                                                                                                                                  |
+| ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RI-G01 | P0       | Deployed SHA cannot be determined.                                                                                                                                                            | No readable version endpoint/manifest; provider APIs inaccessible.                                                                                                                                                                                                     | No observed result can be attributed to the audited source.                                                                   | Obtain read-only provider inventory and immutable deployment provenance.                                                                                               |
+| RI-G02 | P0       | Accessible current-SHA automation evidence is a startup-failed run with no artifacts.                                                                                                         | Run `34596037051`; zero artifacts returned.                                                                                                                                                                                                                            | The current source is not CI/build certified.                                                                                 | Diagnose startup failure and produce reproducible current-SHA build evidence.                                                                                          |
+| RI-G03 | P0       | Cloudflare inventory is unavailable.                                                                                                                                                          | Wrangler unauthenticated; no token/profile/resource mapping.                                                                                                                                                                                                           | Actual services, stores, routes, and bindings remain unknown.                                                                 | Run a sanitized read-only inventory in trusted operator/CI context.                                                                                                    |
+| RI-G04 | P0       | Production Gateway/Intelligence public probes failed DNS resolution at the recorded timestamp.                                                                                                | DNS/HTTP probes recorded `000`; provider-route state is unverified.                                                                                                                                                                                                    | Public application health and canonical-path reachability are unknown.                                                        | Reconcile intended routes with provider/DNS inventory; repeat attributable probes.                                                                                     |
+| RI-G05 | P0       | Interactive edge challenges block unattended application-health evaluation.                                                                                                                   | Declared health paths returned managed-challenge 403.                                                                                                                                                                                                                  | Automated runtime go/no-go cannot be established from this probe position.                                                    | Add authenticated machine probes or an explicitly reviewed safe health policy.                                                                                         |
+| RI-G06 | P0       | OAuth activation is not demonstrated.                                                                                                                                                         | Protected-resource metadata responded; prod JWKS returned 522 and test JWKS DNS failed.                                                                                                                                                                                | External-host authorization cannot be certified.                                                                              | Verify provider resources and execute end-to-end OAuth positive/negative tests.                                                                                        |
+| RI-G07 | P0       | Credential-shaped literals are replicated across tracked config, source, scripts, exports/snapshots, and docs; the extent of reachable-history persistence/exposure has not yet been bounded. | Static scan found at least five distinct shapes, including a hard-coded bearer fallback in the specialized Intelligence Twin; values omitted.                                                                                                                          | Potential credential exposure is a release/security blocker until triaged.                                                    | Determine validity, revoke/rotate live values, replace references, remove all copies, and scrub reachable history as appropriate.                                      |
+| RI-G08 | P0       | Canonical release closure and Wrangler config integrity are incomplete in source.                                                                                                             | Gateway/Pool/Hermes bind Workers outside the 12 targets; names drift; 20 scoped configs mis-scope entry fields, two are invalid TOML, and one has no entrypoint.                                                                                                       | A clean 12-target release cannot be assumed self-contained or deployable as declared.                                         | Produce a resolved binding graph, fix/validate parsed root entrypoints, and reconcile deployment ownership.                                                            |
+| RI-G09 | P0       | Customer-zero Connector closure is not demonstrated.                                                                                                                                          | Test-profile declarations were inspected, but provider attachments and an attributable Connector→downstream invocation are unavailable; unresolved release-target dependencies remain.                                                                                 | The Phase 2 customer-zero ingestion path cannot yet be trusted.                                                               | Resolve the customer-zero binding graph and prove one authenticated invocation before the transactional trace.                                                         |
+| RI-G10 | P0       | Connector production profile drifts from test/top-level declarations.                                                                                                                         | Production omits the downstream service bindings present elsewhere in source.                                                                                                                                                                                          | A production Connector path may lack required internal dependencies.                                                          | Make environment intent explicit and verify the resolved production attachment graph.                                                                                  |
+| RI-G11 | P0       | Agent Runtime production profile and Phase 3 target drift from lower environments.                                                                                                            | Production omits AI, seven Durable Objects, five service bindings, and runtime security/config fields.                                                                                                                                                                 | The accepted IntegrateWise Runtime/agent proof cannot rely on this profile.                                                   | Reconcile declarations with the accepted runtime ADR and verify deployed attachments.                                                                                  |
+| RI-G12 | P0       | A specialized Intelligence Twin directly executes model-produced MCP steps and queues playbook work.                                                                                          | `services/intelligence/src/agents/specialized/twin-orchestrator.ts` selected-path inspection.                                                                                                                                                                          | Twin bypasses the required proposal→Governance→immutable ExecutionPlan→Hermes→Runtime Adapter boundary.                       | Remove direct execution; emit proposals and route all consequential work through the canonical governed execution chain.                                               |
+| RI-G13 | P0       | Hermes routing has preflight, binding, and identity-contract mismatches.                                                                                                                      | Connector is required before route selection; `MCP_POOL` is mis-scoped; Hermes sends `actorId` while Pool requires/reads `userId`.                                                                                                                                     | An approved MCP execution can be blocked before route resolution, unavailable, or lose required caller identity.              | Correct preflight/route ownership and identity contracts, validate attachment scope, and prove identity-preserving invocation.                                         |
+| RI-G14 | P0       | The accepted vendored OmniRoute/IntegrateWise Runtime is not implemented or runtime-proved in the selected path.                                                                              | The `services/twin-orchestrator` path bypasses model-gateway; no attributable runtime endpoint/invocation found.                                                                                                                                                       | Gate 4 and Phase 3 cannot pass.                                                                                               | Implement and prove the already accepted vendored runtime ADR; do not reopen implementation selection or retire duplicates before workload proof.                      |
+| RI-G15 | P0       | Host discovery/federation is disconnected and MCP Pool has source-level authorization/catalog contract risks.                                                                                 | No deployable durable discovery→authorization→registration→binding chain; Pool guard permits requests when no key is configured; static names differ from Workers; advertised 20-tool Continuity catalog has no matching `/invoke`; no runtime collision was observed. | Federation cannot be certified and capabilities may be unauthorized, ambiguously advertised, or fail if deployed as declared. | Require fail-closed Pool auth, prove one authorized durable host binding, then generate/validate manifests against actual handlers and the runtime-authorized catalog. |
+| RI-G16 | P1       | Multiple raw/direct-D1 alternate MCP implementations remain.                                                                                                                                  | Selected source trace; deployment/reachability not established.                                                                                                                                                                                                        | Canonical semantic/governance boundaries could be bypassed if exposed.                                                        | Quarantine or prove unreachable; add boundary checks before retirement decisions.                                                                                      |
+| RI-G17 | P1       | Release validator scope and workflow/operator interfaces drift from the 12-target script.                                                                                                     | Validators use lexical checks; workflow individual choices and displayed sequence omit three canonical targets; validator help text says nine, although `core` reaches the 12-target script/array.                                                                     | A validator pass or operator UI can be misread as broader/complete release conformance.                                       | Parse TOML in validation, document exact scope, and align workflow choices/help/summary with the canonical 12-target release.                                          |
+| RI-G18 | P1       | Complete state-plane ownership is unproved.                                                                                                                                                   | Shared IDs/aliases and selected direct-access paths exist; provider stores unavailable.                                                                                                                                                                                | Canonical truth authority remains at risk.                                                                                    | Inventory physical stores and prove authorized readers/writers per plane.                                                                                              |
+| RI-G19 | P1       | The best-aligned exact 19-tool public catalog contains placeholders and a contract mismatch.                                                                                                  | `get_prepared_work`, `get_related`, and approval schema inspection; internal definitions exist separately.                                                                                                                                                             | Initial business-context calls may not satisfy their advertised semantics.                                                    | Use only demonstrated public reads in the first trace; repair and test required contracts.                                                                             |
+| RI-G20 | P0       | No live correlated trace/identity contract was observed.                                                                                                                                      | No attributable runtime trace carrying the required IDs.                                                                                                                                                                                                               | Cross-service attribution, isolation, diagnosis, and closure cannot be proved.                                                | Carry and verify tenant/workspace/principal/capability/plan/execution/correlation/trace IDs across the selected path.                                                  |
 
 ## 13. Phase 2 execution plan — real source to Spine to Workbench
 
@@ -612,23 +612,34 @@ Connect → Authenticate → Discover → Consent/authorize → Bind
 9. **Normalize**
    - Emit the mapping actually implemented: GitHub issue→`task` or pull request→`pull_request`, plus provider-independent actor/repository/project relationships and activity semantics where implemented. Mark any additional `Work`/`Evidence` conversion missing rather than assuming it.
 10. **Resolve entity**
-   - Bind the source object to the intended tenant/workspace/project identity; record ambiguity/confidence if resolution is not deterministic.
+
+- Bind the source object to the intended tenant/workspace/project identity; record ambiguity/confidence if resolution is not deterministic.
+
 11. **Governed Spine write**
-   - Show that the governed Pipeline/Spine writer is the only operational writer. Capture canonical IDs and immutable source provenance.
+
+- Show that the governed Pipeline/Spine writer is the only operational writer. Capture canonical IDs and immutable source provenance.
+
 12. **Project**
-   - Invalidate/update Projection and hydrate the Engineering Workbench from Spine-owned state.
+
+- Invalidate/update Projection and hydrate the Engineering Workbench from Spine-owned state.
+
 13. **Verify reality**
-   - Compare source object, normalized envelope, canonical Spine record, projected API response, and rendered Workbench object under one correlation/trace chain.
+
+- Compare source object, normalized envelope, canonical Spine record, projected API response, and rendered Workbench object under one correlation/trace chain.
+
 14. **Replay, reconnect, stale-source, and denial cases**
-   - Replay the same source event and prove no duplicate canonical object.
-   - Exercise a duplicate webhook/event and an overlapping incremental batch.
-   - Reconnect with an existing valid binding, then exercise expired/revoked credentials and prove fail-closed reauthorization behavior.
-   - Present an older source version after a newer one and prove stale-source handling does not regress canonical truth.
-   - Attempt Tenant B access and prove fail-closed behavior without disclosure.
-   - Submit malformed/unauthorized source data and prove hold/reject/dead-letter behavior.
-   - Interrupt one pipeline step and prove safe retry/recovery from the recorded checkpoint.
+
+- Replay the same source event and prove no duplicate canonical object.
+- Exercise a duplicate webhook/event and an overlapping incremental batch.
+- Reconnect with an existing valid binding, then exercise expired/revoked credentials and prove fail-closed reauthorization behavior.
+- Present an older source version after a newer one and prove stale-source handling does not regress canonical truth.
+- Attempt Tenant B access and prove fail-closed behavior without disclosure.
+- Submit malformed/unauthorized source data and prove hold/reject/dead-letter behavior.
+- Interrupt one pipeline step and prove safe retry/recovery from the recorded checkpoint.
+
 15. **Evidence package**
-   - Store sanitized requests/responses, IDs, policy decisions, traces, screenshots/API snapshots, state diffs, cursor/batch records, and exact commands. Do not store credentials or unrestricted payloads.
+
+- Store sanitized requests/responses, IDs, policy decisions, traces, screenshots/API snapshots, state diffs, cursor/batch records, and exact commands. Do not store credentials or unrestricted payloads.
 
 ### 13.4 Phase 2 acceptance criteria
 
@@ -689,26 +700,26 @@ The snapshot must identify its collection timestamp and the Git/deployment SHA i
 
 ## 15. Final Phase 1 status
 
-| Item | Status |
-|---|---|
-| Exact local/remote source SHA | **VERIFIED** |
-| Repository/runtime topology | **SELECTED SOURCE PATHS INVENTORIED** |
-| Canonical release/config declarations | **INVENTORIED; TWO SCOPE-LIMITED VALIDATORS PASS, BUT 20 CONFIGS MIS-SCOPE ENTRY FIELDS, 2 ARE INVALID TOML, AND 1 HAS NO ENTRYPOINT** |
-| Provider resource existence/bindings | **UNVERIFIED** |
-| Deployment SHA/artifact mapping | **UNVERIFIED; NO ACCESSIBLE CURRENT-SHA CORRELATION EVIDENCE FOUND** |
-| Current-SHA CI/build | **ACCESSIBLE RUN FAILED TO START; NO ARTIFACT RETURNED** |
-| Production Gateway public probe | **DNS PROBE FAILED AT RECORDED TIMESTAMP; PROVIDER-ROUTE/APPLICATION STATE UNVERIFIED** |
-| Production Intelligence public probe | **DNS PROBE FAILED AT RECORDED TIMESTAMP; PROVIDER-ROUTE/APPLICATION STATE UNVERIFIED** |
-| Automated application health/readiness | **PUBLIC PROBE CHALLENGE-BLOCKED; HEALTH UNVERIFIED** |
-| MCP metadata | **PROBE-OBSERVED; REPORTS PRIVATE ALPHA; NOT RUNTIME-VERIFIED** |
-| MCP OAuth activation | **NOT DEMONSTRATED FROM OBSERVED ENDPOINTS** |
-| OmniRoute-related source | **CODE PRESENT; AUDITED TWIN PATH BYPASSES IT** |
-| Accepted vendored IntegrateWise Runtime | **IMPLEMENTATION/DEPLOYMENT/INVOCATION UNVERIFIED** |
-| IW semantic Spine Tools | **BEST-ALIGNED EXACT 19-TOOL PUBLIC CATALOG PRESENT; INTERNAL DEFINITIONS ALSO EXIST; RUNTIME AUTHORITY UNVERIFIED** |
-| Host MCP federation | **NOT ESTABLISHED** |
-| Twin execution responsibility | **P0 STATIC VIOLATION: SPECIALIZED INTELLIGENCE TWIN DIRECTLY EXECUTES MODEL-PRODUCED STEPS** |
-| Hermes governed closure | **CODE PRESENT; PREFLIGHT/IDENTITY/ORDERING GAPS; ASYNC HANDOFF IS NOT CLOSED-LOOP PROOF** |
-| Twelve conformance gates | **0/12 RUNTIME VERIFIED; 0/12 PRODUCTION CERTIFIED** |
-| Release posture | **CUSTOMER ZERO / CONTROLLED BETA** |
+| Item                                    | Status                                                                                                                                 |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Exact local/remote source SHA           | **VERIFIED**                                                                                                                           |
+| Repository/runtime topology             | **SELECTED SOURCE PATHS INVENTORIED**                                                                                                  |
+| Canonical release/config declarations   | **INVENTORIED; TWO SCOPE-LIMITED VALIDATORS PASS, BUT 20 CONFIGS MIS-SCOPE ENTRY FIELDS, 2 ARE INVALID TOML, AND 1 HAS NO ENTRYPOINT** |
+| Provider resource existence/bindings    | **UNVERIFIED**                                                                                                                         |
+| Deployment SHA/artifact mapping         | **UNVERIFIED; NO ACCESSIBLE CURRENT-SHA CORRELATION EVIDENCE FOUND**                                                                   |
+| Current-SHA CI/build                    | **ACCESSIBLE RUN FAILED TO START; NO ARTIFACT RETURNED**                                                                               |
+| Production Gateway public probe         | **DNS PROBE FAILED AT RECORDED TIMESTAMP; PROVIDER-ROUTE/APPLICATION STATE UNVERIFIED**                                                |
+| Production Intelligence public probe    | **DNS PROBE FAILED AT RECORDED TIMESTAMP; PROVIDER-ROUTE/APPLICATION STATE UNVERIFIED**                                                |
+| Automated application health/readiness  | **PUBLIC PROBE CHALLENGE-BLOCKED; HEALTH UNVERIFIED**                                                                                  |
+| MCP metadata                            | **PROBE-OBSERVED; REPORTS PRIVATE ALPHA; NOT RUNTIME-VERIFIED**                                                                        |
+| MCP OAuth activation                    | **NOT DEMONSTRATED FROM OBSERVED ENDPOINTS**                                                                                           |
+| OmniRoute-related source                | **CODE PRESENT; AUDITED TWIN PATH BYPASSES IT**                                                                                        |
+| Accepted vendored IntegrateWise Runtime | **IMPLEMENTATION/DEPLOYMENT/INVOCATION UNVERIFIED**                                                                                    |
+| IW semantic Spine Tools                 | **BEST-ALIGNED EXACT 19-TOOL PUBLIC CATALOG PRESENT; INTERNAL DEFINITIONS ALSO EXIST; RUNTIME AUTHORITY UNVERIFIED**                   |
+| Host MCP federation                     | **NOT ESTABLISHED**                                                                                                                    |
+| Twin execution responsibility           | **P0 STATIC VIOLATION: SPECIALIZED INTELLIGENCE TWIN DIRECTLY EXECUTES MODEL-PRODUCED STEPS**                                          |
+| Hermes governed closure                 | **CODE PRESENT; PREFLIGHT/IDENTITY/ORDERING GAPS; ASYNC HANDOFF IS NOT CLOSED-LOOP PROOF**                                             |
+| Twelve conformance gates                | **0/12 RUNTIME VERIFIED; 0/12 PRODUCTION CERTIFIED**                                                                                   |
+| Release posture                         | **CUSTOMER ZERO / CONTROLLED BETA**                                                                                                    |
 
 > **Phase 1 result: the repository contains substantial implementation, but the deployed runtime cannot be identified or certified from available evidence. The next valid engineering move is to obtain an attributable provider inventory, then prove one real connector through Loader → Normalizer → Spine → Projection → Workbench before expanding features, hosts, models, or connectors.**

@@ -63,7 +63,12 @@ class PoolStub {
   readonly invokes: Record<string, unknown>[] = [];
 
   constructor(
-    private readonly response: { success: boolean; data?: Record<string, unknown>; error?: string; status?: number } = { success: true, data: {} }
+    private readonly response: {
+      success: boolean;
+      data?: Record<string, unknown>;
+      error?: string;
+      status?: number;
+    } = { success: true, data: {} }
   ) {}
 
   fetch = async (request: Request): Promise<Response> => {

@@ -19,7 +19,11 @@ import { describeFailure } from "./invariants";
 import { formatHits, grepRepo, readRepoFile, repoPathExists, type Hit } from "./lib/repo";
 
 /** Assertion message: the canon quote, then the offending lines. */
-function violation(key: Parameters<typeof describeFailure>[0], summary: string, hits: readonly Hit[]): string {
+function violation(
+  key: Parameters<typeof describeFailure>[0],
+  summary: string,
+  hits: readonly Hit[]
+): string {
   return `${describeFailure(key, `${hits.length} occurrence(s) — ${summary}`)}\n${formatHits(hits)}\n`;
 }
 
@@ -33,7 +37,7 @@ describe("GATE-01 · Spine is the only canonical writer", () => {
     });
     expect(
       hits,
-      violation("SPINE_AUTHORITY", "canonical write reachable outside services/spine", hits),
+      violation("SPINE_AUTHORITY", "canonical write reachable outside services/spine", hits)
     ).toEqual([]);
   });
 
@@ -55,7 +59,11 @@ describe("GATE-01 · Spine is the only canonical writer", () => {
     });
     expect(
       hits,
-      violation("SPINE_AUTHORITY", "SQL mutation of a canonical_* table outside services/spine", hits),
+      violation(
+        "SPINE_AUTHORITY",
+        "SQL mutation of a canonical_* table outside services/spine",
+        hits
+      )
     ).toEqual([]);
   });
 });
@@ -78,11 +86,11 @@ describe("GATE-09 · the UI does not execute against providers", () => {
       {
         roots: ["packages/ui", "packages/workbenches", "packages/workbench-config", "apps"],
         exclude: ["apps/web/app/api/", "apps/platform-console/app/api/"],
-      },
+      }
     );
     expect(
       hits,
-      violation("EXECUTION_RESPONSIBILITY", "UI-originated provider call", hits),
+      violation("EXECUTION_RESPONSIBILITY", "UI-originated provider call", hits)
     ).toEqual([]);
   });
 });
@@ -93,24 +101,27 @@ describe("GATE-09 · the Twin proposes and never executes", () => {
   it("no twin service dispatches to a provider or an adapter", () => {
     const hits = grepRepo(
       /\b(dispatchTo(Provider|Adapter)|executeCapability|invokeConnector|runExecutionPlan|callProvider)\s*\(/,
-      { roots: ["services/twin-local", "services/twin-orchestrator"] },
+      { roots: ["services/twin-local", "services/twin-orchestrator"] }
     );
     expect(
       hits,
       violation(
         "EXECUTION_RESPONSIBILITY",
         "the Twin dispatches execution; canon law 12 is `Twin reasons. Twin never directly executes.`",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 
   it("no twin service calls a provider hostname directly", () => {
     const hits = grepRepo(
       /fetch\s*\(\s*[`'"]https?:\/\/[^`'"]*\b(salesforce|force\.com|hubapi|hubspot|zendesk|slack\.com|googleapis|graph\.microsoft)\b/i,
-      { roots: ["services/twin-local", "services/twin-orchestrator"] },
+      { roots: ["services/twin-local", "services/twin-orchestrator"] }
     );
-    expect(hits, violation("EXECUTION_RESPONSIBILITY", "Twin-originated provider call", hits)).toEqual([]);
+    expect(
+      hits,
+      violation("EXECUTION_RESPONSIBILITY", "Twin-originated provider call", hits)
+    ).toEqual([]);
   });
 });
 
@@ -120,15 +131,15 @@ describe("GATE-01 · Hermes coordinates and never mutates Spine", () => {
   it("no Hermes source issues a canonical write", () => {
     const hits = grepRepo(
       /\b(canonicalStore|canonical_store)\b[\s\S]{0,40}?\.(write|insert|update|upsert|promote)\s*\(|\.(insert|update|upsert)\s*\(\s*['"`]canonical[_.]/i,
-      { roots: ["services/hermes"] },
+      { roots: ["services/hermes"] }
     );
     expect(
       hits,
       violation(
         "SPINE_AUTHORITY",
         "Hermes writes canonical state; it must emit a promotion envelope instead (canon law 14)",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 });
@@ -152,26 +163,33 @@ describe("GATE-06 · no raw SQL against canonical stores from AI runtime code", 
           "services/mcp-connector",
           "services/ai-provider-mcp",
         ],
-      },
+      }
     );
     expect(
       hits,
       violation(
         "SEMANTIC_SPINE_INTERFACE",
         "raw SQL from runtime/model/agent code bypasses the semantic Spine interface",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 
   it("no storage-shaped tool name is exposed to the runtime", () => {
     // The conformance program names these explicitly as forbidden contracts.
-    const hits = grepRepo(/\b(get_d1_row|read_kv|query_vector|get_embedding|read_internal_pipeline_table)\b/, {
-      roots: ["services", "packages", "apps"],
-    });
+    const hits = grepRepo(
+      /\b(get_d1_row|read_kv|query_vector|get_embedding|read_internal_pipeline_table)\b/,
+      {
+        roots: ["services", "packages", "apps"],
+      }
+    );
     expect(
       hits,
-      violation("SEMANTIC_SPINE_INTERFACE", "storage-shaped tool contract exposed to the runtime", hits),
+      violation(
+        "SEMANTIC_SPINE_INTERFACE",
+        "storage-shaped tool contract exposed to the runtime",
+        hits
+      )
     ).toEqual([]);
   });
 });
@@ -186,7 +204,7 @@ describe("GATE-07 · the Bridge federates capability, never credentials", () => 
       /\b(accessToken|access_token|refreshToken|refresh_token|clientSecret|client_secret|apiKey|api_key)\b\s*:/,
       {
         roots: ["services/continuity", "packages/handoff-adapters", "packages/hermes-spine-memory"],
-      },
+      }
     );
     expect(
       hits,
@@ -194,8 +212,8 @@ describe("GATE-07 · the Bridge federates capability, never credentials", () => 
         "BRIDGE_BOUNDARY",
         "a provider credential field appears in Bridge/continuity payload construction; " +
           "canon law 10 is `Continuity Bridge federates capabilities. It never exchanges raw credentials or provider sessions.`",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 });
@@ -204,31 +222,37 @@ describe("GATE-07 · the Bridge federates capability, never credentials", () => 
 
 describe("GATE-05 · one canonical registration per source", () => {
   it("MCP Pool does not write organizational/canonical data", () => {
-    const hits = grepRepo(/\.(insert|update|upsert)\s*\(\s*['"`](canonical|spine|entities|accounts|contacts)[_.]?/i, {
-      roots: ["services/mcp-pool"],
-    });
+    const hits = grepRepo(
+      /\.(insert|update|upsert)\s*\(\s*['"`](canonical|spine|entities|accounts|contacts)[_.]?/i,
+      {
+        roots: ["services/mcp-pool"],
+      }
+    );
     expect(
       hits,
       violation(
         "FEDERATED_CONNECTIVITY",
         "MCP Pool writes organizational data; it federates registration metadata only",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 
   it("OAuth client registration is not duplicated per consumer", () => {
-    const hits = grepRepo(/registerOAuthClient\s*\(|createOAuthApp\s*\(|new\s+OAuthRegistration\s*\(/, {
-      roots: ["services", "packages"],
-      exclude: ["services/gateway/", "packages/auth/"],
-    });
+    const hits = grepRepo(
+      /registerOAuthClient\s*\(|createOAuthApp\s*\(|new\s+OAuthRegistration\s*\(/,
+      {
+        roots: ["services", "packages"],
+        exclude: ["services/gateway/", "packages/auth/"],
+      }
+    );
     expect(
       hits,
       violation(
         "FEDERATED_CONNECTIVITY",
         "OAuth registration outside the single authorization owner duplicates the binding",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 });
@@ -239,15 +263,15 @@ describe("GATE-08 · capability and context identity are provider-independent", 
   it("no provider-keyed business-context accessor is exported", () => {
     const hits = grepRepo(
       /\b(get|fetch|load)(Salesforce|Sfdc|HubSpot|Hubspot|Zendesk|Slack|Jira|Dynamics)[A-Za-z]*(Context|Business|Entity|Account)\w*\s*[(<]/,
-      { roots: ["services", "packages"] },
+      { roots: ["services", "packages"] }
     );
     expect(
       hits,
       violation(
         "PROVIDER_INDEPENDENT_CAPABILITIES",
         "a business-context API is keyed to a provider; canon law 8 is `Capability belongs to the enterprise.`",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 
@@ -265,8 +289,8 @@ describe("GATE-08 · capability and context identity are provider-independent", 
       violation(
         "PROVIDER_INDEPENDENT_CAPABILITIES",
         "a provider-specific field leaks into a canonical contract, so the provider schema is determining the business model",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 });
@@ -289,15 +313,15 @@ describe("GATE-04 · routing decisions stay inside OmniRoute", () => {
           "**/*.test.ts",
           "**/*.test.tsx",
         ],
-      },
+      }
     );
     expect(
       hits,
       violation(
         "OMNIROUTE_REUSE",
         "a concrete model is chosen outside OmniRoute, stacking a second router above it (canon law 11)",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 });
@@ -309,16 +333,21 @@ describe("GATE-11 · no simulated adapter is reachable on a certification path",
     const hits = grepRepo(
       /\b(mock|simulated|fake|stub)(Adapter|Connector|Provider|Dispatch|Execution)\b|USE_MOCK_(ADAPTER|CONNECTOR|PROVIDER)/i,
       {
-        roots: ["services/hermes", "services/connector", "packages/adapters", "packages/connectors"],
-      },
+        roots: [
+          "services/hermes",
+          "services/connector",
+          "packages/adapters",
+          "packages/connectors",
+        ],
+      }
     );
     expect(
       hits,
       violation(
         "CLOSED_OUTCOME_LOOP",
         "a mock adapter is reachable from an execution path; critical behaviour depending on simulation holds posture at Controlled Beta",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 
@@ -332,8 +361,8 @@ describe("GATE-11 · no simulated adapter is reachable on a certification path",
         "CLOSED_OUTCOME_LOOP",
         "an adapter/orchestrator sets `completed` directly; only reconciliation may, and dispatch sets " +
           "`submitted`/`verification_pending` (canon: transport success alone never establishes truth)",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 });
@@ -357,8 +386,8 @@ describe("GATE-12 · the loop critical path has no placeholder", () => {
       violation(
         "ECOSYSTEM_FIRST",
         "a placeholder sits on the loop critical path, so the boundary it stands for is undemonstrated",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 });
@@ -370,30 +399,38 @@ describe("GATE-02 · projections are Spine-backed, never fixtures", () => {
     const hits = grepRepo(
       /\b(DEMO|SAMPLE|MOCK|FIXTURE|PLACEHOLDER)_(ACCOUNTS?|ENTITIES|QUEUE|WORKBENCH)\b|\bdemoAccounts?\b|\bsampleAccounts?\b/,
       {
-        roots: ["services/projection", "packages/projection-engine", "packages/workbenches", "packages/workbench-config"],
-      },
+        roots: [
+          "services/projection",
+          "packages/projection-engine",
+          "packages/workbenches",
+          "packages/workbench-config",
+        ],
+      }
     );
     expect(
       hits,
       violation(
         "CANONICAL_INGESTION",
         "a fixture entity stands in for Spine-backed projection, so the ingestion proof is not real",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 
   it("discovery is not a timer, animation or hard-coded count", () => {
-    const hits = grepRepo(/setTimeout\s*\([\s\S]{0,80}?\b(discover|discovery)\b|discoveredCount\s*[:=]\s*\d+/i, {
-      roots: ["services/mcp-pool", "services/connector", "packages/host-platform-connector"],
-    });
+    const hits = grepRepo(
+      /setTimeout\s*\([\s\S]{0,80}?\b(discover|discovery)\b|discoveredCount\s*[:=]\s*\d+/i,
+      {
+        roots: ["services/mcp-pool", "services/connector", "packages/host-platform-connector"],
+      }
+    );
     expect(
       hits,
       violation(
         "CANONICAL_INGESTION",
         "discovery is simulated rather than performed; a fixture discovery invalidates the ingestion evidence",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 });
@@ -433,7 +470,7 @@ describe("the canon scans are actually scanning something", () => {
     expect(
       missing,
       "A canon scan whose root no longer exists silently passes. Re-point the scan or record the " +
-        "boundary as MISSING in ownership.ts — never leave it reading as clean.",
+        "boundary as MISSING in ownership.ts — never leave it reading as clean."
     ).toEqual([]);
   });
 
@@ -441,7 +478,7 @@ describe("the canon scans are actually scanning something", () => {
     expect(
       readRepoFile("services/spine/src/canonical-store.ts"),
       "GATE-01 exempts services/spine/ from the canonical-write scan. If the writer moved, the " +
-        "exemption now covers nothing and the scan enforces nothing.",
+        "exemption now covers nothing and the scan enforces nothing."
     ).not.toBeNull();
   });
 });
@@ -457,23 +494,26 @@ describe("GATE-13 · OmniRoute is a replaceable adapter, not a canonical depende
     // capability, spine, hermes, twin, or contract packages. The web agent
     // registry is the app-side adapter BOOTSTRAP: it binds the concrete
     // runtime into the ToolRuntimePort and is checked separately below.
-    const hits = grepRepo(/from\s+["'][^"']*omni-router[^"']*["']|from\s+["'][^"']*model-gateway[^"']*["']/i, {
-      roots: ["services", "packages", "apps"],
-      exclude: [
-        "packages/omni-router/",
-        "packages/model-gateway/",
-        "services/conformance/",
-        "apps/web/lib/agents/agent-registry.ts",
-      ],
-    });
+    const hits = grepRepo(
+      /from\s+["'][^"']*omni-router[^"']*["']|from\s+["'][^"']*model-gateway[^"']*["']/i,
+      {
+        roots: ["services", "packages", "apps"],
+        exclude: [
+          "packages/omni-router/",
+          "packages/model-gateway/",
+          "services/conformance/",
+          "apps/web/lib/agents/agent-registry.ts",
+        ],
+      }
+    );
     expect(
       hits,
       violation(
         "OMNIROUTE_REPLACEABLE",
         "a canonical surface imports OmniRoute/model-gateway types directly, making the " +
           "runtime a structural dependency instead of a replaceable adapter (canon v2 § 22, GATE-13)",
-        hits,
-      ),
+        hits
+      )
     ).toEqual([]);
   });
 
@@ -483,17 +523,23 @@ describe("GATE-13 · OmniRoute is a replaceable adapter, not a canonical depende
     // createToolCall/createAgentIdentity/omniRouter.execute directly — those
     // belong inside the adapter (packages/model-gateway/tool-runtime-adapter.ts).
     const src = readRepoFile("apps/web/lib/agents/agent-registry.ts");
-    expect(src, "the adapter bootstrap file must exist for this scan to enforce anything").not.toBeNull();
+    expect(
+      src,
+      "the adapter bootstrap file must exist for this scan to enforce anything"
+    ).not.toBeNull();
     const code = src!.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
     const violations: string[] = [];
-    if (/createToolCall\s*\(/.test(code)) violations.push("createToolCall used outside the adapter");
-    if (/createAgentIdentity\s*\(/.test(code)) violations.push("createAgentIdentity used outside the adapter");
-    if (/omniRouter\.execute\s*\(/.test(code)) violations.push("omniRouter.execute used outside the adapter");
+    if (/createToolCall\s*\(/.test(code))
+      violations.push("createToolCall used outside the adapter");
+    if (/createAgentIdentity\s*\(/.test(code))
+      violations.push("createAgentIdentity used outside the adapter");
+    if (/omniRouter\.execute\s*\(/.test(code))
+      violations.push("omniRouter.execute used outside the adapter");
     expect(
       violations,
       violation("OMNIROUTE_REPLACEABLE", violations.join("; "), [
         { file: "apps/web/lib/agents/agent-registry.ts", line: 0, text: violations.join("; ") },
-      ]),
+      ])
     ).toEqual([]);
   });
 
@@ -503,7 +549,7 @@ describe("GATE-13 · OmniRoute is a replaceable adapter, not a canonical depende
     expect(
       readRepoFile("packages/omni-router/src/index.ts"),
       "GATE-13 exempts packages/omni-router/. If the adapter moved, the exemption now " +
-        "covers nothing and the scan enforces nothing.",
+        "covers nothing and the scan enforces nothing."
     ).not.toBeNull();
   });
 });

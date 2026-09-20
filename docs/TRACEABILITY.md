@@ -15,18 +15,18 @@
 
 ## Status vocabulary — strict
 
-| Status | Meaning |
-| --- | --- |
-| **Proven** | Contract, behavior, and claimed evidence exist at the required level |
-| **Proven locally** | Tests/fixtures pass, but no deployed/runtime proof exists |
-| **Integrated** | Multiple layers are wired together in a testable path |
-| **Demonstrated** | The path was exercised in a controlled real environment with trace evidence |
-| **Release-ready** | All required go/no-go evidence, operational checks, and acceptance gates pass |
-| **In progress** | Work has begun but the stated behavior is not completely proven |
-| **Pending** | Defined/known but not yet implemented or tested |
-| **Blocked** | Cannot proceed because a named dependency is unresolved |
-| **Historical** | Earlier evidence preserved for lineage; not proof of the current canonical system |
-| **Superseded** | Explicitly replaced by later canon or implementation |
+| Status             | Meaning                                                                           |
+| ------------------ | --------------------------------------------------------------------------------- |
+| **Proven**         | Contract, behavior, and claimed evidence exist at the required level              |
+| **Proven locally** | Tests/fixtures pass, but no deployed/runtime proof exists                         |
+| **Integrated**     | Multiple layers are wired together in a testable path                             |
+| **Demonstrated**   | The path was exercised in a controlled real environment with trace evidence       |
+| **Release-ready**  | All required go/no-go evidence, operational checks, and acceptance gates pass     |
+| **In progress**    | Work has begun but the stated behavior is not completely proven                   |
+| **Pending**        | Defined/known but not yet implemented or tested                                   |
+| **Blocked**        | Cannot proceed because a named dependency is unresolved                           |
+| **Historical**     | Earlier evidence preserved for lineage; not proof of the current canonical system |
+| **Superseded**     | Explicitly replaced by later canon or implementation                              |
 
 Do not use "complete," "done," "implemented," or "live" without one of these
 statuses. Historical validation is context, not go-live evidence.
@@ -39,20 +39,20 @@ The active trace map covers one journey, end to end:
 linked Work → WorkbenchProjection → Account UI → Twin preparation → approval →
 governed action → reconciliation → KPI re-evaluation → refreshed Workbench`
 
-| Requirement | Contract / code | Automated proof | UI proof | Live proof | Status |
-| --- | --- | --- | --- | --- | --- |
-| Account context can be assembled | `assembleAccountContext`; `assembleEntityKpiContext` (account-wide, related records) | 16/16 assembly tests; consumer wired | Attention panel renders DTO | **Live:** `entities read account:acct_demo_001 status=200 count=1` (signals tail 12:26) | Demonstrated |
-| KPI coverage/quality is enforced | `KPIRequirement`, `evaluateKPI`, `assessEvaluationGate` | 23/23 evaluator tests | Panel shows coverage/quality/limits | **Live:** 5 KPIs evaluated; 4 emitted "context met", `usage_trend` honestly gated "context missing" | Demonstrated |
-| Signals are durable, idempotent conditions | `signalId = dedupeKey`; `ON CONFLICT (signal_id)` | Writer + dedupe tests | Lifecycle label in panel | **Live:** 2 eval runs → same dedupe-keyed signal ids, upserted not duplicated (5 signal_records rows) | Demonstrated |
-| Signals resolve only on current evidence | `resolve()` update-only; resolver-role guard | Phantom-prevention + guard tests | Resolution display | Verified-recovery trace | Proven locally |
-| Signal links to Work safely, tenant-scoped | `decideSignalWorkAction`; `kpi_signal_links`; unique index | Policy tests; chain-service tests | Linked Work block | **Live:** 4 work_records + 4 kpi_signal_links on `iw-customer-zero` | Demonstrated |
-| Work status never controls signal status | Update actions preserve `work_status` | Policy + lifecycle tests | Review-closure annotation | — | Proven locally |
-| Canonical writes only through Pipeline | G-19 canonical routes; service-binding auth | Arch gate; route tests | — | **Live:** `canonical_spine_write_success canon_3y9j5a neon_written=true`; canonical signal writes via `/v1/spine/signal/canonical` | Demonstrated |
-| Provider acknowledgement is not completion | Chain states; `/v1/spine/work/verify`; promotion route | Chain-service tests | Verification state in panel | **Live:** `run-cz-renewal-001` — verify → reconciliation trigger consumed → KPI re-evaluated (signal stays `detected`, honestly) | Demonstrated |
-| Actions do not bypass governance | Capability/Govern path | Negative authorization tests | Approval state UI | **Live:** 7-stage continuity trace `trace-cz-renewal-001` — governance `allowed` → execution → outcome → verification → reconciliation → canonical_refresh | Demonstrated |
-| Tenant isolation on every durable op | Tenant-scoped SQL; migration 096 | Chain-writer tests | — | Cross-tenant probe | Proven locally |
-| Workbench renders live projection | `/api/v1/spine/signals` → `enrichCanonical` → `SignalCard` lifecycle/linkedWork → Account360View | 76/76 engine tests; mapper contract test; 104/104 visual suite | Live screenshot `account-360-live.png`; axe 0 violations/33 passes | **Live:** `/accounts/acct_demo_001` rendered from real WorkbenchProjection (5 signals, 4 KPIs, 4 Work, honest coverage); release gate PASS; human walkthrough recorded | Demonstrated |
-| Memory promotion is governed (Loop 2) | `spine.written` → `MEMORY_PROMOTE` → `scoreForPromotion` → governance gate → `org_memory` + `memory_promotion_audit`; `org-search` reads approved-only | Promoter unit tests | — | **Live 2026-09-16:** source-governed write → `approved`; AI-origin candidate → `staging` (excluded from grounding) → human approval via governed write → Twin-visible. Two queue/schema defects fixed en route (`loop2-memory-promotion-trace.md`) | Demonstrated |
+| Requirement                                | Contract / code                                                                                                                                        | Automated proof                                                | UI proof                                                           | Live proof                                                                                                                                                                                                                                         | Status         |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| Account context can be assembled           | `assembleAccountContext`; `assembleEntityKpiContext` (account-wide, related records)                                                                   | 16/16 assembly tests; consumer wired                           | Attention panel renders DTO                                        | **Live:** `entities read account:acct_demo_001 status=200 count=1` (signals tail 12:26)                                                                                                                                                            | Demonstrated   |
+| KPI coverage/quality is enforced           | `KPIRequirement`, `evaluateKPI`, `assessEvaluationGate`                                                                                                | 23/23 evaluator tests                                          | Panel shows coverage/quality/limits                                | **Live:** 5 KPIs evaluated; 4 emitted "context met", `usage_trend` honestly gated "context missing"                                                                                                                                                | Demonstrated   |
+| Signals are durable, idempotent conditions | `signalId = dedupeKey`; `ON CONFLICT (signal_id)`                                                                                                      | Writer + dedupe tests                                          | Lifecycle label in panel                                           | **Live:** 2 eval runs → same dedupe-keyed signal ids, upserted not duplicated (5 signal_records rows)                                                                                                                                              | Demonstrated   |
+| Signals resolve only on current evidence   | `resolve()` update-only; resolver-role guard                                                                                                           | Phantom-prevention + guard tests                               | Resolution display                                                 | Verified-recovery trace                                                                                                                                                                                                                            | Proven locally |
+| Signal links to Work safely, tenant-scoped | `decideSignalWorkAction`; `kpi_signal_links`; unique index                                                                                             | Policy tests; chain-service tests                              | Linked Work block                                                  | **Live:** 4 work_records + 4 kpi_signal_links on `iw-customer-zero`                                                                                                                                                                                | Demonstrated   |
+| Work status never controls signal status   | Update actions preserve `work_status`                                                                                                                  | Policy + lifecycle tests                                       | Review-closure annotation                                          | —                                                                                                                                                                                                                                                  | Proven locally |
+| Canonical writes only through Pipeline     | G-19 canonical routes; service-binding auth                                                                                                            | Arch gate; route tests                                         | —                                                                  | **Live:** `canonical_spine_write_success canon_3y9j5a neon_written=true`; canonical signal writes via `/v1/spine/signal/canonical`                                                                                                                 | Demonstrated   |
+| Provider acknowledgement is not completion | Chain states; `/v1/spine/work/verify`; promotion route                                                                                                 | Chain-service tests                                            | Verification state in panel                                        | **Live:** `run-cz-renewal-001` — verify → reconciliation trigger consumed → KPI re-evaluated (signal stays `detected`, honestly)                                                                                                                   | Demonstrated   |
+| Actions do not bypass governance           | Capability/Govern path                                                                                                                                 | Negative authorization tests                                   | Approval state UI                                                  | **Live:** 7-stage continuity trace `trace-cz-renewal-001` — governance `allowed` → execution → outcome → verification → reconciliation → canonical_refresh                                                                                         | Demonstrated   |
+| Tenant isolation on every durable op       | Tenant-scoped SQL; migration 096                                                                                                                       | Chain-writer tests                                             | —                                                                  | Cross-tenant probe                                                                                                                                                                                                                                 | Proven locally |
+| Workbench renders live projection          | `/api/v1/spine/signals` → `enrichCanonical` → `SignalCard` lifecycle/linkedWork → Account360View                                                       | 76/76 engine tests; mapper contract test; 104/104 visual suite | Live screenshot `account-360-live.png`; axe 0 violations/33 passes | **Live:** `/accounts/acct_demo_001` rendered from real WorkbenchProjection (5 signals, 4 KPIs, 4 Work, honest coverage); release gate PASS; human walkthrough recorded                                                                             | Demonstrated   |
+| Memory promotion is governed (Loop 2)      | `spine.written` → `MEMORY_PROMOTE` → `scoreForPromotion` → governance gate → `org_memory` + `memory_promotion_audit`; `org-search` reads approved-only | Promoter unit tests                                            | —                                                                  | **Live 2026-09-16:** source-governed write → `approved`; AI-origin candidate → `staging` (excluded from grounding) → human approval via governed write → Twin-visible. Two queue/schema defects fixed en route (`loop2-memory-promotion-trace.md`) | Demonstrated   |
 
 ## Stop-ship items for the Customer Zero loop
 
@@ -95,18 +95,19 @@ write-up alignment measured five code-vs-canon gaps now recorded in
 `docs/canonical/17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`. **Closed
 same-day:** G-39 (`pipeline_outbox_events` — pending→ready→sent|orphaned,
 drain per write + `scheduled` hook), G-41 (`GET /v1/memory/promotion/pending`
-+ `POST /v1/memory/promotion/decision` — reviewer identity, 404
-cross-tenant, 409 non-staging, audit row), G-42 (`translatePromotionMessage`
-— `execution_memory` → `execution_outcome` staging candidate; verified
-outcomes score as decision-grade), G-43 (`tenant_spine_config` policy
-columns + observable `memory_promotion_schema_fallback` log). **G-40 closed by authority decision (2026-09-16):** founder designated
-`org_memory` (D1 edge) the authoritative organizational-memory plane —
-`docs/canonical/adr/ADR-2026-09-16-01-org-memory-authority.md`. The
-consolidator now writes `org_memory` under the governed lifecycle (approved
-inputs → `approved`; raw sessions → `staging` review), knowledge endpoints
-query `org_memory` directly, and the unwired Neon `continuity.memories`
-helper was removed. `spine.memory_*` (Neon) is the reserved future prod-tier
-family — dark; provisioning requires a superseding ADR.
+
+- `POST /v1/memory/promotion/decision` — reviewer identity, 404
+  cross-tenant, 409 non-staging, audit row), G-42 (`translatePromotionMessage`
+  — `execution_memory` → `execution_outcome` staging candidate; verified
+  outcomes score as decision-grade), G-43 (`tenant_spine_config` policy
+  columns + observable `memory_promotion_schema_fallback` log). **G-40 closed by authority decision (2026-09-16):** founder designated
+  `org_memory` (D1 edge) the authoritative organizational-memory plane —
+  `docs/canonical/adr/ADR-2026-09-16-01-org-memory-authority.md`. The
+  consolidator now writes `org_memory` under the governed lifecycle (approved
+  inputs → `approved`; raw sessions → `staging` review), knowledge endpoints
+  query `org_memory` directly, and the unwired Neon `continuity.memories`
+  helper was removed. `spine.memory_*` (Neon) is the reserved future prod-tier
+  family — dark; provisioning requires a superseding ADR.
 
 ## Known tooling integrity gaps
 
@@ -145,10 +146,10 @@ block the Customer Zero go-live path unless the affected artifacts are on it.
    (Tooling anomaly section).
 
 3a. **Projection-engine legacy lint debt** — 13 `no-explicit-any` errors in
-   `packages/projection-engine/src/{types.ts,enrichers/signal-enricher.ts}`
-   (pre-existing `Record<string, any>` metadata fields from `d3989b95`;
-   verified identical on clean HEAD). Same cleanup discipline as item 3 —
-   dedicated pass, not opportunistic. **Status: Pending.**
+`packages/projection-engine/src/{types.ts,enrichers/signal-enricher.ts}`
+(pre-existing `Record<string, any>` metadata fields from `d3989b95`;
+verified identical on clean HEAD). Same cleanup discipline as item 3 —
+dedicated pass, not opportunistic. **Status: Pending.**
 
 3. **Signals legacy lint debt** — `services/signals/src/index.ts` carries 10
    pre-existing `no-explicit-any`/`no-unused-vars` errors (July-era code,
@@ -163,7 +164,7 @@ block the Customer Zero go-live path unless the affected artifacts are on it.
    emit-layout changes that would break `dist/` consumers. Belongs to a
    dedicated TS-upgrade workstream. **Status: Pending.**
 
-6. **DNS/deploy-surface anomalies (zone exports 2026-09-17)** —
+5. **DNS/deploy-surface anomalies (zone exports 2026-09-17)** —
    `omniroute.integratewise.ai.spineworkspace.com` is a nested record inside
    the `spineworkspace.com` zone pointing at the OmniRoute tunnel —
    probable zone error requiring Cloudflare-side cleanup (outside this
@@ -184,7 +185,7 @@ block the Customer Zero go-live path unless the affected artifacts are on it.
    infrastructure actions outside the repo).**
    Evidence: `docs/evidence/2026-09-18/dns-subdomain-inventory.md`.
 
-7. **Cloudflare credential exposure (open incident)** — Nine `cfut_`/`cfat_`
+6. **Cloudflare credential exposure (open incident)** — Nine `cfut_`/`cfat_`
    token literals were committed to the repo (deploy script, architecture
    doc, session-archive JSON) and additional literals plus an R2 S3 keypair
    passed through chat transcripts. HEAD was scrubbed 2026-09-18
@@ -198,7 +199,7 @@ block the Customer Zero go-live path unless the affected artifacts are on it.
    **Status: Open — rotation ledger in evidence doc.**
    Evidence: `docs/evidence/2026-09-18/cf-token-exposure-inventory.md`.
 
-5. **Historical commit atomicity note** — `47dc4aaa` contains sidebar
+7. **Historical commit atomicity note** — `47dc4aaa` contains sidebar
    rendering that relies on the navigation group type expansion landed in
    `616cf440`. The branch tip is typechecked and tested; the intermediate
    commit may not independently typecheck. This is historical sequencing

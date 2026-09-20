@@ -21,12 +21,7 @@
  * auto-promote AI-sourced writes into organizational memory.
  */
 
-import type {
-  MemoryScope,
-  MemorySubjectType,
-  Namespace,
-  ResolveNamespaceInput,
-} from "./types.js";
+import type { MemoryScope, MemorySubjectType, Namespace, ResolveNamespaceInput } from "./types.js";
 
 const DB_PREFIX = "iw_mem";
 
@@ -102,9 +97,7 @@ export function resolveNamespace(input: ResolveNamespaceInput): Namespace {
 export function parseNamespacePath(path: string): Omit<Namespace, "dbName"> {
   const parts = path.split(":");
   if (parts.length < 3) {
-    throw new Error(
-      `Invalid namespace path: ${path} (expected {scope}:{subjectType}:{subjectId})`
-    );
+    throw new Error(`Invalid namespace path: ${path} (expected {scope}:{subjectType}:{subjectId})`);
   }
 
   const [scope, subjectType, ...rest] = parts;

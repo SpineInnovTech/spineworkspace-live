@@ -34,14 +34,22 @@ export function LegalComplianceAdapter(props: LegalComplianceAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty compliance records" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty compliance records"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized compliance records were returned for this view.
       </div>
     );
   }
   if (records.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Compliance records unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Compliance records unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only compliance records for this view.
       </div>
     );
@@ -96,8 +104,7 @@ export function LegalComplianceAdapter(props: LegalComplianceAdapterProps) {
                     </p>
                   </td>
                   <td className="p-3 text-xs">
-                    {metadataText(entity, "issuing_body", "issuer", "authority") ??
-                      NOT_AVAILABLE}
+                    {metadataText(entity, "issuing_body", "issuer", "authority") ?? NOT_AVAILABLE}
                   </td>
                   <td className="p-3 text-xs">
                     {metadataText(entity, "scope", "coverage") ?? NOT_AVAILABLE}

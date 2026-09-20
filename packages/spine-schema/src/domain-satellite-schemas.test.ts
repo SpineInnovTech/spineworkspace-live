@@ -150,7 +150,9 @@ describe("Domain Satellites & Departmental Projection Engine", () => {
     expect(projection.lens).toBe("Support");
     expect(projection.primary_kpis.open_tickets).toBe(5);
     expect(projection.primary_kpis.critical_incidents).toBe(1);
-    expect(projection.ambient_alerts).toContain("Active P0/P1 incident requires escalation response");
+    expect(projection.ambient_alerts).toContain(
+      "Active P0/P1 incident requires escalation response"
+    );
   });
 
   it("composes a Finance lens projection tracking collections, overdue invoices, and DSO", () => {

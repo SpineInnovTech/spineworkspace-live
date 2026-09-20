@@ -31,7 +31,16 @@ export interface IntelligenceCenterAdapterProps {
 const ALLOWED_KINDS = ["account", "risk", "insight", "team_member"] as const;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const TERMINAL_STATUSES = new Set(["done", "completed", "complete", "cancelled", "canceled", "closed", "resolved", "mitigated"]);
+const TERMINAL_STATUSES = new Set([
+  "done",
+  "completed",
+  "complete",
+  "cancelled",
+  "canceled",
+  "closed",
+  "resolved",
+  "mitigated",
+]);
 
 function authorizedStatus(entity: AuthorizedSpineEntity): string | null {
   return entity.status ?? metadataText(entity, "status");
@@ -42,7 +51,16 @@ function healthScore(entity: AuthorizedSpineEntity): number | null {
 }
 
 function arrValue(entity: AuthorizedSpineEntity): number | null {
-  return metadataNumber(entity, "arr", "arr_amount", "arr_managed", "total_arr_managed", "totalArrManaged", "mrr", "value");
+  return metadataNumber(
+    entity,
+    "arr",
+    "arr_amount",
+    "arr_managed",
+    "total_arr_managed",
+    "totalArrManaged",
+    "mrr",
+    "value"
+  );
 }
 
 function renewalDate(entity: AuthorizedSpineEntity): Date | null {
@@ -81,9 +99,7 @@ export function IntelligenceCenterAdapter(props: IntelligenceCenterAdapterProps)
     keys.some(
       (kind) =>
         !ALLOWED_KINDS.includes(kind as (typeof ALLOWED_KINDS)[number]) ||
-        byKind[kind].some(
-          (entity) => entity.entity_type.toLowerCase() !== kind.toLowerCase()
-        )
+        byKind[kind].some((entity) => entity.entity_type.toLowerCase() !== kind.toLowerCase())
     )
   ) {
     return (
@@ -153,15 +169,15 @@ export function IntelligenceCenterAdapter(props: IntelligenceCenterAdapterProps)
   });
   const unstatusedRisks = risks.filter((entity) => authorizedStatus(entity) === null).length;
   const criticalRisks = openRisks.filter(
-    (entity) => metadataText(entity, "severity", "risk_level", "riskLevel")?.toLowerCase() === "critical"
+    (entity) =>
+      metadataText(entity, "severity", "risk_level", "riskLevel")?.toLowerCase() === "critical"
   );
 
   const missingEvidence =
     unscored +
     unstatusedRisks +
-    team.filter(
-      (entity) => metadataNumber(entity, "account_count", "accountCount") === null
-    ).length;
+    team.filter((entity) => metadataNumber(entity, "account_count", "accountCount") === null)
+      .length;
 
   return (
     <div className="space-y-4" data-authorized-record-count={flat.length}>
@@ -250,9 +266,7 @@ export function IntelligenceCenterAdapter(props: IntelligenceCenterAdapterProps)
         <section aria-label="Open risks" className="rounded-lg border p-3">
           <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider">Open risks</h3>
           {openRisks.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              No authorized open risks were returned.
-            </p>
+            <p className="text-sm text-muted-foreground">No authorized open risks were returned.</p>
           ) : (
             <ul className="space-y-2">
               {openRisks.map((entity) => (
@@ -283,9 +297,7 @@ export function IntelligenceCenterAdapter(props: IntelligenceCenterAdapterProps)
       <section aria-label="Team coverage" className="rounded-lg border p-3">
         <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider">Team coverage</h3>
         {team.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No authorized team records were returned.
-          </p>
+          <p className="text-sm text-muted-foreground">No authorized team records were returned.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -321,11 +333,22 @@ export function IntelligenceCenterAdapter(props: IntelligenceCenterAdapterProps)
                       {metadataNumber(entity, "account_count", "accountCount") ?? NOT_AVAILABLE}
                     </td>
                     <td className="p-2 font-mono">
-                      {formatEntityCurrency(entity, "arr_managed", "total_arr_managed", "totalArrManaged", "arr")}
+                      {formatEntityCurrency(
+                        entity,
+                        "arr_managed",
+                        "total_arr_managed",
+                        "totalArrManaged",
+                        "arr"
+                      )}
                     </td>
                     <td className="p-2 font-mono">
-                      {metadataNumber(entity, "avg_health", "avg_health_score", "avgHealthScore", "avgHealth") ??
-                        NOT_AVAILABLE}
+                      {metadataNumber(
+                        entity,
+                        "avg_health",
+                        "avg_health_score",
+                        "avgHealthScore",
+                        "avgHealth"
+                      ) ?? NOT_AVAILABLE}
                     </td>
                     <td className="p-2 text-xs capitalize">
                       {authorizedStatus(entity) ?? NOT_AVAILABLE}
@@ -344,9 +367,7 @@ export function IntelligenceCenterAdapter(props: IntelligenceCenterAdapterProps)
       <section aria-label="Recent insights" className="rounded-lg border p-3">
         <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider">Recent insights</h3>
         {insights.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No authorized insights were returned.
-          </p>
+          <p className="text-sm text-muted-foreground">No authorized insights were returned.</p>
         ) : (
           <ul className="space-y-2">
             {[...insights]
@@ -359,7 +380,12 @@ export function IntelligenceCenterAdapter(props: IntelligenceCenterAdapterProps)
                 return db.getTime() - da.getTime();
               })
               .map((entity) => {
-                const generated = metadataDate(entity, "date_generated", "dateGenerated", "generated_at");
+                const generated = metadataDate(
+                  entity,
+                  "date_generated",
+                  "dateGenerated",
+                  "generated_at"
+                );
                 return (
                   <li key={entity.id} className="flex items-center justify-between gap-2 text-sm">
                     <SelectButton

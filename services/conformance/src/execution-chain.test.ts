@@ -108,7 +108,10 @@ function buildChain(providerMode: ProviderMode = "apply"): Chain {
   const pipeline = {
     fetch: async (request: Request) => {
       if (request.headers.get("x-service-secret") !== SERVICE_SECRET) {
-        return Response.json({ error: "Unauthorized. Pipeline is internal-only." }, { status: 401 });
+        return Response.json(
+          { error: "Unauthorized. Pipeline is internal-only." },
+          { status: 401 }
+        );
       }
       const body = (await request.json().catch(() => ({}))) as {
         envelope?: Parameters<typeof promoteExecutionOutcome>[0];
@@ -127,7 +130,11 @@ function buildChain(providerMode: ProviderMode = "apply"): Chain {
         );
       }
       return Response.json(
-        { queued: true, promotion_id: result.promotionId, projections_invalidated: result.invalidated },
+        {
+          queued: true,
+          promotion_id: result.promotionId,
+          projections_invalidated: result.invalidated,
+        },
         { status: 202 }
       );
     },

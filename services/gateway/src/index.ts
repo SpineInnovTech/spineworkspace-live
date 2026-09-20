@@ -1438,7 +1438,12 @@ const handler = {
         const expectedIssuer = `https://${hostname.replace("mcp.", "auth.")}`;
         const expectedAudience = `https://${hostname}`;
 
-        const result = await verifyJWT(token, expectedIssuer, expectedAudience, oauthVerifyKey(env));
+        const result = await verifyJWT(
+          token,
+          expectedIssuer,
+          expectedAudience,
+          oauthVerifyKey(env)
+        );
         if (!result.valid || !result.payload) {
           return new Response(JSON.stringify({ error: "invalid_token", message: result.error }), {
             status: 401,
@@ -1727,51 +1732,63 @@ const handler = {
         .first<{ subscription_tier: string }>();
       const tier = tenantRow?.subscription_tier ?? "free";
 
-    // Resolve capabilities from canonical metadata (Integration Management MCP)
-    // instead of the static BUILTIN_CAPABILITIES list.
-    const integrationManagement = env.INTEGRATION_MANAGEMENT_MCP;
-    let available: Array<{ name: string; description: string; min_tier: string; channel: string }> = [];
+      // Resolve capabilities from canonical metadata (Integration Management MCP)
+      // instead of the static BUILTIN_CAPABILITIES list.
+      const integrationManagement = env.INTEGRATION_MANAGEMENT_MCP;
+      let available: Array<{
+        name: string;
+        description: string;
+        min_tier: string;
+        channel: string;
+      }> = [];
 
-    if (integrationManagement) {
-      try {
-        const response = await integrationManagement.fetch(
-          "https://projection-authority.internal/api/v1/capability-registry/bindings",
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Tenant-Id": tenantId,
-              "Authorization": authHeader,
-            },
+      if (integrationManagement) {
+        try {
+          const response = await integrationManagement.fetch(
+            "https://projection-authority.internal/api/v1/capability-registry/bindings",
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Tenant-Id": tenantId,
+                Authorization: authHeader,
+              },
+            }
+          );
+          if (response.ok) {
+            const body = (await response.json()) as {
+              bindings: Array<{
+                capability_id: string;
+                display_name?: string;
+                description?: string;
+                channel?: string;
+              }>;
+            };
+            available = (body.bindings ?? []).map((b) => ({
+              name: b.capability_id,
+              description: b.display_name ?? b.description ?? "",
+              min_tier: "free",
+              channel: b.channel ?? "integration",
+            }));
           }
-        );
-        if (response.ok) {
-          const body = (await response.json()) as { bindings: Array<{ capability_id: string; display_name?: string; description?: string; channel?: string }> };
-          available = (body.bindings ?? []).map((b) => ({
-            name: b.capability_id,
-            description: b.display_name ?? b.description ?? "",
-            min_tier: "free",
-            channel: b.channel ?? "integration",
-          }));
+        } catch {
+          // Fall through to empty list
         }
-      } catch {
-        // Fall through to empty list
       }
-    }
 
-    if (available.length === 0) {
-      // Fallback to static ADK registry if Integration Management unreachable
-      const { CapabilityRegistry, BUILTIN_CAPABILITIES } = await import("@integratewise/adk");
-      const registry = new CapabilityRegistry(BUILTIN_CAPABILITIES);
-      available = registry.list(tier).map((c: any) => ({
-        name: c.name,
-        description: c.description,
-        min_tier: c.min_tier,
-        channel: c.channel,
-      }));
-    }
+      if (available.length === 0) {
+        // Fallback to static ADK registry if Integration Management unreachable
+        const { CapabilityRegistry, BUILTIN_CAPABILITIES } = await import("@integratewise/adk");
+        const registry = new CapabilityRegistry(BUILTIN_CAPABILITIES);
+        available = registry.list(tier).map((c: any) => ({
+          name: c.name,
+          description: c.description,
+          min_tier: c.min_tier,
+          channel: c.channel,
+        }));
+      }
 
-return new Response(
+      return new Response(
         JSON.stringify({
           tier,
           capabilities: available.map((c: any) => ({

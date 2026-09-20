@@ -10,20 +10,24 @@ supersedes: []
 # ADR-2026-09-04-18: Holistic Spine Architecture Across Cloudflare Native Platform Stack
 
 ## Status
+
 **APPROVED / FOUNDER-CANONICAL**
 
 ## 1. Context & Problem Statement
 
 There has been an ongoing recurring trap in codebase discussions and implementations:
+
 > **Mistaking one storage technology for the entire Spine.**
 
 Specifically:
+
 - Treating Cloudflare D1 as if it were the entire Spine.
 - Or treating Neon PostgreSQL as if it were the entire Spine.
 - Or flattening complex business events into unstructured metadata JSON blobs lacking concrete operational business fields (sender, receiver, body, attachments, deal amount, stage, line items).
 
 As formulated in the founder doctrine:
-> *"The Spine is not one database. It is not a single PostgreSQL, not a single D1 database, not a vector store, not a JSONB table. The Spine is the governed contextual-memory substrate underneath the Self-Organizing Workspace."*
+
+> _"The Spine is not one database. It is not a single PostgreSQL, not a single D1 database, not a vector store, not a JSONB table. The Spine is the governed contextual-memory substrate underneath the Self-Organizing Workspace."_
 
 The complete production platform leverages the full **Cloudflare Native Platform Stack** across **Compute**, **Storage**, and **AI**, working in synergy with the **Canonical Fortress** (PostgreSQL/Neon) to guarantee sub-50ms interactive edge performance, durable organizational truth, and governed closed-loop capability execution.
 
@@ -136,6 +140,7 @@ The architecture officially establishes the following mapping between IntegrateW
 ## 4. Operational Business Fields Invariant
 
 Neither D1 nor Postgres nor KV may ever store purely opaque metadata wrappers (`tenant_id`, `visibility_scope`, `memory_type`) without the underlying **concrete business fields**:
+
 - **Email**: `sender_name`, `sender_email`, `recipient_emails`, `cc_emails`, `subject`, `preview`, `body`, `attachments`, `thread_id`.
 - **Chat**: `channel_id`, `channel_name`, `user_name`, `user_email`, `content`, `reactions`, `attachments`.
 - **Deals**: `deal_name`, `amount`, `currency`, `stage`, `probability`, `expected_close_date`, `assigned_to`.

@@ -2,13 +2,13 @@
 
 Scope: 1965 commits on HEAD.
 
-| Classification | Count | Share |
-| --- | --- | --- |
-| proof_block (carries `Proof:` + entries) | 0 | 0.0% |
-| claims_verification (message asserts checks ran) | 77 | 3.9% |
-| touches_tests (diff includes test files) | 227 | 11.6% |
-| docs_only | 466 | 23.7% |
-| no_evidence | 1195 | 60.8% |
+| Classification                                   | Count | Share |
+| ------------------------------------------------ | ----- | ----- |
+| proof_block (carries `Proof:` + entries)         | 0     | 0.0%  |
+| claims_verification (message asserts checks ran) | 77    | 3.9%  |
+| touches_tests (diff includes test files)         | 227   | 11.6% |
+| docs_only                                        | 466   | 23.7% |
+| no_evidence                                      | 1195  | 60.8% |
 
 Verdict: commits without a Proof block or a recorded verification claim cannot be
 proven retroactively — this ledger records the evidence each commit actually

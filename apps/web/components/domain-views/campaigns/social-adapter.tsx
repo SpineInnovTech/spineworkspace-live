@@ -34,14 +34,22 @@ export function CampaignsSocialAdapter(props: CampaignsSocialAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty social metrics" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty social metrics"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized social metric records were returned for this view.
       </div>
     );
   }
   if (records.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Social metrics unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Social metrics unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only social metric records for this view.
       </div>
     );

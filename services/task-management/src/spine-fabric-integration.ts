@@ -1,9 +1,9 @@
 /**
  * Task Management Service — Spine Fabric Integration
- * 
+ *
  * This module provides the bridge between the task management service and Spine Fabric.
  * It ensures all task state changes are routed through Spine Fabric contracts.
- * 
+ *
  * ARCHITECTURAL PRINCIPLE:
  *   Work is the primary coordination unit.
  *   Every task execution should be linked to a Work entity in the Spine.
@@ -26,16 +26,16 @@ import type {
 export interface SpineTask {
   /** Canonical ID */
   canonical_id: string;
-  
+
   /** Entity type (always 'process' for tasks) */
   entity_type: RootConcept;
-  
+
   /** Tenant ID */
   tenant_id: string;
-  
+
   /** Version number */
   version: number;
-  
+
   /** Task payload */
   payload: {
     name: string;
@@ -48,10 +48,10 @@ export interface SpineTask {
     status: string;
     enabled: boolean;
   };
-  
+
   /** Evidence references */
   evidence_refs: SpineEvidenceRef[];
-  
+
   /** Metadata */
   metadata: {
     tags: string[];
@@ -70,16 +70,16 @@ export interface SpineTask {
 export interface SpineTaskExecution {
   /** Canonical ID */
   canonical_id: string;
-  
+
   /** Task ID (parent entity) */
   task_id: string;
-  
+
   /** Tenant ID */
   tenant_id: string;
-  
+
   /** Execution status */
   status: string;
-  
+
   /** Execution payload */
   payload: {
     trigger: string;
@@ -92,7 +92,7 @@ export interface SpineTaskExecution {
     retry_attempt?: number;
     correlation_id?: string;
   };
-  
+
   /** Evidence references */
   evidence_refs: SpineEvidenceRef[];
 }
@@ -104,20 +104,14 @@ export interface SpineTaskExecution {
 /**
  * Generate a canonical ID for a task.
  */
-export function generateTaskCanonicalId(
-  taskId: string,
-  tenantId: string
-): string {
+export function generateTaskCanonicalId(taskId: string, tenantId: string): string {
   return `task_${tenantId}_${taskId}`;
 }
 
 /**
  * Generate a canonical ID for a task execution.
  */
-export function generateExecutionCanonicalId(
-  executionId: string,
-  tenantId: string
-): string {
+export function generateExecutionCanonicalId(executionId: string, tenantId: string): string {
   return `exec_${tenantId}_${executionId}`;
 }
 
@@ -146,7 +140,7 @@ export function createEvidenceRef(
 
 /**
  * Write a task to Spine Fabric via Pipeline.
- * 
+ *
  * This creates a Work entity in the Spine.
  */
 export async function writeTaskViaPipeline(
@@ -178,10 +172,10 @@ export async function writeTaskViaPipeline(
     status,
     enabled,
   } = params;
-  
+
   const now = new Date().toISOString();
   const canonical_id = generateTaskCanonicalId(task_id, tenant_id);
-  
+
   // Write through Pipeline (Spine Fabric contract)
   const pipelineRes = await pipeline.fetch(
     new Request("http://pipeline/api/write", {
@@ -208,12 +202,12 @@ export async function writeTaskViaPipeline(
       }),
     })
   );
-  
+
   if (!pipelineRes.ok) {
     const err = await pipelineRes.text();
     throw new Error(`Pipeline write failed: ${err}`);
   }
-  
+
   // Return Spine Fabric entity
   const task: SpineTask = {
     canonical_id,
@@ -231,9 +225,7 @@ export async function writeTaskViaPipeline(
       status: status || "idle",
       enabled: enabled !== false,
     },
-    evidence_refs: [
-      createEvidenceRef("task-management", "name", "payload.name"),
-    ],
+    evidence_refs: [createEvidenceRef("task-management", "name", "payload.name")],
     metadata: {
       tags: [trigger_type],
       labels: { capability: capability || "" },
@@ -244,13 +236,13 @@ export async function writeTaskViaPipeline(
       updated_by: "task-management",
     },
   };
-  
+
   return task;
 }
 
 /**
  * Emit a task lifecycle event to Spine Fabric.
- * 
+ *
  * This creates a timeline event in the Spine.
  */
 export async function emitTaskEvent(
@@ -286,10 +278,10 @@ export async function emitTaskEvent(
     retry_attempt,
     correlation_id,
   } = params;
-  
+
   const now = new Date().toISOString();
   const canonical_id = generateTaskCanonicalId(task_id, tenant_id);
-  
+
   // Write timeline event through Pipeline
   const pipelineRes = await pipeline.fetch(
     new Request("http://pipeline/v1/spine/event", {
@@ -316,12 +308,12 @@ export async function emitTaskEvent(
       }),
     })
   );
-  
+
   if (!pipelineRes.ok) {
     const err = await pipelineRes.text();
     throw new Error(`Pipeline event write failed: ${err}`);
   }
-  
+
   // Return timeline event
   const event: TimelineEvent = {
     event_id: `evt_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`,
@@ -343,11 +335,9 @@ export async function emitTaskEvent(
       retry_attempt,
       correlation_id,
     },
-    evidence: [
-      createEvidenceRef("task-management", "status", "payload.status"),
-    ],
+    evidence: [createEvidenceRef("task-management", "status", "payload.status")],
   };
-  
+
   return event;
 }
 
@@ -377,9 +367,9 @@ export async function updateTaskStatus(
     total_errors,
     last_error,
   } = params;
-  
+
   const canonical_id = generateTaskCanonicalId(task_id, tenant_id);
-  
+
   // Update through Pipeline
   const pipelineRes = await pipeline.fetch(
     new Request("http://pipeline/api/update", {
@@ -402,7 +392,7 @@ export async function updateTaskStatus(
       }),
     })
   );
-  
+
   if (!pipelineRes.ok) {
     const err = await pipelineRes.text();
     throw new Error(`Pipeline update failed: ${err}`);

@@ -16,7 +16,13 @@ export interface OpportunityRecord {
   id: string;
   account_id: string;
   name: string;
-  stage: "prospecting" | "qualification" | "proposal" | "negotiation" | "closed_won" | "closed_lost";
+  stage:
+    | "prospecting"
+    | "qualification"
+    | "proposal"
+    | "negotiation"
+    | "closed_won"
+    | "closed_lost";
   amount: number;
   currency: string;
   close_date: string;
@@ -253,7 +259,8 @@ export class DepartmentalProjectionEngine {
             opportunities: hub.revenue?.active_opportunities ?? [],
             recent_comms: hub.communications?.recent_communications ?? [],
           },
-          ambient_alerts: acc.kpis.open_tickets_count > 3 ? ["High support backlog on deal account"] : [],
+          ambient_alerts:
+            acc.kpis.open_tickets_count > 3 ? ["High support backlog on deal account"] : [],
           suggested_actions: ["Review renewal proposal", "Confirm decision maker meeting"],
           composed_at: now,
         };
@@ -266,7 +273,8 @@ export class DepartmentalProjectionEngine {
           lens: "CustomerSuccess",
           primary_kpis: {
             health_score: acc.kpis.health_score ?? hub.customer_success?.health_score ?? 80,
-            health_category: acc.kpis.health_category ?? hub.customer_success?.health_category ?? "healthy",
+            health_category:
+              acc.kpis.health_category ?? hub.customer_success?.health_category ?? "healthy",
             churn_risk: acc.kpis.churn_risk_score ?? hub.customer_success?.churn_probability ?? 0.1,
             open_tickets: acc.kpis.open_tickets_count,
             adoption_rate: acc.kpis.product_adoption_rate ?? 0.5,

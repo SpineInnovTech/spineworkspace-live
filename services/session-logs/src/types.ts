@@ -3,15 +3,15 @@
  * Spine Fabric integration for consolidated session logging
  */
 
-import type { D1Database } from '@cloudflare/workers-types';
-import type { R2Bucket } from '@cloudflare/workers-types';
-import type { KVNamespace } from '@cloudflare/workers-types';
+import type { D1Database } from "@cloudflare/workers-types";
+import type { R2Bucket } from "@cloudflare/workers-types";
+import type { KVNamespace } from "@cloudflare/workers-types";
 
 // =============================================================================
 // Session Sources
 // =============================================================================
 
-export type SessionSource = 'vibe' | 'zcode' | 'codex' | 'devin' | 'host' | 'managed' | 'native';
+export type SessionSource = "vibe" | "zcode" | "codex" | "devin" | "host" | "managed" | "native";
 
 // =============================================================================
 // Session Metadata
@@ -39,7 +39,7 @@ export interface SessionMetadata {
 export interface SessionMessage {
   id: string;
   session_id: string;
-  role: 'user' | 'assistant' | 'tool' | 'system';
+  role: "user" | "assistant" | "tool" | "system";
   content: string;
   reasoning_content?: string;
   tool_calls?: unknown[];
@@ -121,8 +121,8 @@ export interface QuerySessionsOptions {
   tags?: string[];
   limit?: number;
   offset?: number;
-  sort_by?: 'datetime' | 'message_count' | 'title';
-  sort_order?: 'asc' | 'desc';
+  sort_by?: "datetime" | "message_count" | "title";
+  sort_order?: "asc" | "desc";
 }
 
 export interface QuerySessionsResult {
@@ -195,7 +195,7 @@ export interface APIResponse<T> {
 }
 
 export interface HealthCheckResponse {
-  status: 'healthy' | 'degraded' | 'unhealthy';
+  status: "healthy" | "degraded" | "unhealthy";
   checks: {
     d1: boolean;
     r2: boolean;

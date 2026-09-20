@@ -113,13 +113,13 @@ The marketplace is therefore not only a platform-management dashboard. It is a d
 
 ### 5. Product Access Matrix
 
-| User type | One Auth | Connectors | API wrappers | MCP Auth | MCP tools | Marketplace | Full platform |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Connector/API user | Yes | Yes | Yes | Optional | Optional | Yes | Optional |
-| MCP user | Supporting identity | Yes | Optional | Yes | Yes | Yes | No by default |
-| External MCP consumer | Indirect/scoped | Approved only | No by default | Yes | Approved only | Yes | No |
-| Platform operator | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Embedded host user | Host controlled | As entitled | As entitled | Optional | As entitled | Embedded/optional | No by default |
+| User type             |            One Auth |    Connectors |  API wrappers | MCP Auth |     MCP tools |       Marketplace | Full platform |
+| --------------------- | ------------------: | ------------: | ------------: | -------: | ------------: | ----------------: | ------------: |
+| Connector/API user    |                 Yes |           Yes |           Yes | Optional |      Optional |               Yes |      Optional |
+| MCP user              | Supporting identity |           Yes |      Optional |      Yes |           Yes |               Yes | No by default |
+| External MCP consumer |     Indirect/scoped | Approved only | No by default |      Yes | Approved only |               Yes |            No |
+| Platform operator     |                 Yes |           Yes |           Yes |      Yes |           Yes |               Yes |           Yes |
+| Embedded host user    |     Host controlled |   As entitled |   As entitled | Optional |   As entitled | Embedded/optional | No by default |
 
 ### 6. Architectural Relationship
 
@@ -827,7 +827,7 @@ The platform is therefore not merely promising integration or AI automation. It 
 
 message time: 2026-08-06 10:47:52
 
-No, The Core Product is the Workbench where Human and AI Interact and work together respecting boundries, Where User works in one Single screen and workbench instead of juggling between multiple tools and softwares and searching for context and content, The User will be assisted and helped by his twin and coworker, ai helps user in keeping the workspace organised, context retrieval, completing monotonous job, it will be also proactive in getting the user the actual todo's and things to act and respond to, The Twin and coworkers also helps in coordinating and communicating with other agents + tools and applications via the spine cache + adk + orchestrator + discovery and capablity and continuity engine by which user again need not juggle or switch between multiple tabs, the connected ecosystem will be working underneath for the user,  One Auth and mcp are the entry to the system - by which the networking effect of n*m authentication and connection and sprawl between multiple tools gets ease. Everything happens over a spine schema which is a fabric of connected backend systems which cater the needs of the user,
+No, The Core Product is the Workbench where Human and AI Interact and work together respecting boundries, Where User works in one Single screen and workbench instead of juggling between multiple tools and softwares and searching for context and content, The User will be assisted and helped by his twin and coworker, ai helps user in keeping the workspace organised, context retrieval, completing monotonous job, it will be also proactive in getting the user the actual todo's and things to act and respond to, The Twin and coworkers also helps in coordinating and communicating with other agents + tools and applications via the spine cache + adk + orchestrator + discovery and capablity and continuity engine by which user again need not juggle or switch between multiple tabs, the connected ecosystem will be working underneath for the user, One Auth and mcp are the entry to the system - by which the networking effect of n\*m authentication and connection and sprawl between multiple tools gets ease. Everything happens over a spine schema which is a fabric of connected backend systems which cater the needs of the user,
 
 ---
 
@@ -1139,14 +1139,14 @@ Backend Reality    → Connected systems of record
 message time: 2026-08-06 10:50:59
 
 User does not do multiple connections 
-User work in one workbench 
-User Does not do context switching 
-AI need not be probed everytime 
-AI is proactive 
-Tool data to spine and spine to back to tools - continious 
-Memory and knowledge are retrived and updated 
-Communication between tools and data and agents 
-World of ecosystem works in the backedn 
+User work in one workbench
+User Does not do context switching
+AI need not be probed everytime
+AI is proactive
+Tool data to spine and spine to back to tools - continious
+Memory and knowledge are retrived and updated
+Communication between tools and data and agents
+World of ecosystem works in the backedn
 where user does not care of anything he cares for what his work is all about and he does his job effectively
 
 ---
@@ -1614,13 +1614,13 @@ What the Spine Connects
 
 The Spine acts as intelligent plumbing across your entire tech stack, connecting:
 
-* Software tools and applications
-* Emails and conversations
-* AI chat sessions that would otherwise remain siloed
-* Documents and saved knowledge from tools like Notion, Google Drive, and Coda
-* Messaging platforms such as Slack or WhatsApp
-* Product usage signals and operational systems
-* Historical records and business data
+- Software tools and applications
+- Emails and conversations
+- AI chat sessions that would otherwise remain siloed
+- Documents and saved knowledge from tools like Notion, Google Drive, and Coda
+- Messaging platforms such as Slack or WhatsApp
+- Product usage signals and operational systems
+- Historical records and business data
 
 Instead of information being scattered across tools, the Spine preserves context and relationships across everything — ensuring both people and AI systems work with complete knowledge rather than fragments.
 
@@ -1632,12 +1632,12 @@ At its core, the Spine is a living system that organizes truth, context, and int
 
 It connects business systems such as:
 
-* CRM platforms
-* Financial systems like Tally
-* Communication channels like WhatsApp and email
-* Internal tools and machines
-* Product telemetry and usage data
-* Historical records and operational data
+- CRM platforms
+- Financial systems like Tally
+- Communication channels like WhatsApp and email
+- Internal tools and machines
+- Product telemetry and usage data
+- Historical records and operational data
 
 By bringing these systems together, the Spine creates a single continuously evolving nervous system for your organization.
 
@@ -1673,9 +1673,9 @@ The power of the Spine is not theoretical. In a real-world enterprise scenario, 
 
 This outcome was possible because the Spine allowed teams to combine:
 
-* Operational truth
-* Contextual signals
-* AI-driven proactive insights
+- Operational truth
+- Contextual signals
+- AI-driven proactive insights
 
 into a single decision-making surface.
 
@@ -1687,9 +1687,9 @@ The Spine is the foundational innovation behind IntegrateWise.
 
 Most platforms focus on:
 
-* Dashboards
-* Automation
-* Isolated AI assistants
+- Dashboards
+- Automation
+- Isolated AI assistants
 
 IntegrateWise focuses on building the intelligence layer that sits underneath everything.
 
@@ -1711,8 +1711,8 @@ The IntegrateWise UI is not a dashboard. It is an operational workbench — a si
 
 The distinction matters:
 
-* A dashboard is passive. It shows you data.
-* A workbench is active. You act on data directly — add a task, update a pipeline, approve a request, respond to an email — all without leaving the surface.
+- A dashboard is passive. It shows you data.
+- A workbench is active. You act on data directly — add a task, update a pipeline, approve a request, respond to an email — all without leaving the surface.
 
 Users should never feel like they are configuring a platform. They should feel like they are working, with the platform invisibly supporting them.
 
@@ -1740,8 +1740,8 @@ The Capability Network — Unified Connectivity
 
 Every AI and tool connects once — to the Spine — not to each other.
 
-* Claude connected to 10 apps + ChatGPT connected to 5 apps = 15 apps accessible to both, with no duplicate OAuth flows, no repeated connections, no multiplied credentials.
-* Agents from different platforms can communicate bi-directionally through the Spine. An IntegrateWise agent can query Claude; Claude can respond on behalf of a ChatGPT query — all via the Spine as the shared communication layer.
+- Claude connected to 10 apps + ChatGPT connected to 5 apps = 15 apps accessible to both, with no duplicate OAuth flows, no repeated connections, no multiplied credentials.
+- Agents from different platforms can communicate bi-directionally through the Spine. An IntegrateWise agent can query Claude; Claude can respond on behalf of a ChatGPT query — all via the Spine as the shared communication layer.
 
 Connectivity is achieved through: MCP connectors, ADK, API wrappers, AI connectors, and tool-based connectors — all routed through the MCP + ADK + Spine Orchestrator.
 
@@ -1753,37 +1753,37 @@ The Spine Is Not a Single Database
 
 The Spine is a collection of purpose-fit data stores — each holding the right form of data for the job:
 
-Column 1	Column 2
-Store Type	What It Holds
-PostgreSQL	Structured records, KPIs, entities
-JSONB	Flexible, schema-light domain data
-Vector / Embeddings	Semantic search, AI memory, document intelligence
-Blob / Object Store	Images, invoices, attachments, documents
-Redis / Cache	Session state, real-time signals
-Agent Memory	Persistent AI context, task history
-Document Store	Knowledge base, shared docs
-Calendar / Bookmarks	Time-based and reference data
+Column 1 Column 2
+Store Type What It Holds
+PostgreSQL Structured records, KPIs, entities
+JSONB Flexible, schema-light domain data
+Vector / Embeddings Semantic search, AI memory, document intelligence
+Blob / Object Store Images, invoices, attachments, documents
+Redis / Cache Session state, real-time signals
+Agent Memory Persistent AI context, task history
+Document Store Knowledge base, shared docs
+Calendar / Bookmarks Time-based and reference data
 
+Column 1 Column 2
 
-Column 1	Column 2
-#	Workspace
-0	Customer Zero — top view, all departments, runs IntegrateWise on IW
-1	Account Success
-2	Sales
-3	Business Operations
-4	Revenue Operations
-5	Finance
-6	Administration
-7	Engineering
-8	Product Development
-9	Service
-10	Customer Support
-11	AI Workspace
-12	Knowledge
+# Workspace
 
+0 Customer Zero — top view, all departments, runs IntegrateWise on IW
+1 Account Success
+2 Sales
+3 Business Operations
+4 Revenue Operations
+5 Finance
+6 Administration
+7 Engineering
+8 Product Development
+9 Service
+10 Customer Support
+11 AI Workspace
+12 Knowledge
 
-  * Feedback
-  * Settings
+- Feedback
+- Settings
 
 ---
 
@@ -1815,13 +1815,13 @@ The Three Questions the Sidebar Answers
 The sidebar is designed to answer three progressively broader questions — matching how users naturally think:
 
 1. What do I need to work on?
-Tasks, inbox, approvals, communications.
+   Tasks, inbox, approvals, communications.
 
 2. Where am I working?
-Customer Zero, AI Workspace, Account Success, Sales, Operations.
+   Customer Zero, AI Workspace, Account Success, Sales, Operations.
 
 3. How is the platform configured?
-Integrations, Marketplace, Activation Manager, MCP Pool, Governance, Settings.
+   Integrations, Marketplace, Activation Manager, MCP Pool, Governance, Settings.
 
 Users start with work. They switch context when needed. They configure the platform occasionally. The sidebar reflects that order — and scales without forcing users to navigate technical concepts before they reach their daily work.
 
@@ -1839,13 +1839,12 @@ Zone 2 — Pulse Bar
 
 Four KPI cards per department, live from the Gateway projection. Each card is clickable — clicking filters Zone 3 to that subset. Values in monospace font.
 
-Column 1	Column 2	Column 3	Column 4	Column 5
-Department	KPI 1	KPI 2	KPI 3	KPI 4
-Sales	Pipeline Value	Open Deals	Win Rate	Overdue Tasks
-Customer Success	Accounts at Risk	Renewals	Avg Health	Open Tickets
-Finance	ARR	Outstanding Invoices	Burn Rate	Overdue Payments
-Operations	Active Projects	Blockers	SLA Compliance	Pending Approvals
-
+Column 1 Column 2 Column 3 Column 4 Column 5
+Department KPI 1 KPI 2 KPI 3 KPI 4
+Sales Pipeline Value Open Deals Win Rate Overdue Tasks
+Customer Success Accounts at Risk Renewals Avg Health Open Tickets
+Finance ARR Outstanding Invoices Burn Rate Overdue Payments
+Operations Active Projects Blockers SLA Compliance Pending Approvals
 
 Zone 3 — Main Work Surface
 
@@ -1855,10 +1854,10 @@ Zone 4 — OODA Action Bar
 
 Fixed at the bottom. Always visible. Four buttons:
 
-* Observe — slides up a panel to write to Spine (fact, decision, risk, learning)
-* Orient — focuses the Twin panel with current context
-* Decide (n pending) — approval queue with inline approve/reject
-* Act — capability picker with search and recent capabilities
+- Observe — slides up a panel to write to Spine (fact, decision, risk, learning)
+- Orient — focuses the Twin panel with current context
+- Decide (n pending) — approval queue with inline approve/reject
+- Act — capability picker with search and recent capabilities
 
 The bar never scrolls away.
 
@@ -1866,10 +1865,10 @@ Zone 5 — Twin Panel
 
 300px right rail. Always present. Never hidden.
 
-* Top: Live signals feed — risk (ember), opportunity (gold), action (forest green)
-* Middle: Pending proposals with inline approve/reject
-* Below: Quick prompt chips (3 contextual suggestions)
-* Bottom: Ask Twin input
+- Top: Live signals feed — risk (ember), opportunity (gold), action (forest green)
+- Middle: Pending proposals with inline approve/reject
+- Below: Quick prompt chips (3 contextual suggestions)
+- Bottom: Ask Twin input
 
 The Twin has Spine context. It does not wait to be told what the user is working on. It reads the Spine and surfaces the right signals proactively.
 
@@ -1881,9 +1880,9 @@ This is the clearest demonstration of the workbench doctrine.
 
 A billing record for “INV-2024-089 · Acme Corp” expands to show three source records underneath, all auto-linked by the Pipeline:
 
-* Stripe — payment status, amount, date
-* QuickBooks — invoice status, line items
-* Razorpay — payment gateway confirmation
+- Stripe — payment status, amount, date
+- QuickBooks — invoice status, line items
+- Razorpay — payment gateway confirmation
 
 The user did not mark these manually. The Intelligence Package assembled them automatically. Different applications surfaced different entities, all linked to the same canonical billing record in the Spine.
 
@@ -1899,15 +1898,14 @@ integratewise-live is the Platform. Every other repo is a frontend that calls th
 
 What Each Repo Serves
 
-Column 1	Column 2	Column 3
-Repo	Who	Problem
-integratewise-live	Platform only	Makes the Spine network accessible via HTTP
-customerzero	Operator / Founder	“I run 10 departments from 15 tools and need to work, not switch tabs”
-Business_Intelligence	CFO / BI Lead / Board	“I need cross-functional visibility from one surface, not six spreadsheets”
-ai-workspace	Power users / AI-first	Twin-led three-panel cognitive surface
-account-success	CSMs at SaaS companies	Renewal risk, health scores, handoffs
-salesops	AEs / SDRs	Pipeline, outreach, deal progression
-
+Column 1 Column 2 Column 3
+Repo Who Problem
+integratewise-live Platform only Makes the Spine network accessible via HTTP
+customerzero Operator / Founder “I run 10 departments from 15 tools and need to work, not switch tabs”
+Business_Intelligence CFO / BI Lead / Board “I need cross-functional visibility from one surface, not six spreadsheets”
+ai-workspace Power users / AI-first Twin-led three-panel cognitive surface
+account-success CSMs at SaaS companies Renewal risk, health scores, handoffs
+salesops AEs / SDRs Pipeline, outreach, deal progression
 
 The Portability Contract
 
@@ -1917,9 +1915,9 @@ Deployment — Vercel Microfrontends
 
 Three repos, one domain, zero extra cost (Pro plan includes 2 child apps):
 
-* integratewise.ai → customerzero (default app, 48 routes, full operator shell)
-* integratewise.ai/ai/* → ai-workspace (Twin interface)
-* integratewise.ai/bi/* → Business_Intelligence (analytics surface)
+- integratewise.ai → customerzero (default app, 48 routes, full operator shell)
+- integratewise.ai/ai/\* → ai-workspace (Twin interface)
+- integratewise.ai/bi/\* → Business_Intelligence (analytics surface)
 
 integratewise-live runs on Cloudflare Workers — not on Vercel. It is never in the microfrontends group. The Gateway is a backend API that the frontend apps call directly via fetch.
 
@@ -1935,16 +1933,15 @@ Once Connected Anywhere, Available Everywhere
 
 When Customer Zero connects Salesforce, the connector record is written once to the Spine scoped to tenant_id. Every surface that reads /api/v1/integrations gets this record.
 
-Column 1	Column 2
-Surface	What it gains immediately
-Customer Zero	Account/Contact/Deal entities in workbench
-Marketplace	Shows Salesforce as connected — no re-auth
-Admin	Can manage, audit, rotate the connector
-Twin	Can query Salesforce context without additional auth
-Capabilities	salesforce:read-accounts resolves and executes
-MCP Pool	salesforce tools become available in the tenant’s MCP surface
-Pipeline	Sync jobs start running — data flows to Spine
-
+Column 1 Column 2
+Surface What it gains immediately
+Customer Zero Account/Contact/Deal entities in workbench
+Marketplace Shows Salesforce as connected — no re-auth
+Admin Can manage, audit, rotate the connector
+Twin Can query Salesforce context without additional auth
+Capabilities salesforce:read-accounts resolves and executes
+MCP Pool salesforce tools become available in the tenant’s MCP surface
+Pipeline Sync jobs start running — data flows to Spine
 
 No second OAuth. No re-registration. No surface-level token management. One network. One truth.
 
@@ -1972,10 +1969,10 @@ IntegrateWise: Memory → Intelligence → Action → Governance → Truth → M
 
 Every architectural decision traces back to enabling this loop:
 
-* The 8-stage pipeline feeds Memory
-* Approval gates ACT → Truth
-* The ADK write path closes REPEAT
-* The Spine cognitive/operational partition preserves Truth integrity across the loop
+- The 8-stage pipeline feeds Memory
+- Approval gates ACT → Truth
+- The ADK write path closes REPEAT
+- The Spine cognitive/operational partition preserves Truth integrity across the loop
 
 Execution becomes knowledge. Knowledge improves future intelligence. The system compounds.
 
@@ -2001,19 +1998,18 @@ The Configurable Infrastructure Law
 
 Auth, Spine DB, cache, object storage, queue, vector store, model provider, connector runtime, and observability all sit behind stable platform contracts. The product never touches a vendor SDK directly — only adapters do.
 
-The product consumes platform.spine.getEntity(id). It never touches supabase.from('accounts').select(*). Only adapters know which vendor is underneath. This resolved the infrastructure thrashing across the build history — Supabase, Neon, D1 — the answer is now: none of them, from the product’s perspective.
+The product consumes platform.spine.getEntity(id). It never touches supabase.from('accounts').select(\*). Only adapters know which vendor is underneath. This resolved the infrastructure thrashing across the build history — Supabase, Neon, D1 — the answer is now: none of them, from the product’s perspective.
 
 Integration Manager vs Configuration Manager — The Authority Split
 
 Two separate services with a strict authority boundary:
 
-Column 1	Column 2
-Authority	Manager
-Connected?	Integration Manager — owns the external ecosystem boundary, OAuth lifecycle, MCP registrations, webhook bindings, sync cursors
-Configured?	Configuration Manager — owns runtime behavioral configuration, auth provider selection, Spine provider, AI model policy, feature flags
-Capable?	Capability Fabric — what can execute
-Allowed?	Governance Engine — should execution be allowed
-
+Column 1 Column 2
+Authority Manager
+Connected? Integration Manager — owns the external ecosystem boundary, OAuth lifecycle, MCP registrations, webhook bindings, sync cursors
+Configured? Configuration Manager — owns runtime behavioral configuration, auth provider selection, Spine provider, AI model policy, feature flags
+Capable? Capability Fabric — what can execute
+Allowed? Governance Engine — should execution be allowed
 
 The Configuration Manager resolves effective configuration by composing layers: Platform Defaults → Environment → Organisation → Tenant → Workspace → User Overrides → Effective Configuration.
 
@@ -2091,12 +2087,12 @@ The spawn-not-transform rule: when a cognitive entity graduates to operational t
 
 Phase 7: Infrastructure Lock and Freeze Point (Jul 2026)
 
-* 21 Cloudflare Workers deployed
-* Working Workbench navigation, Twin Board, multi-user admin
-* Live tool connections and MCP connector at [mcp.integratewise.ai](http://mcp.integratewise.ai)
-* 14 frontend repos under nirmalprice-netizen GitHub org
-* Vercel Microfrontends: customerzero (default) + ai-workspace + Business_Intelligence
-* Platform Constitution v1.0 frozen Jun 27
+- 21 Cloudflare Workers deployed
+- Working Workbench navigation, Twin Board, multi-user admin
+- Live tool connections and MCP connector at [mcp.integratewise.ai](http://mcp.integratewise.ai)
+- 14 frontend repos under nirmalprice-netizen GitHub org
+- Vercel Microfrontends: customerzero (default) + ai-workspace + Business_Intelligence
+- Platform Constitution v1.0 frozen Jun 27
 
 One open loop: memory.propose write path — the specific call that closes the Loop when fixed.
 
@@ -2106,18 +2102,17 @@ Honest freeze-point: Architecture locked. Surfaces designed. Wiring in progress.
 
 What Survived vs What Was Superseded
 
-Column 1	Column 2	Column 3
-Concept	Status	Notes
-Atlas Spine	Renamed → Spine	Core concept preserved
-974-field schema	Compressed → GTM Spine (4 entities)	Breadth reduced for shippability
-CSM Cockpit	Superseded → Workbench	Form factor changed, mission preserved
-7 named AI agents	Superseded → Twin	Single cognitive entity
-Supabase	Retired → D1	Full Cloudflare-native
-“AI OS”	Superseded → Continuity OS	Category name evolved
-8-stage pipeline	Preserved, never changed	Most durable architectural decision
-HITL as governance	Preserved, strengthened	Elevated from setting to invariant
-MuleSoft origin story	Preserved, sharpened	$8M account rescue is still the founding narrative
-
+Column 1 Column 2 Column 3
+Concept Status Notes
+Atlas Spine Renamed → Spine Core concept preserved
+974-field schema Compressed → GTM Spine (4 entities) Breadth reduced for shippability
+CSM Cockpit Superseded → Workbench Form factor changed, mission preserved
+7 named AI agents Superseded → Twin Single cognitive entity
+Supabase Retired → D1 Full Cloudflare-native
+“AI OS” Superseded → Continuity OS Category name evolved
+8-stage pipeline Preserved, never changed Most durable architectural decision
+HITL as governance Preserved, strengthened Elevated from setting to invariant
+MuleSoft origin story Preserved, sharpened $8M account rescue is still the founding narrative
 
 One layout grammar. Twelve operational surfaces. This page governs all Platform Control Plane surface decisions. Updated Jul 2026.
 
@@ -2136,17 +2131,17 @@ Shared Page Anatomy
 Every Platform page shares one layout:
 
 ┌──────────────────────┬────────────────────────────────────────────────────┐
-│ PLATFORM NAVIGATION  │ Context header                                     │
-│                      │ Title · description · status · primary action      │
-│ Integration Manager  ├────────────────────────────────────────────────────┤
-│ Connector Marketplace│ Operational summary / KPI strip                    │
-│ Activation Hub       ├───────────────────────────────┬────────────────────┤
-│ ...                  │                               │                    │
-│                      │ Main operational surface      │ Context / Twin     │
-│                      │                               │ inspector          │
-│                      │                               │                    │
-│                      ├───────────────────────────────┴────────────────────┤
-│                      │ Activity, events, execution and audit timeline      │
+│ PLATFORM NAVIGATION │ Context header │
+│ │ Title · description · status · primary action │
+│ Integration Manager ├────────────────────────────────────────────────────┤
+│ Connector Marketplace│ Operational summary / KPI strip │
+│ Activation Hub ├───────────────────────────────┬────────────────────┤
+│ ... │ │ │
+│ │ Main operational surface │ Context / Twin │
+│ │ │ inspector │
+│ │ │ │
+│ ├───────────────────────────────┴────────────────────┤
+│ │ Activity, events, execution and audit timeline │
 └──────────────────────┴────────────────────────────────────────────────────┘
 
 Every Platform page must have:
@@ -2166,24 +2161,24 @@ Navigation Structure
 Overview
 
 ACTIVATE
-  Activation Hub
-  Connector Marketplace
-  Integration Manager
+Activation Hub
+Connector Marketplace
+Integration Manager
 
 DATA & MEMORY
-  Pipelines
-  Knowledge
-  Memory & Continuity
+Pipelines
+Knowledge
+Memory & Continuity
 
 INTELLIGENCE
-  Capability Manager
-  MCP Pool
-  AI Models
+Capability Manager
+MCP Pool
+AI Models
 
 EXECUTION & CONTROL
-  Automation
-  Governance
-  Observability
+Automation
+Governance
+Observability
 
 ---
 
@@ -2191,53 +2186,50 @@ Visual Specifications
 
 Sidebar
 
-Column 1	Column 2
-Property	Value
-Width	260–280px
-Background	Near-black with forest undertone
-Section labels	Uppercase, muted, 12–13px
-Item height	42–48px
-Active item	2px left or full outline + subtle forest fill
-Active text	White (not bright green)
-Icon size	18–20px
-Border radius	12–14px
-
+Column 1 Column 2
+Property Value
+Width 260–280px
+Background Near-black with forest undertone
+Section labels Uppercase, muted, 12–13px
+Item height 42–48px
+Active item 2px left or full outline + subtle forest fill
+Active text White (not bright green)
+Icon size 18–20px
+Border radius 12–14px
 
 Main Canvas
 
-Column 1	Column 2
-Property	Value
-Background	Warm paper
-Cards	Paper-white
-Primary text	Near-black
-Secondary text	Warm grey
-Borders	Soft grey-green
-Accent	Forest green
-Card radius	12–16px
-
+Column 1 Column 2
+Property Value
+Background Warm paper
+Cards Paper-white
+Primary text Near-black
+Secondary text Warm grey
+Borders Soft grey-green
+Accent Forest green
+Card radius 12–16px
 
 Density
 
-* Tables: 44–52px rows
-* KPI cards: compact
-* Drawers for detailed inspection
-* Modals only for destructive or high-risk actions
+- Tables: 44–52px rows
+- KPI cards: compact
+- Drawers for detailed inspection
+- Modals only for destructive or high-risk actions
 
 Status Language
 
 Use both icon and text — never colour alone.
 
-Column 1	Column 2
-Status	Usage
-Healthy	All systems operating normally
-Degraded	Partial failure, reduced capability
-Failed	Complete failure, action required
-Waiting	Pending input or dependency
-Approval required	Governance gate active
-Executing	Action in progress
-Verified	Execution confirmed
-Disconnected	No active connection
-
+Column 1 Column 2
+Status Usage
+Healthy All systems operating normally
+Degraded Partial failure, reduced capability
+Failed Complete failure, action required
+Waiting Pending input or dependency
+Approval required Governance gate active
+Executing Action in progress
+Verified Execution confirmed
+Disconnected No active connection
 
 ---
 
@@ -2245,16 +2237,15 @@ Contextual Twin Rail
 
 Every page exposes Twin in a collapsible right rail. Twin behaviour is page-specific:
 
-Column 1	Column 2
-Page	Twin context
-Integration Manager	Diagnose this degraded connection
-Pipelines	Explain why these records failed
-Knowledge	Identify missing or outdated documentation
-Capability Manager	Why is this capability unavailable
-Automation	Prepare a recovery plan for this run
-Governance	Summarize the evidence and policy implications
-Observability	Identify the probable root cause of this incident
-
+Column 1 Column 2
+Page Twin context
+Integration Manager Diagnose this degraded connection
+Pipelines Explain why these records failed
+Knowledge Identify missing or outdated documentation
+Capability Manager Why is this capability unavailable
+Automation Prepare a recovery plan for this run
+Governance Summarize the evidence and policy implications
+Observability Identify the probable root cause of this incident
 
 Rule: Twin never executes a destructive or external action directly from an unreviewed chat response.
 
@@ -2269,29 +2260,28 @@ Header
 Integration Manager
 Operate workspace connections, authentication, syncs and write-back access.
 
-[ Connect system ]    [ Run health check ]
+[ Connect system ] [ Run health check ]
 
 KPI Strip
 
-12 Connected    10 Healthy    1 Degraded    1 Reauthorization required
+12 Connected 10 Healthy 1 Degraded 1 Reauthorization required
 
 Primary Surface
 
-Column 1	Column 2	Column 3	Column 4	Column 5	Column 6	Column 7
-Integration	Status	Data scope	Last sync	Freshness	Access	Actions
-Salesforce	Healthy	Accounts, Contacts, Deals	4m ago	Current	Read/Write	Open
-Slack	Degraded	Channels, Messages	19m ago	Delayed	Read	Repair
-GitHub	Healthy	Repositories, Issues, PRs	8m ago	Current	Read/Write	Open
-
+Column 1 Column 2 Column 3 Column 4 Column 5 Column 6 Column 7
+Integration Status Data scope Last sync Freshness Access Actions
+Salesforce Healthy Accounts, Contacts, Deals 4m ago Current Read/Write Open
+Slack Degraded Channels, Messages 19m ago Delayed Read Repair
+GitHub Healthy Repositories, Issues, PRs 8m ago Current Read/Write Open
 
 Inspector (on row select)
 
-* Authentication state and One Auth-to-Ecosystem inheritance
-* Enabled objects and granted scopes
-* Sync schedule and retention
-* Write-back policy
-* Connection logs
-* Reauthorize / Revoke controls
+- Authentication state and One Auth-to-Ecosystem inheritance
+- Enabled objects and granted scopes
+- Sync schedule and retention
+- Write-back policy
+- Connection logs
+- Reauthorize / Revoke controls
 
 Twin Panel
 
@@ -2300,7 +2290,7 @@ Twin detected that Slack ingestion has been delayed for 19 minutes.
 Likely cause: OAuth scope change on the source workspace.
 Suggested action: Revalidate scopes and replay the failed cursor.
 
-[ Review repair ]   [ Ask Twin ]
+[ Review repair ] [ Ask Twin ]
 
 ---
 
@@ -2313,7 +2303,7 @@ Header
 Connector Marketplace
 Expand the workspace with applications, data sources and capability packs.
 
-[ Search connectors… ]    [ View connected ]
+[ Search connectors… ] [ View connected ]
 
 Discovery Categories
 
@@ -2322,25 +2312,25 @@ Recommended · CRM · Communications · Engineering · Finance · Knowledge · A
 Connector Card
 
 ┌──────────────────────────────────────┐
-│ Salesforce                       CRM │
-│                                      │
-│ Accounts, contacts, opportunities,   │
-│ cases and activity history.          │
-│                                      │
-│ Adds 14 capabilities                 │
+│ Salesforce CRM │
+│ │
+│ Accounts, contacts, opportunities, │
+│ cases and activity history. │
+│ │
+│ Adds 14 capabilities │
 │ Native · Read/Write · Admin required │
-│                                      │
-│ [ View details ]   [ Activate ]      │
+│ │
+│ [ View details ] [ Activate ] │
 └──────────────────────────────────────┘
 
 Connector Details Panel
 
-* What data it exposes and what capabilities it enables
-* Authentication model and required permissions
-* Estimated hydration time
-* Governance impact
-* Existing equivalent connectors
-* Customer-specific prerequisites
+- What data it exposes and what capabilities it enables
+- Authentication model and required permissions
+- Estimated hydration time
+- Governance impact
+- Existing equivalent connectors
+- Customer-specific prerequisites
 
 Note: Sync logs belong in Integration Manager, not here.
 
@@ -2354,27 +2344,27 @@ Progress View
 
 Workspace Activation — 68% complete
 
-1. Identity              Complete
-2. Ecosystem connection  Complete
-3. Connect systems       3 of 5
-4. Hydrate Spine         In progress
-5. Resolve capabilities  Waiting
-6. Apply governance      Waiting
-7. Activate Workbench    Waiting
+1. Identity Complete
+2. Ecosystem connection Complete
+3. Connect systems 3 of 5
+4. Hydrate Spine In progress
+5. Resolve capabilities Waiting
+6. Apply governance Waiting
+7. Activate Workbench Waiting
 
 Current Step Panel
 
 Hydrating your operational Spine
 
 Current
-  Loading Salesforce accounts
-  Resolving Slack-to-account relationships
-  Indexing recent customer documents
+Loading Salesforce accounts
+Resolving Slack-to-account relationships
+Indexing recent customer documents
 
 Progress: 2,384 of 3,120 records
 Estimated readiness: 6 minutes
 
-[ View live activity ]   [ Continue in background ]
+[ View live activity ] [ Continue in background ]
 
 Twin Rail
 
@@ -2393,29 +2383,28 @@ Header
 Capability Manager
 Inspect, govern and assign the abilities available to users and Twins.
 
-[ Resolve capabilities ]   [ Create capability pack ]
+[ Resolve capabilities ] [ Create capability pack ]
 
 KPI Strip
 
-84 Available    9 Restricted    6 Degraded    3 Missing dependencies
+84 Available 9 Restricted 6 Degraded 3 Missing dependencies
 
 Capability Table
 
-Column 1	Column 2	Column 3	Column 4	Column 5	Column 6
-Capability	Domain	Status	Provider	Access	Governance
-Prepare QBR	Customer Success	Available	Salesforce + Knowledge	CS Team	Approval for send
-Update CRM deal	Sales	Restricted	Salesforce	Sales Lead	Approval required
-Investigate incident	Engineering	Available	GitHub + Slack	Engineering	Read-only
-
+Column 1 Column 2 Column 3 Column 4 Column 5 Column 6
+Capability Domain Status Provider Access Governance
+Prepare QBR Customer Success Available Salesforce + Knowledge CS Team Approval for send
+Update CRM deal Sales Restricted Salesforce Sales Lead Approval required
+Investigate incident Engineering Available GitHub + Slack Engineering Read-only
 
 Dependency Graph View
 
 Prepare QBR
- Read Account 360
- Retrieve customer documents
- Summarize open actions
- Generate presentation
- Request approval before sharing
+Read Account 360
+Retrieve customer documents
+Summarize open actions
+Generate presentation
+Request approval before sharing
 
 Capability Inspector (on select)
 
@@ -2430,14 +2419,14 @@ Feel: Engineering-focused tool registry. Not a business dashboard. Hide this rou
 Main Layout
 
 ┌────────────────────────────┬─────────────────────────────────────────────┐
-│ MCP Servers                │ Selected Server                             │
-│                            │                                             │
-│ IW Continuity Bridge       │ Health: Healthy                             │
-│ GitHub MCP                 │ URL / version / transport                   │
-│ Notion MCP                 │ Authentication                              │
-│ Salesforce MCP             │ Workspace bindings                          │
-│                            │                                             │
-│                            │ Tools · Resources · Prompts · Logs          │
+│ MCP Servers │ Selected Server │
+│ │ │
+│ IW Continuity Bridge │ Health: Healthy │
+│ GitHub MCP │ URL / version / transport │
+│ Notion MCP │ Authentication │
+│ Salesforce MCP │ Workspace bindings │
+│ │ │
+│ │ Tools · Resources · Prompts · Logs │
 └────────────────────────────┴─────────────────────────────────────────────┘
 
 Tool Inspector
@@ -2446,15 +2435,15 @@ spine.entity.get
 
 Read canonical Spine entity and source provenance.
 
-Input schema          { entity_id: string, include_relations: boolean }
-Output schema         SpineEntity + ProvenanceRecord[]
-Read-only hint        True
-Destructive hint      False
-Open-world hint       False
+Input schema { entity_id: string, include_relations: boolean }
+Output schema SpineEntity + ProvenanceRecord[]
+Read-only hint True
+Destructive hint False
+Open-world hint False
 
-Median latency        182ms
-Success rate          99.8%
-Used by               Twin, CS Workbench, Founder Ops
+Median latency 182ms
+Success rate 99.8%
+Used by Twin, CS Workbench, Founder Ops
 
 Includes
 
@@ -2469,27 +2458,26 @@ Feel: Inference and routing control plane.
 Routing Overview
 
 Free tenants
-  Cloudflare Workers AI
-    fallback: None
+Cloudflare Workers AI
+fallback: None
 
 Customer Zero
-  Cloudflare Workers AI
-    fallback: Hugging Face
+Cloudflare Workers AI
+fallback: Hugging Face
 
 Premium
-  Cloudflare AI Gateway
-    Anthropic · OpenAI · Gemini · xAI · OpenRouter
+Cloudflare AI Gateway
+Anthropic · OpenAI · Gemini · xAI · OpenRouter
 
 Provider Card
 
-Column 1	Column 2
-Property	Value
-Status	Healthy
-Models	4 enabled
-Median latency	1.8s
-Monthly usage	62%
-Data policy	Premium tenants only
-
+Column 1 Column 2
+Property Value
+Status Healthy
+Models 4 enabled
+Median latency 1.8s
+Monthly usage 62%
+Data policy Premium tenants only
 
 Tabs
 
@@ -2506,27 +2494,26 @@ Feel: Source management, document processing, and retrieval quality — not a fi
 Layout
 
 ┌───────────────────────┬─────────────────────────────────────┬────────────┐
-│ Sources               │ Knowledge records                   │ Inspector  │
-│                       │                                     │            │
-│ Google Drive          │ Search / filters                    │ Metadata   │
-│ Notion                │                                     │ Versions   │
-│ Uploaded files        │ Documents table or card list        │ Access     │
-│ Salesforce KB         │                                     │ Chunks     │
-│ Policies              │                                     │ Relations  │
+│ Sources │ Knowledge records │ Inspector │
+│ │ │ │
+│ Google Drive │ Search / filters │ Metadata │
+│ Notion │ │ Versions │
+│ Uploaded files │ Documents table or card list │ Access │
+│ Salesforce KB │ │ Chunks │
+│ Policies │ │ Relations │
 └───────────────────────┴─────────────────────────────────────┴────────────┘
 
 KPI Strip
 
-4,182 Documents    97% Indexed    23 Processing    7 Failed
+4,182 Documents 97% Indexed 23 Processing 7 Failed
 
 Document Table
 
-Column 1	Column 2	Column 3	Column 4	Column 5	Column 6
-Document	Source	Type	Indexed	Access	Freshness
-Renewal policy	Drive	Policy	Complete	Sales, Finance	3h
-Product roadmap	Notion	Plan	Complete	Product	15m
-Support playbook	Uploaded	Playbook	Complete	Support	1d
-
+Column 1 Column 2 Column 3 Column 4 Column 5 Column 6
+Document Source Type Indexed Access Freshness
+Renewal policy Drive Policy Complete Sales, Finance 3h
+Product roadmap Notion Plan Complete Product 15m
+Support playbook Uploaded Playbook Complete Support 1d
 
 Document Inspector (on select)
 
@@ -2540,11 +2527,11 @@ Feel: Temporal and operational state surface — not a document library. This su
 
 KPI Strip
 
-Organizational Memory     1,248
-Decision Records            184
-Active Continuity Threads    37
-Interrupted Work              6
-Retention Warnings             2
+Organizational Memory 1,248
+Decision Records 184
+Active Continuity Threads 37
+Interrupted Work 6
+Retention Warnings 2
 
 Tabs
 
@@ -2563,18 +2550,18 @@ Deployment verification failed on the task runtime.
 Pending continuation
 Retry deployment after queue binding correction.
 
-Owner: Nirmal    Twin: Monitoring 4 dependencies
+Owner: Nirmal Twin: Monitoring 4 dependencies
 
-[ Resume work ]   [ Open timeline ]
+[ Resume work ] [ Open timeline ]
 
 Thread Timeline
 
-09:15  Deployment initiated
-09:18  Queue binding failed
-09:19  Twin classified probable cause
-09:23  Remediation plan prepared
-09:31  Approval requested
-10:02  Work paused
+09:15 Deployment initiated
+09:18 Queue binding failed
+09:19 Twin classified probable cause
+09:23 Remediation plan prepared
+09:31 Approval requested
+10:02 Work paused
 
 ---
 
@@ -2584,7 +2571,7 @@ Feel: Execution-oriented. Operational state and evidence matter more than visual
 
 KPI Strip
 
-26 Running    118 Completed today    4 Waiting    3 Failed
+26 Running 118 Completed today 4 Waiting 3 Failed
 
 Views
 
@@ -2592,27 +2579,26 @@ Runs · Playbooks · Schedules · Triggers · Queues · Human handoffs · Retry 
 
 Run Table
 
-Column 1	Column 2	Column 3	Column 4	Column 5	Column 6
-Run	Trigger	Status	Current step	Owner	Started
-Renewal risk follow-up	Signal	Waiting approval	Apply credit	Twin	8m
-Daily account briefing	Schedule	Running	Build summary	System	1m
-Onboarding sequence	Webhook	Completed	—	System	2h
-
+Column 1 Column 2 Column 3 Column 4 Column 5 Column 6
+Run Trigger Status Current step Owner Started
+Renewal risk follow-up Signal Waiting approval Apply credit Twin 8m
+Daily account briefing Schedule Running Build summary System 1m
+Onboarding sequence Webhook Completed — System 2h
 
 Execution Canvas (read-only state visualization)
 
 Signal detected
-      ↓
+↓
 Load account context
-      ↓
+↓
 Assess renewal risk
-      ↓
+↓
 Prepare recovery plan
-      ↓
-Approval required  ← current step
-      ↓
+↓
+Approval required ← current step
+↓
 Execute CRM + email actions
-      ↓
+↓
 Verify and write back
 
 Note: Do not use a generic low-code node canvas as the primary view. Operational state and evidence matter more than visual wiring.
@@ -2625,23 +2611,23 @@ Feel: Ingestion and canonicalization operations — not a data engineering conso
 
 KPI Strip
 
-14 Active    12 Healthy    1 Delayed    1 Failed
+14 Active 12 Healthy 1 Delayed 1 Failed
 
 Pipeline Stage Visualization
 
 Salesforce Account Pipeline
 
-LOAD          12,491 records
-   ↓
-NORMALIZE     12,476 passed · 15 rejected
-   ↓
-RESOLVE       11,988 matched · 488 pending
-   ↓
-STORE         Current
-   ↓
-INDEX         96%
-   ↓
-PROJECT       8 workbench views refreshed
+LOAD 12,491 records
+↓
+NORMALIZE 12,476 passed · 15 rejected
+↓
+RESOLVE 11,988 matched · 488 pending
+↓
+STORE Current
+↓
+INDEX 96%
+↓
+PROJECT 8 workbench views refreshed
 
 Bottom Panels
 
@@ -2649,10 +2635,10 @@ Recent runs · Failed records · Dead-letter queue · Schema mapping · Entity r
 
 Failed Record Inspector
 
-* Source payload
-* Canonical target
-* Validation error
-* Repair and replay options
+- Source payload
+- Canonical target
+- Validation error
+- Repair and replay options
 
 ---
 
@@ -2662,25 +2648,25 @@ Feel: Active approvals combined with policy management. Default view is the appr
 
 KPI Strip
 
-12 Awaiting approval    3 High risk    2 Expiring soon
+12 Awaiting approval 3 High risk 2 Expiring soon
 
 Approval Card
 
 Apply ₹75,000 service credit
 
-Requested by     IW Twin
-Related entity   Acme Corp renewal
+Requested by IW Twin
+Related entity Acme Corp renewal
 
 Evidence
-  Two unresolved escalations
-  Renewal in 43 days
-  Health score declined 23 points
+Two unresolved escalations
+Renewal in 43 days
+Health score declined 23 points
 
-Policy           Finance approval required above ₹50,000
-Risk             Medium
-Confidence       86%
+Policy Finance approval required above ₹50,000
+Risk Medium
+Confidence 86%
 
-[ Reject ]   [ Edit ]   [ Approve and execute ]
+[ Reject ] [ Edit ] [ Approve and execute ]
 
 Approval Detail Flow
 
@@ -2700,8 +2686,8 @@ Top Status Banner
 
 Platform Health: Degraded
 
-1 Critical incident    3 Services degraded
-Spine freshness: 4m    Execution success: 98.7%
+1 Critical incident 3 Services degraded
+Spine freshness: 4m Execution success: 98.7%
 
 Service Map
 
@@ -2711,34 +2697,33 @@ Connectors → Gateway → Pipelines → Spine → Twin → Governance → Autom
 
 Operational Metrics
 
-Column 1	Column 2
-Metric	Current
-Connector availability	91.7%
-Pipeline latency	340ms avg
-Queue depth	142 items
-Spine freshness	4m
-MCP health	Healthy
-AI provider latency	1.8s
-Twin response success	99.1%
-Approval wait time	42m avg
-Execution success	98.7%
-Write-back verification	100%
-Knowledge indexing lag	23 pending
-Continuity checkpoint failures	2
-
+Column 1 Column 2
+Metric Current
+Connector availability 91.7%
+Pipeline latency 340ms avg
+Queue depth 142 items
+Spine freshness 4m
+MCP health Healthy
+AI provider latency 1.8s
+Twin response success 99.1%
+Approval wait time 42m avg
+Execution success 98.7%
+Write-back verification 100%
+Knowledge indexing lag 23 pending
+Continuity checkpoint failures 2
 
 Trace Detail
 
 Trace: Acme renewal recovery
 
-Salesforce read        184ms   Success
-Spine entity load       42ms   Success
-Twin inference          1.8s   Success
-Policy evaluation       31ms   Success
-Approval wait           42m    Completed
-CRM update             220ms   Success
-Email action           410ms   Success
-Verification           162ms   Success
+Salesforce read 184ms Success
+Spine entity load 42ms Success
+Twin inference 1.8s Success
+Policy evaluation 31ms Success
+Approval wait 42m Completed
+CRM update 220ms Success
+Email action 410ms Success
+Verification 162ms Success
 
 ---
 
@@ -2746,8 +2731,6 @@ This page governs all Platform surface decisions. One layout grammar. Twelve ope
 
 SUPPORTING PROJECTION MAP — reconciled 2026-07-28
 This IA map remains an implementation/design input. Current Canvas composition, repo ownership, projection authority, block states and action boundaries are governed by Book of Record pages 02, 06 and 07.1.
-
-
 
 Every navigation item is a surface. Every surface is a projection over the Spine. No surface owns its own database. This document is the IA contract — every item must map to a row here before it is built. Updated Jul 2026.
 
@@ -2762,60 +2745,60 @@ Every item in the navigation is a surface. Every surface is a projection over th
 Navigation Structure — Annotated
 
 PERSONAL LAYER
-  Home
-  My Work
-  Inbox
-  Tasks
-  My Queue
-  Approvals
-  Notifications
-  Recent Work
-  Favorites
+Home
+My Work
+Inbox
+Tasks
+My Queue
+Approvals
+Notifications
+Recent Work
+Favorites
 
 COMMUNICATIONS LAYER
-  Activity Feed
-  Email
-  Calendar
-  Meetings
-  Chat
-  Calls
-  Documents Shared
+Activity Feed
+Email
+Calendar
+Meetings
+Chat
+Calls
+Documents Shared
 
 PERSONAL KNOWLEDGE LAYER
-  Notes
-  Knowledge Base
-  Brainstorming Sessions
-  Activity
+Notes
+Knowledge Base
+Brainstorming Sessions
+Activity
 
-WORK LAYER  (role-routed)
- 
-  [Department Workbench — routes by Role × Department × Industry]
-    View 1 … View N
+WORK LAYER (role-routed)
+
+[Department Workbench — routes by Role × Department × Industry]
+View 1 … View N
 
 PLATFORM LAYER
-  Integration Manager
-  Connector Marketplace
-  Activation Hub
-  Capability Manager
-  MCP Pool
-  AI Models
-  Knowledge
-  Memory & Continuity
-  Automation
-  Pipelines
-  Governance
-  Observability
+Integration Manager
+Connector Marketplace
+Activation Hub
+Capability Manager
+MCP Pool
+AI Models
+Knowledge
+Memory & Continuity
+Automation
+Pipelines
+Governance
+Observability
 
 ADMINISTRATION LAYER
-  Organizations
-  Users
-  Roles
-  Permissions
-  Audit
-  Billing
-  Deployments
-  API Keys
-  Security
+Organizations
+Users
+Roles
+Permissions
+Audit
+Billing
+Deployments
+API Keys
+Security
 
 ---
 
@@ -2833,19 +2816,19 @@ Spine domains: Work Spine + Communication Spine + Signal Spine + Memory Spine
 
 Data sources:
 
-* tasks filtered to assigned_to = current_user, due today or overdue
-* approvals filtered to approver = current_user, status = pending
-* spine_events where actor_id = current_user, last 24h
-* memory_records where scope = user, type = continuity_checkpoint
-* calendar_events where attendee = current_user, today
-* spine_signals where target_user = current_user, unread
+- tasks filtered to assigned_to = current_user, due today or overdue
+- approvals filtered to approver = current_user, status = pending
+- spine_events where actor_id = current_user, last 24h
+- memory_records where scope = user, type = continuity_checkpoint
+- calendar_events where attendee = current_user, today
+- spine_signals where target_user = current_user, unread
 
 Twin — click to open:
 
-* Assembles the daily brief: priorities, blockers, decisions needed
-* Surfaces continuity threads that were interrupted since last session
-* Proposes the first three actions for the day
-* Flags anything that degraded overnight (connector failures, SLA breaches, deal risk changes)
+- Assembles the daily brief: priorities, blockers, decisions needed
+- Surfaces continuity threads that were interrupted since last session
+- Proposes the first three actions for the day
+- Flags anything that degraded overnight (connector failures, SLA breaches, deal risk changes)
 
 KPI strip: Open tasks · Pending approvals · Unread signals · Calendar events today
 
@@ -2861,18 +2844,18 @@ Spine domains: Work Spine
 
 Data sources:
 
-* tasks where assigned_to = current_user
-* work_items where assignee = current_user
-* approvals where approver = current_user
-* lifecycle_handoffs where received_by = current_user, status = pending
+- tasks where assigned_to = current_user
+- work_items where assignee = current_user
+- approvals where approver = current_user
+- lifecycle_handoffs where received_by = current_user, status = pending
 
 Views:
 
-* Today (due today, overdue)
-* This week
-* By project
-* By entity (account, deal, ticket)
-* Waiting on others (tasks I created, assigned to someone else)
+- Today (due today, overdue)
+- This week
+- By project
+- By entity (account, deal, ticket)
+- Waiting on others (tasks I created, assigned to someone else)
 
 Twin — opens when user clicks a task row: surfaces due date context, account health, renewal proximity, and a proposed next action for that specific task. Not a persistent chat. Closes when user navigates away.
 
@@ -2888,11 +2871,11 @@ Spine domains: Communication Spine + Work Spine + Signal Spine
 
 Data sources:
 
-* email_threads where participant = current_user, unread or requires_action
-* chat_threads where participant = current_user, unread
-* spine_signals where target_user = current_user, unread
-* lifecycle_handoffs where received_by = current_user, unacknowledged
-* approvals where approver = current_user, status = pending
+- email_threads where participant = current_user, unread or requires_action
+- chat_threads where participant = current_user, unread
+- spine_signals where target_user = current_user, unread
+- lifecycle_handoffs where received_by = current_user, unacknowledged
+- approvals where approver = current_user, status = pending
 
 What makes this different from Gmail: The Spine has already read every message and extracted: entities mentioned, actions required, sentiment, linked opportunities/accounts/tickets, and urgency. The Inbox renders that intelligence, not raw messages.
 
@@ -2900,8 +2883,8 @@ Twin — opens when user clicks an email thread: shows extracted action items, l
 
 Missing schema:
 
-* inbox_items — unified inbox record: source_channel, thread_id, entity_links (JSONB), extracted_actions (JSONB), twin_summary, read_at, actioned_at
-* inbox_actions — actions extracted from inbox items: action_text, owner, due_date, linked_entity, status
+- inbox_items — unified inbox record: source_channel, thread_id, entity_links (JSONB), extracted_actions (JSONB), twin_summary, read_at, actioned_at
+- inbox_actions — actions extracted from inbox items: action_text, owner, due_date, linked_entity, status
 
 ---
 
@@ -2913,8 +2896,8 @@ Spine domains: Work Spine
 
 Data sources:
 
-* tasks — full task table, filterable by project, entity, owner, status, due date
-* work_items — linked work items from Engineering (Linear/Jira sync)
+- tasks — full task table, filterable by project, entity, owner, status, due date
+- work_items — linked work items from Engineering (Linear/Jira sync)
 
 Views: List · Board · Timeline · By project · By entity · My tasks · Team tasks
 
@@ -2932,10 +2915,10 @@ Spine domains: Work Spine + Governance Spine
 
 Data sources:
 
-* work_items where queue_owner = current_user, status = queued
-* approvals where approver = current_user
-* lifecycle_handoffs where received_by = current_user
-* automation_runs where current_step.human_owner = current_user
+- work_items where queue_owner = current_user, status = queued
+- approvals where approver = current_user
+- lifecycle_handoffs where received_by = current_user
+- automation_runs where current_step.human_owner = current_user
 
 Key distinction from Tasks: Queue items are routed, not chosen. The user did not pick these up — the system placed them here. Priority is system-determined, not user-set.
 
@@ -2951,8 +2934,8 @@ Spine domains: Governance Spine
 
 Data sources:
 
-* approvals where approver = current_user, status = pending
-* memory_proposals where reviewer = current_user, status = pending
+- approvals where approver = current_user, status = pending
+- memory_proposals where reviewer = current_user, status = pending
 
 Approval card anatomy (for every approval):
 
@@ -2979,8 +2962,8 @@ Spine domains: Signal Spine
 
 Data sources:
 
-* spine_signals where target_user = current_user
-* spine_events where entity is watched by current_user
+- spine_signals where target_user = current_user
+- spine_events where entity is watched by current_user
 
 Signal types: Risk · Opportunity · Anomaly · Milestone · System · Reminder · Twin observation
 
@@ -2998,8 +2981,8 @@ Spine domains: Memory Spine + Work Spine
 
 Data sources:
 
-* spine_events where actor_id = current_user, last 7 days
-* memory_records where scope = user, type = work_session
+- spine_events where actor_id = current_user, last 7 days
+- memory_records where scope = user, type = work_session
 
 Twin — opens when user clicks a recent work item: shows where the user left off, what changed since last session on that account or task, and surfaces a resume action. Not a proactive notification. Triggered by click on the item row.
 
@@ -3031,8 +3014,8 @@ Spine domains: Signal Spine + Work Spine + Communication Spine
 
 Data sources:
 
-* spine_events where entity is in user’s watched list, last 24h
-* spine_signals where target = current_user’s entities
+- spine_events where entity is in user’s watched list, last 24h
+- spine_signals where target = current_user’s entities
 
 Filtering: By entity · By function · By signal type · By time range
 
@@ -3048,16 +3031,16 @@ Spine domains: Communication Spine
 
 Data sources:
 
-* email_threads — thread metadata, participant entities, extracted actions, twin summary
-* spine_events type = email_sent, email_received, email_replied
+- email_threads — thread metadata, participant entities, extracted actions, twin summary
+- spine_events type = email_sent, email_received, email_replied
 
 What Spine adds to every email:
 
-* Entity links (which account, deal, contact this email is about)
-* Extracted action items
-* Sentiment signal
-* Twin-drafted reply suggestion
-* Related documents and context from Knowledge Spine
+- Entity links (which account, deal, contact this email is about)
+- Extracted action items
+- Sentiment signal
+- Twin-drafted reply suggestion
+- Related documents and context from Knowledge Spine
 
 Missing schema: email_threads — thread_id, participants (JSONB entity refs), subject, last_message_at, extracted_actions (JSONB), entity_links (UUID[]), twin_summary, sentiment_score
 
@@ -3071,14 +3054,14 @@ Spine domains: Communication Spine
 
 Data sources:
 
-* calendar_events — event metadata, attendees as entity refs, linked opportunity/account/ticket
+- calendar_events — event metadata, attendees as entity refs, linked opportunity/account/ticket
 
 What Spine adds:
 
-* Pre-meeting brief (Twin-assembled from entity context)
-* Post-meeting action extraction
-* Attendee entity resolution (contact → account → opportunity)
-* Meeting outcome recording
+- Pre-meeting brief (Twin-assembled from entity context)
+- Post-meeting action extraction
+- Attendee entity resolution (contact → account → opportunity)
+- Meeting outcome recording
 
 Missing schema: calendar_events — event_id, title, start_at, end_at, attendees (JSONB entity refs), linked_entities (UUID[]), pre_brief (text), post_brief (text), extracted_actions (JSONB), recording_ref
 
@@ -3092,8 +3075,8 @@ Spine domains: Communication Spine + Knowledge Spine
 
 Data sources:
 
-* calendar_events where end_at < now, has_recording = true
-* spine_events type = meeting_held, recording_processed
+- calendar_events where end_at < now, has_recording = true
+- spine_events type = meeting_held, recording_processed
 
 What Spine adds: Transcript, extracted action items, sentiment, key decisions, follow-up tasks auto-created
 
@@ -3109,7 +3092,7 @@ Spine domains: Communication Spine
 
 Data sources:
 
-* chat_threads — thread metadata, channel, participants, entity links, extracted actions
+- chat_threads — thread metadata, channel, participants, entity links, extracted actions
 
 Missing schema: chat_threads — thread_id, platform (slack/teams/whatsapp), channel, participants (JSONB), entity_links (UUID[]), extracted_actions (JSONB), twin_summary
 
@@ -3123,8 +3106,8 @@ Spine domains: Communication Spine
 
 Data sources:
 
-* spine_events type = call_connected, call_completed
-* sales_call_records (sales context)
+- spine_events type = call_connected, call_completed
+- sales_call_records (sales context)
 
 Missing schema: call_records — call_id, participants (JSONB), direction (inbound/outbound), duration_seconds, recording_ref, transcript_ref, sentiment_score, talk_ratio (JSONB), extracted_actions (JSONB), entity_links (UUID[]), source_app
 
@@ -3138,8 +3121,8 @@ Spine domains: Knowledge Spine
 
 Data sources:
 
-* knowledge_records where shared_with includes current_user or created_by = current_user
-* r2_attachments where shared = true
+- knowledge_records where shared_with includes current_user or created_by = current_user
+- r2_attachments where shared = true
 
 ---
 
@@ -3157,7 +3140,7 @@ Spine domains: Knowledge Spine (user scope) + Memory Spine (user scope)
 
 Data sources:
 
-* knowledge_records where scope = user and type = note
+- knowledge_records where scope = user and type = note
 
 Twin — opens when user clicks a note: shows the note with linked Spine entities detected in the text, and offers a Promote action to push it to account memory. Twin does not read notes passively or propose anything unprompted. It activates on click.
 
@@ -3173,7 +3156,7 @@ Spine domains: Knowledge Spine
 
 Data sources:
 
-* knowledge_records where type IN (article, playbook, policy, template) and access includes current_user’s role
+- knowledge_records where type IN (article, playbook, policy, template) and access includes current_user’s role
 
 Twin — opens when user clicks a knowledge base article: shows the article with related Spine entities, linked accounts, and related signals. Surfaces similar articles and relevant account context for that article only. Not a proactive recommender.
 
@@ -3187,7 +3170,7 @@ Spine domains: Knowledge Spine + Memory Spine
 
 Data sources:
 
-* knowledge_records where type = brainstorm_session
+- knowledge_records where type = brainstorm_session
 
 Missing schema: brainstorm_sessions — session_id, title, participants, canvas_content, entity_links, status (active/archived), twin_summary, decisions_extracted
 
@@ -3201,7 +3184,7 @@ Spine domains: Memory Spine (user scope)
 
 Data sources:
 
-* spine_events where actor_id = current_user, all time, paginated
+- spine_events where actor_id = current_user, all time, paginated
 
 ---
 
@@ -3212,13 +3195,13 @@ This is the departmental workbench — the most complex surface in the entire na
 The Routing Model
 
 User logs in
-    ↓
+↓
 Spine resolves: role + department + industry + workspace
-    ↓
+↓
 Projection Engine selects: ProjectionManifest for that combination
-    ↓
+↓
 Workbench renders: entities, KPIs, views, capabilities, Twin context
-    for that role
+for that role
 
 No hardcoded department pages. The Finance Manager view is not a separate app. It is the Work surface with role = finance_manager projection applied.
 
@@ -3226,14 +3209,13 @@ What Each Projection Contains
 
 Every role projection defines:
 
-Column 1	Column 2
-Element	Description
-Primary entities	The entity types this role owns and operates on
-KPI strip	4 live metrics from the Spine, role-specific
-Default view	Table / Board / Calendar / Timeline
-Available views	All views this role can access (View 1…N)
-Capabilities	What actions this r
-
+Column 1 Column 2
+Element Description
+Primary entities The entity types this role owns and operates on
+KPI strip 4 live metrics from the Spine, role-specific
+Default view Table / Board / Calendar / Timeline
+Available views All views this role can access (View 1…N)
+Capabilities What actions this r
 
 ole can execute |
 | Approval boundaries | What requires sign-off before execution |
@@ -3247,12 +3229,12 @@ Every department has multiple views over the same data. Views are not pages — 
 
 Example: Finance Manager
 
-* View 1: Invoice Queue (table, filtered to status = pending/overdue, sorted by due_at)
-* View 2: Payment Calendar (calendar, filtered to payments due this month)
-* View 3: Budget vs Actual (chart, grouped by cost_center)
-* View 4: Vendor Contracts (table, filtered to contracts expiring < 90 days)
-* View 5: Approval Queue (filtered to approvals where approver = current_user)
-* View N: Custom (user-configured)
+- View 1: Invoice Queue (table, filtered to status = pending/overdue, sorted by due_at)
+- View 2: Payment Calendar (calendar, filtered to payments due this month)
+- View 3: Budget vs Actual (chart, grouped by cost_center)
+- View 4: Vendor Contracts (table, filtered to contracts expiring < 90 days)
+- View 5: Approval Queue (filtered to approvals where approver = current_user)
+- View N: Custom (user-configured)
 
 Missing schema: projection_manifests — role, department, industry, entity_types (UUID[]), kpi_definitions (JSONB), default_view, available_views (JSONB), capability_ids (UUID[]), signal_subscriptions (JSONB)
 
@@ -3264,21 +3246,20 @@ Layer 5 — Platform Layer
 
 Already documented in Platform UI Design System. Summary of Spine contracts:
 
-Column 1	Column 2	Column 3
-Surface	Primary Spine Domain	Key Tables
-Integration Manager	Capability Spine	connectors, connections, sync_jobs
-Connector Marketplace	Capability Spine	connector_registry, marketplace_apps
-Activation Hub	Platform Spine	tenant_activation_state, onboarding_steps
-Capability Manager	Capability Spine	capabilities, capability_deps, capability_grants
-MCP Pool	Capability Spine	mcp_servers, mcp_tools, mcp_bindings
-AI Models	Platform Spine	model_registry, routing_rules, provider_configs
-Knowledge	Knowledge Spine	knowledge_records, knowledge_sources, embeddings
-Memory & Continuity	Memory Spine	memory_records, continuity_threads, checkpoints
-Automation	Work Spine + Governance	automation_runs, playbooks, triggers
-Pipelines	Platform Spine	pipeline_runs, pipeline_stages, failed_records
-Governance	Governance Spine	approvals, policies, audit_records
-Observability	Platform Spine	service_health, traces, metrics, incidents
-
+Column 1 Column 2 Column 3
+Surface Primary Spine Domain Key Tables
+Integration Manager Capability Spine connectors, connections, sync_jobs
+Connector Marketplace Capability Spine connector_registry, marketplace_apps
+Activation Hub Platform Spine tenant_activation_state, onboarding_steps
+Capability Manager Capability Spine capabilities, capability_deps, capability_grants
+MCP Pool Capability Spine mcp_servers, mcp_tools, mcp_bindings
+AI Models Platform Spine model_registry, routing_rules, provider_configs
+Knowledge Knowledge Spine knowledge_records, knowledge_sources, embeddings
+Memory & Continuity Memory Spine memory_records, continuity_threads, checkpoints
+Automation Work Spine + Governance automation_runs, playbooks, triggers
+Pipelines Platform Spine pipeline_runs, pipeline_stages, failed_records
+Governance Governance Spine approvals, policies, audit_records
+Observability Platform Spine service_health, traces, metrics, incidents
 
 ---
 
@@ -3296,9 +3277,9 @@ Spine domains: Identity Spine + Platform Spine
 
 Data sources:
 
-* spine_tenants — tenant metadata, plan, status
-* workspaces — workspaces within tenant
-* tenant_activation_state — onboarding completion
+- spine_tenants — tenant metadata, plan, status
+- workspaces — workspaces within tenant
+- tenant_activation_state — onboarding completion
 
 Key operations: Create workspace · Invite members · Set workspace defaults · View usage
 
@@ -3312,8 +3293,8 @@ Spine domains: Identity Spine
 
 Data sources:
 
-* profiles — user profile, display name, email, avatar
-* workspace_members — user, workspace, role, joined_at, status
+- profiles — user profile, display name, email, avatar
+- workspace_members — user, workspace, role, joined_at, status
 
 Key operations: Invite · Remove · Change role · View activity · Suspend
 
@@ -3327,7 +3308,7 @@ Spine domains: Identity Spine + Governance Spine
 
 Data sources:
 
-* roles — role_id, name, department, permissions (JSONB), capability_grants (UUID[])
+- roles — role_id, name, department, permissions (JSONB), capability_grants (UUID[])
 
 Key operations: Create role · Assign permissions · Map to capabilities · Preview role view
 
@@ -3343,7 +3324,7 @@ Spine domains: Identity Spine + Governance Spine
 
 Data sources:
 
-* permissions — permission_id, resource_type, action (read/write/execute/approve), scope
+- permissions — permission_id, resource_type, action (read/write/execute/approve), scope
 
 Permission model:
 
@@ -3361,7 +3342,7 @@ Spine domains: Governance Spine
 
 Data sources:
 
-* audit_records — actor, action, resource_type, resource_id, before_state (JSONB), after_state (JSONB), timestamp, ip_address, session_id
+- audit_records — actor, action, resource_type, resource_id, before_state (JSONB), after_state (JSONB), timestamp, ip_address, session_id
 
 Key rule: Audit records are append-only. No update. No delete. Ever.
 
@@ -3377,9 +3358,9 @@ Spine domains: Platform Spine
 
 Data sources:
 
-* billing_subscriptions — plan, status, seats, billing_cycle, next_renewal
-* billing_usage — feature, usage_count, period, limit
-* billing_invoices — invoice_id, amount, status, period, paid_at
+- billing_subscriptions — plan, status, seats, billing_cycle, next_renewal
+- billing_usage — feature, usage_count, period, limit
+- billing_invoices — invoice_id, amount, status, period, paid_at
 
 Missing schema: billing_subscriptions, billing_usage, billing_invoices, billing_payment_methods
 
@@ -3393,7 +3374,7 @@ Spine domains: Platform Spine
 
 Data sources:
 
-* deployments — version, environment, status, deployed_at, deployed_by, rollback_available
+- deployments — version, environment, status, deployed_at, deployed_by, rollback_available
 
 Key operations: View deployment history · Trigger rollback · View deployment diff · Check health
 
@@ -3407,7 +3388,7 @@ Spine domains: Identity Spine + Platform Spine
 
 Data sources:
 
-* api_keys — key_id, name, prefix (last 4 chars only), scopes (JSONB), created_by, created_at, last_used_at, expires_at, revoked_at
+- api_keys — key_id, name, prefix (last 4 chars only), scopes (JSONB), created_by, created_at, last_used_at, expires_at, revoked_at
 
 Key rule: Full key shown only at creation. Never stored in plaintext. Only the hash is stored.
 
@@ -3421,9 +3402,9 @@ Spine domains: Identity Spine + Governance Spine
 
 Data sources:
 
-* security_policies — MFA requirement, session timeout, IP allowlist, SSO config
-* sso_sessions — session_id, user, provider, start, end, MFA_used, risk_score
-* security_incidents — incident type, severity, timeline, containment, RCA
+- security_policies — MFA requirement, session timeout, IP allowlist, SSO config
+- sso_sessions — session_id, user, provider, start, end, MFA_used, risk_score
+- security_incidents — incident type, severity, timeline, containment, RCA
 
 Key operations: Configure MFA · Set IP allowlist · Configure SSO · Review active sessions · View security incidents
 
@@ -3435,58 +3416,53 @@ Derived from this IA mapping — tables referenced above that do not exist in an
 
 Personal Layer
 
-Column 1	Column 2
-Table	Purpose
-user_daily_context	Twin-assembled daily brief per user per session
-work_assignments	Cross-domain work aggregated per user with priority score
-inbox_items	Unified inbox record across all channels
-inbox_actions	Actions extracted from inbox items
-notification_preferences	Per-user signal delivery preferences
-user_notes	Personal notes with entity links and memory proposal tracking
-user_favorites	User-pinned entities and surfaces
-
+Column 1 Column 2
+Table Purpose
+user_daily_context Twin-assembled daily brief per user per session
+work_assignments Cross-domain work aggregated per user with priority score
+inbox_items Unified inbox record across all channels
+inbox_actions Actions extracted from inbox items
+notification_preferences Per-user signal delivery preferences
+user_notes Personal notes with entity links and memory proposal tracking
+user_favorites User-pinned entities and surfaces
 
 Communications Layer
 
-Column 1	Column 2
-Table	Purpose
-email_threads	Thread metadata with entity links and Twin summary
-calendar_events	Events with entity links, pre/post briefs, action extraction
-meeting_records	Past meetings with transcripts, decisions, follow-up tasks
-chat_threads	Slack/Teams threads with entity links and extracted actions
-call_records	Voice call records with transcripts, sentiment, talk ratio
-
+Column 1 Column 2
+Table Purpose
+email_threads Thread metadata with entity links and Twin summary
+calendar_events Events with entity links, pre/post briefs, action extraction
+meeting_records Past meetings with transcripts, decisions, follow-up tasks
+chat_threads Slack/Teams threads with entity links and extracted actions
+call_records Voice call records with transcripts, sentiment, talk ratio
 
 Work Layer
 
-Column 1	Column 2
-Table	Purpose
-projection_manifests	Role × Department × Industry projection definitions
-view_registry	All views per role: filter, layout, column config
-task_dependencies	Blocking relationships betwee
-
+Column 1 Column 2
+Table Purpose
+projection_manifests Role × Department × Industry projection definitions
+view_registry All views per role: filter, layout, column config
+task_dependencies Blocking relationships betwee
 
 n tasks |
 | task_templates | Reusable task sets per playbook |
 
 Administration Layer
 
-Column 1	Column 2
-Table	Purpose
-roles	Role definitions with permission sets and capability grants
-permissions	Fine-grained resource × action × scope grants
-billing_subscriptions	Plan, seats, cycle, renewal
-billing_usage	Feature usage vs limits per period
-billing_invoices	Billing invoice records
-billing_payment_methods	Payment method references (tokenized)
-
+Column 1 Column 2
+Table Purpose
+roles Role definitions with permission sets and capability grants
+permissions Fine-grained resource × action × scope grants
+billing_subscriptions Plan, seats, cycle, renewal
+billing_usage Feature usage vs limits per period
+billing_invoices Billing invoice records
+billing_payment_methods Payment method references (tokenized)
 
 Knowledge Layer
 
-Column 1	Column 2
-Table	Purpose
-brainstorm_sessions	Collaborative thinking sessions with Twin summary
-
+Column 1 Column 2
+Table Purpose
+brainstorm_sessions Collaborative thinking sessions with Twin summary
 
 ---
 
@@ -3495,22 +3471,22 @@ The Projection Engine Contract
 Every surface in this navigation is powered by one contract:
 
 ProjectionRequest {
-  user_id:        UUID
-  role:           string
-  department:     string
-  industry:       string
-  workspace_id:   UUID
-  surface:        string   (home | my_work | inbox | finance_manager | ...)
-  view_id:        string   (optional — specific view within surface)
+user_id: UUID
+role: string
+department: string
+industry: string
+workspace_id: UUID
+surface: string (home | my_work | inbox | finance_manager | ...)
+view_id: string (optional — specific view within surface)
 }
 
 ProjectionResponse {
-  entities:       Entity[]
-  kpis:           KPI[]
-  signals:        Signal[]
-  capabilities:   Capability[]
-  twin_context:   TwinContext
-  memory_refs:    MemoryRef[]
+entities: Entity[]
+kpis: KPI[]
+signals: Signal[]
+capabilities: Capability[]
+twin_context: TwinContext
+memory_refs: MemoryRef[]
 }
 
 The Workbench receives only the projected shape. It never touches a database directly. It never knows which tables the projection resolved. It renders what the Projection Engine returns.
@@ -3551,15 +3527,15 @@ Tables form the underlying Spine of the workspace.
 
 They contain the operational records that keep the business running:
 
-* Accounts
-* Contacts
-* Tasks
-* Initiatives
-* Signals
-* Objectives
-* Health records
-* Decisions
-* Risks
+- Accounts
+- Contacts
+- Tasks
+- Initiatives
+- Signals
+- Objectives
+- Health records
+- Decisions
+- Risks
 
 Users do not work with raw tables.
 
@@ -3612,10 +3588,10 @@ Pages can contain live views, so structured information remains current inside t
 
 The Twin can also generate pages from existing workspace context — for example:
 
-* An account brief assembled from conversations, activity, risks, and opportunities
-* A QBR draft generated from account history and current priorities
-* A project update built from tasks, decisions, blockers, and recent changes
-* A meeting brief prepared from related people, records, and open actions
+- An account brief assembled from conversations, activity, risks, and opportunities
+- A QBR draft generated from account history and current priorities
+- A project update built from tasks, decisions, blockers, and recent changes
+- A meeting brief prepared from related people, records, and open actions
 
 Information can move in both directions.
 
@@ -3638,14 +3614,14 @@ A user selects an account, task, signal, document, initiative, or decision and a
 
 The Twin can then:
 
-* Assemble relevant context
-* Connect related records and documents
-* Explain why something matters
-* Surface missing information
-* Identify risks and dependencies
-* Prepare summaries and working documents
-* Propose updates, tasks, decisions, and actions
-* Show the evidence behind each proposal
+- Assemble relevant context
+- Connect related records and documents
+- Explain why something matters
+- Surface missing information
+- Identify risks and dependencies
+- Prepare summaries and working documents
+- Propose updates, tasks, decisions, and actions
+- Show the evidence behind each proposal
 
 The Twin does the organizational work while the user retains authority.
 
@@ -3697,31 +3673,31 @@ Purpose: Define the shared tenant schema, twelve departmental extensions, projec
 1. Governing Rules
 
 1. One Spine per tenant. Role, department, and industry alter projection scope—not storage ownership.
-2. No direct UI database reads. Work-Bench reads projected shapes through the Projection Platform API.
-3. All writes preserve provenance. Every mutation records actor, origin, evidence, confidence, timestamps, and source connection.
-4. AI proposes; humans decide. Cognitive output enters a proposal/approval path before operational promotion.
-5. Connect once, available everywhere. Connector ownership is tenant-scoped, not frontend-scoped.
-6. Provider-neutral persistence. The logical contract is portable across PostgreSQL/Neon/Supabase or D1-compatible adapters.
+1. No direct UI database reads. Work-Bench reads projected shapes through the Projection Platform API.
+1. All writes preserve provenance. Every mutation records actor, origin, evidence, confidence, timestamps, and source connection.
+1. AI proposes; humans decide. Cognitive output enters a proposal/approval path before operational promotion.
+1. Connect once, available everywhere. Connector ownership is tenant-scoped, not frontend-scoped.
+1. Provider-neutral persistence. The logical contract is portable across PostgreSQL/Neon/Supabase or D1-compatible adapters.
 
-2. Universal Record Envelope
+1. Universal Record Envelope
 
 Every operational table carries this minimum contract:
 
-id                 text primary key,
-tenant_id          text not null,
-workspace_id       text,
-status             text not null,
-version            integer not null default 1,
-origin             text not null,
-confidence         numeric(5,4),
+id text primary key,
+tenant_id text not null,
+workspace_id text,
+status text not null,
+version integer not null default 1,
+origin text not null,
+confidence numeric(5,4),
 source_connection_id text,
-provenance         jsonb not null default '[]',
-metadata           jsonb not null default '{}',
-created_by         text,
-updated_by         text,
-created_at         timestamptz not null,
-updated_at         timestamptz not null,
-archived_at        timestamptz
+provenance jsonb not null default '[]',
+metadata jsonb not null default '{}',
+created_by text,
+updated_by text,
+created_at timestamptz not null,
+updated_at timestamptz not null,
+archived_at timestamptz
 
 All tenant queries require tenant_id. Sensitive projections additionally require workspace, role, permission, and policy checks.
 
@@ -3729,71 +3705,71 @@ All tenant queries require tenant_id. Sensitive projections additionally require
 
 3.1 Identity and Tenancy
 
-* tenants: id, slug, name, plan, industry, region, continuity_score, schema_version.
-* workspaces: id, tenant_id, name, type, department, industry, projection_manifest_id, status.
-* users: id, tenant_id, email, display_name, title, department, manager_id, timezone, locale.
-* teams: id, tenant_id, name, department, owner_user_id.
-* roles: id, tenant_id, name, department, scope, governance_posture.
-* permissions: id, key, resource, action, risk_level.
-* role_permissions: role_id, permission_id, conditions.
-* memberships: user_id, workspace_id, role_id, status.
+- tenants: id, slug, name, plan, industry, region, continuity_score, schema_version.
+- workspaces: id, tenant_id, name, type, department, industry, projection_manifest_id, status.
+- users: id, tenant_id, email, display_name, title, department, manager_id, timezone, locale.
+- teams: id, tenant_id, name, department, owner_user_id.
+- roles: id, tenant_id, name, department, scope, governance_posture.
+- permissions: id, key, resource, action, risk_level.
+- role_permissions: role_id, permission_id, conditions.
+- memberships: user_id, workspace_id, role_id, status.
 
-3.2 Entity and Relationship Truth
+  3.2 Entity and Relationship Truth
 
-* entities: canonical entity anchor with entity_type, name, external_keys, attributes, lifecycle, owner_user_id.
-* relationships: from_entity_id, to_entity_id, relationship_type, strength, valid_from, valid_to.
-* entity_versions: append-only snapshots by entity version.
-* timeline_events: append-only operational history with event_type, subject_entity_id, payload, evidence_refs.
-* evidence: source citations, hashes, document spans, connector references, and observed timestamps.
-* attachments: object references only; binary data remains in object storage.
+- entities: canonical entity anchor with entity_type, name, external_keys, attributes, lifecycle, owner_user_id.
+- relationships: from_entity_id, to_entity_id, relationship_type, strength, valid_from, valid_to.
+- entity_versions: append-only snapshots by entity version.
+- timeline_events: append-only operational history with event_type, subject_entity_id, payload, evidence_refs.
+- evidence: source citations, hashes, document spans, connector references, and observed timestamps.
+- attachments: object references only; binary data remains in object storage.
 
-3.3 Work, Governance, and Signals
+  3.3 Work, Governance, and Signals
 
-* tasks: title, description, assignee_id, priority, due_at, entity_id, source, completion_state.
-* work_items: generalized operational item with work_type, queue_id, sla_due_at, payload.
-* queues: name, department, routing_policy, owner_team_id.
-* assignments: work_item_id, assignee_id, assigned_by, assigned_at, released_at.
-* approvals: proposal_id, capability_id, risk_level, approver_chain, decision, decided_by, decided_at.
-* proposals: proposal_type, subject_entity_id, recommended_action, reasoning_summary, confidence, evidence_refs.
-* signals: kind, priority, subject_entity_id, score, title, summary, detected_at, expires_at, resolution_state.
-* policies: approval, retention, write-back, data visibility, and capability policies.
+- tasks: title, description, assignee_id, priority, due_at, entity_id, source, completion_state.
+- work_items: generalized operational item with work_type, queue_id, sla_due_at, payload.
+- queues: name, department, routing_policy, owner_team_id.
+- assignments: work_item_id, assignee_id, assigned_by, assigned_at, released_at.
+- approvals: proposal_id, capability_id, risk_level, approver_chain, decision, decided_by, decided_at.
+- proposals: proposal_type, subject_entity_id, recommended_action, reasoning_summary, confidence, evidence_refs.
+- signals: kind, priority, subject_entity_id, score, title, summary, detected_at, expires_at, resolution_state.
+- policies: approval, retention, write-back, data visibility, and capability policies.
 
-3.4 Communications and Knowledge
+  3.4 Communications and Knowledge
 
-* communication_threads: channel, subject, participants, linked_entity_ids, last_message_at.
-* messages: thread_id, sender, recipients, body_ref, sent_at, classification.
-* calendar_events: title, starts_at, ends_at, attendees, linked_entity_ids, meeting_state.
-* meetings: calendar_event_id, summary, transcript_ref, decisions, actions.
-* calls: direction, participants, duration_seconds, recording_ref, outcome.
-* documents: title, document_type, storage_ref, mime_type, owner_id, linked_entity_ids.
-* document_chunks: document_id, chunk_index, content_hash, embedding_ref, classification.
-* notes: author_id, note_type, body, linked_entity_ids, visibility.
-* knowledge_articles: title, category, content_ref, status, reviewed_at.
+- communication_threads: channel, subject, participants, linked_entity_ids, last_message_at.
+- messages: thread_id, sender, recipients, body_ref, sent_at, classification.
+- calendar_events: title, starts_at, ends_at, attendees, linked_entity_ids, meeting_state.
+- meetings: calendar_event_id, summary, transcript_ref, decisions, actions.
+- calls: direction, participants, duration_seconds, recording_ref, outcome.
+- documents: title, document_type, storage_ref, mime_type, owner_id, linked_entity_ids.
+- document_chunks: document_id, chunk_index, content_hash, embedding_ref, classification.
+- notes: author_id, note_type, body, linked_entity_ids, visibility.
+- knowledge_articles: title, category, content_ref, status, reviewed_at.
 
-3.5 Memory and Continuity
+  3.5 Memory and Continuity
 
-* memory_items: scope (user|work|org|agent|development|conversation), memory_type, content, subject_refs, importance, retention_policy.
-* memory_proposals: proposed promotion with classification, confidence, dedupe cluster, and approval state.
-* conversation_sessions: session/channel continuity metadata.
-* agent_sessions: Twin/Triage runtime state references.
-* continuity_contexts: effective role, workspace, active entities, active goals, connected capabilities, and recent evidence.
+- memory_items: scope (user|work|org|agent|development|conversation), memory_type, content, subject_refs, importance, retention_policy.
+- memory_proposals: proposed promotion with classification, confidence, dedupe cluster, and approval state.
+- conversation_sessions: session/channel continuity metadata.
+- agent_sessions: Twin/Triage runtime state references.
+- continuity_contexts: effective role, workspace, active entities, active goals, connected capabilities, and recent evidence.
 
-3.6 Capability and Integration Spine
+  3.6 Capability and Integration Spine
 
-* connectors: catalogue record with provider, category, auth_type, is_mcp, release_state, supported_objects.
-* connections: tenant-owned installation with connector_id, connected_by, provider_account, health, last_sync_at.
-* credential_refs: vault references only; raw secrets are never projected.
-* sync_jobs: connection_id, sync_type, cursor, started_at, completed_at, records_processed, error_class.
-* field_mappings: source-to-canonical field mappings and transformation rules.
-* webhooks: endpoint registration, signature policy, event subscriptions, health.
-* capabilities: key, plane, inputs, outputs, required_scopes, governance_policy, surface_compatibility.
-* capability_invocations: request, authorization, execution, result, rollback, and audit state.
-* mcp_servers and mcp_tools: MCP registry, tool manifests, resource URIs, scopes, and health.
-* ai_models: provider, model, capability class, tenant policy, cost and latency metadata.
+- connectors: catalogue record with provider, category, auth_type, is_mcp, release_state, supported_objects.
+- connections: tenant-owned installation with connector_id, connected_by, provider_account, health, last_sync_at.
+- credential_refs: vault references only; raw secrets are never projected.
+- sync_jobs: connection_id, sync_type, cursor, started_at, completed_at, records_processed, error_class.
+- field_mappings: source-to-canonical field mappings and transformation rules.
+- webhooks: endpoint registration, signature policy, event subscriptions, health.
+- capabilities: key, plane, inputs, outputs, required_scopes, governance_policy, surface_compatibility.
+- capability_invocations: request, authorization, execution, result, rollback, and audit state.
+- mcp_servers and mcp_tools: MCP registry, tool manifests, resource URIs, scopes, and health.
+- ai_models: provider, model, capability class, tenant policy, cost and latency metadata.
 
-3.7 Platform Operations
+  3.7 Platform Operations
 
-* deployments, environments, service_health, incidents, audit_events, billing_accounts, subscriptions, usage_events, api_clients, api_keys, security_events.
+- deployments, environments, service_health, incidents, audit_events, billing_accounts, subscriptions, usage_events, api_clients, api_keys, security_events.
 
 4. Six-Layer Department Pattern
 
@@ -3922,17 +3898,17 @@ Views: Founder Today, Company Pulse, Projects, Decisions, Customers, Revenue, Pr
 
 These are operational platform surfaces rather than business departments:
 
-* Integration Manager: connectors, connections, credentials, sync jobs, mappings, webhooks, integration signals.
-* Connector Marketplace: catalogue, listings, release state, installation, authorization, capabilities, documentation.
-* Activation Hub: onboarding sessions, role/department/industry selection, initial connectors, hydration progress, readiness.
-* Capability Manager: capability registry, policies, invocation history, compatibility, rollback.
-* MCP Pool: servers, tools, resources, operational/cognitive plane, health, scopes.
-* Knowledge: documents, chunks, articles, evidence, embeddings, publication workflow.
-* Memory & Continuity: intake, triage, promotion queue, user/work/org memory, continuity contexts.
-* Automation & Pipelines: workflows, triggers, runs, pipeline stages, retries, dead letters.
-* Governance: proposals, approvals, policies, exceptions, immutable provenance.
-* Observability: service health, traces, alerts, incidents, cost and latency.
-* Administration: organizations, users, roles, permissions, audit, billing, deployments, API keys, security.
+- Integration Manager: connectors, connections, credentials, sync jobs, mappings, webhooks, integration signals.
+- Connector Marketplace: catalogue, listings, release state, installation, authorization, capabilities, documentation.
+- Activation Hub: onboarding sessions, role/department/industry selection, initial connectors, hydration progress, readiness.
+- Capability Manager: capability registry, policies, invocation history, compatibility, rollback.
+- MCP Pool: servers, tools, resources, operational/cognitive plane, health, scopes.
+- Knowledge: documents, chunks, articles, evidence, embeddings, publication workflow.
+- Memory & Continuity: intake, triage, promotion queue, user/work/org memory, continuity contexts.
+- Automation & Pipelines: workflows, triggers, runs, pipeline stages, retries, dead letters.
+- Governance: proposals, approvals, policies, exceptions, immutable provenance.
+- Observability: service health, traces, alerts, incidents, cost and latency.
+- Administration: organizations, users, roles, permissions, audit, billing, deployments, API keys, security.
 
 7. Customer Zero Tenant Manifest
 
@@ -3941,68 +3917,69 @@ Customer Zero is not a separate schema. It is the first fully populated tenant u
 7.1 Tenant and Workspaces
 
 tenant:
-  id: tnt_integratewise_customer_zero
-  name: IntegrateWise LLP
-  industry: b2b_saas_continuity_platform
-  schema_version: tenant-spine-v1
-  governance_posture: approval_first
-  retention_days: 90
+id: tnt_integratewise_customer_zero
+name: IntegrateWise LLP
+industry: b2b_saas_continuity_platform
+schema_version: tenant-spine-v1
+governance_posture: approval_first
+retention_days: 90
 
 workspaces:
-  - wsp_founder_ops
-  - wsp_account_success
-  - wsp_sales
-  - wsp_marketing
-  - wsp_revops
-  - wsp_finance
-  - wsp_operations
-  - wsp_product_engineering
-  - wsp_support
-  - wsp_it_security
-  - wsp_people_ops
-  - wsp_legal
-  - wsp_platform_ops
+
+- wsp_founder_ops
+- wsp_account_success
+- wsp_sales
+- wsp_marketing
+- wsp_revops
+- wsp_finance
+- wsp_operations
+- wsp_product_engineering
+- wsp_support
+- wsp_it_security
+- wsp_people_ops
+- wsp_legal
+- wsp_platform_ops
 
 7.2 Seed Users and Roles
 
-* Nirmal Prince — Founder & CEO — Founder Ops, Platform Admin, Executive approvals.
-* Account Success Manager — accounts, renewals, QBRs, risk response.
-* Sales Lead — pipeline, opportunities, forecasts, outreach.
-* Marketing Lead — campaigns, content, attribution, leads.
-* Finance Manager — invoices, subscriptions, expenses, cashflow.
-* Product/Engineering Lead — roadmap, releases, defects, deployments.
-* Support Lead — queues, SLAs, escalations, knowledge.
-* Integration Manager — connector catalogue, sync health, mappings, MCP pool.
-* People Ops Manager — hiring, onboarding, performance, leave.
-* Legal/Compliance Owner — contracts, obligations, policies, evidence.
+- Nirmal Prince — Founder & CEO — Founder Ops, Platform Admin, Executive approvals.
+- Account Success Manager — accounts, renewals, QBRs, risk response.
+- Sales Lead — pipeline, opportunities, forecasts, outreach.
+- Marketing Lead — campaigns, content, attribution, leads.
+- Finance Manager — invoices, subscriptions, expenses, cashflow.
+- Product/Engineering Lead — roadmap, releases, defects, deployments.
+- Support Lead — queues, SLAs, escalations, knowledge.
+- Integration Manager — connector catalogue, sync health, mappings, MCP pool.
+- People Ops Manager — hiring, onboarding, performance, leave.
+- Legal/Compliance Owner — contracts, obligations, policies, evidence.
 
-7.3 Seed Connections
+  7.3 Seed Connections
 
 Initial connection records should reflect real integration state rather than frontend mocks:
 
-* GitHub organization and repositories.
-* Gmail or Microsoft 365 mail/calendar.
-* Slack or Microsoft Teams communications.
-* Coda and/or Notion knowledge sources.
-* Attio or current CRM source.
-* Cloudflare operational infrastructure.
-* Vercel/release frontend deployment source where applicable.
-* AI providers registered in the cognitive plane, not as operational truth connectors.
+- GitHub organization and repositories.
+- Gmail or Microsoft 365 mail/calendar.
+- Slack or Microsoft Teams communications.
+- Coda and/or Notion knowledge sources.
+- Attio or current CRM source.
+- Cloudflare operational infrastructure.
+- Vercel/release frontend deployment source where applicable.
+- AI providers registered in the cognitive plane, not as operational truth connectors.
 
 Each connection seeds connector capabilities, sync policy, health, cursors, source identifiers, and tenant ownership. Credentials remain vault-side.
 
 7.4 Cross-Department Seed Entities
 
-* Company: IntegrateWise LLP.
-* Products: IW Spine Network, Connector Marketplace, Work-Bench, Continuity Bridge/Fabric.
-* Projects: Public connector go-live, Work-Bench Spine wiring, Customer Zero activation, marketplace submission, infrastructure portability.
-* Customers/Prospects: Customer Zero plus realistic SaaS accounts and current founder-led opportunities.
-* Repositories: integratewise-live, work-bench, AI workspace and marketplace packages.
-* Connectors: the existing connector catalogue, with production/beta/preview/internal release states.
-* Documents: canonical architecture, marketplace package, onboarding specifications, deployment runbooks, security policies.
-* Decisions: Cloud/service provider choices, connector ownership doctrine, one-Spine projection rule, Twin/Triage boundaries.
+- Company: IntegrateWise LLP.
+- Products: IW Spine Network, Connector Marketplace, Work-Bench, Continuity Bridge/Fabric.
+- Projects: Public connector go-live, Work-Bench Spine wiring, Customer Zero activation, marketplace submission, infrastructure portability.
+- Customers/Prospects: Customer Zero plus realistic SaaS accounts and current founder-led opportunities.
+- Repositories: integratewise-live, work-bench, AI workspace and marketplace packages.
+- Connectors: the existing connector catalogue, with production/beta/preview/internal release states.
+- Documents: canonical architecture, marketplace package, onboarding specifications, deployment runbooks, security policies.
+- Decisions: Cloud/service provider choices, connector ownership doctrine, one-Spine projection rule, Twin/Triage boundaries.
 
-7.5 Believable Operational Seed
+  7.5 Believable Operational Seed
 
 Seed records must create visible cross-department continuity:
 
@@ -4015,16 +3992,16 @@ Seed records must create visible cross-department continuity:
 
 7.6 Minimum Seed Counts
 
-* 1 tenant and 13 workspaces.
-* 10 users, 12 roles, and role-permission mappings.
-* 12–20 connectors with mixed release/health states; existing full catalogue remains available.
-* 25 accounts/organizations, 60 contacts, 20 leads, 12 opportunities/deals.
-* 20 projects, 80 tasks/work items, 12 queues.
-* 40 communication threads, 30 calendar events, 15 meetings.
-* 50 documents/notes/knowledge records.
-* 30 signals, 12 proposals, 8 pending approvals.
-* 30 memory items across user, work, org, agent, development, and conversation scopes.
-* 10 deployments, 5 incidents, and 100 audit/timeline events.
+- 1 tenant and 13 workspaces.
+- 10 users, 12 roles, and role-permission mappings.
+- 12–20 connectors with mixed release/health states; existing full catalogue remains available.
+- 25 accounts/organizations, 60 contacts, 20 leads, 12 opportunities/deals.
+- 20 projects, 80 tasks/work items, 12 queues.
+- 40 communication threads, 30 calendar events, 15 meetings.
+- 50 documents/notes/knowledge records.
+- 30 signals, 12 proposals, 8 pending approvals.
+- 30 memory items across user, work, org, agent, development, and conversation scopes.
+- 10 deployments, 5 incidents, and 100 audit/timeline events.
 
 8. Projection API Contract
 
@@ -4045,17 +4022,17 @@ POST /api/v1/capabilities/{capabilityKey}/invoke
 Projection response envelope:
 
 {
-  "tenant": {},
-  "workspace": {},
-  "role": {},
-  "continuity": {"score": 0, "lastSyncAt": null},
-  "pulse": [],
-  "records": [],
-  "signals": [],
-  "approvals": [],
-  "capabilities": [],
-  "twinContext": {},
-  "provenance": []
+"tenant": {},
+"workspace": {},
+"role": {},
+"continuity": {"score": 0, "lastSyncAt": null},
+"pulse": [],
+"records": [],
+"signals": [],
+"approvals": [],
+"capabilities": [],
+"twinContext": {},
+"provenance": []
 }
 
 9. Work-Bench Wiring Rule
@@ -4064,37 +4041,69 @@ NirmalPrinceJ/work-bench remains an Experience. It replaces null/mock hydration 
 
 Required replacement seams:
 
-* useHydrateProjection(domain) → real Projection API query.
-* useSpine() → authenticated tenant/workspace metadata.
-* hard-coded navigation badges → work, communication, approval, and signal counts.
-* mock Twin responses → evidence-backed Twin/Triage endpoints.
-* local entity store → Entity 360 and governed mutation endpoints.
+- useHydrateProjection(domain) → real Projection API query.
+- useSpine() → authenticated tenant/workspace metadata.
+- hard-coded navigation badges → work, communication, approval, and signal counts.
+- mock Twin responses → evidence-backed Twin/Triage endpoints.
+- local entity store → Entity 360 and governed mutation endpoints.
 
 10. Implementation Sequence
 
 1. Convert this document into portable SQL migrations and typed contracts in integratewise-live.
-2. Add deterministic Customer Zero seed fixtures.
-3. Implement projection queries for Home, My Work, Communications, twelve departments, Platform, and Administration.
-4. Wire Work-Bench to those contracts.
-5. Validate one complete loop: connector event → pipeline → Spine → projection → proposal → approval → capability → source write-back → timeline/memory.
-6. Publish IW Spine Network and connector surfaces only after this tenant loop is demonstrable.
+1. Add deterministic Customer Zero seed fixtures.
+1. Implement projection queries for Home, My Work, Communications, twelve departments, Platform, and Administration.
+1. Wire Work-Bench to those contracts.
+1. Validate one complete loop: connector event → pipeline → Spine → projection → proposal → approval → capability → source write-back → timeline/memory.
+1. Publish IW Spine Network and connector surfaces only after this tenant loop is demonstrable.
 
-11. Acceptance Criteria
+1. Acceptance Criteria
 
 The schema is operationally complete when:
 
-* The same canonical entity appears consistently across Sales, Account Success, Finance, Support, and Founder Ops.
-* Connected applications are tenant-owned and visible across all authorized surfaces without repeat OAuth.
-* Every departmental KPI is derived from stored fields or projection queries, never hard-coded UI values.
-* Every signal and AI proposal carries evidence, confidence, origin, and immutable provenance.
-* Every high-risk write passes Governance and appears on the audit/timeline history.
-* Work-Bench can switch departments without changing tenant truth or reconnecting infrastructure.SUPERSEDED — 2026-07-28SUPPORTING REFERENCE — reconciled 2026-07-28
+- The same canonical entity appears consistently across Sales, Account Success, Finance, Support, and Founder Ops.
+- Connected applications are tenant-owned and visible across all authorized surfaces without repeat OAuth.
+- Every departmental KPI is derived from stored fields or projection queries, never hard-coded UI values.
+- Every signal and AI proposal carries evidence, confidence, origin, and immutable provenance.
+- Every high-risk write passes Governance and appears on the audit/timeline history.
+- Work-Bench can switch departments without changing tenant truth or reconnecting infrastructure.SUPERSEDED — 2026-07-28SUPPORTING REFERENCE — reconciled 2026-07-28
 
 This v2.0 reference may support architecture and implementation mapping, but the [IntegrateWise Book of Record v1.1](https://coda.io/d/_dgK_YNGLYVH/IntegrateWise-Book-of-Record_suU3jT9P) is the governing canon.
 
 Apply the current repository split, Cloudflare/Descope/D1 decisions, environment partitions, Marketplace connection-reuse model, public Spine MCP versus internal Customer Zero MCP Pool boundary, and closed-loop reconciliation rule. Any claims of implementation, deployment, health or production readiness remain unverified until linked runtime evidence is present.
 
+Historical assertion superseded on 2026-07-28. This page is a supporting reference; the IntegrateWise Book of Record v1.1 governs conflicts. Current sequence and readiness are defined in Book of Record pages 07.1 and 08.
 
+1. What IntegrateWise Is
+
+Historical positioning (superseded): IntegrateWise was described here as the Operational Capability Platform for the AI Era. Current category: self-organizing operational workspace.
+
+Founding insight: “I was the Human API” — managing an $8M enterprise account renewal across seven disconnected systems, manually bridging context between Sales, CS, Support, Product, and Finance. IntegrateWise exists so no one has to be the Human API again.
+
+The product in one sentence: Work in one Workbench while your Twin, coworkers, tools, agents, memory, and Spine coordinate underneath.
+
+Core doctrine:
+
+- Truth you own. AI you rent. Approval in between.
+- Normalize once. Render anywhere.
+- No surface reads directly from a database — all reads go through the Projection Platform API.
+- No AI-proposed write lands in the Spine without HITL approval.
+
+The three pillars:
+
+- One Workbench — One screen where the user and AI work together instead of juggling tools, tabs, and missing context
+- One Spine — The connected backend fabric where tool data, business context, memory, knowledge, agents, and actions stay in sync
+- One Continuity — Continuous retrieval, update, reconciliation, and write-back between the Workbench, Spine, and connected tools
+
+Historical, unverified platform snapshot as of Jul 21 2026:
+
+- 21 Cloudflare Workers deployed
+- MCP connector live at [mcp.integratewise.ai](http://mcp.integratewise.ai)
+- Workbench, Twin Board, multi-user admin live
+- 14 frontend repos under nirmalprice-netizen GitHub org
+- Vercel Microfrontends: customerzero · ai-workspace · Business_Intelligence
+- Platform Constitution v1.0 frozen Jun 27 2026
+- Open loop 1: memory.propose write path — fix this and the platform is live end-to-end
+- Open loop 2: CF API token required for wrangler deploy — unblocks all 21 Workers
 
 Historical assertion superseded on 2026-07-28. This page is a supporting reference; the IntegrateWise Book of Record v1.1 governs conflicts. Current sequence and readiness are defined in Book of Record pages 07.1 and 08.
 
@@ -4108,61 +4117,27 @@ The product in one sentence: Work in one Workbench while your Twin, coworkers, t
 
 Core doctrine:
 
-* Truth you own. AI you rent. Approval in between.
-* Normalize once. Render anywhere.
-* No surface reads directly from a database — all reads go through the Projection Platform API.
-* No AI-proposed write lands in the Spine without HITL approval.
+- Truth you own. AI you rent. Approval in between.
+- Normalize once. Render anywhere.
+- No surface reads directly from a database — all reads go through the Projection Platform API.
+- No AI-proposed write lands in the Spine without HITL approval.
 
 The three pillars:
 
-* One Workbench — One screen where the user and AI work together instead of juggling tools, tabs, and missing context
-* One Spine — The connected backend fabric where tool data, business context, memory, knowledge, agents, and actions stay in sync
-* One Continuity — Continuous retrieval, update, reconciliation, and write-back between the Workbench, Spine, and connected tools
+- One Workbench — One screen where the user and AI work together instead of juggling tools, tabs, and missing context
+- One Spine — The connected backend fabric where tool data, business context, memory, knowledge, agents, and actions stay in sync
+- One Continuity — Continuous retrieval, update, reconciliation, and write-back between the Workbench, Spine, and connected tools
 
 Historical, unverified platform snapshot as of Jul 21 2026:
 
-* 21 Cloudflare Workers deployed
-* MCP connector live at [mcp.integratewise.ai](http://mcp.integratewise.ai)
-* Workbench, Twin Board, multi-user admin live
-* 14 frontend repos under nirmalprice-netizen GitHub org
-* Vercel Microfrontends: customerzero · ai-workspace · Business_Intelligence
-* Platform Constitution v1.0 frozen Jun 27 2026
-* Open loop 1: memory.propose write path — fix this and the platform is live end-to-end
-* Open loop 2: CF API token required for wrangler deploy — unblocks all 21 Workers
-
-Historical assertion superseded on 2026-07-28. This page is a supporting reference; the IntegrateWise Book of Record v1.1 governs conflicts. Current sequence and readiness are defined in Book of Record pages 07.1 and 08.
-
-1. What IntegrateWise Is
-
-Historical positioning (superseded): IntegrateWise was described here as the Operational Capability Platform for the AI Era. Current category: self-organizing operational workspace.
-
-Founding insight: “I was the Human API” — managing an $8M enterprise account renewal across seven disconnected systems, manually bridging context between Sales, CS, Support, Product, and Finance. IntegrateWise exists so no one has to be the Human API again.
-
-The product in one sentence: Work in one Workbench while your Twin, coworkers, tools, agents, memory, and Spine coordinate underneath.
-
-Core doctrine:
-
-* Truth you own. AI you rent. Approval in between.
-* Normalize once. Render anywhere.
-* No surface reads directly from a database — all reads go through the Projection Platform API.
-* No AI-proposed write lands in the Spine without HITL approval.
-
-The three pillars:
-
-* One Workbench — One screen where the user and AI work together instead of juggling tools, tabs, and missing context
-* One Spine — The connected backend fabric where tool data, business context, memory, knowledge, agents, and actions stay in sync
-* One Continuity — Continuous retrieval, update, reconciliation, and write-back between the Workbench, Spine, and connected tools
-
-Historical, unverified platform snapshot as of Jul 21 2026:
-
-* 21 Cloudflare Workers deployed
-* MCP connector live at [mcp.integratewise.ai](http://mcp.integratewise.ai)
-* Workbench, Twin Board, multi-user admin live
-* 14 frontend repos under nirmalprice-netizen GitHub org
-* Vercel Microfrontends: customerzero · ai-workspace · Business_Intelligence
-* Platform Constitution v1.0 frozen Jun 27 2026
-* Open loop 1: memory.propose write path — fix this and the platform is live end-to-end
-* Open loop 2: CF API token required for wrangler deploy — unblocks all 21 Workers
+- 21 Cloudflare Workers deployed
+- MCP connector live at [mcp.integratewise.ai](http://mcp.integratewise.ai)
+- Workbench, Twin Board, multi-user admin live
+- 14 frontend repos under nirmalprice-netizen GitHub org
+- Vercel Microfrontends: customerzero · ai-workspace · Business_Intelligence
+- Platform Constitution v1.0 frozen Jun 27 2026
+- Open loop 1: memory.propose write path — fix this and the platform is live end-to-end
+- Open loop 2: CF API token required for wrangler deploy — unblocks all 21 Workers
 
 2. The Architecture — Three Layers, One Contract
 
@@ -4181,34 +4156,34 @@ Every piece of data entering or leaving IntegrateWise travels through exactly on
 Flow A — Structured Data (Role × Industry × Department)
 The most vast flow. Spans every role, industry, and departmental domain.
 
-* Source: CRM, ERP, ITSM, Project, HR, Finance systems
-* Data form: Structured records — entities, tuples, typed fields
-* Spine destination for V0: Cloudflare D1 — the canonical tenant SSOT
-* Schema: Varies by Role × Industry × Department in the projection only — core Spine tables never change
-* What the user sees: Entities shaped by their role, department, and installed connectors
+- Source: CRM, ERP, ITSM, Project, HR, Finance systems
+- Data form: Structured records — entities, tuples, typed fields
+- Spine destination for V0: Cloudflare D1 — the canonical tenant SSOT
+- Schema: Varies by Role × Industry × Department in the projection only — core Spine tables never change
+- What the user sees: Entities shaped by their role, department, and installed connectors
 
 Flow B — Unstructured Data (Communications, Messaging, Attachments)
 
-* Source: Email, Slack, WhatsApp, Zoom, call recordings, documents, images, invoices, contracts
-* Data form: Unstructured — threads, transcripts, blobs, PDFs, images
-* Spine destination: Conversational Store (raw) → R2 (blobs) → Vectorize (embeddings)
-* Pipeline: Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote
-* What the user sees: Emails, calls, meetings, documents — all with Spine entity links attached
+- Source: Email, Slack, WhatsApp, Zoom, call recordings, documents, images, invoices, contracts
+- Data form: Unstructured — threads, transcripts, blobs, PDFs, images
+- Spine destination: Conversational Store (raw) → R2 (blobs) → Vectorize (embeddings)
+- Pipeline: Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote
+- What the user sees: Emails, calls, meetings, documents — all with Spine entity links attached
 
 Flow C — AI / Agent Data
 
-* Source: MCP servers, AI model outputs, agent proposals, Twin recommendations
-* Data form: Proposals, signals, memory writes, evidence chains
-* Spine destination: signals table (HITL-gated) → Agent Memory (HITL-gated) → governed D1 cognitive partition
-* Governance: Every AI-originated write requires HITL approval. Provenance (origin, confidence, approved_by, approved_at) written permanently and never overwritten.
-* What the user sees: Approval cards, signal feed, Twin evidence panel — not raw AI output
+- Source: MCP servers, AI model outputs, agent proposals, Twin recommendations
+- Data form: Proposals, signals, memory writes, evidence chains
+- Spine destination: signals table (HITL-gated) → Agent Memory (HITL-gated) → governed D1 cognitive partition
+- Governance: Every AI-originated write requires HITL approval. Provenance (origin, confidence, approved_by, approved_at) written permanently and never overwritten.
+- What the user sees: Approval cards, signal feed, Twin evidence panel — not raw AI output
 
 Flow D — Platform Config
 
-* Source: Connector installs, schema changes, governance events, billing, deployments
-* Data form: Platform config, registry entries, audit records
-* Spine destination: connectors, connector_installations, mcp_pool, ai_models, permissions, api_keys, notifications, schema_version_events
-* What the user sees: Connector Marketplace, Activation Hub, Governance, Observability, Administration
+- Source: Connector installs, schema changes, governance events, billing, deployments
+- Data form: Platform config, registry entries, audit records
+- Spine destination: connectors, connector_installations, mcp_pool, ai_models, permissions, api_keys, notifications, schema_version_events
+- What the user sees: Connector Marketplace, Activation Hub, Governance, Observability, Administration
 
 The 22 Named Platform Services
 
@@ -4232,10 +4207,10 @@ The Golden Rule:
 
 Core Doctrine:
 
-* Truth you own. AI you rent. Approval in between.
-* Normalize once. Render anywhere.
-* No surface reads directly from a database. All reads go through the Projection Platform API.
-* No AI-proposed write lands in the Spine without human-in-the-loop (HITL) approval.
+- Truth you own. AI you rent. Approval in between.
+- Normalize once. Render anywhere.
+- No surface reads directly from a database. All reads go through the Projection Platform API.
+- No AI-proposed write lands in the Spine without human-in-the-loop (HITL) approval.
 
 ---
 
@@ -4251,15 +4226,15 @@ The package is strictly the customer-entry contract. It does not contain the Dis
 
 Package contents:
 
-* Marketplace listing and channel manifest
-* Install or launch action
-* Requested permissions and scopes
-* One Auth handoff (not the One Auth implementation)
-* Workspace and consent handoff
-* Host bridge and public tool declarations
-* Embedded entry surface
-* “Open Workbench” handoff
-* Return, fallback, support, and telemetry information
+- Marketplace listing and channel manifest
+- Install or launch action
+- Requested permissions and scopes
+- One Auth handoff (not the One Auth implementation)
+- Workspace and consent handoff
+- Host bridge and public tool declarations
+- Embedded entry surface
+- “Open Workbench” handoff
+- Return, fallback, support, and telemetry information
 
 Distribution vectors: Plugin, MCP listing, embedded host entry, or browser launch.
 
@@ -4269,9 +4244,9 @@ B. The Product — Where the customer works
 
 The Product is the Workbench: the single human experience where the user, Twin, and AI coworkers interact within governed boundaries. It receives intent and displays projections, but never owns truth, holds credentials, or runs backend orchestration in-memory.
 
-* Workbench: One screen for the user’s work, projection-driven and domain-scoped, supporting inline creation, updates, approvals, evidence review, and action.
-* Twin and coworkers: Contextual AI that proactively organizes the workspace, retrieves context, prepares work, proposes next actions, coordinates with tools and agents, and respects approval boundaries.
-* OODA Grammar: Observe → Orient → Decide → Act.
+- Workbench: One screen for the user’s work, projection-driven and domain-scoped, supporting inline creation, updates, approvals, evidence review, and action.
+- Twin and coworkers: Contextual AI that proactively organizes the workspace, retrieves context, prepares work, proposes next actions, coordinates with tools and agents, and respects approval boundaries.
+- OODA Grammar: Observe → Orient → Decide → Act.
 
 ---
 
@@ -4279,13 +4254,13 @@ C. The Platform Runtime — How the work gets done
 
 The Platform is the rich, interconnected server-side stack. It is composed of independent internal packages hidden behind the Gateway.
 
-* Gateway: The sole backend entry point routing requests to working systems.
-* One Auth: Universal identity, connection, and capability-access layer.
-* Discovery Engine & Business Context: Domain-neutral schema resolution and state discovery.
-* ADK & Orchestrator: Intent interpretation, plan preparation, and cross-source unification.
-* Spine & Memory: Canonical truth and contextual history.
-* Governance & Hermes: Risk/policy evaluation, execution workers, and provider write-back.
-* Reconciliation: Verifying expected vs. observed state and updating canonical truth.
+- Gateway: The sole backend entry point routing requests to working systems.
+- One Auth: Universal identity, connection, and capability-access layer.
+- Discovery Engine & Business Context: Domain-neutral schema resolution and state discovery.
+- ADK & Orchestrator: Intent interpretation, plan preparation, and cross-source unification.
+- Spine & Memory: Canonical truth and contextual history.
+- Governance & Hermes: Risk/policy evaluation, execution workers, and provider write-back.
+- Reconciliation: Verifying expected vs. observed state and updating canonical truth.
 
 ---
 
@@ -4312,11 +4287,11 @@ Workbench intent → Business Context → Spine + Memory
 
 Storage is strictly partitioned by operational intent within the Platform Runtime:
 
-* Neon / Postgres: Canonical operational truth.
-* R2: Files, evidence, raw artifacts, immutable payloads.
-* D1: Bounded operational state, projections, idempotency, edge indexes (Spine Cache).
-* KV: Hot cache, sessions, status, invalidation, rate limits.
-* Vector / Search: Derived retrieval only.
+- Neon / Postgres: Canonical operational truth.
+- R2: Files, evidence, raw artifacts, immutable payloads.
+- D1: Bounded operational state, projections, idempotency, edge indexes (Spine Cache).
+- KV: Hot cache, sessions, status, invalidation, rate limits.
+- Vector / Search: Derived retrieval only.
 
 CRITICAL: D1/KV are not truth. Memory is not truth. AI output is not truth. A provider record is evidence until normalized, reconciled, and promoted to Neon.
 
@@ -4329,8 +4304,9 @@ The platform does not create a new physical database model for every combination
 Canonical formula:
 
 STABLE CORE SPINE
-+ ROLE + DEPARTMENT + INDUSTRY + CONNECTOR CATEGORY + ACTIVE CONTEXT + POLICY
-= PROJECTED USER WORKBENCH
+
+- ROLE + DEPARTMENT + INDUSTRY + CONNECTOR CATEGORY + ACTIVE CONTEXT + POLICY
+  = PROJECTED USER WORKBENCH
 
 The Projection Engine determines which entities, fields, relationships, metrics, templates, and actions appear on the Product.
 
@@ -4338,8 +4314,8 @@ The Projection Engine determines which entities, fields, relationships, metrics,
 
 5. Public MCP & Marketplace
 
-* Semantic constraint: The public MCP surface (part of the Entry Package) is exactly 19 semantic tools. These tools represent stable user/work semantics, not internal services.
-* Internal hiding: Internal engines (Auth, Discovery, Loader, Normalizer, Governance, Hermes, Sync) must not be exposed as public MCP tools.
+- Semantic constraint: The public MCP surface (part of the Entry Package) is exactly 19 semantic tools. These tools represent stable user/work semantics, not internal services.
+- Internal hiding: Internal engines (Auth, Discovery, Loader, Normalizer, Governance, Hermes, Sync) must not be exposed as public MCP tools.
 
 ---
 
@@ -4372,13 +4348,12 @@ What v5.0 Formalizes
 
 1. The Four-Way Partition Is Now Canonical
 
-Column 1	Column 2	Column 3	Column 4
-Boundary	Role	Owns	Does Not Own
-Package	Entry contract	Marketplace listing, install action, requested permissions, One Auth handoff, host bridge, public tool declarations	Discovery Engine, Spine, ADK, Orchestrator, Governance, Hermes, Memory, Reconciliation
-Product	Frontend experience	Projection display, intent-receiving, OODA interaction	Truth, credentials, backend orchestration
-Platform	Server-side runtime	Gateway, One Auth, Discovery Engine, Business Context, ADK, Orchestrator, Spine, Memory, Governance, Hermes, Reconciliation	Nothing — this is the system
-Flows	Movement through Platform	Ordered request progression	Nothing — these describe how work moves
-
+Column 1 Column 2 Column 3 Column 4
+Boundary Role Owns Does Not Own
+Package Entry contract Marketplace listing, install action, requested permissions, One Auth handoff, host bridge, public tool declarations Discovery Engine, Spine, ADK, Orchestrator, Governance, Hermes, Memory, Reconciliation
+Product Frontend experience Projection display, intent-receiving, OODA interaction Truth, credentials, backend orchestration
+Platform Server-side runtime Gateway, One Auth, Discovery Engine, Business Context, ADK, Orchestrator, Spine, Memory, Governance, Hermes, Reconciliation Nothing — this is the system
+Flows Movement through Platform Ordered request progression Nothing — these describe how work moves
 
 The critical clarification: the Package contains the One Auth handoff, not the One Auth implementation. One Auth lives in the Platform. The Package is a thin contract — a manifest that says “here is what I need, here is where to send the user” — and contains no backend logic.
 
@@ -4390,22 +4365,22 @@ This eliminates prior ambiguity about where One Auth, Discovery Engine, ADK, and
 
 3. D1/KV Are Explicitly Not Truth
 
-Column 1	Column 2	Column 3
-Storage	Role	Status
-Neon/Postgres	Canonical operational truth	Truth
-R2	Files, evidence, raw artifacts	Evidence containers
-D1	Bounded operational state, projections, idempotency, edge indexes	Cache — not truth
-KV	Hot cache, sessions, status, invalidation, rate limits	Cache — not truth
-Vector/Search	Derived retrieval only	Derived — not truth
-
+Column 1 Column 2 Column 3
+Storage Role Status
+Neon/Postgres Canonical operational truth Truth
+R2 Files, evidence, raw artifacts Evidence containers
+D1 Bounded operational state, projections, idempotency, edge indexes Cache — not truth
+KV Hot cache, sessions, status, invalidation, rate limits Cache — not truth
+Vector/Search Derived retrieval only Derived — not truth
 
 The Spine Cache (D1) is an edge index, not a truth store. Workers never read Neon directly — they read D1 as a cache, but D1 is always subordinate to Neon.
 
 4. The Canonical Formula Is Locked
 
 STABLE CORE SPINE + ROLE + DEPARTMENT + INDUSTRY
-+ CONNECTOR CATEGORY + ACTIVE CONTEXT + POLICY
-= PROJECTED USER WORKBENCH
+
+- CONNECTOR CATEGORY + ACTIVE CONTEXT + POLICY
+  = PROJECTED USER WORKBENCH
 
 The platform does not create a new physical database model per combination. The Projection Engine compiles the workbench server-side from these inputs.
 
@@ -4415,19 +4390,20 @@ The public MCP surface is exactly 19 semantic tools — not 18, not 20. Internal
 
 6. The Stop-Ship Rules Are Enumeration-Based
 
-Column 1	Column 2	Column 3
-#	Rule	What It Prevents
-1	Product runs Orchestrator/ADK/Governance in-memory	Frontend becoming a backend
-2	D1/KV treated as canonical truth	Cache contamination
-3	Frontend writes canonical state directly	Bypassing governed write path
-4	Twin executes or approves its own actions	Self-approving AI
-5	Public MCP exposes ≠ 19 tools	Surface instability
-6	Provider credentials inherited from host directly	Credential leakage
-7	Gateway/UI bypasses Hermes for execution	Ungoverned side effects
-8	Canonical write failure returns success	False confirmation
-9	Customer Zero state leaks into external tenants	Cross-tenant contamination
-10	Mock/demo data silently replaces failed live projections	Silent data substitution
+Column 1 Column 2 Column 3
 
+# Rule What It Prevents
+
+1 Product runs Orchestrator/ADK/Governance in-memory Frontend becoming a backend
+2 D1/KV treated as canonical truth Cache contamination
+3 Frontend writes canonical state directly Bypassing governed write path
+4 Twin executes or approves its own actions Self-approving AI
+5 Public MCP exposes ≠ 19 tools Surface instability
+6 Provider credentials inherited from host directly Credential leakage
+7 Gateway/UI bypasses Hermes for execution Ungoverned side effects
+8 Canonical write failure returns success False confirmation
+9 Customer Zero state leaks into external tenants Cross-tenant contamination
+10 Mock/demo data silently replaces failed live projections Silent data substitution
 
 ---
 
@@ -4437,17 +4413,16 @@ The full server-side stack is correctly identified. One Auth, Discovery Engine, 
 
 The three-layer model maps to the three repos:
 
-Column 1	Column 2
-Conceptual Layer	Repo Equivalent
-Package	one-access + @integratewise/* packages — entry contracts, host bridge, public tool declarations
-Product	apps/product (formerly apps/web) — frontend workbench
-Platform	apps/platform — backend runtime
-
+Column 1 Column 2
+Conceptual Layer Repo Equivalent
+Package one-access + @integratewise/\* packages — entry contracts, host bridge, public tool declarations
+Product apps/product (formerly apps/web) — frontend workbench
+Platform apps/platform — backend runtime
 
 The two Flows are explicitly defined:
 
-* Activation Flow (Zero to Value): Entry Package → One Auth → Workspace + Consent → Discovery → Business Context → Spine Hydration → Product Workbench → Twin / Work / Action Flows.
-* Work Flow (Governed Execution): Workbench intent → Business Context → Spine + Memory → ADK capability resolution → Orchestrator → Governance approval → Hermes execution → Connected application → Reconciliation → Spine update → Memory promotion → Workbench refresh.
+- Activation Flow (Zero to Value): Entry Package → One Auth → Workspace + Consent → Discovery → Business Context → Spine Hydration → Product Workbench → Twin / Work / Action Flows.
+- Work Flow (Governed Execution): Workbench intent → Business Context → Spine + Memory → ADK capability resolution → Orchestrator → Governance approval → Hermes execution → Connected application → Reconciliation → Spine update → Memory promotion → Workbench refresh.
 
 The Connector Projection model is confirmed. Connectors are projections of the host environment’s connection state, not maintained in IntegrateWise’s own registry. The Package declares the host bridge and public tool declarations; the Platform’s One Auth resolves the actual connections.
 
@@ -4489,52 +4464,52 @@ The route audit confirmed the doors exist. The stop-ship rules are what must be 
 The Corrected Mental Model
 
 PACKAGE (entry contract — thin)
-  Marketplace listing → Install → Permissions → Handoff to One Auth
-                                                        │
-                                                        ▼
-PRODUCT (Vercel)                    PLATFORM (Cloudflare Workers)
-                                     ┌──────────┐
-  Shell ──────────────────────────── │ GATEWAY  │── sole backend entry
-  Workbench ──────────────────────── │ (routes) │
-  Twin right rail ─────────────────── │          │
-  OODA interaction ────────────────── └────┬─────┘
-                                           │
-          ┌────────────────────────────────┼────────────────────────┐
-          │                               │                        │
-     ONE AUTH                     DISCOVERY ENGINE          BUSINESS CONTEXT
-     identity                     validate                  resolve
-     connectors                   produce state             tenant → ctx
-     grants
-          └────────────────────────────────┼────────────────────────┘
-                                           │
-          ┌────────────────────────────────┼────────────────────────┐
-          │                               │                        │
-      SPINE (Neon)                      ADK                  ORCHESTRATOR
-      canonical truth              discover →                intent →
-                                   unify →                   plan →
-      SPINE CACHE (D1)             dedup →                   delegate
-      edge index only              share
-          └────────────────────────────────┼────────────────────────┘
-                                           │
-          ┌────────────────────────────────┼────────────────────────┐
-          │                               │                        │
-     GOVERNANCE                       HERMES               RECONCILIATION
-     risk/policy                      execution            re-ingest
-     HITL gates                       write-back           verify → reconcile
-          └────────────────────────────────┼────────────────────────┘
-                                           │
-                                   PROJECTION ENGINE
-                                   compile workbench → Product refresh
+Marketplace listing → Install → Permissions → Handoff to One Auth
+│
+▼
+PRODUCT (Vercel) PLATFORM (Cloudflare Workers)
+┌──────────┐
+Shell ──────────────────────────── │ GATEWAY │── sole backend entry
+Workbench ──────────────────────── │ (routes) │
+Twin right rail ─────────────────── │ │
+OODA interaction ────────────────── └────┬─────┘
+│
+┌────────────────────────────────┼────────────────────────┐
+│ │ │
+ONE AUTH DISCOVERY ENGINE BUSINESS CONTEXT
+identity validate resolve
+connectors produce state tenant → ctx
+grants
+└────────────────────────────────┼────────────────────────┘
+│
+┌────────────────────────────────┼────────────────────────┐
+│ │ │
+SPINE (Neon) ADK ORCHESTRATOR
+canonical truth discover → intent →
+unify → plan →
+SPINE CACHE (D1) dedup → delegate
+edge index only share
+└────────────────────────────────┼────────────────────────┘
+│
+┌────────────────────────────────┼────────────────────────┐
+│ │ │
+GOVERNANCE HERMES RECONCILIATION
+risk/policy execution re-ingest
+HITL gates write-back verify → reconcile
+└────────────────────────────────┼────────────────────────┘
+│
+PROJECTION ENGINE
+compile workbench → Product refresh
 
 FLOW 1 (Activation):
-  Package → One Auth → Workspace → Discovery → Business Context → Spine → Product
+Package → One Auth → Workspace → Discovery → Business Context → Spine → Product
 
 FLOW 2 (Work):
-  Product → Business Context → Spine → ADK → Orchestrator → Governance
-  → Hermes → Provider → Reconciliation → Spine → Memory → Product
+Product → Business Context → Spine → ADK → Orchestrator → Governance
+→ Hermes → Provider → Reconciliation → Spine → Memory → Product
 
-STORAGE:    Neon = truth | R2 = artifacts | D1 = cache | KV = sessions | Vector = derived
-MCP:        exactly 19 semantic tools, no internal engines exposed
+STORAGE: Neon = truth | R2 = artifacts | D1 = cache | KV = sessions | Vector = derived
+MCP: exactly 19 semantic tools, no internal engines exposed
 DEPLOYMENT: Platform on Cloudflare Workers | Product on Vercel | Customer Zero = isolated production tenant
 
 ---
@@ -4611,11 +4586,11 @@ Nothing new. Flow C reads from Flow A (structured Postgres entities) and Flow B 
 
 What Flow C produces:
 
-* Signals — account_signals rows: risk, opportunity, action, anomaly, milestone. Confidence always shown. HITL required before Postgres write.
-* Proposals — Twin-generated task proposals, playbook trigger proposals, memory write proposals. All pending HITL approval before they land in Postgres.
-* Health Scores — Composite scores computed from sub-scores (usage 35%, engagement 25%, support 20%, financial 20%). Written back to account_health_logs. Source connector determines which sub-scores are active.
-* Embeddings — account_profiles, contact_profiles, signal_embeddings, conversation_chunks, playbook_embeddings, knowledge_chunks, task_embeddings. Flow C triggers re-embedding when Flow A or Flow B data changes.
-* Memory — Agent Memory writes (User, Work, Org scopes). All proposed by the Triage Bot. All require HITL before the Durable Object or Postgres cognitive partition is written.
+- Signals — account_signals rows: risk, opportunity, action, anomaly, milestone. Confidence always shown. HITL required before Postgres write.
+- Proposals — Twin-generated task proposals, playbook trigger proposals, memory write proposals. All pending HITL approval before they land in Postgres.
+- Health Scores — Composite scores computed from sub-scores (usage 35%, engagement 25%, support 20%, financial 20%). Written back to account_health_logs. Source connector determines which sub-scores are active.
+- Embeddings — account_profiles, contact_profiles, signal_embeddings, conversation_chunks, playbook_embeddings, knowledge_chunks, task_embeddings. Flow C triggers re-embedding when Flow A or Flow B data changes.
+- Memory — Agent Memory writes (User, Work, Org scopes). All proposed by the Triage Bot. All require HITL before the Durable Object or Postgres cognitive partition is written.
 
 How it enters the Spine:
 Intelligence Package runs → reads Postgres + Vectorize → computes scores and signals → HITL gate → approved writes land in Postgres with approval_id, approved_by, origin, confidence → Redis invalidates → Vectorize re-embeds → Projection Platform rebuilds affected views
@@ -4634,15 +4609,15 @@ Connector installs, MCP server registrations, AI model configurations, permissio
 
 What Flow D produces:
 
-* connectors — catalog of every installable connector with category, auth type, schema modules
-* connector_installations — per-tenant install state, sync status, source priority, field maps
-* mcp_pool — registry of MCP servers with health, latency, tool definitions
-* ai_models — registry of AI models with cost, capability, availability
-* permissions — RBAC: role × resource × action × scope
-* api_keys — programmatic access keys with scopes and usage tracking
-* notifications — routing rules and delivery log
-* schema_version_events — every connector install that changed the schema, with 30-day rollback window
-* audit_records — immutable log of every action in the workspace
+- connectors — catalog of every installable connector with category, auth type, schema modules
+- connector_installations — per-tenant install state, sync status, source priority, field maps
+- mcp_pool — registry of MCP servers with health, latency, tool definitions
+- ai_models — registry of AI models with cost, capability, availability
+- permissions — RBAC: role × resource × action × scope
+- api_keys — programmatic access keys with scopes and usage tracking
+- notifications — routing rules and delivery log
+- schema_version_events — every connector install that changed the schema, with 30-day rollback window
+- audit_records — immutable log of every action in the workspace
 
 How it enters the Spine:
 Platform team writes connector catalog. Tenant admin installs connector → connector_installations row created → Schema Module activates → schema_version_events row written → Projection Platform rebuilds views for that tenant.
@@ -4660,27 +4635,27 @@ The user is the convergence point of all 4 flows. The workbench is where they me
 
 At login:
 
-* Flow D resolves who the user is (permissions, role, department, industry)
-* Flow A determines which entities belong to this user (accounts assigned, tasks assigned, initiatives owned)
-* Flow B surfaces the unstructured content linked to those entities (emails, calls, documents)
-* Flow C provides the intelligence layer on top (signals, health scores, proposals, Twin context)
+- Flow D resolves who the user is (permissions, role, department, industry)
+- Flow A determines which entities belong to this user (accounts assigned, tasks assigned, initiatives owned)
+- Flow B surfaces the unstructured content linked to those entities (emails, calls, documents)
+- Flow C provides the intelligence layer on top (signals, health scores, proposals, Twin context)
 
 At every workbench read:
 
-* The Projection Platform queries all 4 flows simultaneously
-* Redis hot state (Flow A + Flow C pre-computed) serves sub-100ms
-* Postgres fallback for anything not in hot state
-* Vectorize retrieval for semantic context (Flow B + Flow C)
-* Agent Memory (Flow C) provides session continuity — the user does not re-explain context
+- The Projection Platform queries all 4 flows simultaneously
+- Redis hot state (Flow A + Flow C pre-computed) serves sub-100ms
+- Postgres fallback for anything not in hot state
+- Vectorize retrieval for semantic context (Flow B + Flow C)
+- Agent Memory (Flow C) provides session continuity — the user does not re-explain context
 
 At every user action:
 
-* Action writes back through the Projection Platform to the Spine
-* Flow A: structured field update (task status change, account note, initiative update)
-* Flow B: unstructured content created (meeting notes, email sent, document uploaded)
-* Flow C: intelligence re-evaluated (health score recalculated, signal resolved, memory updated)
-* Flow D: governance checked (does this action require approval? which permissions apply?)
-* Writeback fires to source tools via webhook, ADK, or sync
+- Action writes back through the Projection Platform to the Spine
+- Flow A: structured field update (task status change, account note, initiative update)
+- Flow B: unstructured content created (meeting notes, email sent, document uploaded)
+- Flow C: intelligence re-evaluated (health score recalculated, signal resolved, memory updated)
+- Flow D: governance checked (does this action require approval? which permissions apply?)
+- Writeback fires to source tools via webhook, ADK, or sync
 
 ---
 
@@ -4692,19 +4667,19 @@ The core Spine schema is constant. The Projection is where everything varies.
 
 The Projection is determined by 3 variables:
 
-* Role — what the user is (CSM, AE, SA, Finance Manager, Engineer, Exec, Admin)
-* Department — where the user works (Customer Success, Sales, Engineering, Finance, Operations, Marketing)
-* Industry — what domain the account belongs to (SaaS, FinServ, HealthTech, Manufacturing, Retail)
+- Role — what the user is (CSM, AE, SA, Finance Manager, Engineer, Exec, Admin)
+- Department — where the user works (Customer Success, Sales, Engineering, Finance, Operations, Marketing)
+- Industry — what domain the account belongs to (SaaS, FinServ, HealthTech, Manufacturing, Retail)
 
 These 3 variables together select a Projection Manifest — a config that defines:
 
-* Which Spine entities surface (which tables are queried)
-* Which fields from those entities appear as columns
-* Which KPIs render in the header bar
-* Which signal categories are subscribed to
-* Which views are available (View 1…View N)
-* Which capabilities the user can execute
-* What the Twin’s default context is for this role
+- Which Spine entities surface (which tables are queried)
+- Which fields from those entities appear as columns
+- Which KPIs render in the header bar
+- Which signal categories are subscribed to
+- Which views are available (View 1…View N)
+- Which capabilities the user can execute
+- What the Twin’s default context is for this role
 
 What Stays Constant Across All Projections
 
@@ -4712,22 +4687,22 @@ Every projection reads from the same underlying Spine tables. The tables never c
 
 Always present in every projection:
 
-* account_id, tenant_id, entity_spine_id — identity anchors
-* spine_created_at, spine_updated_at — audit fields
-* source_system, source_external_id — provenance fields
-* approval_id, approved_by, origin, confidence — AI governance fields (on every AI-written row)
-* source_links — evidence chain (on every entity)
+- account_id, tenant_id, entity_spine_id — identity anchors
+- spine_created_at, spine_updated_at — audit fields
+- source_system, source_external_id — provenance fields
+- approval_id, approved_by, origin, confidence — AI governance fields (on every AI-written row)
+- source_links — evidence chain (on every entity)
 
 These never change regardless of role, department, or industry. They are the Spine’s invariants.
 
 What changes per projection:
 
-* Which tables are joined and surfaced
-* Which columns from those tables appear
-* Which KPI aggregations compute
-* Which signal_categories are subscribed
-* Which connector modules are active (determines which fields exist at all)
-* Which views and layouts are available
+- Which tables are joined and surfaced
+- Which columns from those tables appear
+- Which KPI aggregations compute
+- Which signal_categories are subscribed
+- Which connector modules are active (determines which fields exist at all)
+- Which views and layouts are available
 
 The Projection Manifest — Structure
 
@@ -4735,36 +4710,36 @@ Every Role × Department × Industry combination maps to a Projection Manifest. 
 
 projection_manifests table:
 
-* UUID — Primary key
-* FK — Tenant scope (null = platform default)
-* TEXT — csm, ae, sa, finance_manager, engineer, exec, admin
-* TEXT — customer_success, sales, engineering, finance, operations, marketing, platform_admin
-* TEXT — saas, finserv, healthtech, manufacturing, retail, default
-* JSONB — Array of Spine table names this projection reads from
-* JSONB — Array of {label, formula, source_table, filter} for header KPIs
-* TEXT — Which view renders on first load
-* JSONB — Array of view configs: {view_id, name, layout, filter_formula, column_config, sort}
-* JSONB — Which signal_categories this role receives
-* JSONB — Which actions this role can execute
-* JSONB — Which connector categories are needed for full projection (partial projections render with available connectors)
-* BOOLEAN — Platform default vs tenant-customized
-* TIMESTAMPTZ
-* TIMESTAMPTZ
+- UUID — Primary key
+- FK — Tenant scope (null = platform default)
+- TEXT — csm, ae, sa, finance_manager, engineer, exec, admin
+- TEXT — customer_success, sales, engineering, finance, operations, marketing, platform_admin
+- TEXT — saas, finserv, healthtech, manufacturing, retail, default
+- JSONB — Array of Spine table names this projection reads from
+- JSONB — Array of {label, formula, source_table, filter} for header KPIs
+- TEXT — Which view renders on first load
+- JSONB — Array of view configs: {view_id, name, layout, filter_formula, column_config, sort}
+- JSONB — Which signal_categories this role receives
+- JSONB — Which actions this role can execute
+- JSONB — Which connector categories are needed for full projection (partial projections render with available connectors)
+- BOOLEAN — Platform default vs tenant-customized
+- TIMESTAMPTZ
+- TIMESTAMPTZ
 
 view_registry table:
 
-* UUID — Primary key
-* FK → projection_manifests
-* FK
-* TEXT — Display name: Invoice Queue, Pipeline Board, Health Dashboard
-* ENUM — grid, kanban, calendar, timeline, chart, detail
-* TEXT — CFL filter applied to the entity set
-* JSONB — Ordered array of {column_id, label, width, format}
-* JSONB — Array of {column_id, direction}
-* TEXT — Column to group by (for kanban/grouped grid)
-* BOOLEAN — Platform default vs user-created
-* BOOLEAN — Whether the user added this view themselves
-* TIMESTAMPTZ
+- UUID — Primary key
+- FK → projection_manifests
+- FK
+- TEXT — Display name: Invoice Queue, Pipeline Board, Health Dashboard
+- ENUM — grid, kanban, calendar, timeline, chart, detail
+- TEXT — CFL filter applied to the entity set
+- JSONB — Ordered array of {column_id, label, width, format}
+- JSONB — Array of {column_id, direction}
+- TEXT — Column to group by (for kanban/grouped grid)
+- BOOLEAN — Platform default vs user-created
+- BOOLEAN — Whether the user added this view themselves
+- TIMESTAMPTZ
 
 ---
 
@@ -4776,13 +4751,13 @@ The Projection Platform receives one input: user_id. From that it resolves every
 
 Resolution chain:
 
-* user_id → role + department (from workspace_members + roles tables)
-* user_id → industry (from the accounts assigned to this user — dominant industry in their portfolio)
-* role × department × industry → Projection Manifest
-* Projection Manifest → entity_types + kpi_definitions + available_views + signal_subscriptions
-* connector_installations for this tenant → which fields actually exist on those entities
-* permissions for this role → which of those fields this user can see
-* Final output: a shaped projection — entities with only the fields this user can see, KPIs computed from their portfolio, views configured for their workflow
+- user_id → role + department (from workspace_members + roles tables)
+- user_id → industry (from the accounts assigned to this user — dominant industry in their portfolio)
+- role × department × industry → Projection Manifest
+- Projection Manifest → entity_types + kpi_definitions + available_views + signal_subscriptions
+- connector_installations for this tenant → which fields actually exist on those entities
+- permissions for this role → which of those fields this user can see
+- Final output: a shaped projection — entities with only the fields this user can see, KPIs computed from their portfolio, views configured for their workflow
 
 This runs on every workbench load. Redis caches the projection shape for the session. Any schema_version_event (connector install/remove) invalidates the cache.
 
@@ -4792,12 +4767,12 @@ Templates are pre-built Projection Manifests for common Role × Department × In
 
 Platform-provided templates (system manifests):
 
-* Account Success — role: csm, department: customer_success — entities: accounts, account_contacts, account_signals, account_tasks, account_health_logs, account_engagements, account_success_plans, account_risks, account_initiatives, account_strategic_objectives
-* Sales — role: ae, department: sales — entities: accounts (crm_stage, pipeline fields), account_contacts, account_strategic_objectives, account_initiatives
-* Finance Manager — role: finance_manager, department: finance — entities: accounts (ARR, ACV, billing fields), account_initiatives (ROI fields), value_streams (business value)
-* Engineering — role: sa, department: engineering — entities: API_portfolio, platform_health_metrics, account_risks (technical_debt category), account_initiatives
-* Executive — role: exec, department: all — entities: accounts (portfolio level), account_health_logs (trend), account_signals (critical only), account_success_plans
-* Customer Zero — role: admin, department: all — all entities, all fields, no filter — IntegrateWise running on IntegrateWise
+- Account Success — role: csm, department: customer_success — entities: accounts, account_contacts, account_signals, account_tasks, account_health_logs, account_engagements, account_success_plans, account_risks, account_initiatives, account_strategic_objectives
+- Sales — role: ae, department: sales — entities: accounts (crm_stage, pipeline fields), account_contacts, account_strategic_objectives, account_initiatives
+- Finance Manager — role: finance_manager, department: finance — entities: accounts (ARR, ACV, billing fields), account_initiatives (ROI fields), value_streams (business value)
+- Engineering — role: sa, department: engineering — entities: API_portfolio, platform_health_metrics, account_risks (technical_debt category), account_initiatives
+- Executive — role: exec, department: all — entities: accounts (portfolio level), account_health_logs (trend), account_signals (critical only), account_success_plans
+- Customer Zero — role: admin, department: all — all entities, all fields, no filter — IntegrateWise running on IntegrateWise
 
 Tenant-customized templates:
 Any tenant can fork a system manifest and customize it — add views, change KPI definitions, adjust signal subscriptions, add connector-specific columns. Customized manifests are stored with is_system = false and tenant_id scoped.
@@ -4811,12 +4786,12 @@ KPIs are not hardcoded. They are defined in the Projection Manifest as formulas 
 
 KPI definition structure:
 
-* — display name: At-Risk Accounts, Total ARR, Open Tasks, Renewals This Month
-* — CFL expression over the entity set: COUNT([accounts].Filter([health_tier] = “red” OR [health_tier] = “amber”))
-* — which Spine table this KPI reads from
-* — scoped to current user: csm_owner_id = current_user
-* — number, currency, percent, date
-* — when to turn red/yellow/green
+- — display name: At-Risk Accounts, Total ARR, Open Tasks, Renewals This Month
+- — CFL expression over the entity set: COUNT([accounts].Filter([health_tier] = “red” OR [health_tier] = “amber”))
+- — which Spine table this KPI reads from
+- — scoped to current user: csm_owner_id = current_user
+- — number, currency, percent, date
+- — when to turn red/yellow/green
 
 KPIs vary by projection. A CSM sees At-Risk Accounts, Total ARR, Open Tasks, Renewals This Month. A Finance Manager sees Total Revenue, Overdue Invoices, Budget vs Actual, Payment Failure Count. An SA sees API Uptime, SLA Breach Count, P1 Incidents Open, Critical Tech Debt. Same Spine tables, different KPI formulas, different projection manifests.
 
@@ -4855,26 +4830,24 @@ IntegrateWise is a single Workbench where the human and AI work together within 
 Layer model
 
 1. Entry layer — OneAuth + MCP
-OneAuth and MCP are the entry into the system. They reduce n×m authentication, connector, and tool-sprawl by making identity, permission, capability, and connection state available through one governed access layer.
+   OneAuth and MCP are the entry into the system. They reduce n×m authentication, connector, and tool-sprawl by making identity, permission, capability, and connection state available through one governed access layer.
 2. Workbench layer — Human + Twin + coworkers
-The Workbench is the one screen where the user works. The Twin and AI coworkers organize context, prepare work, surface actual todos, propose next actions, and coordinate with agents and tools while respecting approval boundaries.
+   The Workbench is the one screen where the user works. The Twin and AI coworkers organize context, prepare work, surface actual todos, propose next actions, and coordinate with agents and tools while respecting approval boundaries.
 3. Projection layer — Role × Department × Industry × Connector × Context × Policy
-The Projection layer decides what the user sees, which fields appear, which views render, which actions are available, and which context the Twin retrieves. The Projection varies; the core Spine does not.
+   The Projection layer decides what the user sees, which fields appear, which views render, which actions are available, and which context the Twin retrieves. The Projection varies; the core Spine does not.
 4. Spine layer — operational truth fabric
-The Spine is the governed schema and cache of connected backend systems. Tool data flows into the Spine; Spine state flows back to tools. Memory and knowledge are continuously retrieved, updated, promoted, and reconciled.
+   The Spine is the governed schema and cache of connected backend systems. Tool data flows into the Spine; Spine state flows back to tools. Memory and knowledge are continuously retrieved, updated, promoted, and reconciled.
 5. Runtime layer — ADK + Orchestrator + Discovery + Capability + Continuity
-The runtime resolves intent, discovers context, selects capabilities, coordinates agents, applies governance, executes through Hermes, reconciles provider state, and refreshes the Workbench.
+   The runtime resolves intent, discovers context, selects capabilities, coordinates agents, applies governance, executes through Hermes, reconciles provider state, and refreshes the Workbench.
 
 Non-negotiables
 
-* The Workbench is the core product surface.
-* The Spine/runtime is the invisible substrate, not the user-facing product story.
-* No product surface reads provider SDKs or databases directly.
-* AI-originated writes require provenance and approval.
-* Memory is context, not canonical truth.
-* The user stays focused on work; the backend ecosystem handles coordination.
-
-
+- The Workbench is the core product surface.
+- The Spine/runtime is the invisible substrate, not the user-facing product story.
+- No product surface reads provider SDKs or databases directly.
+- AI-originated writes require provenance and approval.
+- Memory is context, not canonical truth.
+- The user stays focused on work; the backend ecosystem handles coordination.
 
 Frontend to Backend — Projection Mapping
 
@@ -4903,48 +4876,48 @@ Every view type in the workbench has a defined read path and write path.
 
 TABLE VIEW
 
-* Read: Projection Platform → Postgres (with Redis hot cache) → shaped rows with only manifest-defined columns
-* Write: User edits cell → Projection Platform → governance check → Postgres write → Redis invalidation → source_links row if AI-originated
-* Sort/Filter: Applied by Projection Platform before returning rows (never client-side on raw data)
-* Pagination: Projection Platform handles cursor-based pagination. Frontend requests pages of 50.
+- Read: Projection Platform → Postgres (with Redis hot cache) → shaped rows with only manifest-defined columns
+- Write: User edits cell → Projection Platform → governance check → Postgres write → Redis invalidation → source_links row if AI-originated
+- Sort/Filter: Applied by Projection Platform before returning rows (never client-side on raw data)
+- Pagination: Projection Platform handles cursor-based pagination. Frontend requests pages of 50.
 
 KANBAN BOARD
 
-* Read: Same as table, but grouped by a status/stage column defined in the manifest
-* Write: Drag card between lanes → PATCH to Projection Platform with new status value → Postgres write → Redis invalidation
-* Card expand: Click card → Projection Platform fetches entity detail (all linked tables) → Entity Detail Canvas opens
+- Read: Same as table, but grouped by a status/stage column defined in the manifest
+- Write: Drag card between lanes → PATCH to Projection Platform with new status value → Postgres write → Redis invalidation
+- Card expand: Click card → Projection Platform fetches entity detail (all linked tables) → Entity Detail Canvas opens
 
 CALENDAR VIEW
 
-* Read: Projection Platform → Postgres (date-range filtered) → events shaped as {date, entity_id, entity_type, title, color}
-* Write: Drag event to new date → PATCH date field → Postgres write
-* Click event: Opens Entity Detail Canvas
+- Read: Projection Platform → Postgres (date-range filtered) → events shaped as {date, entity_id, entity_type, title, color}
+- Write: Drag event to new date → PATCH date field → Postgres write
+- Click event: Opens Entity Detail Canvas
 
 TIMELINE / GANTT
 
-* Read: Projection Platform → Postgres → rows with start_date + end_date fields → rendered as bars
-* Write: Drag bar end → PATCH target_completion_date → Postgres write
-* Dependencies: Linked via initiative.linked_initiative_ids JSONB field
+- Read: Projection Platform → Postgres → rows with start_date + end_date fields → rendered as bars
+- Write: Drag bar end → PATCH target_completion_date → Postgres write
+- Dependencies: Linked via initiative.linked_initiative_ids JSONB field
 
 QUEUE (sorted list)
 
-* Read: Projection Platform → Postgres → rows sorted by manifest-defined sort formula → paginated
-* Write: Inline edits → PATCH individual fields → Postgres write
-* Actions: Approve/Reject/Assign → Capability Fabric → Governance → Hermes → Postgres write
+- Read: Projection Platform → Postgres → rows sorted by manifest-defined sort formula → paginated
+- Write: Inline edits → PATCH individual fields → Postgres write
+- Actions: Approve/Reject/Assign → Capability Fabric → Governance → Hermes → Postgres write
 
 EDITABLE CANVAS (entity detail page)
 
-* Read: Projection Platform → multiple Postgres tables joined → canvas sections populated
-* Write: Rich text edits → debounced PATCH to Projection Platform → Postgres write
-* Linked tables: Each section that shows a table reads from its own Spine table (e.g. Tasks section reads account_tasks WHERE entity_id = current)
-* Attachments: Upload → R2 → source_links row created → displayed in canvas
-* New rows: Add row to any linked table → Projection Platform → Postgres INSERT
+- Read: Projection Platform → multiple Postgres tables joined → canvas sections populated
+- Write: Rich text edits → debounced PATCH to Projection Platform → Postgres write
+- Linked tables: Each section that shows a table reads from its own Spine table (e.g. Tasks section reads account_tasks WHERE entity_id = current)
+- Attachments: Upload → R2 → source_links row created → displayed in canvas
+- New rows: Add row to any linked table → Projection Platform → Postgres INSERT
 
 DASHBOARD (multi-KPI)
 
-* Read: Projection Platform → multiple aggregation queries → KPI values
-* Cache: KPI values cached in Redis with TTL defined per KPI in manifest
-* Drill-down: Click any KPI → opens the source table view filtered to that KPI’s entity set
+- Read: Projection Platform → multiple aggregation queries → KPI values
+- Cache: KPI values cached in Redis with TTL defined per KPI in manifest
+- Drill-down: Click any KPI → opens the source table view filtered to that KPI’s entity set
 
 Per-Department Frontend-Backend Mapping
 
@@ -4952,121 +4925,119 @@ Customer Success
 
 Account Health Dashboard (Table)
 
-* Frontend columns: Account Name · Health Score · Health Tier · ARR · Days to Renewal · Last Engagement · Open Tasks · Top Signal
-* Backend tables: accounts (name, health_score, health_tier, arr, renewal_date, last_engagement_date) JOIN account_health_logs (latest, for score) JOIN account_signals (top 1 by severity) JOIN account_tasks (COUNT open)
-* Redis key: as:health:{account_id} for health score · as:signals:{account_id} for top signal
-* Write path: Click health score → no write. Click task count → opens Tasks view filtered to account.
-* Twin trigger: Click health score badge → Projection Platform fetches health breakdown + signal history + Vectorize retrieval → Twin panel opens
+- Frontend columns: Account Name · Health Score · Health Tier · ARR · Days to Renewal · Last Engagement · Open Tasks · Top Signal
+- Backend tables: accounts (name, health_score, health_tier, arr, renewal_date, last_engagement_date) JOIN account_health_logs (latest, for score) JOIN account_signals (top 1 by severity) JOIN account_tasks (COUNT open)
+- Redis key: as:health:{account_id} for health score · as:signals:{account_id} for top signal
+- Write path: Click health score → no write. Click task count → opens Tasks view filtered to account.
+- Twin trigger: Click health score badge → Projection Platform fetches health breakdown + signal history + Vectorize retrieval → Twin panel opens
 
 Account Plan Canvas (Editable canvas)
 
-* Frontend sections: Summary · Objectives · Contacts · Initiatives · Risks · Engagements · Tasks · Documents
-* Backend per section:
-  * Summary → accounts.csm_narrative (rich text)
-  * Objectives → account_strategic_objectives WHERE account_id = X
-  * Contacts → account_contacts WHERE account_id = X
-  * Initiatives → account_initiatives WHERE account_id = X
-  * Risks → account_risks WHERE account_id = X AND status != resolved
-  * Engagements → account_engagements WHERE account_id = X ORDER BY engagement_date DESC LIMIT 10
-  * Tasks → account_tasks WHERE account_id = X AND status IN (open, in_progress)
-  * Documents → source_links WHERE entity_id = account_id ORDER BY is_primary DESC, confidence DESC
-* Write path: Edit any section → debounced PATCH → Projection Platform → Postgres
-* Twin trigger: Click section header → Projection Platform fetches that section’s entities + Vectorize chunks + Agent Memory → Twin panel opens with section-specific context
+- Frontend sections: Summary · Objectives · Contacts · Initiatives · Risks · Engagements · Tasks · Documents
+- Backend per section:
+  - Summary → accounts.csm_narrative (rich text)
+  - Objectives → account_strategic_objectives WHERE account_id = X
+  - Contacts → account_contacts WHERE account_id = X
+  - Initiatives → account_initiatives WHERE account_id = X
+  - Risks → account_risks WHERE account_id = X AND status != resolved
+  - Engagements → account_engagements WHERE account_id = X ORDER BY engagement_date DESC LIMIT 10
+  - Tasks → account_tasks WHERE account_id = X AND status IN (open, in_progress)
+  - Documents → source_links WHERE entity_id = account_id ORDER BY is_primary DESC, confidence DESC
+- Write path: Edit any section → debounced PATCH → Projection Platform → Postgres
+- Twin trigger: Click section header → Projection Platform fetches that section’s entities + Vectorize chunks + Agent Memory → Twin panel opens with section-specific context
 
 QBR Preparation Board (Kanban)
 
-* Frontend lanes: Not Started · In Progress · Ready · Presented
-* Backend: account_success_plans (plan_status) JOIN account_strategic_objectives JOIN account_risks JOIN account_engagements
-* Write path: Drag card → PATCH account_success_plans.plan_status
-* Twin trigger: Click card → Projection Platform fetches QBR section context + Conversational Store (meeting notes, call transcripts) + Vectorize → Twin opens with talking points
+- Frontend lanes: Not Started · In Progress · Ready · Presented
+- Backend: account_success_plans (plan_status) JOIN account_strategic_objectives JOIN account_risks JOIN account_engagements
+- Write path: Drag card → PATCH account_success_plans.plan_status
+- Twin trigger: Click card → Projection Platform fetches QBR section context + Conversational Store (meeting notes, call transcripts) + Vectorize → Twin opens with talking points
 
 Renewal Risk Pipeline (Kanban)
 
-* Frontend lanes: High Risk · Medium Risk · Low Risk · Closed Won · Closed Lost
-* Backend: accounts (renewal_date, arr) JOIN account_success_plans (renewal_risk_level, expansion_opportunity_usd) JOIN account_risks (top 3)
-* Filter applied by Projection Platform: renewal_date BETWEEN now AND now+180d AND csm_owner_id = current_user
-* Write path: Drag card → PATCH accounts.renewal_risk_level → Redis invalidation for as:health:{account_id}
-* Twin trigger: Click renewal probability → Projection Platform fetches renewal history from Org Memory + similar account patterns + Vectorize → Twin opens
+- Frontend lanes: High Risk · Medium Risk · Low Risk · Closed Won · Closed Lost
+- Backend: accounts (renewal_date, arr) JOIN account_success_plans (renewal_risk_level, expansion_opportunity_usd) JOIN account_risks (top 3)
+- Filter applied by Projection Platform: renewal_date BETWEEN now AND now+180d AND csm_owner_id = current_user
+- Write path: Drag card → PATCH accounts.renewal_risk_level → Redis invalidation for as:health:{account_id}
+- Twin trigger: Click renewal probability → Projection Platform fetches renewal history from Org Memory + similar account patterns + Vectorize → Twin opens
 
 Sales
 
 Pipeline Board (Kanban)
 
-* Frontend lanes: Prospecting · Discovery · Demo · Proposal · Negotiation · Closed Won · Closed Lost
-* Backend: opportunities (stage, arr, close_date) JOIN accounts (name) JOIN account_contacts (primary, for champion) JOIN sales_activities (last activity date)
-* Write path: Drag card → PATCH opportunities.stage → Redis invalidation
-* Twin trigger: Click deal card → Projection Platform fetches deal context + email threads (Conversational Store) + call transcripts (R2 + Conv Store) + similar won/lost deals (Vectorize, Org Memory) → Twin opens
+- Frontend lanes: Prospecting · Discovery · Demo · Proposal · Negotiation · Closed Won · Closed Lost
+- Backend: opportunities (stage, arr, close_date) JOIN accounts (name) JOIN account_contacts (primary, for champion) JOIN sales_activities (last activity date)
+- Write path: Drag card → PATCH opportunities.stage → Redis invalidation
+- Twin trigger: Click deal card → Projection Platform fetches deal context + email threads (Conversational Store) + call transcripts (R2 + Conv Store) + similar won/lost deals (Vectorize, Org Memory) → Twin opens
 
 Deal Room Canvas (Editable canvas)
 
-* Backend per section:
-  * Summary → opportunities.description
-  * Contacts → account_contacts WHERE account_id = opportunity.account_id, role IN (champion, economic_buyer, evaluator)
-  * Activity Timeline → sales_activities WHERE opportunity_id = X ORDER BY created_at DESC
-  * Email Threads → Conversational Store (type = email_thread, entity_id = opportunity.account_id)
-  * Call Transcripts → source_links (source_type = call_transcript) + R2 object
-  * Quote → quotes WHERE opportunity_id = X + source_links (PDF)
-  * Signals → sales_signals WHERE account_id = X ORDER BY severity DESC
-* Twin trigger: Click Contacts section → Projection Platform fetches persona analysis + influence map + similar champion profiles (Vectorize) → Twin opens
+- Backend per section:
+  - Summary → opportunities.description
+  - Contacts → account_contacts WHERE account_id = opportunity.account_id, role IN (champion, economic_buyer, evaluator)
+  - Activity Timeline → sales_activities WHERE opportunity_id = X ORDER BY created_at DESC
+  - Email Threads → Conversational Store (type = email_thread, entity_id = opportunity.account_id)
+  - Call Transcripts → source_links (source_type = call_transcript) + R2 object
+  - Quote → quotes WHERE opportunity_id = X + source_links (PDF)
+  - Signals → sales_signals WHERE account_id = X ORDER BY severity DESC
+- Twin trigger: Click Contacts section → Projection Platform fetches persona analysis + influence map + similar champion profiles (Vectorize) → Twin opens
 
 Finance
 
 Invoice Queue (Table)
 
-* Backend: invoices JOIN vendors JOIN payments (latest) JOIN source_links (PDF)
-* Write path: Mark paid → INSERT payments row + PATCH invoices.status → Redis invalidation
-* Twin trigger: Click invoice → source_links fetches PDF clause extraction + vendor payment history + Vectorize → Twin opens
+- Backend: invoices JOIN vendors JOIN payments (latest) JOIN source_links (PDF)
+- Write path: Mark paid → INSERT payments row + PATCH invoices.status → Redis invalidation
+- Twin trigger: Click invoice → source_links fetches PDF clause extraction + vendor payment history + Vectorize → Twin opens
 
 Budget vs Actual (Table)
 
-* Backend: budgets JOIN expenses (SUM grouped by category) JOIN account_tasks (pending approvals COUNT)
-* Write path: Edit budget amount → PATCH budgets.amount
-* Twin trigger: Click budget line → Projection Platform fetches spend breakdown + anomaly detection (Vectorize) + forecast → Twin opens
+- Backend: budgets JOIN expenses (SUM grouped by category) JOIN account_tasks (pending approvals COUNT)
+- Write path: Edit budget amount → PATCH budgets.amount
+- Twin trigger: Click budget line → Projection Platform fetches spend breakdown + anomaly detection (Vectorize) + forecast → Twin opens
 
 Payment Calendar (Calendar)
 
-* Backend: invoices (due_date) UNION payments (scheduled_date) UNION subscriptions (renewal_date)
-* Write path: Mark paid → INSERT payments row
-* Twin trigger: Click calendar entry → Projection Platform fetches payment context + cash position impact → Twin opens
+- Backend: invoices (due_date) UNION payments (scheduled_date) UNION subscriptions (renewal_date)
+- Write path: Mark paid → INSERT payments row
+- Twin trigger: Click calendar entry → Projection Platform fetches payment context + cash position impact → Twin opens
 
 Engineering & Product
 
 Sprint Board (Kanban)
 
-* Backend: account_tasks (type = sprint_task, sprint_id = current) JOIN account_contacts (assignee) JOIN projects
-* Write path: Drag card → PATCH account_tasks.status → Redis invalidation for as:tasks:{account_id}:open
-* Twin trigger: Click blocked task → Projection Platform fetches blocker context + similar past blockers (Org Memory) + linked Slack threads (Conversational Store) → Twin opens
+- Backend: account_tasks (type = sprint_task, sprint_id = current) JOIN account_contacts (assignee) JOIN projects
+- Write path: Drag card → PATCH account_tasks.status → Redis invalidation for as:tasks:{account_id}:open
+- Twin trigger: Click blocked task → Projection Platform fetches blocker context + similar past blockers (Org Memory) + linked Slack threads (Conversational Store) → Twin opens
 
 API Portfolio Dashboard (Table)
 
-* Backend: API_Portfolio JOIN platform_health_metrics (latest per API) JOIN account_signals (health signals)
-* Write path: Edit SLA target → PATCH API_Portfolio.sla_target_ms
-* Twin trigger: Click degraded API → Projection Platform fetches metric trend + error patterns (Vectorize) + downstream consumer impact → Twin opens
+- Backend: API_Portfolio JOIN platform_health_metrics (latest per API) JOIN account_signals (health signals)
+- Write path: Edit SLA target → PATCH API_Portfolio.sla_target_ms
+- Twin trigger: Click degraded API → Projection Platform fetches metric trend + error patterns (Vectorize) + downstream consumer impact → Twin opens
 
 Incident Log (Table)
 
-* Backend: account_risks (category = incident) JOIN platform_health_metrics JOIN source_links (RCA docs)
-* Write path: Create incident → INSERT account_risks + INSERT source_links
-* Twin trigger: Click incident → Projection Platform fetches incident timeline + affected APIs + similar past incidents (Org Memory) + RCA template → Twin opens
+- Backend: account_risks (category = incident) JOIN platform_health_metrics JOIN source_links (RCA docs)
+- Write path: Create incident → INSERT account_risks + INSERT source_links
+- Twin trigger: Click incident → Projection Platform fetches incident timeline + affected APIs + similar past incidents (Org Memory) + RCA template → Twin opens
 
 Executive
 
 Company Dashboard (Multi-KPI)
 
-* Backend: Cross-department aggregation — accounts + opportunities + invoices + account_tasks + employees + platform_health_metrics
-* KPI formulas defined in projection_manifests.kpi_definitions
-* Redis cache: Each KPI cached separately with TTL from manifest
-* Twin trigger: Click red KPI → Projection Platform fetches root cause across all contributing tables + Org Memory patterns → Twin opens
+- Backend: Cross-department aggregation — accounts + opportunities + invoices + account_tasks + employees + platform_health_metrics
+- KPI formulas defined in projection_manifests.kpi_definitions
+- Redis cache: Each KPI cached separately with TTL from manifest
+- Twin trigger: Click red KPI → Projection Platform fetches root cause across all contributing tables + Org Memory patterns → Twin opens
 
 Approval Center (Queue)
 
-* Backend: governance_records JOIN account_tasks (type = approval) JOIN source_links (supporting docs)
-* Write path: Approve → PATCH governance_records.status + PATCH account_tasks.status → Hermes executes approved action
-* Twin trigger: Click approval item → Projection Platform fetches full approval context + policy check + similar past decisions (Org Memory) → Twin opensThis v1.0 platform document is retained for historical lineage only and must not guide current implementation. It is superseded by the IntegrateWise Book of Record v1.1 and the Customer Zero Operating Canvas contract.
+- Backend: governance_records JOIN account_tasks (type = approval) JOIN source_links (supporting docs)
+- Write path: Approve → PATCH governance_records.status + PATCH account_tasks.status → Hermes executes approved action
+- Twin trigger: Click approval item → Projection Platform fetches full approval context + policy check + similar past decisions (Org Memory) → Twin opensThis v1.0 platform document is retained for historical lineage only and must not guide current implementation. It is superseded by the IntegrateWise Book of Record v1.1 and the Customer Zero Operating Canvas contract.
 
 In particular, current canon separates Platform and Frontend repositories, uses Cloudflare-first infrastructure with D1 as the V0 tenant Spine, uses Descope for V0 identity, and supersedes conflicting Clerk and product-plane Neon/Postgres statements.
-
-
 
 Historical assertion superseded on 2026-07-28. This page is retained only for lineage; the IntegrateWise Book of Record v1.1 and its accepted decisions govern all conflicts. Current implementation sequence and release gates live in Book of Record pages 07.1 and 08.
 
@@ -5080,9 +5051,9 @@ The product in one sentence: Connect once. Work everywhere. Your AI already know
 
 The three pillars:
 
-* One Fabric — One capability fabric that translates human intent into governed execution across any system
-* One Spine — A continuously evolving operational memory that maintains context, intelligence, and continuity across your organization
-* One Continuity — One memory that maintains context across every conversation, tool, and action — forever
+- One Fabric — One capability fabric that translates human intent into governed execution across any system
+- One Spine — A continuously evolving operational memory that maintains context, intelligence, and continuity across your organization
+- One Continuity — One memory that maintains context across every conversation, tool, and action — forever
 
 The tagline: Operational Continuity. Governed Intelligence.
 
@@ -5101,37 +5072,37 @@ All data entering and leaving IntegrateWise travels through exactly one of four 
 Flow A — Structured Data (User Workbench — Role × Industry × Department)
 The most vast flow. Spans every role, industry, and departmental domain.
 
-* Source: CRM, ERP, ITSM, Project tools, HR systems, Finance systems
-* Connector categories: CRM, ERP/Finance, ITSM, Project/Dev, HR/People, Identity/Auth
-* Data form: Structured records — entities, tuples, typed fields
-* Spine destination: Postgres / D1 — the SSOT anchor
-* Schema: Varies by Role × Industry × Department in the projection only — the core Spine tables never change
-* What the user sees: Entities (accounts, contacts, tasks, initiatives, risks, signals) shaped by their role and department
+- Source: CRM, ERP, ITSM, Project tools, HR systems, Finance systems
+- Connector categories: CRM, ERP/Finance, ITSM, Project/Dev, HR/People, Identity/Auth
+- Data form: Structured records — entities, tuples, typed fields
+- Spine destination: Postgres / D1 — the SSOT anchor
+- Schema: Varies by Role × Industry × Department in the projection only — the core Spine tables never change
+- What the user sees: Entities (accounts, contacts, tasks, initiatives, risks, signals) shaped by their role and department
 
 Flow B — Unstructured Data (Communications, Messaging, Attachments)
 
-* Source: Email, Slack, WhatsApp, Zoom, Google Meet, call recordings, documents, images, invoices, contracts
-* Connector categories: Communication, Document/Knowledge
-* Data form: Unstructured — threads, transcripts, blobs, PDFs, images
-* Spine destination: Conversational Store (raw) → R2 (blobs) → Vectorize (embeddings)
-* Pipeline: Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote
-* What the user sees: Emails, calls, meetings, documents — all with Spine entity links attached
+- Source: Email, Slack, WhatsApp, Zoom, Google Meet, call recordings, documents, images, invoices, contracts
+- Connector categories: Communication, Document/Knowledge
+- Data form: Unstructured — threads, transcripts, blobs, PDFs, images
+- Spine destination: Conversational Store (raw) → R2 (blobs) → Vectorize (embeddings)
+- Pipeline: Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote
+- What the user sees: Emails, calls, meetings, documents — all with Spine entity links attached
 
 Flow C — AI Related
 
-* Source: MCP servers, AI model outputs, agent proposals, Twin recommendations
-* Connector categories: MCP Pool, AI Models registry
-* Data form: Proposals, signals, memory writes, evidence chains
-* Spine destination: account_signals (HITL-gated) → Agent Memory (HITL-gated) → Postgres cognitive partition
-* Governance: Every AI-originated write requires HITL approval before landing in Postgres. Provenance (origin, confidence, approved_by, approved_at) is written permanently and never overwritten
-* What the user sees: Approval cards, signal feed, Twin evidence panel — not raw AI output
+- Source: MCP servers, AI model outputs, agent proposals, Twin recommendations
+- Connector categories: MCP Pool, AI Models registry
+- Data form: Proposals, signals, memory writes, evidence chains
+- Spine destination: account_signals (HITL-gated) → Agent Memory (HITL-gated) → Postgres cognitive partition
+- Governance: Every AI-originated write requires HITL approval before landing in Postgres. Provenance (origin, confidence, approved_by, approved_at) is written permanently and never overwritten
+- What the user sees: Approval cards, signal feed, Twin evidence panel — not raw AI output
 
 Flow D — Platform
 
-* Source: Connector installs, schema changes, governance events, billing, deployments
-* Data form: Platform config, registry entries, audit records
-* Spine destination: Platform config tables (connectors, connector_installations, mcp_pool, ai_models, permissions, api_keys, notifications, schema_version_events)
-* What the user sees: Connector Marketplace, Activation Hub, Governance, Observability, Administration
+- Source: Connector installs, schema changes, governance events, billing, deployments
+- Data form: Platform config, registry entries, audit records
+- Spine destination: Platform config tables (connectors, connector_installations, mcp_pool, ai_models, permissions, api_keys, notifications, schema_version_events)
+- What the user sees: Connector Marketplace, Activation Hub, Governance, Observability, Administration
 
 Binding All 4 Flows to the User
 
@@ -5157,35 +5128,35 @@ The SSOT anchor. All queries are tenant-gated. Append-only tables never update. 
 
 Core tables (shared across all roles — schema never changes):
 
-* — tenant identity, plan, region
-* — user profile, role, department, industry
-* — universal entity spine (accounts, contacts, leads, employees, vendors, assets)
-* — action items across all roles
-* — AI-generated intelligence, append-only
-* — composite scores, append-only
-* — channel events promoted from Conversational Store
-* — tenant-defined automation rules
-* — SSOT-to-document evidence registry
-* — AI output to source chunk chain
-* — every connector install, 30-day rollback
-* — connector catalog
-* — per-tenant install state
-* — MCP server registry
-* — model registry
-* — RBAC: role × resource × action × scope
-* — programmatic access
-* — routing rules + delivery log
+- — tenant identity, plan, region
+- — user profile, role, department, industry
+- — universal entity spine (accounts, contacts, leads, employees, vendors, assets)
+- — action items across all roles
+- — AI-generated intelligence, append-only
+- — composite scores, append-only
+- — channel events promoted from Conversational Store
+- — tenant-defined automation rules
+- — SSOT-to-document evidence registry
+- — AI output to source chunk chain
+- — every connector install, 30-day rollback
+- — connector catalog
+- — per-tenant install state
+- — MCP server registry
+- — model registry
+- — RBAC: role × resource × action × scope
+- — programmatic access
+- — routing rules + delivery log
 
 Role-specific projection tables (populated by Flow A connectors, scoped by tenant):
 
-* , , , , , , , , , , , ,  — Account Success
-* , , , ,  — Sales
-* , , , , , ,  — Finance
-* , , , ,  — Support
-* , , , , ,  — Integration
-* , , , , ,  — HR
-* , , , ,  — Marketing
-* , , , , ,  — Engineering
+- , , , , , , , , , , , , — Account Success
+- , , , , — Sales
+- , , , , , , — Finance
+- , , , , — Support
+- , , , , , — Integration
+- , , , , , — HR
+- , , , , — Marketing
+- , , , , , — Engineering
 
 Layer 2 — Redis / KV (Hot State — Not Truth)
 Sub-100ms working memory. Invalidated on every Postgres write to the affected entity.
@@ -5209,9 +5180,9 @@ Collections: entity_profiles, contact_profiles, signal_embeddings, conversation_
 Layer 6 — Agent Memory (Durable Per-Scope State)
 HITL-gated writes. Provenance never overwritten.
 
-* User Memory (user_id) — session context, recent entities, pending proposals seen
-* Work Memory (workspace_id) — team filter state, armed playbooks, escalation queue
-* Org Memory (tenant_id, permanent) — learned patterns, churn signals, playbook outcomes, CSM best practices
+- User Memory (user_id) — session context, recent entities, pending proposals seen
+- Work Memory (workspace_id) — team filter state, armed playbooks, escalation queue
+- Org Memory (tenant_id, permanent) — learned patterns, churn signals, playbook outcomes, CSM best practices
 
 Part 4 — The Schema Model
 
@@ -5221,10 +5192,10 @@ The schema never changes based on role, department, or industry. Only the projec
 
 This is the most important thing to understand about IntegrateWise’s data model. There is one Spine. Every tenant shares the same table structure. What varies is:
 
-* Which tables are read for a given role
-* Which columns surface in the workbench
-* Which signals are subscribed to
-* Which entities are in scope
+- Which tables are read for a given role
+- Which columns surface in the workbench
+- Which signals are subscribed to
+- Which entities are in scope
 
 The schema variation lives entirely in the Projection Logic — not in the database.
 
@@ -5234,28 +5205,28 @@ These never change regardless of role, department, or industry:
 
 Identity and Access (4 tables)
 
-* — tenant_id, org_name, plan_tier, industry, region, created_at
-* — user_id, tenant_id, name, email, role, department, industry, onboarding_status
-* — role_id, tenant_id, name, department, permission_set, projection_manifest_id
-* — permission_id, role_id, resource_type, action, scope
+- — tenant_id, org_name, plan_tier, industry, region, created_at
+- — user_id, tenant_id, name, email, role, department, industry, onboarding_status
+- — role_id, tenant_id, name, department, permission_set, projection_manifest_id
+- — permission_id, role_id, resource_type, action, scope
 
 Platform Config (6 tables)
 
-* — connector catalog: name, category, auth_type, schema_modules, status
-* — per-tenant: connector_id, status, last_sync, field_map, source_priority
-* — MCP server registry: endpoint, tools_available, health, latency
-* — model registry: provider, type, cost, dimensions, capabilities
-* — key_hash, scopes, last_used, rate_limit
-* — routing rules + delivery log
+- — connector catalog: name, category, auth_type, schema_modules, status
+- — per-tenant: connector_id, status, last_sync, field_map, source_priority
+- — MCP server registry: endpoint, tools_available, health, latency
+- — model registry: provider, type, cost, dimensions, capabilities
+- — key_hash, scopes, last_used, rate_limit
+- — routing rules + delivery log
 
 Evidence (2 tables)
 
-* — entity_type, entity_id, source_type, source_layer, source_ref, source_chunk_ref, source_timestamp_ref, link_reason, confidence, is_primary, thumbnail_url, preview_text
-* — intelligence_type, intelligence_id, chunk_id, similarity_score, bm25_score, rrf_score, was_used_in_output, source_link_id
+- — entity_type, entity_id, source_type, source_layer, source_ref, source_chunk_ref, source_timestamp_ref, link_reason, confidence, is_primary, thumbnail_url, preview_text
+- — intelligence_type, intelligence_id, chunk_id, similarity_score, bm25_score, rrf_score, was_used_in_output, source_link_id
 
 Schema Governance (1 table)
 
-* — connector_id, category, modules_activated, fields_added, activated_at, rollback_until
+- — connector_id, category, modules_activated, fields_added, activated_at, rollback_until
 
 The Role × Department × Industry Projection Logic
 
@@ -5263,36 +5234,36 @@ The projection is computed at request time by the Projection Platform API. It ha
 
 Dimension 1 — Role (determines column set and capability boundaries)
 
-* CSM / Account Success → health_score, signals, tasks, renewal_date, engagement_cadence, QBR readiness
-* AE / Sales → pipeline_stage, arr, deal_value, close_probability, expansion_opportunity
-* Finance Manager → invoices, payments, budgets, expenses, billing_status, ltv
-* Support Agent → ticket_count, sla_compliance, csat, escalations, resolution_time
-* Integration Manager → connector_status, sync_health, field_mappings, webhook_logs
-* HR Manager → headcount, onboarding_status, performance_cycle, leave_balance
-* Marketing Manager → campaign_performance, attribution, lead_score, content_engagement
-* Engineer / PM → sprint_velocity, open_bugs, deployment_status, feature_flags
-* Executive → portfolio ARR, churn_risk, health_aggregate, NPS, renewal_pipeline
-* Platform Admin → all tables, all tenants, full audit access
+- CSM / Account Success → health_score, signals, tasks, renewal_date, engagement_cadence, QBR readiness
+- AE / Sales → pipeline_stage, arr, deal_value, close_probability, expansion_opportunity
+- Finance Manager → invoices, payments, budgets, expenses, billing_status, ltv
+- Support Agent → ticket_count, sla_compliance, csat, escalations, resolution_time
+- Integration Manager → connector_status, sync_health, field_mappings, webhook_logs
+- HR Manager → headcount, onboarding_status, performance_cycle, leave_balance
+- Marketing Manager → campaign_performance, attribution, lead_score, content_engagement
+- Engineer / PM → sprint_velocity, open_bugs, deployment_status, feature_flags
+- Executive → portfolio ARR, churn_risk, health_aggregate, NPS, renewal_pipeline
+- Platform Admin → all tables, all tenants, full audit access
 
 Dimension 2 — Department (determines table join depth)
 
-* Customer Success → entity + work + communication + knowledge + memory
-* Sales → entity + work + communication
-* Finance → entity + work + governance + platform
-* Support → entity + work + communication + knowledge
-* Engineering → work + capability + knowledge + governance
-* HR → identity + entity + work + knowledge
-* Marketing → entity + communication + knowledge
-* Platform Admin → identity + governance + platform + capability
+- Customer Success → entity + work + communication + knowledge + memory
+- Sales → entity + work + communication
+- Finance → entity + work + governance + platform
+- Support → entity + work + communication + knowledge
+- Engineering → work + capability + knowledge + governance
+- HR → identity + entity + work + knowledge
+- Marketing → entity + communication + knowledge
+- Platform Admin → identity + governance + platform + capability
 
 Dimension 3 — Industry (determines which fields surface and which signals fire)
 
-* SaaS → adoption_tier, dau_30d, churn_risk, expansion_signal, usage_drop
-* Financial Services → S&P_Rating, compliance_risk, audit_fields, payment_failure
-* HealthTech → availability_percent, HIPAA_flags, uptime_SLA, incident_p1
-* Manufacturing → mttr_hours, change_request_count, OT_IT_risk, delivery_risk
-* Professional Services → engagement_health, deliverable_status, retainer_burn, scope_creep
-* Default → standard health + renewal + task columns
+- SaaS → adoption_tier, dau_30d, churn_risk, expansion_signal, usage_drop
+- Financial Services → S&P_Rating, compliance_risk, audit_fields, payment_failure
+- HealthTech → availability_percent, HIPAA_flags, uptime_SLA, incident_p1
+- Manufacturing → mttr_hours, change_request_count, OT_IT_risk, delivery_risk
+- Professional Services → engagement_health, deliverable_status, retainer_burn, scope_creep
+- Default → standard health + renewal + task columns
 
 Dimension 4 — Connector Installations (determines which columns have data)
 A column only surfaces if the connector that populates it is installed. No connector = column hidden. CRM connector installed = crm_stage surfaces. Telemetry connector installed = adoption_tier surfaces. The permissions table enforces scope. The connector_installations table determines availability.
@@ -5309,31 +5280,31 @@ The sidebar is a role-aware surface selector. It is not navigation between pages
 
 My Work — Personal scope. Scoped to user_id first, then workspace_id.
 
-* Home, My Work, Inbox, Tasks, My Queue, Approvals, Notifications, Recent Work, Favorites
+- Home, My Work, Inbox, Tasks, My Queue, Approvals, Notifications, Recent Work, Favorites
 
 Communications — Channel surface. Flow B data with Spine entity links attached.
 
-* Activity Feed, Email, Calendar, Meetings, Chat, Calls, Documents Shared
-* Email is not a mail client. It is the Conversational Store (type=email_thread) projected through the Projection Platform with entity links attached.
+- Activity Feed, Email, Calendar, Meetings, Chat, Calls, Documents Shared
+- Email is not a mail client. It is the Conversational Store (type=email_thread) projected through the Projection Platform with entity links attached.
 
 Workspaces — Domain surface. Role × Department × Industry determines what renders.
 
-* 12 departmental views: Account Success, Sales, Business Ops, Revenue Ops, Finance, Admin, Engineering, Product Dev, Service, Customer Support
-* Customer Zero is the top view — IntegrateWise running on IntegrateWise
-* Each workspace has View 1…View N — filters + layouts + column configs over the same Spine entities
-* Selecting a workspace changes the projection, not the shell
+- 12 departmental views: Account Success, Sales, Business Ops, Revenue Ops, Finance, Admin, Engineering, Product Dev, Service, Customer Support
+- Customer Zero is the top view — IntegrateWise running on IntegrateWise
+- Each workspace has View 1…View N — filters + layouts + column configs over the same Spine entities
+- Selecting a workspace changes the projection, not the shell
 
 Platform — Operational layer of IntegrateWise itself.
 
-* Integration Manager, Connector Marketplace, Activation Hub, Capability Manager, MCP Pool, AI Models, Knowledge, Memory, Automation, Pipelines, Governance, Observability
+- Integration Manager, Connector Marketplace, Activation Hub, Capability Manager, MCP Pool, AI Models, Knowledge, Memory, Automation, Pipelines, Governance, Observability
 
 Administration — Tenant control plane. Role-gated.
 
-* Organizations, Users, Roles, Permissions, Audit, Billing, Deployments, API Keys, Security
+- Organizations, Users, Roles, Permissions, Audit, Billing, Deployments, API Keys, Security
 
 Me — Personal configuration. Always at the bottom.
 
-* Profile, Preferences, Personalization, Connected Accounts, Notifications, Appearance, Keyboard Shortcuts, Help, Feedback, Settings
+- Profile, Preferences, Personalization, Connected Accounts, Notifications, Appearance, Keyboard Shortcuts, Help, Feedback, Settings
 
 The Twin — How It Actually Works
 
@@ -5351,12 +5322,12 @@ Exact interaction model:
 
 The Twin reads from all 6 Spine layers on every activation:
 
-* Postgres — the entity’s structured fields
-* Redis — hot state for the entity’s account
-* Conversational Store — raw documents linked to this entity
-* Vectorize — semantic chunks via RRF (cosine + BM25)
-* Agent Memory User scope — what this user was working on, what they have seen
-* Agent Memory Org scope — what the organization has learned about similar entities
+- Postgres — the entity’s structured fields
+- Redis — hot state for the entity’s account
+- Conversational Store — raw documents linked to this entity
+- Vectorize — semantic chunks via RRF (cosine + BM25)
+- Agent Memory User scope — what this user was working on, what they have seen
+- Agent Memory Org scope — what the organization has learned about similar entities
 
 Every Twin output shows its evidence — which documents, chunks, signals were used. Confidence always shown. Provenance never overwritten.
 
@@ -5366,25 +5337,24 @@ The Core Rule
 
 The category decides the fields. Not the tool name.
 
-Zendesk and Freshdesk both activate the Support module. Same fields, same sub-score, same signal categories. The tool name only matters for  tagging and sync credentials.
+Zendesk and Freshdesk both activate the Support module. Same fields, same sub-score, same signal categories. The tool name only matters for tagging and sync credentials.
 
 The 12 Connector Categories
 
-Column 1	Column 2	Column 3
-Category	What It Signals	Examples
-CRM	Account identity, pipeline, ownership, deal value	Salesforce, HubSpot, Pipedrive
-Support	Ticket volume, SLA, CSAT, escalations	Zendesk, Intercom, Freshdesk
-Communication	Threads, calls, sentiment, cadence	Gmail, Slack, WhatsApp, Zoom
-ERP / Finance	Revenue, invoices, billing, payables	Stripe, QuickBooks, NetSuite
-Product Telemetry	Usage events, adoption, feature flags	Mixpanel, Amplitude, Segment
-ITSM	Incidents, change requests, MTTR	ServiceNow, Jira Service Mgmt
-Project / Dev	Sprints, velocity, bugs, blockers	Jira, Linear, Asana, GitHub
-HR / People	Org chart, headcount, tenure, departures	Workday, BambooHR, Rippling
-Marketing	Campaigns, attribution, lead scoring	Marketo, HubSpot Marketing
-Identity / Auth	SSO, login frequency, MFA, audit	Okta, Auth0, Azure AD
-Data Warehouse	Custom queries, aggregates, BI	Snowflake, BigQuery, Databricks
-Document / Knowledge	Files, wikis, contracts	Google Drive, Notion, Confluence
-
+Column 1 Column 2 Column 3
+Category What It Signals Examples
+CRM Account identity, pipeline, ownership, deal value Salesforce, HubSpot, Pipedrive
+Support Ticket volume, SLA, CSAT, escalations Zendesk, Intercom, Freshdesk
+Communication Threads, calls, sentiment, cadence Gmail, Slack, WhatsApp, Zoom
+ERP / Finance Revenue, invoices, billing, payables Stripe, QuickBooks, NetSuite
+Product Telemetry Usage events, adoption, feature flags Mixpanel, Amplitude, Segment
+ITSM Incidents, change requests, MTTR ServiceNow, Jira Service Mgmt
+Project / Dev Sprints, velocity, bugs, blockers Jira, Linear, Asana, GitHub
+HR / People Org chart, headcount, tenure, departures Workday, BambooHR, Rippling
+Marketing Campaigns, attribution, lead scoring Marketo, HubSpot Marketing
+Identity / Auth SSO, login frequency, MFA, audit Okta, Auth0, Azure AD
+Data Warehouse Custom queries, aggregates, BI Snowflake, BigQuery, Databricks
+Document / Knowledge Files, wikis, contracts Google Drive, Notion, Confluence
 
 The 10-Stage Install Algorithm
 
@@ -5403,18 +5373,18 @@ When a connector is installed:
 
 Schema Versioning
 
-Every install writes a  row:
+Every install writes a row:
 
-* , , , ,
-* ,
-* — 30-day window. After 30 days, fields are permanent even if connector removed.
+- , , , ,
+- ,
+- — 30-day window. After 30 days, fields are permanent even if connector removed.
 
 Multi-Connector Collision Rules
 
-* Fields added once. Second connector of same category adds  variant only if values differ structurally
-* Conflict resolution:  config per tenant. Primary wins. Delta written to audit log.
-* Signal deduplication: origin + 5-minute window. Same signal_category + same entity + same severity within 5 min = one signal.
-* Health sub-scores average across sources when both provide the same dimension
+- Fields added once. Second connector of same category adds variant only if values differ structurally
+- Conflict resolution: config per tenant. Primary wins. Delta written to audit log.
+- Signal deduplication: origin + 5-minute window. Same signal_category + same entity + same severity within 5 min = one signal.
+- Health sub-scores average across sources when both provide the same dimension
 
 ---
 
@@ -5430,24 +5400,24 @@ The Spine Network — The Core Insight
 
 The problem every enterprise has:
 
-* Claude is connected to 10 applications
-* ChatGPT is connected to 5 applications
-* Salesforce is connected to 8 applications
-* Each user has authenticated to 15 different tools
-* Every time one system wants data from another, someone re-authenticates, re-configures, or copy-pastes
-* Connections multiply as O(n²) — every new tool needs a connection to every existing tool
-* Context fragments — each tool knows only what it directly connects to
-* The user becomes the integration layer
+- Claude is connected to 10 applications
+- ChatGPT is connected to 5 applications
+- Salesforce is connected to 8 applications
+- Each user has authenticated to 15 different tools
+- Every time one system wants data from another, someone re-authenticates, re-configures, or copy-pastes
+- Connections multiply as O(n²) — every new tool needs a connection to every existing tool
+- Context fragments — each tool knows only what it directly connects to
+- The user becomes the integration layer
 
 What the Spine Network does:
 
 The Spine is the center. Every connector authenticates once to the Spine. The Spine becomes the shared capability network.
 
-* Claude’s 10 apps connect to the Spine → Claude can access all 10 through one interface
-* ChatGPT’s 5 apps connect to the Spine → ChatGPT can access all 5 through one interface
-* Both Claude and ChatGPT connect to the Spine → all 15 apps are now accessible to both, without any re-authentication
-* An IntegrateWise agent can query Claude, Claude can respond to a ChatGPT query — all routed through the Spine
-* Connections grow as O(n) — every new tool connects once to the Spine, instantly accessible to everything already connected
+- Claude’s 10 apps connect to the Spine → Claude can access all 10 through one interface
+- ChatGPT’s 5 apps connect to the Spine → ChatGPT can access all 5 through one interface
+- Both Claude and ChatGPT connect to the Spine → all 15 apps are now accessible to both, without any re-authentication
+- An IntegrateWise agent can query Claude, Claude can respond to a ChatGPT query — all routed through the Spine
+- Connections grow as O(n) — every new tool connects once to the Spine, instantly accessible to everything already connected
 
 The Spine Network is not a hub-and-spoke integration. It is a shared operational memory that every connected system reads from and writes to through the same governed interface. The Spine does not pass messages between tools. It holds the canonical truth that all tools share.
 
@@ -5483,9 +5453,9 @@ How it works:
 
 The three communication patterns:
 
-* Spine-mediated (default) — Agent reads from the Spine. Data was written by another agent or connector on a previous cycle. No direct agent-to-agent communication needed. This is the most common pattern.
-* MCP-invoked (on-demand) — Agent invokes another agent through the MCP Pool for real-time data. The result is written to the Spine immediately. Subsequent reads by any agent use the Spine copy.
-* ADK-orchestrated (complex workflows) — Multiple agents coordinate through the ADK Runtime for multi-step workflows. Each step writes its output to the Spine. The Spine is the shared state across the workflow.
+- Spine-mediated (default) — Agent reads from the Spine. Data was written by another agent or connector on a previous cycle. No direct agent-to-agent communication needed. This is the most common pattern.
+- MCP-invoked (on-demand) — Agent invokes another agent through the MCP Pool for real-time data. The result is written to the Spine immediately. Subsequent reads by any agent use the Spine copy.
+- ADK-orchestrated (complex workflows) — Multiple agents coordinate through the ADK Runtime for multi-step workflows. Each step writes its output to the Spine. The Spine is the shared state across the workflow.
 
 The key principle: Agents do not own data. The Spine owns data. Agents read from and write to the Spine through the Projection Platform API (for reads) and the Write Path (for writes). No agent holds state that is not in the Spine.
 
@@ -5497,21 +5467,21 @@ What this means in practice:
 
 When a user installs the Salesforce MCP connector:
 
-* The MCP server registers in the  table: endpoint_url, tools_available (array of tool definitions), transport (http/sse/stdio), health_check_url, rate_limit
-* The connector category resolves to CRM
-* The CRM Schema Module activates — crm_account_id, crm_stage, crm_pipeline_value and 7 other fields land on the  table
-* The MCP server’s tools are now available to the Twin and all platform agents
-* When the Twin activates on an account, it can call the Salesforce MCP server directly for real-time data — not just what was last synced
-* The result is written to the Spine. The next Twin activation reads from the Spine — no MCP call needed unless the data is stale
+- The MCP server registers in the table: endpoint_url, tools_available (array of tool definitions), transport (http/sse/stdio), health_check_url, rate_limit
+- The connector category resolves to CRM
+- The CRM Schema Module activates — crm_account_id, crm_stage, crm_pipeline_value and 7 other fields land on the table
+- The MCP server’s tools are now available to the Twin and all platform agents
+- When the Twin activates on an account, it can call the Salesforce MCP server directly for real-time data — not just what was last synced
+- The result is written to the Spine. The next Twin activation reads from the Spine — no MCP call needed unless the data is stale
 
-The MCP Pool is not a list of integrations. It is the agent’s tool registry. Every tool in the pool is available to every agent that has permission to use it. The permission check uses the same  table that governs every other read and write in the system.
+The MCP Pool is not a list of integrations. It is the agent’s tool registry. Every tool in the pool is available to every agent that has permission to use it. The permission check uses the same table that governs every other read and write in the system.
 
 MCP servers registered in the pool are tracked for:
 
-* Health (last_health_check_at, last_health_status: healthy/degraded/down)
-* Performance (avg_latency_ms, call_count_24h, error_rate_24h)
-* Rate limits (max_concurrent_calls)
-* Availability (status: active/inactive/error/rate_limited)
+- Health (last_health_check_at, last_health_status: healthy/degraded/down)
+- Performance (avg_latency_ms, call_count_24h, error_rate_24h)
+- Rate limits (max_concurrent_calls)
+- Availability (status: active/inactive/error/rate_limited)
 
 This means the Observability surface in the Platform sidebar has real data about every MCP server’s health — not just whether the connector is configured, but whether it is actually working.
 
@@ -5541,22 +5511,22 @@ The Capability Fabric + Spine Network — What It Enables
 Putting the Capability Fabric and Spine Network together, the following become possible — none of which are possible with point-to-point integrations:
 
 1. One Auth for Everything
-The user authenticates once per tool. The tool connects to the Spine. Every surface, every agent, every AI model that is connected to the Spine can access that tool’s data through the Projection Platform API — without the user authenticating again. One auth. Total continuity.
+   The user authenticates once per tool. The tool connects to the Spine. Every surface, every agent, every AI model that is connected to the Spine can access that tool’s data through the Projection Platform API — without the user authenticating again. One auth. Total continuity.
 
 2. Schema That Grows With the User
-Every connector the user adds extends the schema automatically. The workbench adapts. New columns surface. New signals arm. New health sub-scores activate. The user does not configure any of this — it happens through the Capability Fabric the moment the connector is installed.
+   Every connector the user adds extends the schema automatically. The workbench adapts. New columns surface. New signals arm. New health sub-scores activate. The user does not configure any of this — it happens through the Capability Fabric the moment the connector is installed.
 
 3. AI That Knows the Business
-Because all data flows through the Spine, the Twin has access to the complete operational truth of the business — not just what was explicitly shared in a chat. When the Twin activates on a task, it reads the account’s health history, the linked signals, the relevant call transcripts, the contract clauses, the NPS verbatim — all from the Spine, all without the user providing any context.
+   Because all data flows through the Spine, the Twin has access to the complete operational truth of the business — not just what was explicitly shared in a chat. When the Twin activates on a task, it reads the account’s health history, the linked signals, the relevant call transcripts, the contract clauses, the NPS verbatim — all from the Spine, all without the user providing any context.
 
 4. Agents That Collaborate Without Friction
-Because the Spine is the shared state, agents do not need direct connections to each other. An IntegrateWise agent can use data that a Claude agent wrote to the Spine. A ChatGPT agent can use data that an IntegrateWise agent wrote. The Spine is the collaboration layer.
+   Because the Spine is the shared state, agents do not need direct connections to each other. An IntegrateWise agent can use data that a Claude agent wrote to the Spine. A ChatGPT agent can use data that an IntegrateWise agent wrote. The Spine is the collaboration layer.
 
 5. Governance That Scales
-Every capability addition is governed by the same 8 rules. Every AI write requires HITL. Every schema change is versioned and reversible. As the number of connectors grows, the governance model does not get more complex — it stays constant. The Fabric is extensible without becoming ungovernable.
+   Every capability addition is governed by the same 8 rules. Every AI write requires HITL. Every schema change is versioned and reversible. As the number of connectors grows, the governance model does not get more complex — it stays constant. The Fabric is extensible without becoming ungovernable.
 
 6. Compounding Intelligence
-Each connector added makes the system smarter — not just more data-rich. Health scores recalibrate. Embeddings rebuild with richer context. The Twin’s reasoning improves. Playbooks trigger on more nuanced signals. The Org Memory learns from a wider set of events. Intelligence compounds with every capability addition.
+   Each connector added makes the system smarter — not just more data-rich. Health scores recalibrate. Embeddings rebuild with richer context. The Twin’s reasoning improves. Playbooks trigger on more nuanced signals. The Org Memory learns from a wider set of events. Intelligence compounds with every capability addition.
 
 Part 7 — The SSOT-to-Document Evidence Chain
 
@@ -5571,27 +5541,27 @@ The Two Evidence Tables
 source_links — The Evidence Registry
 Every Spine entity links to the raw source that created or updated it.
 
-  * — which Spine entity
-* — document, image, video, audio, email_thread, call_transcript, contract, invoice, nps_response, support_ticket
-* — r2, conversational_store, vectorize, external_url, postgres
-* — exact reference: R2 object key, Conversational Store document_id, Vectorize chunk_id, or URL
-* — exact paragraph, page number, or slide number
-* — for audio/video: HH:MM:SS of the exact moment
-* — created_from, updated_from, evidence_for, referenced_in, confirms, contradicts, supersedes
-* — 0-1. Human-set = 1.00. AI-set shows confidence.
-* — the single most important source, shown first in UI
-* — preview image generated on ingest
-* — first 280 chars shown in hover card
+- — which Spine entity
+- — document, image, video, audio, email_thread, call_transcript, contract, invoice, nps_response, support_ticket
+- — r2, conversational_store, vectorize, external_url, postgres
+- — exact reference: R2 object key, Conversational Store document_id, Vectorize chunk_id, or URL
+- — exact paragraph, page number, or slide number
+- — for audio/video: HH:MM:SS of the exact moment
+- — created_from, updated_from, evidence_for, referenced_in, confirms, contradicts, supersedes
+- — 0-1. Human-set = 1.00. AI-set shows confidence.
+- — the single most important source, shown first in UI
+- — preview image generated on ingest
+- — first 280 chars shown in hover card
 
 intelligence_evidence — The Intelligence-to-Evidence Chain
 Links every AI output to the exact source chunks that produced it.
 
-* — health_score, signal, twin_recommendation, playbook_trigger
-* — the specific AI output
-  * — which Vectorize chunk, from which collection
-* , ,  — how it was ranked
-* — whether this chunk was cited vs just retrieved
-* — FK to source_links so the user can click through to the original
+- — health_score, signal, twin_recommendation, playbook_trigger
+- — the specific AI output
+  - — which Vectorize chunk, from which collection
+- , , — how it was ranked
+- — whether this chunk was cited vs just retrieved
+- — FK to source_links so the user can click through to the original
 
 The Atomic Rule
 
@@ -5616,19 +5586,19 @@ What the Fabric does: The Spine is the center. Every connector authenticates onc
 The 5 Fabric Layers
 
 1. Classification Layer — The Category Resolver
-Every connector resolves to a Primary Category. The category is the contract. This is the Fabric’s type system.
+   Every connector resolves to a Primary Category. The category is the contract. This is the Fabric’s type system.
 
 2. Schema Activation Layer — The Module Activator
-Capabilities are registered, not hardcoded. A new connector category = a new module = new fields appear across the right Spine tables automatically. No migration scripts. No manual schema changes.
+   Capabilities are registered, not hardcoded. A new connector category = a new module = new fields appear across the right Spine tables automatically. No migration scripts. No manual schema changes.
 
 3. Signal Propagation Layer — The Event Bus
-When a new capability is added, new signal types propagate through the system. The Conversational Store arms new document types. The 8-stage Pipeline routes them. New risk and opportunity signals surface in the workbench. The Fabric is self-wiring.
+   When a new capability is added, new signal types propagate through the system. The Conversational Store arms new document types. The 8-stage Pipeline routes them. New risk and opportunity signals surface in the workbench. The Fabric is self-wiring.
 
 4. Intelligence Recalibration Layer — The Learning Loop
-Adding a capability changes what the system knows about every entity. Health scores recalibrate. Embeddings rebuild. The Twin’s reasoning context expands. The Fabric gets smarter every time a connector is added — not just more data-rich.
+   Adding a capability changes what the system knows about every entity. Health scores recalibrate. Embeddings rebuild. The Twin’s reasoning context expands. The Fabric gets smarter every time a connector is added — not just more data-rich.
 
 5. Governance Layer — The Trust Boundary
-Every schema change is audited, reversible within 30 days, and human-approved at the AI boundary. The Fabric is extensible but never uncontrolled.
+   Every schema change is audited, reversible within 30 days, and human-approved at the AI boundary. The Fabric is extensible but never uncontrolled.
 
 MCP Integration
 
@@ -5636,7 +5606,7 @@ MCP was built for tool calling. IntegrateWise uses it for something deeper — m
 
 Whatever comes via MCP enters the Spine through the Normalization Engine. The Normalization Engine strips tool-specific formatting and maps fields to the canonical Spine schema. Once in the Spine, MCP data is indistinguishable from any other source — it carries the same tenant_id, entity_spine_id, source_system, and spine_created_at as everything else.
 
-MCP servers registered in the  table are available to the Twin and all platform agents. Health, latency, and rate limits are tracked per server. The Twin routes queries to the right MCP server based on the tool_available manifest registered at install time.
+MCP servers registered in the table are available to the Twin and all platform agents. Health, latency, and rate limits are tracked per server. The Twin routes queries to the right MCP server based on the tool_available manifest registered at install time.
 
 Part 9 — The Continuity Loop
 
@@ -5690,43 +5660,43 @@ All roles, all departments, all industries follow the same write path. No role w
 
 CHANNEL EVENT (email / WhatsApp / call / product telemetry / document upload)
 
-* Conversational Store receives raw event (append, never overwrite)
-* 8-Stage Pipeline: Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote
-* At Govern: if AI proposed the write, HITL gate activates
-* Postgres write (role-scoped tables) + source_links row created atomically
-* Redis invalidation for affected entity keys
-* Vector re-embedding queued for affected collections
-* Twin memory update proposed if memory-worthy (HITL required)
-* Writeback to source tool via webhook / ADK / PubSub / sync
+- Conversational Store receives raw event (append, never overwrite)
+- 8-Stage Pipeline: Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote
+- At Govern: if AI proposed the write, HITL gate activates
+- Postgres write (role-scoped tables) + source_links row created atomically
+- Redis invalidation for affected entity keys
+- Vector re-embedding queued for affected collections
+- Twin memory update proposed if memory-worthy (HITL required)
+- Writeback to source tool via webhook / ADK / PubSub / sync
 
 USER ACTION (workbench: create task / update status / approve proposal)
 
-* Governance check: does this action require approval?
-* If approved or no approval needed: Postgres write via Projection Platform API
-* source_links row created
-* Webhook / ADK write-back to source system
-* Redis invalidation
-* Signal Platform evaluates: if action resolves a signal → signal.is_actioned = true, actioned_at = NOW()
+- Governance check: does this action require approval?
+- If approved or no approval needed: Postgres write via Projection Platform API
+- source_links row created
+- Webhook / ADK write-back to source system
+- Redis invalidation
+- Signal Platform evaluates: if action resolves a signal → signal.is_actioned = true, actioned_at = NOW()
 
 TWIN PROPOSAL (AI-generated task / signal / memory write)
 
-* Governance Platform creates pending approval record
-* Approval card rendered in user workbench
-* User approves → Postgres write with approved_by + approval_id + origin + confidence
-* User rejects → audit log write, no Spine write
-* Provenance tag preserved forever: origin, confidence, approved_by, approved_at — never overwritten
+- Governance Platform creates pending approval record
+- Approval card rendered in user workbench
+- User approves → Postgres write with approved_by + approval_id + origin + confidence
+- User rejects → audit log write, no Spine write
+- Provenance tag preserved forever: origin, confidence, approved_by, approved_at — never overwritten
 
 CONNECTOR INSTALL (Flow D)
 
-* Category resolved → Schema Module activated → fields added to Postgres atomically
-* schema_version_events row written
-* New Conversational Store document types armed in Pipeline
-* New signal_categories registered with thresholds and playbook mappings
-* Health sub-score weights recalibrate
-* Redis hot state purged for all affected entities
-* Vectorize re-embedding queued
-* Projection Platform rebuilds views for tenant’s role/dept/industry
-* Org Memory write proposed (HITL required)
+- Category resolved → Schema Module activated → fields added to Postgres atomically
+- schema_version_events row written
+- New Conversational Store document types armed in Pipeline
+- New signal_categories registered with thresholds and playbook mappings
+- Health sub-score weights recalibrate
+- Redis hot state purged for all affected entities
+- Vectorize re-embedding queued
+- Projection Platform rebuilds views for tenant’s role/dept/industry
+- Org Memory write proposed (HITL required)
 
 Part 12 — Governance Rules (Universal)
 
@@ -5762,33 +5732,33 @@ The Constant (Core Spine — Never Changes)
 
 Regardless of role, department, industry, or connector:
 
-* The 6 Spine layers (Postgres, Redis, R2, Conversational Store, Vectorize, Agent Memory)
-* The 8-stage Pipeline (Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote)
-* The Continuity Loop (Observe → Understand → Propose → Govern → Execute → Writeback → Evidence → Remember → Organize → Learn)
-* The 8 Governance Rules
-* The 3 Universal Write Paths (Channel Event, User Action, Twin Proposal)
-* The source_links and intelligence_evidence tables
-* The Projection Platform API as the only read interface
-* tenant_id on every table
-* HITL requirement for every AI-originated Postgres write
-* Provenance immutability (origin, confidence, approved_by, approved_at — never overwritten)
-* Append-only tables (signals, health_logs, audit_records, schema_version_events, intelligence_evidence)
+- The 6 Spine layers (Postgres, Redis, R2, Conversational Store, Vectorize, Agent Memory)
+- The 8-stage Pipeline (Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote)
+- The Continuity Loop (Observe → Understand → Propose → Govern → Execute → Writeback → Evidence → Remember → Organize → Learn)
+- The 8 Governance Rules
+- The 3 Universal Write Paths (Channel Event, User Action, Twin Proposal)
+- The source_links and intelligence_evidence tables
+- The Projection Platform API as the only read interface
+- tenant_id on every table
+- HITL requirement for every AI-originated Postgres write
+- Provenance immutability (origin, confidence, approved_by, approved_at — never overwritten)
+- Append-only tables (signals, health_logs, audit_records, schema_version_events, intelligence_evidence)
 
 What Changes (Projection Only)
 
 Everything that varies by Role × Department × Industry lives exclusively in the projection layer:
 
-* Which Postgres tables are read for this user
-* Which columns surface in the workbench
-* Which signals are subscribed to and shown
-* Which entities are in scope
-* Which KPIs surface in the header
-* Which views (View 1…View N) are available
-* Which capabilities (actions) are available in the action bar
-* Which connectors are relevant (suggested in onboarding)
-* Which industry-specific fields surface (S&P_Rating for FinServ, availability_percent for HealthTech)
-* Which Twin context is assembled on object click
-* Which Agent Memory scope is prioritized
+- Which Postgres tables are read for this user
+- Which columns surface in the workbench
+- Which signals are subscribed to and shown
+- Which entities are in scope
+- Which KPIs surface in the header
+- Which views (View 1…View N) are available
+- Which capabilities (actions) are available in the action bar
+- Which connectors are relevant (suggested in onboarding)
+- Which industry-specific fields surface (S&P_Rating for FinServ, availability_percent for HealthTech)
+- Which Twin context is assembled on object click
+- Which Agent Memory scope is prioritized
 
 The database schema does not fork. The projection forks.
 
@@ -5796,71 +5766,71 @@ Part 14 — Release Readiness
 
 What Is Built (Documentation and Architecture)
 
-* Core Spine architecture — 6 layers, fully documented
-* 4-Flow data model — Flow A (Structured), Flow B (Unstructured), Flow C (AI), Flow D (Platform)
-* 23 core tables — constant across all roles, fully specified
-* Role-specific projection tables — Account Success (13 tables), Finance (7), Sales (5), Support (5), Integration (7), HR (6), Marketing (5), Engineering (TBD)
-* 12 connector categories — each with Schema Module, field additions, signal categories, health sub-score activation
-* Connector Schema Algorithm — 10-stage install flow, multi-connector collision rules, 30-day schema versioning
-* SSOT-to-Document Evidence Chain — source_links + intelligence_evidence tables
-* Twin interaction model — click-triggered, object-specific, evidence-backed, next-panel, not sidebar chat
-* Projection Logic — Role × Department × Industry × Connector Installation
-* Continuity Loop — 10-stage loop fully documented
-* Capability Fabric — 5 layers documented
-* Onboarding Flow — 6-step flow documented
-* Governance Rules — 8 universal rules
-* Universal Write Path — 3 triggers, all documented
-* Sidebar structure — 6 sections, all mapped to Spine sources
-* 21-table complete schema (14 Account Intelligence + 7 platform config)
-* 5 workbench views (CSM Command Center, Strategic Objectives Board, Health Dashboard, QBR Prep, Renewal Risk Pipeline)
+- Core Spine architecture — 6 layers, fully documented
+- 4-Flow data model — Flow A (Structured), Flow B (Unstructured), Flow C (AI), Flow D (Platform)
+- 23 core tables — constant across all roles, fully specified
+- Role-specific projection tables — Account Success (13 tables), Finance (7), Sales (5), Support (5), Integration (7), HR (6), Marketing (5), Engineering (TBD)
+- 12 connector categories — each with Schema Module, field additions, signal categories, health sub-score activation
+- Connector Schema Algorithm — 10-stage install flow, multi-connector collision rules, 30-day schema versioning
+- SSOT-to-Document Evidence Chain — source_links + intelligence_evidence tables
+- Twin interaction model — click-triggered, object-specific, evidence-backed, next-panel, not sidebar chat
+- Projection Logic — Role × Department × Industry × Connector Installation
+- Continuity Loop — 10-stage loop fully documented
+- Capability Fabric — 5 layers documented
+- Onboarding Flow — 6-step flow documented
+- Governance Rules — 8 universal rules
+- Universal Write Path — 3 triggers, all documented
+- Sidebar structure — 6 sections, all mapped to Spine sources
+- 21-table complete schema (14 Account Intelligence + 7 platform config)
+- 5 workbench views (CSM Command Center, Strategic Objectives Board, Health Dashboard, QBR Prep, Renewal Risk Pipeline)
 
 What Comes Next — In Sequence
 
 Step 1 — Code Alignment
 
-* Align D1/Postgres migrations with the 23 core tables + role-specific projection tables
-* Implement the Projection Platform API as the single read interface
-* Implement the 8-stage Pipeline for Conversational Store
-* Implement source_links and intelligence_evidence atomic writes
-* Implement schema_version_events on every connector install
-* Implement the 8 Governance Rules as API middleware
-* Implement tenant_id enforcement on every query
-* Implement Redis invalidation on every Postgres write
-* Align Vectorize collections with the 9 documented collections
-* Implement Agent Memory (User, Work, Org scopes) with HITL gates
+- Align D1/Postgres migrations with the 23 core tables + role-specific projection tables
+- Implement the Projection Platform API as the single read interface
+- Implement the 8-stage Pipeline for Conversational Store
+- Implement source_links and intelligence_evidence atomic writes
+- Implement schema_version_events on every connector install
+- Implement the 8 Governance Rules as API middleware
+- Implement tenant_id enforcement on every query
+- Implement Redis invalidation on every Postgres write
+- Align Vectorize collections with the 9 documented collections
+- Implement Agent Memory (User, Work, Org scopes) with HITL gates
 
 Step 2 — UI Alignment
 
-* Implement the 6-section sidebar as a projection selector, not page navigation
-* Implement the workbench as an operational surface (interactive, not read-only)
-* Implement the Twin as a click-triggered next-panel detail view, not a sidebar chat
-* Implement the source badge on every entity (links to source_links)
-* Implement the evidence panel in the Twin detail view (intelligence_evidence ranked by rrf_score)
-* Implement the approval card UI for HITL gates
-* Implement the connector install flow (category resolution → schema module activation → view rebuild)
-* Implement Role × Department × Industry projection routing on login
-* Implement the onboarding flow (3 questions → demo data → first connector)
-* Implement confidence display on every AI output
+- Implement the 6-section sidebar as a projection selector, not page navigation
+- Implement the workbench as an operational surface (interactive, not read-only)
+- Implement the Twin as a click-triggered next-panel detail view, not a sidebar chat
+- Implement the source badge on every entity (links to source_links)
+- Implement the evidence panel in the Twin detail view (intelligence_evidence ranked by rrf_score)
+- Implement the approval card UI for HITL gates
+- Implement the connector install flow (category resolution → schema module activation → view rebuild)
+- Implement Role × Department × Industry projection routing on login
+- Implement the onboarding flow (3 questions → demo data → first connector)
+- Implement confidence display on every AI output
 
 Step 3 — Mapping
 
-* Map every UI surface to its Spine source tables and Projection Platform API endpoint
-* Map every connector category to its Schema Module and field additions
-* Map every sidebar section to its Postgres tables, Redis keys, and Vectorize collections
-* Map every Twin activation to its 6-layer read sequence
-* Map every signal category to its source connector, severity threshold, and playbook trigger
-* Map every health sub-score to its connector dependency and weight
-* Map every R2 bucket pattern to its linked entity and source_links row
-* Map every Conversational Store document type to its Pipeline promotion path
+- Map every UI surface to its Spine source tables and Projection Platform API endpoint
+- Map every connector category to its Schema Module and field additions
+- Map every sidebar section to its Postgres tables, Redis keys, and Vectorize collections
+- Map every Twin activation to its 6-layer read sequence
+- Map every signal category to its source connector, severity threshold, and playbook trigger
+- Map every health sub-score to its connector dependency and weight
+- Map every R2 bucket pattern to its linked entity and source_links row
+- Map every Conversational Store document type to its Pipeline promotion path
 
 Step 4 — Release
 
-* Customer Zero goes live (IntegrateWise running on IntegrateWise)
-* First external tenant onboarded
-* MCP connectors published to MCP marketplace
-* Connector Marketplace live with first 10 connectors across 6 categories
-* Billing live (connector_installations drives billable seat count)
-* Observability live (mcp_pool health, ai_models availability, Spine write latency)
+- Customer Zero goes live (IntegrateWise running on IntegrateWise)
+- First external tenant onboarded
+- MCP connectors published to MCP marketplace
+- Connector Marketplace live with first 10 connectors across 6 categories
+- Billing live (connector_installations drives billable seat count)
+- Observability live (mcp_pool health, ai_models availability, Spine write latency)
 
 ---
 
@@ -5872,20 +5842,52 @@ Working Artifacts (Reference Only)
 
 These pages exist as working artifacts and snapshots. They are not superseded — they contain detail that supplements this document. But this document takes precedence on any conflict.
 
-* SUPERSEDED — IntegrateWise Mental Model — Architectural narrative
-* Account Success — Spine Schema — Full 6-layer schema with Connector Algorithm and Evidence Chain
-* IntegrateWise Universal Tenant Spine Schema v1 — All department schemas
-* SUPPORTING — Workbench IA & Spine Projection Map — Every sidebar section mapped to its Spine source
-* SUPPORTING — Account Intelligence Schema v1.0 — 14 tables, 233 fields, pages, templates, reconciliation checklist
-* All Departments + Customer Zero — Spine Schema v1 — Cross-department schema
-* Platform Architecture — Architecture reference
-* Evolution Trace — Sep 2025 to Jul 2026 — How we got hereSUPPORTING REFERENCE — reconciled 2026-07-28
+- SUPERSEDED — IntegrateWise Mental Model — Architectural narrative
+- Account Success — Spine Schema — Full 6-layer schema with Connector Algorithm and Evidence Chain
+- IntegrateWise Universal Tenant Spine Schema v1 — All department schemas
+- SUPPORTING — Workbench IA & Spine Projection Map — Every sidebar section mapped to its Spine source
+- SUPPORTING — Account Intelligence Schema v1.0 — 14 tables, 233 fields, pages, templates, reconciliation checklist
+- All Departments + Customer Zero — Spine Schema v1 — Cross-department schema
+- Platform Architecture — Architecture reference
+- Evolution Trace — Sep 2025 to Jul 2026 — How we got hereSUPPORTING REFERENCE — reconciled 2026-07-28
 
 This v2.0 reference may support architecture and implementation mapping, but the [IntegrateWise Book of Record v1.1](https://coda.io/d/_dgK_YNGLYVH/IntegrateWise-Book-of-Record_suU3jT9P) is the governing canon.
 
 Apply the current repository split, Cloudflare/Descope/D1 decisions, environment partitions, Marketplace connection-reuse model, public Spine MCP versus internal Customer Zero MCP Pool boundary, and closed-loop reconciliation rule. Any claims of implementation, deployment, health or production readiness remain unverified until linked runtime evidence is present.
 
+Historical assertion superseded on 2026-07-28. This page is a supporting reference; the IntegrateWise Book of Record v1.1 governs conflicts. Current sequence and readiness are defined in Book of Record pages 07.1 and 08.
 
+1. What IntegrateWise Is
+
+Historical positioning (superseded): IntegrateWise was described here as the Operational Capability Platform for the AI Era. Current category: self-organizing operational workspace.
+
+Founding insight: “I was the Human API” — managing an $8M enterprise account renewal across seven disconnected systems, manually bridging context between Sales, CS, Support, Product, and Finance. IntegrateWise exists so no one has to be the Human API again.
+
+The product in one sentence: Work in one Workbench while your Twin, coworkers, tools, agents, memory, and Spine coordinate underneath.
+
+Core doctrine:
+
+- Truth you own. AI you rent. Approval in between.
+- Normalize once. Render anywhere.
+- No surface reads directly from a database — all reads go through the Projection Platform API.
+- No AI-proposed write lands in the Spine without HITL approval.
+
+The three pillars:
+
+- One Workbench — One screen where the user and AI work together instead of juggling tools, tabs, and missing context
+- One Spine — The connected backend fabric where tool data, business context, memory, knowledge, agents, and actions stay in sync
+- One Continuity — Continuous retrieval, update, reconciliation, and write-back between the Workbench, Spine, and connected tools
+
+Historical, unverified platform snapshot as of Jul 21 2026:
+
+- 21 Cloudflare Workers deployed
+- MCP connector live at [mcp.integratewise.ai](http://mcp.integratewise.ai)
+- Workbench, Twin Board, multi-user admin live
+- 14 frontend repos under nirmalprice-netizen GitHub org
+- Vercel Microfrontends: customerzero · ai-workspace · Business_Intelligence
+- Platform Constitution v1.0 frozen Jun 27 2026
+- Open loop 1: memory.propose write path — fix this and the platform is live end-to-end
+- Open loop 2: CF API token required for wrangler deploy — unblocks all 21 Workers
 
 Historical assertion superseded on 2026-07-28. This page is a supporting reference; the IntegrateWise Book of Record v1.1 governs conflicts. Current sequence and readiness are defined in Book of Record pages 07.1 and 08.
 
@@ -5899,61 +5901,27 @@ The product in one sentence: Work in one Workbench while your Twin, coworkers, t
 
 Core doctrine:
 
-* Truth you own. AI you rent. Approval in between.
-* Normalize once. Render anywhere.
-* No surface reads directly from a database — all reads go through the Projection Platform API.
-* No AI-proposed write lands in the Spine without HITL approval.
+- Truth you own. AI you rent. Approval in between.
+- Normalize once. Render anywhere.
+- No surface reads directly from a database — all reads go through the Projection Platform API.
+- No AI-proposed write lands in the Spine without HITL approval.
 
 The three pillars:
 
-* One Workbench — One screen where the user and AI work together instead of juggling tools, tabs, and missing context
-* One Spine — The connected backend fabric where tool data, business context, memory, knowledge, agents, and actions stay in sync
-* One Continuity — Continuous retrieval, update, reconciliation, and write-back between the Workbench, Spine, and connected tools
+- One Workbench — One screen where the user and AI work together instead of juggling tools, tabs, and missing context
+- One Spine — The connected backend fabric where tool data, business context, memory, knowledge, agents, and actions stay in sync
+- One Continuity — Continuous retrieval, update, reconciliation, and write-back between the Workbench, Spine, and connected tools
 
 Historical, unverified platform snapshot as of Jul 21 2026:
 
-* 21 Cloudflare Workers deployed
-* MCP connector live at [mcp.integratewise.ai](http://mcp.integratewise.ai)
-* Workbench, Twin Board, multi-user admin live
-* 14 frontend repos under nirmalprice-netizen GitHub org
-* Vercel Microfrontends: customerzero · ai-workspace · Business_Intelligence
-* Platform Constitution v1.0 frozen Jun 27 2026
-* Open loop 1: memory.propose write path — fix this and the platform is live end-to-end
-* Open loop 2: CF API token required for wrangler deploy — unblocks all 21 Workers
-
-Historical assertion superseded on 2026-07-28. This page is a supporting reference; the IntegrateWise Book of Record v1.1 governs conflicts. Current sequence and readiness are defined in Book of Record pages 07.1 and 08.
-
-1. What IntegrateWise Is
-
-Historical positioning (superseded): IntegrateWise was described here as the Operational Capability Platform for the AI Era. Current category: self-organizing operational workspace.
-
-Founding insight: “I was the Human API” — managing an $8M enterprise account renewal across seven disconnected systems, manually bridging context between Sales, CS, Support, Product, and Finance. IntegrateWise exists so no one has to be the Human API again.
-
-The product in one sentence: Work in one Workbench while your Twin, coworkers, tools, agents, memory, and Spine coordinate underneath.
-
-Core doctrine:
-
-* Truth you own. AI you rent. Approval in between.
-* Normalize once. Render anywhere.
-* No surface reads directly from a database — all reads go through the Projection Platform API.
-* No AI-proposed write lands in the Spine without HITL approval.
-
-The three pillars:
-
-* One Workbench — One screen where the user and AI work together instead of juggling tools, tabs, and missing context
-* One Spine — The connected backend fabric where tool data, business context, memory, knowledge, agents, and actions stay in sync
-* One Continuity — Continuous retrieval, update, reconciliation, and write-back between the Workbench, Spine, and connected tools
-
-Historical, unverified platform snapshot as of Jul 21 2026:
-
-* 21 Cloudflare Workers deployed
-* MCP connector live at [mcp.integratewise.ai](http://mcp.integratewise.ai)
-* Workbench, Twin Board, multi-user admin live
-* 14 frontend repos under nirmalprice-netizen GitHub org
-* Vercel Microfrontends: customerzero · ai-workspace · Business_Intelligence
-* Platform Constitution v1.0 frozen Jun 27 2026
-* Open loop 1: memory.propose write path — fix this and the platform is live end-to-end
-* Open loop 2: CF API token required for wrangler deploy — unblocks all 21 Workers
+- 21 Cloudflare Workers deployed
+- MCP connector live at [mcp.integratewise.ai](http://mcp.integratewise.ai)
+- Workbench, Twin Board, multi-user admin live
+- 14 frontend repos under nirmalprice-netizen GitHub org
+- Vercel Microfrontends: customerzero · ai-workspace · Business_Intelligence
+- Platform Constitution v1.0 frozen Jun 27 2026
+- Open loop 1: memory.propose write path — fix this and the platform is live end-to-end
+- Open loop 2: CF API token required for wrangler deploy — unblocks all 21 Workers
 
 2. The Architecture — Three Layers, One Contract
 
@@ -5972,34 +5940,34 @@ Every piece of data entering or leaving IntegrateWise travels through exactly on
 Flow A — Structured Data (Role × Industry × Department)
 The most vast flow. Spans every role, industry, and departmental domain.
 
-* Source: CRM, ERP, ITSM, Project, HR, Finance systems
-* Data form: Structured records — entities, tuples, typed fields
-* Spine destination for V0: Cloudflare D1 — the canonical tenant SSOT
-* Schema: Varies by Role × Industry × Department in the projection only — core Spine tables never change
-* What the user sees: Entities shaped by their role, department, and installed connectors
+- Source: CRM, ERP, ITSM, Project, HR, Finance systems
+- Data form: Structured records — entities, tuples, typed fields
+- Spine destination for V0: Cloudflare D1 — the canonical tenant SSOT
+- Schema: Varies by Role × Industry × Department in the projection only — core Spine tables never change
+- What the user sees: Entities shaped by their role, department, and installed connectors
 
 Flow B — Unstructured Data (Communications, Messaging, Attachments)
 
-* Source: Email, Slack, WhatsApp, Zoom, call recordings, documents, images, invoices, contracts
-* Data form: Unstructured — threads, transcripts, blobs, PDFs, images
-* Spine destination: Conversational Store (raw) → R2 (blobs) → Vectorize (embeddings)
-* Pipeline: Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote
-* What the user sees: Emails, calls, meetings, documents — all with Spine entity links attached
+- Source: Email, Slack, WhatsApp, Zoom, call recordings, documents, images, invoices, contracts
+- Data form: Unstructured — threads, transcripts, blobs, PDFs, images
+- Spine destination: Conversational Store (raw) → R2 (blobs) → Vectorize (embeddings)
+- Pipeline: Ingest → Parse → Classify → Extract → Enrich → Route → Govern → Promote
+- What the user sees: Emails, calls, meetings, documents — all with Spine entity links attached
 
 Flow C — AI / Agent Data
 
-* Source: MCP servers, AI model outputs, agent proposals, Twin recommendations
-* Data form: Proposals, signals, memory writes, evidence chains
-* Spine destination: signals table (HITL-gated) → Agent Memory (HITL-gated) → governed D1 cognitive partition
-* Governance: Every AI-originated write requires HITL approval. Provenance (origin, confidence, approved_by, approved_at) written permanently and never overwritten.
-* What the user sees: Approval cards, signal feed, Twin evidence panel — not raw AI output
+- Source: MCP servers, AI model outputs, agent proposals, Twin recommendations
+- Data form: Proposals, signals, memory writes, evidence chains
+- Spine destination: signals table (HITL-gated) → Agent Memory (HITL-gated) → governed D1 cognitive partition
+- Governance: Every AI-originated write requires HITL approval. Provenance (origin, confidence, approved_by, approved_at) written permanently and never overwritten.
+- What the user sees: Approval cards, signal feed, Twin evidence panel — not raw AI output
 
 Flow D — Platform Config
 
-* Source: Connector installs, schema changes, governance events, billing, deployments
-* Data form: Platform config, registry entries, audit records
-* Spine destination: connectors, connector_installations, mcp_pool, ai_models, permissions, api_keys, notifications, schema_version_events
-* What the user sees: Connector Marketplace, Activation Hub, Governance, Observability, Administration
+- Source: Connector installs, schema changes, governance events, billing, deployments
+- Data form: Platform config, registry entries, audit records
+- Spine destination: connectors, connector_installations, mcp_pool, ai_models, permissions, api_keys, notifications, schema_version_events
+- What the user sees: Connector Marketplace, Activation Hub, Governance, Observability, Administration
 
 The 22 Named Platform Services
 
@@ -6545,15 +6513,15 @@ The category and capability contract determine how a connector extends the Spine
 
 The Spine may use multiple stores behind one logical contract:
 
-| Store | Responsibility |
-|---|---|
-| Canonical relational store | Operational entities, relationships, decisions, governance and verified state |
-| Object storage | Files, source payloads, recordings and immutable evidence |
-| Edge/cache store | Fast projections, idempotency, bounded runtime state and indexes |
-| Key-value cache | Sessions, status, invalidation and rate limits |
-| Vector/search store | Derived semantic retrieval and document intelligence |
-| Memory store | User, work, organization, agent and conversation continuity |
-| Document/conversation store | Raw and processed unstructured information |
+| Store                       | Responsibility                                                                |
+| --------------------------- | ----------------------------------------------------------------------------- |
+| Canonical relational store  | Operational entities, relationships, decisions, governance and verified state |
+| Object storage              | Files, source payloads, recordings and immutable evidence                     |
+| Edge/cache store            | Fast projections, idempotency, bounded runtime state and indexes              |
+| Key-value cache             | Sessions, status, invalidation and rate limits                                |
+| Vector/search store         | Derived semantic retrieval and document intelligence                          |
+| Memory store                | User, work, organization, agent and conversation continuity                   |
+| Document/conversation store | Raw and processed unstructured information                                    |
 
 The Product never addresses these stores directly.
 
@@ -6910,7 +6878,7 @@ One technical contradiction still requires an explicit freeze: some retained mat
 
 message time: 2026-08-06 11:50:33
 
-One Auth + Connector Market Place (projections of host connector) + Plugin market place + mcp market place + onboarding + (Package - adk + spine cache + orchestrator + cognitive capability + tool capability + continuity + business context + discovery engine + connected tools + spine network + agents memory +D1 +  kv + r2 + ai search + durable objects + queues + workflows + mcp / mcp pool + wprkers + workers ai + ai gateway + mcp portals + vectorize + agents +stram + realtime + connectors + zero trust )
+One Auth + Connector Market Place (projections of host connector) + Plugin market place + mcp market place + onboarding + (Package - adk + spine cache + orchestrator + cognitive capability + tool capability + continuity + business context + discovery engine + connected tools + spine network + agents memory +D1 + kv + r2 + ai search + durable objects + queues + workflows + mcp / mcp pool + wprkers + workers ai + ai gateway + mcp portals + vectorize + agents +stram + realtime + connectors + zero trust )
 
 ---
 
@@ -10006,8 +9974,8 @@ message time: 2026-08-06 11:55:43
 
 The system enforces a dual-tier storage topology:
 
-* **Neon Control Plane:** Global, highly available PostgreSQL engine managing multi-tenant lifecycle, catalog definitions, cross-tenant telemetry, global identity mappings, and provisioning specifications.
-* **D1 Operational Spine:** Isolated, edge-deployed SQLite database fleet holding live operational state, entity graphs, workspace configurations, memory ledgers, and governance artifacts.
+- **Neon Control Plane:** Global, highly available PostgreSQL engine managing multi-tenant lifecycle, catalog definitions, cross-tenant telemetry, global identity mappings, and provisioning specifications.
+- **D1 Operational Spine:** Isolated, edge-deployed SQLite database fleet holding live operational state, entity graphs, workspace configurations, memory ledgers, and governance artifacts.
 
 ```
                     ┌──────────────────────────────────────────────┐
@@ -10031,10 +9999,10 @@ The system enforces a dual-tier storage topology:
 
 The platform adopts an **Isolated Per-Tenant D1 Database Model** ($1:1$ mapping between `tenant_id` and D1 database instance).
 
-* **Isolation Guarantee:** Cryptographic and physical boundary isolation; SQL-level leaks between tenants are eliminated by construction.
-* **Provisioning Contract:** Provisioned programmatically during `tenant.created` via Cloudflare Control Plane APIs.
-* **Routing Mechanism:** `platform-gateway` resolves `tenant_id` through KV cached lookup maps to bind the correct Cloudflare D1 namespace binding dynamically per request.
-* **Fleet Schema Migrations:** Driven via `schema_versions` tracked in Neon; executed across D1 tenant instances via asynchronous Cloudflare Workflows.
+- **Isolation Guarantee:** Cryptographic and physical boundary isolation; SQL-level leaks between tenants are eliminated by construction.
+- **Provisioning Contract:** Provisioned programmatically during `tenant.created` via Cloudflare Control Plane APIs.
+- **Routing Mechanism:** `platform-gateway` resolves `tenant_id` through KV cached lookup maps to bind the correct Cloudflare D1 namespace binding dynamically per request.
+- **Fleet Schema Migrations:** Driven via `schema_versions` tracked in Neon; executed across D1 tenant instances via asynchronous Cloudflare Workflows.
 
 ---
 
@@ -10044,97 +10012,97 @@ The platform adopts an **Isolated Per-Tenant D1 Database Model** ($1:1$ mapping 
 
 Tracks high-level platform tenant entities.
 
-* **Primary Key:** `tenant_id` (UUIDv7)
-* **Columns:** `tenant_id`, `slug`, `display_name`, `status` (`PROVISIONING`, `ACTIVE`, `SUSPENDED`, `DELETED`), `isolation_tier`, `d1_database_id`, `created_at`, `updated_at`
-* **Indexes:** `UNIQUE(slug)`
+- **Primary Key:** `tenant_id` (UUIDv7)
+- **Columns:** `tenant_id`, `slug`, `display_name`, `status` (`PROVISIONING`, `ACTIVE`, `SUSPENDED`, `DELETED`), `isolation_tier`, `d1_database_id`, `created_at`, `updated_at`
+- **Indexes:** `UNIQUE(slug)`
 
 #### `organizations`
 
 Maps business structures above or across tenant boundaries.
 
-* **Primary Key:** `organization_id` (UUIDv7)
-* **Columns:** `organization_id`, `name`, `billing_email`, `owner_identity_id`, `created_at`, `updated_at`
-* **Indexes:** `INDEX(owner_identity_id)`
+- **Primary Key:** `organization_id` (UUIDv7)
+- **Columns:** `organization_id`, `name`, `billing_email`, `owner_identity_id`, `created_at`, `updated_at`
+- **Indexes:** `INDEX(owner_identity_id)`
 
 #### `subscriptions`
 
 Tracks commercial plans and billing cycles per tenant.
 
-* **Primary Key:** `subscription_id` (UUIDv7)
-* **Columns:** `subscription_id`, `tenant_id`, `plan_code`, `status`, `current_period_start`, `current_period_end`, `cancel_at_period_end`, `created_at`
-* **Indexes:** `INDEX(tenant_id, status)`
+- **Primary Key:** `subscription_id` (UUIDv7)
+- **Columns:** `subscription_id`, `tenant_id`, `plan_code`, `status`, `current_period_start`, `current_period_end`, `cancel_at_period_end`, `created_at`
+- **Indexes:** `INDEX(tenant_id, status)`
 
 #### `entitlements`
 
 Defines explicit feature flags, usage caps, and module availability.
 
-* **Primary Key:** `entitlement_id` (UUIDv7)
-* **Columns:** `entitlement_id`, `tenant_id`, `feature_key`, `value_json`, `expires_at`, `created_at`
-* **Indexes:** `UNIQUE(tenant_id, feature_key)`
+- **Primary Key:** `entitlement_id` (UUIDv7)
+- **Columns:** `entitlement_id`, `tenant_id`, `feature_key`, `value_json`, `expires_at`, `created_at`
+- **Indexes:** `UNIQUE(tenant_id, feature_key)`
 
 #### `deployment_manifests`
 
 Declarative infrastructure configurations per tenant runtime.
 
-* **Primary Key:** `manifest_id` (UUIDv7)
-* **Columns:** `manifest_id`, `tenant_id`, `target_region`, `d1_binding_id`, `kv_namespace_id`, `r2_bucket_name`, `vectorize_index_id`, `version`, `created_at`
-* **Indexes:** `UNIQUE(tenant_id, version)`
+- **Primary Key:** `manifest_id` (UUIDv7)
+- **Columns:** `manifest_id`, `tenant_id`, `target_region`, `d1_binding_id`, `kv_namespace_id`, `r2_bucket_name`, `vectorize_index_id`, `version`, `created_at`
+- **Indexes:** `UNIQUE(tenant_id, version)`
 
 #### `connector_catalog`
 
 Canonical source of truth for third-party integrations available platform-wide.
 
-* **Primary Key:** `connector_key` (TEXT)
-* **Columns:** `connector_key`, `version`, `display_name`, `category`, `developer_id`, `auth_type` (`OAUTH2`, `API_KEY`, `MTLS`), `spec_json`, `is_published`, `created_at`
-* **Indexes:** `INDEX(category, is_published)`
+- **Primary Key:** `connector_key` (TEXT)
+- **Columns:** `connector_key`, `version`, `display_name`, `category`, `developer_id`, `auth_type` (`OAUTH2`, `API_KEY`, `MTLS`), `spec_json`, `is_published`, `created_at`
+- **Indexes:** `INDEX(category, is_published)`
 
 #### `plugin_catalog`
 
 Platform extensions and Workbench surface plugins.
 
-* **Primary Key:** `plugin_key` (TEXT)
-* **Columns:** `plugin_key`, `version`, `display_name`, `ui_entrypoint_url`, `manifest_json`, `is_published`, `created_at`
-* **Indexes:** `UNIQUE(plugin_key, version)`
+- **Primary Key:** `plugin_key` (TEXT)
+- **Columns:** `plugin_key`, `version`, `display_name`, `ui_entrypoint_url`, `manifest_json`, `is_published`, `created_at`
+- **Indexes:** `UNIQUE(plugin_key, version)`
 
 #### `mcp_catalog`
 
 Catalog of versioned Model Context Protocol tools, prompts, and resources.
 
-* **Primary Key:** `mcp_catalog_id` (UUIDv7)
-* **Columns:** `mcp_catalog_id`, `tool_key`, `semantic_version`, `description`, `input_schema_json`, `output_schema_json`, `is_system`, `created_at`
-* **Indexes:** `UNIQUE(tool_key, semantic_version)`
+- **Primary Key:** `mcp_catalog_id` (UUIDv7)
+- **Columns:** `mcp_catalog_id`, `tool_key`, `semantic_version`, `description`, `input_schema_json`, `output_schema_json`, `is_system`, `created_at`
+- **Indexes:** `UNIQUE(tool_key, semantic_version)`
 
 #### `platform_policies`
 
 Global governance base rules applied across all tenant runtimes.
 
-* **Primary Key:** `policy_id` (UUIDv7)
-* **Columns:** `policy_id`, `policy_code`, `enforcement_level` (`MANDATORY`, `ADVISORY`), `rule_definition_json`, `created_at`, `updated_at`
-* **Indexes:** `UNIQUE(policy_code)`
+- **Primary Key:** `policy_id` (UUIDv7)
+- **Columns:** `policy_id`, `policy_code`, `enforcement_level` (`MANDATORY`, `ADVISORY`), `rule_definition_json`, `created_at`, `updated_at`
+- **Indexes:** `UNIQUE(policy_code)`
 
 #### `schema_versions`
 
 Fleet migration control state.
 
-* **Primary Key:** `version_id` (BIGINT AUTOINCREMENT)
-* **Columns:** `version_id`, `target_component` (`NEON`, `D1`), `migration_name`, `checksum`, `applied_at`
-* **Indexes:** `UNIQUE(target_component, migration_name)`
+- **Primary Key:** `version_id` (BIGINT AUTOINCREMENT)
+- **Columns:** `version_id`, `target_component` (`NEON`, `D1`), `migration_name`, `checksum`, `applied_at`
+- **Indexes:** `UNIQUE(target_component, migration_name)`
 
 #### `usage_rollups`
 
 Aggregated resource consumption metrics per tenant for billing and quota limits.
 
-* **Primary Key:** `rollup_id` (UUIDv7)
-* **Columns:** `rollup_id`, `tenant_id`, `period_timestamp`, `metric_key`, `metric_value`, `created_at`
-* **Indexes:** `INDEX(tenant_id, period_timestamp, metric_key)`
+- **Primary Key:** `rollup_id` (UUIDv7)
+- **Columns:** `rollup_id`, `tenant_id`, `period_timestamp`, `metric_key`, `metric_value`, `created_at`
+- **Indexes:** `INDEX(tenant_id, period_timestamp, metric_key)`
 
 #### `tenant_runtime_registry`
 
 Low-latency mapping table for routing edge traffic to physical storage instances.
 
-* **Primary Key:** `tenant_id` (UUIDv7)
-* **Columns:** `tenant_id`, `d1_database_id`, `dispatch_namespace`, `edge_routing_key`, `updated_at`
-* **Indexes:** `UNIQUE(tenant_id)`
+- **Primary Key:** `tenant_id` (UUIDv7)
+- **Columns:** `tenant_id`, `d1_database_id`, `dispatch_namespace`, `edge_routing_key`, `updated_at`
+- **Indexes:** `UNIQUE(tenant_id)`
 
 ---
 
@@ -10142,129 +10110,129 @@ Low-latency mapping table for routing edge traffic to physical storage instances
 
 #### Core Identity & Access Management
 
-* **`workspaces`**: `workspace_id` (TEXT PK), `name`, `slug`, `created_at`
-* **`users`**: `user_id` (TEXT PK), `email`, `display_name`, `avatar_url`, `status`, `created_at`
-* **`memberships`**: `membership_id` (TEXT PK), `workspace_id`, `user_id`, `status`, `joined_at` — *INDEX(workspace_id, user_id)*
-* **`roles`**: `role_id` (TEXT PK), `role_key`, `workspace_id`, `description`, `is_custom` — *INDEX(workspace_id)*
-* **`permissions`**: `permission_id` (TEXT PK), `role_id`, `action`, `resource_pattern` — *INDEX(role_id)*
+- **`workspaces`**: `workspace_id` (TEXT PK), `name`, `slug`, `created_at`
+- **`users`**: `user_id` (TEXT PK), `email`, `display_name`, `avatar_url`, `status`, `created_at`
+- **`memberships`**: `membership_id` (TEXT PK), `workspace_id`, `user_id`, `status`, `joined_at` — _INDEX(workspace_id, user_id)_
+- **`roles`**: `role_id` (TEXT PK), `role_key`, `workspace_id`, `description`, `is_custom` — _INDEX(workspace_id)_
+- **`permissions`**: `permission_id` (TEXT PK), `role_id`, `action`, `resource_pattern` — _INDEX(role_id)_
 
 #### Entity Graph & Spine Topology
 
-* **`entity_spine`**: `entity_id` (TEXT PK), `workspace_id`, `entity_type`, `canonical_name`, `external_id_primary`, `created_at`, `updated_at` — *INDEX(workspace_id, entity_type)*
-* **`external_identities`**: `id` (TEXT PK), `entity_id`, `connector_key`, `external_system_id`, `raw_payload_hash`, `last_synced_at` — *INDEX(connector_key, external_system_id)*
-* **`spine_relationships`**: `relationship_id` (TEXT PK), `source_entity_id`, `target_entity_id`, `relationship_type`, `weight`, `created_at` — *INDEX(source_entity_id, relationship_type)*
-* **`entity_versions`**: `version_id` (TEXT PK), `entity_id`, `version_number`, `state_snapshot_json`, `created_at` — *INDEX(entity_id, version_number)*
-* **`timeline_events`**: `event_id` (TEXT PK), `entity_id`, `workspace_id`, `event_type`, `payload_json`, `occurred_at` — *INDEX(entity_id, occurred_at)*
+- **`entity_spine`**: `entity_id` (TEXT PK), `workspace_id`, `entity_type`, `canonical_name`, `external_id_primary`, `created_at`, `updated_at` — _INDEX(workspace_id, entity_type)_
+- **`external_identities`**: `id` (TEXT PK), `entity_id`, `connector_key`, `external_system_id`, `raw_payload_hash`, `last_synced_at` — _INDEX(connector_key, external_system_id)_
+- **`spine_relationships`**: `relationship_id` (TEXT PK), `source_entity_id`, `target_entity_id`, `relationship_type`, `weight`, `created_at` — _INDEX(source_entity_id, relationship_type)_
+- **`entity_versions`**: `version_id` (TEXT PK), `entity_id`, `version_number`, `state_snapshot_json`, `created_at` — _INDEX(entity_id, version_number)_
+- **`timeline_events`**: `event_id` (TEXT PK), `entity_id`, `workspace_id`, `event_type`, `payload_json`, `occurred_at` — _INDEX(entity_id, occurred_at)_
 
 #### Work & Governance Engine
 
-* **`tasks`**: `task_id` (TEXT PK), `workspace_id`, `title`, `status`, `priority`, `created_at`
-* **`work_items`**: `work_item_id` (TEXT PK), `task_id`, `item_type`, `state_json`, `created_at`
-* **`assignments`**: `assignment_id` (TEXT PK), `work_item_id`, `assignee_id`, `assignee_type` (`USER`, `AGENT`), `assigned_at`
-* **`proposals`**: `proposal_id` (TEXT PK), `workspace_id`, `proposed_by_actor_id`, `target_capability`, `payload_json`, `status`, `created_at`
-* **`approvals`**: `approval_id` (TEXT PK), `proposal_id`, `status`, `requested_at`, `decided_at`, `decided_by_actor_id`, `evidence_ref`
-* **`signals`**: `signal_id` (TEXT PK), `workspace_id`, `source`, `signal_type`, `payload_json`, `detected_at`
-* **`policies`**: `policy_id` (TEXT PK), `workspace_id`, `policy_code`, `rules_json`, `is_active`, `updated_at`
+- **`tasks`**: `task_id` (TEXT PK), `workspace_id`, `title`, `status`, `priority`, `created_at`
+- **`work_items`**: `work_item_id` (TEXT PK), `task_id`, `item_type`, `state_json`, `created_at`
+- **`assignments`**: `assignment_id` (TEXT PK), `work_item_id`, `assignee_id`, `assignee_type` (`USER`, `AGENT`), `assigned_at`
+- **`proposals`**: `proposal_id` (TEXT PK), `workspace_id`, `proposed_by_actor_id`, `target_capability`, `payload_json`, `status`, `created_at`
+- **`approvals`**: `approval_id` (TEXT PK), `proposal_id`, `status`, `requested_at`, `decided_at`, `decided_by_actor_id`, `evidence_ref`
+- **`signals`**: `signal_id` (TEXT PK), `workspace_id`, `source`, `signal_type`, `payload_json`, `detected_at`
+- **`policies`**: `policy_id` (TEXT PK), `workspace_id`, `policy_code`, `rules_json`, `is_active`, `updated_at`
 
 #### Communication & Knowledge Subsystem
 
-* **`communication_threads`**: `thread_id` (TEXT PK), `workspace_id`, `subject`, `channel_type`, `created_at`
-* **`messages`**: `message_id` (TEXT PK), `thread_id`, `sender_id`, `body`, `sent_at` — *INDEX(thread_id, sent_at)*
-* **`calendar_events`**: `event_id` (TEXT PK), `workspace_id`, `title`, `start_at`, `end_at`
-* **`meetings`**: `meeting_id` (TEXT PK), `calendar_event_id`, `recording_r2_ref`, `summary_json`
-* **`calls`**: `call_id` (TEXT PK), `workspace_id`, `status`, `started_at`, `ended_at`
-* **`documents`**: `document_id` (TEXT PK), `workspace_id`, `title`, `current_version_id`, `created_at`
-* **`notes`**: `note_id` (TEXT PK), `workspace_id`, `parent_entity_id`, `content`, `created_at`
-* **`knowledge_articles`**: `article_id` (TEXT PK), `workspace_id`, `title`, `content_r2_ref`, `vector_status`
+- **`communication_threads`**: `thread_id` (TEXT PK), `workspace_id`, `subject`, `channel_type`, `created_at`
+- **`messages`**: `message_id` (TEXT PK), `thread_id`, `sender_id`, `body`, `sent_at` — _INDEX(thread_id, sent_at)_
+- **`calendar_events`**: `event_id` (TEXT PK), `workspace_id`, `title`, `start_at`, `end_at`
+- **`meetings`**: `meeting_id` (TEXT PK), `calendar_event_id`, `recording_r2_ref`, `summary_json`
+- **`calls`**: `call_id` (TEXT PK), `workspace_id`, `status`, `started_at`, `ended_at`
+- **`documents`**: `document_id` (TEXT PK), `workspace_id`, `title`, `current_version_id`, `created_at`
+- **`notes`**: `note_id` (TEXT PK), `workspace_id`, `parent_entity_id`, `content`, `created_at`
+- **`knowledge_articles`**: `article_id` (TEXT PK), `workspace_id`, `title`, `content_r2_ref`, `vector_status`
 
 #### Agent Memory & Context State
 
-* **`memory_entries`**: `memory_id` (TEXT PK), `workspace_id`, `agent_id`, `memory_type` (`EPISODIC`, `SEMANTIC`, `PROCEDURAL`), `content_json`, `importance_score`, `created_at` — *INDEX(workspace_id, agent_id, memory_type)*
-* **`memory_promotion_requests`**: `request_id` (TEXT PK), `memory_id`, `proposed_tier`, `reasoning`, `status`, `created_at`
-* **`continuity_ledger`**: `ledger_id` (TEXT PK), `agent_id`, `sequence_number`, `state_hash`, `delta_json`, `created_at` — *INDEX(agent_id, sequence_number)*
-* **`conversation_sessions`**: `session_id` (TEXT PK), `workspace_id`, `user_id`, `channel`, `created_at`
-* **`agent_sessions`**: `agent_session_id` (TEXT PK), `conversation_session_id`, `agent_id`, `state`, `created_at`
-* **`continuity_contexts`**: `context_id` (TEXT PK), `agent_session_id`, `active_frame_json`, `token_count`, `updated_at`
+- **`memory_entries`**: `memory_id` (TEXT PK), `workspace_id`, `agent_id`, `memory_type` (`EPISODIC`, `SEMANTIC`, `PROCEDURAL`), `content_json`, `importance_score`, `created_at` — _INDEX(workspace_id, agent_id, memory_type)_
+- **`memory_promotion_requests`**: `request_id` (TEXT PK), `memory_id`, `proposed_tier`, `reasoning`, `status`, `created_at`
+- **`continuity_ledger`**: `ledger_id` (TEXT PK), `agent_id`, `sequence_number`, `state_hash`, `delta_json`, `created_at` — _INDEX(agent_id, sequence_number)_
+- **`conversation_sessions`**: `session_id` (TEXT PK), `workspace_id`, `user_id`, `channel`, `created_at`
+- **`agent_sessions`**: `agent_session_id` (TEXT PK), `conversation_session_id`, `agent_id`, `state`, `created_at`
+- **`continuity_contexts`**: `context_id` (TEXT PK), `agent_session_id`, `active_frame_json`, `token_count`, `updated_at`
 
 #### Capability & Integration Bindings
 
-* **`tenant_connections`**: `connection_id` (TEXT PK), `connector_key`, `status`, `credentials_vault_ref`, `created_at`
-* **`capability_registry`**: `capability_key` (TEXT PK), `connection_id`, `version`, `schema_json`
-* **`capability_grants`**: `grant_id` (TEXT PK), `capability_key`, `role_id`, `conditions_json`
-* **`capability_invocations`**: `invocation_id` (TEXT PK), `capability_key`, `actor_id`, `status`, `executed_at`
-* **`mcp_bindings`**: `binding_id` (TEXT PK), `mcp_catalog_id`, `workspace_id`, `configuration_json`
-* **`projection_manifests`**: `manifest_id` (TEXT PK), `view_key`, `version`, `query_template`
-* **`view_registry`**: `view_key` (TEXT PK), `workspace_id`, `last_materialized_at`, `status`
+- **`tenant_connections`**: `connection_id` (TEXT PK), `connector_key`, `status`, `credentials_vault_ref`, `created_at`
+- **`capability_registry`**: `capability_key` (TEXT PK), `connection_id`, `version`, `schema_json`
+- **`capability_grants`**: `grant_id` (TEXT PK), `capability_key`, `role_id`, `conditions_json`
+- **`capability_invocations`**: `invocation_id` (TEXT PK), `capability_key`, `actor_id`, `status`, `executed_at`
+- **`mcp_bindings`**: `binding_id` (TEXT PK), `mcp_catalog_id`, `workspace_id`, `configuration_json`
+- **`projection_manifests`**: `manifest_id` (TEXT PK), `view_key`, `version`, `query_template`
+- **`view_registry`**: `view_key` (TEXT PK), `workspace_id`, `last_materialized_at`, `status`
 
 #### Evidence, Reconciliation & Operations
 
-* **`source_links`**: `link_id` (TEXT PK), `entity_id`, `source_type`, `source_url`, `created_at`
-* **`intelligence_evidence`**: `evidence_id` (TEXT PK), `workspace_id`, `r2_object_key`, `checksum_sha256`, `created_at`
-* **`audit_events`**: `audit_id` (TEXT PK), `workspace_id`, `actor_id`, `action`, `resource`, `payload_json`, `timestamp` — *INDEX(workspace_id, timestamp)*
-* **`entity_sync_state`**: `sync_id` (TEXT PK), `connection_id`, `entity_type`, `watermark_cursor`, `last_sync_at`
-* **`reconciliation_runs`**: See explicit schema definition in **Section 5**.
+- **`source_links`**: `link_id` (TEXT PK), `entity_id`, `source_type`, `source_url`, `created_at`
+- **`intelligence_evidence`**: `evidence_id` (TEXT PK), `workspace_id`, `r2_object_key`, `checksum_sha256`, `created_at`
+- **`audit_events`**: `audit_id` (TEXT PK), `workspace_id`, `actor_id`, `action`, `resource`, `payload_json`, `timestamp` — _INDEX(workspace_id, timestamp)_
+- **`entity_sync_state`**: `sync_id` (TEXT PK), `connection_id`, `entity_type`, `watermark_cursor`, `last_sync_at`
+- **`reconciliation_runs`**: See explicit schema definition in **Section 5**.
 
 ---
 
 ### 1.4 Comprehensive Authority Matrix
 
-| Storage Layer | Table Name | Owner Service | Read Authority | Write Authority | Mutation Path | Tenant Boundary | Workspace Boundary | Append-Only Status | Retention Policy | Evidence Requirement | Reconciliation Requirement |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Neon** | `tenants` | TenantService | PlatformGateway, IdentityService | TenantService | TenantService Internal API | Native (`tenant_id`) | N/A | Mutable | Indefinite | Required for Delete | No |
-| **Neon** | `organizations` | IdentityService | IdentityService, TenantService | IdentityService | IdentityService API | Multi-Tenant | N/A | Mutable | Indefinite | Audit Event | No |
-| **Neon** | `subscriptions` | TenantService | TenantService, PlatformGateway | TenantService | Webhook / Billing Sync | Native (`tenant_id`) | N/A | Mutable | Legal (7 yrs) | Financial Event | No |
-| **Neon** | `entitlements` | GovernanceService | All Services | GovernanceService | Governance Control Panel | Native (`tenant_id`) | N/A | Mutable | Duration of Sub | Policy Artifact | No |
-| **Neon** | `deployment_manifests` | TenantService | TenantService, Orchestration | TenantService | Infra Pipeline | Native (`tenant_id`) | N/A | Append-Only (Versioned) | Indefinite | Infra Audit Log | No |
-| **Neon** | `connector_catalog` | MarketplaceService | All Services | MarketplaceService | Marketplace Publisher API | Global | N/A | Versioned | Indefinite | Package Verification | No |
-| **Neon** | `plugin_catalog` | MarketplaceService | All Services | MarketplaceService | Marketplace Publisher API | Global | N/A | Versioned | Indefinite | Package Verification | No |
-| **Neon** | `mcp_catalog` | MarketplaceService | All Services | MarketplaceService | Marketplace Publisher API | Global | N/A | Versioned | Indefinite | Schema Signature | No |
-| **Neon** | `platform_policies` | GovernanceService | GovernanceService, Execution | GovernanceService | Admin CLI / Governance API | Global | N/A | Versioned | Indefinite | Policy Sign-off | No |
-| **Neon** | `schema_versions` | TenantService | TenantService, Migration Engine | TenantService | Migration Pipeline | Global | N/A | Append-Only | Indefinite | System Log | No |
-| **Neon** | `usage_rollups` | AuditService | TenantService, Billing | AuditService | Metrics Processor Queue | Native (`tenant_id`) | N/A | Append-Only | 3 Years | Billing Telemetry | No |
-| **Neon** | `tenant_runtime_registry` | TenantService | PlatformGateway | TenantService | Tenant Provisioner | Native (`tenant_id`) | N/A | Mutable | Immediate Cleanup | Infra Log | No |
-| **D1** | `workspaces` | TenantService | Workspace Users, Platform | TenantService | Tenant Admin API | Database Boundary | Native (`workspace_id`) | Mutable | Indefinite | Audit Event | No |
-| **D1** | `users` | IdentityService | Workspace Members | IdentityService | Identity Sync / Auth Flow | Database Boundary | Cross-Workspace | Mutable | Soft-Delete 90d | Identity Claim | No |
-| **D1** | `memberships` | IdentityService | Workspace Members | IdentityService | Workspace Admin API | Database Boundary | Native (`workspace_id`) | Mutable | Indefinite | Authorization Log | No |
-| **D1** | `roles` | IdentityService | Workspace Members | IdentityService | Role Governance API | Database Boundary | Native (`workspace_id`) | Mutable | Indefinite | Policy Signature | No |
-| **D1** | `permissions` | IdentityService | Workspace Members | IdentityService | Role Governance API | Database Boundary | Native via Role | Mutable | Indefinite | Policy Signature | No |
-| **D1** | `entity_spine` | SpineService | All Services | SpineService | Command Envelope -> Spine | Database Boundary | Native (`workspace_id`) | Mutable (Versioned) | Indefinite | Source Link Ref | Yes |
-| **D1** | `external_identities` | IntegrationService | SpineService, Integration | IntegrationService | Connector Ingestion Pipeline | Database Boundary | Via Spine Entity | Mutable | Linked to Entity | Raw External ID | Yes |
-| **D1** | `spine_relationships` | SpineService | All Services | SpineService | Resolution Engine / Command | Database Boundary | Via Source Entity | Mutable | Indefinite | Link Proof | Yes |
-| **D1** | `entity_versions` | SpineService | SpineService, Audit | SpineService | Entity Mutation Trigger | Database Boundary | Via Spine Entity | Append-Only | 1 Year | Full Delta Snapshot | No |
-| **D1** | `timeline_events` | ContextService | All Services | ContextService | Platform Event Bus Handler | Database Boundary | Native (`workspace_id`) | Append-Only | 90 Days | Event Reference | No |
-| **D1** | `tasks` | ExecutionService | Workspace Members | ExecutionService | Command Envelope | Database Boundary | Native (`workspace_id`) | Mutable | 1 Year | Command Envelope | No |
-| **D1** | `work_items` | ExecutionService | Workspace Members | ExecutionService | Task Executor | Database Boundary | Via Task | Mutable | 1 Year | Command Envelope | No |
-| **D1** | `assignments` | ExecutionService | Assignee, Workspace | ExecutionService | Task Dispatcher | Database Boundary | Via Work Item | Mutable | Active State | Dispatch Log | No |
-| **D1** | `proposals` | GovernanceService | GovernanceService, Twin | GovernanceService | Agent / Twin Dispatch | Database Boundary | Native (`workspace_id`) | Mutable (Status) | 1 Year | Proposal Payload | Yes |
-| **D1** | `approvals` | GovernanceService | Governance, Projection API | GovernanceService | Governance Service API | Database Boundary | Via Proposal | Append-Only (Fields) | Indefinite | Evidence Snapshot | Yes |
-| **D1** | `signals` | DiscoveryService | Internal Services | DiscoveryService | Connector Event Ingestion | Database Boundary | Native (`workspace_id`) | Append-Only | 30 Days | Raw Signal Payload | Yes |
-| **D1** | `policies` | GovernanceService | Governance, Execution | GovernanceService | Governance Admin | Database Boundary | Native (`workspace_id`) | Versioned | Indefinite | Audit Snapshot | No |
-| **D1** | `communication_threads` | ContextService | Thread Participants | ContextService | Integration Ingester | Database Boundary | Native (`workspace_id`) | Mutable | Policy Defined | Sync Metadata | No |
-| **D1** | `messages` | ContextService | Thread Participants | ContextService | User / Agent / Sync | Database Boundary | Via Thread | Append-Only | Policy Defined | External Msg Ref | No |
-| **D1** | `calendar_events` | ContextService | Workspace Members | ContextService | Calendar Sync Engine | Database Boundary | Native (`workspace_id`) | Mutable | Policy Defined | iCal Reference | No |
-| **D1** | `meetings` | ContextService | Meeting Participants | ContextService | Meeting Ingester | Database Boundary | Via Calendar Event | Mutable | Policy Defined | R2 Recording Hash | No |
-| **D1** | `calls` | ContextService | Call Participants | ContextService | Voice Gateway | Database Boundary | Native (`workspace_id`) | Mutable | Policy Defined | Media Stream Ref | No |
-| **D1** | `documents` | KnowledgeService | Workspace Members | KnowledgeService | Knowledge Ingestion | Database Boundary | Native (`workspace_id`) | Mutable (Versioned) | Indefinite | R2 Storage Blob | No |
-| **D1** | `notes` | KnowledgeService | Workspace Members | KnowledgeService | Workbench User Editor | Database Boundary | Native (`workspace_id`) | Mutable | Indefinite | User Signature | No |
-| **D1** | `knowledge_articles` | KnowledgeService | Workspace Members | KnowledgeService | Knowledge Indexer | Database Boundary | Native (`workspace_id`) | Mutable | Indefinite | Vector Embed Ref | No |
-| **D1** | `memory_entries` | MemoryService | Agent Runtime | MemoryService | Memory Engine | Database Boundary | Native (`workspace_id`) | Append-Only | Dynamic Importance | Reflection Proof | No |
-| **D1** | `memory_promotion_requests` | MemoryService | Memory Service, Governance | MemoryService | Memory Consolidation Engine | Database Boundary | Via Memory Entry | Mutable (Status) | 90 Days | Reasoning Payload | No |
-| **D1** | `continuity_ledger` | ContinuityService | Agent Runtime | ContinuityService | Agent Execution Loop | Database Boundary | Via Agent | Append-Only | 30 Days | State Delta Hash | No |
-| **D1** | `conversation_sessions` | ContextService | Session Participants | ContextService | Platform Gateway | Database Boundary | Native (`workspace_id`) | Mutable | 90 Days | Session Token | No |
-| **D1** | `agent_sessions` | ContinuityService | Agent Runtime | ContinuityService | Agent Orchestrator | Database Boundary | Via Conv Session | Mutable | Active Run | State Snapshot | No |
-| **D1** | `continuity_contexts` | ContextService | Agent Runtime | ContextService | Context Window Manager | Database Boundary | Via Agent Session | Mutable | Active Run | Window Token Ref | No |
-| **D1** | `tenant_connections` | IntegrationService | Tenant Admin | IntegrationService | Marketplace OAuth Flow | Database Boundary | Tenant Global | Mutable | Indefinite | Vault Credential Ref | Yes |
-| **D1** | `capability_registry` | CapabilityService | Execution, Governance | CapabilityService | Connection Activation | Database Boundary | Via Connection | Versioned | Indefinite | Schema Hash | No |
-| **D1** | `capability_grants` | GovernanceService | Governance Engine | GovernanceService | Governance Admin | Database Boundary | Via Capability | Mutable | Indefinite | Role Binding Ref | No |
-| **D1** | `capability_invocations` | ExecutionService | Execution Engine, Audit | ExecutionService | Execution Engine | Database Boundary | Via Connection | Append-Only | 1 Year | Command Envelope | Yes |
-| **D1** | `mcp_bindings` | MarketplaceService | Agent Runtime | MarketplaceService | Tenant Marketplace Setup | Database Boundary | Native (`workspace_id`) | Mutable | Indefinite | MCP Catalog Ref | No |
-| **D1** | `projection_manifests` | ProjectionService | Projection API | ProjectionService | Developer Deployment | Database Boundary | Tenant Global | Versioned | Indefinite | Manifest Spec | No |
-| **D1** | `view_registry` | ProjectionService | Projection API | ProjectionService | Materialization Engine | Database Boundary | Native (`workspace_id`) | Mutable | Dynamic | Refresh Ref | No |
-| **D1** | `source_links` | EvidenceService | All Services | EvidenceService | Integration / Ingestion | Database Boundary | Via Entity | Immutable | Indefinite | URI Reference | Yes |
-| **D1** | `intelligence_evidence` | EvidenceService | Governance, Audit | EvidenceService | Evidence Service | Database Boundary | Native (`workspace_id`) | Immutable | 7 Years | R2 SHA-256 Hash | Yes |
-| **D1** | `audit_events` | AuditService | Workspace Admin, Auditor | AuditService | Platform Event Subsystem | Database Boundary | Native (`workspace_id`) | Immutable | 7 Years | Cryptographic Sig | No |
-| **D1** | `entity_sync_state` | ReconciliationService | Integration, Reconciler | ReconciliationService | Sync Pipeline Engine | Database Boundary | Via Connection | Mutable | Active Sync | Sync Cursor | Yes |
-| **D1** | `reconciliation_runs` | ReconciliationService | Governance, Workbench | ReconciliationService | Reconciliation Worker | Database Boundary | Native (`workspace_id`) | Mutable (Status) | 1 Year | Evidence Ref | **Mandatory** |
+| Storage Layer | Table Name                  | Owner Service         | Read Authority                   | Write Authority       | Mutation Path                | Tenant Boundary      | Workspace Boundary      | Append-Only Status      | Retention Policy   | Evidence Requirement | Reconciliation Requirement |
+| ------------- | --------------------------- | --------------------- | -------------------------------- | --------------------- | ---------------------------- | -------------------- | ----------------------- | ----------------------- | ------------------ | -------------------- | -------------------------- |
+| **Neon**      | `tenants`                   | TenantService         | PlatformGateway, IdentityService | TenantService         | TenantService Internal API   | Native (`tenant_id`) | N/A                     | Mutable                 | Indefinite         | Required for Delete  | No                         |
+| **Neon**      | `organizations`             | IdentityService       | IdentityService, TenantService   | IdentityService       | IdentityService API          | Multi-Tenant         | N/A                     | Mutable                 | Indefinite         | Audit Event          | No                         |
+| **Neon**      | `subscriptions`             | TenantService         | TenantService, PlatformGateway   | TenantService         | Webhook / Billing Sync       | Native (`tenant_id`) | N/A                     | Mutable                 | Legal (7 yrs)      | Financial Event      | No                         |
+| **Neon**      | `entitlements`              | GovernanceService     | All Services                     | GovernanceService     | Governance Control Panel     | Native (`tenant_id`) | N/A                     | Mutable                 | Duration of Sub    | Policy Artifact      | No                         |
+| **Neon**      | `deployment_manifests`      | TenantService         | TenantService, Orchestration     | TenantService         | Infra Pipeline               | Native (`tenant_id`) | N/A                     | Append-Only (Versioned) | Indefinite         | Infra Audit Log      | No                         |
+| **Neon**      | `connector_catalog`         | MarketplaceService    | All Services                     | MarketplaceService    | Marketplace Publisher API    | Global               | N/A                     | Versioned               | Indefinite         | Package Verification | No                         |
+| **Neon**      | `plugin_catalog`            | MarketplaceService    | All Services                     | MarketplaceService    | Marketplace Publisher API    | Global               | N/A                     | Versioned               | Indefinite         | Package Verification | No                         |
+| **Neon**      | `mcp_catalog`               | MarketplaceService    | All Services                     | MarketplaceService    | Marketplace Publisher API    | Global               | N/A                     | Versioned               | Indefinite         | Schema Signature     | No                         |
+| **Neon**      | `platform_policies`         | GovernanceService     | GovernanceService, Execution     | GovernanceService     | Admin CLI / Governance API   | Global               | N/A                     | Versioned               | Indefinite         | Policy Sign-off      | No                         |
+| **Neon**      | `schema_versions`           | TenantService         | TenantService, Migration Engine  | TenantService         | Migration Pipeline           | Global               | N/A                     | Append-Only             | Indefinite         | System Log           | No                         |
+| **Neon**      | `usage_rollups`             | AuditService          | TenantService, Billing           | AuditService          | Metrics Processor Queue      | Native (`tenant_id`) | N/A                     | Append-Only             | 3 Years            | Billing Telemetry    | No                         |
+| **Neon**      | `tenant_runtime_registry`   | TenantService         | PlatformGateway                  | TenantService         | Tenant Provisioner           | Native (`tenant_id`) | N/A                     | Mutable                 | Immediate Cleanup  | Infra Log            | No                         |
+| **D1**        | `workspaces`                | TenantService         | Workspace Users, Platform        | TenantService         | Tenant Admin API             | Database Boundary    | Native (`workspace_id`) | Mutable                 | Indefinite         | Audit Event          | No                         |
+| **D1**        | `users`                     | IdentityService       | Workspace Members                | IdentityService       | Identity Sync / Auth Flow    | Database Boundary    | Cross-Workspace         | Mutable                 | Soft-Delete 90d    | Identity Claim       | No                         |
+| **D1**        | `memberships`               | IdentityService       | Workspace Members                | IdentityService       | Workspace Admin API          | Database Boundary    | Native (`workspace_id`) | Mutable                 | Indefinite         | Authorization Log    | No                         |
+| **D1**        | `roles`                     | IdentityService       | Workspace Members                | IdentityService       | Role Governance API          | Database Boundary    | Native (`workspace_id`) | Mutable                 | Indefinite         | Policy Signature     | No                         |
+| **D1**        | `permissions`               | IdentityService       | Workspace Members                | IdentityService       | Role Governance API          | Database Boundary    | Native via Role         | Mutable                 | Indefinite         | Policy Signature     | No                         |
+| **D1**        | `entity_spine`              | SpineService          | All Services                     | SpineService          | Command Envelope -> Spine    | Database Boundary    | Native (`workspace_id`) | Mutable (Versioned)     | Indefinite         | Source Link Ref      | Yes                        |
+| **D1**        | `external_identities`       | IntegrationService    | SpineService, Integration        | IntegrationService    | Connector Ingestion Pipeline | Database Boundary    | Via Spine Entity        | Mutable                 | Linked to Entity   | Raw External ID      | Yes                        |
+| **D1**        | `spine_relationships`       | SpineService          | All Services                     | SpineService          | Resolution Engine / Command  | Database Boundary    | Via Source Entity       | Mutable                 | Indefinite         | Link Proof           | Yes                        |
+| **D1**        | `entity_versions`           | SpineService          | SpineService, Audit              | SpineService          | Entity Mutation Trigger      | Database Boundary    | Via Spine Entity        | Append-Only             | 1 Year             | Full Delta Snapshot  | No                         |
+| **D1**        | `timeline_events`           | ContextService        | All Services                     | ContextService        | Platform Event Bus Handler   | Database Boundary    | Native (`workspace_id`) | Append-Only             | 90 Days            | Event Reference      | No                         |
+| **D1**        | `tasks`                     | ExecutionService      | Workspace Members                | ExecutionService      | Command Envelope             | Database Boundary    | Native (`workspace_id`) | Mutable                 | 1 Year             | Command Envelope     | No                         |
+| **D1**        | `work_items`                | ExecutionService      | Workspace Members                | ExecutionService      | Task Executor                | Database Boundary    | Via Task                | Mutable                 | 1 Year             | Command Envelope     | No                         |
+| **D1**        | `assignments`               | ExecutionService      | Assignee, Workspace              | ExecutionService      | Task Dispatcher              | Database Boundary    | Via Work Item           | Mutable                 | Active State       | Dispatch Log         | No                         |
+| **D1**        | `proposals`                 | GovernanceService     | GovernanceService, Twin          | GovernanceService     | Agent / Twin Dispatch        | Database Boundary    | Native (`workspace_id`) | Mutable (Status)        | 1 Year             | Proposal Payload     | Yes                        |
+| **D1**        | `approvals`                 | GovernanceService     | Governance, Projection API       | GovernanceService     | Governance Service API       | Database Boundary    | Via Proposal            | Append-Only (Fields)    | Indefinite         | Evidence Snapshot    | Yes                        |
+| **D1**        | `signals`                   | DiscoveryService      | Internal Services                | DiscoveryService      | Connector Event Ingestion    | Database Boundary    | Native (`workspace_id`) | Append-Only             | 30 Days            | Raw Signal Payload   | Yes                        |
+| **D1**        | `policies`                  | GovernanceService     | Governance, Execution            | GovernanceService     | Governance Admin             | Database Boundary    | Native (`workspace_id`) | Versioned               | Indefinite         | Audit Snapshot       | No                         |
+| **D1**        | `communication_threads`     | ContextService        | Thread Participants              | ContextService        | Integration Ingester         | Database Boundary    | Native (`workspace_id`) | Mutable                 | Policy Defined     | Sync Metadata        | No                         |
+| **D1**        | `messages`                  | ContextService        | Thread Participants              | ContextService        | User / Agent / Sync          | Database Boundary    | Via Thread              | Append-Only             | Policy Defined     | External Msg Ref     | No                         |
+| **D1**        | `calendar_events`           | ContextService        | Workspace Members                | ContextService        | Calendar Sync Engine         | Database Boundary    | Native (`workspace_id`) | Mutable                 | Policy Defined     | iCal Reference       | No                         |
+| **D1**        | `meetings`                  | ContextService        | Meeting Participants             | ContextService        | Meeting Ingester             | Database Boundary    | Via Calendar Event      | Mutable                 | Policy Defined     | R2 Recording Hash    | No                         |
+| **D1**        | `calls`                     | ContextService        | Call Participants                | ContextService        | Voice Gateway                | Database Boundary    | Native (`workspace_id`) | Mutable                 | Policy Defined     | Media Stream Ref     | No                         |
+| **D1**        | `documents`                 | KnowledgeService      | Workspace Members                | KnowledgeService      | Knowledge Ingestion          | Database Boundary    | Native (`workspace_id`) | Mutable (Versioned)     | Indefinite         | R2 Storage Blob      | No                         |
+| **D1**        | `notes`                     | KnowledgeService      | Workspace Members                | KnowledgeService      | Workbench User Editor        | Database Boundary    | Native (`workspace_id`) | Mutable                 | Indefinite         | User Signature       | No                         |
+| **D1**        | `knowledge_articles`        | KnowledgeService      | Workspace Members                | KnowledgeService      | Knowledge Indexer            | Database Boundary    | Native (`workspace_id`) | Mutable                 | Indefinite         | Vector Embed Ref     | No                         |
+| **D1**        | `memory_entries`            | MemoryService         | Agent Runtime                    | MemoryService         | Memory Engine                | Database Boundary    | Native (`workspace_id`) | Append-Only             | Dynamic Importance | Reflection Proof     | No                         |
+| **D1**        | `memory_promotion_requests` | MemoryService         | Memory Service, Governance       | MemoryService         | Memory Consolidation Engine  | Database Boundary    | Via Memory Entry        | Mutable (Status)        | 90 Days            | Reasoning Payload    | No                         |
+| **D1**        | `continuity_ledger`         | ContinuityService     | Agent Runtime                    | ContinuityService     | Agent Execution Loop         | Database Boundary    | Via Agent               | Append-Only             | 30 Days            | State Delta Hash     | No                         |
+| **D1**        | `conversation_sessions`     | ContextService        | Session Participants             | ContextService        | Platform Gateway             | Database Boundary    | Native (`workspace_id`) | Mutable                 | 90 Days            | Session Token        | No                         |
+| **D1**        | `agent_sessions`            | ContinuityService     | Agent Runtime                    | ContinuityService     | Agent Orchestrator           | Database Boundary    | Via Conv Session        | Mutable                 | Active Run         | State Snapshot       | No                         |
+| **D1**        | `continuity_contexts`       | ContextService        | Agent Runtime                    | ContextService        | Context Window Manager       | Database Boundary    | Via Agent Session       | Mutable                 | Active Run         | Window Token Ref     | No                         |
+| **D1**        | `tenant_connections`        | IntegrationService    | Tenant Admin                     | IntegrationService    | Marketplace OAuth Flow       | Database Boundary    | Tenant Global           | Mutable                 | Indefinite         | Vault Credential Ref | Yes                        |
+| **D1**        | `capability_registry`       | CapabilityService     | Execution, Governance            | CapabilityService     | Connection Activation        | Database Boundary    | Via Connection          | Versioned               | Indefinite         | Schema Hash          | No                         |
+| **D1**        | `capability_grants`         | GovernanceService     | Governance Engine                | GovernanceService     | Governance Admin             | Database Boundary    | Via Capability          | Mutable                 | Indefinite         | Role Binding Ref     | No                         |
+| **D1**        | `capability_invocations`    | ExecutionService      | Execution Engine, Audit          | ExecutionService      | Execution Engine             | Database Boundary    | Via Connection          | Append-Only             | 1 Year             | Command Envelope     | Yes                        |
+| **D1**        | `mcp_bindings`              | MarketplaceService    | Agent Runtime                    | MarketplaceService    | Tenant Marketplace Setup     | Database Boundary    | Native (`workspace_id`) | Mutable                 | Indefinite         | MCP Catalog Ref      | No                         |
+| **D1**        | `projection_manifests`      | ProjectionService     | Projection API                   | ProjectionService     | Developer Deployment         | Database Boundary    | Tenant Global           | Versioned               | Indefinite         | Manifest Spec        | No                         |
+| **D1**        | `view_registry`             | ProjectionService     | Projection API                   | ProjectionService     | Materialization Engine       | Database Boundary    | Native (`workspace_id`) | Mutable                 | Dynamic            | Refresh Ref          | No                         |
+| **D1**        | `source_links`              | EvidenceService       | All Services                     | EvidenceService       | Integration / Ingestion      | Database Boundary    | Via Entity              | Immutable               | Indefinite         | URI Reference        | Yes                        |
+| **D1**        | `intelligence_evidence`     | EvidenceService       | Governance, Audit                | EvidenceService       | Evidence Service             | Database Boundary    | Native (`workspace_id`) | Immutable               | 7 Years            | R2 SHA-256 Hash      | Yes                        |
+| **D1**        | `audit_events`              | AuditService          | Workspace Admin, Auditor         | AuditService          | Platform Event Subsystem     | Database Boundary    | Native (`workspace_id`) | Immutable               | 7 Years            | Cryptographic Sig    | No                         |
+| **D1**        | `entity_sync_state`         | ReconciliationService | Integration, Reconciler          | ReconciliationService | Sync Pipeline Engine         | Database Boundary    | Via Connection          | Mutable                 | Active Sync        | Sync Cursor          | Yes                        |
+| **D1**        | `reconciliation_runs`       | ReconciliationService | Governance, Workbench            | ReconciliationService | Reconciliation Worker        | Database Boundary    | Native (`workspace_id`) | Mutable (Status)        | 1 Year             | Evidence Ref         | **Mandatory**              |
 
 ---
 
@@ -10300,267 +10268,267 @@ Every service exposes isolated commands, queries, emitted events, and consumed e
 
 ### 2.1 IdentityService
 
-* **Commands:** `CreateUser`, `UpdateUserProfile`, `AssignWorkspaceRole`, `RevokeWorkspaceRole`
-* **Queries:** `GetUserById`, `ListWorkspaceMembers`, `ValidateSession`, `GetActorPermissions`
-* **Events Emitted:** `identity.user_created`, `identity.role_assigned`, `identity.role_revoked`
-* **Events Consumed:** `tenant.created`
-* **Storage Ownership:** D1 (`users`, `memberships`, `roles`, `permissions`)
-* **Idempotency Boundary:** `actorId` + `action` + `idempotencyKey`
-* **Authorization Boundary:** `tenant_id` + `workspace_id`
-* **Failure Semantics:** Rejection on permission conflict; atomic rollback of role bindings.
-* **Audit Obligations:** Log all permission and role mutations with target actor and issuing identity.
+- **Commands:** `CreateUser`, `UpdateUserProfile`, `AssignWorkspaceRole`, `RevokeWorkspaceRole`
+- **Queries:** `GetUserById`, `ListWorkspaceMembers`, `ValidateSession`, `GetActorPermissions`
+- **Events Emitted:** `identity.user_created`, `identity.role_assigned`, `identity.role_revoked`
+- **Events Consumed:** `tenant.created`
+- **Storage Ownership:** D1 (`users`, `memberships`, `roles`, `permissions`)
+- **Idempotency Boundary:** `actorId` + `action` + `idempotencyKey`
+- **Authorization Boundary:** `tenant_id` + `workspace_id`
+- **Failure Semantics:** Rejection on permission conflict; atomic rollback of role bindings.
+- **Audit Obligations:** Log all permission and role mutations with target actor and issuing identity.
 
 ---
 
 ### 2.2 TenantService
 
-* **Commands:** `ProvisionTenant`, `SuspendTenant`, `UpdateTenantSubscription`, `ApplyDeploymentManifest`
-* **Queries:** `GetTenantMetadata`, `GetDeploymentManifest`, `GetTenantUsageRollup`
-* **Events Emitted:** `tenant.created`, `tenant.runtime_provisioned`, `tenant.suspended`
-* **Events Consumed:** None (Root Control Plane Authority)
-* **Storage Ownership:** Neon (`tenants`, `subscriptions`, `entitlements`, `deployment_manifests`, `tenant_runtime_registry`, `schema_versions`)
-* **Idempotency Boundary:** `tenantId`
-* **Authorization Boundary:** Global Platform Admin
-* **Failure Semantics:** Hard failure triggers automated platform cleanup of Cloudflare resources.
-* **Audit Obligations:** Log all status lifecycle events and entitlement changes.
+- **Commands:** `ProvisionTenant`, `SuspendTenant`, `UpdateTenantSubscription`, `ApplyDeploymentManifest`
+- **Queries:** `GetTenantMetadata`, `GetDeploymentManifest`, `GetTenantUsageRollup`
+- **Events Emitted:** `tenant.created`, `tenant.runtime_provisioned`, `tenant.suspended`
+- **Events Consumed:** None (Root Control Plane Authority)
+- **Storage Ownership:** Neon (`tenants`, `subscriptions`, `entitlements`, `deployment_manifests`, `tenant_runtime_registry`, `schema_versions`)
+- **Idempotency Boundary:** `tenantId`
+- **Authorization Boundary:** Global Platform Admin
+- **Failure Semantics:** Hard failure triggers automated platform cleanup of Cloudflare resources.
+- **Audit Obligations:** Log all status lifecycle events and entitlement changes.
 
 ---
 
 ### 2.3 ConnectionService / IntegrationService
 
-* **Commands:** `InitiateConnection`, `CompleteOAuthFlow`, `RevokeConnection`, `RefreshConnectionCredentials`
-* **Queries:** `GetConnectionStatus`, `ListActiveConnections`, `GetConnectionCredentials` (Internal Only)
-* **Events Emitted:** `connection.discovered`, `connection.activated`, `connection.reauthorization_required`, `connection.degraded`, `connection.revoked`
-* **Events Consumed:** `tenant.suspended`
-* **Storage Ownership:** D1 (`tenant_connections`, `entity_sync_state`)
-* **Idempotency Boundary:** `connectionId` + `idempotencyKey`
-* **Authorization Boundary:** `workspace_id` (Admin scope)
-* **Failure Semantics:** Token rotation failure transitions state to `connection.degraded`.
-* **Audit Obligations:** Log connection status transitions and secret references (never raw credentials).
+- **Commands:** `InitiateConnection`, `CompleteOAuthFlow`, `RevokeConnection`, `RefreshConnectionCredentials`
+- **Queries:** `GetConnectionStatus`, `ListActiveConnections`, `GetConnectionCredentials` (Internal Only)
+- **Events Emitted:** `connection.discovered`, `connection.activated`, `connection.reauthorization_required`, `connection.degraded`, `connection.revoked`
+- **Events Consumed:** `tenant.suspended`
+- **Storage Ownership:** D1 (`tenant_connections`, `entity_sync_state`)
+- **Idempotency Boundary:** `connectionId` + `idempotencyKey`
+- **Authorization Boundary:** `workspace_id` (Admin scope)
+- **Failure Semantics:** Token rotation failure transitions state to `connection.degraded`.
+- **Audit Obligations:** Log connection status transitions and secret references (never raw credentials).
 
 ---
 
 ### 2.4 MarketplaceService
 
-* **Commands:** `PublishConnector`, `PublishPlugin`, `PublishMcpTool`, `BindMcpToolToWorkspace`
-* **Queries:** `SearchCatalog`, `GetConnectorSpec`, `GetMcpToolSchema`, `ListWorkspaceMcpBindings`
-* **Events Emitted:** `marketplace.item_published`, `marketplace.binding_created`
-* **Events Consumed:** None
-* **Storage Ownership:** Neon (`connector_catalog`, `plugin_catalog`, `mcp_catalog`); D1 (`mcp_bindings`)
-* **Idempotency Boundary:** `catalogId` + `version`
-* **Authorization Boundary:** Public Read / Platform Admin Write
-* **Failure Semantics:** Schema validation errors abort registration without side effects.
-* **Audit Obligations:** Record catalog uploads and workspace tool binding associations.
+- **Commands:** `PublishConnector`, `PublishPlugin`, `PublishMcpTool`, `BindMcpToolToWorkspace`
+- **Queries:** `SearchCatalog`, `GetConnectorSpec`, `GetMcpToolSchema`, `ListWorkspaceMcpBindings`
+- **Events Emitted:** `marketplace.item_published`, `marketplace.binding_created`
+- **Events Consumed:** None
+- **Storage Ownership:** Neon (`connector_catalog`, `plugin_catalog`, `mcp_catalog`); D1 (`mcp_bindings`)
+- **Idempotency Boundary:** `catalogId` + `version`
+- **Authorization Boundary:** Public Read / Platform Admin Write
+- **Failure Semantics:** Schema validation errors abort registration without side effects.
+- **Audit Obligations:** Record catalog uploads and workspace tool binding associations.
 
 ---
 
 ### 2.5 DiscoveryService
 
-* **Commands:** `RegisterDiscoveredSchema`, `ProcessIngestedSignal`
-* **Queries:** `ListUnmappedSignals`, `GetSignalPayload`
-* **Events Emitted:** `signal.detected`
-* **Events Consumed:** `connection.activated`
-* **Storage Ownership:** D1 (`signals`)
-* **Idempotency Boundary:** `signalId` / External System Webhook Event ID
-* **Authorization Boundary:** System / Internal Worker
-* **Failure Semantics:** Unparseable signals routed to dead-letter queue (DLQ) in R2.
-* **Audit Obligations:** Log external webhook payload signatures.
+- **Commands:** `RegisterDiscoveredSchema`, `ProcessIngestedSignal`
+- **Queries:** `ListUnmappedSignals`, `GetSignalPayload`
+- **Events Emitted:** `signal.detected`
+- **Events Consumed:** `connection.activated`
+- **Storage Ownership:** D1 (`signals`)
+- **Idempotency Boundary:** `signalId` / External System Webhook Event ID
+- **Authorization Boundary:** System / Internal Worker
+- **Failure Semantics:** Unparseable signals routed to dead-letter queue (DLQ) in R2.
+- **Audit Obligations:** Log external webhook payload signatures.
 
 ---
 
 ### 2.6 BusinessContextService
 
-* **Commands:** `IngestThread`, `IngestCalendarEvent`, `UpdateContextWindow`
-* **Queries:** `GetActiveContextFrame`, `FetchThreadHistory`
-* **Events Emitted:** `context.thread_updated`, `context.frame_swapped`
-* **Events Consumed:** `signal.detected`
-* **Storage Ownership:** D1 (`communication_threads`, `messages`, `calendar_events`, `meetings`, `calls`, `conversation_sessions`, `continuity_contexts`)
-* **Idempotency Boundary:** External Message/Event ID
-* **Authorization Boundary:** `workspace_id` + Participant User ID
-* **Failure Semantics:** Context overflow triggers dynamic summary distillation.
-* **Audit Obligations:** Log context mutations and participant access.
+- **Commands:** `IngestThread`, `IngestCalendarEvent`, `UpdateContextWindow`
+- **Queries:** `GetActiveContextFrame`, `FetchThreadHistory`
+- **Events Emitted:** `context.thread_updated`, `context.frame_swapped`
+- **Events Consumed:** `signal.detected`
+- **Storage Ownership:** D1 (`communication_threads`, `messages`, `calendar_events`, `meetings`, `calls`, `conversation_sessions`, `continuity_contexts`)
+- **Idempotency Boundary:** External Message/Event ID
+- **Authorization Boundary:** `workspace_id` + Participant User ID
+- **Failure Semantics:** Context overflow triggers dynamic summary distillation.
+- **Audit Obligations:** Log context mutations and participant access.
 
 ---
 
 ### 2.7 ProjectionService
 
-* **Commands:** `RegisterManifest`, `MaterializeView`, `InvalidateProjection`
-* **Queries:** `ExecuteProjectionQuery`, `GetProjectionStatus`
-* **Events Emitted:** `projection.invalidated`, `projection.refreshed`
-* **Events Consumed:** `entity.updated`, `relationship.resolved`
-* **Storage Ownership:** D1 (`projection_manifests`, `view_registry`)
-* **Idempotency Boundary:** `viewKey` + `version`
-* **Authorization Boundary:** `workspace_id` + Role Permission
-* **Failure Semantics:** Query generation failure falls back to cached materialization.
-* **Audit Obligations:** Log view definition changes and slow query execution metrics.
+- **Commands:** `RegisterManifest`, `MaterializeView`, `InvalidateProjection`
+- **Queries:** `ExecuteProjectionQuery`, `GetProjectionStatus`
+- **Events Emitted:** `projection.invalidated`, `projection.refreshed`
+- **Events Consumed:** `entity.updated`, `relationship.resolved`
+- **Storage Ownership:** D1 (`projection_manifests`, `view_registry`)
+- **Idempotency Boundary:** `viewKey` + `version`
+- **Authorization Boundary:** `workspace_id` + Role Permission
+- **Failure Semantics:** Query generation failure falls back to cached materialization.
+- **Audit Obligations:** Log view definition changes and slow query execution metrics.
 
 ---
 
 ### 2.8 SpineService
 
-* **Commands:** `UpsertEntity`, `ResolveRelationship`, `CreateEntityVersion`
-* **Queries:** `GetEntityGraph`, `GetEntityVersionHistory`, `ResolveCanonicalIdentity`
-* **Events Emitted:** `entity.observed`, `entity.normalized`, `entity.updated`, `relationship.resolved`
-* **Events Consumed:** `hydration.completed`, `signal.detected`
-* **Storage Ownership:** D1 (`entity_spine`, `external_identities`, `spine_relationships`, `entity_versions`)
-* **Idempotency Boundary:** `entityId` + `versionNumber`
-* **Authorization Boundary:** System / Internal Command Executor
-* **Failure Semantics:** Conflict triggers automated entity split/merge proposal generation.
-* **Audit Obligations:** Track all entity attribute lineage and transformation logic.
+- **Commands:** `UpsertEntity`, `ResolveRelationship`, `CreateEntityVersion`
+- **Queries:** `GetEntityGraph`, `GetEntityVersionHistory`, `ResolveCanonicalIdentity`
+- **Events Emitted:** `entity.observed`, `entity.normalized`, `entity.updated`, `relationship.resolved`
+- **Events Consumed:** `hydration.completed`, `signal.detected`
+- **Storage Ownership:** D1 (`entity_spine`, `external_identities`, `spine_relationships`, `entity_versions`)
+- **Idempotency Boundary:** `entityId` + `versionNumber`
+- **Authorization Boundary:** System / Internal Command Executor
+- **Failure Semantics:** Conflict triggers automated entity split/merge proposal generation.
+- **Audit Obligations:** Track all entity attribute lineage and transformation logic.
 
 ---
 
 ### 2.9 KnowledgeService
 
-* **Commands:** `IngestDocument`, `PublishArticle`, `GenerateEmbeddings`
-* **Queries:** `SearchKnowledge`, `GetDocumentContent`
-* **Events Emitted:** `knowledge.ingested`, `knowledge.indexed`
-* **Events Consumed:** `signal.detected`
-* **Storage Ownership:** D1 (`documents`, `notes`, `knowledge_articles`); Vectorize (Embeddings); R2 (Blobs)
-* **Idempotency Boundary:** Content SHA-256 Hash
-* **Authorization Boundary:** `workspace_id`
-* **Failure Semantics:** Chunking failure isolates document; status marked `failed_processing`.
-* **Audit Obligations:** Record document ingest identity and vector index lineage.
+- **Commands:** `IngestDocument`, `PublishArticle`, `GenerateEmbeddings`
+- **Queries:** `SearchKnowledge`, `GetDocumentContent`
+- **Events Emitted:** `knowledge.ingested`, `knowledge.indexed`
+- **Events Consumed:** `signal.detected`
+- **Storage Ownership:** D1 (`documents`, `notes`, `knowledge_articles`); Vectorize (Embeddings); R2 (Blobs)
+- **Idempotency Boundary:** Content SHA-256 Hash
+- **Authorization Boundary:** `workspace_id`
+- **Failure Semantics:** Chunking failure isolates document; status marked `failed_processing`.
+- **Audit Obligations:** Record document ingest identity and vector index lineage.
 
 ---
 
 ### 2.10 MemoryService
 
-* **Commands:** `StoreMemoryEntry`, `RequestMemoryPromotion`, `ConsolidateMemories`
-* **Queries:** `QueryAgentMemory`, `GetPendingPromotions`
-* **Events Emitted:** `memory.promotion_requested`, `memory.promoted`, `memory.rejected`
-* **Events Consumed:** `capability.reconciled`
-* **Storage Ownership:** D1 (`memory_entries`, `memory_promotion_requests`)
-* **Idempotency Boundary:** `agentId` + `memoryHash`
-* **Authorization Boundary:** `agent_id` Scope
-* **Failure Semantics:** Promotion rejection keeps memory in dynamic ephemeral state.
-* **Audit Obligations:** Log promotion request approvals and agent reflection provenance.
+- **Commands:** `StoreMemoryEntry`, `RequestMemoryPromotion`, `ConsolidateMemories`
+- **Queries:** `QueryAgentMemory`, `GetPendingPromotions`
+- **Events Emitted:** `memory.promotion_requested`, `memory.promoted`, `memory.rejected`
+- **Events Consumed:** `capability.reconciled`
+- **Storage Ownership:** D1 (`memory_entries`, `memory_promotion_requests`)
+- **Idempotency Boundary:** `agentId` + `memoryHash`
+- **Authorization Boundary:** `agent_id` Scope
+- **Failure Semantics:** Promotion rejection keeps memory in dynamic ephemeral state.
+- **Audit Obligations:** Log promotion request approvals and agent reflection provenance.
 
 ---
 
 ### 2.11 CapabilityService
 
-* **Commands:** `RegisterCapability`, `GrantCapabilityAccess`, `InvokeCapability`
-* **Queries:** `ListCapabilities`, `ValidateInvocationGrant`
-* **Events Emitted:** `capability.invocation_requested`
-* **Events Consumed:** `approval.decided`
-* **Storage Ownership:** D1 (`capability_registry`, `capability_grants`, `capability_invocations`)
-* **Idempotency Boundary:** `invocationId`
-* **Authorization Boundary:** Capability Policy Engine
-* **Failure Semantics:** Invocation blocked immediately if grant validation fails.
-* **Audit Obligations:** Record all execution parameters (redacting sensitive secrets).
+- **Commands:** `RegisterCapability`, `GrantCapabilityAccess`, `InvokeCapability`
+- **Queries:** `ListCapabilities`, `ValidateInvocationGrant`
+- **Events Emitted:** `capability.invocation_requested`
+- **Events Consumed:** `approval.decided`
+- **Storage Ownership:** D1 (`capability_registry`, `capability_grants`, `capability_invocations`)
+- **Idempotency Boundary:** `invocationId`
+- **Authorization Boundary:** Capability Policy Engine
+- **Failure Semantics:** Invocation blocked immediately if grant validation fails.
+- **Audit Obligations:** Record all execution parameters (redacting sensitive secrets).
 
 ---
 
 ### 2.12 GovernanceService
 
-* **Commands:** `CreateProposal`, `EvaluatePolicy`, `DecideApproval`
-* **Queries:** `GetPendingApprovals`, `GetPolicyRules`
-* **Events Emitted:** `proposal.created`, `approval.requested`, `approval.decided`
-* **Events Consumed:** `capability.invocation_requested`
-* **Storage Ownership:** D1 (`proposals`, `approvals`, `policies`)
-* **Idempotency Boundary:** `proposalId`
-* **Authorization Boundary:** Governance Admin / Designated Approver
-* **Failure Semantics:** Policy breach forces status to `rejected` with evidence bound.
-* **Audit Obligations:** Mandatory cryptographic snapshot of human/agent approval decisions.
+- **Commands:** `CreateProposal`, `EvaluatePolicy`, `DecideApproval`
+- **Queries:** `GetPendingApprovals`, `GetPolicyRules`
+- **Events Emitted:** `proposal.created`, `approval.requested`, `approval.decided`
+- **Events Consumed:** `capability.invocation_requested`
+- **Storage Ownership:** D1 (`proposals`, `approvals`, `policies`)
+- **Idempotency Boundary:** `proposalId`
+- **Authorization Boundary:** Governance Admin / Designated Approver
+- **Failure Semantics:** Policy breach forces status to `rejected` with evidence bound.
+- **Audit Obligations:** Mandatory cryptographic snapshot of human/agent approval decisions.
 
 ---
 
 ### 2.13 ExecutionService
 
-* **Commands:** `DispatchExecution`, `AbortExecution`
-* **Queries:** `GetExecutionStatus`
-* **Events Emitted:** `capability.execution_started`, `capability.provider_accepted`, `capability.failed`
-* **Events Consumed:** `approval.decided`
-* **Storage Ownership:** D1 (`tasks`, `work_items`, `assignments`)
-* **Idempotency Boundary:** `commandId` (from Envelope)
-* **Authorization Boundary:** System Execution Runtime
-* **Failure Semantics:** Transitory provider errors trigger exponential backoff retry via Queues.
-* **Audit Obligations:** Record exact payloads sent to external provider edge.
+- **Commands:** `DispatchExecution`, `AbortExecution`
+- **Queries:** `GetExecutionStatus`
+- **Events Emitted:** `capability.execution_started`, `capability.provider_accepted`, `capability.failed`
+- **Events Consumed:** `approval.decided`
+- **Storage Ownership:** D1 (`tasks`, `work_items`, `assignments`)
+- **Idempotency Boundary:** `commandId` (from Envelope)
+- **Authorization Boundary:** System Execution Runtime
+- **Failure Semantics:** Transitory provider errors trigger exponential backoff retry via Queues.
+- **Audit Obligations:** Record exact payloads sent to external provider edge.
 
 ---
 
 ### 2.14 ReconciliationService
 
-* **Commands:** `InitializeReconciliationRun`, `UpdateObservationState`, `FinalizeReconciliation`
-* **Queries:** `GetReconciliationState`
-* **Events Emitted:** `capability.reconciliation_started`, `capability.reconciled`
-* **Events Consumed:** `capability.provider_accepted`
-* **Storage Ownership:** D1 (`reconciliation_runs`)
-* **Idempotency Boundary:** `invocationId`
-* **Authorization Boundary:** Reconciliation System Engine
-* **Failure Semantics:** Verification timeout triggers `compensation_required`.
-* **Audit Obligations:** Full observation delta logging.
+- **Commands:** `InitializeReconciliationRun`, `UpdateObservationState`, `FinalizeReconciliation`
+- **Queries:** `GetReconciliationState`
+- **Events Emitted:** `capability.reconciliation_started`, `capability.reconciled`
+- **Events Consumed:** `capability.provider_accepted`
+- **Storage Ownership:** D1 (`reconciliation_runs`)
+- **Idempotency Boundary:** `invocationId`
+- **Authorization Boundary:** Reconciliation System Engine
+- **Failure Semantics:** Verification timeout triggers `compensation_required`.
+- **Audit Obligations:** Full observation delta logging.
 
 ---
 
 ### 2.15 ContinuityService
 
-* **Commands:** `AppendContinuityLedger`, `InitAgentSession`
-* **Queries:** `GetLatestStateHash`, `GetSessionContinuity`
-* **Events Emitted:** `continuity.ledger_appended`
-* **Events Consumed:** `capability.reconciled`
-* **Storage Ownership:** D1 (`continuity_ledger`, `agent_sessions`)
-* **Idempotency Boundary:** `agentId` + `sequenceNumber`
-* **Authorization Boundary:** Internal Agent Runtime
-* **Failure Semantics:** Sequence gap forces state rebuild from last verified checkpoint.
-* **Audit Obligations:** State transition hash chaining verification.
+- **Commands:** `AppendContinuityLedger`, `InitAgentSession`
+- **Queries:** `GetLatestStateHash`, `GetSessionContinuity`
+- **Events Emitted:** `continuity.ledger_appended`
+- **Events Consumed:** `capability.reconciled`
+- **Storage Ownership:** D1 (`continuity_ledger`, `agent_sessions`)
+- **Idempotency Boundary:** `agentId` + `sequenceNumber`
+- **Authorization Boundary:** Internal Agent Runtime
+- **Failure Semantics:** Sequence gap forces state rebuild from last verified checkpoint.
+- **Audit Obligations:** State transition hash chaining verification.
 
 ---
 
 ### 2.16 EvidenceService
 
-* **Commands:** `StoreEvidenceSnapshot`, `LinkSource`
-* **Queries:** `GetEvidenceById`, `VerifyEvidenceIntegrity`
-* **Events Emitted:** `evidence.stored`
-* **Events Consumed:** `approval.decided`, `capability.reconciled`
-* **Storage Ownership:** D1 (`intelligence_evidence`, `source_links`); R2 (Artifacts)
-* **Idempotency Boundary:** `checksum_sha256`
-* **Authorization Boundary:** System / Compliance Auditor
-* **Failure Semantics:** Write failure halts overall command completion.
-* **Audit Obligations:** Store SHA-256 integrity hash immutably.
+- **Commands:** `StoreEvidenceSnapshot`, `LinkSource`
+- **Queries:** `GetEvidenceById`, `VerifyEvidenceIntegrity`
+- **Events Emitted:** `evidence.stored`
+- **Events Consumed:** `approval.decided`, `capability.reconciled`
+- **Storage Ownership:** D1 (`intelligence_evidence`, `source_links`); R2 (Artifacts)
+- **Idempotency Boundary:** `checksum_sha256`
+- **Authorization Boundary:** System / Compliance Auditor
+- **Failure Semantics:** Write failure halts overall command completion.
+- **Audit Obligations:** Store SHA-256 integrity hash immutably.
 
 ---
 
 ### 2.17 SearchService
 
-* **Commands:** `IndexEntity`, `RemoveIndex`
-* **Queries:** `UnifiedSearch`
-* **Events Emitted:** `search.indexed`
-* **Events Consumed:** `entity.updated`, `knowledge.indexed`
-* **Storage Ownership:** Vectorize Index / D1 FTS5 Virtual Tables
-* **Idempotency Boundary:** `entityId` + `updatedAt`
-* **Authorization Boundary:** User Context Filter
-* **Failure Semantics:** Index lag does not invalidate primary storage.
-* **Audit Obligations:** Search execution query parameters logged without PII.
+- **Commands:** `IndexEntity`, `RemoveIndex`
+- **Queries:** `UnifiedSearch`
+- **Events Emitted:** `search.indexed`
+- **Events Consumed:** `entity.updated`, `knowledge.indexed`
+- **Storage Ownership:** Vectorize Index / D1 FTS5 Virtual Tables
+- **Idempotency Boundary:** `entityId` + `updatedAt`
+- **Authorization Boundary:** User Context Filter
+- **Failure Semantics:** Index lag does not invalidate primary storage.
+- **Audit Obligations:** Search execution query parameters logged without PII.
 
 ---
 
 ### 2.18 NotificationService
 
-* **Commands:** `EnqueueNotification`, `DispatchNotification`
-* **Queries:** `GetUserNotifications`
-* **Events Emitted:** `notification.dispatched`
-* **Events Consumed:** `approval.requested`, `capability.failed`
-* **Storage Ownership:** KV Hot State / Workflows Execution State
-* **Idempotency Boundary:** `notificationId`
-* **Authorization Boundary:** System Runtime
-* **Failure Semantics:** Channel failures fall back to Workbench web push.
-* **Audit Obligations:** Delivery attempt status tracking.
+- **Commands:** `EnqueueNotification`, `DispatchNotification`
+- **Queries:** `GetUserNotifications`
+- **Events Emitted:** `notification.dispatched`
+- **Events Consumed:** `approval.requested`, `capability.failed`
+- **Storage Ownership:** KV Hot State / Workflows Execution State
+- **Idempotency Boundary:** `notificationId`
+- **Authorization Boundary:** System Runtime
+- **Failure Semantics:** Channel failures fall back to Workbench web push.
+- **Audit Obligations:** Delivery attempt status tracking.
 
 ---
 
 ### 2.19 AuditService
 
-* **Commands:** `RecordAuditEvent`
-* **Queries:** `QueryAuditTrail`
-* **Events Emitted:** `audit.event_logged`
-* **Events Consumed:** All System Events
-* **Storage Ownership:** D1 (`audit_events`); Neon (`usage_rollups`); R2 Cold Archives
-* **Idempotency Boundary:** `eventId`
-* **Authorization Boundary:** Platform Security Officer / Immutable Pipeline
-* **Failure Semantics:** Event pipeline failure triggers hard operational stop on target transaction.
-* **Audit Obligations:** System guarantee: Non-repudiable audit trails.
+- **Commands:** `RecordAuditEvent`
+- **Queries:** `QueryAuditTrail`
+- **Events Emitted:** `audit.event_logged`
+- **Events Consumed:** All System Events
+- **Storage Ownership:** D1 (`audit_events`); Neon (`usage_rollups`); R2 Cold Archives
+- **Idempotency Boundary:** `eventId`
+- **Authorization Boundary:** Platform Security Officer / Immutable Pipeline
+- **Failure Semantics:** Event pipeline failure triggers hard operational stop on target transaction.
+- **Audit Obligations:** System guarantee: Non-repudiable audit trails.
 
 ---
 
@@ -10616,7 +10584,6 @@ export interface PlatformCommand<TPayload = Record<string, unknown>> {
   /** Strict client-provided key ensuring exactly-once execution logic */
   readonly idempotencyKey: string;
 }
-
 ```
 
 ---
@@ -10680,7 +10647,6 @@ export interface TwinStateProjectionDTO {
   };
   readonly lastReconciledAt: string;
 }
-
 ```
 
 #### `WorkItemDetailProjectionDTO`
@@ -10715,7 +10681,6 @@ export interface WorkItemDetailProjectionDTO {
   }[];
   readonly updatedAt: string;
 }
-
 ```
 
 ---
@@ -10735,21 +10700,21 @@ CREATE TABLE reconciliation_runs (
     connection_id TEXT NOT NULL,
     capability_key TEXT NOT NULL,
     target_entity_id TEXT,
-    
+
     expected_state TEXT NOT NULL,      -- JSON-encoded snapshot of desired state
     provider_acceptance TEXT NOT NULL,  -- JSON-encoded initial API response
     observed_state TEXT,               -- JSON-encoded state fetched during poll/webhook
-    
+
     status TEXT NOT NULL CHECK(status IN (
-        'pending', 
-        'observing', 
-        'verified', 
-        'partially_verified', 
-        'failed', 
-        'compensation_required', 
+        'pending',
+        'observing',
+        'verified',
+        'partially_verified',
+        'failed',
+        'compensation_required',
         'compensated'
     )),
-    
+
     attempt_count INTEGER NOT NULL DEFAULT 0,
     last_observed_at TEXT,
     verified_at TEXT,
@@ -10796,7 +10761,7 @@ CREATE INDEX idx_reconciliation_invocation ON reconciliation_runs(invocation_id)
 ```
 
 1. **`pending` $\rightarrow$ `observing**`: Initialized immediately upon receiving external API provider acceptance (`capability.provider_accepted`).
-2. **`observing` $\rightarrow$ `verified**`: Background worker/webhook retrieves external state; `observed_state` matches `expected_state` completely.
+2. **`observing` $\rightarrow$ `verified**`: Background worker/webhook retrieves external state; `observed_state`matches`expected_state` completely.
 3. **`observing` $\rightarrow$ `partially_verified**`: External system reflects mutation, but downstream secondary indexing is incomplete.
 4. **`observing` $\rightarrow$ `failed**`: External system returns explicit failure or timeout limit is exceeded (`attempt_count > max_retries`).
 5. **`failed` $\rightarrow$ `compensation_required**`: System determines the failed write left the provider in an inconsistent state requiring rollbacks.
@@ -10827,14 +10792,26 @@ export type PlatformEventMap = {
   "hydration.requested": { tenantId: string; connectionId: string; scope: readonly string[] };
   "hydration.started": { hydrationId: string; tenantId: string; startedAt: string };
   "hydration.progressed": { hydrationId: string; percentComplete: number; itemsProcessed: number };
-  "hydration.completed": { hydrationId: string; totalEntitiesIngested: number; completedAt: string };
+  "hydration.completed": {
+    hydrationId: string;
+    totalEntitiesIngested: number;
+    completedAt: string;
+  };
   "hydration.failed": { hydrationId: string; errorReason: string };
 
   // Entity & Spine Engine
   "entity.observed": { entityId: string; connectorKey: string; rawPayloadHash: string };
-  "entity.normalized": { entityId: string; entityType: string; normalizedPayload: Record<string, unknown> };
+  "entity.normalized": {
+    entityId: string;
+    entityType: string;
+    normalizedPayload: Record<string, unknown>;
+  };
   "entity.updated": { entityId: string; versionNumber: number; mutatedFields: readonly string[] };
-  "relationship.resolved": { sourceEntityId: string; targetEntityId: string; relationshipType: string };
+  "relationship.resolved": {
+    sourceEntityId: string;
+    targetEntityId: string;
+    relationshipType: string;
+  };
 
   // Governance & Intelligence
   "signal.detected": { signalId: string; workspaceId: string; source: string };
@@ -10847,7 +10824,11 @@ export type PlatformEventMap = {
   "capability.execution_started": { invocationId: string; startedAt: string };
   "capability.provider_accepted": { invocationId: string; externalReferenceId: string };
   "capability.reconciliation_started": { reconciliationId: string; invocationId: string };
-  "capability.reconciled": { reconciliationId: string; finalStatus: "VERIFIED" | "COMPENSATED"; verifiedAt: string };
+  "capability.reconciled": {
+    reconciliationId: string;
+    finalStatus: "VERIFIED" | "COMPENSATED";
+    verifiedAt: string;
+  };
   "capability.failed": { invocationId: string; failureClass: string; errorMessage: string };
 
   // Memory & Context Engine
@@ -10859,7 +10840,6 @@ export type PlatformEventMap = {
   "projection.invalidated": { viewKey: string; workspaceId: string };
   "projection.refreshed": { viewKey: string; workspaceId: string; durationMs: number };
 };
-
 ```
 
 ---
@@ -10941,8 +10921,8 @@ The codebase is organized as a unified monorepo mapped directly to functional se
 
 **One Auth** is explicitly restricted to authentication identity claims, session issuance, consent collection, and OAuth handshakes. It **does not own** catalog truth.
 
-* **Marketplace Service:** Maintains absolute ownership of published Connector specs, Plugin definitions, and MCP Tool schemas stored in the **Neon Control Plane** (`connector_catalog`, `plugin_catalog`, `mcp_catalog`).
-* **Integration Service:** Owns tenant-specific connection activations, OAuth token vaults, and runtime status tracking stored in **D1 Tenant Operational Spine** (`tenant_connections`).
+- **Marketplace Service:** Maintains absolute ownership of published Connector specs, Plugin definitions, and MCP Tool schemas stored in the **Neon Control Plane** (`connector_catalog`, `plugin_catalog`, `mcp_catalog`).
+- **Integration Service:** Owns tenant-specific connection activations, OAuth token vaults, and runtime status tracking stored in **D1 Tenant Operational Spine** (`tenant_connections`).
 
 ---
 
@@ -10950,9 +10930,9 @@ The codebase is organized as a unified monorepo mapped directly to functional se
 
 The platform adopts an **Isolated Per-Tenant D1 Database Topology**.
 
-* **Decision:** Every tenant receives a distinct D1 database instance upon successful execution of `tenant.created`.
-* **Cross-Tenant Analytics:** Driven asynchronously via Cloudflare Workflows dumping operational telemetry into Neon `usage_rollups` or cold storage R2 Parquet files.
-* **Migration Mechanics:** Schema migrations are registered in Neon `schema_versions` and executed against the D1 tenant fleet asynchronously via Cloudflare Workflows.
+- **Decision:** Every tenant receives a distinct D1 database instance upon successful execution of `tenant.created`.
+- **Cross-Tenant Analytics:** Driven asynchronously via Cloudflare Workflows dumping operational telemetry into Neon `usage_rollups` or cold storage R2 Parquet files.
+- **Migration Mechanics:** Schema migrations are registered in Neon `schema_versions` and executed against the D1 tenant fleet asynchronously via Cloudflare Workflows.
 
 ---
 
@@ -10960,8 +10940,8 @@ The platform adopts an **Isolated Per-Tenant D1 Database Topology**.
 
 Public Model Context Protocol (MCP) tool counts are **not hardcoded** as an immutable system invariant.
 
-* **Canonical Law:** The public MCP surface must strictly expose versioned, high-level **Semantic Intent Tools** (e.g., `resolve_customer_intent`, `execute_reconciled_payment`) rather than raw primitive database CRUD operations.
-* **Versioning Policy:** Versioned tool specs are stored in Neon `mcp_catalog`. If external certification or release compliance requires a precise baseline of 19 tools, this constraint is enforced at the **v1.0 Release Acceptance Suite**, preserving architectural agility for future expansion without breaking protocol stability.
+- **Canonical Law:** The public MCP surface must strictly expose versioned, high-level **Semantic Intent Tools** (e.g., `resolve_customer_intent`, `execute_reconciled_payment`) rather than raw primitive database CRUD operations.
+- **Versioning Policy:** Versioned tool specs are stored in Neon `mcp_catalog`. If external certification or release compliance requires a precise baseline of 19 tools, this constraint is enforced at the **v1.0 Release Acceptance Suite**, preserving architectural agility for future expansion without breaking protocol stability.
 
 ---
 
@@ -12475,12 +12455,7 @@ export interface PlatformCommand<TPayload = Record<string, unknown>> {
   readonly payload: TPayload;
 
   readonly origin: {
-    readonly channel:
-      | "workbench"
-      | "connector"
-      | "mcp"
-      | "workflow"
-      | "agent";
+    readonly channel: "workbench" | "connector" | "mcp" | "workflow" | "agent";
 
     readonly sourceId?: string;
     readonly modelId?: string;
@@ -13415,7 +13390,7 @@ The correct classification is:
 
 > **`apps/platform` is the Platform Management Console frontend. It is not the IntegrateWise Platform runtime.**
 
-Its current package is a Next.js 16 application with UI-oriented workspace dependencies, including projection contracts and connectors. It does not represent the Cloudflare service kernel, per-tenant D1 runtime, orchestration services, or governed execution plane. 
+Its current package is a Next.js 16 application with UI-oriented workspace dependencies, including projection contracts and connectors. It does not represent the Cloudflare service kernel, per-tenant D1 runtime, orchestration services, or governed execution plane.
 
 ## Current alignment
 
@@ -13432,15 +13407,15 @@ It:
 - avoids locally recomputing navigation and capability access,
 - and explicitly identifies the current adapter as temporary.
 
-That is aligned with the rule that the Product must not become a second projection authority. 
+That is aligned with the rule that the Product must not become a second projection authority.
 
 ### 2. The console already distinguishes Workspace and Admin navigation
 
-The sidebar contains user-facing Workspace surfaces and a separate set of administrative control surfaces. It currently exposes Overview, Marketplace, Connectors, MCP Servers, Agents, Pipelines, Automations, Observability, Governance, Settings, Organizations, and Users. 
+The sidebar contains user-facing Workspace surfaces and a separate set of administrative control surfaces. It currently exposes Overview, Marketplace, Connectors, MCP Servers, Agents, Pipelines, Automations, Observability, Governance, Settings, Organizations, and Users.
 
 ### 3. The frontend doctrine is documented correctly
 
-`lib/data.ts` states that its contents are bounded UI projections and not canonical truth, and that production data should be hydrated through Gateway discovery and projection APIs. 
+`lib/data.ts` states that its contents are bounded UI projections and not canonical truth, and that production data should be hydrated through Gateway discovery and projection APIs.
 
 ### 4. Product concepts are represented
 
@@ -13454,7 +13429,7 @@ The current frontend model includes:
 - connector origins,
 - direct and host-projected connections,
 - governance proposals,
-- and Workbench projections. 
+- and Workbench projections.
 
 These are useful product representations and should remain as typed projection models.
 
@@ -13464,9 +13439,9 @@ These are useful product representations and should remain as typed projection m
 
 ## 1. Static fixtures still power major surfaces
 
-Although `lib/data.ts` correctly calls itself a bounded projection, it currently contains a hardcoded Customer Zero tenant, operator identity, navigation, connectors, proposals, active context, and other operational records. 
+Although `lib/data.ts` correctly calls itself a bounded projection, it currently contains a hardcoded Customer Zero tenant, operator identity, navigation, connectors, proposals, active context, and other operational records.
 
-`lib/admin-data.ts` similarly contains static workspaces, connectors, agents, pipelines, automations, governance records, organizations, users, operational metrics, owners, statuses, and timestamps. 
+`lib/admin-data.ts` similarly contains static workspaces, connectors, agents, pipelines, automations, governance records, organizations, users, operational metrics, owners, statuses, and timestamps.
 
 This creates the highest immediate Product risk:
 
@@ -13507,13 +13482,12 @@ The current session implementation:
 - still describes Clerk verification as unfinished,
 - assigns a default Customer Zero tenant,
 - allows preview credentials,
-- and can generate a preview operator identity. 
+- and can generate a preview operator identity.
 
 The most serious issue is:
 
 ```typescript
-process.env.AUTH_SHARED_SECRET ??
-'iw-dev-shared-secret-do-not-use-in-production'
+process.env.AUTH_SHARED_SECRET ?? "iw-dev-shared-secret-do-not-use-in-production";
 ```
 
 This fallback must never be available in a production build.
@@ -13558,7 +13532,7 @@ The current Marketplace page combines:
 - Plugin Marketplace,
 - connector catalog statistics,
 - the MCP Connection Hub,
-- and a hardcoded list of 19 MCP tools. 
+- and a hardcoded list of 19 MCP tools.
 
 This is acceptable as a discovery landing page, but it does not satisfy the canonical authority separation.
 
@@ -13586,7 +13560,7 @@ Marketplace
     └── Tenant bindings
 ```
 
-The current install buttons are UI buttons over local listing data; they are not visibly bound to governed marketplace installation commands. 
+The current install buttons are UI buttons over local listing data; they are not visibly bound to governed marketplace installation commands.
 
 ---
 
@@ -13643,7 +13617,7 @@ The current UI is missing or conflating:
 - distinct Connector, Plugin, and MCP marketplaces
 - Audit, Billing, Deployments, API Keys, Security, Roles, and Permissions
 
-The sidebar currently hardcodes control navigation locally instead of receiving the complete control-plane navigation projection from the Gateway. 
+The sidebar currently hardcodes control navigation locally instead of receiving the complete control-plane navigation projection from the Gateway.
 
 ### Required correction
 
@@ -13655,7 +13629,7 @@ Delete `controlNavItems` from the frontend after the Gateway contract supports t
 
 ## 5. Generic admin templates are being used as operational surfaces
 
-The control-plane renderer was built around a generic `PlatformConsole`, generic records, generic status filters, and reusable table/card components. The initial commit explicitly created the surfaces from an admin template. 
+The control-plane renderer was built around a generic `PlatformConsole`, generic records, generic status filters, and reusable table/card components. The initial commit explicitly created the surfaces from an admin template.
 
 That is useful scaffolding, but it cannot be the final product grammar.
 
@@ -13748,7 +13722,7 @@ platformCommands.submit({
   payload,
   evidenceRefs,
   idempotencyKey,
-})
+});
 ```
 
 No surface should create its own raw `fetch()` mutation contract.
@@ -14245,18 +14219,18 @@ The discovery projection must return:
 
 ```typescript
 interface PlatformNavigationItem {
-  id: string
-  label: string
-  route: string
-  section: string
-  icon?: string
-  access: "read" | "operate" | "admin"
-  visibility: "visible" | "disabled" | "hidden"
-  reasonDisabled?: string
+  id: string;
+  label: string;
+  route: string;
+  section: string;
+  icon?: string;
+  access: "read" | "operate" | "admin";
+  visibility: "visible" | "disabled" | "hidden";
+  reasonDisabled?: string;
   badge?: {
-    value: number
-    severity?: "info" | "warning" | "critical"
-  }
+    value: number;
+    severity?: "info" | "warning" | "critical";
+  };
 }
 ```
 
@@ -15014,19 +14988,19 @@ All projections must return an envelope similar to:
 
 ```typescript
 export interface PlatformProjectionEnvelope<T> {
-  contractVersion: string
-  traceId: string
-  tenantId: string
-  workspaceId?: string
-  generatedAt: string
-  state: "ready" | "partial" | "degraded" | "pending"
+  contractVersion: string;
+  traceId: string;
+  tenantId: string;
+  workspaceId?: string;
+  generatedAt: string;
+  state: "ready" | "partial" | "degraded" | "pending";
   freshness: {
-    status: "live" | "fresh" | "stale" | "unknown"
-    lastHydratedAt?: string
-    expiresAt?: string
-  }
-  errors?: Record<string, string>
-  data: T
+    status: "live" | "fresh" | "stale" | "unknown";
+    lastHydratedAt?: string;
+    expiresAt?: string;
+  };
+  errors?: Record<string, string>;
+  data: T;
 }
 ```
 
@@ -15036,28 +15010,28 @@ Implement one reusable command client.
 
 ```typescript
 export interface PlatformCommand<TPayload = Record<string, unknown>> {
-  commandId: string
-  commandType: string
-  tenantId: string
-  workspaceId?: string
+  commandId: string;
+  commandType: string;
+  tenantId: string;
+  workspaceId?: string;
   actor: {
-    actorId: string
-    actorType: "user" | "agent" | "system" | "mcp_client"
-  }
+    actorId: string;
+    actorType: "user" | "agent" | "system" | "mcp_client";
+  };
   target?: {
-    entityId?: string
-    entityType?: string
-  }
-  payload: TPayload
+    entityId?: string;
+    entityType?: string;
+  };
+  payload: TPayload;
   origin: {
-    channel: "workbench" | "connector" | "mcp" | "workflow" | "agent"
-    sourceId?: string
-    modelId?: string
-  }
-  evidenceRefs: readonly string[]
-  confidence?: number
-  requestedAt: string
-  idempotencyKey: string
+    channel: "workbench" | "connector" | "mcp" | "workflow" | "agent";
+    sourceId?: string;
+    modelId?: string;
+  };
+  evidenceRefs: readonly string[];
+  confidence?: number;
+  requestedAt: string;
+  idempotencyKey: string;
 }
 ```
 
@@ -15190,10 +15164,10 @@ Examples:
 
 ```typescript
 interface ConnectionProjection {
-  connectionId: string
-  connectorKey: string
-  displayName: string
-  origin: "IW_DIRECT" | "HOST_DELEGATED" | "HOST_COMPOSED" | "HOST_PROJECTED"
+  connectionId: string;
+  connectorKey: string;
+  displayName: string;
+  origin: "IW_DIRECT" | "HOST_DELEGATED" | "HOST_COMPOSED" | "HOST_PROJECTED";
   status:
     | "AVAILABLE"
     | "CONNECTING"
@@ -15202,47 +15176,47 @@ interface ConnectionProjection {
     | "REAUTHORIZATION_REQUIRED"
     | "RESTRICTED"
     | "REVOKED"
-    | "UNAVAILABLE"
-  grantedScopes: readonly string[]
-  lastSyncAt?: string
-  syncCursor?: string
+    | "UNAVAILABLE";
+  grantedScopes: readonly string[];
+  lastSyncAt?: string;
+  syncCursor?: string;
   health?: {
-    status: string
-    checkedAt: string
-    detail?: string
-  }
-  writebackPolicy?: string
-  reconciliationHealth?: string
+    status: string;
+    checkedAt: string;
+    detail?: string;
+  };
+  writebackPolicy?: string;
+  reconciliationHealth?: string;
 }
 ```
 
 ```typescript
 interface CapabilityProjection {
-  capabilityKey: string
-  displayName: string
-  capabilityClass: "COGNITIVE" | "TOOL" | "DATA" | "EVENT" | "WORKFLOW" | "MCP"
-  version: string
-  riskClass: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL"
-  requiresApproval: boolean
-  connectorDependencies: readonly string[]
-  providerDependencies: readonly string[]
-  mcpExposure: "NONE" | "PRIVATE" | "TENANT" | "PUBLIC"
-  invocationHealth: string
+  capabilityKey: string;
+  displayName: string;
+  capabilityClass: "COGNITIVE" | "TOOL" | "DATA" | "EVENT" | "WORKFLOW" | "MCP";
+  version: string;
+  riskClass: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  requiresApproval: boolean;
+  connectorDependencies: readonly string[];
+  providerDependencies: readonly string[];
+  mcpExposure: "NONE" | "PRIVATE" | "TENANT" | "PUBLIC";
+  invocationHealth: string;
   grants: {
-    roles: readonly string[]
-    hosts: readonly string[]
-    agents: readonly string[]
-  }
+    roles: readonly string[];
+    hosts: readonly string[];
+    agents: readonly string[];
+  };
 }
 ```
 
 ```typescript
 interface ReconciliationProjection {
-  runId: string
-  invocationId: string
-  capabilityKey: string
-  expectedState: Record<string, unknown>
-  observedState?: Record<string, unknown>
+  runId: string;
+  invocationId: string;
+  capabilityKey: string;
+  expectedState: Record<string, unknown>;
+  observedState?: Record<string, unknown>;
   status:
     | "PENDING"
     | "OBSERVING"
@@ -15250,13 +15224,13 @@ interface ReconciliationProjection {
     | "PARTIALLY_VERIFIED"
     | "FAILED"
     | "COMPENSATION_REQUIRED"
-    | "COMPENSATED"
-  attemptCount: number
-  failureClass?: "TRANSIENT" | "PERMANENT" | "STATE_DRIFT" | "TIMEOUT"
-  evidenceRefs: readonly string[]
-  createdAt: string
-  lastObservedAt?: string
-  verifiedAt?: string
+    | "COMPENSATED";
+  attemptCount: number;
+  failureClass?: "TRANSIENT" | "PERMANENT" | "STATE_DRIFT" | "TIMEOUT";
+  evidenceRefs: readonly string[];
+  createdAt: string;
+  lastObservedAt?: string;
+  verifiedAt?: string;
 }
 ```
 
@@ -15623,221 +15597,221 @@ Use this as a single repo-level build prompt; it tells v0 to inspect existing co
 message time: 2026-08-06 13:10:44
 
 {
-    "services": {
-        "web": {
-            "root": "apps/web",
-            "framework": "nextjs"
-        },
-        "admin": {
-            "root": "services/admin"
-        },
-        "billing": {
-            "root": "services/billing"
-        },
-        "connector-sync": {
-            "root": "services/connector-sync"
-        },
-        "continuity": {
-            "root": "services/continuity"
-        },
-        "hermes": {
-            "root": "services/hermes"
-        },
-        "integration-management-mcp": {
-            "root": "services/integration-management-mcp"
-        },
-        "iw-agent-runtime": {
-            "root": "services/iw-agent-runtime"
-        },
-        "knowledge": {
-            "root": "services/knowledge"
-        },
-        "loader": {
-            "root": "services/loader"
-        },
-        "marketplace-installation": {
-            "root": "services/marketplace-installation"
-        },
-        "mcp-connector": {
-            "root": "services/mcp-connector"
-        },
-        "mcp-pool": {
-            "root": "services/mcp-pool"
-        },
-        "provider-management-mcp": {
-            "root": "services/provider-management-mcp"
-        },
-        "spine": {
-            "root": "services/spine"
-        },
-        "store": {
-            "root": "services/store"
-        },
-        "task-management": {
-            "root": "services/task-management"
-        },
-        "tenants": {
-            "root": "services/tenants"
-        },
-        "twin-orchestrator": {
-            "root": "services/twin-orchestrator"
-        },
-        "vercel-mcp": {
-            "root": "services/vercel-mcp"
-        },
-        "webhook-ingress": {
-            "root": "services/webhook-ingress"
-        }
-    },
-    "rewrites": [
-        {
-            "source": "/api/integration-management-mcp(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "integration-management-mcp"
-            }
-        },
-        {
-            "source": "/api/marketplace-installation(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "marketplace-installation"
-            }
-        },
-        {
-            "source": "/api/provider-management-mcp(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "provider-management-mcp"
-            }
-        },
-        {
-            "source": "/api/twin-orchestrator(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "twin-orchestrator"
-            }
-        },
-        {
-            "source": "/api/iw-agent-runtime(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "iw-agent-runtime"
-            }
-        },
-        {
-            "source": "/api/task-management(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "task-management"
-            }
-        },
-        {
-            "source": "/api/webhook-ingress(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "webhook-ingress"
-            }
-        },
-        {
-            "source": "/api/connector-sync(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "connector-sync"
-            }
-        },
-        {
-            "source": "/api/mcp-connector(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "mcp-connector"
-            }
-        },
-        {
-            "source": "/api/continuity(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "continuity"
-            }
-        },
-        {
-            "source": "/api/vercel-mcp(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "vercel-mcp"
-            }
-        },
-        {
-            "source": "/api/knowledge(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "knowledge"
-            }
-        },
-        {
-            "source": "/api/mcp-pool(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "mcp-pool"
-            }
-        },
-        {
-            "source": "/api/billing(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "billing"
-            }
-        },
-        {
-            "source": "/api/tenants(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "tenants"
-            }
-        },
-        {
-            "source": "/api/hermes(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "hermes"
-            }
-        },
-        {
-            "source": "/api/loader(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "loader"
-            }
-        },
-        {
-            "source": "/api/admin(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "admin"
-            }
-        },
-        {
-            "source": "/api/spine(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "spine"
-            }
-        },
-        {
-            "source": "/api/store(/.*)?",
-            "destination": {
-                "type": "service",
-                "service": "store"
-            }
-        },
-        {
-            "source": "/(.*)",
-            "destination": {
-                "type": "service",
-                "service": "web"
-            }
-        }
-    ]
+"services": {
+"web": {
+"root": "apps/web",
+"framework": "nextjs"
+},
+"admin": {
+"root": "services/admin"
+},
+"billing": {
+"root": "services/billing"
+},
+"connector-sync": {
+"root": "services/connector-sync"
+},
+"continuity": {
+"root": "services/continuity"
+},
+"hermes": {
+"root": "services/hermes"
+},
+"integration-management-mcp": {
+"root": "services/integration-management-mcp"
+},
+"iw-agent-runtime": {
+"root": "services/iw-agent-runtime"
+},
+"knowledge": {
+"root": "services/knowledge"
+},
+"loader": {
+"root": "services/loader"
+},
+"marketplace-installation": {
+"root": "services/marketplace-installation"
+},
+"mcp-connector": {
+"root": "services/mcp-connector"
+},
+"mcp-pool": {
+"root": "services/mcp-pool"
+},
+"provider-management-mcp": {
+"root": "services/provider-management-mcp"
+},
+"spine": {
+"root": "services/spine"
+},
+"store": {
+"root": "services/store"
+},
+"task-management": {
+"root": "services/task-management"
+},
+"tenants": {
+"root": "services/tenants"
+},
+"twin-orchestrator": {
+"root": "services/twin-orchestrator"
+},
+"vercel-mcp": {
+"root": "services/vercel-mcp"
+},
+"webhook-ingress": {
+"root": "services/webhook-ingress"
+}
+},
+"rewrites": [
+{
+"source": "/api/integration-management-mcp(/.*)?",
+"destination": {
+"type": "service",
+"service": "integration-management-mcp"
+}
+},
+{
+"source": "/api/marketplace-installation(/.*)?",
+"destination": {
+"type": "service",
+"service": "marketplace-installation"
+}
+},
+{
+"source": "/api/provider-management-mcp(/.*)?",
+"destination": {
+"type": "service",
+"service": "provider-management-mcp"
+}
+},
+{
+"source": "/api/twin-orchestrator(/.*)?",
+"destination": {
+"type": "service",
+"service": "twin-orchestrator"
+}
+},
+{
+"source": "/api/iw-agent-runtime(/.*)?",
+"destination": {
+"type": "service",
+"service": "iw-agent-runtime"
+}
+},
+{
+"source": "/api/task-management(/.*)?",
+"destination": {
+"type": "service",
+"service": "task-management"
+}
+},
+{
+"source": "/api/webhook-ingress(/.*)?",
+"destination": {
+"type": "service",
+"service": "webhook-ingress"
+}
+},
+{
+"source": "/api/connector-sync(/.*)?",
+"destination": {
+"type": "service",
+"service": "connector-sync"
+}
+},
+{
+"source": "/api/mcp-connector(/.*)?",
+"destination": {
+"type": "service",
+"service": "mcp-connector"
+}
+},
+{
+"source": "/api/continuity(/.*)?",
+"destination": {
+"type": "service",
+"service": "continuity"
+}
+},
+{
+"source": "/api/vercel-mcp(/.*)?",
+"destination": {
+"type": "service",
+"service": "vercel-mcp"
+}
+},
+{
+"source": "/api/knowledge(/.*)?",
+"destination": {
+"type": "service",
+"service": "knowledge"
+}
+},
+{
+"source": "/api/mcp-pool(/.*)?",
+"destination": {
+"type": "service",
+"service": "mcp-pool"
+}
+},
+{
+"source": "/api/billing(/.*)?",
+"destination": {
+"type": "service",
+"service": "billing"
+}
+},
+{
+"source": "/api/tenants(/.*)?",
+"destination": {
+"type": "service",
+"service": "tenants"
+}
+},
+{
+"source": "/api/hermes(/.*)?",
+"destination": {
+"type": "service",
+"service": "hermes"
+}
+},
+{
+"source": "/api/loader(/.*)?",
+"destination": {
+"type": "service",
+"service": "loader"
+}
+},
+{
+"source": "/api/admin(/.*)?",
+"destination": {
+"type": "service",
+"service": "admin"
+}
+},
+{
+"source": "/api/spine(/.*)?",
+"destination": {
+"type": "service",
+"service": "spine"
+}
+},
+{
+"source": "/api/store(/.*)?",
+"destination": {
+"type": "service",
+"service": "store"
+}
+},
+{
+"source": "/(.*)",
+"destination": {
+"type": "service",
+"service": "web"
+}
+}
+]
 }You want to add more services to the ‎⁠vercel.json⁠ config — it sounds like your repo has services that aren’t in the current config: platform, marketing, one-access, and possibly others.
 
 Right now the config on this page covers 22 services (web + 21 Hono services). Let me first check what’s actually in your repo so we add the right ones and don’t miss any.
@@ -15883,7 +15857,7 @@ For the three you asked about plus the other web-facing apps, you’d add servic
 
 }
 
-And matching rewrites (put these above the catch-all ‎⁠/(.*)⁠ rule, since order matters — the catch-all must stay last):{
+And matching rewrites (put these above the catch-all ‎⁠/(.\*)⁠ rule, since order matters — the catch-all must stay last):{
 
     "source": "/platform(/.*)?",
 
@@ -15925,11 +15899,11 @@ The key decision is not “add every folder to Vercel.” It is “which apps be
 
 The proposed response is wrong in one important way: **do not add every `services/*` directory to Vercel.**
 
-The repository’s current root `vercel.json` only disables Git deployments; the large Services configuration you pasted is not currently on `main`. 
+The repository’s current root `vercel.json` only disables Git deployments; the large Services configuration you pasted is not currently on `main`.
 
-`apps/platform`, `apps/marketing`, `apps/one-access`, and `apps/web` are Next.js applications and are appropriate Vercel frontend candidates.    
+`apps/platform`, `apps/marketing`, `apps/one-access`, and `apps/web` are Next.js applications and are appropriate Vercel frontend candidates.
 
-The backend directories are different. For example, both `services/gateway` and `services/admin` are explicitly configured around Wrangler and Cloudflare Workers deployment. Moving them into Vercel Services would create a second backend deployment model and conflict with the frozen Cloudflare runtime architecture.  
+The backend directories are different. For example, both `services/gateway` and `services/admin` are explicitly configured around Wrangler and Cloudflare Workers deployment. Moving them into Vercel Services would create a second backend deployment model and conflict with the frozen Cloudflare runtime architecture.
 
 Vercel Services can deploy multiple apps and backends inside one Vercel project, but it is still a beta capability. For independently deployed Next.js applications sharing one domain, Vercel’s Microfrontends system is the better match: path routing is handled at the Vercel network layer, with each frontend remaining an independent project. ([Vercel](https://vercel.com/docs/services?utm_source=chatgpt.com))
 
@@ -16060,10 +16034,7 @@ Create a configuration equivalent to:
       "routing": [
         {
           "group": "workbench",
-          "paths": [
-            "/workbench",
-            "/workbench/:path*"
-          ]
+          "paths": ["/workbench", "/workbench/:path*"]
         }
       ]
     },
@@ -16072,10 +16043,7 @@ Create a configuration equivalent to:
       "routing": [
         {
           "group": "platform",
-          "paths": [
-            "/platform",
-            "/platform/:path*"
-          ]
+          "paths": ["/platform", "/platform/:path*"]
         }
       ]
     },
@@ -16084,10 +16052,7 @@ Create a configuration equivalent to:
       "routing": [
         {
           "group": "auth",
-          "paths": [
-            "/auth",
-            "/auth/:path*"
-          ]
+          "paths": ["/auth", "/auth/:path*"]
         }
       ]
     }
@@ -16322,12 +16287,12 @@ Commit:
 
 Draft PR created:
 
-**PR #121 — `chore: enable Vercel Services go-live deployment`** 
+**PR #121 — `chore: enable Vercel Services go-live deployment`**
 
 The PR intentionally flags two remaining deployment checks:
 
-1. Worker services using D1, KV, Queues, Durable Objects, R2, or Cloudflare service bindings may need Vercel-compatible adapters. The Gateway currently declares several Cloudflare-native bindings. 
-2. `/platform`, `/marketing`, and `/auth` need route/base-path validation because the Next.js apps currently assume root-relative routing.   
+1. Worker services using D1, KV, Queues, Durable Objects, R2, or Cloudflare service bindings may need Vercel-compatible adapters. The Gateway currently declares several Cloudflare-native bindings.
+2. `/platform`, `/marketing`, and `/auth` need route/base-path validation because the Next.js apps currently assume root-relative routing.
 
 The manifest is committed and ready for Vercel deployment validation; it has **not yet been proven healthy in a Vercel deployment**.
 
@@ -16392,9 +16357,9 @@ What is now in place:
   - Vercel deployments use Vercel-managed environment variables automatically
   - local/CLI deploys use `vercel pull` + `vercel env pull` to fetch the environment contract before deploy
 - Confirmed the architecture issue:
-  - `vercel.json` now defines many independent services (`apps/*` and `services/*`) 
-  - the existing repo already has deployment verification scripts for Cloudflare environments, but not a Vercel environment contract layer 
-  - secrets are correctly excluded from git via `.env*` rules 
+  - `vercel.json` now defines many independent services (`apps/*` and `services/*`)
+  - the existing repo already has deployment verification scripts for Cloudflare environments, but not a Vercel environment contract layer
+  - secrets are correctly excluded from git via `.env*` rules
 
 The next required step is the actual extraction pass:
 
@@ -16430,9 +16395,9 @@ Current status:
 - ✅ PR #121 merged after #120.
 - ✅ Started the Vercel environment bootstrap work.
 - ✅ Confirmed the deployment model:
-  - `vercel.json` now routes multiple frontend zones and backend services through Vercel Services. 
-  - Secrets remain external (`.env*` ignored), which is the correct model for deployment-managed variables. 
-  - Existing deployment scripts already handle environment verification patterns for services. 
+  - `vercel.json` now routes multiple frontend zones and backend services through Vercel Services.
+  - Secrets remain external (`.env*` ignored), which is the correct model for deployment-managed variables.
+  - Existing deployment scripts already handle environment verification patterns for services.
 
 I created the bootstrap branch:
 
@@ -16505,6 +16470,7 @@ For the environment-variable automation, the implementation path is:
      - Next.js public env usage (`NEXT_PUBLIC_*`)
 
 2. **Generate environment manifest**
+
    ```
    env/
      production.json
@@ -16513,21 +16479,17 @@ For the environment-variable automation, the implementation path is:
    ```
 
    Example:
+
    ```json
    {
      "service": "gateway",
-     "required": [
-       "DATABASE_URL",
-       "AUTH_SECRET",
-       "MCP_ENDPOINT"
-     ],
-     "public": [
-       "NEXT_PUBLIC_API_URL"
-     ]
+     "required": ["DATABASE_URL", "AUTH_SECRET", "MCP_ENDPOINT"],
+     "public": ["NEXT_PUBLIC_API_URL"]
    }
    ```
 
 3. **Deployment flow**
+
    ```
    Vercel deployment
         |
@@ -16608,7 +16570,7 @@ Confirmed again: the merge operation completed successfully.
 
 Final repository state:
 
-- ✅ `integratewise-live` PR #120 merged  
+- ✅ `integratewise-live` PR #120 merged
   - Commit: `f517d03a57df2286b77dbd2de32d533aca32e8e6`
 
 - ✅ PR #121 deployment architecture changes are merged on `main`
@@ -16623,6 +16585,7 @@ For the environment-variable automation, the next implementation phase is:
      - public client variables
 
 2. **Create environment registry**
+
    ```
    environment/
      schema.json
@@ -16632,6 +16595,7 @@ For the environment-variable automation, the next implementation phase is:
    ```
 
 3. **Deployment guard**
+
    ```
    Vercel/GitHub deployment
           |
@@ -16660,7 +16624,7 @@ The remaining action is connecting the Vercel project environment store so the r
 
 Confirmed final GitHub state:
 
-- ✅ PR #120 merged successfully  
+- ✅ PR #120 merged successfully
   - Merge SHA: `f517d03a57df2286b77dbd2de32d533aca32e8e6`
 
 - ✅ PR #121 is already merged and the Vercel Services deployment boundary is now part of `main`.
@@ -16779,14 +16743,14 @@ The repository will contain:
 ✅ variable names  
 ✅ ownership  
 ✅ required/optional rules  
-✅ validation logic  
+✅ validation logic
 
 The repository will not contain:
 
 ❌ API keys  
 ❌ tokens  
 ❌ passwords  
-❌ private credentials  
+❌ private credentials
 
 The remaining requirement is access to the Vercel environment configuration so the registry can be populated and validated against actual Preview/Production values.
 
@@ -16822,6 +16786,7 @@ The implementation sequence is:
      - tokens/credentials stored only in Vercel
 
 3. **Add deployment validation**
+
    ```
    env validation
         ↓
@@ -16868,11 +16833,11 @@ Do **not** migrate everything to one provider right now.
 
 **Vercel is fastest for the frontend.** Your `apps/web`, `apps/platform`, `apps/marketing`, and `apps/one-access` are Next.js applications. Vercel has the most direct Next.js deployment path, strong monorepo handling, automatic preview deployments, and close integration with v0. ([Vercel](https://vercel.com/docs/monorepos?utm_source=chatgpt.com))
 
-**Cloudflare is fastest for your backend as it exists today.** Your Gateway and services already use Worker-native constructs such as `Fetcher` service bindings, D1, KV, Durable Objects, and Wrangler deployment.  Cloudflare supports Hono directly, and Hono services can be deployed with a standard Worker entry point and Wrangler configuration. ([Cloudflare Docs](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/hono/?utm_source=chatgpt.com))
+**Cloudflare is fastest for your backend as it exists today.** Your Gateway and services already use Worker-native constructs such as `Fetcher` service bindings, D1, KV, Durable Objects, and Wrangler deployment. Cloudflare supports Hono directly, and Hono services can be deployed with a standard Worker entry point and Wrangler configuration. ([Cloudflare Docs](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/hono/?utm_source=chatgpt.com))
 
 **Moving all services to Vercel now adds migration work.** Vercel Services can deploy multiple frontend and backend services together, but it is currently in public beta. Its backend services run as Vercel Functions or containers—not as Cloudflare Workers with D1/KV/service bindings. ([Vercel](https://vercel.com/kb/guide/vercel-services?utm_source=chatgpt.com))
 
-Your PR #121 preview already showed this distinction: the standalone marketing deployment succeeded, while the projects attempting the broader Services deployment reported errors. 
+Your PR #121 preview already showed this distinction: the standalone marketing deployment succeeded, while the projects attempting the broader Services deployment reported errors.
 
 ## Provider ranking for your repository
 
@@ -17108,7 +17073,6 @@ Vercel:
 - apps/one-access
 - apps/marketing
 
-
 ## Backend
 
 Cloudflare:
@@ -17127,18 +17091,18 @@ Cloudflare:
 
 # Service Map
 
-| Service | Responsibility |
-|---|---|
-| spine | Entity graph and operational truth |
-| connector-sync | Connector ingestion |
-| integration-management-mcp | MCP integration control |
-| mcp-pool | MCP capability runtime |
-| twin-orchestrator | Agent planning |
-| iw-agent-runtime | Agent execution |
-| continuity | Memory continuity |
-| knowledge | RAG and knowledge |
-| loader | Data ingestion |
-| webhook-ingress | External events |
+| Service                    | Responsibility                     |
+| -------------------------- | ---------------------------------- |
+| spine                      | Entity graph and operational truth |
+| connector-sync             | Connector ingestion                |
+| integration-management-mcp | MCP integration control            |
+| mcp-pool                   | MCP capability runtime             |
+| twin-orchestrator          | Agent planning                     |
+| iw-agent-runtime           | Agent execution                    |
+| continuity                 | Memory continuity                  |
+| knowledge                  | RAG and knowledge                  |
+| loader                     | Data ingestion                     |
+| webhook-ingress            | External events                    |
 
 ---
 
@@ -17207,7 +17171,6 @@ Truth updates only after reconciliation.
 Current phase:
 
 Production go-live preparation.
-
 ```
 
 I’ll also add badges, deployment diagram, and service topology diagram so the repository becomes the engineering source of truth.
@@ -17286,6 +17249,7 @@ Example:
 The operational entity graph and continuity backbone.
 
 Owns:
+
 - entity resolution
 - relationships
 - versions
@@ -17297,11 +17261,13 @@ Owns:
 
 ```md
 Owns:
+
 - entity_spine
 - external_identities
 - spine_relationships
 
 Does not own:
+
 - UI projections
 - connector credentials
 - AI reasoning
@@ -17313,11 +17279,13 @@ Example:
 
 ```md
 Commands:
+
 - UpsertEntity
 - ResolveRelationship
 - CreateEntityVersion
 
 Events:
+
 - entity.observed
 - entity.updated
 - relationship.resolved
@@ -17330,6 +17298,7 @@ Primary:
 D1 Tenant Operational Spine
 
 Tables:
+
 - entity_spine
 - entity_versions
 - spine_relationships
@@ -17339,10 +17308,12 @@ Tables:
 
 ```md
 Consumes:
+
 - Discovery Service
 - Integration Service
 
 Publishes:
+
 - Projection events
 - Audit events
 ```
@@ -17356,6 +17327,7 @@ Runtime:
 Cloudflare Worker
 
 Bindings:
+
 - D1
 - KV
 - Queues
@@ -17908,6 +17880,7 @@ Reconciliation confirms.
 ```
 
 This map should become the **navigation document** for:
+
 - developers onboarding
 - v0 UI mapping
 - Vercel deployment mapping
@@ -17935,17 +17908,20 @@ For **only the Platform**, keep the map focused on `apps/platform` and the backe
 ## Platform Application
 
 Path:
-
 ```
+
 apps/platform
+
 ```
 
 Role:
 
 ```
+
 Platform Management Console
-+
-Operational Control Plane UI
+
+- Operational Control Plane UI
+
 ```
 
 Purpose:
@@ -17970,43 +17946,45 @@ apps/platform
 Modules:
 
 ```
+
 Platform Shell
- |
- ├── Dashboard
- |
- ├── Organizations
- |
- ├── Tenants
- |
- ├── Users & Roles
- |
- ├── Connectors
- |
- ├── Connector Marketplace
- |
- ├── Plugin Marketplace
- |
- ├── MCP Marketplace
- |
- ├── Capabilities
- |
- ├── Agents
- |
- ├── Memory & Continuity
- |
- ├── Knowledge
- |
- ├── Pipelines
- |
- ├── Workflows
- |
- ├── Governance
- |
- ├── Audit
- |
- ├── Observability
- |
- └── Deployment Management
+|
+├── Dashboard
+|
+├── Organizations
+|
+├── Tenants
+|
+├── Users & Roles
+|
+├── Connectors
+|
+├── Connector Marketplace
+|
+├── Plugin Marketplace
+|
+├── MCP Marketplace
+|
+├── Capabilities
+|
+├── Agents
+|
+├── Memory & Continuity
+|
+├── Knowledge
+|
+├── Pipelines
+|
+├── Workflows
+|
+├── Governance
+|
+├── Audit
+|
+├── Observability
+|
+└── Deployment Management
+
 ```
 
 
@@ -18083,6 +18061,7 @@ Responsibilities:
 Routes:
 
 ```
+
 /api/tenants
 /api/connectors
 /api/plugins
@@ -18091,6 +18070,7 @@ Routes:
 /api/governance
 /api/audit
 /api/runtime
+
 ```
 
 
@@ -18122,9 +18102,11 @@ Storage:
 Neon:
 
 ```
+
 tenants
 tenant_runtime_registry
 deployment_manifests
+
 ```
 
 
@@ -18188,16 +18170,20 @@ Storage:
 Neon:
 
 ```
+
 connector_catalog
+
 ```
 
 
 D1:
 
 ```
+
 tenant_connections
 entity_sync_state
 capability_registry
+
 ```
 
 
@@ -18256,16 +18242,20 @@ Storage:
 Neon:
 
 ```
+
 mcp_catalog
+
 ```
 
 
 D1:
 
 ```
+
 mcp_bindings
 capability_registry
 capability_grants
+
 ```
 
 
@@ -18302,9 +18292,11 @@ Storage:
 D1:
 
 ```
+
 capability_registry
 capability_invocations
 agent_sessions
+
 ```
 
 
@@ -18339,11 +18331,13 @@ Storage:
 D1:
 
 ```
+
 entity_spine
 external_identities
 spine_relationships
 entity_versions
 timeline_events
+
 ```
 
 
@@ -18376,24 +18370,30 @@ Storage:
 D1:
 
 ```
+
 documents
 knowledge_articles
+
 ```
 
 
 R2:
 
 ```
+
 documents
 artifacts
 evidence
+
 ```
 
 
 Vectorize:
 
 ```
+
 embeddings
+
 ```
 
 
@@ -18427,10 +18427,12 @@ Storage:
 D1:
 
 ```
+
 memory_entries
 continuity_ledger
 conversation_sessions
 agent_sessions
+
 ```
 
 
@@ -18465,10 +18467,12 @@ Storage:
 D1:
 
 ```
+
 policies
 proposals
 approvals
 audit_events
+
 ```
 
 
@@ -18504,14 +18508,18 @@ Storage:
 Neon:
 
 ```
+
 usage_rollups
+
 ```
 
 
 D1:
 
 ```
+
 audit_events
+
 ```
 
 
@@ -18526,7 +18534,9 @@ Frontend:
 Vercel
 
 ```
+
 apps/platform
+
 ```
 
 
@@ -18535,6 +18545,7 @@ Backend:
 Cloudflare Workers
 
 ```
+
 gateway
 tenants
 admin
@@ -18546,19 +18557,22 @@ knowledge
 continuity
 iw-agent-runtime
 twin-orchestrator
+
 ```
 
 
 Infrastructure:
 
 ```
-D1       → operational platform state
-KV       → cache/session
-R2       → artifacts/evidence
-Queues   → async jobs
-DO       → realtime coordination
+
+D1 → operational platform state
+KV → cache/session
+R2 → artifacts/evidence
+Queues → async jobs
+DO → realtime coordination
 Vectorize → semantic search
 Workers AI → inference
+
 ```
 
 
@@ -20469,4 +20483,5 @@ The Spine remains the source of operational truth.
 This is the correct **Package boundary** beneath the Workbench and above the host-supplied ecosystem.
 
 ---
+
 Powered by [AI Exporter](https://saveai.net)

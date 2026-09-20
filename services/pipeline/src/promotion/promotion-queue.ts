@@ -45,17 +45,17 @@ export type CandidateType =
   | "outcome";
 
 export type AssetClass =
-  | "FACT"           // Observed source-linked state
-  | "EVIDENCE"       // Supporting source material
-  | "INSIGHT"        // Evidence-backed interpretation
-  | "PROPOSAL"       // Suggested action awaiting authority
-  | "DECISION"       // Approved determination with rationale
-  | "COMMITMENT"     // Obligation with owner and status
-  | "POLICY"         // Versioned organizational rule
-  | "SCHEMA_ASSET"   // Approved entity, relationship, KPI, or semantic mapping
-  | "SIGNAL"         // Material condition requiring attention
-  | "MEMORY"         // Governed durable contextual knowledge
-  | "OUTCOME";       // Verified result of execution or workflow
+  | "FACT" // Observed source-linked state
+  | "EVIDENCE" // Supporting source material
+  | "INSIGHT" // Evidence-backed interpretation
+  | "PROPOSAL" // Suggested action awaiting authority
+  | "DECISION" // Approved determination with rationale
+  | "COMMITMENT" // Obligation with owner and status
+  | "POLICY" // Versioned organizational rule
+  | "SCHEMA_ASSET" // Approved entity, relationship, KPI, or semantic mapping
+  | "SIGNAL" // Material condition requiring attention
+  | "MEMORY" // Governed durable contextual knowledge
+  | "OUTCOME"; // Verified result of execution or workflow
 
 /**
  * A promotion queue item — the candidate for becoming a durable organizational asset.
@@ -184,7 +184,9 @@ export class PromotionQueue {
   /**
    * Submit a candidate to the promotion queue.
    */
-  async submit(item: Omit<PromotionItem, "state" | "created_at" | "updated_at">): Promise<PromotionQueueResult> {
+  async submit(
+    item: Omit<PromotionItem, "state" | "created_at" | "updated_at">
+  ): Promise<PromotionQueueResult> {
     const now = new Date().toISOString();
 
     // F-V20: a replayed promotion_id is an idempotent no-op, not a failure.
@@ -386,10 +388,7 @@ export class PromotionQueue {
   /**
    * Promote an approved item to a durable Spine asset.
    */
-  async promote(
-    promotionId: string,
-    promotedBy: string
-  ): Promise<PromotionQueueResult> {
+  async promote(promotionId: string, promotedBy: string): Promise<PromotionQueueResult> {
     const now = new Date().toISOString();
 
     await this.neonSql`
@@ -412,10 +411,7 @@ export class PromotionQueue {
   /**
    * Defer a promotion item for later review.
    */
-  async defer(
-    promotionId: string,
-    reason: string
-  ): Promise<PromotionQueueResult> {
+  async defer(promotionId: string, reason: string): Promise<PromotionQueueResult> {
     const now = new Date().toISOString();
 
     await this.neonSql`

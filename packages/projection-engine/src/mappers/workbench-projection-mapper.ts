@@ -39,13 +39,7 @@ import type {
   ActionLifecycleState,
 } from "@integratewise/contracts";
 
-import type {
-  SharedWorkbench,
-  Signal,
-  AvailableAction,
-  Proposal,
-  SpineEntity,
-} from "../types";
+import type { SharedWorkbench, Signal, AvailableAction, Proposal, SpineEntity } from "../types";
 
 // ─── Freshness / coverage resolution ────────────────────────────────────────
 
@@ -79,14 +73,8 @@ function resolveCoverage(wb: SharedWorkbench): DomainCoverage[] {
           : b.state === "adding"
             ? "partially_met"
             : "unmet",
-    quality:
-      b.freshness >= 0.8
-        ? "current"
-        : b.freshness >= 0.5
-          ? "stale"
-          : "incomplete",
-    message:
-      b.blockers && b.blockers.length > 0 ? b.blockers.join("; ") : undefined,
+    quality: b.freshness >= 0.8 ? "current" : b.freshness >= 0.5 ? "stale" : "incomplete",
+    message: b.blockers && b.blockers.length > 0 ? b.blockers.join("; ") : undefined,
   }));
 }
 
@@ -144,10 +132,7 @@ function mapSignals(wb: SharedWorkbench): SignalCard[] {
       evidenceRefs: Array.isArray(meta.evidence)
         ? meta.evidence.map((e: unknown) =>
             e && typeof e === "object"
-              ? [
-                  (e as Record<string, unknown>).source,
-                  (e as Record<string, unknown>).record_id,
-                ]
+              ? [(e as Record<string, unknown>).source, (e as Record<string, unknown>).record_id]
                   .filter(Boolean)
                   .join(":")
               : String(e)
@@ -287,10 +272,7 @@ function resolveActionPermitted(a: AvailableAction, wb: SharedWorkbench): boolea
   return cap.status === "available" || cap.status === "active" || cap.status === "configured";
 }
 
-function resolveRestrictionReason(
-  a: AvailableAction,
-  wb: SharedWorkbench,
-): string | undefined {
+function resolveRestrictionReason(a: AvailableAction, wb: SharedWorkbench): string | undefined {
   const cap = (wb.capabilities ?? []).find((c) => c.id === a.capability_id);
   if (!cap) return "No authorized capability available for this action.";
   if (cap.status === "degraded") return "Capability is degraded — source may be stale.";
@@ -306,7 +288,8 @@ function mapApprovals(wb: SharedWorkbench): ApprovalCard[] {
     approvalId: p.id,
     title: p.title,
     status: p.status,
-    requiredAuthority: (p.metadata?.required_authority as ApprovalCard["requiredAuthority"]) ?? "human_approval",
+    requiredAuthority:
+      (p.metadata?.required_authority as ApprovalCard["requiredAuthority"]) ?? "human_approval",
     requestedAt: p.created_at,
     workRef: p.metadata?.work_id ?? p.metadata?.workId,
     actionRef: p.metadata?.action_id ?? p.metadata?.actionId,
@@ -335,13 +318,25 @@ function mapNavigation(wb: SharedWorkbench): NavigationItem[] {
   if (!nav) return [];
   const items: NavigationItem[] = [];
   for (const c of nav.common ?? []) {
-    items.push({ id: c.id, label: c.label, route: c.href, kind: "stable", requiresPermission: c.requiredPermission });
+    items.push({
+      id: c.id,
+      label: c.label,
+      route: c.href,
+      kind: "stable",
+      requiresPermission: c.requiredPermission,
+    });
   }
   for (const w of nav.work ?? []) {
     items.push({ id: w.id, label: w.label, route: w.path, kind: "work" });
   }
   for (const e of nav.ecosystem ?? []) {
-    items.push({ id: e.id, label: e.label, route: e.href, kind: "stable", requiresPermission: e.requiredPermission });
+    items.push({
+      id: e.id,
+      label: e.label,
+      route: e.href,
+      kind: "stable",
+      requiresPermission: e.requiredPermission,
+    });
   }
   for (const p of nav.platform ?? []) {
     items.push({
@@ -357,7 +352,10 @@ function mapNavigation(wb: SharedWorkbench): NavigationItem[] {
 
 // ─── Route / workspace resolution ───────────────────────────────────────────
 
-function resolveRoute(_wb: SharedWorkbench, opts?: { entityRef?: string; workRef?: string; viewId?: string }): WorkbenchRoute {
+function resolveRoute(
+  _wb: SharedWorkbench,
+  opts?: { entityRef?: string; workRef?: string; viewId?: string }
+): WorkbenchRoute {
   return {
     kind: opts?.entityRef ? "account" : "my_work",
     entityRef: opts?.entityRef,
@@ -378,7 +376,7 @@ export interface MapWorkbenchProjectionOptions {
  */
 export function mapToWorkbenchProjection(
   wb: SharedWorkbench,
-  opts?: MapWorkbenchProjectionOptions,
+  opts?: MapWorkbenchProjectionOptions
 ): WorkbenchProjection {
   return {
     projectionVersion: "v1",

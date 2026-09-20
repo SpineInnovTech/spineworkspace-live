@@ -14,13 +14,25 @@ export interface ConnectorAdapter {
   name: string;
 
   /** Connector category */
-  category: "crm" | "support" | "billing" | "communication" | "project_management" | "analytics" | "infrastructure" | "other";
+  category:
+    | "crm"
+    | "support"
+    | "billing"
+    | "communication"
+    | "project_management"
+    | "analytics"
+    | "infrastructure"
+    | "other";
 
   /** Whether this adapter is currently available */
   available: boolean;
 
   /** Execute a tool call through this connector */
-  execute(toolName: string, args: Record<string, unknown>, context: ConnectorContext): Promise<ConnectorResult>;
+  execute(
+    toolName: string,
+    args: Record<string, unknown>,
+    context: ConnectorContext
+  ): Promise<ConnectorResult>;
 
   /** List available tools from this connector */
   listTools(): ConnectorTool[];

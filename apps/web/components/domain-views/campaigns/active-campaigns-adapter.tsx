@@ -43,7 +43,11 @@ export function CampaignsActiveAdapter(props: CampaignsActiveAdapterProps) {
   }
   if (campaigns.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Campaigns unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Campaigns unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only campaign records for this view.
       </div>
     );
@@ -51,9 +55,9 @@ export function CampaignsActiveAdapter(props: CampaignsActiveAdapterProps) {
 
   const groups = new Map<string, AuthorizedSpineEntity[]>();
   for (const entity of campaigns) {
-    const status = (
-      entity.status ?? metadataText(entity, "status", "campaign_status")
-    )?.toLowerCase() ?? UNSPECIFIED;
+    const status =
+      (entity.status ?? metadataText(entity, "status", "campaign_status"))?.toLowerCase() ??
+      UNSPECIFIED;
     groups.set(status, [...(groups.get(status) ?? []), entity]);
   }
   const unspecified = groups.get(UNSPECIFIED)?.length ?? 0;
@@ -89,9 +93,7 @@ export function CampaignsActiveAdapter(props: CampaignsActiveAdapterProps) {
                 <span className="text-xs font-semibold capitalize">
                   {status.replace(/_/g, " ")}
                 </span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  {records.length}
-                </span>
+                <span className="font-mono text-xs text-muted-foreground">{records.length}</span>
               </div>
               {records.map((entity) => {
                 const leads = metadataNumber(entity, "leads_generated", "leads");

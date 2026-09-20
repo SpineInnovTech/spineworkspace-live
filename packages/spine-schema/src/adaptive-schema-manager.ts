@@ -97,10 +97,7 @@ export class AdaptiveSchemaManager {
   /**
    * Retrieves an extension by namespace, returning undefined if not found.
    */
-  public static getExtension(
-    account: BaseAccount,
-    namespace: string
-  ): DomainExtension | undefined {
+  public static getExtension(account: BaseAccount, namespace: string): DomainExtension | undefined {
     return account.extensions[namespace.toLowerCase().trim()];
   }
 

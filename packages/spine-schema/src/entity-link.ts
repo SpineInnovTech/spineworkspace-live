@@ -14,24 +14,24 @@
 
 /** How two entities are related, in business terms. */
 export type EntityLinkRelation =
-  | "belongs_to"        // ticket belongs to account
-  | "related_to"        // loose association
-  | "owned_by"          // work owned by person/team
-  | "affects"           // event affects entity
-  | "committed_to"      // commitment made to account
-  | "evidence_for";     // record is evidence for a claim/condition
+  | "belongs_to" // ticket belongs to account
+  | "related_to" // loose association
+  | "owned_by" // work owned by person/team
+  | "affects" // event affects entity
+  | "committed_to" // commitment made to account
+  | "evidence_for"; // record is evidence for a claim/condition
 
 /** Where the association claim came from. */
 export type EntityLinkSource =
-  | "normalized"          // pipeline normalization emitted the link
-  | "provider"            // the source system asserts the relationship
-  | "user"                // a human created it
+  | "normalized" // pipeline normalization emitted the link
+  | "provider" // the source system asserts the relationship
+  | "user" // a human created it
   | "governed_inference"; // system-inferred through a governed process
 
 export type EntityLinkVerification =
-  | "verified"    // association confirmed against an authoritative source
-  | "inferred"    // derived — usable for candidate selection, lower confidence
-  | "pending"     // recorded but not yet confirmed
+  | "verified" // association confirmed against an authoritative source
+  | "inferred" // derived — usable for candidate selection, lower confidence
+  | "pending" // recorded but not yet confirmed
   | "invalidated"; // once true, now known wrong — must never contribute
 
 /**
@@ -77,12 +77,8 @@ export function linkCanSupplyContext(link: {
  * Whether a link may nominate a candidate for tenant-scoped re-resolution.
  * Inferred and verified links may hint; pending and invalidated may not.
  */
-export function linkCanHint(link: {
-  verificationStatus: EntityLinkVerification;
-}): boolean {
-  return (
-    link.verificationStatus === "verified" || link.verificationStatus === "inferred"
-  );
+export function linkCanHint(link: { verificationStatus: EntityLinkVerification }): boolean {
+  return link.verificationStatus === "verified" || link.verificationStatus === "inferred";
 }
 
 // ── Linkage predicate ───────────────────────────────────────────────────────

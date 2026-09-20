@@ -258,7 +258,6 @@ async function handleListMcpServers(env: Env, auth: AuthContext): Promise<Respon
 // Credentials are never accepted: any entry carrying a credential-shaped key
 // is rejected outright — projections contain identity, status, and scope only.
 
-
 export async function handleHostReport(
   env: Env,
   auth: AuthContext,
@@ -268,7 +267,9 @@ export async function handleHostReport(
   if (!db) return json({ error: "Integration store unavailable" }, 503);
 
   const body = (await request.json().catch(() => null)) as HostReportBody | null;
-  const host = String(body?.host || "").trim().toLowerCase();
+  const host = String(body?.host || "")
+    .trim()
+    .toLowerCase();
   if (!HOST_ID_PATTERN.test(host)) {
     return json(
       { error: "host is required (e.g. chatgpt, claude, perplexity, cursor, devin)" },
@@ -330,8 +331,6 @@ export async function handleHostReport(
   return json({ success: true, results, mcp_servers: mcpResults });
 }
 
-
-
 // ── Handlers ──
 
 async function handleListIntegrations(env: Env, auth: AuthContext): Promise<Response> {
@@ -372,11 +371,10 @@ async function handleAuthorize(
   // authorize attempt — the connection lives in the managed layer. Revoke the
   // projection upstream first, or let the report update it.
   if (env.DB) {
-    const existing = await env.DB
-      .prepare(
-        `SELECT nango_connection_id FROM tenant_integrations
+    const existing = await env.DB.prepare(
+      `SELECT nango_connection_id FROM tenant_integrations
          WHERE tenant_id = ? AND provider_config_key = ?`
-      )
+    )
       .bind(auth.tenantId, provider)
       .first<{ nango_connection_id?: string | null }>();
     if (existing && isManagedConnectionRef(existing.nango_connection_id)) {
@@ -531,11 +529,18 @@ async function handleDisconnect(
       } catch {
         // additive table may be absent in older environments — projection revoke stands
       }
-      await auditLog(db, auth.tenantId, auth.userId, "integration.disconnect", `integration:${provider}`, {
-        provider,
-        origin: "managed",
-        note: "projection revoked; upstream connection remains host-owned",
-      });
+      await auditLog(
+        db,
+        auth.tenantId,
+        auth.userId,
+        "integration.disconnect",
+        `integration:${provider}`,
+        {
+          provider,
+          origin: "managed",
+          note: "projection revoked; upstream connection remains host-owned",
+        }
+      );
       return json({ success: true, provider, status: "revoked", origin: "managed" });
     }
   }

@@ -12,9 +12,7 @@
 
 import { Hono } from "hono";
 import { z } from "zod";
-import {
-  AdapterRegistry,
-} from "./adapters";
+import { AdapterRegistry } from "./adapters";
 import { CloudflareAdapter } from "./adapters/cloudflare";
 import {
   DeploymentCreateSchema,
@@ -57,10 +55,21 @@ async function saveDeployment(env: Env, record: DeploymentRecord): Promise<void>
        updated_at=excluded.updated_at`
   )
     .bind(
-      record.id, record.service, record.environment, record.version, record.gitCommit ?? null,
-      record.status, record.deployed_by, record.provider, record.rollback_available ? 1 : 0,
-      record.rollback_version ?? null, record.health ?? null, record.provider_deployment_id ?? null,
-      record.error ?? null, record.created_at, record.updated_at
+      record.id,
+      record.service,
+      record.environment,
+      record.version,
+      record.gitCommit ?? null,
+      record.status,
+      record.deployed_by,
+      record.provider,
+      record.rollback_available ? 1 : 0,
+      record.rollback_version ?? null,
+      record.health ?? null,
+      record.provider_deployment_id ?? null,
+      record.error ?? null,
+      record.created_at,
+      record.updated_at
     )
     .run();
 }
@@ -129,7 +138,9 @@ const handlers: Record<
       risk,
     });
     if (decision.outcome === "blocked") {
-      throw Object.assign(new Error(`GOVERNANCE_DENIED: ${decision.reason}`), { code: "governance_denied" });
+      throw Object.assign(new Error(`GOVERNANCE_DENIED: ${decision.reason}`), {
+        code: "governance_denied",
+      });
     }
     if (decision.outcome === "approval_required") {
       return {
@@ -142,7 +153,10 @@ const handlers: Record<
 
     const registry = adaptersFor(env);
     const adapter = registry.get("cloudflare");
-    if (!adapter) throw Object.assign(new Error("ADAPTER_UNAVAILABLE: cloudflare"), { code: "binding_unavailable" });
+    if (!adapter)
+      throw Object.assign(new Error("ADAPTER_UNAVAILABLE: cloudflare"), {
+        code: "binding_unavailable",
+      });
 
     const now = new Date().toISOString();
     const record: DeploymentRecord = {
@@ -174,7 +188,9 @@ const handlers: Record<
     await saveDeployment(env, record);
     await recordDeployment(env, record);
     await emitTimelineEvent(env, record, "deployment.create", {
-      actor: actor.actorId, provider: adapter.id, risk,
+      actor: actor.actorId,
+      provider: adapter.id,
+      risk,
     });
 
     return { status: record.status, deployment_id: record.id, provider: adapter.id };
@@ -210,14 +226,21 @@ const handlers: Record<
       risk: "critical",
     });
     if (decision.outcome === "blocked") {
-      throw Object.assign(new Error(`GOVERNANCE_DENIED: ${decision.reason}`), { code: "governance_denied" });
+      throw Object.assign(new Error(`GOVERNANCE_DENIED: ${decision.reason}`), {
+        code: "governance_denied",
+      });
     }
     if (decision.outcome === "approval_required") {
-      return { status: "approval_required", approvalToken: decision.approvalToken, reason: decision.reason };
+      return {
+        status: "approval_required",
+        approvalToken: decision.approvalToken,
+        reason: decision.reason,
+      };
     }
 
     const adapter = adaptersFor(env).get(record.provider);
-    if (!adapter) throw Object.assign(new Error("ADAPTER_UNAVAILABLE"), { code: "binding_unavailable" });
+    if (!adapter)
+      throw Object.assign(new Error("ADAPTER_UNAVAILABLE"), { code: "binding_unavailable" });
 
     const result = await adapter.rollback(record.provider_deployment_id ?? record.id);
     assertTransition(record.status, "rolled_back");
@@ -226,7 +249,9 @@ const handlers: Record<
     record.updated_at = new Date().toISOString();
     await saveDeployment(env, record);
     await emitTimelineEvent(env, record, "deployment.rollback", {
-      actor: actor.actorId, to_version, provider_result: result,
+      actor: actor.actorId,
+      to_version,
+      provider_result: result,
     });
     return { status: record.status, deployment_id: record.id };
   },
@@ -244,7 +269,10 @@ const handlers: Record<
     record.health = verify.health;
     record.updated_at = new Date().toISOString();
     await saveDeployment(env, record);
-    await emitTimelineEvent(env, record, "deployment.health_check", { health: verify.health, detail: verify.detail });
+    await emitTimelineEvent(env, record, "deployment.health_check", {
+      health: verify.health,
+      detail: verify.detail,
+    });
     return { deployment_id: record.id, health: verify.health, detail: verify.detail };
   },
 };

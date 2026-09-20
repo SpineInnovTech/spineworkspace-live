@@ -14,8 +14,8 @@ deeper issue is different:
 > Outcome → Spine loop is not yet proven as one continuous, production-grade system.**
 
 Until that loop is traced end to end, **the architecture is asserted rather than demonstrated.**
-That is the standard canon §28 already sets — *"presence of code or a Wrangler manifest is not proof
-of production readiness"* — applied to the whole loop rather than to individual services.
+That is the standard canon §28 already sets — _"presence of code or a Wrangler manifest is not proof
+of production readiness"_ — applied to the whole loop rather than to individual services.
 
 ## The decision
 
@@ -27,17 +27,17 @@ Verified Outcome.**
 Chosen because it exercises every actor and every hop in the loop, and because it is a real
 business outcome rather than a technical exercise:
 
-| Actor | Role in the trace |
-|---|---|
-| **Human account owner** | Owns the relationship, commercial judgment, escalation decision and final commitment. |
-| **Twin** | Assembles CRM history, support issues, recent conversations, product usage, contract terms, prior commitments, account health, related internal decisions. |
-| **Research agent** | Identifies churn signals, compares similar renewals, gathers evidence. |
-| **Workflow agent** | Prepares follow-up steps, internal tasks, stakeholders, renewal plan. |
-| **Human approver** | Authorizes a discount, contract change, executive escalation or sensitive communication where policy requires. |
-| **Hermes + capabilities** | Executes only the approved actions. |
+| Actor                             | Role in the trace                                                                                                                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Human account owner**           | Owns the relationship, commercial judgment, escalation decision and final commitment.                                                                                    |
+| **Twin**                          | Assembles CRM history, support issues, recent conversations, product usage, contract terms, prior commitments, account health, related internal decisions.               |
+| **Research agent**                | Identifies churn signals, compares similar renewals, gathers evidence.                                                                                                   |
+| **Workflow agent**                | Prepares follow-up steps, internal tasks, stakeholders, renewal plan.                                                                                                    |
+| **Human approver**                | Authorizes a discount, contract change, executive escalation or sensitive communication where policy requires.                                                           |
+| **Hermes + capabilities**         | Executes only the approved actions.                                                                                                                                      |
 | **Verification / reconciliation** | Confirms the email was actually sent, records actually changed, tasks actually created, approvals actually captured — and writes the verified result back as continuity. |
 
-The scenario's value is that the *interesting* assertion is negative: a provider returning success
+The scenario's value is that the _interesting_ assertion is negative: a provider returning success
 is **not** completion. The trace must show the difference between "the API said 200" and "the
 renewal record actually changed."
 
@@ -71,15 +71,15 @@ loop is unproven.
 
 ### Three pipelines, not one
 
-The word *Pipeline* is used inconsistently across the repository — sometimes ingestion, sometimes
+The word _Pipeline_ is used inconsistently across the repository — sometimes ingestion, sometimes
 memory promotion, sometimes execution closure. These share infrastructure but **must not be
 conceptually collapsed**:
 
-| Pipeline | Flow |
-|---|---|
-| **A — Context** | Source → Load → Normalize → Resolve → Contextualize → Governed Spine Write |
+| Pipeline                 | Flow                                                                                                                 |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| **A — Context**          | Source → Load → Normalize → Resolve → Contextualize → Governed Spine Write                                           |
 | **B — Work / Execution** | Intent → Context → Work → Plan → Capability → Governance → Execute → Outcome → Evidence → Verify → Reconcile → Spine |
-| **C — Continuity** | Outcome → Interpretation → Memory/Continuity → Projection Refresh → Next Work |
+| **C — Continuity**       | Outcome → Interpretation → Memory/Continuity → Projection Refresh → Next Work                                        |
 
 ### Spine Cache is never truth
 
@@ -125,22 +125,22 @@ Otherwise Spine Agents get designed around a memory abstraction whose durability
 
 ## Priority stack
 
-| Priority | Area | Why |
-|---|---|---|
-| **P0** | Business Context end-to-end trace | Everything depends on it |
-| **P0** | Platform execution reference trace | Proves the architecture actually executes |
-| **P0** | Pipeline / closure E2E | Proves the Spine actually becomes current truth |
-| **P0** | AI Continuity persistence decision (`G-10`) | Required before mature agents |
-| **P1** | Personal Contextual Spine (`G-02`) | Required by the canonical participant model |
-| **P1** | Spine Agent first-class model (`G-05`) | Required for the AI Workbench |
-| **P1** | Discovery → Activation → runtime (`G-07`) | Completes the platform control plane |
-| **P1** | MCP Pool routing proof (`Q-2`) | Prevents accidental data-plane violation |
-| **P1** | One Auth decision (`Q-1`) | Removes identity ambiguity |
-| **P1** | Projection / Active Context contract (`G-12`) | Makes different experiences coherent |
-| **P2** | Spine Cache contract | Performance layer without truth ambiguity |
-| **P2** | Work / coordination fabric | Makes human-AI collaboration concrete |
-| **P2** | Mintlify restructuring | Presents the architecture cleanly |
-| **P2** | Codebase terminology cleanup (`G-04`) | Prevents future drift |
+| Priority | Area                                          | Why                                             |
+| -------- | --------------------------------------------- | ----------------------------------------------- |
+| **P0**   | Business Context end-to-end trace             | Everything depends on it                        |
+| **P0**   | Platform execution reference trace            | Proves the architecture actually executes       |
+| **P0**   | Pipeline / closure E2E                        | Proves the Spine actually becomes current truth |
+| **P0**   | AI Continuity persistence decision (`G-10`)   | Required before mature agents                   |
+| **P1**   | Personal Contextual Spine (`G-02`)            | Required by the canonical participant model     |
+| **P1**   | Spine Agent first-class model (`G-05`)        | Required for the AI Workbench                   |
+| **P1**   | Discovery → Activation → runtime (`G-07`)     | Completes the platform control plane            |
+| **P1**   | MCP Pool routing proof (`Q-2`)                | Prevents accidental data-plane violation        |
+| **P1**   | One Auth decision (`Q-1`)                     | Removes identity ambiguity                      |
+| **P1**   | Projection / Active Context contract (`G-12`) | Makes different experiences coherent            |
+| **P2**   | Spine Cache contract                          | Performance layer without truth ambiguity       |
+| **P2**   | Work / coordination fabric                    | Makes human-AI collaboration concrete           |
+| **P2**   | Mintlify restructuring                        | Presents the architecture cleanly               |
+| **P2**   | Codebase terminology cleanup (`G-04`)         | Prevents future drift                           |
 
 ## Documentation information architecture
 
@@ -158,11 +158,11 @@ Mintlify must **not** expose repository topology. Product story first, machinery
 ## Consequences
 
 - The gap register's ranking is superseded by the priority stack above. Individual gap entries
-  remain accurate as measurements; their *ordering* now follows this ADR.
+  remain accurate as measurements; their _ordering_ now follows this ADR.
 - `17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md` is stamped against commit `0ebc224c`, which is
   **stale** — `origin/main` has since moved to `e167ede1`. Per this tree's own rule, an alignment
   document is void without a current stamp. It must be re-surveyed before the Reference Execution
   work uses it as a baseline.
-- The Reference Execution is a *verification* artifact, not a redesign. Canon already supplies the
+- The Reference Execution is a _verification_ artifact, not a redesign. Canon already supplies the
   principles and separations; this proves the loop and closes the gaps around continuity, agents,
   activation, identity and routing.

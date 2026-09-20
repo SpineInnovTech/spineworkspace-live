@@ -22,10 +22,11 @@ const governanceState: "approved" | "staging" = needsApproval ? "staging" : "app
 When tenant's `governanceDefaults.autoPromote = true` and category isn't in `requiresApproval`, memory lands in `governance_state = 'approved'` **with no approver identity**.
 
 **Violates three canonical statements:**
-1. v3.2 §8.2c-i: *"Automation may reach staging. It may never reach approved."* + *"no promotion path may write governance_state = 'approved' without an approver identity"* (explicitly says should be a test, not a comment)
-2. Doc 03 §6: *"There is deliberately no AUTO_APPROVE outcome for organizational memory."*
+
+1. v3.2 §8.2c-i: _"Automation may reach staging. It may never reach approved."_ + _"no promotion path may write governance_state = 'approved' without an approver identity"_ (explicitly says should be a test, not a comment)
+2. Doc 03 §6: _"There is deliberately no AUTO_APPROVE outcome for organizational memory."_
 3. Authority Law: confidence never grants authority
 
-**Inconsistency inside same service:** `promotion/execution-outcome.ts:104` correctly records `approved_by`. The signal-scoring path bypasses it. Header comment still documents violation as intended behavior: *"Others land approved."*
+**Inconsistency inside same service:** `promotion/execution-outcome.ts:104` correctly records `approved_by`. The signal-scoring path bypasses it. Header comment still documents violation as intended behavior: _"Others land approved."_
 
 **Fix required:** Force all promotions through staging until authenticated approver acts, matching `execution-outcome.ts` pattern. Remove header comment documenting violation as intended.

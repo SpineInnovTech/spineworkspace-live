@@ -52,6 +52,6 @@ connectors, memory, governance or execution:
 ## 4. Change protocol for canon
 
 New source material (founder documents, chats, PDFs, external specs) is ingested as **controlled
-evidence**: extract claims → compare with the canonical model → classify as *confirms / extends /
-conflicts / historical / unresolved* → submit a canonical amendment or a new ADR if needed →
+evidence**: extract claims → compare with the canonical model → classify as _confirms / extends /
+conflicts / historical / unresolved_ → submit a canonical amendment or a new ADR if needed →
 preserve provenance. Newly read material must never silently mutate the canonical record.

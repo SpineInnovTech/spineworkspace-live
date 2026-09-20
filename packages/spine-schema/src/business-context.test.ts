@@ -71,7 +71,11 @@ describe("Canonical Business Objects & Real Business Context Fields", () => {
       segment: "enterprise",
     };
 
-    const validation = validateBusinessContextFields("Account", validAccount, DEVELOPMENT_SPINE_SCHEMA);
+    const validation = validateBusinessContextFields(
+      "Account",
+      validAccount,
+      DEVELOPMENT_SPINE_SCHEMA
+    );
     expect(validation.valid).toBe(true);
     expect(validation.missing_fields).toHaveLength(0);
 
@@ -80,7 +84,11 @@ describe("Canonical Business Objects & Real Business Context Fields", () => {
       // missing health_score and renewal_date which are required for CustomerSuccess Account context
     };
 
-    const invalidValidation = validateBusinessContextFields("Account", invalidAccount, DEVELOPMENT_SPINE_SCHEMA);
+    const invalidValidation = validateBusinessContextFields(
+      "Account",
+      invalidAccount,
+      DEVELOPMENT_SPINE_SCHEMA
+    );
     expect(invalidValidation.valid).toBe(false);
     expect(invalidValidation.missing_fields).toContain("health_score");
     expect(invalidValidation.missing_fields).toContain("renewal_date");
@@ -99,7 +107,11 @@ describe("Canonical Business Objects & Real Business Context Fields", () => {
       expected_close_date: "2026-11-30",
     };
 
-    const result = validateBusinessContextFields("Opportunity", validOpportunity, DEVELOPMENT_SPINE_SCHEMA);
+    const result = validateBusinessContextFields(
+      "Opportunity",
+      validOpportunity,
+      DEVELOPMENT_SPINE_SCHEMA
+    );
     expect(result.valid).toBe(true);
   });
 

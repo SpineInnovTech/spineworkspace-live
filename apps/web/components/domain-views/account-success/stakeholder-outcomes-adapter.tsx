@@ -126,11 +126,7 @@ export function StakeholderOutcomesAdapter(props: StakeholderOutcomesAdapterProp
                 "stakeholderName",
                 "stakeholder"
               );
-              const stakeholderType = metadataText(
-                entity,
-                "stakeholder_type",
-                "stakeholderType"
-              );
+              const stakeholderType = metadataText(entity, "stakeholder_type", "stakeholderType");
               const owner = metadataText(entity, "owner", "owner_name", "ownerName");
               const metric = metadataText(
                 entity,

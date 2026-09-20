@@ -15,7 +15,9 @@ function makeNeonSql() {
   return handler as any;
 }
 
-function samplePromotion(overrides?: Partial<PromotionItem>): Omit<PromotionItem, "state" | "created_at" | "updated_at"> {
+function samplePromotion(
+  overrides?: Partial<PromotionItem>
+): Omit<PromotionItem, "state" | "created_at" | "updated_at"> {
   return {
     promotion_id: "promo-001",
     tenant_id: "tenant-abc",
@@ -49,10 +51,12 @@ describe("PromotionQueue", () => {
 
     it("auto-approves high confidence candidates", async () => {
       const queue = new PromotionQueue(makeNeonSql());
-      const result = await queue.submit(samplePromotion({
-        confidence: 0.98,
-        candidate_type: "fact",
-      }));
+      const result = await queue.submit(
+        samplePromotion({
+          confidence: 0.98,
+          candidate_type: "fact",
+        })
+      );
 
       expect(result.success).toBe(true);
       expect(result.state).toBe("approved");
@@ -61,10 +65,12 @@ describe("PromotionQueue", () => {
 
     it("requires review for decisions", async () => {
       const queue = new PromotionQueue(makeNeonSql());
-      const result = await queue.submit(samplePromotion({
-        candidate_type: "decision",
-        asset_class: "DECISION",
-      }));
+      const result = await queue.submit(
+        samplePromotion({
+          candidate_type: "decision",
+          asset_class: "DECISION",
+        })
+      );
 
       expect(result.success).toBe(true);
       expect(result.state).toBe("awaiting_review");
@@ -73,10 +79,12 @@ describe("PromotionQueue", () => {
 
     it("requires review for commitments", async () => {
       const queue = new PromotionQueue(makeNeonSql());
-      const result = await queue.submit(samplePromotion({
-        candidate_type: "commitment",
-        asset_class: "COMMITMENT",
-      }));
+      const result = await queue.submit(
+        samplePromotion({
+          candidate_type: "commitment",
+          asset_class: "COMMITMENT",
+        })
+      );
 
       expect(result.success).toBe(true);
       expect(result.state).toBe("awaiting_review");
@@ -85,9 +93,11 @@ describe("PromotionQueue", () => {
 
     it("requires review for contradictions", async () => {
       const queue = new PromotionQueue(makeNeonSql());
-      const result = await queue.submit(samplePromotion({
-        contradiction_state: "contradicted",
-      }));
+      const result = await queue.submit(
+        samplePromotion({
+          contradiction_state: "contradicted",
+        })
+      );
 
       expect(result.success).toBe(true);
       expect(result.state).toBe("awaiting_review");
@@ -96,9 +106,11 @@ describe("PromotionQueue", () => {
 
     it("awaits evidence for stale data", async () => {
       const queue = new PromotionQueue(makeNeonSql());
-      const result = await queue.submit(samplePromotion({
-        freshness: "stale",
-      }));
+      const result = await queue.submit(
+        samplePromotion({
+          freshness: "stale",
+        })
+      );
 
       expect(result.success).toBe(true);
       expect(result.state).toBe("awaiting_evidence");
@@ -107,10 +119,12 @@ describe("PromotionQueue", () => {
 
     it("requires review when authority is specified", async () => {
       const queue = new PromotionQueue(makeNeonSql());
-      const result = await queue.submit(samplePromotion({
-        authority_required: "cs_manager",
-        confidence: 0.8,
-      }));
+      const result = await queue.submit(
+        samplePromotion({
+          authority_required: "cs_manager",
+          confidence: 0.8,
+        })
+      );
 
       expect(result.success).toBe(true);
       expect(result.state).toBe("awaiting_review");
@@ -164,10 +178,12 @@ describe("PromotionQueue", () => {
         min_confidence_for_auto_promote: 0.5,
       });
 
-      const result = await queue.submit(samplePromotion({
-        confidence: 0.6,
-        candidate_type: "fact",
-      }));
+      const result = await queue.submit(
+        samplePromotion({
+          confidence: 0.6,
+          candidate_type: "fact",
+        })
+      );
 
       expect(result.success).toBe(true);
       expect(result.state).toBe("approved");

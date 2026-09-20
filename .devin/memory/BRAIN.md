@@ -3,7 +3,7 @@
 Curated long-term memory for coding agents on this repo. Distilled state, not
 raw logs — daily session notes live in `.devin/memory/YYYY-MM-DD.md`. The
 canonical 9-month context anchor is `docs/canonical/memory-baseline/`; this
-file tracks *current working state* beneath it.
+file tracks _current working state_ beneath it.
 
 Last updated: 2026-09-18
 
@@ -77,8 +77,8 @@ source-of-truth precedence in root `AGENTS.md`.
 - User drives tranche edits; assistant verifies with narrow vitest +
   `tsc --noEmit`. Single-writer discipline on user WIP paths.
 - Verify commands: `cd apps/web && npx vitest run
-  lib/projection-registry/donor-runtime.test.tsx
-  components/projections/domain-view-shell.test.tsx && npx tsc --noEmit`
+lib/projection-registry/donor-runtime.test.tsx
+components/projections/domain-view-shell.test.tsx && npx tsc --noEmit`
 
 ## External memory stores (seeded 2026-09-18)
 

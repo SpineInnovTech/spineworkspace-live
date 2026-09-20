@@ -42,7 +42,11 @@ export function LegalContractsAdapter(props: LegalContractsAdapterProps) {
   }
   if (contracts.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Contracts unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Contracts unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only contract records for this view.
       </div>
     );
@@ -60,9 +64,7 @@ export function LegalContractsAdapter(props: LegalContractsAdapterProps) {
           <p className="text-sm">
             <span className="font-mono font-semibold">{contracts.length}</span> authorized{" "}
             {contracts.length === 1 ? "contract" : "contracts"}
-            {withoutCounterparty > 0
-              ? ` · ${withoutCounterparty} without a counterparty`
-              : ""}
+            {withoutCounterparty > 0 ? ` · ${withoutCounterparty} without a counterparty` : ""}
           </p>
         </div>
       </div>

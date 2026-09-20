@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  isRecordLinkedToAnchor,
-  linkCanHint,
-  linkCanSupplyContext,
-} from "./entity-link.js";
+import { isRecordLinkedToAnchor, linkCanHint, linkCanSupplyContext } from "./entity-link.js";
 
 describe("link verification semantics", () => {
   it("only verified links supply decisive context", () => {
@@ -31,15 +27,21 @@ describe("isRecordLinkedToAnchor", () => {
   });
 
   it("links via payload account_id", () => {
-    expect(isRecordLinkedToAnchor({ id: "t1", data: { account_id: "acct_a" } }, anchors, noLinks)).toBe(true);
+    expect(
+      isRecordLinkedToAnchor({ id: "t1", data: { account_id: "acct_a" } }, anchors, noLinks)
+    ).toBe(true);
   });
 
   it("links via account name reference", () => {
-    expect(isRecordLinkedToAnchor({ id: "t1", data: { account: "Acme Corp" } }, anchors, noLinks)).toBe(true);
+    expect(
+      isRecordLinkedToAnchor({ id: "t1", data: { account: "Acme Corp" } }, anchors, noLinks)
+    ).toBe(true);
   });
 
   it("does not associate a record with a different account's id", () => {
-    expect(isRecordLinkedToAnchor({ id: "t1", data: { account_id: "acct_b" } }, anchors, noLinks)).toBe(false);
+    expect(
+      isRecordLinkedToAnchor({ id: "t1", data: { account_id: "acct_b" } }, anchors, noLinks)
+    ).toBe(false);
   });
 
   it("does not associate a record with no account reference — type alone is not linkage", () => {

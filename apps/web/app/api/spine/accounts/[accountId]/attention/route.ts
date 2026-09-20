@@ -35,9 +35,6 @@ export async function GET(
       );
     }
 
-    return NextResponse.json(
-      { error: "Failed to fetch account attention" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Failed to fetch account attention" }, { status: 500 });
   }
 }

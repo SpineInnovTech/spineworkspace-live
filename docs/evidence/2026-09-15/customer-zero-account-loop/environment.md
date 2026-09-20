@@ -11,17 +11,17 @@ certification set it to the real endpoint).
 
 ## Deployed worker topology (probed 2026-09-15)
 
-| Endpoint | State | Evidence |
-|---|---|---|
-| `gateway.dev.integratewise.ai` | Live — `/health` 200, protected routes 401 | curl probe |
-| `gateway.test.integratewise.ai` | Live — `/health` 200, protected routes 401 | curl probe |
-| `gateway.integratewise.ai` (prod) | **Not deployed** — DNS/connectivity failure (HTTP 000) | curl probe |
-| `pipeline.test.integratewise.ai` | Live — `/health` 200, `/v1/spine/kpi` 401 without service secret | curl probe |
-| `pipeline.integratewise.ai` (prod) | Live — same as test | curl probe |
-| `pipeline.dev.integratewise.ai` | **Not deployed** (HTTP 000) | curl probe |
-| spine / govern / hermes / continuity | No public routes — service-bound behind gateway | wrangler.toml |
-| `signals.integratewise.com` | Route defined in wrangler.toml | config |
-| `twin.{dev,test}.integratewise.ai` | Routes defined in wrangler.toml | config |
+| Endpoint                             | State                                                            | Evidence      |
+| ------------------------------------ | ---------------------------------------------------------------- | ------------- |
+| `gateway.dev.integratewise.ai`       | Live — `/health` 200, protected routes 401                       | curl probe    |
+| `gateway.test.integratewise.ai`      | Live — `/health` 200, protected routes 401                       | curl probe    |
+| `gateway.integratewise.ai` (prod)    | **Not deployed** — DNS/connectivity failure (HTTP 000)           | curl probe    |
+| `pipeline.test.integratewise.ai`     | Live — `/health` 200, `/v1/spine/kpi` 401 without service secret | curl probe    |
+| `pipeline.integratewise.ai` (prod)   | Live — same as test                                              | curl probe    |
+| `pipeline.dev.integratewise.ai`      | **Not deployed** (HTTP 000)                                      | curl probe    |
+| spine / govern / hermes / continuity | No public routes — service-bound behind gateway                  | wrangler.toml |
+| `signals.integratewise.com`          | Route defined in wrangler.toml                                   | config        |
+| `twin.{dev,test}.integratewise.ai`   | Routes defined in wrangler.toml                                  | config        |
 
 ## Binding graph (from `wrangler.toml`)
 
@@ -35,14 +35,14 @@ certification set it to the real endpoint).
 
 ## Neon estate (IntegrateWise org `org-fragrant-water-03734040`)
 
-| Project | DB | Contents |
-|---|---|---|
-| `jolly-hall-21143893` **Data-Spine** | `neondb` | `hub.*`, `public.*` (flat `spine_*` tables, `iw_accounts`) |
-| `jolly-hall-21143893` | **`Spine`** | `spine.*` (8 legacy entity tables), `platform.*` (tenants incl. `iw-customer-zero`, governance_requests, schema_migrations), `product.*` (workbench_overview), `knowledge.*`, `continuity.*` — **the live canonical target** |
-| `long-lake-80169625` iw-evolutional-memory | `neondb` | 1 public table — near-empty |
-| `round-sun-53169170` portfolio | — | `neon_auth` only |
-| `wild-forest-22503608` HubControl | — | 18 public tables — different app |
-| `steep-meadow-45842594` (Vercel org) | — | 11 public tables — web app DB |
+| Project                                    | DB          | Contents                                                                                                                                                                                                                     |
+| ------------------------------------------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `jolly-hall-21143893` **Data-Spine**       | `neondb`    | `hub.*`, `public.*` (flat `spine_*` tables, `iw_accounts`)                                                                                                                                                                   |
+| `jolly-hall-21143893`                      | **`Spine`** | `spine.*` (8 legacy entity tables), `platform.*` (tenants incl. `iw-customer-zero`, governance_requests, schema_migrations), `product.*` (workbench_overview), `knowledge.*`, `continuity.*` — **the live canonical target** |
+| `long-lake-80169625` iw-evolutional-memory | `neondb`    | 1 public table — near-empty                                                                                                                                                                                                  |
+| `round-sun-53169170` portfolio             | —           | `neon_auth` only                                                                                                                                                                                                             |
+| `wild-forest-22503608` HubControl          | —           | 18 public tables — different app                                                                                                                                                                                             |
+| `steep-meadow-45842594` (Vercel org)       | —           | 11 public tables — web app DB                                                                                                                                                                                                |
 
 ## Findings
 

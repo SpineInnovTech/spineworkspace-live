@@ -37,8 +37,13 @@ const TIER_STYLE: Record<RiskTier, string> = {
 };
 
 function riskTier(entity: AuthorizedSpineEntity): RiskTier | null {
-  const explicit = metadataText(entity, "renewal_risk", "renewalRiskLevel", "churn_risk", "churnRisk")
-    ?.toLowerCase();
+  const explicit = metadataText(
+    entity,
+    "renewal_risk",
+    "renewalRiskLevel",
+    "churn_risk",
+    "churnRisk"
+  )?.toLowerCase();
   const health = metadataNumber(entity, "health_score", "healthScore");
   const status = (entity.status ?? "").toLowerCase().replace(/[\s-]+/g, "_");
   const trend = metadataText(entity, "health_trend", "healthScoreTrend3M")?.toLowerCase();
@@ -73,7 +78,9 @@ export function AtRiskAdapter(props: AtRiskAdapterProps) {
 
   const flagged = accounts
     .map((entity) => ({ entity, tier: riskTier(entity) }))
-    .filter((entry): entry is { entity: AuthorizedSpineEntity; tier: RiskTier } => entry.tier !== null)
+    .filter(
+      (entry): entry is { entity: AuthorizedSpineEntity; tier: RiskTier } => entry.tier !== null
+    )
     .sort(
       (a, b) =>
         TIER_ORDER[b.tier] - TIER_ORDER[a.tier] ||
@@ -96,7 +103,11 @@ export function AtRiskAdapter(props: AtRiskAdapterProps) {
       </div>
 
       {flagged.length === 0 ? (
-        <div role="status" aria-label="No at-risk accounts" className="rounded-lg border p-4 text-sm">
+        <div
+          role="status"
+          aria-label="No at-risk accounts"
+          className="rounded-lg border p-4 text-sm"
+        >
           No authorized accounts carry risk evidence (status, health score, or renewal risk).
         </div>
       ) : (

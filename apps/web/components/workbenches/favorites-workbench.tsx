@@ -125,7 +125,11 @@ export function FavoritesWorkbench({ destination }: { destination: ProjectionDes
 
   const filtered = FAV_ITEMS.filter((item) => {
     if (filter !== "all" && item.type !== filter) return false;
-    if (search && !item.name.toLowerCase().includes(search.toLowerCase()) && !item.subtitle.toLowerCase().includes(search.toLowerCase()))
+    if (
+      search &&
+      !item.name.toLowerCase().includes(search.toLowerCase()) &&
+      !item.subtitle.toLowerCase().includes(search.toLowerCase())
+    )
       return false;
     return true;
   });
@@ -166,14 +170,20 @@ export function FavoritesWorkbench({ destination }: { destination: ProjectionDes
           <div className="flex items-center gap-0.5 rounded-md border border-border p-0.5">
             <button
               onClick={() => setLayout("grid")}
-              className={cn("rounded p-1 transition-colors", layout === "grid" ? "bg-accent text-accent-foreground" : "text-muted-foreground")}
+              className={cn(
+                "rounded p-1 transition-colors",
+                layout === "grid" ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+              )}
               title="Grid view"
             >
               <Grid3x3 className="h-3.5 w-3.5" />
             </button>
             <button
               onClick={() => setLayout("list")}
-              className={cn("rounded p-1 transition-colors", layout === "list" ? "bg-accent text-accent-foreground" : "text-muted-foreground")}
+              className={cn(
+                "rounded p-1 transition-colors",
+                layout === "list" ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+              )}
               title="List view"
             >
               <List className="h-3.5 w-3.5" />
@@ -209,7 +219,12 @@ export function FavoritesWorkbench({ destination }: { destination: ProjectionDes
                   className="rounded-lg border border-border bg-card p-4 hover:border-primary/30 transition-colors cursor-pointer group"
                 >
                   <div className="flex items-start gap-2">
-                    <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0", meta.bg)}>
+                    <div
+                      className={cn(
+                        "flex h-8 w-8 items-center justify-center rounded-lg flex-shrink-0",
+                        meta.bg
+                      )}
+                    >
                       <Icon className={cn("h-4 w-4", meta.color)} />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -226,7 +241,9 @@ export function FavoritesWorkbench({ destination }: { destination: ProjectionDes
                         {item.linkedEntities[0].name}
                       </span>
                     )}
-                    <span className="text-[10px] text-muted-foreground ml-auto">{item.pinnedAt}</span>
+                    <span className="text-[10px] text-muted-foreground ml-auto">
+                      {item.pinnedAt}
+                    </span>
                   </div>
                 </div>
               );
@@ -243,14 +260,21 @@ export function FavoritesWorkbench({ destination }: { destination: ProjectionDes
                   className="flex items-center gap-3 rounded-lg border border-border bg-card p-3 hover:border-primary/30 transition-colors cursor-pointer"
                 >
                   <Star className="h-4 w-4 fill-amber-400 text-amber-400 flex-shrink-0" />
-                  <div className={cn("flex h-7 w-7 items-center justify-center rounded-lg flex-shrink-0", meta.bg)}>
+                  <div
+                    className={cn(
+                      "flex h-7 w-7 items-center justify-center rounded-lg flex-shrink-0",
+                      meta.bg
+                    )}
+                  >
                     <Icon className={cn("h-3.5 w-3.5", meta.color)} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-foreground truncate">{item.name}</p>
                     <p className="text-[10px] text-muted-foreground truncate">{item.context}</p>
                   </div>
-                  <span className="text-[10px] text-muted-foreground flex-shrink-0">{item.pinnedAt}</span>
+                  <span className="text-[10px] text-muted-foreground flex-shrink-0">
+                    {item.pinnedAt}
+                  </span>
                   <ArrowRight className="h-4 w-4 text-muted-foreground/40 flex-shrink-0" />
                 </div>
               );

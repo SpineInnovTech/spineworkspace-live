@@ -10,7 +10,13 @@
     "start": "NODE_ENV=production node dist/index.js",
     "test": "vitest"
   },
-  "keywords": ["descope", "mcp", "authentication", "authorization", "model-context-protocol"],
+  "keywords": [
+    "descope",
+    "mcp",
+    "authentication",
+    "authorization",
+    "model-context-protocol"
+  ],
   "author": "IntegrateWise",
   "license": "MIT",
   "dependencies": {

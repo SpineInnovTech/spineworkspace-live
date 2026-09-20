@@ -44,9 +44,7 @@ function statusOf(entity: AuthorizedSpineEntity): string | null {
 }
 
 export function TaskManagerAdapter(props: TaskManagerAdapterProps) {
-  const tasks = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "task"
-  );
+  const tasks = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "task");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty task manager" className="rounded-lg border p-4 text-sm">
@@ -56,7 +54,11 @@ export function TaskManagerAdapter(props: TaskManagerAdapterProps) {
   }
   if (tasks.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Task manager unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Task manager unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only task records for this view.
       </div>
     );

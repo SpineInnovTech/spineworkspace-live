@@ -34,14 +34,22 @@ export function LegalRegulatoryAdapter(props: LegalRegulatoryAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty regulatory records" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty regulatory records"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized regulation records were returned for this view.
       </div>
     );
   }
   if (regulations.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Regulatory records unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Regulatory records unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only regulation records for this view.
       </div>
     );
@@ -97,8 +105,7 @@ export function LegalRegulatoryAdapter(props: LegalRegulatoryAdapterProps) {
                     </button>
                   </td>
                   <td className="p-3 text-xs">
-                    {metadataText(entity, "jurisdiction", "region", "authority") ??
-                      NOT_AVAILABLE}
+                    {metadataText(entity, "jurisdiction", "region", "authority") ?? NOT_AVAILABLE}
                   </td>
                   <td className="p-3 text-xs text-muted-foreground">
                     {deadline !== null ? formatShortDate(deadline) : NOT_AVAILABLE}

@@ -27,10 +27,13 @@ test.describe("Spine-to-screen causality", () => {
   test("canonical context update refreshes the rendered projection", async ({ page }) => {
     // 1. Load Acme Account screen in at-risk state.
     const atRisk = getProjectionFixture("account-at-risk")!;
-    await page.addInitScript((projection) => {
-      window.__WORKBENCH_PROJECTION__ = projection;
-      window.__WORKBENCH_QA_MODE__ = true;
-    }, atRisk.projection as unknown as Record<string, unknown>);
+    await page.addInitScript(
+      (projection) => {
+        window.__WORKBENCH_PROJECTION__ = projection;
+        window.__WORKBENCH_QA_MODE__ = true;
+      },
+      atRisk.projection as unknown as Record<string, unknown>
+    );
 
     await page.goto("/accounts/acme-corp");
     await page.waitForLoadState("networkidle");
@@ -63,9 +66,7 @@ test.describe("Spine-to-screen causality", () => {
       (s) => s.lifecycle === "resolved" || s.status === "actioned"
     );
     if (verifiedSignals.length > 0) {
-      await expect(
-        page.locator("[data-testid=signal-card]").first()
-      ).toBeVisible();
+      await expect(page.locator("[data-testid=signal-card]").first()).toBeVisible();
     }
     const outcomeTimeline = page.locator("text=/verified|resolved/i").first();
     await expect(outcomeTimeline).toBeVisible({ timeout: 5_000 });

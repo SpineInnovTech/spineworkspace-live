@@ -18,12 +18,15 @@ function requestFor(hostname: string) {
 }
 
 describe("SpineWorkspace edge topology", () => {
-  it.each(sharedHosts)("recognizes shared owner %s without a workspace rewrite", async (hostname) => {
-    const response = await proxy(requestFor(hostname));
+  it.each(sharedHosts)(
+    "recognizes shared owner %s without a workspace rewrite",
+    async (hostname) => {
+      const response = await proxy(requestFor(hostname));
 
-    expect(response.headers.get("x-middleware-next")).toBe("1");
-    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
-  });
+      expect(response.headers.get("x-middleware-next")).toBe("1");
+      expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    }
+  );
 
   it("fails closed for an unknown subdomain", async () => {
     const response = await proxy(requestFor("unknown.spineworkspace.com"));

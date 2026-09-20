@@ -51,8 +51,7 @@ export function AccountTeamAdapter(props: AccountTeamAdapterProps) {
 
   const ordered = [...members].sort((a, b) => a.name.localeCompare(b.name));
   const unassigned = members.filter(
-    (entity) =>
-      metadataText(entity, "account_name", "accountName", "account") === null
+    (entity) => metadataText(entity, "account_name", "accountName", "account") === null
   ).length;
   const missingStatus = members.filter(
     (entity) => (entity.status ?? metadataText(entity, "status", "active_status")) === null
@@ -130,8 +129,7 @@ export function AccountTeamAdapter(props: AccountTeamAdapterProps) {
                   {metadataText(entity, "title", "job_title") ?? NOT_AVAILABLE}
                 </td>
                 <td className="py-2 pr-2">
-                  {metadataText(entity, "account_name", "accountName", "account") ??
-                    NOT_AVAILABLE}
+                  {metadataText(entity, "account_name", "accountName", "account") ?? NOT_AVAILABLE}
                 </td>
                 <td className="py-2 pr-2">
                   {contact || NOT_AVAILABLE}

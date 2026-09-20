@@ -154,8 +154,7 @@ export function deriveLedgerStage(
     }
 
     // execution.status === "succeeded"
-    const reconStatus =
-      reconciliation?.status ?? execution.reconciliationStatus ?? "pending";
+    const reconStatus = reconciliation?.status ?? execution.reconciliationStatus ?? "pending";
     if (reconStatus === "mismatch") {
       return {
         stage: "reconciliation_mismatch",
@@ -204,9 +203,11 @@ export const LEDGER_STAGE_META: Record<
 export const LEDGER_GUIDANCE_COPY: Record<OperatorGuidance, string> = {
   review_and_decide: "Review the proposal evidence and make a governed decision.",
   monitor_execution: "No action needed — execution is in progress under policy.",
-  investigate_failure: "Investigate the execution failure; replay is available via the idempotency key.",
+  investigate_failure:
+    "Investigate the execution failure; replay is available via the idempotency key.",
   await_reconciliation: "Executed successfully; the Spine has not yet reconciled the outcome.",
-  investigate_mismatch: "Provider outcome differs from canonical state — investigate before re-execution.",
+  investigate_mismatch:
+    "Provider outcome differs from canonical state — investigate before re-execution.",
   no_action_required: "No action required.",
   contact_operator: "Contact the platform operator for this workspace.",
 };

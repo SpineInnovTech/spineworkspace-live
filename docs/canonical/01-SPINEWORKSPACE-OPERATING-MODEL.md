@@ -43,9 +43,9 @@ the product is, not what the code yet implements. The delta between this model a
 is measured — evidence-only — in
 [`17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md`](17-IMPLEMENTATION-ALIGNMENT-AND-GAP-REGISTER.md).
 
-**Document classes:** this tree distinguishes *current implementation*, *target operating model*
-(this document), *accepted invariant* (the laws in §14 and the ADRs), *open question*, and
-*planned capability*. Claims below are model claims; implementation status lives in the register.
+**Document classes:** this tree distinguishes _current implementation_, _target operating model_
+(this document), _accepted invariant_ (the laws in §14 and the ADRs), _open question_, and
+_planned capability_. Claims below are model claims; implementation status lives in the register.
 
 ---
 
@@ -57,9 +57,9 @@ is measured — evidence-only — in
 > the AI operating surface, and the IntegrateWise platform providing governed connectivity,
 > communication, capability and execution.**
 
-**Founder framing (load-bearing):** *"We are not solving the memory problem for AI only — humans
+**Founder framing (load-bearing):** _"We are not solving the memory problem for AI only — humans
 are the core actors who need one working surface without juggling and context switching. From
-tools we extract the context and business context."* The model therefore splits into two paths:
+tools we extract the context and business context."_ The model therefore splits into two paths:
 
 - **System path** — sources feed Loader → Normalizer → Triage → Spine → Projection → Governance →
   Hermes → providers → re-ingestion → reconciliation → Spine. It preserves truth and moves it
@@ -72,13 +72,13 @@ workspace, and approved actions and events go back to the tools and return as re
 
 ## 2. Product hierarchy and naming
 
-| Level | Meaning |
-|---|---|
-| **IntegrateWise** | Company and infrastructure platform (`integratewise.ai`). |
-| **SpineWorkspace** | The product and daily working experience (`spineworkspace.com`). |
+| Level                                 | Meaning                                                                     |
+| ------------------------------------- | --------------------------------------------------------------------------- |
+| **IntegrateWise**                     | Company and infrastructure platform (`integratewise.ai`).                   |
+| **SpineWorkspace**                    | The product and daily working experience (`spineworkspace.com`).            |
 | **Spine Context & Continuity System** | Business Context Spine + Personal Contextual Memory + AI Continuity Memory. |
-| **Human Workbench** | Primary user-facing operating surface. |
-| **AI Workbench** | AI-side operating environment hosting Twin and Spine Agents. |
+| **Human Workbench**                   | Primary user-facing operating surface.                                      |
+| **AI Workbench**                      | AI-side operating environment hosting Twin and Spine Agents.                |
 
 Never call IntegrateWise the product; never call SpineWorkspace the company. The dual-domain rule
 (`integratewise.ai` company/platform · `spineworkspace.com` product) is frozen.
@@ -87,15 +87,15 @@ Never call IntegrateWise the product; never call SpineWorkspace the company. The
 
 OneAuth is the single entry into the ecosystem and the first thing that executes for any
 principal — human, Twin, agent, service, external AI host, automation or API client. It resolves:
-user/agent identity, organization, workspace, **host identity**, roles and permissions, *existing
-host connections*, allowed connector projections, available plugins, available MCP capabilities,
+user/agent identity, organization, workspace, **host identity**, roles and permissions, _existing
+host connections_, allowed connector projections, available plugins, available MCP capabilities,
 and activation policy.
 
 - **OneAuth establishes the trust boundary before anything is installed, projected, synchronized
   or executed.** `Host Identity + Host Connections + Organization Policy + User Entitlements =
-  IntegrateWise Workspace Access`.
-- **OneAuth does not copy provider credentials.** Provider credentials remain *managed connection
-  artifacts* owned by the host or Integration Manager; OneAuth supplies the shared organizational
+IntegrateWise Workspace Access`.
+- **OneAuth does not copy provider credentials.** Provider credentials remain _managed connection
+  artifacts_ owned by the host or Integration Manager; OneAuth supplies the shared organizational
   authority context around them.
 - **Deployment model — create once, deploy anywhere.** One canonical Workbench runtime deploys
   into multiple hosts (ChatGPT, web, Slack, Microsoft surfaces, embedded customer applications,
@@ -114,7 +114,7 @@ model/runtime discovery · health and availability discovery.
 **workspace bootstrap contract** that onboarding consumes. Host capabilities enter the runtime
 only through explicit mechanisms — host-declared capability context, tool-result handoff,
 workflow-level orchestration, explicit IntegrateWise connection, or installation manifest — and
-*expected availability is never proof of actual runtime access*.
+_expected availability is never proof of actual runtime access_.
 
 ## 5. HOST-FIRST CAPABILITY ROUTING
 
@@ -178,11 +178,11 @@ tenant connections and offers connection reuse**; new systems are activated addi
 
 ## 7. MARKETPLACES — three catalogs, one control surface
 
-| Catalog | Exposes | Key rule |
-|---|---|---|
-| **Connector Marketplace** | Projections of host-owned connectors | Shared catalog metadata never means shared credentials or shared customer data; every live connection resolves inside the caller tenant and the centralized secret boundary |
-| **Plugin Marketplace** | Packaged workspace experiences (views, signals, automations, Twin instructions, report/page templates) per role/domain | Lifecycle: Discover → Review → Approve → Install → Configure → Activate → Upgrade → Disable → Remove; a plugin never receives automatic tool access |
-| **MCP Marketplace** | MCP servers, tools, resources, prompts with publisher, version, trust classification, capability mapping | Flow: select → review tools/permissions → org approval → register with MCP Pool → map tools to capabilities → apply workspace policy → expose allowed tools |
+| Catalog                   | Exposes                                                                                                                | Key rule                                                                                                                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Connector Marketplace** | Projections of host-owned connectors                                                                                   | Shared catalog metadata never means shared credentials or shared customer data; every live connection resolves inside the caller tenant and the centralized secret boundary |
+| **Plugin Marketplace**    | Packaged workspace experiences (views, signals, automations, Twin instructions, report/page templates) per role/domain | Lifecycle: Discover → Review → Approve → Install → Configure → Activate → Upgrade → Disable → Remove; a plugin never receives automatic tool access                         |
+| **MCP Marketplace**       | MCP servers, tools, resources, prompts with publisher, version, trust classification, capability mapping               | Flow: select → review tools/permissions → org approval → register with MCP Pool → map tools to capabilities → apply workspace policy → expose allowed tools                 |
 
 Strict responsibility separation: **Marketplace** (discovery, publication, installation, trust) ·
 **MCP Pool** (runtime registration, routing, sessions, health, isolation) · **Capability Manager**
@@ -236,7 +236,7 @@ Continuity · Business Context · Discovery Engine · Connected Tools · Spine N
 - **Business Context** — converts technical records into organizational meaning.
 - **Discovery Engine** — outputs the workspace bootstrap contract (§4).
 - **Connected Tools** — `Discovered Tool → Capability Mapping → Scope Evaluation → Role
-  Evaluation → Governance Evaluation → Effective Connected Tool`. **A connected tool is not
+Evaluation → Governance Evaluation → Effective Connected Tool`. **A connected tool is not
   automatically usable.**
 - **Spine Network** — the navigable relationship graph (entities, source identities,
   relationships, connections, capabilities, tools, documents, knowledge, memory, signals,
@@ -295,8 +295,8 @@ Normalizer (deterministic validation/mapping/dedup) → Schema Synthesis → Ent
 (Salesforce Account + Stripe Customer + HubSpot Company → canonical Account) → Relationship and
 Event linking → Domain mapping → **Triage** → Governed Spine Writers.
 
-**Triage doctrine:** *Triage classifies. Governance decides. The Pipeline promotes. Spine owns
-organizational memory. Twin consumes the governed result.* Triage classifies, links, dedupes,
+**Triage doctrine:** _Triage classifies. Governance decides. The Pipeline promotes. Spine owns
+organizational memory. Twin consumes the governed result._ Triage classifies, links, dedupes,
 detects conflicts/ambiguity, evaluates materiality/sensitivity/freshness/completeness, proposes
 memory scope, stages candidates and routes review. Triage never becomes a canonical writer.
 
@@ -374,8 +374,8 @@ expiry, provenance), never unrestricted organizational memory.
 **Communication protocols:** **MCP** = AI ↔ tool/resource/capability interoperability.
 **ACP** = Agent ↔ Agent / Agent ↔ Twin through governed work/context handoff, carrying Work ID,
 Task ID, sender/recipient, capability, context reference, authority scope, constraints, expected
-output, evidence requirements, status, result, attribution, correlation/causation IDs. *Neither
-MCP nor ACP grants authority.* The **Active Context Bundle** carries actor, host
+output, evidence requirements, status, result, attribution, correlation/causation IDs. _Neither
+MCP nor ACP grants authority._ The **Active Context Bundle** carries actor, host
 (type/session/capabilities-observed-at), entities, relationships, continuity, commitments,
 signals, decisions, evidence, available actions, policy and a completeness level
 (`host-local | partial | canonical` with missing systems named).

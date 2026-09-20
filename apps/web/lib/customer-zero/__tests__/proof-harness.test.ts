@@ -42,8 +42,13 @@ describe("Customer Zero proof harness", () => {
     // The workspace discovery endpoint separates these:
     // ConnectorStatus (sync state) vs OnboardingHydrationState (hydration state)
     const onboardingComplete = seed.summary.approvals > 0;
-    const hydrationState: "not_started" | "sampling" | "hydrating" | "ready" | "partial" | "failed" =
-      onboardingComplete ? "ready" : "not_started";
+    const hydrationState:
+      | "not_started"
+      | "sampling"
+      | "hydrating"
+      | "ready"
+      | "partial"
+      | "failed" = onboardingComplete ? "ready" : "not_started";
     expect(hydrationState).toBe("ready");
   });
 

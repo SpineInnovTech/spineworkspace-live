@@ -16,15 +16,11 @@
     "tabs": [
       {
         "tab": "Home",
-        "pages": [
-          "index"
-        ]
+        "pages": ["index"]
       },
       {
         "tab": "Get Started",
-        "pages": [
-          "quickstart"
-        ]
+        "pages": ["quickstart"]
       },
       {
         "tab": "The Problem",
@@ -220,10 +216,7 @@
           {
             "group": "PART II — Work Model",
             "collapsed": false,
-            "pages": [
-              "work/work-view",
-              "work/pipeline-view"
-            ]
+            "pages": ["work/work-view", "work/pipeline-view"]
           },
           {
             "group": "PART III — AI & Agent Execution",
@@ -267,10 +260,7 @@
           {
             "group": "PART VII — Closure",
             "collapsed": true,
-            "pages": [
-              "closure/execution-closure",
-              "closure/verification-reconciliation"
-            ]
+            "pages": ["closure/execution-closure", "closure/verification-reconciliation"]
           },
           {
             "group": "PART VIII — Implementation",
@@ -365,11 +355,7 @@
           {
             "group": "Company",
             "collapsed": true,
-            "pages": [
-              "company/about-integratewise",
-              "company/contact",
-              "company/careers"
-            ]
+            "pages": ["company/about-integratewise", "company/contact", "company/careers"]
           }
         ]
       }
@@ -398,15 +384,6 @@
     }
   },
   "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
-    ]
+    "options": ["copy", "view", "chatgpt", "claude", "perplexity", "mcp", "cursor", "vscode"]
   }
 }

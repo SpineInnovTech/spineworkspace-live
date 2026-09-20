@@ -36,14 +36,22 @@ export function CampaignsBuilderAdapter(props: CampaignsBuilderAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty campaign builder" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty campaign builder"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized campaign records were returned for this view.
       </div>
     );
   }
   if (campaigns.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Campaign builder unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Campaign builder unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only campaign records for this view.
       </div>
     );
@@ -98,9 +106,7 @@ export function CampaignsBuilderAdapter(props: CampaignsBuilderAdapterProps) {
                   {" → "}
                   {end !== null ? formatShortDate(end) : NOT_AVAILABLE}
                 </p>
-                <p className="font-mono">
-                  {progress !== null ? `${progress}%` : NOT_AVAILABLE}
-                </p>
+                <p className="font-mono">{progress !== null ? `${progress}%` : NOT_AVAILABLE}</p>
               </div>
               <div className="mt-2">
                 <SignalPill signals={signalsForEntity(entity, props.signals)} />

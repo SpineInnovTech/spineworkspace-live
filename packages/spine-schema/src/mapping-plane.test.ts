@@ -473,7 +473,11 @@ describe("G-18: MappingActivationStore", () => {
     const store = new MappingActivationStore();
     const m = baseMapping({ status: "active" });
     store.activate(m);
-    expect(store.resolve("tnt_test", "salesforce", "BUSINESS_ENTITY", "Account", { connectionRevoked: true })).toBeUndefined();
+    expect(
+      store.resolve("tnt_test", "salesforce", "BUSINESS_ENTITY", "Account", {
+        connectionRevoked: true,
+      })
+    ).toBeUndefined();
   });
 });
 

@@ -7,8 +7,8 @@
  * dead-letter queue configured in wrangler.toml.
  */
 
-import type { Env } from '../types';
-import type { SessionIngestParams } from '../workflows/session-ingest-workflow';
+import type { Env } from "../types";
+import type { SessionIngestParams } from "../workflows/session-ingest-workflow";
 
 export interface IngestQueueMessage {
   params: SessionIngestParams;
@@ -19,11 +19,11 @@ export async function handleIngestQueue(
   batch: MessageBatch<IngestQueueMessage>,
   env: Env
 ): Promise<void> {
-  const coordId = env.INGEST_COORDINATOR.idFromName('global');
+  const coordId = env.INGEST_COORDINATOR.idFromName("global");
   const coord = env.INGEST_COORDINATOR.get(coordId);
 
-  const checkRes = await coord.fetch('https://do/check', {
-    method: 'POST',
+  const checkRes = await coord.fetch("https://do/check", {
+    method: "POST",
     body: JSON.stringify({ ids: batch.messages.map((m) => m.body.params.session_id) }),
   });
   const { unseen } = (await checkRes.json()) as { unseen: string[] };

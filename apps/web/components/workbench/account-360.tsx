@@ -178,7 +178,10 @@ export function Account360View({ projection }: { projection: WorkbenchProjection
             <p className="text-sm font-semibold" style={{ color: kpiStatusTextColor[kpi.status] }}>
               {String(kpi.value)}
             </p>
-            <p className="text-[11px] font-medium mt-0.5" style={{ color: kpiStatusTextColor[kpi.status] }}>
+            <p
+              className="text-[11px] font-medium mt-0.5"
+              style={{ color: kpiStatusTextColor[kpi.status] }}
+            >
               {kpiStatusLabel[kpi.status]}
             </p>
             {kpi.explanation && (
@@ -240,7 +243,10 @@ export function Account360View({ projection }: { projection: WorkbenchProjection
                       <p className="text-xs text-muted-foreground mt-1">{s.description}</p>
                     )}
                     {(s.coverage || s.quality) && (
-                      <p data-testid="signal-evidence-basis" className="text-[10px] text-muted-foreground mt-1">
+                      <p
+                        data-testid="signal-evidence-basis"
+                        className="text-[10px] text-muted-foreground mt-1"
+                      >
                         Evidence: {[s.coverage, s.quality].filter(Boolean).join(" · ")}
                       </p>
                     )}
@@ -340,9 +346,7 @@ export function Account360View({ projection }: { projection: WorkbenchProjection
               </p>
             )}
             {projection.twin.whyItMatters && (
-              <p className="text-xs text-muted-foreground mb-2">
-                {projection.twin.whyItMatters}
-              </p>
+              <p className="text-xs text-muted-foreground mb-2">{projection.twin.whyItMatters}</p>
             )}
             {projection.twin.preparedNextStep && (
               <p className="text-xs mt-2 border-t border-border pt-2">

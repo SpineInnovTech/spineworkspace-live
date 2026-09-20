@@ -160,12 +160,54 @@ function TasksSection({ tasks }: { tasks: PriorityTask[] }) {
 // 1. Founder Dashboard (Strategic Command Center)
 export function FounderDashboard() {
   const kpis: KpiMetric[] = [
-    { label: "MRR", value: "$182.5K", target: "$200K", change: "+8.4%", trend: "up", isPositive: true },
-    { label: "ARR", value: "$2.19M", target: "$2.4M", change: "+12.1%", trend: "up", isPositive: true },
-    { label: "Net Burn", value: "$42.0K/mo", target: "<$50K", change: "-4.2%", trend: "down", isPositive: true },
-    { label: "Runway", value: "18.4 mos", target: "18+ mos", change: "+1.2 mos", trend: "up", isPositive: true },
-    { label: "Team Size", value: "24", target: "26 FTE", change: "+2 hiring", trend: "up", isPositive: true },
-    { label: "NPS Score", value: "64", target: "60+", change: "+4 pts", trend: "up", isPositive: true },
+    {
+      label: "MRR",
+      value: "$182.5K",
+      target: "$200K",
+      change: "+8.4%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "ARR",
+      value: "$2.19M",
+      target: "$2.4M",
+      change: "+12.1%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Net Burn",
+      value: "$42.0K/mo",
+      target: "<$50K",
+      change: "-4.2%",
+      trend: "down",
+      isPositive: true,
+    },
+    {
+      label: "Runway",
+      value: "18.4 mos",
+      target: "18+ mos",
+      change: "+1.2 mos",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Team Size",
+      value: "24",
+      target: "26 FTE",
+      change: "+2 hiring",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "NPS Score",
+      value: "64",
+      target: "60+",
+      change: "+4 pts",
+      trend: "up",
+      isPositive: true,
+    },
   ];
 
   const alerts: AlertSignal[] = [
@@ -193,9 +235,24 @@ export function FounderDashboard() {
   ];
 
   const tasks: PriorityTask[] = [
-    { id: "ft-1", title: "Board of Directors Q3 Strategy Deck", dueDate: "Tomorrow, 2:00 PM", status: "in_progress" },
-    { id: "ft-2", title: "Executive Sign-off: Engineering Compensation Bands", dueDate: "Sep 8", status: "pending" },
-    { id: "ft-3", title: "Partnership Agreement with Cloudflare", dueDate: "Sep 10", status: "review" },
+    {
+      id: "ft-1",
+      title: "Board of Directors Q3 Strategy Deck",
+      dueDate: "Tomorrow, 2:00 PM",
+      status: "in_progress",
+    },
+    {
+      id: "ft-2",
+      title: "Executive Sign-off: Engineering Compensation Bands",
+      dueDate: "Sep 8",
+      status: "pending",
+    },
+    {
+      id: "ft-3",
+      title: "Partnership Agreement with Cloudflare",
+      dueDate: "Sep 10",
+      status: "review",
+    },
   ];
 
   return (
@@ -230,12 +287,54 @@ export function FounderDashboard() {
 // 2. Sales Dashboard (Pipeline Command Center)
 export function SalesDashboard() {
   const kpis: KpiMetric[] = [
-    { label: "Pipeline Value", value: "$1.42M", target: "$1.5M", change: "+18.2%", trend: "up", isPositive: true },
-    { label: "Win Rate", value: "34.2%", target: "30.0%", change: "+2.4%", trend: "up", isPositive: true },
-    { label: "Avg Deal Size", value: "$48.5K", target: "$45.0K", change: "+7.8%", trend: "up", isPositive: true },
-    { label: "Sales Cycle", value: "32 days", target: "35 days", change: "-3 days", trend: "down", isPositive: true },
-    { label: "Quota Attainment", value: "92.0%", target: "100%", change: "+6.0%", trend: "up", isPositive: true },
-    { label: "Closing This Week", value: "$185K", target: "$150K", change: "4 deals", trend: "up", isPositive: true },
+    {
+      label: "Pipeline Value",
+      value: "$1.42M",
+      target: "$1.5M",
+      change: "+18.2%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Win Rate",
+      value: "34.2%",
+      target: "30.0%",
+      change: "+2.4%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Avg Deal Size",
+      value: "$48.5K",
+      target: "$45.0K",
+      change: "+7.8%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Sales Cycle",
+      value: "32 days",
+      target: "35 days",
+      change: "-3 days",
+      trend: "down",
+      isPositive: true,
+    },
+    {
+      label: "Quota Attainment",
+      value: "92.0%",
+      target: "100%",
+      change: "+6.0%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Closing This Week",
+      value: "$185K",
+      target: "$150K",
+      change: "4 deals",
+      trend: "up",
+      isPositive: true,
+    },
   ];
 
   const alerts: AlertSignal[] = [
@@ -256,9 +355,24 @@ export function SalesDashboard() {
   ];
 
   const tasks: PriorityTask[] = [
-    { id: "st-1", title: "Executive Follow-up: Apex Global Procurement", dueDate: "Today, 4:30 PM", status: "in_progress" },
-    { id: "st-2", title: "Deliver Custom Demo for Stark Industries", dueDate: "Tomorrow, 10:00 AM", status: "pending" },
-    { id: "st-3", title: "Quarterly Pipeline Review with SDR Team", dueDate: "Sep 9", status: "pending" },
+    {
+      id: "st-1",
+      title: "Executive Follow-up: Apex Global Procurement",
+      dueDate: "Today, 4:30 PM",
+      status: "in_progress",
+    },
+    {
+      id: "st-2",
+      title: "Deliver Custom Demo for Stark Industries",
+      dueDate: "Tomorrow, 10:00 AM",
+      status: "pending",
+    },
+    {
+      id: "st-3",
+      title: "Quarterly Pipeline Review with SDR Team",
+      dueDate: "Sep 9",
+      status: "pending",
+    },
   ];
 
   return (
@@ -292,12 +406,54 @@ export function SalesDashboard() {
 // 3. Customer Success Dashboard (Account Health Center)
 export function CSDashboard() {
   const kpis: KpiMetric[] = [
-    { label: "Net Revenue Retention", value: "116.0%", target: "115%", change: "+2.1%", trend: "up", isPositive: true },
-    { label: "Gross Retention", value: "95.4%", target: "95%", change: "+0.4%", trend: "up", isPositive: true },
-    { label: "Avg Health Score", value: "82/100", target: "80+", change: "+3 pts", trend: "up", isPositive: true },
-    { label: "CSAT Score", value: "4.85 / 5", target: "4.8", change: "+0.1", trend: "up", isPositive: true },
-    { label: "Time to Value", value: "16 days", target: "21 days", change: "-5 days", trend: "down", isPositive: true },
-    { label: "Renewal Pipeline", value: "$640K", target: "$600K", change: "12 accts", trend: "up", isPositive: true },
+    {
+      label: "Net Revenue Retention",
+      value: "116.0%",
+      target: "115%",
+      change: "+2.1%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Gross Retention",
+      value: "95.4%",
+      target: "95%",
+      change: "+0.4%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Avg Health Score",
+      value: "82/100",
+      target: "80+",
+      change: "+3 pts",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "CSAT Score",
+      value: "4.85 / 5",
+      target: "4.8",
+      change: "+0.1",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Time to Value",
+      value: "16 days",
+      target: "21 days",
+      change: "-5 days",
+      trend: "down",
+      isPositive: true,
+    },
+    {
+      label: "Renewal Pipeline",
+      value: "$640K",
+      target: "$600K",
+      change: "12 accts",
+      trend: "up",
+      isPositive: true,
+    },
   ];
 
   const alerts: AlertSignal[] = [
@@ -318,9 +474,24 @@ export function CSDashboard() {
   ];
 
   const tasks: PriorityTask[] = [
-    { id: "cst-1", title: "Conduct QBR with Umbrella Corp VP Engineering", dueDate: "Today, 3:00 PM", status: "in_progress" },
-    { id: "cst-2", title: "Review Health Remediation Plan for Acme Corp", dueDate: "Tomorrow, 11:00 AM", status: "pending" },
-    { id: "cst-3", title: "Prepare Renewal Proposal for Cyberdyne ($85K)", dueDate: "Sep 9", status: "pending" },
+    {
+      id: "cst-1",
+      title: "Conduct QBR with Umbrella Corp VP Engineering",
+      dueDate: "Today, 3:00 PM",
+      status: "in_progress",
+    },
+    {
+      id: "cst-2",
+      title: "Review Health Remediation Plan for Acme Corp",
+      dueDate: "Tomorrow, 11:00 AM",
+      status: "pending",
+    },
+    {
+      id: "cst-3",
+      title: "Prepare Renewal Proposal for Cyberdyne ($85K)",
+      dueDate: "Sep 9",
+      status: "pending",
+    },
   ];
 
   return (
@@ -351,12 +522,54 @@ export function CSDashboard() {
 // 4. Marketing Dashboard (Campaign Command Center)
 export function MarketingDashboard() {
   const kpis: KpiMetric[] = [
-    { label: "MQLs (This Mo)", value: "428", target: "400", change: "+14.2%", trend: "up", isPositive: true },
-    { label: "Blended CAC", value: "$1,620", target: "<$1,800", change: "-8.4%", trend: "down", isPositive: true },
-    { label: "Customer LTV", value: "$15.4K", target: "$14K", change: "+10.0%", trend: "up", isPositive: true },
-    { label: "Campaign ROI", value: "3.8x", target: "3.0x", change: "+0.6x", trend: "up", isPositive: true },
-    { label: "Brand Sentiment", value: "88%", target: "85%", change: "+3.0%", trend: "up", isPositive: true },
-    { label: "Web Traffic", value: "68.4K", target: "60K", change: "+18.0%", trend: "up", isPositive: true },
+    {
+      label: "MQLs (This Mo)",
+      value: "428",
+      target: "400",
+      change: "+14.2%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Blended CAC",
+      value: "$1,620",
+      target: "<$1,800",
+      change: "-8.4%",
+      trend: "down",
+      isPositive: true,
+    },
+    {
+      label: "Customer LTV",
+      value: "$15.4K",
+      target: "$14K",
+      change: "+10.0%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Campaign ROI",
+      value: "3.8x",
+      target: "3.0x",
+      change: "+0.6x",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Brand Sentiment",
+      value: "88%",
+      target: "85%",
+      change: "+3.0%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Web Traffic",
+      value: "68.4K",
+      target: "60K",
+      change: "+18.0%",
+      trend: "up",
+      isPositive: true,
+    },
   ];
 
   const alerts: AlertSignal[] = [
@@ -377,9 +590,24 @@ export function MarketingDashboard() {
   ];
 
   const tasks: PriorityTask[] = [
-    { id: "mt-1", title: "Launch Product Feature Announcement Campaign", dueDate: "Tomorrow, 9:00 AM", status: "in_progress" },
-    { id: "mt-2", title: "Approve Content Calendar for Next Month", dueDate: "Sep 8", status: "pending" },
-    { id: "mt-3", title: "Review SaaStr Conference Sponsorship Opportunity", dueDate: "Sep 12", status: "review" },
+    {
+      id: "mt-1",
+      title: "Launch Product Feature Announcement Campaign",
+      dueDate: "Tomorrow, 9:00 AM",
+      status: "in_progress",
+    },
+    {
+      id: "mt-2",
+      title: "Approve Content Calendar for Next Month",
+      dueDate: "Sep 8",
+      status: "pending",
+    },
+    {
+      id: "mt-3",
+      title: "Review SaaStr Conference Sponsorship Opportunity",
+      dueDate: "Sep 12",
+      status: "review",
+    },
   ];
 
   return (
@@ -410,12 +638,54 @@ export function MarketingDashboard() {
 // 5. Finance Dashboard (Financial Operations Center)
 export function FinanceDashboard() {
   const kpis: KpiMetric[] = [
-    { label: "Cash Balance", value: "$3.24M", target: "$3.0M", change: "+$28K", trend: "up", isPositive: true },
-    { label: "Net Cash Flow", value: "+$34.0K", target: "Positive", change: "+14.0%", trend: "up", isPositive: true },
-    { label: "Monthly Burn", value: "$42.0K", target: "<$50K", change: "-4.2%", trend: "down", isPositive: true },
-    { label: "YoY Growth", value: "+34.0%", target: "30%", change: "+4.0%", trend: "up", isPositive: true },
-    { label: "Gross Margin", value: "78.2%", target: "75%", change: "+1.8%", trend: "up", isPositive: true },
-    { label: "DSO", value: "36 days", target: "<45 days", change: "-4 days", trend: "down", isPositive: true },
+    {
+      label: "Cash Balance",
+      value: "$3.24M",
+      target: "$3.0M",
+      change: "+$28K",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Net Cash Flow",
+      value: "+$34.0K",
+      target: "Positive",
+      change: "+14.0%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Monthly Burn",
+      value: "$42.0K",
+      target: "<$50K",
+      change: "-4.2%",
+      trend: "down",
+      isPositive: true,
+    },
+    {
+      label: "YoY Growth",
+      value: "+34.0%",
+      target: "30%",
+      change: "+4.0%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Gross Margin",
+      value: "78.2%",
+      target: "75%",
+      change: "+1.8%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "DSO",
+      value: "36 days",
+      target: "<45 days",
+      change: "-4 days",
+      trend: "down",
+      isPositive: true,
+    },
   ];
 
   const alerts: AlertSignal[] = [
@@ -436,9 +706,24 @@ export function FinanceDashboard() {
   ];
 
   const tasks: PriorityTask[] = [
-    { id: "fit-1", title: "Approve Vendor Batch Payment ($62,400)", dueDate: "Today, 5:00 PM", status: "pending" },
-    { id: "fit-2", title: "Send Payment Reminder to Globex Accounts Payable", dueDate: "Tomorrow, 10:00 AM", status: "in_progress" },
-    { id: "fit-3", title: "Monthly Bank & Credit Card Reconciliation", dueDate: "Sep 10", status: "pending" },
+    {
+      id: "fit-1",
+      title: "Approve Vendor Batch Payment ($62,400)",
+      dueDate: "Today, 5:00 PM",
+      status: "pending",
+    },
+    {
+      id: "fit-2",
+      title: "Send Payment Reminder to Globex Accounts Payable",
+      dueDate: "Tomorrow, 10:00 AM",
+      status: "in_progress",
+    },
+    {
+      id: "fit-3",
+      title: "Monthly Bank & Credit Card Reconciliation",
+      dueDate: "Sep 10",
+      status: "pending",
+    },
   ];
 
   return (
@@ -469,12 +754,54 @@ export function FinanceDashboard() {
 // 6. Operations Dashboard (Operations Command Center)
 export function OperationsDashboard() {
   const kpis: KpiMetric[] = [
-    { label: "Process Efficiency", value: "92.4%", target: "90%", change: "+2.4%", trend: "up", isPositive: true },
-    { label: "Team Utilization", value: "84.0%", target: "80-85%", change: "+1.2%", trend: "up", isPositive: true },
-    { label: "Open Bottlenecks", value: "2", target: "0", change: "-1 solved", trend: "down", isPositive: true },
-    { label: "Project Health", value: "8.8 / 10", target: "8.0+", change: "+0.3", trend: "up", isPositive: true },
-    { label: "On-Time Delivery", value: "96.0%", target: "95%", change: "+2.0%", trend: "up", isPositive: true },
-    { label: "Cost Per Run", value: "$0.42", target: "<$0.50", change: "-$0.06", trend: "down", isPositive: true },
+    {
+      label: "Process Efficiency",
+      value: "92.4%",
+      target: "90%",
+      change: "+2.4%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Team Utilization",
+      value: "84.0%",
+      target: "80-85%",
+      change: "+1.2%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Open Bottlenecks",
+      value: "2",
+      target: "0",
+      change: "-1 solved",
+      trend: "down",
+      isPositive: true,
+    },
+    {
+      label: "Project Health",
+      value: "8.8 / 10",
+      target: "8.0+",
+      change: "+0.3",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "On-Time Delivery",
+      value: "96.0%",
+      target: "95%",
+      change: "+2.0%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Cost Per Run",
+      value: "$0.42",
+      target: "<$0.50",
+      change: "-$0.06",
+      trend: "down",
+      isPositive: true,
+    },
   ];
 
   const alerts: AlertSignal[] = [
@@ -488,8 +815,18 @@ export function OperationsDashboard() {
   ];
 
   const tasks: PriorityTask[] = [
-    { id: "opt-1", title: "Automate CRM-to-Billing Sync Workflow via Hermes", dueDate: "Tomorrow, 4:00 PM", status: "in_progress" },
-    { id: "opt-2", title: "Review Cross-Department Capacity Allocation", dueDate: "Sep 8", status: "pending" },
+    {
+      id: "opt-1",
+      title: "Automate CRM-to-Billing Sync Workflow via Hermes",
+      dueDate: "Tomorrow, 4:00 PM",
+      status: "in_progress",
+    },
+    {
+      id: "opt-2",
+      title: "Review Cross-Department Capacity Allocation",
+      dueDate: "Sep 8",
+      status: "pending",
+    },
   ];
 
   return (
@@ -520,12 +857,54 @@ export function OperationsDashboard() {
 // 7. Product Dashboard (Product Strategy & Adoption)
 export function ProductDashboard() {
   const kpis: KpiMetric[] = [
-    { label: "Active Users (MAU)", value: "12.4K", target: "12K", change: "+14.0%", trend: "up", isPositive: true },
-    { label: "Feature Adoption", value: "64.2%", target: "60%", change: "+5.1%", trend: "up", isPositive: true },
-    { label: "Roadmap Pace", value: "91.0%", target: "90%", change: "+3.0%", trend: "up", isPositive: true },
-    { label: "Release Velocity", value: "14 / mo", target: "12", change: "+2 features", trend: "up", isPositive: true },
-    { label: "Day 30 Retention", value: "82.0%", target: "80%", change: "+2.5%", trend: "up", isPositive: true },
-    { label: "Open Bugs", value: "14", target: "<20", change: "-4 closed", trend: "down", isPositive: true },
+    {
+      label: "Active Users (MAU)",
+      value: "12.4K",
+      target: "12K",
+      change: "+14.0%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Feature Adoption",
+      value: "64.2%",
+      target: "60%",
+      change: "+5.1%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Roadmap Pace",
+      value: "91.0%",
+      target: "90%",
+      change: "+3.0%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Release Velocity",
+      value: "14 / mo",
+      target: "12",
+      change: "+2 features",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Day 30 Retention",
+      value: "82.0%",
+      target: "80%",
+      change: "+2.5%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Open Bugs",
+      value: "14",
+      target: "<20",
+      change: "-4 closed",
+      trend: "down",
+      isPositive: true,
+    },
   ];
 
   const alerts: AlertSignal[] = [
@@ -539,8 +918,18 @@ export function ProductDashboard() {
   ];
 
   const tasks: PriorityTask[] = [
-    { id: "prt-1", title: "Finalize PRD: Multi-Tenant RBAC Governance Matrix", dueDate: "Today, 6:00 PM", status: "in_progress" },
-    { id: "prt-2", title: "Review User Testing Video Sessions for Sprint 28", dueDate: "Tomorrow, 2:00 PM", status: "pending" },
+    {
+      id: "prt-1",
+      title: "Finalize PRD: Multi-Tenant RBAC Governance Matrix",
+      dueDate: "Today, 6:00 PM",
+      status: "in_progress",
+    },
+    {
+      id: "prt-2",
+      title: "Review User Testing Video Sessions for Sprint 28",
+      dueDate: "Tomorrow, 2:00 PM",
+      status: "pending",
+    },
   ];
 
   return (
@@ -571,12 +960,54 @@ export function ProductDashboard() {
 // 8. Engineering Dashboard (Engineering Command Center)
 export function EngineeringDashboard() {
   const kpis: KpiMetric[] = [
-    { label: "Deploy Frequency", value: "5.4 / day", target: "4.0+", change: "+1.2/day", trend: "up", isPositive: true },
-    { label: "MTTR", value: "18 mins", target: "<30m", change: "-6 mins", trend: "down", isPositive: true },
-    { label: "Change Fail Rate", value: "1.4%", target: "<2.0%", change: "-0.6%", trend: "down", isPositive: true },
-    { label: "System Uptime", value: "99.98%", target: "99.95%", change: "Healthy", trend: "up", isPositive: true },
-    { label: "Tech Debt Index", value: "14%", target: "<15%", change: "-2%", trend: "down", isPositive: true },
-    { label: "Open PRs", value: "8", target: "<10", change: "6 reviewed", trend: "neutral", isPositive: true },
+    {
+      label: "Deploy Frequency",
+      value: "5.4 / day",
+      target: "4.0+",
+      change: "+1.2/day",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "MTTR",
+      value: "18 mins",
+      target: "<30m",
+      change: "-6 mins",
+      trend: "down",
+      isPositive: true,
+    },
+    {
+      label: "Change Fail Rate",
+      value: "1.4%",
+      target: "<2.0%",
+      change: "-0.6%",
+      trend: "down",
+      isPositive: true,
+    },
+    {
+      label: "System Uptime",
+      value: "99.98%",
+      target: "99.95%",
+      change: "Healthy",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Tech Debt Index",
+      value: "14%",
+      target: "<15%",
+      change: "-2%",
+      trend: "down",
+      isPositive: true,
+    },
+    {
+      label: "Open PRs",
+      value: "8",
+      target: "<10",
+      change: "6 reviewed",
+      trend: "neutral",
+      isPositive: true,
+    },
   ];
 
   const alerts: AlertSignal[] = [
@@ -590,8 +1021,18 @@ export function EngineeringDashboard() {
   ];
 
   const tasks: PriorityTask[] = [
-    { id: "engt-1", title: "Review PR #241: Multi-Domain Business Context Enrichment", dueDate: "Today, 4:00 PM", status: "review" },
-    { id: "engt-2", title: "Deploy Database Migration 087 to Production Cluster", dueDate: "Tomorrow, 8:00 AM", status: "pending" },
+    {
+      id: "engt-1",
+      title: "Review PR #241: Multi-Domain Business Context Enrichment",
+      dueDate: "Today, 4:00 PM",
+      status: "review",
+    },
+    {
+      id: "engt-2",
+      title: "Deploy Database Migration 087 to Production Cluster",
+      dueDate: "Tomorrow, 8:00 AM",
+      status: "pending",
+    },
   ];
 
   return (
@@ -622,12 +1063,54 @@ export function EngineeringDashboard() {
 // 9. Admin Dashboard (System Administration & Security)
 export function AdminDashboard() {
   const kpis: KpiMetric[] = [
-    { label: "Active Users", value: "84", target: "100", change: "+6 this wk", trend: "up", isPositive: true },
-    { label: "Connectors Active", value: "12 / 14", target: "14", change: "2 pending", trend: "neutral", isPositive: true },
-    { label: "API Requests", value: "1.24M", target: "Normal", change: "+8.2%", trend: "up", isPositive: true },
-    { label: "Pending Approvals", value: "3", target: "0", change: "Action req", trend: "down", isPositive: false },
-    { label: "System Error Rate", value: "0.02%", target: "<0.1%", change: "-0.01%", trend: "down", isPositive: true },
-    { label: "Security Posture", value: "98/100", target: "95+", change: "Compliant", trend: "up", isPositive: true },
+    {
+      label: "Active Users",
+      value: "84",
+      target: "100",
+      change: "+6 this wk",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Connectors Active",
+      value: "12 / 14",
+      target: "14",
+      change: "2 pending",
+      trend: "neutral",
+      isPositive: true,
+    },
+    {
+      label: "API Requests",
+      value: "1.24M",
+      target: "Normal",
+      change: "+8.2%",
+      trend: "up",
+      isPositive: true,
+    },
+    {
+      label: "Pending Approvals",
+      value: "3",
+      target: "0",
+      change: "Action req",
+      trend: "down",
+      isPositive: false,
+    },
+    {
+      label: "System Error Rate",
+      value: "0.02%",
+      target: "<0.1%",
+      change: "-0.01%",
+      trend: "down",
+      isPositive: true,
+    },
+    {
+      label: "Security Posture",
+      value: "98/100",
+      target: "95+",
+      change: "Compliant",
+      trend: "up",
+      isPositive: true,
+    },
   ];
 
   const alerts: AlertSignal[] = [
@@ -641,8 +1124,18 @@ export function AdminDashboard() {
   ];
 
   const tasks: PriorityTask[] = [
-    { id: "admt-1", title: "Review & Approve Pending Governance Proposals", dueDate: "Today, 5:00 PM", status: "pending" },
-    { id: "admt-2", title: "Quarterly Access Audit & Contractor Permissions Review", dueDate: "Sep 15", status: "pending" },
+    {
+      id: "admt-1",
+      title: "Review & Approve Pending Governance Proposals",
+      dueDate: "Today, 5:00 PM",
+      status: "pending",
+    },
+    {
+      id: "admt-2",
+      title: "Quarterly Access Audit & Contractor Permissions Review",
+      dueDate: "Sep 15",
+      status: "pending",
+    },
   ];
 
   return (

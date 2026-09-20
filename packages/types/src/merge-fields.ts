@@ -119,7 +119,7 @@ export interface MergeFieldDefinition {
   /** Optional unit/shape normalization applied to the matched source value. */
   normalize?: (value: unknown, matchedKey: string) => unknown;
   description?: string;
-  
+
   // ── Provenance & Temporal Tracking ──────────────────────────────────────────
   /** Whether to track provenance (default: true) */
   track_provenance?: boolean;
@@ -129,7 +129,7 @@ export interface MergeFieldDefinition {
   is_sensitive?: boolean;
   /** Visibility restrictions (e.g., "public", "internal", "restricted") */
   visibility?: string;
-  
+
   // ── Relationship Fields ─────────────────────────────────────────────────────
   /** For relationship fields, the relationship type */
   relationship_type?: string;
@@ -137,7 +137,7 @@ export interface MergeFieldDefinition {
   from_entity_type?: string;
   /** Entity type on the "to" side of the relationship */
   to_entity_type?: string;
-  
+
   // ── Derived Fields ──────────────────────────────────────────────────────────
   /** Whether this is a derived field */
   is_derived?: boolean;
@@ -356,8 +356,8 @@ export function applyMergeFields(
   sourceSystem: string,
   data: Record<string, unknown>,
   registry: MergeFieldDefinition[] = MERGE_FIELD_REGISTRY
-): { 
-  data: Record<string, unknown>; 
+): {
+  data: Record<string, unknown>;
   appliedMap: Record<string, string>;
   provenance: Record<string, SemanticFieldValue>;
 } {
@@ -381,10 +381,10 @@ export function applyMergeFields(
       if (rawKey in data && data[rawKey] !== undefined && data[rawKey] !== null) {
         const raw = data[rawKey];
         const normalizedValue = def.normalize ? def.normalize(raw, rawKey) : raw;
-        
+
         // Write canonical value (backward compatible)
         out[def.canonical] = normalizedValue;
-        
+
         // Write provenance metadata (new: transforms field into Business Context)
         if (def.track_provenance !== false) {
           provenance[def.canonical] = {
@@ -395,7 +395,7 @@ export function applyMergeFields(
             confidence: 1.0, // Default confidence for direct source values
           };
         }
-        
+
         appliedMap[rawKey] = def.canonical;
         break;
       }
@@ -407,7 +407,7 @@ export function applyMergeFields(
 
 /**
  * Apply merge fields with temporal history tracking.
- * 
+ *
  * Extends applyMergeFields to track how field values change over time,
  * preserving complete lineage: value + time + source + actor + reason + evidence.
  */
@@ -424,7 +424,11 @@ export function applyMergeFieldsWithHistory(
   history: Record<string, TemporalValue>;
   changedFields: string[];
 } {
-  const { data: out, appliedMap, provenance } = applyMergeFields(entityType, sourceSystem, data, registry);
+  const {
+    data: out,
+    appliedMap,
+    provenance,
+  } = applyMergeFields(entityType, sourceSystem, data, registry);
   const history: Record<string, TemporalValue> = {};
   const changedFields: string[] = [];
   const now = new Date().toISOString();
@@ -437,21 +441,20 @@ export function applyMergeFieldsWithHistory(
 
   for (const def of defs) {
     if (!def.track_temporal) continue;
-    
+
     const newValue = out[def.canonical];
     const existing = existingValues?.[def.canonical];
-    
+
     // Extract the actual value from existing (could be raw or temporal object)
-    const existingValue = existing && typeof existing === "object" && "value" in existing 
-      ? existing.value 
-      : existing;
-    
+    const existingValue =
+      existing && typeof existing === "object" && "value" in existing ? existing.value : existing;
+
     // Skip if value hasn't changed
     if (existing && existingValue === newValue) {
       history[def.canonical] = existing;
       continue;
     }
-    
+
     if (existing && existingValue !== newValue) {
       // Value changed - close out existing, create new
       history[def.canonical] = {
@@ -460,9 +463,10 @@ export function applyMergeFieldsWithHistory(
       };
       changedFields.push(def.canonical);
     }
-    
+
     // Create new temporal value
-    const sourceField = Object.entries(appliedMap).find(([, v]) => v === def.canonical)?.[0] || def.canonical;
+    const sourceField =
+      Object.entries(appliedMap).find(([, v]) => v === def.canonical)?.[0] || def.canonical;
     out[def.canonical] = {
       value: newValue,
       source_system: sourceSystem,
@@ -480,7 +484,7 @@ export function applyMergeFieldsWithHistory(
 
 /**
  * Apply merge fields for relationship fields.
- * 
+ *
  * Handles fields that exist on relationships between entities,
  * not on the entities themselves.
  */
@@ -496,9 +500,9 @@ export function applyRelationshipMergeFields(
 } {
   // Filter registry for relationship fields of this type
   const relationshipDefs = registry.filter(
-    def => def.relationship_type === relationshipType && def.entityType === "relationship"
+    (def) => def.relationship_type === relationshipType && def.entityType === "relationship"
   );
-  
+
   if (relationshipDefs.length === 0) {
     return { data, appliedMap: {}, provenance: {} };
   }
@@ -520,10 +524,10 @@ export function applyRelationshipMergeFields(
       if (rawKey in data && data[rawKey] !== undefined && data[rawKey] !== null) {
         const raw = data[rawKey];
         const normalizedValue = def.normalize ? def.normalize(raw, rawKey) : raw;
-        
+
         // Write canonical value
         out[def.canonical] = normalizedValue;
-        
+
         // Write provenance metadata
         if (def.track_provenance !== false) {
           provenance[def.canonical] = {
@@ -534,7 +538,7 @@ export function applyRelationshipMergeFields(
             confidence: 1.0,
           };
         }
-        
+
         appliedMap[rawKey] = def.canonical;
         break;
       }
@@ -661,7 +665,11 @@ export async function growHydrateAdjust(
   let hydratedRecordCount = 0;
 
   for (const record of records) {
-    const { data, appliedMap, provenance: recordProvenance } = applyMergeFields(entityType, sourceSystem, record, registry);
+    const {
+      data,
+      appliedMap,
+      provenance: recordProvenance,
+    } = applyMergeFields(entityType, sourceSystem, record, registry);
     hydratedRecords.push(data);
     provenance.push(recordProvenance);
     if (Object.keys(appliedMap).length > 0) hydratedRecordCount += 1;
@@ -811,7 +819,9 @@ export const DERIVED_FIELD_REGISTRY: DerivedFieldDefinition[] = [
       const probability = ((values.probability as number) || 0) / 100;
       const closeDate = values.close_date ? new Date(values.close_date as string) : null;
       const now = new Date();
-      const daysUntilClose = closeDate ? Math.max(1, (closeDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)) : 30;
+      const daysUntilClose = closeDate
+        ? Math.max(1, (closeDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+        : 30;
       return (amount * probability) / daysUntilClose;
     },
     description: "Daily pipeline velocity (weighted amount / days to close)",
@@ -864,7 +874,7 @@ export const DERIVED_FIELD_REGISTRY: DerivedFieldDefinition[] = [
       const health = (values.customer_health as number) || 50;
       const paymentStatus = values.payment_status;
       const tickets = (values.support_tickets as number) || 0;
-      
+
       let churnRisk = 100 - health;
       if (paymentStatus === "overdue") churnRisk += 20;
       if (tickets > 5) churnRisk += 10;
@@ -1052,9 +1062,9 @@ export function calculateDerivedFields(
   data: Record<string, unknown>,
   registry: DerivedFieldDefinition[] = DERIVED_FIELD_REGISTRY
 ): Record<string, unknown> {
-  const derivedFields = registry.filter(df => df.entityType === entityType);
+  const derivedFields = registry.filter((df) => df.entityType === entityType);
   const result: Record<string, unknown> = {};
-  
+
   for (const df of derivedFields) {
     try {
       result[df.canonical] = df.calculate(data);
@@ -1062,7 +1072,7 @@ export function calculateDerivedFields(
       // If calculation fails, skip this derived field
     }
   }
-  
+
   return result;
 }
 
@@ -1086,12 +1096,12 @@ export function calculateKPIContributions(
     target: number;
     achievement_percentage: number;
   }> = [];
-  
+
   for (const kpi of registry) {
     try {
       const value = kpi.calculate(data);
       const achievementPercentage = kpi.target > 0 ? (value / kpi.target) * 100 : 0;
-      
+
       contributions.push({
         kpi_id: kpi.id,
         kpi_name: kpi.name,
@@ -1103,6 +1113,6 @@ export function calculateKPIContributions(
       // If calculation fails, skip this KPI
     }
   }
-  
+
   return contributions;
 }

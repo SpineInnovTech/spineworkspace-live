@@ -47,7 +47,13 @@ export function EventItem({
   );
 }
 
-export function EventTimeline({ children, className }: { children: ReactNode; className?: string }) {
+export function EventTimeline({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <div className={cn("flow-root", className)} role="list">
       {children}

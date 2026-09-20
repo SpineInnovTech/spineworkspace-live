@@ -55,8 +55,15 @@ describe("4.5 · Normalizer contract — provider-independent canonical meaning"
 
     // The canonical type vocabulary is provider-independent (GATE-08).
     const canonicalTypes = [
-      "client", "account", "account_contact", "deal", "ticket",
-      "subscription", "event", "task", "insight",
+      "client",
+      "account",
+      "account_contact",
+      "deal",
+      "ticket",
+      "subscription",
+      "event",
+      "task",
+      "insight",
     ];
     for (const t of canonicalTypes) {
       for (const prefix of PROVIDER_PREFIXES) {

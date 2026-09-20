@@ -21,14 +21,14 @@ L7  Canonical Business State
 L8  Reconciled Truth
 ```
 
-   Provider usage is an implementation decision: L1–L4 are served by the
-   **Memory Fabric** (six memory kinds: contextual, semantic, episodic,
-   temporal, graph, working) fed by the **Context Projection** from Spine
-   Core's canonical business context; promotion/validation promotes material
-   to L5–L6 (Spine-governed memory); L7–L8 exist only in Spine Core.
-   Replacing Zep with Mem0 must not change the boundary — the business
-   meaning lives in Spine's canonical model, and providers carry contextual
-   copies that never become authoritative.
+Provider usage is an implementation decision: L1–L4 are served by the
+**Memory Fabric** (six memory kinds: contextual, semantic, episodic,
+temporal, graph, working) fed by the **Context Projection** from Spine
+Core's canonical business context; promotion/validation promotes material
+to L5–L6 (Spine-governed memory); L7–L8 exist only in Spine Core.
+Replacing Zep with Mem0 must not change the boundary — the business
+meaning lives in Spine's canonical model, and providers carry contextual
+copies that never become authoritative.
 
 5. **MemoryProvider is an interface with adapters** (Mem0, Zep, Graphiti, Letta,
    NativeSpine). The rest of the system never knows which is active.
@@ -50,8 +50,8 @@ L8  Reconciled Truth
    confidence, importance, sensitivity, provenance (see contract doc 01).
    Example: "Acme renewal is at risk because of the unresolved billing
    dispute" travels WITH `{type: customer_renewal, customer_id: acme,
-   objective_id: renewal_q3, kpi_id: net_retention, work_id:
-   renewal_acme_2026}` and evidence refs (zendesk_ticket_1842,
+objective_id: renewal_q3, kpi_id: net_retention, work_id:
+renewal_acme_2026}` and evidence refs (zendesk_ticket_1842,
    slack_thread_9281) — so Mem0/Zep/Graphiti can retrieve the memory in
    context and understand relationships: Customer → Account → Renewal →
    Objective → KPI → Risk → Evidence → Work → Decision → Action → Outcome.

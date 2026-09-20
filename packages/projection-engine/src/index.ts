@@ -40,11 +40,7 @@ export {
   mapToWorkbenchProjection,
   type MapWorkbenchProjectionOptions,
 } from "./mappers/workbench-projection-mapper";
-export type {
-  BusinessObjective,
-  BusinessGoal,
-  BusinessKPI,
-} from "./types/index";
+export type { BusinessObjective, BusinessGoal, BusinessKPI } from "./types/index";
 export {
   ProjectionEngine,
   ProjectionCompositionError,

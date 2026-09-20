@@ -1,23 +1,23 @@
 /**
  * Business Context Enricher
- * 
+ *
  * Uses the Universal Semantic Field System to provide rich business context
  * for AI reasoning and decision-making. Transforms raw field values into
  * Business Context with provenance, temporal history, and semantic meaning.
  */
 
-import type { 
-  SemanticFieldValue, 
-  TemporalValue, 
+import type {
+  SemanticFieldValue,
+  TemporalValue,
   DerivedFieldDefinition,
   KPIDefinition,
-  GoalDefinition 
+  GoalDefinition,
 } from "./merge-fields.js";
-import { 
-  DERIVED_FIELD_REGISTRY, 
-  KPI_REGISTRY, 
+import {
+  DERIVED_FIELD_REGISTRY,
+  KPI_REGISTRY,
   calculateDerivedFields,
-  calculateKPIContributions 
+  calculateKPIContributions,
 } from "./merge-fields.js";
 
 /**
@@ -33,7 +33,10 @@ export interface EnrichedEntity {
   /** Derived business context fields */
   derived_fields: Record<string, unknown>;
   /** KPI contributions */
-  kpi_contributions: Record<string, { value: number; target?: number; achievement_percentage?: number }>;
+  kpi_contributions: Record<
+    string,
+    { value: number; target?: number; achievement_percentage?: number }
+  >;
   /** Calculated business context scores */
   context_scores: {
     customer_health?: number;
@@ -68,7 +71,7 @@ export interface EnrichmentOptions {
 
 /**
  * Enrich an entity with complete business context.
- * 
+ *
  * Takes raw entity data (which may already have provenance and history)
  * and calculates all derived fields, KPI contributions, and context scores.
  */
@@ -133,7 +136,7 @@ export function enrichEntityWithContext(
 
 /**
  * Format business context for AI consumption.
- * 
+ *
  * Formats the enriched entity into a clear, structured context string
  * that gives AI models immediate access to business facts, lineage, and confidence.
  */

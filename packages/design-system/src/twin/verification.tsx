@@ -62,9 +62,17 @@ export function TwinVerificationReceipt({
   const meta = stateMeta[state];
   const Icon = meta.icon;
   return (
-    <div className={cn("rounded-lg border bg-card shadow-sm", className)} aria-label="Execution receipt">
+    <div
+      className={cn("rounded-lg border bg-card shadow-sm", className)}
+      aria-label="Execution receipt"
+    >
       <div className="flex items-center gap-2.5 px-4 py-3">
-        <span className={cn("inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border", meta.cls)}>
+        <span
+          className={cn(
+            "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border",
+            meta.cls
+          )}
+        >
           <Icon className="h-3.5 w-3.5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">

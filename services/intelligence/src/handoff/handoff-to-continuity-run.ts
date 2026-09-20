@@ -41,11 +41,7 @@ export type ContinuityRunStage =
   | "canonical_refresh";
 
 /** ContinuityRun status (mirrors spine-schema ContinuityRunStatus). */
-export type ContinuityRunStatus =
-  | "in_progress"
-  | "completed"
-  | "failed"
-  | "cancelled";
+export type ContinuityRunStatus = "in_progress" | "completed" | "failed" | "cancelled";
 
 /** A single stage_history entry (mirrors spine-schema ContinuityRun.stage_history[n]). */
 export interface ContinuityRunStageHistoryEntry {
@@ -125,9 +121,7 @@ export function mapHandoffToContinuityRun(
   // CANCELLED is a status change, not a stage advance: preserve the current
   // stage if the caller supplied one; otherwise fall back to the mapped stage.
   const current_stage =
-    toState === "CANCELLED" && options.currentStage
-      ? options.currentStage
-      : mapped.stage;
+    toState === "CANCELLED" && options.currentStage ? options.currentStage : mapped.stage;
 
   const metadata: Record<string, unknown> = {
     handoff_from_state: fromState,

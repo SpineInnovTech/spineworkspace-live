@@ -13,18 +13,18 @@ import { repoPathExists } from "./lib/repo";
 describe("every canonical component binds to a verified path", () => {
   it("every cited ownership path exists at the audited SHA", () => {
     const missing = OWNERSHIP.flatMap((e) =>
-      e.paths.filter((p) => !repoPathExists(p)).map((p) => `${e.component} → ${p}`),
+      e.paths.filter((p) => !repoPathExists(p)).map((p) => `${e.component} → ${p}`)
     );
     expect(
       missing,
       "A canonical responsibility bound to a path that does not exist is an unenforced boundary. " +
-        "Re-bind it to the real owner, or record the entry as MISSING with a note.",
+        "Re-bind it to the real owner, or record the entry as MISSING with a note."
     ).toEqual([]);
   });
 
   it("no component is left without an owning path", () => {
     const unowned = OWNERSHIP.filter((e) => e.paths.length === 0 && e.status !== "MISSING").map(
-      (e) => e.component,
+      (e) => e.component
     );
     expect(unowned).toEqual([]);
   });
@@ -35,12 +35,11 @@ describe("every canonical component binds to a verified path", () => {
     // claim without a reason cannot be acted on or refuted.
     const CLAIMS = new Set(["PARTIAL", "NON-CONFORMANT", "MISSING", "STALE", "DUPLICATE"]);
     const unexplained = OWNERSHIP.filter((e) => CLAIMS.has(e.status) && !e.note?.trim()).map(
-      (e) => `${e.component} (${e.status})`,
+      (e) => `${e.component} (${e.status})`
     );
-    expect(
-      unexplained,
-      "A classification without a reason is an opinion, not a finding.",
-    ).toEqual([]);
+    expect(unexplained, "A classification without a reason is an opinion, not a finding.").toEqual(
+      []
+    );
   });
 
   it("no component is bound twice", () => {
@@ -52,11 +51,11 @@ describe("every canonical component binds to a verified path", () => {
 describe("requested-but-absent paths are clarifications, not silent gaps", () => {
   it("each recorded clarification really is absent, and its canonical owner really exists", () => {
     const wrong = NAMING_CLARIFICATIONS.filter(
-      (c) => repoPathExists(c.requested) || !c.canonicalOwner.trim(),
+      (c) => repoPathExists(c.requested) || !c.canonicalOwner.trim()
     ).map((c) => c.requested);
     expect(
       wrong,
-      "A clarification for a path that now exists is stale; delete it or promote the path into OWNERSHIP.",
+      "A clarification for a path that now exists is stale; delete it or promote the path into OWNERSHIP."
     ).toEqual([]);
   });
 

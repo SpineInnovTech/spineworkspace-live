@@ -44,7 +44,11 @@ export function ExpensesAdapter(props: ExpensesAdapterProps) {
   }
   if (expenses.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Expenses unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Expenses unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only expense records for this view.
       </div>
     );

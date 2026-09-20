@@ -71,10 +71,7 @@ export async function resolveRequestContext(
   const headerWorkId = request.headers.get("x-work-id") ?? undefined;
 
   // Resolve connected connectors for this tenant
-  const connectedConnectors = await resolveConnectedConnectors(
-    identity.tenantId,
-    env
-  );
+  const connectedConnectors = await resolveConnectedConnectors(identity.tenantId, env);
 
   // Resolve allowed domains and connectors
   const { allowedDomains, allowedConnectors } = await resolvePermissions(
@@ -135,9 +132,12 @@ async function resolveIdentity(
 
   // Check if it's an API key
   if (token.startsWith("iw_")) {
-    const keyRecord = await env.EDGE_DB!.prepare(
-      `SELECT user_id, tenant_id, roles, permissions FROM api_keys WHERE key_hash = ? AND status = 'active'`
-    ).bind(await hashToken(token)).first() as Record<string, unknown> | null;
+    const keyRecord = (await env
+      .EDGE_DB!.prepare(
+        `SELECT user_id, tenant_id, roles, permissions FROM api_keys WHERE key_hash = ? AND status = 'active'`
+      )
+      .bind(await hashToken(token))
+      .first()) as Record<string, unknown> | null;
 
     if (!keyRecord) {
       throw new Error("Invalid API key");
@@ -154,9 +154,12 @@ async function resolveIdentity(
 
   // Check if it's a service token
   if (token.startsWith("st_")) {
-    const serviceRecord = await env.EDGE_DB!.prepare(
-      `SELECT service_id, tenant_id, capabilities FROM service_tokens WHERE token_hash = ? AND status = 'active'`
-    ).bind(await hashToken(token)).first() as Record<string, unknown> | null;
+    const serviceRecord = (await env
+      .EDGE_DB!.prepare(
+        `SELECT service_id, tenant_id, capabilities FROM service_tokens WHERE token_hash = ? AND status = 'active'`
+      )
+      .bind(await hashToken(token))
+      .first()) as Record<string, unknown> | null;
 
     if (!serviceRecord) {
       throw new Error("Invalid service token");
@@ -188,7 +191,9 @@ async function resolveIdentity(
   // IdP's tenant claim can't be corrected at the source.
   let override: string | undefined;
   try {
-    const map = env.TENANT_OVERRIDES ? (JSON.parse(env.TENANT_OVERRIDES) as Record<string, string>) : {};
+    const map = env.TENANT_OVERRIDES
+      ? (JSON.parse(env.TENANT_OVERRIDES) as Record<string, string>)
+      : {};
     override = map[payload.sub as string] ?? map[payload.email as string];
   } catch {
     override = undefined;
@@ -197,11 +202,10 @@ async function resolveIdentity(
   // Descope tenant-scoped roles/permissions live under `tenants.<dct>` rather
   // than the top-level claims — merge them so a tenant-associated user isn't
   // resolved as role-less.
-  const tenantClaims = (
+  const tenantClaims =
     (payload.tenants as Record<string, { roles?: string[]; permissions?: string[] }> | undefined)?.[
       payload.dct as string
-    ]
-  ) ?? {};
+    ] ?? {};
 
   return {
     userId: payload.sub as string,
@@ -228,7 +232,9 @@ async function resolveConnectedConnectors(
 
   const rows = await env.EDGE_DB.prepare(
     `SELECT provider FROM connections WHERE tenant_id = ? AND status = 'connected'`
-  ).bind(tenantId).all();
+  )
+    .bind(tenantId)
+    .all();
 
   return (rows.results ?? []).map((r) => (r as { provider: string }).provider);
 }
@@ -244,7 +250,9 @@ async function resolvePermissions(
 
   const userRecord = await env.EDGE_DB.prepare(
     `SELECT allowed_domains, allowed_connectors FROM user_permissions WHERE user_id = ? AND tenant_id = ?`
-  ).bind(userId, tenantId).first();
+  )
+    .bind(userId, tenantId)
+    .first();
 
   if (!userRecord) {
     return { allowedDomains: [], allowedConnectors: [] };
@@ -283,10 +291,7 @@ function base64UrlDecode(input: string): string {
 
 // JWKS cache — keyed by JWKS URL, refreshed after TTL or on unknown kid
 const JWKS_TTL_MS = 5 * 60 * 1000;
-const jwksCache = new Map<
-  string,
-  { keys: JsonWebKey[]; fetchedAt: number }
->();
+const jwksCache = new Map<string, { keys: JsonWebKey[]; fetchedAt: number }>();
 
 interface JsonWebKey {
   kty: string;
@@ -344,23 +349,13 @@ async function verifyWithJwks(
         : null;
   if (!algorithm) return false;
 
-  const key = await crypto.subtle.importKey(
-    "jwk",
-    jwk as globalThis.JsonWebKey,
-    algorithm,
-    false,
-    ["verify"]
-  );
+  const key = await crypto.subtle.importKey("jwk", jwk as globalThis.JsonWebKey, algorithm, false, [
+    "verify",
+  ]);
 
-  const verifyAlg =
-    alg === "ES256" ? { name: "ECDSA", hash: "SHA-256" } : algorithm;
+  const verifyAlg = alg === "ES256" ? { name: "ECDSA", hash: "SHA-256" } : algorithm;
 
-  return crypto.subtle.verify(
-    verifyAlg,
-    key,
-    signature,
-    new TextEncoder().encode(signingInput)
-  );
+  return crypto.subtle.verify(verifyAlg, key, signature, new TextEncoder().encode(signingInput));
 }
 
 async function verifyJWT(
@@ -392,12 +387,11 @@ async function verifyJWT(
         signature,
         new TextEncoder().encode(signingInput)
       );
-    } else if (
-      (header.alg === "ES256" || header.alg === "RS256") &&
-      env.JWKS_URL
-    ) {
+    } else if ((header.alg === "ES256" || header.alg === "RS256") && env.JWKS_URL) {
       // JWKS_URL may be a comma-separated list of issuers (Descope, Stack/Neon Auth, ...)
-      for (const jwksUrl of env.JWKS_URL.split(",").map((u) => u.trim()).filter(Boolean)) {
+      for (const jwksUrl of env.JWKS_URL.split(",")
+        .map((u) => u.trim())
+        .filter(Boolean)) {
         try {
           if (await verifyWithJwks(header, signingInput, signature, jwksUrl)) {
             valid = true;

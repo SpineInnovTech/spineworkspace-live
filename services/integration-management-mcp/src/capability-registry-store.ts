@@ -203,13 +203,10 @@ export class NeonCapabilityRegistryStore
     `;
   }
 
-  async upsertTool(
-    tool: ToolCapability,
-    registration: CapabilityToolRegistration,
-  ): Promise<void> {
+  async upsertTool(tool: ToolCapability, registration: CapabilityToolRegistration): Promise<void> {
     if (tool.sourceKind && tool.sourceKind !== registration.sourceKind) {
       throw new Error(
-        `Tool ${tool.id} sourceKind ${tool.sourceKind} does not match registration ${registration.sourceKind}`,
+        `Tool ${tool.id} sourceKind ${tool.sourceKind} does not match registration ${registration.sourceKind}`
       );
     }
 
@@ -263,7 +260,7 @@ export class NeonCapabilityRegistryStore
   async upsertRoute(
     route: CapabilityRouteDescriptor,
     tenantId: string,
-    workspaceId: string,
+    workspaceId: string
   ): Promise<void> {
     await this.sql`
       INSERT INTO platform.capability_routes (
@@ -326,7 +323,9 @@ function toTool(row: ToolRow): ToolCapability {
     reversibility: row.reversibility,
     effectSignature: {
       kind: String(signature.kind ?? ""),
-      operation: String(signature.operation ?? "read") as ToolCapability["effectSignature"]["operation"],
+      operation: String(
+        signature.operation ?? "read"
+      ) as ToolCapability["effectSignature"]["operation"],
       targetType: String(signature.targetType ?? ""),
     },
     scopes: Object.freeze(asStringArray(row.scopes)),

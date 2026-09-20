@@ -300,7 +300,7 @@ export interface ConnectionSourceClassifierConfig {
  * new managed provider does not change business contracts or this package.
  */
 export function createConnectionSourceClassifier(
-  config: ConnectionSourceClassifierConfig,
+  config: ConnectionSourceClassifierConfig
 ): ConnectionSourceClassifier {
   const managedConnectorIds = new Set(config.managedConnectorIds ?? []);
   const managedConnectionTypes = new Set(config.managedConnectionTypes ?? []);

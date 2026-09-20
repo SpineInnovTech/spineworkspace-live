@@ -45,14 +45,22 @@ export function CsAccountDetailAdapter(props: CsAccountDetailAdapterProps) {
   );
   if (props.entities.length === 0) {
     return (
-      <div role="status" aria-label="Empty account detail" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Empty account detail"
+        className="rounded-lg border p-4 text-sm"
+      >
         No authorized accounts were returned for this view.
       </div>
     );
   }
   if (accounts.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Account detail unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Account detail unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only account records for this view.
       </div>
     );
@@ -65,8 +73,8 @@ export function CsAccountDetailAdapter(props: CsAccountDetailAdapterProps) {
           <p className="text-xs font-semibold uppercase">Account detail</p>
           <p className="text-sm">
             <span className="font-mono font-semibold">{accounts.length}</span> authorized{" "}
-            {accounts.length === 1 ? "account" : "accounts"} — select a record to inspect
-            its evidence
+            {accounts.length === 1 ? "account" : "accounts"} — select a record to inspect its
+            evidence
           </p>
         </div>
       </div>
@@ -121,10 +129,7 @@ export function CsAccountDetailAdapter(props: CsAccountDetailAdapterProps) {
                   })()}
                 />
                 <Field label="Health score" value={health} />
-                <Field
-                  label="Renewal"
-                  value={renewal !== null ? formatShortDate(renewal) : null}
-                />
+                <Field label="Renewal" value={renewal !== null ? formatShortDate(renewal) : null} />
                 <Field
                   label="Contract start"
                   value={(() => {
@@ -135,15 +140,18 @@ export function CsAccountDetailAdapter(props: CsAccountDetailAdapterProps) {
                 <Field
                   label="Last touch"
                   value={(() => {
-                    const touch = metadataDate(entity, "last_touch", "lastTouch", "last_engagement_date");
+                    const touch = metadataDate(
+                      entity,
+                      "last_touch",
+                      "lastTouch",
+                      "last_engagement_date"
+                    );
                     return touch !== null ? formatShortDate(touch) : null;
                   })()}
                 />
                 <Field
                   label="Record updated"
-                  value={
-                    entity.updated_at ? formatShortDate(new Date(entity.updated_at)) : null
-                  }
+                  value={entity.updated_at ? formatShortDate(new Date(entity.updated_at)) : null}
                 />
               </dl>
             </section>

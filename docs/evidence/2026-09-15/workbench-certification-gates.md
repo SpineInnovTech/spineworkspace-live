@@ -46,15 +46,15 @@ executable checks.
 
 ## Gate status after this change
 
-| Gate | Status |
-|---|---|
-| Fixture matrix renders | ✓ 60 screenshots |
-| Accessibility (axe WCAG A/AA) | ✓ clean, 4 breakpoints |
-| Action-state distinction (6 lifecycle states) | ✓ verified by DOM invariant |
-| Spine-to-screen causality | ✓ verified, 4 breakpoints |
-| Live backend schema conformance | Pending — requires deployed runtime |
-| Vision-model review | Skipped — `VISION_API_KEY` unset |
-| Human walkthrough | Pending — requires a human reviewer |
+| Gate                                          | Status                              |
+| --------------------------------------------- | ----------------------------------- |
+| Fixture matrix renders                        | ✓ 60 screenshots                    |
+| Accessibility (axe WCAG A/AA)                 | ✓ clean, 4 breakpoints              |
+| Action-state distinction (6 lifecycle states) | ✓ verified by DOM invariant         |
+| Spine-to-screen causality                     | ✓ verified, 4 breakpoints           |
+| Live backend schema conformance               | Pending — requires deployed runtime |
+| Vision-model review                           | Skipped — `VISION_API_KEY` unset    |
+| Human walkthrough                             | Pending — requires a human reviewer |
 
 ## Boundary
 

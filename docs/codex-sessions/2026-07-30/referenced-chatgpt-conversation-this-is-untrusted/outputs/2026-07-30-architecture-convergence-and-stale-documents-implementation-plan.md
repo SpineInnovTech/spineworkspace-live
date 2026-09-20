@@ -118,10 +118,12 @@ This strict state/snapshot set is 91 tracked documents at HEAD `d941a422`. Git h
 ### Task 1: Create the isolated execution worktree and capture the baseline
 
 **Files:**
+
 - No repository content changes.
 - Worktree target: `/Users/nirmal/Documents/Codex/2026-07-30/referenced-chatgpt-conversation-this-is-untrusted/work/integratewise-live-architecture-convergence`
 
 **Interfaces:**
+
 - Consumes: `main` at `d941a422` from `/Users/nirmal/Github/integratewise-live`.
 - Produces: a clean isolated worktree for all following tasks.
 
@@ -156,10 +158,12 @@ Expected: clean status; HEAD `d941a422`.
 ### Task 2: Add failing documentation-policy tests
 
 **Files:**
+
 - Create: `scripts/check-documentation-policy.test.mjs`
 - Test: `scripts/check-documentation-policy.test.mjs`
 
 **Interfaces:**
+
 - Consumes: CLI path `scripts/check-documentation-policy.mjs` and environment variable `DOC_POLICY_ROOT`.
 - Produces: tests proving one canonical architecture, no snapshot directories, no forbidden root snapshots, and no legacy architecture links.
 
@@ -222,10 +226,12 @@ Expected: FAIL because `scripts/check-documentation-policy.mjs` does not exist.
 ### Task 3: Implement the documentation policy checker
 
 **Files:**
+
 - Create: `scripts/check-documentation-policy.mjs`
 - Modify: `package.json`
 
 **Interfaces:**
+
 - Consumes: `DOC_POLICY_ROOT` or repository root derived from `import.meta.dirname`.
 - Produces: exit `0` when compliant; exit `1` with stable rule IDs `DOC001`–`DOC004` when noncompliant.
 
@@ -238,8 +244,7 @@ Walk text files while excluding `.git`, `node_modules`, `.next`, `dist`, `build`
 Require the architecture directory's tracked/source text authority to equal:
 
 ```js
-const canonicalArchitecture =
-  "docs/architecture/END_TO_END_PRODUCT_PLATFORM_ARCHITECTURE.md";
+const canonicalArchitecture = "docs/architecture/END_TO_END_PRODUCT_PLATFORM_ARCHITECTURE.md";
 ```
 
 Reject any other `.md` or `.txt` file under `docs/architecture/`.
@@ -293,12 +298,14 @@ git commit -m "test: enforce canonical documentation policy"
 ### Task 4: Install the single canonical architecture authority
 
 **Files:**
+
 - Create: `docs/architecture/END_TO_END_PRODUCT_PLATFORM_ARCHITECTURE.md`
 - Modify: `AGENTS.md`
 - Modify: `CLAUDE.md`
 - Modify: `docs/README.md`
 
 **Interfaces:**
+
 - Consumes: the approved specification `IntegrateWise_End_to_End_Product_and_Platform_Architecture.md` dated 30 July 2026.
 - Produces: one normative architecture path used by contributors and automation.
 
@@ -349,11 +356,13 @@ Expected: FAIL with `DOC001`–`DOC004`, proving the cleanup is still required.
 ### Task 5: Remove tracked state snapshots and the competing architecture corpus
 
 **Files:**
+
 - Delete: the exact 91-file state/snapshot set listed in Phase 1 File Structure.
 - Delete: every tracked pre-existing `.md` and `.txt` under `docs/architecture/` except the new canonical document.
 - Delete: `scripts/update-canonical-state.sh`.
 
 **Interfaces:**
+
 - Consumes: the canonical document and policy checker from Tasks 3–4.
 - Produces: no tracked state/status snapshot directories and exactly one architecture authority.
 
@@ -388,9 +397,11 @@ Expected: only reviewed tracked documentation and `scripts/update-canonical-stat
 ### Task 6: Rewrite live references to the canonical document
 
 **Files:**
+
 - Modify: the active source, marketplace, infrastructure, SQL, JSON, and surviving documentation files listed under Reference migrations.
 
 **Interfaces:**
+
 - Consumes: canonical path `docs/architecture/END_TO_END_PRODUCT_PLATFORM_ARCHITECTURE.md`.
 - Produces: no reference to a removed architecture or state document.
 
@@ -440,10 +451,12 @@ git commit -m "docs: converge architecture and remove stale state snapshots"
 ### Task 7: Add the policy to CI and release validation
 
 **Files:**
+
 - Modify: `.github/workflows/ci.yml`
 - Modify: `scripts/release/validate-platform-deployment.sh`
 
 **Interfaces:**
+
 - Consumes: `pnpm check:documentation-policy`.
 - Produces: documentation drift blocks CI and release preflight.
 
@@ -479,9 +492,11 @@ git commit -m "ci: block stale documentation drift"
 ### Task 8: Verify the complete documentation convergence
 
 **Files:**
+
 - No new files.
 
 **Interfaces:**
+
 - Consumes: all Phase 1 changes.
 - Produces: evidence that the repository has one architecture authority and no tracked state snapshot corpus.
 
@@ -550,4 +565,3 @@ Commit only corrections required to make the documented policy and links pass.
 - **Deletion safety:** Targets are tracked files in an isolated worktree; explicit manifests and Git history provide review and recovery.
 - **Type/interface consistency:** The checker contract is consistently `DOC_POLICY_ROOT`, exit `0/1`, and rule IDs `DOC001`–`DOC004` across tests, implementation, package scripts, CI, and release preflight.
 - **No placeholders:** The plan contains no TBD implementation decisions. The only execution choice is the user-selected plan runner.
-

@@ -6,7 +6,7 @@ constrains how that runtime may operate. Does not supersede it.
 
 ## Context
 
-ADR-02 settled *where capabilities run* (an IW-owned runtime) and *what stays canonical* (the
+ADR-02 settled _where capabilities run_ (an IW-owned runtime) and _what stays canonical_ (the
 Spine). It did not state how execution is bound to business context. Without that, a vendored
 runtime can still drift into treating runtime memory as organizational truth, or let any agent
 holding a tool mutate external systems — the two failure modes already observed: direct
@@ -53,18 +53,18 @@ Not `Runtime memory → treated as organizational truth`.
 
 ## Ownership split
 
-| Concern | Spine owns | Runtime / tool layer does |
-|---|---|---|
-| Identity | tenant, workspace, organization, user, team, role | receives scoped identity claims |
-| Business entities | accounts, people, projects, initiatives, objects, relationships | looks them up, returns observations |
-| Work | goals, commitments, tasks, owners, status, blockers, outcomes | executes bounded work, reports status |
-| Decisions | decision, rationale, alternatives, approver, effective date | proposes and records evidence |
-| Continuity | what happened, what changed, unresolved matters, pending actions, next best context | reads a context bundle, produces evidence |
-| Governance | policies, constraints, classification, approvals, action permissions | enforces policy decisions at invocation |
-| Memory | curated facts, evidence, documents, summaries, lineage, freshness | task-local / derived working memory |
-| Provenance | sources, timestamps, confidence, authorship, transformations | emits traces and source references |
-| Reconciliation | validation, conflict resolution, final outcome state | reports execution results for validation |
-| Model/runtime state | references and telemetry only | owns transient routing, prompts, caches, retries, traces |
+| Concern             | Spine owns                                                                          | Runtime / tool layer does                                |
+| ------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Identity            | tenant, workspace, organization, user, team, role                                   | receives scoped identity claims                          |
+| Business entities   | accounts, people, projects, initiatives, objects, relationships                     | looks them up, returns observations                      |
+| Work                | goals, commitments, tasks, owners, status, blockers, outcomes                       | executes bounded work, reports status                    |
+| Decisions           | decision, rationale, alternatives, approver, effective date                         | proposes and records evidence                            |
+| Continuity          | what happened, what changed, unresolved matters, pending actions, next best context | reads a context bundle, produces evidence                |
+| Governance          | policies, constraints, classification, approvals, action permissions                | enforces policy decisions at invocation                  |
+| Memory              | curated facts, evidence, documents, summaries, lineage, freshness                   | task-local / derived working memory                      |
+| Provenance          | sources, timestamps, confidence, authorship, transformations                        | emits traces and source references                       |
+| Reconciliation      | validation, conflict resolution, final outcome state                                | reports execution results for validation                 |
+| Model/runtime state | references and telemetry only                                                       | owns transient routing, prompts, caches, retries, traces |
 
 ## The Spine context envelope
 
@@ -151,7 +151,7 @@ execute a permitted follow-on action.
 permission scope + correlation ID`. A call lacking those **fails closed**.
 
 **Context is selective.** Never send all business memory to every model call. Assembly is
-task-scoped, permission-aware, budgeted, fresh and source-ranked. *Right context > more context.*
+task-scoped, permission-aware, budgeted, fresh and source-ranked. _Right context > more context._
 
 **Derived memory is not canonical.** Compression output, summaries, session memory, routing metadata
 and agent conclusions are derived. They may inform retrieval but may not override approved Spine

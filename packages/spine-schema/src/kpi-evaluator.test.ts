@@ -56,10 +56,7 @@ describe("assessEvaluationGate — the coverage × quality decision matrix", () 
   });
 
   it("unmet → cannot assess, no signal", () => {
-    const gate = assessEvaluationGate(
-      [domain("commercial", "unmet"), domain("work")],
-      renewalReq
-    );
+    const gate = assessEvaluationGate([domain("commercial", "unmet"), domain("work")], renewalReq);
     expect(gate.mayEmitSignal).toBe(false);
     expect(gate.displayLabel).toBe("cannot_assess");
   });
@@ -245,9 +242,7 @@ describe("resolution — evidence closes signals, not clicks", () => {
     });
     expect(result.signal).toBeNull();
     expect(result.resolution?.lifecycle).toBe("resolved");
-    expect(result.resolution?.dedupeKey).toBe(
-      "t1:account:acme:acct.renewal_timing:1.0.0"
-    );
+    expect(result.resolution?.dedupeKey).toBe("t1:account:acme:acct.renewal_timing:1.0.0");
   });
 
   it("stale evidence showing healthy does NOT resolve — only current evidence closes a signal", () => {

@@ -135,10 +135,10 @@ It is a projection over a shared operational reality.
 
 SpineWorkspace has two first-class work environments.
 
-| Environment | Primary user | Purpose |
-|---|---|---|
-| Human Workbench | Human users | Understand, prioritize, collaborate, decide, approve, and remain accountable |
-| AI Workbench | Twin and Spine Agents | Assemble context, investigate, analyze, plan, prepare, coordinate, monitor, and execute permitted work |
+| Environment     | Primary user          | Purpose                                                                                                |
+| --------------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
+| Human Workbench | Human users           | Understand, prioritize, collaborate, decide, approve, and remain accountable                           |
+| AI Workbench    | Twin and Spine Agents | Assemble context, investigate, analyze, plan, prepare, coordinate, monitor, and execute permitted work |
 
 The Human Workbench is the primary daily product surface. It includes:
 
@@ -476,20 +476,20 @@ The platform uses a clear distinction:
 > **Command = "Please do this."**
 > **Event = "This happened."**
 
-| Category | Example |
-|---|---|
-| Command | Assign Work owner |
-| Command | Create continuity run |
-| Command | Approve a proposal |
-| Command | Request connector activation |
-| Command | Execute approved provider action |
-| Event | Salesforce opportunity changed |
-| Event | KPI threshold breached |
-| Event | Signal detected |
-| Event | Reconciliation completed |
-| Event | Connector authorization expired |
-| Event | Provider action acknowledged |
-| Event | Work became overdue |
+| Category | Example                          |
+| -------- | -------------------------------- |
+| Command  | Assign Work owner                |
+| Command  | Create continuity run            |
+| Command  | Approve a proposal               |
+| Command  | Request connector activation     |
+| Command  | Execute approved provider action |
+| Event    | Salesforce opportunity changed   |
+| Event    | KPI threshold breached           |
+| Event    | Signal detected                  |
+| Event    | Reconciliation completed         |
+| Event    | Connector authorization expired  |
+| Event    | Provider action acknowledged     |
+| Event    | Work became overdue              |
 
 The correct pattern is:
 
@@ -645,12 +645,12 @@ The system has four governed profiles:
 - **Environment** = where the software is running: local, development,
   test, production.
 
-| Profile | Purpose | Default authority |
-|---|---|---|
-| Base / Platform Owner | Platform governance, policy, configuration, administration, consequential approvals | Broad authority, but high-impact actions require step-up approval |
-| Development Environment | Codebase development, agent-assisted implementation, diagnostics, tests, quality gates | Local/dev/test-only; no default production authority |
-| Customer Zero | IntegrateWise as its own real reference customer | Isolated Customer Zero tenant and certification/product operations |
-| External Customer | External organization uses the product | Strict tenant/workspace-scoped projections and governed actions |
+| Profile                 | Purpose                                                                                | Default authority                                                  |
+| ----------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Base / Platform Owner   | Platform governance, policy, configuration, administration, consequential approvals    | Broad authority, but high-impact actions require step-up approval  |
+| Development Environment | Codebase development, agent-assisted implementation, diagnostics, tests, quality gates | Local/dev/test-only; no default production authority               |
+| Customer Zero           | IntegrateWise as its own real reference customer                                       | Isolated Customer Zero tenant and certification/product operations |
+| External Customer       | External organization uses the product                                                 | Strict tenant/workspace-scoped projections and governed actions    |
 
 The Development Environment is a real profile because developers and coding
 agents require controlled access to repositories, development services, test

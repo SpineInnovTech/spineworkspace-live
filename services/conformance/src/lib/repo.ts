@@ -69,8 +69,10 @@ const DEFAULT_ROOTS = ["services", "packages", "apps"] as const;
 const ALWAYS_EXCLUDED = ["services/conformance/"] as const;
 
 function isTestPath(rel: string): boolean {
-  return /(^|\/)(__tests__|__mocks__|test|tests|fixtures|__fixtures__)\//.test(rel) ||
-    /\.(test|spec)\.[cm]?[jt]sx?$/.test(rel);
+  return (
+    /(^|\/)(__tests__|__mocks__|test|tests|fixtures|__fixtures__)\//.test(rel) ||
+    /\.(test|spec)\.[cm]?[jt]sx?$/.test(rel)
+  );
 }
 
 /** Every source file under `roots`, repo-relative, sorted for stable output. */

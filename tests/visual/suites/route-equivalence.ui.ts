@@ -19,10 +19,13 @@ const DEEP_LINK = "/accounts/acme-corp";
 const DOMAIN_ROUTE = "/account-success/account-360";
 
 async function injectProjection(page: Page, projection: WorkbenchProjection) {
-  await page.addInitScript((p) => {
-    window.__WORKBENCH_PROJECTION__ = p;
-    window.__WORKBENCH_QA_MODE__ = true;
-  }, projection as unknown as Record<string, unknown>);
+  await page.addInitScript(
+    (p) => {
+      window.__WORKBENCH_PROJECTION__ = p;
+      window.__WORKBENCH_QA_MODE__ = true;
+    },
+    projection as unknown as Record<string, unknown>
+  );
 }
 
 /** The business-meaning fingerprint of an Account projection render. */
@@ -31,9 +34,7 @@ async function accountFingerprint(page: Page) {
   const kpiStates = await page
     .locator("[data-testid^=kpi-card]")
     .evaluateAll((els) =>
-      els
-        .map((el) => `${el.getAttribute("data-testid")}::${el.textContent?.trim()}`)
-        .sort()
+      els.map((el) => `${el.getAttribute("data-testid")}::${el.textContent?.trim()}`).sort()
     );
   const signalTitles = await page
     .locator("[data-testid=signal-card]")

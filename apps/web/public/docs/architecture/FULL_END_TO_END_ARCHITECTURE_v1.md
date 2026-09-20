@@ -99,7 +99,7 @@ Everything begins with One Auth. It is not `login → session`; it is the bootst
                     Delegation
 ```
 
-Provider credentials (Google OAuth, GitHub App, Salesforce OAuth, Slack OAuth, API keys, MCP credentials) answer *"can this connection access the system?"* One Auth answers *"who is using it, inside which tenant/workspace, with which authority?"*
+Provider credentials (Google OAuth, GitHub App, Salesforce OAuth, Slack OAuth, API keys, MCP credentials) answer _"can this connection access the system?"_ One Auth answers _"who is using it, inside which tenant/workspace, with which authority?"_
 
 **Invariant:** downstream services consume the established identity, tenant, workspace, scope and authority context; they must not independently redefine the actor's authority model. **Capability authorization remains subject to Governance** — One Auth establishes the authority context; it does not pre-authorize consequential operations at login.
 
@@ -176,7 +176,7 @@ External Reality
 → Business Context
 ```
 
-**Invariant:** *Triage classifies. Governance decides. The pipeline promotes. The Spine owns organizational memory. The Twin consumes the governed result.* No arbitrary connector, agent, or AI model may silently declare organizational truth.
+**Invariant:** _Triage classifies. Governance decides. The pipeline promotes. The Spine owns organizational memory. The Twin consumes the governed result._ No arbitrary connector, agent, or AI model may silently declare organizational truth.
 
 ### The work/execution loop
 
@@ -292,7 +292,7 @@ There are three distinct continuity domains, and they must remain distinct:
 - **Personal Contextual Memory** — what matters to the individual while participating in the organization.
 - **AI Continuity Memory** — what the AI participant needs to continue work effectively.
 
-**Invariant:** *Shared business reality; separate participant continuity; governed promotion between scopes.* Personal and AI stores may share physical infrastructure as separate scoped stores or namespaces, but the AI can never silently turn its private working memory into organizational truth. This is why the Human Workbench and AI Workbench can collaborate without collapsing privacy, inference and organizational truth into one memory store.
+**Invariant:** _Shared business reality; separate participant continuity; governed promotion between scopes._ Personal and AI stores may share physical infrastructure as separate scoped stores or namespaces, but the AI can never silently turn its private working memory into organizational truth. This is why the Human Workbench and AI Workbench can collaborate without collapsing privacy, inference and organizational truth into one memory store.
 
 ---
 
@@ -322,7 +322,7 @@ Memory ≠ Truth
 
 Active Context belongs at the **Projection/Context Assembly boundary** — it is the mechanism by which different participants receive appropriate, governed context. The **Authority Envelope** and **Available Capabilities** terms are what make Twin context governed rather than generic. Where permitted, relevant personal/contextual information may participate without becoming business truth.
 
-**Operating rule (Founder Canon):** *No participating worker — human, Twin, Spine Agent, ADK runtime, workflow or execution provider — begins meaningful work without a Spine-derived authorized context and Work identity.*
+**Operating rule (Founder Canon):** _No participating worker — human, Twin, Spine Agent, ADK runtime, workflow or execution provider — begins meaningful work without a Spine-derived authorized context and Work identity._
 
 ---
 
@@ -340,7 +340,7 @@ Active Context belongs at the **Projection/Context Assembly boundary** — it is
 
 Projection varies by role, department, industry, responsibility, authority, policy, active work, current context and data availability. The same account can project as a Sales view (opportunity, stakeholders, renewal, risks, next action), a Finance view (revenue, contract, invoice, exposure, forecast) or an Executive view (strategic account, risk, decision required) — **the underlying truth is never duplicated; the projection changes.** Many projections ≠ many truths.
 
-The Workbench is the human operating surface *across* source systems, not a replacement for them. Salesforce UI, Jira UI, Slack UI remain specialized source-system surfaces; adaptive behavior comes from projections, never from separate per-department products or page-shaped truth stores.
+The Workbench is the human operating surface _across_ source systems, not a replacement for them. Salesforce UI, Jira UI, Slack UI remain specialized source-system surfaces; adaptive behavior comes from projections, never from separate per-department products or page-shaped truth stores.
 
 ---
 
@@ -348,12 +348,12 @@ The Workbench is the human operating surface *across* source systems, not a repl
 
 The human interaction surface resolves to four canonical actions, aligned with the product's shipped Final Framing language:
 
-| OODA | Human action | System meaning |
-| --- | --- | --- |
-| **Observe** | **Store in Spine** | Capture truth / context / evidence |
-| **Orient** | **Ask Your Twin** | Understand the current context |
-| **Decide** | **Assign Your Twin** | Delegate work / intent |
-| **Act** | **Approve Twin's Action** | Authorize consequential execution |
+| OODA        | Human action              | System meaning                     |
+| ----------- | ------------------------- | ---------------------------------- |
+| **Observe** | **Store in Spine**        | Capture truth / context / evidence |
+| **Orient**  | **Ask Your Twin**         | Understand the current context     |
+| **Decide**  | **Assign Your Twin**      | Delegate work / intent             |
+| **Act**     | **Approve Twin's Action** | Authorize consequential execution  |
 
 The full user flow is: `Resume → Orient → Decide → Govern → Execute → Reconcile → Transition → Continue.`
 
@@ -470,7 +470,7 @@ The execution path does not say "done." It produces an observable outcome event 
 EXECUTION → OUTCOME EVENT → RE-INGESTION → VERIFICATION → RECONCILIATION
 ```
 
-**Invariant:** *HTTP 200 ≠ business outcome verified.* Execution is not complete because the API returned success; external business state must be verified and reconciled. Reconciliation is part of correctness, not an observability add-on.
+**Invariant:** _HTTP 200 ≠ business outcome verified._ Execution is not complete because the API returned success; external business state must be verified and reconciled. Reconciliation is part of correctness, not an observability add-on.
 
 Reconciliation's governed write-back changes organizational context, triggering projection invalidation, cache refresh, memory promotion, notifications, new work, new Twin context and new lifecycle state — the Continuity/Rehydration bridge of §6.
 

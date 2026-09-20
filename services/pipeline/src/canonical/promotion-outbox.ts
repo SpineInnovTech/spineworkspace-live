@@ -51,10 +51,7 @@ export function buildOutboxEventStatement(
 }
 
 /** Record the promotion intent standalone (non-batched callers/tests). */
-export async function recordOutboxEvent(
-  db: D1Database,
-  event: SpineWriteEvent
-): Promise<string> {
+export async function recordOutboxEvent(db: D1Database, event: SpineWriteEvent): Promise<string> {
   const { id, statement } = buildOutboxEventStatement(db, event);
   await statement.run();
   return id;
@@ -106,9 +103,7 @@ export async function drainPromotionOutbox(
     try {
       await queue.send(JSON.parse(row.payload) as SpineWriteEvent);
       await db
-        .prepare(
-          `UPDATE pipeline_outbox_events SET status = 'sent', sent_at = ? WHERE id = ?`
-        )
+        .prepare(`UPDATE pipeline_outbox_events SET status = 'sent', sent_at = ? WHERE id = ?`)
         .bind(new Date().toISOString(), row.id)
         .run();
       result.sent++;

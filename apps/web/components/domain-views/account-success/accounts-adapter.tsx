@@ -40,7 +40,11 @@ export function AccountsAdapter(props: AccountsAdapterProps) {
   }
   if (accounts.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Accounts unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Accounts unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only account records for this view.
       </div>
     );
@@ -51,8 +55,7 @@ export function AccountsAdapter(props: AccountsAdapterProps) {
     (entity) => metadataNumber(entity, "health_score", "healthScore") === null
   ).length;
   const undated = accounts.filter(
-    (entity) =>
-      metadataDate(entity, "renewal_date", "renewalDate", "renewal") === null
+    (entity) => metadataDate(entity, "renewal_date", "renewalDate", "renewal") === null
   ).length;
 
   return (
@@ -120,9 +123,7 @@ export function AccountsAdapter(props: AccountsAdapterProps) {
                     "owner"
                   ) ?? NOT_AVAILABLE}
                 </td>
-                <td className="py-2 pr-2">
-                  {renewal ? formatShortDate(renewal) : NOT_AVAILABLE}
-                </td>
+                <td className="py-2 pr-2">{renewal ? formatShortDate(renewal) : NOT_AVAILABLE}</td>
                 <td className="py-2">
                   <SignalPill signals={signalsForEntity(entity, props.signals)} />
                 </td>

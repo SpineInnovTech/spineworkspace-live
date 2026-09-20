@@ -831,8 +831,7 @@ describe("cs host alias resolution", () => {
     expect(screen.queryByText("Undeclared deal")).toBeNull();
     expect(
       screen.getByText(
-        (_, element) =>
-          element?.textContent === "2 authorized records across 2 kinds"
+        (_, element) => element?.textContent === "2 authorized records across 2 kinds"
       )
     ).toBeTruthy();
   });

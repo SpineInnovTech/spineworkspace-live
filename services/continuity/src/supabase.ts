@@ -84,7 +84,8 @@ function parseQuery(table: string, params?: Record<string, any>): { sql: string;
   }
 
   const whereClause = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
-  const sql = `SELECT * FROM ${targetTable} ${whereClause} ${orderStr} ${limitStr} ${offsetStr}`.trim();
+  const sql =
+    `SELECT * FROM ${targetTable} ${whereClause} ${orderStr} ${limitStr} ${offsetStr}`.trim();
 
   return { sql, values };
 }

@@ -115,7 +115,7 @@ export interface AuthorizationChecker {
   check(
     actor: ActorContext,
     discovery: SourceDiscovery,
-    input: ResolveCapabilityInput,
+    input: ResolveCapabilityInput
   ): Promise<AuthorizationResult>;
 }
 
@@ -132,10 +132,10 @@ export interface CapabilityResolverOptions {
 
 export async function resolveCapability(
   options: CapabilityResolverOptions,
-  input: ResolveCapabilityInput,
+  input: ResolveCapabilityInput
 ): Promise<ResolutionResult> {
   const sorted = [...options.providers].sort(
-    (a, b) => SOURCE_PRECEDENCE.indexOf(a.source) - SOURCE_PRECEDENCE.indexOf(b.source),
+    (a, b) => SOURCE_PRECEDENCE.indexOf(a.source) - SOURCE_PRECEDENCE.indexOf(b.source)
   );
 
   let firstAuthorizationFailure: ResolutionFailure | undefined;
@@ -204,18 +204,18 @@ export async function resolveCapability(
 
 function applyRequirements(
   discoveries: SourceDiscovery[],
-  requirements?: ResolveCapabilityInput["requirements"],
+  requirements?: ResolveCapabilityInput["requirements"]
 ): SourceDiscovery[] {
   if (!requirements) return discoveries;
   return discoveries.filter(
-    (discovery) => !requirements.transport || discovery.transport === requirements.transport,
+    (discovery) => !requirements.transport || discovery.transport === requirements.transport
   );
 }
 
 function buildEnvelope(
   discovery: SourceDiscovery,
   grantedScopes: readonly string[],
-  input: ResolveCapabilityInput,
+  input: ResolveCapabilityInput
 ): ResolvedCapabilityEnvelope {
   return {
     source: discovery.source,

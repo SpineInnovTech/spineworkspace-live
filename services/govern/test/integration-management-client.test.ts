@@ -51,7 +51,7 @@ describe("IntegrationManagementRegistryClient", () => {
     expect(capability?.id).toBe("email.send");
     expect(fetcher.requests).toHaveLength(1);
     expect(fetcher.requests[0].url).toBe(
-      "http://integration-management/api/v1/capability-registry/semantic/email.send",
+      "http://integration-management/api/v1/capability-registry/semantic/email.send"
     );
     expect(fetcher.requests[0].headers.get("x-service-secret")).toBe("svc-secret");
   });
@@ -66,7 +66,7 @@ describe("IntegrationManagementRegistryClient", () => {
     const client = new IntegrationManagementRegistryClient({ fetcher: new FakeFetcher() });
 
     await expect(client.getSemantic("outage.capability")).rejects.toBeInstanceOf(
-      CapabilityRegistryUnavailableError,
+      CapabilityRegistryUnavailableError
     );
   });
 });

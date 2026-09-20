@@ -31,9 +31,9 @@ describe("SessionVaultAdapter tenant gate", () => {
   });
 
   it("refuses unscoped queries (missing/empty tenantId)", async () => {
-    await expect(
-      adapter().search({ tenantId: "", query: "x" })
-    ).rejects.toBeInstanceOf(SessionVaultError);
+    await expect(adapter().search({ tenantId: "", query: "x" })).rejects.toBeInstanceOf(
+      SessionVaultError
+    );
     await expect(
       adapter().retrieve({ tenantId: undefined as unknown as string })
     ).rejects.toMatchObject({ code: "TENANT_REQUIRED" });
@@ -52,11 +52,14 @@ describe("SessionVaultAdapter tenant gate", () => {
 describe("SessionVaultAdapter read-only surface", () => {
   it("has no write path: remember/relate/forget all refuse", async () => {
     const a = adapter();
+    await expect(a.remember({ record: {} as never })).rejects.toMatchObject({ code: "READ_ONLY" });
     await expect(
-      a.remember({ record: {} as never })
-    ).rejects.toMatchObject({ code: "READ_ONLY" });
-    await expect(
-      a.relate({ tenantId: INTERNAL_PLATFORM_TENANT_ID, fromRecordId: "a", toRecordId: "b", relation: "x" })
+      a.relate({
+        tenantId: INTERNAL_PLATFORM_TENANT_ID,
+        fromRecordId: "a",
+        toRecordId: "b",
+        relation: "x",
+      })
     ).rejects.toMatchObject({ code: "READ_ONLY" });
     await expect(
       a.forget({ tenantId: INTERNAL_PLATFORM_TENANT_ID, recordId: "a" })

@@ -66,8 +66,7 @@ export function SalesContactsAdapter(props: SalesContactsAdapterProps) {
     (entity) => metadataText(entity, "title", "job_title", "jobTitle", "role") === null
   ).length;
   const unlinked = contacts.filter(
-    (entity) =>
-      metadataText(entity, "account_name", "accountName", "account", "company") === null
+    (entity) => metadataText(entity, "account_name", "accountName", "account", "company") === null
   ).length;
   const unreachable = contacts.filter(
     (entity) => metadataText(entity, "email", "phone") === null
@@ -137,9 +136,7 @@ export function SalesContactsAdapter(props: SalesContactsAdapterProps) {
                   </p>
                 </td>
                 <td className="py-2 pr-2">{account ?? NOT_AVAILABLE}</td>
-                <td className="py-2 pr-2">
-                  {metadataText(entity, "email") ?? NOT_AVAILABLE}
-                </td>
+                <td className="py-2 pr-2">{metadataText(entity, "email") ?? NOT_AVAILABLE}</td>
                 <td className="py-2 pr-2">
                   {metadataText(entity, "phone", "mobile") ?? NOT_AVAILABLE}
                 </td>

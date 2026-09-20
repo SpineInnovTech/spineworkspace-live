@@ -8,7 +8,7 @@ export default defineConfig({
       // (RCC-SEC-01 agent→capability / egress gates) directly.
       "services/mcp-connector/src/context-boundary": resolve(
         import.meta.dirname,
-        "../mcp-connector/src/context-boundary.ts",
+        "../mcp-connector/src/context-boundary.ts"
       ),
     },
   },

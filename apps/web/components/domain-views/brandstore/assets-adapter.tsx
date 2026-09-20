@@ -29,9 +29,7 @@ export interface BrandstoreAssetsAdapterProps {
 // date are independent authorized fields. No usage verdict or brand-compliance
 // check is inferred by this surface.
 export function BrandstoreAssetsAdapter(props: BrandstoreAssetsAdapterProps) {
-  const assets = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "asset"
-  );
+  const assets = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "asset");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty brand assets" className="rounded-lg border p-4 text-sm">
@@ -41,7 +39,11 @@ export function BrandstoreAssetsAdapter(props: BrandstoreAssetsAdapterProps) {
   }
   if (assets.length !== props.entities.length) {
     return (
-      <div role="status" aria-label="Brand assets unavailable" className="rounded-lg border p-4 text-sm">
+      <div
+        role="status"
+        aria-label="Brand assets unavailable"
+        className="rounded-lg border p-4 text-sm"
+      >
         The authorized payload did not contain only asset records for this view.
       </div>
     );

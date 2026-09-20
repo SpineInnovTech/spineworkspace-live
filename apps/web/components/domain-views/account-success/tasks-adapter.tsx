@@ -62,9 +62,7 @@ function isTerminal(entity: AuthorizedSpineEntity): boolean {
 }
 
 export function TasksAdapter(props: TasksAdapterProps) {
-  const tasks = props.entities.filter(
-    (entity) => entity.entity_type.toLowerCase() === "task"
-  );
+  const tasks = props.entities.filter((entity) => entity.entity_type.toLowerCase() === "task");
   if (props.entities.length === 0) {
     return (
       <div role="status" aria-label="Empty tasks" className="rounded-lg border p-4 text-sm">
@@ -95,9 +93,7 @@ export function TasksAdapter(props: TasksAdapterProps) {
     ...tasks.filter(isTerminal).sort(byDueAsc),
   ];
   const overdueCount = ordered.filter((entity) => isOverdue(entity, props.now)).length;
-  const undated = ordered.filter(
-    (entity) => !isTerminal(entity) && dueOf(entity) === null
-  ).length;
+  const undated = ordered.filter((entity) => !isTerminal(entity) && dueOf(entity) === null).length;
 
   return (
     <div className="space-y-4" data-authorized-record-count={tasks.length}>

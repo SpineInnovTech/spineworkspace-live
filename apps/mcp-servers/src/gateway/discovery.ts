@@ -67,7 +67,8 @@ function getSpineCapabilities(): MCPTool[] {
   return [
     {
       name: "get_account_context",
-      description: "Get complete business context for an account. Returns health, KPIs, risks, recent activity, relationships, and connected data sources.",
+      description:
+        "Get complete business context for an account. Returns health, KPIs, risks, recent activity, relationships, and connected data sources.",
       inputSchema: {
         type: "object",
         properties: {
@@ -83,7 +84,8 @@ function getSpineCapabilities(): MCPTool[] {
     },
     {
       name: "get_work_context",
-      description: "Get context for a specific work unit. Returns objective, status, participants, evidence, decisions, and next actions.",
+      description:
+        "Get context for a specific work unit. Returns objective, status, participants, evidence, decisions, and next actions.",
       inputSchema: {
         type: "object",
         properties: {
@@ -95,12 +97,16 @@ function getSpineCapabilities(): MCPTool[] {
     },
     {
       name: "get_entity_360",
-      description: "Get a 360-degree view of any entity. Returns all fields, relationships, timeline, and cross-domain data.",
+      description:
+        "Get a 360-degree view of any entity. Returns all fields, relationships, timeline, and cross-domain data.",
       inputSchema: {
         type: "object",
         properties: {
           entity_id: { type: "string", description: "Entity ID" },
-          entity_type: { type: "string", description: "Entity type (Account, Contact, Opportunity, etc.)" },
+          entity_type: {
+            type: "string",
+            description: "Entity type (Account, Contact, Opportunity, etc.)",
+          },
         },
         required: ["entity_id"],
       },
@@ -108,7 +114,8 @@ function getSpineCapabilities(): MCPTool[] {
     },
     {
       name: "get_activity",
-      description: "Get recent activity across an account. Returns events, interactions, and state changes.",
+      description:
+        "Get recent activity across an account. Returns events, interactions, and state changes.",
       inputSchema: {
         type: "object",
         properties: {
@@ -122,7 +129,8 @@ function getSpineCapabilities(): MCPTool[] {
     },
     {
       name: "get_kpis",
-      description: "Get KPIs for an account or across the organization. Returns current values, targets, trends, and health status.",
+      description:
+        "Get KPIs for an account or across the organization. Returns current values, targets, trends, and health status.",
       inputSchema: {
         type: "object",
         properties: {
@@ -135,20 +143,28 @@ function getSpineCapabilities(): MCPTool[] {
     },
     {
       name: "get_signals",
-      description: "Get active signals (anomalies, risks, opportunities) for an account or across the organization.",
+      description:
+        "Get active signals (anomalies, risks, opportunities) for an account or across the organization.",
       inputSchema: {
         type: "object",
         properties: {
           account_id: { type: "string", description: "Account ID" },
-          severity: { type: "string", description: "Filter by severity (critical, high, medium, low)" },
-          status: { type: "string", description: "Filter by status (active, acknowledged, resolved)" },
+          severity: {
+            type: "string",
+            description: "Filter by severity (critical, high, medium, low)",
+          },
+          status: {
+            type: "string",
+            description: "Filter by status (active, acknowledged, resolved)",
+          },
         },
       },
       annotations: { category: "spine", riskLevel: "low" },
     },
     {
       name: "get_risks",
-      description: "Get risk register for an account. Returns identified risks, scores, mitigation strategies, and status.",
+      description:
+        "Get risk register for an account. Returns identified risks, scores, mitigation strategies, and status.",
       inputSchema: {
         type: "object",
         properties: {
@@ -160,7 +176,8 @@ function getSpineCapabilities(): MCPTool[] {
     },
     {
       name: "get_relationships",
-      description: "Get the relationship graph for an entity. Returns outgoing and incoming edges with metadata.",
+      description:
+        "Get the relationship graph for an entity. Returns outgoing and incoming edges with metadata.",
       inputSchema: {
         type: "object",
         properties: {
@@ -173,7 +190,8 @@ function getSpineCapabilities(): MCPTool[] {
     },
     {
       name: "get_decisions",
-      description: "Get decision history for an account or work unit. Returns decisions with rationale, evidence, and outcomes.",
+      description:
+        "Get decision history for an account or work unit. Returns decisions with rationale, evidence, and outcomes.",
       inputSchema: {
         type: "object",
         properties: {
@@ -196,7 +214,8 @@ function getSpineCapabilities(): MCPTool[] {
     },
     {
       name: "search_context",
-      description: "Search across all business context. Returns matching entities, events, decisions, and knowledge.",
+      description:
+        "Search across all business context. Returns matching entities, events, decisions, and knowledge.",
       inputSchema: {
         type: "object",
         properties: {
@@ -210,7 +229,8 @@ function getSpineCapabilities(): MCPTool[] {
     },
     {
       name: "get_health_summary",
-      description: "Get account health summary. Returns health score, trend, top risks, and recommended actions.",
+      description:
+        "Get account health summary. Returns health score, trend, top risks, and recommended actions.",
       inputSchema: {
         type: "object",
         properties: {
@@ -221,7 +241,8 @@ function getSpineCapabilities(): MCPTool[] {
     },
     {
       name: "get_renewal_status",
-      description: "Get renewal status for an account. Returns renewal date, risk level, ARR, and expansion opportunities.",
+      description:
+        "Get renewal status for an account. Returns renewal date, risk level, ARR, and expansion opportunities.",
       inputSchema: {
         type: "object",
         properties: {
@@ -232,7 +253,8 @@ function getSpineCapabilities(): MCPTool[] {
     },
     {
       name: "get_expansion_opportunities",
-      description: "Get expansion opportunities for an account. Returns upsell/cross-sell potential with estimated value.",
+      description:
+        "Get expansion opportunities for an account. Returns upsell/cross-sell potential with estimated value.",
       inputSchema: {
         type: "object",
         properties: {
@@ -243,7 +265,8 @@ function getSpineCapabilities(): MCPTool[] {
     },
     {
       name: "propose_action",
-      description: "Propose a governed action. Requires approval before execution. Returns proposal ID for tracking.",
+      description:
+        "Propose a governed action. Requires approval before execution. Returns proposal ID for tracking.",
       inputSchema: {
         type: "object",
         properties: {
@@ -251,7 +274,11 @@ function getSpineCapabilities(): MCPTool[] {
           target: { type: "string", description: "Target entity or system" },
           description: { type: "string", description: "What the action does" },
           risk_level: { type: "string", description: "Risk assessment" },
-          evidence: { type: "array", items: { type: "string" }, description: "Supporting evidence" },
+          evidence: {
+            type: "array",
+            items: { type: "string" },
+            description: "Supporting evidence",
+          },
         },
         required: ["action_type", "target", "description"],
       },
@@ -404,11 +431,15 @@ function getA2ACapabilities(): MCPTool[] {
   return [
     {
       name: "delegate_to_agent",
-      description: "Delegate a task to a specialized agent. The agent executes within its bounded context and returns results through the Spine.",
+      description:
+        "Delegate a task to a specialized agent. The agent executes within its bounded context and returns results through the Spine.",
       inputSchema: {
         type: "object",
         properties: {
-          agent_type: { type: "string", description: "Type of agent (support, sales, product, etc.)" },
+          agent_type: {
+            type: "string",
+            description: "Type of agent (support, sales, product, etc.)",
+          },
           task: { type: "string", description: "Task description" },
           context: { type: "object", description: "Additional context for the agent" },
         },
