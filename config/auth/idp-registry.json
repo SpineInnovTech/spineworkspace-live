@@ -1,9 +1,14 @@
 {
   "$schema": "Canonical IdP authority registry — config/auth/idp-registry.json",
-  "doctrine": "The Unified Authentication Graph (docs/canonical/29) is IdP-pluggable. One authority authenticates Tenant+Principal+Host+Session per deployment; providers keep native auth; AuthBinding joins them. Every declared IdP is ALSO a discovery surface: its app-assignment data reveals the user's authorized estate (sso_authorized bindings) before any host-config scan — this is the enterprise path where one SSO login exposes the 100–200 apps a user is already entitled to.",
-  "authority": {
-    "customer_zero": "descope",
-    "rule": "exactly one IdP is the authentication authority per deployment; others may coexist as linked identities or federation upstreams"
+  "doctrine": "The Unified Authentication Graph (docs/canonical/29) is IdP-pluggable. A tenant holds an IdentityAuthority SET — Okta for workforce + Auth0 for customers + Entra for a business unit is normal enterprise reality. One authority may be marked primary; the internal contract is provider-neutral. Every declared IdP is ALSO a discovery surface: its app-assignment data yields ApplicationEntitlements (the authorized estate) — a dimension separate from connections and credentials.",
+  "authority_model": {
+    "shape": "Tenant → IdentityAuthority[] — one may carry primary_identity_authority: true",
+    "customer_zero": [{ "idp": "descope", "primary_identity_authority": true }],
+    "enterprise_example": [
+      { "idp": "okta", "primary_identity_authority": true, "scope": "workforce" },
+      { "idp": "auth0", "scope": "customer-identities" },
+      { "idp": "generic-oidc", "scope": "business-unit-federation" }
+    ]
   },
   "idps": [
     {
@@ -80,12 +85,16 @@
       "notes": "SAML assertions carry group/entitlement claims → sso_authorized bindings where app APIs exist."
     }
   ],
-  "binding_status_ladder": [
-    "sso_authorized — IdP confirms the principal is entitled to the app; no connection route exists yet",
-    "observed — a discovered route exists; credential/identity unprobed",
-    "verified — provider probe or human seed confirmed the ExternalAccount",
-    "expired — binding exists; provider credential needs re-auth (re-attaches to the SAME UserPrincipal)",
-    "unresolved — insufficient evidence; never merged on weak hints"
+  "dimensions": {
+    "note": "ENTITLEMENT / CONNECTION / AUTH / CAPABILITY are separate dimensions, never one status ladder",
+    "ApplicationEntitlement": "principal_id + provider_id + external_account_id? + authority_id → authorized | revoked | unknown",
+    "ConnectionRoute": "host_id + provider_id + external_account_id? → observed | reachable | broken | expired",
+    "AuthBinding": "principal_id + provider_principal_id? + external_account_id? + credential_owner → verified | expired | invalid | unknown — cardinality by CREDENTIAL OWNERSHIP: 5 hosts sharing one vault ref = 1 binding / 5 routes; per-host OAuth = 5 bindings / 5 routes",
+    "Capability": "what a route can actually do"
+  },
+  "ecosystem_states": [
+    "AUTHORIZED_AND_CONNECTED", "AUTHORIZED_NOT_CONNECTED", "CONNECTED_NOT_SSO_LISTED",
+    "AUTHORIZED_CONNECTION_EXPIRED", "AUTHORIZED_ACCOUNT_UNRESOLVED", "CONNECTED_ACCOUNT_VERIFIED"
   ],
   "enterprise_sequence": [
     "user logs in via IdP → UserPrincipal + Tenant resolved",

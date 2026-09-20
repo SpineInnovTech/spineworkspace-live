@@ -1,168 +1,151 @@
 # 29 — Unified Authentication Graph
 
-**Status:** Frozen canon — 2026-09-20
+**Status:** Frozen canon — 2026-09-20 (corrected same-day: authority SET,
+separated dimensions, credential-keyed bindings)
 **Scope:** The single authentication plane for IntegrateWise. Supersedes any
 reading of "One Auth" as one credential for every provider.
 
 ## The canonical rule
 
-> **One declared IdP is the single authentication and identity authority for
-> an IntegrateWise deployment — Descope for Customer Zero; the model is
-> IdP-pluggable (config/auth/idp-registry.json). Every human, host and
-> session resolves through that authority to a canonical tenant principal.
-> External systems retain their native authentication, but every provider
-> credential or existing provider connection is represented as an
-> AuthBinding attached to that same principal. IntegrateWise therefore has
-> one unified authentication plane without taking ownership of external
-> provider credentials.**
+> **IntegrateWise supports an Identity Authority Set per tenant. Identity
+> providers establish principals, groups, roles, and application
+> entitlements. Host discovery establishes actual connections. Provider
+> probes establish authenticated provider principals and external accounts.
+> AuthBindings represent credential relationships, ConnectionRoutes
+> represent executable paths, and Capabilities describe what those paths can
+> do. Spine unifies these dimensions without conflating authorization,
+> authentication, connectivity, or capability.**
 
-Supported authorities (declared, not programmed — `config/auth/idp-registry.json`):
-
-```text
-descope (Customer Zero authority)
-okta          — enterprise keystone; app_assignments discovery
-auth0 · clerk · stack-auth · neon-auth
-generic-oidc — Entra ID, Google Workspace, Ping, JumpCloud, OneLogin, …
-generic-saml — assertion claims carry entitlements
-```
-
-## The enterprise insight — the IdP is a discovery surface
-
-An enterprise user authorized through Okta/SSO for 100–200 applications
-carries the estate map *in the identity layer*. One login + one
-app-assignment probe yields `sso_authorized` AuthBindings for every entitled
-app — before a single host-config scan runs. Host scans then attach physical
-routes to bindings that already exist; provider probes upgrade them to
-verified ExternalAccounts; MCP/connectivity makes them executable. **SSO
-reveals the authorized estate; connectivity activates it.**
+## 1. Identity Authority Set — not "one IdP"
 
 ```text
-sso_authorized → observed → verified → (expired → re-auth → same principal)
+Tenant
+└── IdentityAuthority[]              (config/auth/idp-registry.json)
+    ├── Okta                  ← primary_identity_authority (workforce)
+    ├── Microsoft Entra ID    ← secondary / business unit
+    ├── Auth0                 ← customer identities
+    └── Google Workspace      ← additional federation
 ```
 
-## Two authentication levels — never collapsed
+One authority may be marked `primary_identity_authority`; a tenant can hold
+several. Customer Zero is simply `Descope [primary]`. The internal contract
+is provider-neutral — adapters normalize every IdP into the same
+`VerifiedIdentity` shape; the durable external key is `issuer + "|" +
+subject` (never email — emails change, aliases exist, contractors return).
 
-**Level 1 — IntegrateWise authentication (unified, Descope)**
+## 2. Dimensions are separate — never one status ladder
+
+| Dimension | Object | Answers | Status enum |
+|---|---|---|---|
+| IDENTITY | UserPrincipal / HostPrincipal | who is this | resolved via authority set |
+| ENTITLEMENT | ApplicationEntitlement | what SHOULD they access | `authorized \| revoked \| unknown` |
+| CONNECTION | ConnectionRoute | what IS connected | `observed \| reachable \| broken \| expired` |
+| AUTH | AuthBinding | which credential relationship | `verified \| expired \| invalid \| unknown` |
+| CAPABILITY | Capability | what can it DO | discovered |
+
+`sso_authorized` and `observed` and `verified` are different axes: Devin can
+hold a verified GitHub OAuth route even if no IdP ever assigned GitHub.
+
+## 3. AuthBinding cardinality — by credential ownership, not route count
 
 ```text
-Who are you?  Which tenant?  Which role?  Which host?
-Which session?  Which Work?  What are you allowed to do?
+Vercel verified principal
+        │
+        └── AuthBinding (secret:VERCEL_TOKEN)
+             ├── claude-code route
+             ├── cursor route
+             ├── windsurf route
+             ├── opencode route
+             └── claude-desktop route        → 1 binding, 5 routes
+
+Devin GitHub OAuth (host-owned record)
+        └── AuthBinding (oauth-or-config:devin:github)
+             └── devin route                  → 1 binding, 1 route
 ```
 
-**Level 2 — Provider authentication (native, stays with the provider)**
+Same vault secret_ref = the same stored credential = one binding. Per-host
+OAuth records = one binding each. Customer Zero today: **366 bindings / 385
+routes.**
+
+## Canonical chain
 
 ```text
-GitHub OAuth · Salesforce OAuth · Google OAuth · Vercel token · Neon token · …
+UserPrincipal
+     │
+     ├── ApplicationEntitlement[]   (IdP app assignments)
+     ├── ProviderPrincipal[]        (probe-verified identities)
+     └── AuthBinding[]              (credential relationships)
+              └── ConnectionRoute[] (executable paths)
+                       └── Capability[]
 ```
 
-GitHub expects GitHub OAuth. Salesforce expects Salesforce OAuth. A
-`DESCOPE_TOKEN` cannot authenticate against them — providers trust their own
-systems. Descope replaces the fragmented identity/control layer *around*
-them, not the credentials themselves.
-
-## The graph
+## 4. Three discovery surfaces + two verifiers
 
 ```text
-                        DESCOPE
-                    AUTHORITY ROOT
-                         │
-                  Tenant + Principal
-                         │
-          ┌──────────────┼──────────────┐
-          │              │              │
-     AuthIdentity   HostIdentity    Organization
-          │              │              │
-          └──────────────┼──────────────┘
-                         │
-                    AuthBinding
-                         │
-             ┌───────────┼───────────┐
-             │           │           │
-           GitHub     Salesforce   Vercel
-             │           │           │
-       provider auth provider auth provider auth
-             │           │           │
-             └───────────┼───────────┘
-                         │
-                Connected Ecosystem
+                 ECOSYSTEM DISCOVERY
+      ┌────────────────┼────────────────┐
+      │                │                │
+ IDENTITY PLANE    HOST PLANE      SPINE HISTORY
+      │                │                │
+ Okta/Entra/etc   Devin/Claude/…   previous bindings
+ entitlements     actual routes    historical state
+      │                │                │
+      └────────────────┼────────────────┘
+                       ↓
+               RESOLUTION ENGINE  (+ provider probes + capability discovery)
+                       ↓
+                ECOSYSTEM GRAPH
 ```
 
-## Canonical objects
+- **IdP** — "what SHOULD this user be allowed to access?"
+- **Host** — "what is actually connected here?"
+- **Provider probe** — "who does this connection authenticate as?"
+- **Capability discovery** — "what can it actually do?"
+- **Spine** — "what has this user/system already done?"
 
-```ts
-UserPrincipal {               // Descope user — survives any login change
-  id                          // usr_nirmal
-  tenant_id
-  primary_identity            // e.g. github:NirmalPrinceJ — replaceable
-  linked_identities[]         // google / microsoft / …
-}
-
-HostPrincipal {               // Descope access-key principal (canon 26)
-  id                          // host_devin, host_claude, …
-  tenant_id
-  host_type
-  installation_id
-}
-
-AuthBinding {                 // joins principal+host to an external account
-  id                          // ab_…
-  tenant_id
-  principal_id                // UserPrincipal
-  host_id                     // HostPrincipal
-  provider                    // github
-  external_account_id         // github:user:174088690 (canon 28 fingerprint)
-  auth_type                   // oauth | token | access-key | brokered
-  credential_owner            // which host owns the provider credential
-  secret_ref                  // reference only — never the value
-  vault_provider              // infisical/iw-providers
-  status                      // verified | observed | expired | unresolved
-}
-```
-
-## The execution context
-
-```json
-{
-  "tenant": "iw-customer-zero",
-  "principal": "usr_nirmal",
-  "host": "host_devin",
-  "provider": "github",
-  "external_account": "github:user:174088690",
-  "work": "work_123"
-}
-```
-
-This — not a bare bearer token — is what an authenticated execution resolves
-to. Every audit event carries this envelope (canon 26 §audit).
-
-## The one-auth experience
+## 5. Composed ecosystem states
 
 ```text
-Login to SpineWorkspace
-        ↓
-Descope authenticates
-        ↓
-iw-customer-zero established
-        ↓
-UserPrincipal resolved
-        ↓
-Existing provider AuthBindings discovered
-        ↓
-GitHub · Salesforce · HubSpot · Vercel · Neon · …
-        ↓
-all appear under the same principal
+AUTHORIZED_AND_CONNECTED        AUTHORIZED_NOT_CONNECTED
+CONNECTED_NOT_SSO_LISTED        AUTHORIZED_CONNECTION_EXPIRED
+AUTHORIZED_ACCOUNT_UNRESOLVED   CONNECTED_ACCOUNT_VERIFIED
 ```
 
-If a provider connection exists and is valid → reuse it. If expired → the
-provider re-auths → the new AuthBinding attaches to the **same**
-UserPrincipal. Identity survives credential churn — `usr_nirmal` does not
-change if GitHub disappears or the primary login switches.
+Example enterprise read: `Salesforce — SSO: authorized, connection: not
+discovered` vs `GitHub — SSO: authorized, connection: devin OAuth,
+principal: NirmalPrinceJ, auth: verified`. IntegrateWise knows the user is
+*entitled* to 150 apps and separately *proves* which are reachable — a
+security-trust distinction, not a claim of access.
+
+## 6. Five never-merged layers
+
+| Layer | Authoritative source |
+|---|---|
+| Authentication ("who is signing in") | customer IdP / configured broker |
+| Enterprise federation ("which enterprise owns this user") | enterprise IdP + org config |
+| Provisioning ("should this user exist / which groups") | SCIM + lifecycle events |
+| Product authorization ("what can they do in SpineWorkspace") | IW policies, memberships, grants |
+| Connector delegation ("may they invoke this system with these scopes") | connection + consent + grant + runtime policy |
+
+An IdP claim proves identity; it never auto-grants connector, agent, or MCP
+write authority. Revocation propagates downstream: deprovisioned in Okta →
+sessions invalidated → connector/agent/MCP access constrained → audit event.
+
+## 7. The two authentication levels (unchanged)
+
+**Level 1 — IntegrateWise (unified):** tenant, principal, role, host,
+session, Work, policy. **Level 2 — provider (native):** GitHub OAuth,
+Salesforce OAuth, Vercel token… The unified plane binds Level-2
+relationships to one Level-1 principal — without owning provider
+credentials.
 
 ## Where this lands in Customer Zero
 
-- **HostPrincipals** — provisioned: `DESCOPE_HOST_KEY_*` × 8 (canon 26)
-- **UserPrincipal** — founder identity in Descope, `iw-customer-zero` tenant
-- **AuthBindings** — emitted by `resolve-external-accounts.mjs` onto every
-  connection route: verified bindings carry `provider_probe` evidence and
-  `external_account_id` fingerprints; unprobed routes stay `observed`
-  until PASS-3 probes or human-verified seeds resolve them (canon 28)
+- **IdentityAuthority set** — `descope [primary]` (idp-registry)
+- **HostPrincipals** — `DESCOPE_HOST_KEY_*` × 8 provisioned (canon 26)
+- **AuthBindings** — `resolve-external-accounts.mjs` emits them deduplicated
+  by credential key; `ecosystem-graph.json.auth_graph` carries
+  `entitlements[]` (empty until an IdP probe runs), `auth_bindings[]`,
+  per-route `route_status`, and composed `ecosystem_state` per account.
+- **Not in V1:** Okta/Entra adapters, SCIM, app-assignment probes — declared
+  in the registry, exercised post-V1 as the enterprise milestone.

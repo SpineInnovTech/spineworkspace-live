@@ -167,6 +167,15 @@ for (const c of snap.connections || []) {
     if (!accountFp) confidence = Math.max(confidence, W.secret_ref_correlation);
   }
 
+  // AuthBinding identity (canon 29): keyed by CREDENTIAL OWNERSHIP, not route.
+  // Same vault ref across 5 hosts = 1 binding / 5 routes; per-host OAuth =
+  // one binding each. secret_ref IS the credential relationship — same ref is
+  // the same stored credential object (not merely account evidence).
+  const envVar = /^env:(.+)$/.exec(c.auth_ref || "")?.[1];
+  const credKey = c.secret_ref ? `secret:${c.secret_ref}`
+    : envVar ? `env:${envVar}`
+    : c.host === "devin" ? `oauth-or-config:devin:${(c.configured_as || c.server_id || "").toLowerCase()}`
+    : `config:${c.host}:${c.server_id}`;
   const routeFingerprint = hash12([TENANT, providerId, accountFp || "unresolved", c.host, c.access_surface, c.server_id, c.endpoint].join("|"));
   routes.push({
     route_id: `route_${routeFingerprint}`,
@@ -183,19 +192,10 @@ for (const c of snap.connections || []) {
     transport: c.transport,
     auth: { auth_ref: c.auth_ref, secret_ref: c.secret_ref, auth_owner: c.auth_owner, vault_provider: c.vault_provider },
     source: c.source,
-    // Unified Authentication Graph (canon 29) — every route is an AuthBinding:
-    // Level-1 principal (IdP) + Level-2 provider credential, joined under one tenant.
-    auth_binding: {
-      principal_id: hints.IW_USER_ID ? `usr:${hash12(hints.IW_USER_ID)}` : "usr:unresolved",
-      host_id: `host_${c.host}`,
-      provider: providerId,
-      external_account_id: accountFp,
-      auth_type: c.auth_ref?.startsWith("env:") ? "token" : c.auth_ref === "brokered" ? "brokered" : c.auth_ref ? "oauth" : "unknown",
-      credential_owner: c.auth_owner || c.host,
-      secret_ref: c.secret_ref || null,
-      vault_provider: c.vault_provider || null,
-      status: "observed",
-    },
+    auth_binding_id: `ab_${hash12([TENANT, providerId, credKey].join("|"))}`,
+    _credKey: credKey,
+    _principal: hints.IW_USER_ID ? `usr:${hash12(hints.IW_USER_ID)}` : null,
+    route_status: "observed",
   });
 }
 
@@ -219,17 +219,10 @@ for (const a of snap.host_accounts || []) {
     transport: "native",
     auth: {},
     source: "host-account",
-    auth_binding: {
-      principal_id: "usr:unresolved",
-      host_id: `host_${a.host}`,
-      provider: providerId,
-      external_account_id: cand?.fingerprint || `${providerId}:account:${a.account}`,
-      auth_type: "cli",
-      credential_owner: a.host,
-      secret_ref: null,
-      vault_provider: null,
-      status: cand ? "verified" : "observed",
-    },
+    auth_binding_id: `ab_${hash12([TENANT, providerId, `cli:${a.host}:${a.provider}`].join("|"))}`,
+    _credKey: `cli:${a.host}:${a.provider}`,
+    _principal: null,
+    route_status: "observed",
   });
 }
 
@@ -329,8 +322,11 @@ if (probeArg) {
     const creds = resolveCredentials(r);
     if (!creds.length) { probeLog.push(`${r.host}/${r.server_id}: no resolvable credential — needs human_verified seed`); continue; }
     const live = creds.filter((c) => !c.expired);
-    for (const c of creds.filter((c) => c.expired))
+    for (const c of creds.filter((c) => c.expired)) {
       probeLog.push(`${r.host}/${r.server_id}: oauth record '${c.ref}' expired — refresh or human review`);
+      for (const r2 of routes) if (r2.auth_binding_id === r.auth_binding_id) r2.route_status = "expired";
+      r._credExpired = true;
+    }
     const probed = [];
     for (const c of live) {
       const got = await probeCredential(provider, r, c);
@@ -368,7 +364,8 @@ if (probeArg) {
           r2.external_account_fingerprint = fp;
           r2.resolution_confidence = 1.0;
           r2.evidence = probed.map((g) => ({ type: "provider_probe", value: `${g.id} (${g.login})`, cred: g.credRef, verified_at: new Date().toISOString() }));
-          if (r2.auth_binding) { r2.auth_binding.external_account_id = fp; r2.auth_binding.status = "verified"; }
+          r2.route_status = "reachable";
+          r2._probeVerified = true;
         } else {
           r2.conflict_candidates = distinct;
         }
@@ -450,6 +447,46 @@ for (const group of byAccount.values()) {
 // DIFFERENT_ACCOUNT / CONFLICTING_IDENTITY surface in the graph output as
 // multiple external_accounts under one provider — no per-route rewrite needed.
 
+// ── AuthBindings — deduplicated by credential ownership (canon 29 §3) ───────
+// One binding per credential relationship; routes hang beneath it.
+const bindings = new Map();
+for (const r of routes) {
+  let b = bindings.get(r.auth_binding_id);
+  if (!b) {
+    const kind = r._credKey.split(":")[0];
+    b = {
+      auth_binding_id: r.auth_binding_id,
+      tenant_id: TENANT,
+      principal_id: r._principal || "usr:unresolved",
+      provider: r.provider_id,
+      provider_principal_id: null,
+      external_account_id: null,
+      auth_type: kind === "secret" ? "token" : kind === "env" ? "token" : kind === "cli" ? "cli" : r.auth?.auth_ref === "brokered" ? "brokered" : "oauth",
+      credential_owner: kind === "secret" || kind === "env" ? "shared-vault" : r.auth?.auth_owner || r.host,
+      credential_key: r._credKey,
+      secret_ref: r.auth?.secret_ref || null,
+      vault_provider: r.auth?.vault_provider || null,
+      status: "unknown",
+      hosts: [],
+      route_ids: [],
+    };
+    bindings.set(r.auth_binding_id, b);
+  }
+  b.route_ids.push(r.route_id);
+  if (!b.hosts.includes(r.host)) b.hosts.push(r.host);
+  if (!b.external_account_id && r.external_account_fingerprint) b.external_account_id = r.external_account_fingerprint;
+  if (r._principal && b.principal_id === "usr:unresolved") b.principal_id = r._principal;
+  if (r._probeVerified) b.status = "verified";
+  else if (r._credExpired) b.status = "expired";
+}
+// Route status dimension (separate from dedup classification and auth status)
+for (const r of routes) {
+  if (r.classification === "BROKEN_CONNECTION") r.route_status = "broken";
+  else if (r.classification === "SUPERSEDED_ROUTE") r.route_status = "observed"; // stale endpoint, route intact
+  else if (r.route_status === "observed" && r._credExpired) r.route_status = "expired";
+}
+for (const r of routes) { delete r._credKey; delete r._principal; delete r._probeVerified; delete r._credExpired; }
+
 // ── Ecosystem graph ─────────────────────────────────────────────────────────
 const graph = {
   generated_at: new Date().toISOString(),
@@ -480,7 +517,8 @@ for (const [pid, rs] of [...byProvider.entries()].sort()) {
         server_id: r.server_id, endpoint: r.endpoint, classification: r.classification,
         confidence: r.resolution_confidence,
         auth: r.auth,
-        auth_binding: r.auth_binding,
+        auth_binding_id: r.auth_binding_id,
+        route_status: r.route_status,
       })),
     };
   });
@@ -510,19 +548,32 @@ const report = {
 };
 graph.report = report;
 
-// Unified Authentication Graph summary (canon 29) — every route is an
-// AuthBinding under the tenant authority (config/auth/idp-registry.json).
+// Unified Authentication Graph (canon 29) — dimensions kept separate:
+// ENTITLEMENT (IdP, none yet — no authority probe run) × CONNECTION (routes)
+// × AUTH (bindings) × CAPABILITY. Composed ecosystem_state per account.
 graph.auth_graph = {
-  authority: "descope", // idp-registry: customer_zero
-  status_ladder: ["sso_authorized", "observed", "verified", "expired", "unresolved"],
-  principals: [...new Set(routes.map((r) => r.auth_binding?.principal_id).filter((x) => x && x !== "usr:unresolved"))],
-  hosts: [...new Set(routes.map((r) => r.auth_binding?.host_id).filter(Boolean))],
-  bindings_by_status: routes.reduce((m, r) => { const s = r.auth_binding?.status || "unresolved"; m[s] = (m[s] || 0) + 1; return m; }, {}),
+  authority_set: [{ idp: "descope", primary_identity_authority: true }],
+  entitlements: [], // IdP app-assignment discovery not yet run (V1.x enterprise)
+  auth_bindings: [...bindings.values()],
+  principals: [...new Set([...bindings.values()].map((b) => b.principal_id).filter((x) => x !== "usr:unresolved"))],
+  bindings_by_status: [...bindings.values()].reduce((m, b) => { m[b.status] = (m[b.status] || 0) + 1; return m; }, {}),
+  routes_by_status: routes.reduce((m, r) => { m[r.route_status] = (m[r.route_status] || 0) + 1; return m; }, {}),
 };
+// Composed ecosystem state per provider+account group.
+for (const p of graph.providers) {
+  for (const a of p.external_accounts) {
+    const statuses = a.routes.map((r) => r.route_status);
+    const authSt = [...new Set(a.routes.map((r) => bindings.get(r.auth_binding_id)?.status))];
+    a.ecosystem_state = !a.fingerprint ? "CONNECTED_ACCOUNT_UNRESOLVED"
+      : authSt.includes("verified") ? "CONNECTED_ACCOUNT_VERIFIED"
+      : statuses.every((s) => s === "expired" || s === "broken") ? "CONNECTED_NOT_SSO_LISTED" // + degraded
+      : "CONNECTED_NOT_SSO_LISTED";
+  }
+}
 
 if (process.argv.includes("--write")) writeFileSync(OUT, JSON.stringify(graph, null, 2) + "\n");
 
-console.log(`resolve-external-accounts: ${report.discovered_routes} routes, ${report.providers} providers (${report.providers_declared} declared), ${report.resolved_external_accounts} external accounts`);
+console.log(`resolve-external-accounts: ${report.discovered_routes} routes, ${report.providers} providers (${report.providers_declared} declared), ${report.resolved_external_accounts} external accounts, ${bindings.size} auth bindings`);
 for (const [k, v] of Object.entries(counts).sort((a, b) => b[1] - a[1])) console.log(`  ${k.padEnd(32)} ${v}`);
 console.log(`  review required (ambiguous identity): ${report.review_required}`);
 for (const line of probeLog) console.log(`  probe: ${line}`);
