@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-20T11:38:23.283Z",
+  "generated_at": "2026-09-20T11:41:43.516Z",
   "note": "Continuity Resource Graph — docs/canonical/24. Hosts keep their resources; nodes are canonical identities with per-host bindings. Chat/memory stores are indexed by count only; credentials and content never leave the host. Regenerate: node scripts/discover-host-estate.mjs --snapshot",
   "hosts": {
     "claude-code": {
@@ -1799,8 +1799,8 @@
           "host": "claude-code",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "https://mcp.spineworkspace.com/mcp",
-          "auth_ref": "env:DESCOPE_HOST_KEY_CLAUDE_CODE"
+          "endpoint": "https://spine.spineworkspace.com/mcp",
+          "auth_ref": "env:MCP_TUNNEL_TOKEN"
         },
         {
           "host": "claude-desktop",
@@ -1849,8 +1849,8 @@
           "host": "cursor",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "https://mcp.spineworkspace.com/mcp",
-          "auth_ref": "env:DESCOPE_HOST_KEY_CURSOR"
+          "endpoint": "https://spine.spineworkspace.com/mcp",
+          "auth_ref": "env:MCP_TUNNEL_TOKEN"
         },
         {
           "host": "cursor",
@@ -1887,8 +1887,8 @@
           "host": "opencode",
           "ref": "iw-spine",
           "transport": "http",
-          "endpoint": "https://mcp.spineworkspace.com/mcp",
-          "auth_ref": "env:DESCOPE_HOST_KEY_OPENCODE"
+          "endpoint": "https://spine.spineworkspace.com/mcp",
+          "auth_ref": "env:MCP_TUNNEL_TOKEN"
         },
         {
           "host": "opencode",
@@ -2851,7 +2851,7 @@
           "ref": "vercel",
           "transport": "http",
           "endpoint": "https://mcp.vercel.com/",
-          "auth_ref": "literal"
+          "auth_ref": "env:VERCEL_TOKEN"
         },
         {
           "host": "cursor",
@@ -2865,7 +2865,7 @@
           "ref": "vercel",
           "transport": "http",
           "endpoint": "https://mcp.vercel.com/",
-          "auth_ref": "literal"
+          "auth_ref": "env:VERCEL_TOKEN"
         },
         {
           "host": "opencode",
@@ -2905,21 +2905,21 @@
           "ref": "web-search-prime",
           "transport": "http",
           "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
-          "auth_ref": "literal"
+          "auth_ref": "env:ZAI_API_KEY"
         },
         {
           "host": "claude-desktop",
           "ref": "web-reader",
           "transport": "http",
           "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
-          "auth_ref": "literal"
+          "auth_ref": "env:ZAI_API_KEY"
         },
         {
           "host": "claude-desktop",
           "ref": "zread",
           "transport": "http",
           "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp",
-          "auth_ref": "literal"
+          "auth_ref": "env:ZAI_API_KEY"
         },
         {
           "host": "cursor",
@@ -2959,21 +2959,21 @@
           "ref": "web-search-prime",
           "transport": "http",
           "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_search_prime/mcp",
-          "auth_ref": "literal"
+          "auth_ref": "env:ZAI_API_KEY"
         },
         {
           "host": "windsurf",
           "ref": "web-reader",
           "transport": "http",
           "endpoint": "https://api.z.ai/⟨id⟩/mcp/web_reader/mcp",
-          "auth_ref": "literal"
+          "auth_ref": "env:ZAI_API_KEY"
         },
         {
           "host": "windsurf",
           "ref": "zread",
           "transport": "http",
           "endpoint": "https://api.z.ai/⟨id⟩/mcp/zread/mcp",
-          "auth_ref": "literal"
+          "auth_ref": "env:ZAI_API_KEY"
         },
         {
           "host": "codex",
@@ -4547,7 +4547,8 @@
       "endpoints": [
         "http://127.0.0.1:3456/mcp",
         "https://docs.integratewise.ai/mcp",
-        "https://mcp.spineworkspace.com/mcp"
+        "https://mcp.spineworkspace.com/mcp",
+        "https://spine.spineworkspace.com/mcp"
       ]
     },
     "github": {
@@ -5290,8 +5291,8 @@
     "claude-code": {
       "bound": true,
       "via": "direct",
-      "endpoint": "https://mcp.spineworkspace.com/mcp",
-      "auth_ref": "env:DESCOPE_HOST_KEY_CLAUDE_CODE"
+      "endpoint": "https://spine.spineworkspace.com/mcp",
+      "auth_ref": "env:MCP_TUNNEL_TOKEN"
     },
     "claude-desktop": {
       "bound": true,
@@ -5302,8 +5303,8 @@
     "cursor": {
       "bound": true,
       "via": "direct",
-      "endpoint": "https://mcp.spineworkspace.com/mcp",
-      "auth_ref": "env:DESCOPE_HOST_KEY_CURSOR"
+      "endpoint": "https://spine.spineworkspace.com/mcp",
+      "auth_ref": "env:MCP_TUNNEL_TOKEN"
     },
     "windsurf": {
       "bound": true,
@@ -5314,8 +5315,8 @@
     "opencode": {
       "bound": true,
       "via": "direct",
-      "endpoint": "https://mcp.spineworkspace.com/mcp",
-      "auth_ref": "env:DESCOPE_HOST_KEY_OPENCODE"
+      "endpoint": "https://spine.spineworkspace.com/mcp",
+      "auth_ref": "env:MCP_TUNNEL_TOKEN"
     },
     "codex": {
       "bound": true,
