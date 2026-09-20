@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   normalizeAccountKey,
   projectHostConnector,
+  projectHostObject,
   type D1DatabaseLike,
   type HostReportConnector,
 } from "./host-connector-projection";
@@ -15,9 +16,19 @@ interface Row {
   metadata: string;
 }
 
-/** Minimal in-memory D1 for tenant_integrations. */
+interface FabricRow {
+  id: string;
+  tenant_id: string;
+  object_type: string;
+  object_key: string;
+  bindings: string;
+  metadata: string;
+}
+
+/** Minimal in-memory D1 for tenant_integrations + tenant_fabric_objects. */
 function createDb() {
   const rows = new Map<string, Row>();
+  const objects = new Map<string, FabricRow>();
   const tenantConnections: { id: string; provider: string }[] = [];
   const db: D1DatabaseLike = {
     prepare(sql: string) {
@@ -48,10 +59,34 @@ function createDb() {
               } else if (sql.startsWith("INSERT INTO tenant_connections")) {
                 const [id, _t, _w, _c, _ct, provider] = binds as string[];
                 tenantConnections.push({ id, provider });
+              } else if (sql.startsWith("INSERT INTO tenant_fabric_objects")) {
+                const [id, tenant, type, key, , status, bindings, meta] = binds as string[];
+                objects.set(`${tenant}|${key}`, {
+                  id,
+                  tenant_id: tenant,
+                  object_type: type,
+                  object_key: key,
+                  bindings,
+                  metadata: meta,
+                });
+              } else if (sql.startsWith("UPDATE tenant_fabric_objects")) {
+                const [bindings, meta, , , tenant, key] = binds as string[];
+                const row = objects.get(`${tenant}|${key}`);
+                if (row) {
+                  row.bindings = bindings;
+                  row.metadata = meta;
+                }
               }
               return { success: true };
             },
             async first<T>() {
+              if (sql.includes("FROM tenant_fabric_objects")) {
+                const [tenant, key] = binds as string[];
+                const row = objects.get(`${tenant}|${key}`);
+                return (row
+                  ? { id: row.id, bindings: row.bindings, metadata: row.metadata }
+                  : null) as T | null;
+              }
               if (sql.includes("FROM tenant_integrations")) {
                 const [tenant, key] = binds as string[];
                 const row = rows.get(`${tenant}|${key}`);
@@ -82,7 +117,7 @@ function createDb() {
       };
     },
   };
-  return { db, rows, tenantConnections };
+  return { db, rows, objects, tenantConnections };
 }
 
 const actor = { tenantId: "t1", userId: "u1" };
@@ -159,6 +194,62 @@ describe("host connector projection — account-aware dedup", () => {
     );
     expect(res.outcome).toBe("rejected");
     expect(res.reason).toBe("credentials_not_accepted");
+  });
+});
+
+describe("host fabric-object projection — continuity graph dedup", () => {
+  it("merges the same object_key reported by two hosts into one object", async () => {
+    const { db, objects } = createDb();
+    const entry = { object_type: "skill", object_key: "skill:aws-cdk", name: "aws-cdk" };
+    await projectHostObject(db, actor, entry, { host: "claude", origin: "host_composed" });
+    const res = await projectHostObject(db, actor, entry, { host: "cursor", origin: "host_composed" });
+
+    expect(res.outcome).toBe("merged");
+    const row = objects.get("t1|skill:aws-cdk")!;
+    const bindings = JSON.parse(row.bindings);
+    expect(bindings.map((b: { host: string }) => b.host).sort()).toEqual(["claude", "cursor"]);
+  });
+
+  it("keeps distinct object_keys as separate pieces", async () => {
+    const { db, objects } = createDb();
+    await projectHostObject(
+      db, actor,
+      { object_type: "memory_store", object_key: "memory_store:claude:auto" },
+      { host: "claude", origin: "host_composed" }
+    );
+    await projectHostObject(
+      db, actor,
+      { object_type: "memory_store", object_key: "memory_store:devin:brain" },
+      { host: "devin", origin: "host_composed" }
+    );
+    // federated memory: two stores, indexed — never merged
+    expect(objects.size).toBe(2);
+  });
+
+  it("rejects credential-shaped metadata", async () => {
+    const { db } = createDb();
+    const res = await projectHostObject(
+      db, actor,
+      { object_type: "skill", object_key: "skill:x", metadata: { api_key: "leak" } },
+      { host: "devin", origin: "host_composed" }
+    );
+    expect(res.outcome).toBe("rejected");
+    expect(res.reason).toBe("credentials_not_accepted");
+  });
+
+  it("rejects malformed keys and flags unrecognized types", async () => {
+    const { db } = createDb();
+    const bad = await projectHostObject(
+      db, actor, { object_type: "skill", object_key: "NO COLON PREFIX" },
+      { host: "devin", origin: "host_composed" }
+    );
+    expect(bad.outcome).toBe("rejected");
+    const odd = await projectHostObject(
+      db, actor, { object_type: "hoverboard", object_key: "hoverboard:marty" },
+      { host: "devin", origin: "host_composed" }
+    );
+    expect(odd.outcome).toBe("inserted"); // persist broadly
+    expect(odd.reason).toBe("unrecognized_type"); // flag for review
   });
 });
 

@@ -141,6 +141,40 @@ export interface HostReportBody {
   origin?: unknown;
   connectors?: HostReportConnector[];
   mcp_servers?: { name?: unknown; url?: unknown }[];
+  /** Continuity Resource Graph objects — docs/canonical/24. The full host
+   *  estate reports through one shape: skills, plugins, context files,
+   *  workflows, automations, agents, memory stores, chat stores, models. */
+  objects?: HostReportObject[];
+}
+
+/**
+ * One fabric object reported by a host. `object_key` is the canonical
+ * identity — `<type>:<identity>` (e.g. `skill:aws-cdk`, `context:perplexity-mcp`,
+ * `memory_store:claude-code:auto-memory`). The same key reported by multiple
+ * hosts is ONE object with many bindings; distinct keys stay distinct pieces.
+ */
+export interface HostReportObject {
+  object_type?: unknown;
+  object_key?: unknown;
+  name?: unknown;
+  status?: unknown;
+  metadata?: unknown;
+}
+
+/** Object types recognized by the continuity graph. Others are still stored
+ *  (persist broadly) but flagged via outcome for review. */
+export const FABRIC_OBJECT_TYPES = new Set([
+  "skill", "plugin", "context", "workflow", "automation", "agent",
+  "command", "memory_store", "chat_store", "model_profile", "model_provider",
+  "tool", "prompt", "artifact", "knowledge",
+]);
+
+export const OBJECT_KEY_PATTERN = /^[a-z][a-z0-9_]*:[a-z0-9][a-z0-9:._/@=-]{0,191}$/;
+
+export interface HostObjectResult {
+  object_key: string;
+  outcome: HostProjectionOutcome;
+  reason?: string;
 }
 
 export type HostProjectionOutcome = "inserted" | "updated" | "merged" | "rejected";
@@ -439,6 +473,125 @@ export async function projectHostMcpServer(
     .bind(crypto.randomUUID(), actor.tenantId, name, parsed.toString(), actor.userId, now, now)
     .run();
   return { name, outcome: "registered" };
+}
+
+/**
+ * Project one host-reported fabric object into `tenant_fabric_objects` —
+ * the runtime home of the Continuity Resource Graph (docs/canonical/24).
+ *
+ * Semantic dedup: `object_key` is the canonical identity. The same key
+ * reported by another host MERGES — the host joins `bindings[]`; the object
+ * is never duplicated. A distinct key (different account, different content,
+ * genuinely different thing) stays a separate piece.
+ *
+ * Federation rule: `memory_store` / `chat_store` keys embed the host
+ * (`memory_store:claude-code:auto-memory`) — they index, never merge, because
+ * memory is federated with provenance, not absorbed.
+ *
+ * Credentials are never accepted — same guard as connectors.
+ */
+export async function projectHostObject(
+  db: D1DatabaseLike,
+  actor: HostProjectionActor,
+  entry: HostReportObject,
+  opts: { host: string; origin: string; now?: string }
+): Promise<HostObjectResult> {
+  const now = opts.now ?? new Date().toISOString();
+  const objectType = String(entry?.object_type || "")
+    .trim()
+    .toLowerCase();
+  const objectKey = String(entry?.object_key || "")
+    .trim()
+    .toLowerCase();
+  if (!objectType || !objectKey) {
+    return { object_key: objectKey || "unknown", outcome: "rejected", reason: "type_and_key_required" };
+  }
+  if (!OBJECT_KEY_PATTERN.test(objectKey)) {
+    return { object_key: objectKey, outcome: "rejected", reason: "invalid_object_key" };
+  }
+  if (containsCredentialShape(entry?.metadata)) {
+    return { object_key: objectKey, outcome: "rejected", reason: "credentials_not_accepted" };
+  }
+  const name = typeof entry?.name === "string" ? entry.name.slice(0, 200) : objectKey.split(":").pop();
+  const status = typeof entry?.status === "string" ? entry.status.slice(0, 40) : "present";
+  const metadata =
+    entry?.metadata && typeof entry.metadata === "object" ? (entry.metadata as Record<string, unknown>) : {};
+
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS tenant_fabric_objects (
+        id          TEXT PRIMARY KEY,
+        tenant_id   TEXT NOT NULL,
+        object_type TEXT NOT NULL,
+        object_key  TEXT NOT NULL,
+        name        TEXT,
+        status      TEXT NOT NULL DEFAULT 'present',
+        bindings    TEXT NOT NULL DEFAULT '[]',
+        metadata    TEXT NOT NULL DEFAULT '{}',
+        first_seen_at TEXT NOT NULL,
+        last_seen_at  TEXT NOT NULL,
+        UNIQUE(tenant_id, object_key)
+      )`
+    )
+    .run();
+
+  const existing = await db
+    .prepare(`SELECT id, bindings, metadata FROM tenant_fabric_objects WHERE tenant_id = ? AND object_key = ?`)
+    .bind(actor.tenantId, objectKey)
+    .first<{ id: string; bindings: string; metadata: string }>();
+
+  if (!existing) {
+    await db
+      .prepare(
+        `INSERT INTO tenant_fabric_objects
+           (id, tenant_id, object_type, object_key, name, status, bindings, metadata, first_seen_at, last_seen_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .bind(
+        crypto.randomUUID(),
+        actor.tenantId,
+        objectType,
+        objectKey,
+        name,
+        status,
+        JSON.stringify([{ host: opts.host, origin: opts.origin, seen_at: now }]),
+        JSON.stringify(metadata),
+        now,
+        now
+      )
+    .run();
+    return {
+      object_key: objectKey,
+      outcome: "inserted",
+      ...(FABRIC_OBJECT_TYPES.has(objectType) ? {} : { reason: "unrecognized_type" }),
+    };
+  }
+
+  // Merge: the reporting host joins bindings[]; object itself is never repointed.
+  let bindings: { host?: string; origin?: string; seen_at?: string }[] = [];
+  try {
+    const parsed = JSON.parse(existing.bindings);
+    if (Array.isArray(parsed)) bindings = parsed;
+  } catch {
+    bindings = [];
+  }
+  const prior = bindings.find((b) => b?.host === opts.host);
+  if (prior) {
+    prior.seen_at = now;
+    prior.origin = opts.origin;
+  } else {
+    bindings.push({ host: opts.host, origin: opts.origin, seen_at: now });
+  }
+  const mergedMeta = { ...safeParseJson(existing.metadata), ...metadata };
+  await db
+    .prepare(
+      `UPDATE tenant_fabric_objects
+         SET bindings = ?, metadata = ?, status = ?, last_seen_at = ?
+       WHERE tenant_id = ? AND object_key = ?`
+    )
+    .bind(JSON.stringify(bindings), JSON.stringify(mergedMeta), status, now, actor.tenantId, objectKey)
+    .run();
+  return { object_key: objectKey, outcome: prior ? "updated" : "merged" };
 }
 
 /**

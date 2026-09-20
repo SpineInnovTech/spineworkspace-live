@@ -28,6 +28,7 @@ import {
   MANAGED_REF_PATTERN,
   projectHostConnector,
   projectHostMcpServer,
+  projectHostObject,
   PROVIDER_KEY_PATTERN,
   safeParseJson,
   type HostReportBody,
@@ -279,11 +280,12 @@ export async function handleHostReport(
   const origin = body?.origin === "host_delegated" ? "host_delegated" : "host_composed";
   const connectors = Array.isArray(body?.connectors) ? body.connectors : [];
   const mcpServers = Array.isArray(body?.mcp_servers) ? body.mcp_servers : [];
-  if (connectors.length === 0 && mcpServers.length === 0) {
-    return json({ error: "connectors[] or mcp_servers[] required" }, 400);
+  const objects = Array.isArray(body?.objects) ? body.objects : [];
+  if (connectors.length === 0 && mcpServers.length === 0 && objects.length === 0) {
+    return json({ error: "connectors[], mcp_servers[] or objects[] required" }, 400);
   }
-  if (connectors.length > 100 || mcpServers.length > 100) {
-    return json({ error: "too many entries (max 100 each)" }, 400);
+  if (connectors.length > 100 || mcpServers.length > 100 || objects.length > 500) {
+    return json({ error: "too many entries (max 100/100/500)" }, 400);
   }
 
   const results = [];
@@ -321,14 +323,29 @@ export async function handleHostReport(
     );
   }
 
+  // Continuity Resource Graph objects (docs/canonical/24) — the host's full
+  // estate reports through the same dedup/merge projection as connectors.
+  const objectResults = [];
+  for (const obj of objects) {
+    objectResults.push(
+      await projectHostObject(
+        db,
+        { tenantId: auth.tenantId, userId: auth.userId },
+        obj,
+        { host, origin }
+      )
+    );
+  }
+
   await auditLog(db, auth.tenantId, auth.userId, "integration.host_report", `host:${host}`, {
     host,
     origin,
     providers: results.map((r) => `${r.provider}:${r.outcome}`),
     mcpServers: mcpResults.map((r) => `${r.name}:${r.outcome}`),
+    objects: objectResults.map((r) => `${r.object_key}:${r.outcome}`),
   });
 
-  return json({ success: true, results, mcp_servers: mcpResults });
+  return json({ success: true, results, mcp_servers: mcpResults, objects: objectResults });
 }
 
 // ── Handlers ──

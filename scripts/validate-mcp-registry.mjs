@@ -21,6 +21,8 @@
  *  15. Same normalized endpoint on two ids requires a shared binding_key —
  *      one authorization relationship, many surfaces (dedupe contract).
  *  16. connected_hosts entries match the host-id pattern.
+ *  17. continuity-graph.json (docs/canonical/24): unique node ids in
+ *      object_key shape, ≥1 binding per node, no secret-shaped strings.
  *
  * Exit 0 = pass. Exit 1 = violations listed on stderr.
  */
@@ -253,6 +255,27 @@ for (const p of [
   const raw = readFileSync(join(root, p), "utf8");
   const m = raw.match(SECRET_PATTERN);
   if (m) fail(`${p}: literal secret-like value detected (${m[0].slice(0, 12)}…)`);
+}
+
+// ── 9: continuity graph integrity (docs/canonical/24) ───────────────────────
+// The generated Continuity Resource Graph must be structurally sound: unique
+// node ids, object_key-shaped node ids, at least one binding per node, and no
+// secret-shaped strings anywhere (contents never leave the host).
+const graphPath = join(root, "config/capabilities/continuity-graph.json");
+if (existsSync(graphPath)) {
+  const graph = JSON.parse(readFileSync(graphPath, "utf8"));
+  const ids = new Set();
+  const OBJECT_ID = /^[a-z][a-z0-9_]*:[a-z0-9][a-z0-9:._/@=-]{0,191}$/;
+  for (const n of graph.nodes || []) {
+    if (ids.has(n.id)) fail(`continuity-graph: duplicate node id "${n.id}"`);
+    ids.add(n.id);
+    if (!OBJECT_ID.test(n.id)) fail(`continuity-graph: malformed node id "${n.id}"`);
+    if (!Array.isArray(n.bindings) || n.bindings.length === 0)
+      fail(`continuity-graph: node "${n.id}" has no bindings`);
+  }
+  const graphRaw = readFileSync(graphPath, "utf8");
+  const sm = graphRaw.match(SECRET_PATTERN);
+  if (sm) fail(`continuity-graph.json: literal secret-like value detected (${sm[0].slice(0, 12)}…)`);
 }
 
 // ── report ───────────────────────────────────────────────────────────────────
