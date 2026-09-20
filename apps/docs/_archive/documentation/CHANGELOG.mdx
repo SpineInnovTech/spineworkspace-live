@@ -14,6 +14,31 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - `devin` MCP server (`https://mcp.devin.ai/mcp`) for in-repo tooling, authenticated via a `devin_api_key` prompt input so no credential is committed
 
+#### Agent Runtime (`services/iw-agent-runtime/`)
+
+- `ConfigurationAgent` — new silent Durable Object that learns non-secret host-connected Hermes capability snapshots, normalizes required Twin capabilities, reports READY / PARTIAL / BLOCKED readiness, and compiles Twin desired state without model/provider selection
+- Configuration Agent binding contract and `wrangler.toml` Durable Object registration
+
+#### Skills (`packages/skills/`)
+
+- `hermes-twin-runtime` skill — Hermes Twin configuration contract; registered in the `core` and `full` packs and exported from the package index
+- `agent-roles` skill updated to teach the Hermes Twin configuration contract
+
+#### Architecture Decision Records (`docs/canonical/adr/`)
+
+- ADR-2026-09-19-01 — Hermes Agent canonized as the initial Twin runtime: human↔AI coordination is Twin-only, models/providers remain hidden implementation compute, and the legacy `services/hermes` responsibility is renamed Governed Execution Runtime
+
+### Changed
+
+#### Platform (`apps/platform/`)
+
+- `AgentConfig` no longer accepts `model` / `temperature` / `maxTokens` — agents are configured semantically (`runtime`, `skills`, `capabilities`, `toolsets`) with model/provider choice resolved below the Twin by the intelligence router
+
+#### Agent Runtime (`services/iw-agent-runtime/`)
+
+- Adaptive Autotuner emits routing-quality hints instead of picking models
+- Cloudflare `TwinAgent` marked as the Hermes cutover migration fallback — production Twin traffic is not switched yet
+
 ---
 
 ## [1.1.0] — 2026-08-10
