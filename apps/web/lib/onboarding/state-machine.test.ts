@@ -48,7 +48,7 @@ describe("onboarding state machine", () => {
 
     state = onboardingReducer(state, { type: "skip", step: "connect" });
     state = onboardingReducer(state, { type: "next" });
-    expect(currentStepId(state)).toBe("discover");
+    expect(currentStepId(state)).toBe("resolve");
 
     // identity is not skippable — completing up to it keeps us on identity,
     // and a skip attempt is a no-op there.
@@ -60,8 +60,8 @@ describe("onboarding state machine", () => {
 
   it("rejects actions for non-current steps", () => {
     let state = createOnboardingState();
-    state = onboardingReducer(state, { type: "complete", step: "projections" });
-    expect(state.steps.projections.completed).toBe(false);
+    state = onboardingReducer(state, { type: "complete", step: "workspace-ready" });
+    expect(state.steps["workspace-ready"].completed).toBe(false);
   });
 
   it("goes back and allows goto within reached range only", () => {
@@ -77,7 +77,7 @@ describe("onboarding state machine", () => {
     expect(currentStepId(gotoOrg)).toBe("organization");
 
     // goto beyond reached range is ignored
-    const gotoFuture = onboardingReducer(gotoOrg, { type: "goto", step: "projections" });
+    const gotoFuture = onboardingReducer(gotoOrg, { type: "goto", step: "workspace-ready" });
     expect(gotoFuture).toBe(gotoOrg);
   });
 
@@ -100,7 +100,7 @@ describe("onboarding state machine", () => {
         state = onboardingReducer(state, { type: "next" });
       }
     }
-    expect(currentStepId(state)).toBe("projections");
+    expect(currentStepId(state)).toBe("workspace-ready");
 
     const submitted = onboardingReducer(state, { type: "submit" });
     expect(submitted.submitted).toBe(true);
@@ -112,11 +112,11 @@ describe("onboarding state machine", () => {
 
   it("reports progress and step unlocking", () => {
     const state = completeUpTo(createOnboardingState(), "connect");
-    // identity, organization, work-profile completed
-    expect(onboardingProgress(state)).toEqual({ done: 3, total: 9 });
+    // identity, organization, work-profile, and connect completed
+    expect(onboardingProgress(state)).toEqual({ done: 4, total: 10 });
     expect(isStepUnlocked(state, "identity")).toBe(true);
     expect(isStepUnlocked(state, "organization")).toBe(true);
-    expect(isStepUnlocked(state, "projections")).toBe(false);
+    expect(isStepUnlocked(state, "workspace-ready")).toBe(false);
   });
 
   it("resumes at the first incomplete step from persisted completions", () => {
@@ -126,7 +126,7 @@ describe("onboarding state machine", () => {
 
     // all completed → resume at last step
     const allState = resumeOnboarding([...ONBOARDING_STEP_ORDER]);
-    expect(currentStepId(allState)).toBe("projections");
+    expect(currentStepId(allState)).toBe("workspace-ready");
 
     // unknown ids are ignored
     const withJunk = resumeOnboarding(["identity", "bogus-step" as never]);

@@ -25,7 +25,6 @@ import { DiscoverStep } from "./discover-step";
 import { ConfigureStep, type ConfigurePreferences } from "./configure-step";
 import { ActivateStep } from "./activate-step";
 import { HydrationStep } from "./hydration-step";
-import { ProjectionsStep } from "./projections-step";
 import type { Department, Industry, Role } from "@/lib/data/types";
 
 interface OnboardingContainerProps {
@@ -65,7 +64,7 @@ export function OnboardingContainer({
 
   const step = currentStepId(machine);
   const meta = onboardingStepMeta(step);
-  const isLast = step === "projections";
+  const isLast = step === "workspace-ready";
 
   // Internal sub-index for the work-profile panels
   const [workProfilePanel, setWorkProfilePanel] = useState(0);
@@ -219,10 +218,6 @@ export function OnboardingContainer({
 
   const handleContinue = async () => {
     if (!currentStepValid || isSubmitting) return;
-    // The projections step owns its own completion ("Enter Workspace") —
-    // submitting from both paths would double-run finalize.
-    if (step === "projections") return;
-
     // Work-profile advances through its internal panels first.
     if (step === "work-profile" && workProfilePanel < WORK_PROFILE_PANELS.length - 1) {
       setWorkProfilePanel(workProfilePanel + 1);
@@ -467,27 +462,13 @@ export function OnboardingContainer({
           <div>
             <h2 className="text-xl font-semibold">Your common workbench is ready</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              The shared workspace is now the stable surface for governed work. The next step compiles the projections for your role.
+              The shared workspace is now the stable surface for governed work. Your projection resolves continuously from your role, work, context, policy, and capabilities.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
             Business context, personal context, and memory remain separate while working from the same Spine.
           </div>
         </div>
-      )}
-      {step === "projections" && (
-        <ProjectionsStep
-          onError={setStepError}
-          onComplete={() => {
-            setStepError(null);
-            dispatch({ type: "complete", step });
-            void persistState({
-              overrides: { [step]: { completed: true, skipped: false } },
-            });
-            dispatch({ type: "submit" });
-            void finalizeOnboarding();
-          }}
-        />
       )}
     </OnboardingLayout>
   );
