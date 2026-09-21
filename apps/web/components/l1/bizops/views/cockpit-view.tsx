@@ -354,7 +354,7 @@ export function CockpitView() {
             label="Pending Tasks"
             value={String(pendingTasks || 7)}
             icon={CheckSquare}
-            href="/tasks"
+            href="/workspace/tasks"
             loading={isLoading}
           />
           <LiveKPI
@@ -527,7 +527,7 @@ export function CockpitView() {
                 <CardTitle className="text-sm font-medium">Quick Actions</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-2">
-                <QuickAction icon={CheckSquare} label="New Task" href="/tasks?new=true" />
+                <QuickAction icon={CheckSquare} label="New Task" href="/workspace/tasks?new=true" />
                 <QuickAction icon={Target} label="Add Deal" href="/deals?new=true" />
                 <QuickAction icon={Users} label="Add Client" href="/clients?new=true" />
                 <QuickAction icon={Brain} label="IQ Hub" href="/iq-hub" />

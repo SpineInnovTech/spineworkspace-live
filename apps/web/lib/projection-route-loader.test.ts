@@ -198,7 +198,7 @@ function contextBundle(authenticated: AuthenticatedProjectionContext, entityId: 
     freshness: { status: "recent", sources: [] },
     uncertainty: { items: [], unresolvedLinkCount: 0 },
     returnState: {
-      route: "/tickets",
+      route: "/workspace/work/tickets",
       projectionId: "support",
       selectionId: entityId,
       ownerId: entityId,
@@ -279,7 +279,7 @@ describe("server projection route loader", () => {
     expect(contextRequestBody).toMatchObject({
       selection: { entityId: selectedEntityId, entityType: "ticket" },
       returnState: {
-        route: "/tickets",
+        route: "/workspace/work/tickets",
         projectionId: "support",
         selectionId: selectedEntityId,
         ownerId: selectedEntityId,
@@ -300,7 +300,7 @@ describe("server projection route loader", () => {
         viewId: "tickets",
         selectionId: selectedEntityId,
         selectionType: "ticket",
-        returnRoute: "/tickets",
+        returnRoute: "/workspace/work/tickets",
         owner: { kind: "record", id: selectedEntityId },
       },
       capabilityIds: [],

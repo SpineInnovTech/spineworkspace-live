@@ -66,7 +66,7 @@ export const ACCOUNT_STATES = [
 export function buildCaptureMatrix(): SurfaceCaptureTarget[] {
   return ACCOUNT_STATES.map((state) => ({
     surface: state,
-    route: "/work/account-health",
+    route: "/workspace/work/account-health",
     fixtureState: state,
     regions: [...ACCOUNT_REGIONS],
   }));
@@ -76,10 +76,10 @@ export function buildCaptureMatrix(): SurfaceCaptureTarget[] {
  * The shell surfaces (non-fixture) that must also pass visual QA.
  */
 export const SHELL_SURFACES: SurfaceCaptureTarget[] = [
-  { surface: "home", route: "/home", regions: ["full-page"] },
-  { surface: "my-work", route: "/my-work", regions: ["full-page"] },
-  { surface: "work-queue", route: "/queue", regions: ["full-page"] },
-  { surface: "approval-review", route: "/approvals", regions: ["full-page"] },
+  { surface: "home", route: "/workspace/home", regions: ["full-page"] },
+  { surface: "my-work", route: "/workspace/my-work", regions: ["full-page"] },
+  { surface: "work-queue", route: "/workspace/queue", regions: ["full-page"] },
+  { surface: "approval-review", route: "/workspace/approvals", regions: ["full-page"] },
 ];
 
 /**

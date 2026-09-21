@@ -38,7 +38,7 @@ export function FooterCTA() {
                   className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
                   asChild
                 >
-                  <Link href="/home">
+                  <Link href="/workspace">
                     Activate Workspace
                     <ArrowRight className="ml-2 w-4 h-4" />
                   </Link>
@@ -89,7 +89,7 @@ export function FooterCTA() {
             className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-10"
             asChild
           >
-            <Link href="/home">Activate Workspace</Link>
+            <Link href="/workspace">Activate Workspace</Link>
           </Button>
           <p className="text-xs text-muted-foreground pt-2">
             IntegrateWise — where work arrives organized and AI works in context.
@@ -102,7 +102,7 @@ export function FooterCTA() {
         <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
           <span className="text-sm font-semibold text-foreground">IntegrateWise</span>
           <div className="flex flex-wrap justify-center gap-6 text-xs text-muted-foreground">
-            <Link href="/home" className="hover:text-foreground transition-colors">
+            <Link href="/workspace" className="hover:text-foreground transition-colors">
               Product
             </Link>
             <Link href="/#how-it-works" className="hover:text-foreground transition-colors">

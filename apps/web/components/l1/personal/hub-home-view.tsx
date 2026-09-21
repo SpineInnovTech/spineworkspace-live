@@ -177,7 +177,7 @@ export function HubHomeView() {
               <h3 className="text-lg font-semibold text-white">Active Goals</h3>
               <button
                 type="button"
-                onClick={() => router.push("/personal/goals")}
+                onClick={() => router.push("/workspace/personal/goals")}
                 className="text-sm font-medium text-[#3d7a50] hover:text-[#5e9277]"
               >
                 View all
@@ -236,7 +236,7 @@ export function HubHomeView() {
               <h3 className="text-lg font-semibold text-white">Recent Activity</h3>
               <button
                 type="button"
-                onClick={() => router.push("/personal/today")}
+                onClick={() => router.push("/workspace/personal/today")}
                 className="text-sm font-medium text-[var(--brand-primary-light)] hover:text-white"
               >
                 View all

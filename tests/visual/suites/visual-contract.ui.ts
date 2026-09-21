@@ -67,10 +67,10 @@ async function captureScreenshot(page: Page, surface: string, breakpoint: string
 // ─── Shell surfaces ──────────────────────────────────────────────────────────
 
 const SHELL_SURFACES: Array<{ surface: string; route: string }> = [
-  { surface: "home", route: "/home" },
-  { surface: "my-work", route: "/my-work" },
-  { surface: "work-queue", route: "/queue" },
-  { surface: "approval-review", route: "/approvals" },
+  { surface: "home", route: "/workspace/home" },
+  { surface: "my-work", route: "/workspace/my-work" },
+  { surface: "work-queue", route: "/workspace/queue" },
+  { surface: "approval-review", route: "/workspace/approvals" },
 ];
 
 for (const { surface, route } of SHELL_SURFACES) {
@@ -107,7 +107,7 @@ test.describe("Account screenshot matrix", () => {
           fixture.projection as unknown as Record<string, unknown>
         );
 
-        await page.goto("/accounts/acme-corp");
+        await page.goto("/workspace/accounts/acme-corp");
         await page.waitForLoadState("networkidle");
 
         // The shell must be stable even in fixture mode.
@@ -135,7 +135,7 @@ test.describe("Workbench Visual Contract — DOM invariants", () => {
       fixture!.projection as unknown as Record<string, unknown>
     );
 
-    await page.goto("/accounts/acme-corp");
+    await page.goto("/workspace/accounts/acme-corp");
     await page.waitForLoadState("networkidle");
 
     // The KPI strip and work surface must be present on the projection-driven
@@ -155,7 +155,7 @@ test.describe("Workbench Visual Contract — DOM invariants", () => {
       fixture!.projection as unknown as Record<string, unknown>
     );
 
-    await page.goto("/accounts/acme-corp");
+    await page.goto("/workspace/accounts/acme-corp");
     await page.waitForLoadState("networkidle");
 
     // Freshness must be visible — stale data must never look like normal data.
@@ -172,7 +172,7 @@ test.describe("Workbench Visual Contract — DOM invariants", () => {
       fixture!.projection as unknown as Record<string, unknown>
     );
 
-    await page.goto("/accounts/acme-corp");
+    await page.goto("/workspace/accounts/acme-corp");
     await page.waitForLoadState("networkidle");
 
     // The awaiting_approval state must render with a readable label + icon,

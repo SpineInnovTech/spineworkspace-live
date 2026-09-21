@@ -227,7 +227,7 @@ export function resolveViewerFromDepartment(slug?: string | null): ProjectionVie
 const HOME_GROUP: ProjectionGroup = {
   label: "Home",
   items: [
-    shell("home", "IWHome", Home, "workspace", "dashboard", "work:read", {
+    shell("workspace/home", "IWHome", Home, "workspace", "dashboard", "work:read", {
       description: "Your IntegrateWise home dashboard",
       capabilityRef: "workspace.home",
       syncModes: ["webhook"],
@@ -238,26 +238,26 @@ const HOME_GROUP: ProjectionGroup = {
 const MY_WORK_GROUP: ProjectionGroup = {
   label: "My Work",
   items: [
-    shell("inbox", "Inbox", Inbox, "work_item", "feed", "work:read", {
+    shell("workspace/inbox", "Inbox", Inbox, "work_item", "feed", "work:read", {
       description: "Signals and requests triaged for you",
       capabilityRef: "work.inbox",
       syncModes: ["connector", "webhook"],
       sourceSystems: ["gmail", "slack", "intercom"],
     }),
-    shell("tasks", "Tasks", ListChecks, "task", "table", "work:read", {
+    shell("workspace/tasks", "Tasks", ListChecks, "task", "table", "work:read", {
       capabilityRef: "tasks.*",
       syncModes: ["connector", "pipeline"],
       sourceSystems: ["jira", "asana", "linear", "todoist"],
     }),
-    shell("queue", "My Queue", Archive, "work_item", "board", "work:read", {
+    shell("workspace/queue", "My Queue", Archive, "work_item", "board", "work:read", {
       capabilityRef: "work.queue",
       syncModes: ["connector", "workflow"],
     }),
-    shell("approvals", "Approvals", CheckCheck, "approval", "table", "work:approve", {
+    shell("workspace/approvals", "Approvals", CheckCheck, "approval", "table", "work:approve", {
       capabilityRef: "governance.approve",
       syncModes: ["webhook", "workflow"],
     }),
-    shell("notifications", "Notifications", Bell, "notification", "feed", "work:read", {
+    shell("workspace/notifications", "Notifications", Bell, "notification", "feed", "work:read", {
       capabilityRef: "work.notifications",
       syncModes: ["webhook", "connector"],
       sourceSystems: ["slack", "gmail"],
@@ -268,7 +268,7 @@ const MY_WORK_GROUP: ProjectionGroup = {
 const RECENT_WORK_GROUP: ProjectionGroup = {
   label: "Recent Work",
   items: [
-    shell("recent-work", "Recent Work", Clock3, "activity", "feed", "work:read", {
+    shell("workspace/recent-work", "Recent Work", Clock3, "activity", "feed", "work:read", {
       capabilityRef: "work.recent",
       syncModes: ["webhook"],
     }),
@@ -278,7 +278,7 @@ const RECENT_WORK_GROUP: ProjectionGroup = {
 const FAVORITES_GROUP: ProjectionGroup = {
   label: "Favorites",
   items: [
-    shell("favorites", "Favorites", Heart, "saved_entity", "table", "work:read", {
+    shell("workspace/favorites", "Favorites", Heart, "saved_entity", "table", "work:read", {
       capabilityRef: "work.favorites",
       syncModes: ["webhook"],
     }),
@@ -288,37 +288,61 @@ const FAVORITES_GROUP: ProjectionGroup = {
 const COMMUNICATIONS_GROUP: ProjectionGroup = {
   label: "Communications",
   items: [
-    shell("communications/activity", "Activity Feed", Activity, "activity", "feed", "work:read", {
-      capabilityRef: "work.activity",
-      syncModes: ["connector", "webhook"],
-    }),
-    shell("communications/email", "Email", Mail, "message", "table", "work:read", {
+    shell(
+      "workspace/communications/activity",
+      "Activity Feed",
+      Activity,
+      "activity",
+      "feed",
+      "work:read",
+      {
+        capabilityRef: "work.activity",
+        syncModes: ["connector", "webhook"],
+      }
+    ),
+    shell("workspace/communications/email", "Email", Mail, "message", "table", "work:read", {
       capabilityRef: "email.*",
       syncModes: ["connector", "pipeline"],
       sourceSystems: ["gmail", "outlook"],
     }),
-    shell("communications/calendar", "Calendar", CalendarDays, "event", "calendar", "work:read", {
-      capabilityRef: "calendar.*",
-      syncModes: ["connector", "webhook"],
-      sourceSystems: ["google-calendar", "outlook-calendar"],
-    }),
-    shell("communications/meetings", "Meetings", Users, "meeting", "table", "work:read", {
+    shell(
+      "workspace/communications/calendar",
+      "Calendar",
+      CalendarDays,
+      "event",
+      "calendar",
+      "work:read",
+      {
+        capabilityRef: "calendar.*",
+        syncModes: ["connector", "webhook"],
+        sourceSystems: ["google-calendar", "outlook-calendar"],
+      }
+    ),
+    shell("workspace/communications/meetings", "Meetings", Users, "meeting", "table", "work:read", {
       capabilityRef: "meetings.*",
       syncModes: ["connector", "webhook"],
       sourceSystems: ["zoom", "google-meet", "calendly"],
     }),
-    shell("communications/chat", "Chat", MessageSquare, "conversation", "feed", "work:read", {
-      capabilityRef: "chat.*",
-      syncModes: ["connector", "webhook"],
-      sourceSystems: ["slack", "teams", "intercom"],
-    }),
-    shell("communications/calls", "Calls", Phone, "call", "table", "work:read", {
+    shell(
+      "workspace/communications/chat",
+      "Chat",
+      MessageSquare,
+      "conversation",
+      "feed",
+      "work:read",
+      {
+        capabilityRef: "chat.*",
+        syncModes: ["connector", "webhook"],
+        sourceSystems: ["slack", "teams", "intercom"],
+      }
+    ),
+    shell("workspace/communications/calls", "Calls", Phone, "call", "table", "work:read", {
       capabilityRef: "calls.*",
       syncModes: ["connector"],
       sourceSystems: ["gong", "zoom"],
     }),
     shell(
-      "communications/documents",
+      "workspace/communications/documents",
       "Documents Shared",
       FileText,
       "document",
@@ -336,19 +360,27 @@ const COMMUNICATIONS_GROUP: ProjectionGroup = {
 const PERSONAL_GROUP: ProjectionGroup = {
   label: "Personal",
   items: [
-    shell("personal/notes", "Notes", NotebookPen, "note", "canvas", "knowledge:read", {
+    shell("workspace/personal/notes", "Notes", NotebookPen, "note", "canvas", "knowledge:read", {
       capabilityRef: "knowledge.notes",
       syncModes: ["connector", "pipeline"],
       sourceSystems: ["notion", "obsidian"],
     }),
-    shell("personal/knowledge", "Knowledge Base", BookOpen, "page", "canvas", "knowledge:read", {
-      description: "Company knowledge projected as connected pages",
-      capabilityRef: "knowledge.search",
-      syncModes: ["connector", "pipeline"],
-      sourceSystems: ["notion", "confluence", "google-drive"],
-    }),
     shell(
-      "personal/brainstorming",
+      "workspace/personal/knowledge",
+      "Knowledge Base",
+      BookOpen,
+      "page",
+      "canvas",
+      "knowledge:read",
+      {
+        description: "Company knowledge projected as connected pages",
+        capabilityRef: "knowledge.search",
+        syncModes: ["connector", "pipeline"],
+        sourceSystems: ["notion", "confluence", "google-drive"],
+      }
+    ),
+    shell(
+      "workspace/personal/brainstorming",
       "Brainstorming Sessions",
       Brain,
       "hypothesis",
@@ -359,7 +391,7 @@ const PERSONAL_GROUP: ProjectionGroup = {
         syncModes: ["pipeline", "workflow"],
       }
     ),
-    shell("personal/activity", "Activity", RadioTower, "activity", "feed", "work:read", {
+    shell("workspace/personal/activity", "Activity", RadioTower, "activity", "feed", "work:read", {
       capabilityRef: "work.activity",
       syncModes: ["webhook"],
     }),
@@ -370,7 +402,7 @@ const PERSONAL_GROUP: ProjectionGroup = {
 
 const WORK_VIEWS: ProjectionDestination[] = [
   shell(
-    "work/operations",
+    "workspace/work/operations",
     "Operations Overview",
     LayoutDashboard,
     "operation",
@@ -383,28 +415,36 @@ const WORK_VIEWS: ProjectionDestination[] = [
       department: "operations",
     }
   ),
-  shell("work/projects", "Projects", Workflow, "project", "table", "work:read", {
+  shell("workspace/work/projects", "Projects", Workflow, "project", "table", "work:read", {
     description: "Active projects and milestones",
     capabilityRef: "projects.*",
     syncModes: ["connector", "pipeline"],
     department: "operations",
     sourceSystems: ["jira", "linear", "asana"],
   }),
-  shell("work/sales", "Sales", AppWindow, "opportunity", "dashboard", "work:read", {
+  shell("workspace/work/sales", "Sales", AppWindow, "opportunity", "dashboard", "work:read", {
     description: "Pipeline and opportunity tracking",
     capabilityRef: "sales.*",
     syncModes: ["connector", "pipeline"],
     department: "sales",
     sourceSystems: ["salesforce", "hubspot"],
   }),
-  shell("work/customer-success", "Customer Success", Users, "account", "dashboard", "work:read", {
-    description: "Account health and engagement",
-    capabilityRef: "cs.*",
-    syncModes: ["connector", "pipeline"],
-    department: "customer_success",
-    sourceSystems: ["salesforce", "gainsight", "zendesk"],
-  }),
-  shell("work/strategy", "Strategy", Sparkles, "initiative", "canvas", "work:read", {
+  shell(
+    "workspace/work/customer-success",
+    "Customer Success",
+    Users,
+    "account",
+    "dashboard",
+    "work:read",
+    {
+      description: "Account health and engagement",
+      capabilityRef: "cs.*",
+      syncModes: ["connector", "pipeline"],
+      department: "customer_success",
+      sourceSystems: ["salesforce", "gainsight", "zendesk"],
+    }
+  ),
+  shell("workspace/work/strategy", "Strategy", Sparkles, "initiative", "canvas", "work:read", {
     description: "Strategic initiatives and OKRs",
     capabilityRef: "strategy.*",
     syncModes: ["pipeline", "workflow"],
@@ -571,7 +611,10 @@ export function projectionBySlug(slug: string) {
   const allItems = PROJECTION_GROUPS.flatMap((group) => group.items);
   // 1. Direct href match
   const directMatch = allItems.find(
-    (item) => item.href === `/projections/${slug}` || item.href === `/${slug}`
+    (item) =>
+      item.href === `/projections/${slug}` ||
+      item.href === `/workspace/${slug}` ||
+      item.href === `/${slug}`
   );
   if (directMatch) return directMatch;
 

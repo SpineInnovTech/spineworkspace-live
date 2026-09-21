@@ -27,7 +27,7 @@ test.describe("IntegrateWise Public Landing Page", () => {
 
 test.describe("IntegrateWise Workspace Shell & Domain Navigation", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/home");
+    await page.goto("/workspace/home");
   });
 
   test("renders the workspace sidebar with branding and primary navigation groups", async ({

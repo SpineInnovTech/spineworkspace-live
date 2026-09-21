@@ -433,7 +433,7 @@ export function AccountHealthView() {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        router.push(`/work/entity/${account.accountId}`);
+                        router.push(`/workspace/accounts/${account.accountId}`);
                       }}
                       className="flex items-center gap-1 text-[11px] font-medium px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                     >
@@ -442,7 +442,7 @@ export function AccountHealthView() {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        router.push(`/work/entity/${account.accountId}?tab=health`);
+                        router.push(`/workspace/accounts/${account.accountId}?tab=health`);
                       }}
                       className="flex items-center gap-1 text-[11px] font-medium px-3 py-1.5 rounded-lg border border-border hover:bg-muted transition-colors"
                     >

@@ -35,7 +35,7 @@ test.describe("Spine-to-screen causality", () => {
       atRisk.projection as unknown as Record<string, unknown>
     );
 
-    await page.goto("/accounts/acme-corp");
+    await page.goto("/workspace/accounts/acme-corp");
     await page.waitForLoadState("networkidle");
 
     // 2. Assert: Renewal Readiness = "Needs attention" (at_risk).
