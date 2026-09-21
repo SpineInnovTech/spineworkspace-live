@@ -45,11 +45,16 @@ const WORKSPACE = {
 };
 
 const STABLE_NAV: NavigationItem[] = [
-  { id: "home", label: "Home", route: "/home", kind: "stable" },
-  { id: "my-work", label: "My Work", route: "/my-work", kind: "stable" },
-  { id: "communications", label: "Communications", route: "/communications", kind: "stable" },
-  { id: "personal", label: "Personal", route: "/personal", kind: "stable" },
-  { id: "work", label: "Work", route: "/work", kind: "work" },
+  { id: "home", label: "Home", route: "/workspace/home", kind: "stable" },
+  { id: "my-work", label: "My Work", route: "/workspace/my-work", kind: "stable" },
+  {
+    id: "communications",
+    label: "Communications",
+    route: "/workspace/communications",
+    kind: "stable",
+  },
+  { id: "personal", label: "Personal", route: "/workspace/personal", kind: "stable" },
+  { id: "work", label: "Work", route: "/workspace/work/account-360", kind: "work" },
   { id: "ecosystem", label: "Connected Ecosystem", route: "/ecosystem", kind: "stable" },
 ];
 

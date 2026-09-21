@@ -25,7 +25,7 @@ export default function LoginPage() {
   useEffect(() => {
     const session = getStoredSession();
     if (session) {
-      router.push("/app/work/dashboard");
+      router.push("/workspace");
     }
   }, [router]);
 
@@ -37,7 +37,7 @@ export default function LoginPage() {
 
     if (token && tenantId) {
       storeSession({ token, tenantId });
-      router.push("/app/work/dashboard");
+      router.push("/workspace");
     }
   }, [router]);
 
@@ -62,7 +62,7 @@ export default function LoginPage() {
         token: formData.token,
         tenantId: formData.tenantId,
       });
-      router.push("/app/work/dashboard");
+      router.push("/workspace");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed");
     } finally {

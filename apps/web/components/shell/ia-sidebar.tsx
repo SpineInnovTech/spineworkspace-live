@@ -51,7 +51,7 @@ function ProfileLink({
   compact: boolean;
   external?: boolean;
 }) {
-  const Icon = external ? Settings : href === "/home" ? Home : Grid;
+  const Icon = external ? Settings : href === "/workspace/home" ? Home : Grid;
   return (
     <Link
       href={href}
@@ -173,9 +173,9 @@ export function IASidebar({ compact = false, className }: IASidebarProps) {
               {profile.navigation.work.map((view) => (
                 <ProfileLink
                   key={view.id}
-                  href={`/${view.path}`}
+                  href={`/workspace/work/${view.path}`}
                   label={view.label}
-                  active={pathname === `/${view.path}`}
+                  active={pathname === `/workspace/work/${view.path}`}
                   compact={compact}
                 />
               ))}

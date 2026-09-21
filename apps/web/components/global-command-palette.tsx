@@ -84,17 +84,19 @@ export function GlobalCommandPalette({
               AI
             </Badge>
           </CommandItem>
-          <CommandItem onSelect={() => runCommand(() => router.push("/projections/email"))}>
+          <CommandItem
+            onSelect={() => runCommand(() => router.push("/workspace/communications/email"))}
+          >
             <Mail className="mr-2 h-4 w-4" />
             <span>Compose Email</span>
             <CommandShortcut>Ctrl+N</CommandShortcut>
           </CommandItem>
-          <CommandItem onSelect={() => runCommand(() => router.push("/projections/tasks"))}>
+          <CommandItem onSelect={() => runCommand(() => router.push("/workspace/tasks"))}>
             <ListChecks className="mr-2 h-4 w-4" />
             <span>Create Task</span>
             <CommandShortcut>Ctrl+T</CommandShortcut>
           </CommandItem>
-          <CommandItem onSelect={() => runCommand(() => router.push("/projections/approvals"))}>
+          <CommandItem onSelect={() => runCommand(() => router.push("/workspace/approvals"))}>
             <CheckCheck className="mr-2 h-4 w-4" />
             <span>New Approval</span>
           </CommandItem>

@@ -220,7 +220,7 @@ export async function loadProjectionRoute({
           requestedScopes: ["entity", "evidence", "capabilities"],
           relationshipDepth: 1,
           returnState: {
-            route: `/${view.path}`,
+            route: `/workspace/work/${view.path}`,
             projectionId: profile.projectionId,
             selectionId: profile.dimensions.activeEntityId,
             // The selected entity is the contextual owner. It comes from the

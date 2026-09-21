@@ -22,7 +22,7 @@ export default function TenantLandingPage() {
   const handleGetStarted = () => {
     if (user) {
       if (user.onboardingComplete) {
-        router.push("/work");
+        router.push("/workspace");
       } else {
         router.push("/onboarding");
       }

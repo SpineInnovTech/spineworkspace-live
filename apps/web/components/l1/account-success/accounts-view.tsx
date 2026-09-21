@@ -54,7 +54,7 @@ export function AccountsView() {
 
   useEffect(() => {
     publishContext({
-      route: "/work/accounts",
+      route: "/workspace/accounts",
       viewId: "accounts",
       eventType: "view.opened",
       metadata: {
@@ -479,7 +479,7 @@ function AccountDetailDrawer({
 
   useEffect(() => {
     publishContext({
-      route: "/work/accounts",
+      route: "/workspace/accounts",
       viewId: "accounts",
       contextType: "account",
       contextId: acc.id,

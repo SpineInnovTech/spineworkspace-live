@@ -13,15 +13,15 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { getProjectionFixture } from "../fixtures/account-projections";
 
 const ROUTES: Array<{ name: string; route: string; fixture?: string }> = [
-  { name: "account-at-risk", route: "/accounts/acme-corp", fixture: "account-at-risk" },
+  { name: "account-at-risk", route: "/workspace/accounts/acme-corp", fixture: "account-at-risk" },
   {
     name: "account-verified",
-    route: "/accounts/acme-corp",
+    route: "/workspace/accounts/acme-corp",
     fixture: "account-verified-outcome",
   },
   {
     name: "account-360-domain",
-    route: "/account-success/account-360",
+    route: "/workspace/work/account-360",
     fixture: "account-at-risk",
   },
 ];

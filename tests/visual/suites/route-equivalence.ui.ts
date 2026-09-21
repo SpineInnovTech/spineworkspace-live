@@ -2,8 +2,8 @@
  * Route-equivalence contract — the same authorized Account must mean the
  * same thing on every canonical route that renders it.
  *
- *   /accounts/:accountId                 — entity deep-link route
- *   /account-success/account-360         — canonical Work L1 domain view
+ *   /workspace/accounts/:accountId     — entity deep-link route
+ *   /workspace/work/account-360        — canonical Work L1 domain view
  *
  * The two routes are allowed different layouts, never different business
  * meaning: same primary Account, KPI states, signals, linked Work, action
@@ -15,8 +15,8 @@ import { test, expect, type Page } from "@playwright/test";
 import { getProjectionFixture } from "../fixtures/account-projections";
 import type { WorkbenchProjection } from "@integratewise/contracts";
 
-const DEEP_LINK = "/accounts/acme-corp";
-const DOMAIN_ROUTE = "/account-success/account-360";
+const DEEP_LINK = "/workspace/accounts/acme-corp";
+const DOMAIN_ROUTE = "/workspace/work/account-360";
 
 async function injectProjection(page: Page, projection: WorkbenchProjection) {
   await page.addInitScript(

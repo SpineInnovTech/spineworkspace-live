@@ -40,7 +40,7 @@ export function Sidebar({ onAIClick }: SidebarProps) {
   return (
     <aside className="flex h-full w-full flex-col overflow-hidden border-r border-sidebar-border bg-sidebar md:w-64">
       <div className="flex-shrink-0 border-b border-sidebar-border p-4">
-        <Link href="/home" className="flex items-center gap-3">
+        <Link href="/workspace" className="flex items-center gap-3">
           <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#3F3182] to-[#E94B8A] shadow-sm">
             <IntegrateWiseLogo className="h-5 w-5 text-white" />
           </div>

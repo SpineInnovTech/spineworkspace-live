@@ -82,7 +82,7 @@ export function DepartmentProvider({
         .map((i) => ({
           id: i.id,
           label: i.label,
-          path: i.route.replace(/^\//, ""),
+          path: i.route.replace(/^\/(workspace\/work\/)?/, ""),
           kind: "dashboard" as const,
           entity: "account",
           description: i.label,
@@ -117,7 +117,7 @@ export function DepartmentProvider({
         current = false;
       };
 
-    const requestedView = pathname.replace(/^\/+|\/+$/g, "");
+    const requestedView = pathname.replace(/^\/+|\/+$/g, "").replace(/^workspace\/work\//, "");
     void profileClient
       .getProfile("")
       .then(async (initial) => {
@@ -166,7 +166,7 @@ export function DepartmentProvider({
       slug: profile.projectionId,
       workViews: profile.navigation.work.map((view) => ({
         ...view,
-        href: `/${view.path}`,
+        href: `/workspace/work/${view.path}`,
         icon: "Grid",
       })),
       profile,
