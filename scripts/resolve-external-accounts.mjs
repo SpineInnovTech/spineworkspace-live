@@ -176,7 +176,7 @@ for (const c of snap.connections || []) {
     : envVar ? `env:${envVar}`
     : c.host === "devin" ? `oauth-or-config:devin:${(c.configured_as || c.server_id || "").toLowerCase()}`
     : `config:${c.host}:${c.server_id}`;
-  const routeFingerprint = hash12([TENANT, providerId, accountFp || "unresolved", c.host, c.access_surface, c.server_id, c.endpoint].join("|"));
+  const routeFingerprint = hash12([TENANT, providerId, accountFp || "unresolved", c.host, c.access_surface, c.server_id, c.configured_as || "", c.endpoint, c.source || ""].join("|"));
   routes.push({
     route_id: `route_${routeFingerprint}`,
     tenant_id: TENANT,
@@ -195,7 +195,7 @@ for (const c of snap.connections || []) {
     auth_binding_id: `ab_${hash12([TENANT, providerId, credKey].join("|"))}`,
     _credKey: credKey,
     _principal: hints.IW_USER_ID ? `usr:${hash12(hints.IW_USER_ID)}` : null,
-    route_status: "observed",
+    route_status: c.credential_state === "expired" ? "expired" : "observed",
   });
 }
 
@@ -274,7 +274,8 @@ function resolveCredentials(route) {
     for (const f of globSync(`${OAUTH_DIR}/*.json`)) {
       const d = readJson(f);
       const name = String(d?.server_name || "");
-      const entryNames = [route.configured_as, route.server_id].filter(Boolean).map((s) => String(s).toLowerCase());
+      const entryNames = [route.configured_as, route.server_id]
+        .filter(Boolean).flatMap((s) => [String(s).toLowerCase(), String(s).toLowerCase().replace(/^oauth:/, "")]);
       const hit = entryNames.some((a) => name.toLowerCase() === a || name.toLowerCase() === `devin/${a}`);
       if (!hit || !d.access_token) continue;
       if (d.expires_at && new Date(d.expires_at).getTime() < Date.now()) {

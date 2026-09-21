@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * Operational Fabric — Integration Runtime Console
  *
@@ -57,6 +59,7 @@ import {
   useSpineReadiness,
   useConnectedEcosystem,
   type ConnectedEcosystemIntegration,
+  type ConnectedEcosystemEstate,
 } from "@/components/spine/spine-client";
 import {
   WEB_CONNECTOR_CATALOG,
@@ -72,7 +75,7 @@ import {
 // ─── Types ───────────────────────────────────────────────────────────────
 
 type ConnectorStatus = "connected" | "available";
-type FabricTab = "connectors" | "projections" | "accelerators" | "mcp";
+type FabricTab = "connectors" | "estate" | "projections" | "accelerators" | "mcp";
 
 /** A catalog entry with a resolved runtime status (for the detail drawer). */
 type SelectedConnector = WebConnectorCatalogEntry & { status: ConnectorStatus };
@@ -110,11 +113,11 @@ function StatusDot({ status }: { status: string }) {
 
 // ─── Main Component ──────────────────────────────────────────────────────
 
-export function IntegrationHub() {
+export function IntegrationHub({ initialTab = "connectors" }: { initialTab?: FabricTab }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [domainFilter, setDomainFilter] = useState("all");
   const [selectedConnector, setSelectedConnector] = useState<SelectedConnector | null>(null);
-  const [activeTab, setActiveTab] = useState<FabricTab>("connectors");
+  const [activeTab, setActiveTab] = useState<FabricTab>(initialTab);
 
   const spine = useSpine();
   const spineMetadata = useSpineMetadata();
@@ -216,8 +219,19 @@ export function IntegrationHub() {
     ecosystem.refetch();
   }, [spineMetadata, readiness, ecosystem]);
 
+  const estate = ecosystem.data?.estate;
+  const estateRouteCount = useMemo(
+    () =>
+      (estate?.providers || []).reduce(
+        (n, p) => n + p.accounts.reduce((m, a) => m + a.routes.length, 0),
+        0
+      ),
+    [estate]
+  );
+
   const TABS: { id: FabricTab; label: string; icon: LucideIcon; count?: number }[] = [
     { id: "connectors", label: "Connectors", icon: Boxes, count: WEB_CONNECTOR_CATALOG.length },
+    { id: "estate", label: "Estate", icon: GitBranch, count: estateRouteCount || undefined },
     { id: "projections", label: "Projections", icon: Layers },
     { id: "accelerators", label: "Accelerators", icon: Rocket, count: accelerators.length },
     { id: "mcp", label: "MCP", icon: Workflow, count: WEB_MCP_TOOLS.length },
@@ -430,6 +444,9 @@ export function IntegrationHub() {
       )}
 
       {/* ─── Accelerators Tab ────────────────────────────────────────── */}
+      {activeTab === "estate" && (
+        <EstatePanel estate={estate} loading={ecosystem.loading} />
+      )}
       {activeTab === "accelerators" && (
         <div className="space-y-3">
           <p className="text-xs text-muted-foreground">
@@ -1337,6 +1354,199 @@ function ProjectionExplorer() {
           </p>
         </div>
       )}
+    </div>
+  );
+}
+
+// ─── Estate Panel — the resolved Connected Ecosystem graph (canon 28/29) ────
+// Providers → ExternalAccounts → ConnectionRoutes + AuthBindings, read from
+// Spine via /api/workbench/connected-ecosystem. Statuses are honest:
+// verified / expired / observed / unresolved — never flattened.
+
+function StatusChip({ label, tone }: { label: string; tone: "ok" | "warn" | "bad" | "muted" }) {
+  const tones = {
+    ok: "bg-emerald-500/10 text-emerald-600",
+    warn: "bg-amber-500/10 text-amber-600",
+    bad: "bg-red-500/10 text-red-600",
+    muted: "bg-secondary text-muted-foreground",
+  } as const;
+  return (
+    <span className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-medium ${tones[tone]}`}>
+      {label}
+    </span>
+  );
+}
+
+function EstatePanel({ estate, loading }: { estate?: ConnectedEcosystemEstate; loading: boolean }) {
+  const [filter, setFilter] = useState("");
+  if (loading) {
+    return (
+      <div className="bg-card border border-border rounded-lg p-8 text-center">
+        <Loader2 className="w-6 h-6 text-muted-foreground mx-auto mb-2 animate-spin" />
+        <p className="text-xs text-muted-foreground">Loading resolved estate from Spine…</p>
+      </div>
+    );
+  }
+  if (!estate) {
+    return (
+      <div className="bg-card border border-border rounded-lg p-8 text-center">
+        <GitBranch className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+        <p className="text-sm font-medium">No resolved estate yet</p>
+        <p className="text-xs text-muted-foreground mt-1">
+          Run discovery + resolve-external-accounts + persist to populate the ecosystem graph.
+        </p>
+      </div>
+    );
+  }
+
+  const routeTone = (s: string) =>
+    s === "reachable" || s === "verified" ? "ok" : s === "expired" || s === "broken" ? "bad" : "muted";
+  const bindTone = (s: string) =>
+    s === "verified" ? "ok" : s === "expired" || s === "invalid" ? "bad" : "muted";
+
+  const q = filter.trim().toLowerCase();
+  const providers = (estate.providers || []).filter(
+    (p) =>
+      !q ||
+      p.id.includes(q) ||
+      (p.name || "").toLowerCase().includes(q) ||
+      p.accounts.some((a) => (a.displayName || a.fingerprint || "").toLowerCase().includes(q) || a.routes.some((r) => r.host.includes(q)))
+  );
+
+  const tenantLabel = process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero";
+  const authorityNames = (estate.authoritySet || [])
+    .map(
+      (a) =>
+        (a as { display_name?: string; idp?: string; provider?: string }).display_name ||
+        (a as { idp?: string }).idp ||
+        (a as { provider?: string }).provider
+    )
+    .filter(Boolean);
+  const hostSet = [
+    ...new Set(
+      estate.providers.flatMap((p) => p.accounts.flatMap((a) => a.routes.map((r) => r.host)))
+    ),
+  ].sort();
+
+  return (
+    <div className="space-y-4">
+      {/* Tenant / authority context */}
+      <div className="bg-card border border-border rounded-lg px-4 py-3 flex items-center gap-4 flex-wrap">
+        <div>
+          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Tenant</p>
+          <p className="text-sm font-semibold">{tenantLabel}</p>
+        </div>
+        <div>
+          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Identity Authority</p>
+          <p className="text-sm font-semibold">{authorityNames.join(", ") || "—"}</p>
+        </div>
+        <div>
+          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Hosts</p>
+          <p className="text-sm font-semibold">{hostSet.join(", ") || "—"}</p>
+        </div>
+        <div className="ml-auto text-right">
+          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Graph snapshot</p>
+          <p className="text-[11px] text-muted-foreground">
+            {new Date(estate.generatedAt).toLocaleString()}
+          </p>
+        </div>
+      </div>
+
+      {/* Summary bar */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {[
+          { label: "Providers", value: estate.providers.length, icon: Boxes },
+          { label: "Auth Bindings", value: estate.bindings.length, icon: Shield },
+          { label: "Verified", value: estate.bindingsByStatus.verified || 0, icon: CheckCircle },
+          { label: "Expired", value: estate.routesByStatus.expired || 0, icon: AlertTriangle },
+        ].map((s) => (
+          <div key={s.label} className="bg-card border border-border rounded-lg p-3">
+            <div className="flex items-center gap-1.5 text-muted-foreground">
+              <s.icon className="w-3.5 h-3.5" />
+              <span className="text-[10px] uppercase tracking-wide">{s.label}</span>
+            </div>
+            <p className="text-lg font-semibold mt-0.5">{formatNumber(s.value)}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+        <input
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          placeholder="Filter providers, accounts, hosts…"
+          className="w-full pl-9 pr-3 py-2 text-sm bg-card border border-border rounded-lg"
+        />
+      </div>
+
+      <div className="space-y-3">
+        {providers.map((p) => (
+          <div key={p.id} className="bg-card border border-border rounded-lg overflow-hidden">
+            <div className="flex items-center justify-between px-4 py-2.5 border-b border-border bg-secondary/40">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold">{p.name}</span>
+                {!p.declared && <StatusChip label="undeclared" tone="warn" />}
+              </div>
+              <span className="text-[10px] text-muted-foreground">
+                {p.accounts.reduce((n, a) => n + a.routes.length, 0)} routes · {p.accounts.filter((a) => a.fingerprint).length} accounts
+              </span>
+            </div>
+            {p.accounts.map((a) => (
+              <div key={a.fingerprint || "unresolved"} className="px-4 py-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-xs font-medium">{a.displayName || a.fingerprint || "account unresolved"}</span>
+                  {a.ecosystemState && <StatusChip label={a.ecosystemState} tone={a.ecosystemState === "CONNECTED_ACCOUNT_VERIFIED" ? "ok" : "muted"} />}
+                  {a.confidence !== undefined && (
+                    <span className="text-[10px] text-muted-foreground">conf {a.confidence.toFixed(2)}</span>
+                  )}
+                </div>
+                <div className="mt-1.5 space-y-1">
+                  {a.routes.map((r) => (
+                    <div key={r.routeId} className="flex items-center gap-2 text-[11px] text-muted-foreground flex-wrap">
+                      <span className="font-medium text-foreground">{r.host}</span>
+                      <span>·</span>
+                      <span>{r.accessSurface}</span>
+                      <span>·</span>
+                      <span className="truncate max-w-[220px]">{r.serverId}</span>
+                      <StatusChip label={r.routeStatus} tone={routeTone(r.routeStatus)} />
+                      <StatusChip label={r.classification} tone={r.classification === "SAME_ACCOUNT_DUPLICATE_ROUTE" ? "warn" : "muted"} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      {/* Auth bindings */}
+      <div className="bg-card border border-border rounded-lg">
+        <div className="px-4 py-2.5 border-b border-border bg-secondary/40 flex items-center gap-2">
+          <Shield className="w-3.5 h-3.5 text-muted-foreground" />
+          <span className="text-xs font-semibold">Auth Bindings</span>
+          <span className="text-[10px] text-muted-foreground">
+            principals: {estate.principals.join(", ") || "unresolved"}
+          </span>
+        </div>
+        <div className="divide-y divide-border">
+          {estate.bindings
+            .filter((b) => !q || b.provider.includes(q) || b.hosts.some((h) => h.includes(q)))
+            .slice(0, 40)
+            .map((b) => (
+              <div key={b.id} className="px-4 py-2 flex items-center gap-2 text-[11px] flex-wrap">
+                <span className="font-medium">{b.provider}</span>
+                <span className="text-muted-foreground">{b.credentialOwner}</span>
+                <span className="text-muted-foreground">· {b.authType}</span>
+                <StatusChip label={b.status} tone={bindTone(b.status)} />
+                {b.externalAccountId && (
+                  <span className="text-muted-foreground truncate max-w-[240px]">{b.externalAccountId}</span>
+                )}
+                <span className="ml-auto text-muted-foreground">{b.routeCount} route{b.routeCount === 1 ? "" : "s"}</span>
+              </div>
+            ))}
+        </div>
+      </div>
     </div>
   );
 }

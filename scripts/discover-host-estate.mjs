@@ -252,6 +252,30 @@ const MCP_EXTRACTORS = {
     })),
 };
 
+// OAuth-record stores — a host's connected-app credential estate. Names and
+// expiry state only; token values are never read into the snapshot. A record
+// proves a provider OAuth grant exists even when no MCP entry configures it
+// (Devin's real estate ≫ its .mcp.json).
+const OAUTH_EXTRACTORS = {
+  devinOAuthRecords: (dir) => {
+    if (!existsSync(dir)) return [];
+    const out = [];
+    for (const f of readdirSync(dir)) {
+      if (!f.endsWith(".json")) continue;
+      try {
+        const d = readJson(join(dir, f));
+        if (!d?.server_name) continue;
+        out.push({
+          name: String(d.server_name).replace(/^devin\//, ""),
+          record: f.replace(/\.json$/, ""),
+          credential_state: d.expires_at && new Date(d.expires_at).getTime() < Date.now() ? "expired" : d.access_token ? "live" : "no-token",
+        });
+      } catch {}
+    }
+    return out;
+  },
+};
+
 const PLUGIN_EXTRACTORS = {
   claudePlugins: (path) => {
     const d = readJson(path);
@@ -320,6 +344,7 @@ for (const a of loadAdapters()) {
     rules_dirs: (a.rules_dirs || []).map(resolvePath),
     context_files: (a.context_files || []).map(resolvePath),
     plugins: (a.plugins || []).map((p) => ({ extractor: p.extractor, path: resolvePath(p.path) })),
+    oauth_store: a.oauth_store ? { extractor: a.oauth_store.extractor, path: resolvePath(a.oauth_store.path) } : undefined,
     agents: (a.agents || []).map(resolvePath),
     commands: (a.commands || []).map(resolvePath),
     chat_stores: (a.chat_stores || []).map((s) => ({ ...s, path: resolvePath(s.path) })),
@@ -355,7 +380,7 @@ const mcpDetail = {};
 const bindingClusters = {};
 
 for (const [host, spec] of Object.entries(ESTATE)) {
-  const estate = { mcp_servers: [], skills: [], plugins: [], context_files: [], rules: [], memory_stores: [], chat_stores: [], workflows: [], agents: [], commands: [], model_providers: [], accounts: [] };
+  const estate = { mcp_servers: [], skills: [], plugins: [], context_files: [], rules: [], memory_stores: [], chat_stores: [], workflows: [], agents: [], commands: [], model_providers: [], accounts: [], oauth_records: [] };
 
   // MCP servers
   const mcpExtract = spec.mcp ? MCP_EXTRACTORS[spec.mcp.extractor] : undefined;
@@ -386,6 +411,13 @@ for (const [host, spec] of Object.entries(ESTATE)) {
       if (entry.endpoint) b.endpoints.add(entry.endpoint);
       if (!registryIds.has(id)) unregistered.add(id);
     }
+  }
+
+  // OAuth-record store — connected-app credentials. Matching a configured
+  // MCP entry annotates that route's credential_state; unmatched records are
+  // their own observed routes (the app grant exists without an MCP entry).
+  if (spec.oauth_store && OAUTH_EXTRACTORS[spec.oauth_store.extractor]) {
+    estate.oauth_records = OAUTH_EXTRACTORS[spec.oauth_store.extractor](spec.oauth_store.path) || [];
   }
 
   // Skills — identity by directory name; same skill in N hosts = one node, N bindings
@@ -556,7 +588,14 @@ for (const [host, e] of Object.entries(hosts)) {
 // identities per host (provider, account label, kind).
 const connections = [];
 for (const [host, e] of Object.entries(hosts)) {
+  const oauth = e.oauth_records || [];
+  const claimed = new Set();
   for (const s of e.mcp_servers || []) {
+    // An OAuth record whose server_name matches this entry IS its credential
+    // — annotate the route, don't mint a second one.
+    const rec = oauth.find((r) => !claimed.has(r.record) &&
+      [s.id, s.configured_as].filter(Boolean).map((x) => x.toLowerCase()).includes(r.name.toLowerCase()));
+    if (rec) claimed.add(rec.record);
     connections.push({
       host,
       server_id: s.id,
@@ -565,12 +604,29 @@ for (const [host, e] of Object.entries(hosts)) {
       transport: s.transport,
       endpoint: s.endpoint,
       access_surface: s.transport === "stdio" ? "stdio" : "mcp-http",
-      auth_ref: s.auth_ref,
+      auth_ref: s.auth_ref || (rec ? "oauth-record" : undefined),
       secret_ref: s.secret_ref,
-      auth_owner: s.auth_owner,
+      auth_owner: s.auth_owner || (rec ? host : undefined),
       vault_provider: s.vault_provider,
+      credential_state: rec?.credential_state,
       account_hints: s.account_hints,
       source: s.source,
+    });
+  }
+  // Unmatched OAuth grants — connected apps with no MCP entry.
+  for (const r of oauth.filter((x) => !claimed.has(x.record))) {
+    connections.push({
+      host,
+      server_id: `oauth:${r.name}`,
+      configured_as: `record:${r.record}`,
+      provider_key: bindingOf(r.name),
+      transport: "oauth",
+      endpoint: "",
+      access_surface: "oauth-record",
+      auth_ref: "oauth-record",
+      auth_owner: host,
+      credential_state: r.credential_state,
+      source: "oauth-store",
     });
   }
 }

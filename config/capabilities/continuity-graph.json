@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-20T12:32:19.810Z",
+  "generated_at": "2026-09-20T18:41:36.536Z",
   "note": "Continuity Resource Graph — docs/canonical/24. Hosts keep their resources; nodes are canonical identities with per-host bindings. Chat/memory stores are indexed by count only; credentials and content never leave the host. Regenerate: node scripts/discover-host-estate.mjs --snapshot",
   "hosts": {
     "claude-code": {
@@ -45,7 +45,8 @@
       "plugins": 2,
       "context_files": 2,
       "memory_stores": 1,
-      "chat_stores": 1
+      "chat_stores": 1,
+      "oauth_records": 28
     },
     "agents-shared": {
       "skills": 43
@@ -80,7 +81,7 @@
         {
           "host": "codex",
           "ref": "~/.codex/sessions",
-          "files": 41
+          "files": 42
         }
       ]
     },
@@ -92,7 +93,7 @@
         {
           "host": "devin",
           "ref": "~/.local/share/devin/cli/summaries",
-          "files": 155
+          "files": 157
         }
       ]
     },
@@ -8024,6 +8025,9 @@
       "transport": "http",
       "endpoint": "https://api.githubcopilot.com/mcp/",
       "access_surface": "mcp-http",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "live",
       "source": "~/Github/worktrees/bindings/.mcp.json"
     },
     {
@@ -8044,6 +8048,9 @@
       "transport": "http",
       "endpoint": "https://mcp.cloudflare.com/mcp",
       "access_surface": "mcp-http",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
       "source": "~/Github/worktrees/bindings/.mcp.json"
     },
     {
@@ -8109,6 +8116,7 @@
       "access_surface": "mcp-http",
       "auth_ref": "input:vercel_token",
       "auth_owner": "devin",
+      "credential_state": "expired",
       "source": "~/Github/worktrees/bindings/.mcp.json"
     },
     {
@@ -8119,6 +8127,331 @@
       "endpoint": "",
       "access_surface": "stdio",
       "source": "~/Github/worktrees/bindings/.mcp.json"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:cloudflare-graphql",
+      "configured_as": "record:042297c61cddcbc7",
+      "provider_key": "cloudflare-graphql",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:cloudflare-casb",
+      "configured_as": "record:0a2ef5507eaf8155",
+      "provider_key": "cloudflare",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:cloudflare-containers",
+      "configured_as": "record:1247eba87c7733e2",
+      "provider_key": "cloudflare",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:mailerlite",
+      "configured_as": "record:1a360edc78207844",
+      "provider_key": "mailerlite",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:cloudflare-observability",
+      "configured_as": "record:1df4f81242f12f92",
+      "provider_key": "cloudflare",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:cloudflare-builds",
+      "configured_as": "record:1e7e63a9ca17752b",
+      "provider_key": "cloudflare",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:cloudflare-logpush",
+      "configured_as": "record:2984e0053ae480a0",
+      "provider_key": "cloudflare",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:mintlify",
+      "configured_as": "record:32ca0b15c5f4e1d8",
+      "provider_key": "mintlify",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:github-mcp-server",
+      "configured_as": "record:3361a95659b84098",
+      "provider_key": "github-mcp-server",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "live",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:github-mcp-server",
+      "configured_as": "record:431b75fd24b12f9e",
+      "provider_key": "github-mcp-server",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "live",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:figma",
+      "configured_as": "record:5c5479c83e538fcc",
+      "provider_key": "figma",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:mintlify",
+      "configured_as": "record:605f278e428475a9",
+      "provider_key": "mintlify",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:cloudflare-radar",
+      "configured_as": "record:6917f08e02dd26f7",
+      "provider_key": "cloudflare-radar",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:cloudflare-bindings",
+      "configured_as": "record:6e58c7e7605d81a7",
+      "provider_key": "cloudflare",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:descope",
+      "configured_as": "record:8e014d3ad004c818",
+      "provider_key": "descope",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:cloudflare-ai-search",
+      "configured_as": "record:989b8ea7e511ad65",
+      "provider_key": "cloudflare-ai-search",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:attio",
+      "configured_as": "record:b96c4ebea03a7bd0",
+      "provider_key": "attio",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:cloudflare-dex",
+      "configured_as": "record:bb8589ae725e4d77",
+      "provider_key": "cloudflare",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:cloudflare-audit-logs",
+      "configured_as": "record:be21c563fac40d1c",
+      "provider_key": "cloudflare",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:hf-mcp-server",
+      "configured_as": "record:df902156e9d0104c",
+      "provider_key": "hf-mcp-server",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:mcp-server-neon",
+      "configured_as": "record:e4d3949c509ca5e3",
+      "provider_key": "neon",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:cloudflare-ai-gateway",
+      "configured_as": "record:e5cfcf19108e45bc",
+      "provider_key": "cloudflare",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:cloudflare-browser",
+      "configured_as": "record:ec482327884a37c7",
+      "provider_key": "cloudflare",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:apollo",
+      "configured_as": "record:f5118ed73fa6d0d9",
+      "provider_key": "apollo",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
+    },
+    {
+      "host": "devin",
+      "server_id": "oauth:cloudflare-dns-analytics",
+      "configured_as": "record:f6f53cb045086224",
+      "provider_key": "cloudflare",
+      "transport": "oauth",
+      "endpoint": "",
+      "access_surface": "oauth-record",
+      "auth_ref": "oauth-record",
+      "auth_owner": "devin",
+      "credential_state": "expired",
+      "source": "oauth-store"
     }
   ],
   "host_accounts": [
