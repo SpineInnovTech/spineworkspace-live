@@ -122,7 +122,7 @@ export function SpineSelfOrganizingLanding() {
             <Link href="/login" className="spine-btn spine-btn-secondary !text-xs !py-2 !px-4">
               Sign In
             </Link>
-            <Link href="/home" className="spine-btn spine-btn-primary !text-xs !py-2 !px-4">
+            <Link href="/signup" className="spine-btn spine-btn-primary !text-xs !py-2 !px-4">
               Start Workspace
             </Link>
           </div>

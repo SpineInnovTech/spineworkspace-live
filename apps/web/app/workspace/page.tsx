@@ -1,17 +1,11 @@
-import { FounderDashboard } from "@/components/workspace/founder-dashboard";
-import { AppShell } from "@/components/app-shell";
+import type { Metadata } from "next";
+import { HomeIAView } from "@/components/views/home-ia-view";
 
-export const metadata = {
-  title: "Founder Dashboard | SpineWorkspace",
-  description: "Your startup's operational hub with unified view of customers, team, and metrics",
+export const metadata: Metadata = {
+  title: "Home | Workspace",
+  description: "Your common workbench for governed projected work.",
 };
 
 export default function WorkspacePage() {
-  return (
-    <AppShell>
-      <div className="max-w-7xl mx-auto px-8 py-8">
-        <FounderDashboard />
-      </div>
-    </AppShell>
-  );
+  return <HomeIAView />;
 }

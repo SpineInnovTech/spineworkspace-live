@@ -5,25 +5,26 @@
  * below is the constitutional sequence and must not be reordered without an
  * ADR:
  *
- *   Identity → Organization → Role/Work Profile → Connect Reality → Discover
- *   → Configure → Activate → Initial Hydration (Business Spine + Personal
- *   Spine + Memory) → Projections → Workbench
+ *   Identity → Organization → Role/Work Profile → Discover Estate → Connect
+ *   Missing Systems → Configure → Activate → Initial Hydration (Business Spine + Personal
+ *   Spine + Memory) → Workspace Ready → Workbench
  *
  * `wiringPhase` marks when a step gains its real backend wiring (see
- * .opencode/plans/onboarding-canon-rebuild.md). Steps not yet wired render an
- * honest placeholder — never fake progress.
+ * .opencode/plans/onboarding-canon-rebuild.md). Workspace Ready is the onboarding
+ * boundary; projection resolution continues at runtime in the Workbench.
  */
 
 export type OnboardingStepId =
   | "identity"
   | "organization"
   | "work-profile"
-  | "connect"
   | "discover"
+  | "connect"
+  | "resolve"
   | "configure"
   | "activate"
   | "hydration"
-  | "projections";
+  | "workspace-ready";
 
 export interface OnboardingStepMeta {
   id: OnboardingStepId;
@@ -66,18 +67,26 @@ export const ONBOARDING_STEPS: readonly OnboardingStepMeta[] = [
     wiringPhase: 2,
   },
   {
-    id: "connect",
-    label: "Connect",
-    title: "Connect your reality",
-    description: "Connect the systems where your business reality lives.",
+    id: "discover",
+    label: "Discover Estate",
+    title: "Find what you already use",
+    description: "Review the systems and business context already visible to your workspace.",
     skippable: true,
     wiringPhase: 3,
   },
   {
-    id: "discover",
-    label: "Discover",
-    title: "Discover your business context",
-    description: "Review the entities and relationships discovered in your sources.",
+    id: "connect",
+    label: "Connect Missing",
+    title: "Connect only what is missing",
+    description: "Reuse existing routes first, then fill the gaps needed for your work.",
+    skippable: true,
+    wiringPhase: 3,
+  },
+  {
+    id: "resolve",
+    label: "Resolve Access",
+    title: "Resolve accounts and capabilities",
+    description: "Confirm which accounts, permissions, and governed capabilities are available.",
     skippable: true,
     wiringPhase: 3,
   },
@@ -106,10 +115,10 @@ export const ONBOARDING_STEPS: readonly OnboardingStepMeta[] = [
     wiringPhase: 4,
   },
   {
-    id: "projections",
-    label: "Projections",
-    title: "Building your projections",
-    description: "Compiling your role's view of the business reality.",
+    id: "workspace-ready",
+    label: "Workspace Ready",
+    title: "Your common workbench is ready",
+    description: "Enter the shared workspace. Your current projection will resolve there at runtime.",
     skippable: false,
     wiringPhase: 4,
   },
