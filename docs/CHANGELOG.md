@@ -590,6 +590,33 @@ architecture decisions
   - Boundary: non-default issuer/audience pair not exercised.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #196).
 
+- **[SPINE-UI / SPINE-PROJ]** Common Workbench routes relocated off
+  root-level paths into the real `/workspace/` segment, continuing the
+  routing consolidation. `/home`, `/my-work`, `/inbox`, `/tasks`,
+  `/queue`, `/approvals`, `/notifications`, `/recent-work`,
+  `/favorites`, `/communications/*`, `/personal/*`, and
+  `/accounts/[accountId]` now serve under `/workspace/*`, and the view
+  catch-all moved to `/workspace/work/[...view]`. The
+  `/workspace → /home` redirect that would have shadowed the new
+  segment is removed; permanent redirects map every old path —
+  including `/work`, `/work/:path*`, `/workbench`, `/workbenches`, and
+  `/app/work/dashboard` — to its `/workspace/*` equivalent so existing
+  links keep resolving. Navigation sources follow: generated
+  `COMMON_NAVIGATION` / `WORKBENCH_NAVIGATION_GROUPS` hrefs (importer
+  artifact and committed generated file), `lib/projections.ts` shell
+  slugs (`workspace/` prefix), `department-provider` request stripping,
+  and sidebar, command palette, search, and landing link sites.
+  - Proof: moved pages present under `apps/web/app/workspace/*` with
+    the `(workspace)` route group empty; permanent redirects present in
+    `next.config.mjs` on `main`; source PR reports a clean `next build`
+    route table and web vitest 1135/1136 (sole failure pre-existing).
+  - Boundary: redirects verified in config, not exercised against a
+    live deployment; `check:generated-spreadsheets` remains red
+    (pre-existing importer↔artifact drift, unchanged);
+    `WORK_NAVIGATION_BY_ROLE` `/t/{tenant_slug}/views/*` intentionally
+    untouched.
+  - Evidence: merge commit `77f3b22b` (PR #204).
+
 ### Removed
 
 - **[SPINE-OPS]** Committed `.expo` build artifacts deleted from
