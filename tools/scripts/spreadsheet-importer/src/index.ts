@@ -11,6 +11,7 @@ import {
   parseUIPrimitives,
 } from "./parser.js";
 import { GENERATED_PATHS } from "./paths.js";
+import { format, resolveConfig } from "prettier";
 import { generateRolesArtifact } from "./artifacts/roles.js";
 import { generateNavigationArtifact } from "./artifacts/navigation.js";
 import { generateWorkbenchSchemaArtifact } from "./artifacts/workbenchSchema.js";
@@ -46,7 +47,14 @@ function writeIfChanged(filePath: string, content: string) {
   return false;
 }
 
-function generateArtifacts() {
+// Emitted artifacts are committed in repo-prettier shape; format before
+// write/compare so the generator output and the checked tree stay byte-equal.
+async function formatArtifact(filePath: string, content: string): Promise<string> {
+  const options = await resolveConfig(filePath);
+  return format(content, { ...options, filepath: filePath });
+}
+
+async function generateArtifacts() {
   const version = readSpreadsheetVersion();
 
   const roleIndex = parseRoleIndex();
@@ -56,22 +64,29 @@ function generateArtifacts() {
   const frontendBackendChain = parseFrontendBackendChain();
   const uiPrimitives = parseUIPrimitives();
 
+  const rawFiles: Record<string, string> = {
+    [GENERATED_PATHS.workbenchConfig.roles]: generateRolesArtifact(roleIndex, views, version),
+    [GENERATED_PATHS.workbenchConfig.navigation]: generateNavigationArtifact(views, version),
+    [GENERATED_PATHS.spineSchema]: generateWorkbenchSchemaArtifact(
+      roleIndex,
+      views,
+      roleEntities,
+      canonicalLayers,
+      frontendBackendChain,
+      uiPrimitives,
+      version
+    ),
+    [GENERATED_PATHS.spineEntities]: generateRoleEntityCoverageArtifact(roleEntities, version),
+  };
+
+  const files: Record<string, string> = {};
+  for (const [filePath, content] of Object.entries(rawFiles)) {
+    files[filePath] = await formatArtifact(filePath, content);
+  }
+
   return {
     version,
-    files: {
-      [GENERATED_PATHS.workbenchConfig.roles]: generateRolesArtifact(roleIndex, views, version),
-      [GENERATED_PATHS.workbenchConfig.navigation]: generateNavigationArtifact(views, version),
-      [GENERATED_PATHS.spineSchema]: generateWorkbenchSchemaArtifact(
-        roleIndex,
-        views,
-        roleEntities,
-        canonicalLayers,
-        frontendBackendChain,
-        uiPrimitives,
-        version
-      ),
-      [GENERATED_PATHS.spineEntities]: generateRoleEntityCoverageArtifact(roleEntities, version),
-    },
+    files,
     counts: {
       roles: roleIndex.length,
       views: views.length,
@@ -80,11 +95,11 @@ function generateArtifacts() {
   };
 }
 
-function main() {
+async function main() {
   const args = process.argv.slice(2);
   const checkOnly = args.includes("--check");
 
-  const { version, files, counts } = generateArtifacts();
+  const { version, files, counts } = await generateArtifacts();
 
   let allMatch = true;
   const changedFiles: string[] = [];
@@ -131,4 +146,4 @@ function main() {
   );
 }
 
-main();
+void main();
