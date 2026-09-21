@@ -10,7 +10,10 @@ import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 import type { AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
 import type { ResolvedProjectionProfile } from "@integratewise/workbench-config";
 
-const navigation = vi.hoisted(() => ({ pathname: "/pipeline", view: ["pipeline"] }));
+const navigation = vi.hoisted(() => ({
+  pathname: "/workspace/work/pipeline",
+  view: ["pipeline"],
+}));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => navigation.pathname,
@@ -37,7 +40,7 @@ const configuredProfile = {
       {
         id: "server-home",
         label: "Server Home",
-        href: "/home",
+        href: "/workspace",
         requiredPermission: "common:read",
         group: "home" as const,
         description: "Server-owned home",
@@ -216,7 +219,7 @@ describe("server-resolved department profile", () => {
   afterEach(cleanup);
 
   beforeEach(() => {
-    navigation.pathname = "/pipeline";
+    navigation.pathname = "/workspace/work/pipeline";
     navigation.view = ["pipeline"];
   });
 
@@ -271,7 +274,7 @@ describe("server-resolved department profile", () => {
           {
             id: "server-inbox",
             label: "Server Inbox",
-            href: "/inbox",
+            href: "/workspace/inbox",
             requiredPermission: "common:read",
             group: "my-work" as const,
             description: "Server-owned inbox",
@@ -279,7 +282,7 @@ describe("server-resolved department profile", () => {
           {
             id: "server-email",
             label: "Server Email",
-            href: "/communications/email",
+            href: "/workspace/communications/email",
             requiredPermission: "common:read",
             group: "communications" as const,
             description: "Server-owned email",
@@ -287,7 +290,7 @@ describe("server-resolved department profile", () => {
           {
             id: "server-notes",
             label: "Server Notes",
-            href: "/personal/notes",
+            href: "/workspace/personal/notes",
             requiredPermission: "common:read",
             group: "personal" as const,
             description: "Server-owned notes",
@@ -309,7 +312,7 @@ describe("server-resolved department profile", () => {
   });
 
   it("keeps the configured server profile on a server-returned Common route without requesting it as Work", async () => {
-    navigation.pathname = "/home";
+    navigation.pathname = "/workspace";
     navigation.view = ["home"];
     const getProfile = vi.fn(async (_requestedView: string) => configuredProfile);
     render(

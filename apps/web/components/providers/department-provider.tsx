@@ -117,7 +117,7 @@ export function DepartmentProvider({
         current = false;
       };
 
-    const requestedView = pathname.replace(/^\/+|\/+$/g, "");
+    const requestedView = pathname.replace(/^\/+|\/+$/g, "").replace(/^workspace\/work\//, "");
     void profileClient
       .getProfile("")
       .then(async (initial) => {
@@ -166,7 +166,7 @@ export function DepartmentProvider({
       slug: profile.projectionId,
       workViews: profile.navigation.work.map((view) => ({
         ...view,
-        href: `/${view.path}`,
+        href: `/workspace/work/${view.path}`,
         icon: "Grid",
       })),
       profile,

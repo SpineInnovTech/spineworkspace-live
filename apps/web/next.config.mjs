@@ -15,12 +15,38 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      // Single Surface Law (§11.2) — Collapse duplicate namespaces into canonical /work and /projections
-      { source: "/workbench", destination: "/work", permanent: true },
-      { source: "/workbenches", destination: "/work", permanent: true },
-      { source: "/workspace", destination: "/home", permanent: true },
-      // NOTE: /home is served by the canonical (workspace) group — do not
-      // redirect it to the legacy /work surface.
+      // Single Surface Law (§11.2) — Collapse duplicate namespaces into the
+      // canonical /workspace Workbench surface.
+      { source: "/workbench", destination: "/workspace", permanent: true },
+      { source: "/workbenches", destination: "/workspace", permanent: true },
+      { source: "/work", destination: "/workspace", permanent: true },
+      { source: "/work/:path*", destination: "/workspace/work/:path*", permanent: true },
+      // Common Workbench routes live under /workspace/* — keep legacy
+      // root-level paths landing on their relocated pages.
+      { source: "/home", destination: "/workspace", permanent: true },
+      { source: "/my-work", destination: "/workspace/my-work", permanent: true },
+      { source: "/inbox", destination: "/workspace/inbox", permanent: true },
+      { source: "/queue", destination: "/workspace/queue", permanent: true },
+      { source: "/approvals", destination: "/workspace/approvals", permanent: true },
+      { source: "/notifications", destination: "/workspace/notifications", permanent: true },
+      { source: "/recent-work", destination: "/workspace/recent-work", permanent: true },
+      { source: "/favorites", destination: "/workspace/favorites", permanent: true },
+      {
+        source: "/communications/:path*",
+        destination: "/workspace/communications/:path*",
+        permanent: true,
+      },
+      { source: "/personal", destination: "/workspace/personal", permanent: true },
+      {
+        source: "/personal/:path*",
+        destination: "/workspace/personal/:path*",
+        permanent: true,
+      },
+      {
+        source: "/accounts/:path*",
+        destination: "/workspace/accounts/:path*",
+        permanent: true,
+      },
 
       // Tranche 4 — Legacy route consolidation. Redirect duplicate/legacy
       // routes to their canonical equivalents. Legacy page files are NOT
@@ -28,7 +54,7 @@ const nextConfig = {
       { source: "/tenant-landing", destination: "/", permanent: true },
       { source: "/login", destination: "/sign-in", permanent: true },
       { source: "/auth/login", destination: "/sign-in", permanent: true },
-      { source: "/app/work/dashboard", destination: "/home", permanent: true },
+      { source: "/app/work/dashboard", destination: "/workspace", permanent: true },
       { source: "/app/admin/connectors", destination: "/platform/integrations", permanent: true },
 
       // Domain-as-Route normalization (§8.5, §11.5) — Redirect hardcoded department paths to projection lenses

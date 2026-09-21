@@ -211,7 +211,7 @@ export function TodayView() {
                   <CheckSquare className="h-5 w-5" />
                   Today's Tasks
                 </span>
-                <Link href="/tasks">
+                <Link href="/workspace/tasks">
                   <Button variant="ghost" size="sm">
                     View All
                     <ArrowRight className="h-4 w-4 ml-1" />
@@ -375,7 +375,7 @@ export function TodayView() {
               <CardTitle className="text-base">Quick Actions</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              <Link href="/tasks?new=true">
+              <Link href="/workspace/tasks?new=true">
                 <Button variant="outline" className="w-full justify-start" size="sm">
                   <CheckSquare className="h-4 w-4 mr-2" />
                   New Task

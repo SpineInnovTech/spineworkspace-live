@@ -8,7 +8,7 @@ import { NextResponse } from "next/server";
  * (loadProjectionRoute → Gateway profile + compose), then runs the single
  * canonical mapToWorkbenchProjection derivation server-side so the browser
  * receives ONLY the versioned WorkbenchProjection — never the internal
- * SharedWorkbench. This is the live source for the /accounts/:accountId
+ * SharedWorkbench. This is the live source for the /workspace/accounts/:accountId
  * reference surface.
  *
  * ?view=<viewPath>  — the resolved Work view (default: account-360)

@@ -146,7 +146,7 @@ export function SpineSelfOrganizingLanding() {
           </div>
 
           <div className="flex items-center justify-center gap-4 mt-8">
-            <Link href="/home" className="spine-btn spine-btn-primary !py-3.5 !px-7 !text-sm">
+            <Link href="/workspace" className="spine-btn spine-btn-primary !py-3.5 !px-7 !text-sm">
               Start Workspace <ArrowRight className="w-4 h-4 ml-1" />
             </Link>
             <a
@@ -551,7 +551,10 @@ export function SpineSelfOrganizingLanding() {
               <span className="text-[var(--iw-text-secondary)]">
                 <strong>Suggested Governed Action:</strong> {currentLens.twinAction}
               </span>
-              <Link href="/home" className="spine-btn spine-btn-primary !text-xs !py-1.5 !px-3">
+              <Link
+                href="/workspace"
+                className="spine-btn spine-btn-primary !text-xs !py-1.5 !px-3"
+              >
                 Execute Action
               </Link>
             </div>
@@ -692,7 +695,7 @@ export function SpineSelfOrganizingLanding() {
                 </li>
               </ul>
               <Link
-                href="/home"
+                href="/workspace"
                 className="spine-btn spine-btn-secondary w-full text-center text-xs"
               >
                 Start Free Trial
@@ -732,7 +735,10 @@ export function SpineSelfOrganizingLanding() {
                   Audit Logs
                 </li>
               </ul>
-              <Link href="/home" className="spine-btn spine-btn-primary w-full text-center text-xs">
+              <Link
+                href="/workspace"
+                className="spine-btn spine-btn-primary w-full text-center text-xs"
+              >
                 Start Growth Plan
               </Link>
             </div>
@@ -786,7 +792,7 @@ export function SpineSelfOrganizingLanding() {
             SpineWorkspace turns it into a self-organizing operational environment.
           </p>
           <div className="mt-8 flex justify-center gap-4">
-            <Link href="/home" className="spine-btn spine-btn-primary !py-3.5 !px-8 text-sm">
+            <Link href="/workspace" className="spine-btn spine-btn-primary !py-3.5 !px-8 text-sm">
               Activate SpineWorkspace Free
             </Link>
           </div>
