@@ -577,6 +577,30 @@ architecture decisions
   - Boundary: non-default issuer/audience pair not exercised.
   - Evidence: merge commit `010a2f27` (PR #196).
 
+- **[SPINE-UI / SPINE-PROJ]** `apps/web` aligned to the SpineWorkspace
+  architecture. The `(workspace)` route group becomes a real
+  `/workspace/` segment: `/workspace` renders `HomeIAView` ("common
+  workbench") instead of the founder dashboard, and
+  `/workspace/work/[...view]` resolves views through
+  `loadProjectionRoute` + `ProjectionRouteRuntime` at request time —
+  the projection resolves in the Workbench, not ahead of it. Onboarding
+  ends at a new `workspace-ready` step; the sequence is now Identity →
+  Organization → Work Profile → Discover Estate → Connect Missing →
+  Resolve Access → Configure → Activate → Hydration → Workspace Ready,
+  and completion routes every role to `/workspace` rather than a
+  per-role domain page. `/sign-up` now redirects to `/onboarding`, the
+  landing CTA points at `/signup`, and the app shell no longer mounts
+  the Twin panel or OODA bar as global destinations — Twin remains
+  available through `TwinProvider` for contextual projection surfaces.
+  - Proof: `apps/web/app/workspace/page.tsx` renders `HomeIAView`;
+    `lib/onboarding/steps.ts` sequence ends at `workspace-ready`;
+    `vitest run lib/onboarding/state-machine.test.ts` — 9/9 pass on the
+    merge (Node 22).
+  - Boundary: `/workspace/work/*` routes not smoke-tested against a live
+    projection backend; the deleted `(workspace)/platform` and
+    `(workspace)/administration` pages ship no in-repo redirect.
+  - Evidence: merge commit `12ce1038` (PR #199).
+
 ### Removed
 
 - **[SPINE-OPS]** Committed `.expo` build artifacts deleted from
@@ -584,6 +608,19 @@ architecture decisions
   - Proof: no `.expo` tree under `apps/mobile/` on `main`.
   - Boundary: consolidated record.
   - Evidence: squash commit `87be70bc` (PR #181).
+
+- **[SPINE-UI]** `apps/web` legacy pre-workspace surfaces deleted: the
+  `(workspace)/platform` and `(workspace)/administration` pages, the
+  `(tenant)` landing route, `onboarding/projections-step.tsx`
+  (superseded by `workspace-ready`), and the edge `middleware.ts` that
+  stamped `x-iw-projection-hint` / `x-iw-tenant-slug-hint` from the
+  request hostname while stripping client-supplied entry headers.
+  - Proof: paths absent under `apps/web/` on `main`.
+  - Boundary: spoof-stripping of entry-context headers is no longer
+    performed inside the web app — enforcement now depends on the
+    upstream proxy/Gateway boundary; the workspace layout still consumes
+    the headers when set upstream (non-authoritative hints only).
+  - Evidence: merge commit `12ce1038` (PR #199).
 
 ## [2026-09-15] — KPI Signal Foundation
 
