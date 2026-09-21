@@ -18,11 +18,13 @@ export type OnboardingStepId =
   | "identity"
   | "organization"
   | "work-profile"
-  | "connect"
   | "discover"
+  | "connect"
+  | "resolve"
   | "configure"
   | "activate"
   | "hydration"
+  | "workspace-ready"
   | "projections";
 
 export interface OnboardingStepMeta {
@@ -82,6 +84,14 @@ export const ONBOARDING_STEPS: readonly OnboardingStepMeta[] = [
     wiringPhase: 3,
   },
   {
+    id: "resolve",
+    label: "Resolve Access",
+    title: "Resolve accounts and capabilities",
+    description: "Confirm which accounts, permissions, and governed capabilities are available.",
+    skippable: true,
+    wiringPhase: 3,
+  },
+  {
     id: "configure",
     label: "Configure",
     title: "Configure your workspace",
@@ -102,6 +112,14 @@ export const ONBOARDING_STEPS: readonly OnboardingStepMeta[] = [
     label: "Hydration",
     title: "Hydrating your Business Context Spine",
     description: "Business Spine, Personal Context, and Memory are being hydrated.",
+    skippable: false,
+    wiringPhase: 4,
+  },
+  {
+    id: "workspace-ready",
+    label: "Workspace Ready",
+    title: "Your common workbench is ready",
+    description: "Enter the shared workspace, then open the projections built for your role.",
     skippable: false,
     wiringPhase: 4,
   },

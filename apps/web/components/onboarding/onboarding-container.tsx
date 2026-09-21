@@ -388,6 +388,19 @@ export function OnboardingContainer({
           }}
         />
       )}
+      {step === "resolve" && (
+        <div className="flex flex-col gap-6">
+          <div>
+            <h2 className="text-xl font-semibold">Resolve accounts and capabilities</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Existing account routes and governed capabilities will be reused before anything new is connected.
+            </p>
+          </div>
+          <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
+            Capability resolution is staged for the connected estate. Continue to keep this decision explicit in the onboarding record.
+          </div>
+        </div>
+      )}
       {step === "configure" && (
         <div className="space-y-8">
           <ConfigureStep
@@ -448,6 +461,19 @@ export function OnboardingContainer({
             dispatch({ type: "next" });
           }}
         />
+      )}
+      {step === "workspace-ready" && (
+        <div className="flex flex-col gap-6">
+          <div>
+            <h2 className="text-xl font-semibold">Your common workbench is ready</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              The shared workspace is now the stable surface for governed work. The next step compiles the projections for your role.
+            </p>
+          </div>
+          <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
+            Business context, personal context, and memory remain separate while working from the same Spine.
+          </div>
+        </div>
       )}
       {step === "projections" && (
         <ProjectionsStep
