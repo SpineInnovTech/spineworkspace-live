@@ -80,6 +80,32 @@ architecture decisions
     and other apps' health is unverified.
   - Evidence: merge commit `06b91df`.
 
+- **[SPINE-CTX / SPINE-OPS]** Pipeline `canonical-writer` D1 edge-cache
+  branch no longer references undefined `fields.*` identifiers (latent
+  TS2304 in the edge-cache path).
+  - Proof: consolidated entry verified against the landed wave1 diff;
+    the branch merge is on `main` (`7f1e6b67`).
+  - Boundary: code-level fix recorded; no runtime re-verification at
+    consolidation.
+  - Evidence: PR #167 (wave1 business-context/schema-spine wiring).
+
+- **[SPINE-SEC]** MCP Gateway vendor credentials are no longer cached in
+  `MCP_CACHE` KV — raw secrets resolve in per-isolate process memory
+  (60s TTL) or just-in-time from Infisical; KV retains telemetry/audit
+  only.
+  - Proof: documented against the squash-merged diff.
+  - Boundary: live KV contents not inspected; the change is code-level.
+  - Evidence: squash commit `87be70bc` (PR #181).
+
+- **[SPINE-UI]** Dialog and Sheet close buttons (`packages/ui/`) carry an
+  explicit `aria-label="Close"` plus visible focus rings and hover
+  opacity transitions, so keyboard and screen-reader users can identify
+  and dismiss overlays.
+  - Proof: `aria-label="Close"` present in
+    `packages/ui/src/components/dialog.tsx` on `main`.
+  - Boundary: no fresh axe/screen-reader audit at consolidation.
+  - Evidence: merge commit `2ce21758` (PR #185).
+
 ### Added
 
 - **[SPINE-OPS / SPINE-DOC]** DNS subdomain inventory reconciling live
@@ -304,6 +330,260 @@ architecture decisions
     verification across all apps is still pending.
   - Evidence: `scripts/typecheck-apps.mjs`,
     `.github/workflows/apps-typecheck.yml` (merge commit `06b91df`).
+
+- **[SPINE-CTX → SPINE-KPI → SPINE-WORK]** Wave-1 business-context and
+  schema-spine gaps wired end-to-end (G-12, G-18, G-19, G-20). The mapping
+  plane enters the production write path — `MappingResolver` is hydrated
+  from `MappingActivationStore` via `mapping-resolver-loader` and applied
+  during canonical writes; `resolveIgnoringClass` makes a
+  provider-object-class mismatch observable instead of silently bypassing.
+  KPIs become first-class: `ingestKpiMetric(s)` ingestion with
+  threshold/trend evaluation auto-generates a linked canonical Signal
+  (chain state `signal_created`, additive and non-fatal), exposed by
+  `GET /v1/spine/kpis`; `work`-typed records promote to
+  `spine.work_records` via `ingestWork` with `linkSignalToWork` /
+  `verifyWorkChain` chains. `classifyProviderObjectClass` replaces the
+  hardcoded `BUSINESS_ENTITY` default. `objective-chain-resolver` walks
+  Mission → Objectives → Goals → KPIs over `spine_relationships` and
+  `computePriorityRank` feeds the domain workbench's priority badge and
+  action ordering; `POST /api/v1/handoff/outcome` advances
+  `ContinuityRun` stages through the pipeline canonical-write path.
+  - Proof: `sql-migrations/093_kpi_signal_links_idempotency.sql`,
+    `packages/projection-engine/src/resolvers/objective-chain-resolver.ts`,
+    and `ingestKpiMetric` in `services/pipeline/src/canonical/` all
+    present on `main` via the wave1 merge `7f1e6b67`.
+  - Boundary: `093_kpi_signal_links_idempotency.sql` must be applied at
+    deploy; the runtime path was not re-exercised at consolidation.
+  - Evidence: PR #167.
+
+- **[SPINE-AUTH / SPINE-CAP]** `@integratewise/descope-mcp` — a Descope
+  management MCP server exposing eight tools (`descope_validate_session`,
+  `descope_get_user`, `descope_list_users`, `descope_create_user`,
+  `descope_list_roles`, `descope_create_role`,
+  `descope_list_inbound_apps`, `descope_get_inbound_app`) built on
+  `@descope/node-sdk`. `MCP_TRANSPORT=http` serves `/mcp` through
+  `descopeMcpAuthRouter` (`@descope/mcp-express`) with OAuth
+  protected-resource and auth-server metadata on `/.well-known/*`,
+  validating bearer tokens against the Descope inbound-app issuer; the
+  default `stdio` transport keeps local agent usage unchanged.
+  - Proof: `packages/descope-mcp/` present on `main`.
+  - Boundary: the HTTP transport was not exercised against a live Descope
+    inbound app at consolidation.
+  - Evidence: PR #176 (`packages/descope-mcp/` on `main`).
+
+- **[SPINE-CAP / SPINE-DOC]** Semantic capability authority established.
+  `config/capabilities/capability-registry.json` is the semantic authority
+  (88 capability ids, candidate `mcp_pool`/connector routes with 26
+  unmapped integrations, per-capability `discovery_keywords`);
+  `discoverCapabilities()` tokenizes intent queries with scored ranking so
+  multi-word intents resolve to the spec-required set; all 13 canonical
+  business domains plus research/infrastructure/customer-zero carry L3
+  profile projections under `config/profiles/` (authored
+  `required_capabilities`; the MCP surface is derived — never
+  hand-maintained — by `scripts/project-profiles.mjs --check`);
+  `config/model-routing.toml` declares 9 `iw-*` semantic combos routing
+  `IntelligenceIntent` → combo → OmniRoute (symmetric with
+  `CapabilityIntent` → registry → Spine MCP) and freezes tiered
+  resolution primary → standby → alternate → lastKnownGood →
+  offline/local so agents never bind to providers directly. Canon docs
+  21–23 (Twin-centric architecture freeze; governed execution renamed
+  Execution Engine, Hermes reserved for the Twin runtime) and the
+  `apps/web` topology assessment landed; 7 capability-bound agent skills
+  added under `.agents/skills/`.
+  - Proof: registry, 16 profile projections, `model-routing.toml`,
+    `project-profiles.mjs`, and `validate-mcp-registry.mjs` present on
+    `main`.
+  - Boundary: capability/route counts are the source PR's audit figures,
+    not re-audited.
+  - Evidence: squash commit `96bb518c` (PR #177).
+
+- **[SPINE-CAP / SPINE-ECO]** MCP Gateway upstream proxy:
+  `/mcp/{server-id}` forwards JSON-RPC to remote MCP servers from a
+  generated route table (40 HTTP upstreams derived from
+  `config/capabilities/mcp-global.json`, regenerated by
+  `scripts/generate-mcp-routes.mjs`); clients authenticate once at the
+  Gateway while upstream credentials inject server-side from Worker
+  secrets or Infisical, with `mcp:proxy:*` audit logging on every
+  request. Canonical docs `19-PRIMITIVE-BOUNDARIES`,
+  `20-AWS-ARCHITECTURE-MAPPING`, `21-CONNECTED-ECOSYSTEM-FABRIC`
+  (ecosystem law: discover broadly, persist once, dedupe semantically,
+  preserve auth/bindings, dormant by default, resolve and activate only
+  what Work requires; Perplexity codified as command center, not
+  authority), and `22-CONNECTED-ECOSYSTEM-CONTROL-PLANE` (the actionable
+  control-plane implementation plan) added. Tooling: `scripts/mcp-env.sh`
+  resolves every `${env:VAR}` referenced by MCP client configs from
+  Infisical `iw-providers` in one export; `pplx-web-resync.mjs` refreshes
+  the `perplexity-web` OmniRoute connection and marks it inactive on auth
+  failure instead of faking a session; repository steward instructions and
+  state under `scripts/repository-steward.sh` and `.github/steward/`.
+  - Proof: `scripts/generate-mcp-routes.mjs`, `scripts/mcp-env.sh`,
+    `scripts/pplx-web-resync.mjs`, and canonical docs 19–22 present on
+    `main`.
+  - Boundary: the proxy's live upstream path was not exercised; the
+    40-route figure derives from the registry at merge time.
+  - Evidence: squash commit `87be70bc` (PR #181).
+
+- **[SPINE-TWIN]** Hermes Agent canonized as the initial Twin runtime
+  (ADR-2026-09-19-01): human↔AI coordination is Twin-only, models and
+  providers remain hidden implementation compute, and the legacy
+  `services/hermes` responsibility is renamed Governed Execution Runtime.
+  `services/iw-agent-runtime/` gains the `ConfigurationAgent` Durable
+  Object — it learns non-secret host-connected Hermes capability
+  snapshots, normalizes required Twin capabilities, reports
+  READY/PARTIAL/BLOCKED readiness, and compiles Twin desired state
+  without model/provider selection — plus its binding contract and
+  `wrangler.toml` registration. `packages/skills/` adds the
+  `hermes-twin-runtime` skill (registered in the `core` and `full` packs)
+  and teaches the contract in `agent-roles`.
+  - Proof:
+    `docs/canonical/adr/ADR-2026-09-19-01-hermes-agent-as-initial-twin-runtime.md`
+    and `services/iw-agent-runtime/src/agents/configuration-agent.ts`
+    present on `main`.
+  - Boundary: production Twin traffic is not switched — Cloudflare
+    `TwinAgent` is the flagged cutover migration fallback.
+  - Evidence: squash commit `2103b19d` (PR #182).
+
+- **[SPINE-ECO]** Host binding continuity. `projectHostConnector()`
+  dedups account-aware: a reported account resolves to a
+  host-independent `managed:{provider}:{account}` connection ref, so the
+  same account reported by different hosts unifies into one binding while
+  distinct accounts stay separate under `metadata.accounts{}`;
+  unidentified bindings remain host-scoped. `normalizeAccountKey()` and
+  `AccountBinding` added with dedup tests. `binding_key`,
+  `known_aliases`, and `connected_hosts` now decorate all 86
+  `mcp-global.json` entries — one authorization/account relationship may
+  surface as several server entries, and aliases collapse host-side id
+  drift — and `validate-mcp-registry.mjs` gained binding_key format,
+  alias/id uniqueness, duplicate-endpoint ⇒ shared binding_key, and
+  `connected_hosts` host-id pattern rules.
+  - Proof: `binding_key` on 86 entries verified in
+    `config/capabilities/mcp-global.json`; dedup helpers and tests in
+    `packages/types/src/host-connector-projection.*` on `main`.
+  - Boundary: the PR's interim `discover-host-mcps.mjs` /
+    `host-discovery.json` artifacts were superseded on `main` by PR
+    #191's estate-wide graph (`discover-host-estate.mjs`,
+    `continuity-graph.json`) and are not recorded separately.
+  - Evidence: squash commit `011beb35` (PR #190).
+
+- **[SPINE-ECO / SPINE-MEM]** Continuity Resource Graph (canon doc
+  `24-CONTINUITY-RESOURCE-GRAPH.md`): each host's full estate — chats,
+  work, context, memories, plugins, skills, workflows, automations,
+  agents, models — unifies under one Discover → Identify → Link →
+  Deduplicate → Preserve → Unify → Govern → Continue lifecycle; MCP is
+  one capability-source adapter, and memory federates by provenance
+  rather than being absorbed. `discover-host-estate.mjs` supersedes
+  `discover-host-mcps.mjs`, scanning every object type across hosts into
+  a single graph (177 nodes / 434 bindings on first run);
+  `continuity-graph.json` replaces `host-discovery.json` as the committed
+  registry artifact; `handleHostReport` accepts `objects[]` (up to 500 per
+  report) projected through `projectHostObject` — semantic dedup on
+  `object_key` (`<type>:<identity>`) merges same-key reports into one
+  object's `bindings[]` and rejects credential-shaped metadata; D1
+  migration `018_tenant_fabric_objects.sql` holds one row per
+  `(tenant_id, object_key)` with host-embedded `memory_store` /
+  `chat_store` keys; `validate-mcp-registry.mjs` check 17 validates graph
+  integrity (unique ids, `object_key` shape, at least one binding, no
+  secrets).
+  - Proof: canon doc 24, `scripts/discover-host-estate.mjs`,
+    `config/capabilities/continuity-graph.json`,
+    `sql-migrations/d1/018_tenant_fabric_objects.sql`, and
+    `projectHostObject` all present on `main`.
+  - Boundary: node/binding counts are first-run figures, not re-measured;
+    the D1 migration requires deploy-time apply.
+  - Evidence: merge commit `5c16a3c8` (PR #191).
+
+- **[SPINE-DOC / SPINE-ECO]**
+  `docs/canonical/25-CUSTOMER-ZERO-IMPLEMENTATION-PATH.md` — frozen
+  implementation standard: IntegrateWise is Customer Zero, so every core
+  capability must first discover, deduplicate, and operate on the real
+  IntegrateWise estate (identity, hosts, accounts, work, context) rather
+  than fabricated demo tenants. `discover-host-estate.mjs` now discovers
+  the logged-in account per host (Claude Code, Codex, `gh` CLI) as
+  `external_account` nodes in the Continuity Resource Graph — opaque
+  identifiers are SHA-256-hashed before entering the committed artifact,
+  connector reports carry `account_label` for displayable accounts, and
+  node ids obey the lowercase `object_key` contract; the committed
+  `continuity-graph.json` snapshot includes the new account nodes.
+  - Proof: doc 25 and regenerated `continuity-graph.json` present on
+    `main`.
+  - Boundary: account capture reflects host-local login state at
+    discovery time.
+  - Evidence: merge commit `ef451393` (PR #193).
+
+- **[SPINE-AUTH / SPINE-ECO]** One Auth per-host credentials. The MCP
+  gateway exchanges an opaque per-host Descope access key for a session
+  JWT, so every host authenticates as a distinct revocable credential
+  (`DESCOPE_PROJECT_ID` / `DESCOPE_BASE_URL`). A declarative host adapter
+  registry (`config/hosts/host-adapters.json`, layered via
+  `IW_HOST_ADAPTERS`) drives `discover-host-estate.mjs` — a host is
+  detected only when its probe paths exist; discovery records only the
+  credential placeholder name (`env:VAR` / `input:VAR`) per MCP server and
+  flags literal bearer tokens found in host configs; `scripts/mcp-env.sh`
+  exports the `DESCOPE_HOST_KEY_*` variables referenced by per-host
+  adapter auth entries. Shared types gain `CustomerZeroBoundary` with
+  `resolveCustomerZeroDomain()` / `resolveCustomerZeroEmails()` so
+  Customer Zero domain and founder emails are overridable per deployment.
+  - Proof: `config/hosts/host-adapters.json`, `scripts/mcp-env.sh`,
+    `scripts/discover-host-estate.mjs`, and
+    `packages/types/src/customer-zero.ts` present on `main`;
+    `AUTH_ISSUER` in `services/gateway/src/auth.ts`.
+  - Boundary: the live Descope exchange was not exercised at
+    consolidation.
+  - Evidence: merge commit `010a2f27` (PR #196).
+
+### Changed
+
+- **[SPINE-CAP]** `config/profiles/engineering.json` converted from the
+  legacy server-list format to the semantic contract
+  (`required_capabilities` + derived surface); its `always_loaded` remains
+  the 11-server `.mcp.json` dev-host freeze. `spineworkspace` plugin pin
+  bumped to `c203dc8` (0.2.0, frozen semantic contract).
+  - Proof: `config/profiles/engineering.json` semantic shape on `main`.
+  - Boundary: consolidated record; projection re-check covered by
+    `project-profiles.mjs --check`.
+  - Evidence: squash commit `96bb518c` (PR #177).
+
+- **[SPINE-CAP]** twin-local catalog capability inference recognizes
+  provider-variant model shapes — `tool_use`/`tools`,
+  `structured_output`, `attachment`, `stream`, and `long_context` flags,
+  nested `modalities.input`/`output` arrays, and `limit.context_window` /
+  `context_length` fields — flattens provider-grouped model listings, and
+  treats context windows ≥128k as `long_context` (`catalog.test.ts`).
+  `.mcp.json`: `terraform` runs via the Homebrew `terraform-mcp-server`
+  binary (stdio) instead of the Docker image; `perplexity` projects as a
+  globally-exposed, always-on context provider (registry lifecycle
+  `available`/`always`/`global`, added to the engineering profile).
+  - Proof: twin-local inference and `.mcp.json` state on `main`.
+  - Boundary: consolidated record; provider-shape coverage bounded by
+    `catalog.test.ts`.
+  - Evidence: squash commit `87be70bc` (PR #181).
+
+- **[SPINE-TWIN]** `AgentConfig` no longer accepts `model` /
+  `temperature` / `maxTokens` — agents configure semantically (`runtime`,
+  `skills`, `capabilities`, `toolsets`) and model/provider choice resolves
+  below the Twin via the intelligence router; the Adaptive Autotuner emits
+  routing-quality hints instead of picking models.
+  - Proof: `apps/platform` AgentConfig shape on `main`.
+  - Boundary: consolidated record; runtime routing behavior unverified.
+  - Evidence: squash commit `2103b19d` (PR #182).
+
+- **[SPINE-AUTH]** Gateway JWT issuer/audience are configurable per
+  deployment via `AUTH_ISSUER` / `AUTH_AUDIENCE`, defaulting to the
+  IntegrateWise auth URLs. `.mcp.json` and scripts shed machine-specific
+  absolute paths and a hard-coded API key — `${env:HOME}` /
+  `${env:SPINE_WORKSPACE}` paths and env credential placeholders instead.
+  - Proof: `AUTH_ISSUER` / `AUTH_AUDIENCE` present in
+    `services/gateway/src/auth.ts` on `main`.
+  - Boundary: non-default issuer/audience pair not exercised.
+  - Evidence: merge commit `010a2f27` (PR #196).
+
+### Removed
+
+- **[SPINE-OPS]** Committed `.expo` build artifacts deleted from
+  `apps/mobile/`.
+  - Proof: no `.expo` tree under `apps/mobile/` on `main`.
+  - Boundary: consolidated record.
+  - Evidence: squash commit `87be70bc` (PR #181).
 
 ## [2026-09-15] — KPI Signal Foundation
 
