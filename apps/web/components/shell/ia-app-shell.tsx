@@ -5,22 +5,18 @@
 // System path (Platform owns) vs User path (Product owns) — this shell is User path.
 //
 // Shell composition:
-//   [Sidebar] [Content + OODA bar] [Twin panel (optional, right)]
+//   [Sidebar] [Common workbench content]
 //
-// The Twin panel and OODA bar are driven by the projection profile's
-// interactionPolicy. When twinState === "silent" (the default), neither
-// renders. When twinState === "material_signal", the Twin panel becomes
-// available and the OODA controls surface at the bottom of the content area.
+// Twin remains available through the provider for contextual projection
+// surfaces; it is intentionally not rendered as a global destination.
 
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { IASidebar } from "./ia-sidebar";
-import { WorkspaceTwinPanel } from "./workspace-twin-panel";
-import { WorkspaceOODABar } from "./workspace-ooda-bar";
 import { TwinProvider } from "@/lib/twin-context";
 import { useDepartment } from "@/components/providers/department-provider";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Compass, Sparkles, Command, ChevronRight, User, Circle } from "lucide-react";
+import { Menu, X, Compass, ChevronRight, User, Circle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TeleportSwitcher } from "./teleport-switcher";
 import { openAIWorkbench } from "@/lib/twin-handoff";
@@ -34,7 +30,6 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
   const [isCollapsed, setIsCollapsed] = useState(collapsedByDefault);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isTeleportOpen, setIsTeleportOpen] = useState(false);
-  const [isTwinPanelActive, setIsTwinPanelActive] = useState(false);
   const { department, profile } = useDepartment();
   const pathname = usePathname();
 
@@ -42,15 +37,6 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
   const twinState = interactionPolicy?.twinState ?? "silent";
   const placement = interactionPolicy?.placement ?? "contextual";
   const controls = interactionPolicy?.controls ?? [];
-
-  // Auto-activate the Twin panel when twinState is material_signal
-  useEffect(() => {
-    if (twinState === "material_signal") {
-      setIsTwinPanelActive(true);
-    } else {
-      setIsTwinPanelActive(false);
-    }
-  }, [twinState]);
 
   // Global shortcut: ⌘K or Ctrl+K opens Teleport
   useEffect(() => {
@@ -166,20 +152,6 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
 
             <div className="flex-1" />
 
-            {/* Twin toggle — only visible when Twin is not silent */}
-            {twinState === "material_signal" && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="gap-1.5 text-xs"
-                onClick={() => setIsTwinPanelActive((prev) => !prev)}
-                aria-label="Toggle Twin panel"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-primary" />
-                <span className="hidden sm:inline">Twin</span>
-              </Button>
-            )}
-
             {/* Teleport Quick-Jump Trigger */}
             <div className="flex items-center gap-2">
               <button
@@ -200,7 +172,6 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
           {/* Content Area + OODA Bar */}
           <div className="flex-1 flex flex-col overflow-hidden">
             <main className="flex-1 overflow-auto">{children}</main>
-            <WorkspaceOODABar />
           </div>
 
           {/* Status Bar — Canonical System Health (User Path surface) */}
@@ -227,9 +198,6 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
             </span>
           </footer>
         </div>
-
-        {/* Twin Context Panel (right) — only renders when twinState !== silent */}
-        {twinState === "material_signal" && isTwinPanelActive && <WorkspaceTwinPanel />}
 
         {/* Teleport HUD Modal */}
         <TeleportSwitcher
