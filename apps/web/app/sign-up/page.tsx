@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+
 export default function SignUpPage() {
-  redirect("/home");
+  redirect("/onboarding");
 }

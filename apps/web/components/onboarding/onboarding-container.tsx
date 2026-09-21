@@ -180,7 +180,7 @@ export function OnboardingContainer({
     try {
       // Legacy persistence (Phase 2 replaces with server-side onboarding state).
       const provider = getDataProvider();
-      const targetDomain = getDomainRouteForRole(role);
+      const targetDomain = "/workspace";
 
       const existingProfile = await provider.profiles.get(userId);
       const profileFields = {
