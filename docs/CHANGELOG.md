@@ -106,6 +106,16 @@ architecture decisions
   - Boundary: no fresh axe/screen-reader audit at consolidation.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #185).
 
+- **[SPINE-UI]** `orderByBusinessPriority` restored to its generic form
+  (optional ranker — stable, unranked-last): the shell and its test
+  invoked it as `(items, ranker)` while it was declared 1-arg, a real
+  compile+test failure on `main`.
+  - Proof: source PR reports `pnpm test` 1136/1136 incl. the previously
+    failing `signal-priority-rank` test and clean `apps/web` typecheck.
+  - Boundary: scope is the signals-sort helper and its two call sites;
+    no other ranker callers re-audited.
+  - Evidence: merge commit `a2a06cf7` (PR #209).
+
 ### Added
 
 - **[SPINE-OPS / SPINE-DOC]** DNS subdomain inventory reconciling live
@@ -544,6 +554,42 @@ architecture decisions
     roots do not have per-host gateway credentials.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #196).
 
+- **[SPINE-UI]** Canonical onboarding routes — `/onboarding` redirects
+  to `/onboarding/welcome`; `/onboarding/[step]` renders the seven
+  canonical segments (`welcome`, `identity`, `organization`,
+  `discover`, `connect`, `review`, `ready`).
+  `lib/onboarding/routes.ts` holds the order-preserving segment ↔
+  frozen step-id partition (`identity→welcome` …
+  `activate/hydration/workspace-ready→ready`); the state machine stays
+  the source of truth via a new `restore` action hydrating from
+  `GET /api/onboarding/state`, `goto` remains bounded by
+  `maxReachedIndex`, the URL re-syncs to the segment of the step
+  actually shown so gated deep-links land on a reachable step, and
+  `?next=` is sanitized and honored on finalize.
+  - Proof: `app/onboarding/[step]/page.tsx`, `lib/onboarding/routes.ts`,
+    and the `restore` reducer in `lib/onboarding/state-machine.ts` on
+    `main`.
+  - Boundary: segment↔step mapping and URL re-sync verified statically —
+    the gated live flow was not exercised end-to-end.
+  - Evidence: merge commit `a2a06cf7` (PR #209).
+
+- **[SPINE-UI / SPINE-TWIN]** Work region renderers — `domain-view-shell`
+  now renders the declared manifest surface inside the execution
+  runtime: `ViewManifest.canvas` blocks (metric, chart, table, timeline,
+  signals, notes, twin — resolved against the authorized payload,
+  dormant where no manifest declares blocks), grouped
+  Skills/Agents/Workflows/Pipelines sections
+  (`ResolvedBindingDescriptor` label + trigger + Executable|Declared
+  chips), and a Twin contextual-controls card driven by
+  `profile.interactionPolicy` (twinState indicator + Four-Buttons
+  control chips). The MCP-internals strip is gone — landing never
+  exposes MCP Pool / AuthBinding / ConnectionRoute internals.
+  - Proof: `apps/web/components/projections/domain-view-shell.tsx` on
+    `main`.
+  - Boundary: renderers verified dormant where undeclared — live
+    rendering against a manifest-rich projection not exercised.
+  - Evidence: merge commit `a2a06cf7` (PR #209).
+
 ### Changed
 
 - **[SPINE-CAP]** `config/profiles/engineering.json` converted from the
@@ -589,6 +635,39 @@ architecture decisions
     `services/gateway/src/auth.ts` on `main`.
   - Boundary: non-default issuer/audience pair not exercised.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #196).
+
+- **[SPINE-UI / SPINE-PROJ]** `apps/web` routes now conform to the
+  canonical IA grammar
+  (`docs/canonical/spineworkspace-information-architecture.md`): 47
+  legacy standalone route files deleted (top-level department shells,
+  `app/*`, `workbenches`, `projections`, `tenant-landing`,
+  `platform/connectors`) with `next.config.mjs` permanently redirecting
+  them to canonical targets — `app/workspace`
+  (ia-app-shell) is the one SpineWorkspace shell. Department paths land
+  on the canonical `/workspace/work/{projectionId}/{viewPath}` form
+  rather than `/projections/*`; all navigation emits it (sidebar,
+  department provider, `returnState.route`, in-view links — ~140 route
+  literals rewritten). The projection route loader takes an optional
+  `projectionId` assertion → `forbidden` on authority mismatch, and a
+  bare projection segment redirects to its `homeView`.
+  - Proof: landed diff — 47 route files removed, redirect map in
+    `apps/web/next.config.mjs` updated; source PR reports `next build`
+    route table shows the collapsed topology.
+  - Boundary: redirects config-verified, not exercised against a live
+    deployment.
+  - Evidence: merge commit `a2a06cf7` (PR #209).
+
+- **[SPINE-AUTH]** Canonical auth entries are `/login` and `/signup` —
+  `/sign-in`, `/sign-up`, `/auth/login`, `/auth/sign-up` permanently
+  redirect. New `/auth/callback` is the provider-agnostic Identity
+  Plane return surface: it parses the callback session, stores it, and
+  continues to `next` or `/workspace`.
+  - Proof: `apps/web/app/signup/page.tsx` and
+    `apps/web/app/auth/callback/page.tsx` on `main`; auth redirects in
+    `next.config.mjs`.
+  - Boundary: callback parsing verified at code level — a live provider
+    round-trip was not exercised.
+  - Evidence: merge commit `a2a06cf7` (PR #209).
 
 ### Removed
 
