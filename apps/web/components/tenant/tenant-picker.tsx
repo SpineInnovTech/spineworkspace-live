@@ -84,7 +84,7 @@ export default function TenantPicker({ initialTenants }: TenantPickerProps = {})
               a new workspace.
             </p>
             <Button asChild>
-              <Link href="/auth/sign-in">Sign In</Link>
+              <Link href="/login">Sign In</Link>
             </Button>
           </div>
         ) : (
@@ -155,7 +155,7 @@ export default function TenantPicker({ initialTenants }: TenantPickerProps = {})
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Button asChild variant="outline">
-                  <Link href="/auth/sign-in">Request Access</Link>
+                  <Link href="/login">Request Access</Link>
                 </Button>
               </div>
             </div>

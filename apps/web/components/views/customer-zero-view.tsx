@@ -156,7 +156,7 @@ export function CustomerZeroView() {
           surface="agent-runtime"
           description="Production workers running the company"
           action={
-            <Link href="/agents">
+            <Link href="/platform/automation">
               <Button variant="ghost" size="sm" className="gap-1 text-xs">
                 All agents <ArrowRight className="h-3 w-3" />
               </Button>
@@ -171,7 +171,7 @@ export function CustomerZeroView() {
               .map((a) => (
                 <Link
                   key={a.id}
-                  href="/agents"
+                  href="/platform/automation"
                   className="flex items-center justify-between rounded-lg bg-muted/40 p-3 transition-colors hover:bg-muted"
                 >
                   <div className="flex items-center gap-3">
@@ -310,7 +310,7 @@ export function CustomerZeroView() {
         surface="analytics"
         description="Measurable proof the platform is running our own business"
         action={
-          <Link href="/evidence">
+          <Link href="/workspace/work/book-of-records/dashboard">
             <Button variant="ghost" size="sm" className="gap-1 text-xs">
               Full evidence <ArrowRight className="h-3 w-3" />
             </Button>

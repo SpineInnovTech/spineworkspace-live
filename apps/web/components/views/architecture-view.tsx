@@ -62,10 +62,18 @@ export function ArchitectureView() {
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
               {[
                 { icon: Home, name: "Home Dashboard", path: "/" },
-                { icon: Target, name: "Strategic Hub", path: "/strategy" },
-                { icon: Globe, name: "Website Manager", path: "/website" },
-                { icon: Users, name: "CRM & Sales Hub", path: "/sales" },
-                { icon: BarChart3, name: "Metrics Dashboard", path: "/metrics" },
+                {
+                  icon: Target,
+                  name: "Strategic Hub",
+                  path: "/workspace/work/founder/strategic-hub",
+                },
+                { icon: Globe, name: "Website Manager", path: "/workspace/work/marketing/website" },
+                { icon: Users, name: "CRM & Sales Hub", path: "/workspace/work/sales/dashboard" },
+                {
+                  icon: BarChart3,
+                  name: "Metrics Dashboard",
+                  path: "/workspace/work/business-intelligence/metrics",
+                },
               ].map((item, i) => (
                 <div
                   key={i}

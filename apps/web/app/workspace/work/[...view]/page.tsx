@@ -1,6 +1,8 @@
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { ProjectionRouteRuntime } from "@/components/projections/projection-route-runtime";
 import { HomeIAView } from "@/components/views/home-ia-view";
+import { projectionHomeViewPath, resolveProjectionLabel } from "@/lib/projection-registry/registry";
 import {
   loadProjectionRoute,
   type ProjectionRouteLoaderInput,
@@ -19,14 +21,34 @@ export default async function WorkViewPage({
   loadRoute = loadProjectionRoute,
 }: WorkViewPageProps) {
   const route = await params;
-  const viewPath = route.view.join("/");
+  const segments = route.view;
 
-  if (viewPath === "home") {
+  if (segments.join("/") === "home") {
     return <HomeIAView />;
   }
 
   const incomingHeaders = requestHeaders ?? new Headers(await headers());
-  const result = await loadRoute({ viewPath, requestHeaders: incomingHeaders });
+
+  // Canonical grammar: /workspace/work/{projectionId}/{viewPath}. A leading
+  // projection label is an assertion of the authority-bound projection —
+  // the loader forbids on mismatch. A bare label lands on its home view,
+  // but a single-segment view path always wins (labels can collide with
+  // view paths, e.g. `campaigns`, `content`).
+  const requestedProjection = resolveProjectionLabel(segments[0]);
+  const qualified = requestedProjection !== null && segments.length > 1;
+  const viewPath = qualified ? segments.slice(1).join("/") : segments.join("/");
+
+  const result = await loadRoute({
+    viewPath,
+    projectionId: qualified ? requestedProjection : undefined,
+    requestHeaders: incomingHeaders,
+  });
+
+  if (result.status === "not_found" && requestedProjection && segments.length === 1) {
+    redirect(
+      `/workspace/work/${requestedProjection}/${projectionHomeViewPath(requestedProjection)}`
+    );
+  }
 
   return <ProjectionRouteRuntime result={result} requestedViewPath={viewPath} />;
 }

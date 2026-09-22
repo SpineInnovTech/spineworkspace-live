@@ -1,4 +1,5 @@
 import type { ProjectionId, ProjectionManifest, ViewManifest } from "./types";
+import { HOST_TO_PROJECTION } from "./hosts";
 import { completeProjectionManifest } from "./complete-manifest";
 import { founder as founderBase } from "./work/founder";
 import { founderops as founderopsBase } from "./work/founderops";
@@ -121,6 +122,25 @@ export function getViewByPath(projectionId: ProjectionId, viewPath: string): Vie
 
 export function getAllProjectionIds(): ProjectionId[] {
   return CANONICAL_PROJECTIONS.map((p) => p.id);
+}
+
+/**
+ * Resolve a route segment to a projectionId — the same namespace as
+ * HOST_TO_PROJECTION (subdomain label == projectionId), plus every registered
+ * manifest id so the path form accepts projections with no subdomain alias.
+ * Used to parse /workspace/work/{projectionId}/{viewPath}.
+ */
+export function resolveProjectionLabel(segment: string): ProjectionId | null {
+  const normalized = segment.toLowerCase();
+  const mapped = HOST_TO_PROJECTION[normalized];
+  if (mapped) return mapped;
+  return getProjectionOrNull(normalized)?.id ?? null;
+}
+
+/** Home view path of a projection — its canonical bare-label landing view. */
+export function projectionHomeViewPath(projectionId: ProjectionId): string {
+  const manifest = getProjectionOrNull(projectionId);
+  return manifest?.homeView ?? manifest?.views[0]?.path ?? "dashboard";
 }
 
 export function getAllProjections(): ProjectionManifest[] {

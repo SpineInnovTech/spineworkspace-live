@@ -28,7 +28,7 @@ export default function SignUpSuccessPage() {
                 Once confirmed, you can sign in.
               </p>
               <Button asChild variant="outline" className="w-full bg-transparent">
-                <Link href="/auth/login">Back to sign in</Link>
+                <Link href="/login">Back to sign in</Link>
               </Button>
             </CardContent>
           </Card>

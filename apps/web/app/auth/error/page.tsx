@@ -36,7 +36,7 @@ export default async function AuthErrorPage({
                 </p>
               )}
               <Button asChild className="w-full">
-                <Link href="/auth/login">Try again</Link>
+                <Link href="/login">Try again</Link>
               </Button>
             </CardContent>
           </Card>

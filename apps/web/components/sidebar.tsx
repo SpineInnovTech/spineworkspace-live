@@ -147,7 +147,7 @@ export function Sidebar({ onAIClick }: SidebarProps) {
 
       <div className="flex-shrink-0 border-t border-sidebar-border p-3">
         <Link
-          href="/projections/security"
+          href="/workspace/work/security"
           className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-sidebar-muted"
         >
           <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-sidebar-border bg-gradient-to-br from-primary/20 to-primary/10">

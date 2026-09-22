@@ -93,7 +93,7 @@ export function SpineSelfOrganizingLanding() {
               Projections
             </a>
             <Link
-              href="/workbenches"
+              href="/workspace"
               className="px-3 py-1.5 text-[var(--iw-text-secondary)] hover:text-[var(--iw-text-primary)] transition-colors"
             >
               Solutions
@@ -819,7 +819,7 @@ export function SpineSelfOrganizingLanding() {
               Platform
             </Link>
             <Link
-              href="/workbenches"
+              href="/workspace"
               className="hover:text-[var(--iw-text-primary)] transition-colors"
             >
               Solutions

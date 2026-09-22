@@ -187,7 +187,7 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
     <div className="p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <Link href="/clients">
+        <Link href="/workspace/work/sales/clients">
           <Button variant="ghost" size="icon" className="text-slate-400 hover:text-white">
             <ArrowLeft className="h-5 w-5" />
           </Button>
