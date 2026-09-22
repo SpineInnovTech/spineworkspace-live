@@ -49,6 +49,7 @@ export function AppShell({ children }: AppShellProps) {
             className="h-9 w-9"
             onClick={() => setSidebarOpen(!sidebarOpen)}
             title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+            aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
           >
             {sidebarOpen ? (
               <PanelLeftClose className="h-5 w-5" />
@@ -71,6 +72,7 @@ export function AppShell({ children }: AppShellProps) {
           <button
             onClick={() => setSearchOpen(true)}
             className="flex items-center gap-1 px-2 py-1 rounded bg-secondary text-secondary-foreground text-xs font-medium"
+            aria-label="Open search dialog (Cmd+K)"
           >
             Cmd+K
           </button>

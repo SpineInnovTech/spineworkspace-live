@@ -162,6 +162,7 @@ export function AIAssistant({ open, onOpenChange }: AIAssistantProps) {
             size="icon"
             className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
             disabled={isLoading}
+            aria-label="Send message"
           >
             {isLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
