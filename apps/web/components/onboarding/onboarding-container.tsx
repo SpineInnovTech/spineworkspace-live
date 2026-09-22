@@ -288,7 +288,17 @@ export function OnboardingContainer({
         const res = await fetch("/api/onboarding/tenant", {
           method: "POST",
           headers: { "content-type": "application/json", ...traceHeaders("POST") },
-          body: JSON.stringify({ name: tenant.trim(), email: email.trim() }),
+          body: JSON.stringify({
+            name: tenant.trim(),
+            slug:
+              tenant
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-+|-+$/g, "")
+                .slice(0, 40) || "org",
+            email: email.trim(),
+          }),
         });
         const payload: { error?: string; tenant?: { id: string } } = await res
           .json()
