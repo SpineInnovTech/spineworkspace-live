@@ -119,7 +119,7 @@ export function EntityProjectionView({ destination }: { destination: ProjectionD
   const [projection, setProjection] = useState<ProjectionKind>(destination.projection);
   const [selected, setSelected] = useState<SelectedEntity | null>(null);
 
-  // Derive slug from href: "/projections/inbox" → "inbox"
+  // Derive slug from href: "/workspace/work/inbox" → "inbox"
   const slug = destination.href.split("/").pop() ?? destination.entity ?? "overview";
   const SpecializedWorkbench = SPECIALIZED_VIEWS[slug];
 

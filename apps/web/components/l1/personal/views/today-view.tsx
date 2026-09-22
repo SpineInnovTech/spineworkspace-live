@@ -283,7 +283,7 @@ export function TodayView() {
                   <Calendar className="h-5 w-5" />
                   Upcoming Events
                 </span>
-                <Link href="/sessions">
+                <Link href="/platform/observability">
                   <Button variant="ghost" size="sm">
                     View Calendar
                     <ArrowRight className="h-4 w-4 ml-1" />
@@ -418,13 +418,13 @@ export function TodayView() {
                   CS View
                 </Button>
               </Link>
-              <Link href="/pipeline">
+              <Link href="/workspace/work/sales/pipeline">
                 <Button variant="outline" className="w-full justify-start" size="sm">
                   <Target className="h-4 w-4 mr-2" />
                   Sales View
                 </Button>
               </Link>
-              <Link href="/campaigns">
+              <Link href="/workspace/work/campaigns/dashboard">
                 <Button variant="outline" className="w-full justify-start" size="sm">
                   <FileText className="h-4 w-4 mr-2" />
                   Marketing View

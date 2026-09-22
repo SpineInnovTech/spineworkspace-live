@@ -6,7 +6,13 @@ export async function updateSession(request: NextRequest) {
   const hasDemoSession = isDemoSession(cookieHeader);
 
   // Public routes that don't require authentication
-  const publicRoutes = ["/auth/login", "/auth/sign-up", "/auth/sign-up-success", "/auth/error"];
+  const publicRoutes = [
+    "/login",
+    "/signup",
+    "/auth/callback",
+    "/auth/sign-up-success",
+    "/auth/error",
+  ];
   const isPublicRoute = publicRoutes.some((route) => request.nextUrl.pathname.startsWith(route));
 
   // Auto-set demo session cookie if not present
@@ -21,8 +27,11 @@ export async function updateSession(request: NextRequest) {
     });
   }
 
-  // Redirect auth pages to home - no login needed
-  if (request.nextUrl.pathname.startsWith("/auth/")) {
+  // Redirect legacy auth pages to home - no login needed
+  if (
+    request.nextUrl.pathname.startsWith("/auth/") &&
+    !request.nextUrl.pathname.startsWith("/auth/callback")
+  ) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     return NextResponse.redirect(url);
@@ -31,7 +40,7 @@ export async function updateSession(request: NextRequest) {
   // If user is not logged in and trying to access protected routes
   if (!hasDemoSession && !isPublicRoute) {
     const url = request.nextUrl.clone();
-    url.pathname = "/auth/login";
+    url.pathname = "/login";
     return NextResponse.redirect(url);
   }
 

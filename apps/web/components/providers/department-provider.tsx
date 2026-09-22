@@ -166,7 +166,7 @@ export function DepartmentProvider({
       slug: profile.projectionId,
       workViews: profile.navigation.work.map((view) => ({
         ...view,
-        href: `/workspace/work/${view.path}`,
+        href: `/workspace/work/${profile.projectionId}/${view.path}`,
         icon: "Grid",
       })),
       profile,

@@ -567,7 +567,7 @@ export function BizOpsDashboard() {
           {MODULES.map(({ id, label, icon: Icon, color }) => (
             <button
               key={id}
-              onClick={() => router.replace(`/app/work/${id}`)}
+              onClick={() => router.replace(`/workspace/work/${id}`)}
               className="flex flex-col items-center gap-2 p-3 bg-card border border-border rounded-lg hover:shadow-sm hover:border-primary/30 transition group"
             >
               <div

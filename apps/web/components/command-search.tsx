@@ -55,9 +55,9 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
 
   // Static settings items (always shown)
   const staticSettings = [
-    { icon: User, title: "Profile", path: "/settings", type: "setting" },
-    { icon: Link2, title: "Integrations", path: "/integrations", type: "setting" },
-    { icon: CreditCard, title: "Billing", path: "/settings", type: "setting" },
+    { icon: User, title: "Profile", path: "/admin/organizations", type: "setting" },
+    { icon: Link2, title: "Integrations", path: "/platform/integrations", type: "setting" },
+    { icon: CreditCard, title: "Billing", path: "/admin/organizations", type: "setting" },
   ];
 
   const hasResults =
@@ -116,7 +116,7 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
                     <button
                       key={item.id || idx}
                       className="w-full flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-muted transition-colors text-left"
-                      onClick={() => navigateTo("/metrics")}
+                      onClick={() => navigateTo("/workspace/work/business-intelligence/metrics")}
                     >
                       <TrendingUp className="h-4 w-4 text-primary" />
                       <div className="flex-1">

@@ -9,7 +9,12 @@
 import type { GovernanceDecisionOutcome } from "@integratewise/capability";
 import { useRef, useState, type ElementRef, type KeyboardEvent, type ReactNode } from "react";
 import type { ActiveContextBundle } from "@integratewise/context-contracts";
-import type { ResolvedProjectionProfile, ResolvedWorkView } from "@integratewise/workbench-config";
+import type {
+  ResolvedBindingDescriptor,
+  ResolvedProjectionProfile,
+  ResolvedWorkView,
+} from "@integratewise/workbench-config";
+import type { CanvasBlockDefinition } from "@/lib/projection-registry/types";
 
 import { ProjectionDataProvider } from "@/lib/hooks/use-hydrate-projection";
 import { DomainViewAdapter } from "@/components/domain-views/domain-view-adapter";
@@ -721,6 +726,123 @@ export function DomainViewShell({
     }
 
     if (mode === "canvas") {
+      // Manifest-declared canvas blocks (ViewManifest.canvas) — carried from
+      // the registry the server resolved this view from; each block maps to
+      // its authorized payload family. Empty families render honest notes,
+      // never fabricated data.
+      const manifestView = getProjectionOrNull(profile.projectionId)?.views.find(
+        (candidate) => candidate.id === view.id || candidate.path === view.path
+      );
+      const declaredBlocks = manifestView?.canvas ?? [];
+
+      const emptyBlockData = (label: string): ReactNode => (
+        <p className="text-[11px] text-muted-foreground italic">
+          No authorized {label} returned for this view.
+        </p>
+      );
+
+      const canvasBlockContent = (block: CanvasBlockDefinition): ReactNode => {
+        switch (block.type) {
+          case "metric":
+          case "chart": {
+            const metrics = view.metrics ?? [];
+            return metrics.length > 0 ? (
+              <ul className="space-y-1">
+                {metrics.slice(0, 6).map((metric) => (
+                  <li key={metric.id} className="flex items-center justify-between text-xs">
+                    <span className="text-foreground">{metric.label}</span>
+                    <span className="text-[10px] uppercase text-muted-foreground">
+                      {metric.format ?? metric.source}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              emptyBlockData("metrics")
+            );
+          }
+          case "table": {
+            const records = payload.workbench.entities[view.entity] ?? entities;
+            return records.length > 0 ? (
+              <ul className="space-y-1">
+                {records.slice(0, 6).map((entity) => (
+                  <li key={entity.id} className="flex items-center justify-between text-xs">
+                    <span className="text-foreground">{entity.name}</span>
+                    <span className="text-[10px] uppercase text-muted-foreground">
+                      {entity.status ?? entity.entity_type}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              emptyBlockData("records")
+            );
+          }
+          case "timeline": {
+            return payload.workbench.timeline.length > 0 ? (
+              <ul className="space-y-1">
+                {payload.workbench.timeline.slice(0, 6).map((event) => (
+                  <li key={event.id} className="flex items-center justify-between text-xs">
+                    <span className="text-foreground">{event.title}</span>
+                    <span className="text-[10px] text-muted-foreground">{event.timestamp}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              emptyBlockData("timeline events")
+            );
+          }
+          case "signals": {
+            return payload.workbench.signals.length > 0 ? (
+              <ul className="space-y-1">
+                {payload.workbench.signals.slice(0, 6).map((signal) => (
+                  <li key={signal.id} className="flex items-center justify-between text-xs">
+                    <span className="text-foreground">{signal.title}</span>
+                    <span className="text-[10px] uppercase text-muted-foreground">
+                      {signal.severity}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              emptyBlockData("signals")
+            );
+          }
+          case "notes": {
+            const topics = payload.workbench.knowledge.topic_summaries;
+            return topics.length > 0 ? (
+              <ul className="space-y-1">
+                {topics.slice(0, 4).map((topic, index) => (
+                  <li key={index} className="text-xs text-muted-foreground">
+                    {typeof topic === "string" ? topic : JSON.stringify(topic)}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              emptyBlockData("knowledge topics")
+            );
+          }
+          case "twin": {
+            return profile.interactionPolicy.controls.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {profile.interactionPolicy.controls.map((control) => (
+                  <span
+                    key={control.id}
+                    className="rounded-full border px-2 py-0.5 text-[10px] font-medium text-foreground"
+                  >
+                    {control.label}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              emptyBlockData("Twin controls")
+            );
+          }
+          default:
+            return null;
+        }
+      };
+
       const generatedNodes: CanvasNode[] = [];
       const currentX = 60;
       const currentY = 80;
@@ -807,6 +929,30 @@ export function DomainViewShell({
               })
             }
           />
+
+          {declaredBlocks.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Declared Canvas Blocks
+              </h3>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {declaredBlocks.map((block) => (
+                  <article
+                    key={block.id}
+                    className="rounded-lg border bg-card p-4 space-y-2 shadow-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <h4 className="font-medium text-sm">{block.title}</h4>
+                      <span className="rounded bg-muted px-2 py-0.5 text-[10px] uppercase font-mono text-muted-foreground">
+                        {block.type}
+                      </span>
+                    </div>
+                    {canvasBlockContent(block)}
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
 
           {payload.workbench.signals.length > 0 && (
             <div className="space-y-3">
@@ -921,47 +1067,94 @@ export function DomainViewShell({
     }
 
     if (mode === "execution") {
+      // Manifest-declared bindings resolved for this projection — already
+      // permission-filtered by the server profile. Rendered as embedded
+      // sections of the execution surface, never navigation entries.
+      const bindingSection = (title: string, bindings: ResolvedBindingDescriptor[]) =>
+        bindings.length === 0 ? null : (
+          <div className="space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {title} ({bindings.length})
+            </h3>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {bindings.map((binding) => (
+                <article
+                  key={binding.id}
+                  className="rounded-lg border bg-card p-4 space-y-2 shadow-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="font-medium text-sm">{binding.label}</h2>
+                    <div className="flex items-center gap-1.5">
+                      {binding.trigger && (
+                        <span className="rounded bg-muted px-2 py-0.5 text-[10px] uppercase font-mono text-muted-foreground">
+                          {binding.trigger}
+                        </span>
+                      )}
+                      <span className="rounded bg-muted px-2 py-0.5 text-[10px] uppercase font-mono text-muted-foreground">
+                        {binding.execution.kind === "executable_binding"
+                          ? "Executable"
+                          : "Declared"}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{binding.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        );
+
       return (
         <div className="space-y-4">
           {payload.workbench.capabilities.length === 0 &&
-          payload.workbench.twinContext.recent_proposals.length === 0 ? (
+          payload.workbench.twinContext.recent_proposals.length === 0 &&
+          profile.skills.length === 0 &&
+          profile.agents.length === 0 &&
+          profile.workflows.length === 0 &&
+          profile.pipelines.length === 0 ? (
             <HonestState name="Empty execution surface">
-              No authorized capabilities or pending proposals were returned.
+              No authorized capabilities, bindings, or pending proposals were returned.
             </HonestState>
           ) : (
             <div className="space-y-4">
-              {/* MCP & Platform Tool Pool Strip */}
-              <div className="rounded-lg border bg-muted/20 p-4 space-y-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Tool Capabilities & MCP Pool
-                  </h4>
-                  <span className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                    MCP Runtime Active
-                  </span>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Governed tool execution via native MCP (Claude, Cursor, ChatGPT) and Spine
-                  subagents under tenant policy constraints.
-                </p>
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {[
-                    "Claude (MCP native)",
-                    "Cursor IDE",
-                    "ChatGPT Plugin",
-                    "Spine Ingestion",
-                    "REST Gateway",
-                  ].map((proto) => (
-                    <span
-                      key={proto}
-                      className="rounded-full bg-background border px-2.5 py-0.5 text-[11px] font-mono text-foreground"
-                    >
-                      {proto}
+              {/* Twin OODA surface — the resolved interaction policy, embedded
+                  in Work. The Twin stays contextual; controls appear only in
+                  the slots each owner offers. */}
+              {profile.interactionPolicy.controls.length > 0 && (
+                <div className="rounded-lg border bg-muted/20 p-4 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Twin — Contextual Controls
+                    </h4>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          profile.interactionPolicy.twinState === "material_signal"
+                            ? "bg-amber-500 animate-pulse"
+                            : "bg-muted-foreground/50"
+                        }`}
+                      />
+                      {profile.interactionPolicy.twinState === "material_signal"
+                        ? "Material signal"
+                        : "Silent"}
                     </span>
-                  ))}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    The Twin observes this projection and acts only through these controls, offered
+                    contextually on the work — never a sidebar destination.
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {profile.interactionPolicy.controls.map((control) => (
+                      <span
+                        key={control.id}
+                        className="rounded-full bg-background border px-2.5 py-0.5 text-[11px] font-medium text-foreground"
+                      >
+                        {control.label}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {payload.workbench.capabilities.length > 0 && (
                 <div className="space-y-3">
@@ -1017,6 +1210,11 @@ export function DomainViewShell({
                   </div>
                 </div>
               )}
+
+              {bindingSection("Twin Skills", profile.skills)}
+              {bindingSection("Agents", profile.agents)}
+              {bindingSection("Workflows", profile.workflows)}
+              {bindingSection("Pipelines", profile.pipelines)}
 
               {payload.workbench.twinContext.recent_proposals.length > 0 && (
                 <div className="space-y-3">

@@ -12,7 +12,7 @@ export default async function AdminPage() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/auth/login?redirect=/admin");
+    redirect("/login?redirect=/admin");
   }
 
   const isAdminUser = await isAdmin(user.email!);

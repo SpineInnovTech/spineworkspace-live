@@ -31,6 +31,13 @@ export interface ProjectionRouteLoaderInput {
   requestHeaders: Headers;
   gatewayOrigin?: string;
   fetcher?: typeof fetch;
+  /**
+   * Projection asserted by a /workspace/work/{projectionId}/{viewPath} route.
+   * The projection is authority-bound, never path-selected — a mismatch
+   * between the path label and the resolved profile is forbidden, not
+   * a hint.
+   */
+  projectionId?: string;
 }
 
 const forwardedSessionHeaders = ["authorization", "cookie", "x-correlation-id"] as const;
@@ -142,6 +149,7 @@ export async function loadProjectionRoute({
   requestHeaders,
   gatewayOrigin,
   fetcher = fetch,
+  projectionId,
 }: ProjectionRouteLoaderInput): Promise<ProjectionRouteResult> {
   const requestOrigin = configuredGatewayOrigin(gatewayOrigin);
   if (!requestOrigin) {
@@ -174,6 +182,12 @@ export async function loadProjectionRoute({
     view.path !== viewPath
   ) {
     return { status: "not_found", message: "The selected server Work view was not found." };
+  }
+  if (projectionId && profile.projectionId !== projectionId) {
+    return {
+      status: "forbidden",
+      message: "The requested projection does not match the resolved server authority.",
+    };
   }
 
   const composeUrl = new URL(
@@ -220,7 +234,7 @@ export async function loadProjectionRoute({
           requestedScopes: ["entity", "evidence", "capabilities"],
           relationshipDepth: 1,
           returnState: {
-            route: `/workspace/work/${view.path}`,
+            route: `/workspace/work/${profile.projectionId}/${view.path}`,
             projectionId: profile.projectionId,
             selectionId: profile.dimensions.activeEntityId,
             // The selected entity is the contextual owner. It comes from the

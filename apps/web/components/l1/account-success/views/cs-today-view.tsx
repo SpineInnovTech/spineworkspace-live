@@ -373,7 +373,7 @@ export function CSTodayView() {
                   {" \u2014 health scores below 60."}
                 </p>
                 <button
-                  onClick={() => router.replace("/workspace/work/at-risk")}
+                  onClick={() => router.replace("/workspace/work/account-success/at-risk")}
                   className="text-sm font-medium text-iw-red hover:text-iw-red"
                 >
                   Review Now →
@@ -413,7 +413,7 @@ export function CSTodayView() {
                   {" \u2014 proactive outreach needed."}
                 </p>
                 <button
-                  onClick={() => router.replace("/workspace/work/renewals")}
+                  onClick={() => router.replace("/workspace/work/account-success/renewals")}
                   className="text-sm font-medium text-iw-gold hover:text-iw-gold"
                 >
                   View Renewals →

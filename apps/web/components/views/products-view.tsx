@@ -179,7 +179,7 @@ export function ProductsView() {
             />
           </div>
           <Button size="sm" className="h-9 shrink-0" asChild>
-            <Link href="/sales">
+            <Link href="/workspace/work/sales/dashboard">
               <ShoppingCart className="h-4 w-4 mr-1.5" />
               Sales Hub
             </Link>

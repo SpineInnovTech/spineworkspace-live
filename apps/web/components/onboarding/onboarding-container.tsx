@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useReducer, useState } from "react";
+import { useEffect, useMemo, useReducer, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getDataProvider } from "@/lib/data";
 import { traceHeaders } from "@/lib/trace";
@@ -9,8 +9,16 @@ import {
   currentStepId,
   isStepUnlocked,
   onboardingReducer,
+  resumeOnboarding,
 } from "@/lib/onboarding/state-machine";
-import { ONBOARDING_STEPS, onboardingStepMeta } from "@/lib/onboarding/steps";
+import {
+  ONBOARDING_STEP_ORDER,
+  ONBOARDING_STEPS,
+  onboardingStepMeta,
+  type OnboardingStepId,
+} from "@/lib/onboarding/steps";
+import { onboardingRouteForStep, onboardingRouteSegmentForStep } from "@/lib/onboarding/routes";
+import type { OnboardingServerState } from "@/lib/onboarding/server-state";
 import { OnboardingLayout } from "./layout";
 import {
   IdentityStep,
@@ -34,6 +42,14 @@ interface OnboardingContainerProps {
   initialEmail?: string;
   /** Plugin-install / SSO entry: tenant already provisioned — confirm, not create. */
   existingTenant?: string | null;
+  /**
+   * Frozen step id the canonical /onboarding/<segment> route opened on. The
+   * machine bounds it by progress — a gated segment lands on the first
+   * incomplete step and the URL re-syncs to its own segment.
+   */
+  routeStep?: OnboardingStepId;
+  /** Return destination forwarded by the workspace guard (?next=). */
+  nextPath?: string | null;
 }
 
 /**
@@ -49,9 +65,12 @@ export function OnboardingContainer({
   initialName = "",
   initialEmail = "",
   existingTenant = null,
+  routeStep,
+  nextPath = null,
 }: OnboardingContainerProps) {
   const router = useRouter();
   const [machine, dispatch] = useReducer(onboardingReducer, undefined, createOnboardingState);
+  const [restored, setRestored] = useState(false);
 
   // Form state
   const [name, setName] = useState(initialName);
@@ -72,6 +91,72 @@ export function OnboardingContainer({
   const [stepError, setStepError] = useState<string | null>(null);
   const [connectedIds, setConnectedIds] = useState<string[]>([]);
   const [preferences, setPreferences] = useState<ConfigurePreferences | null>(null);
+
+  // Restore persisted onboarding state once on mount: resume the machine at
+  // the first incomplete step, then open the routed step when progress allows
+  // (the reducer's goto bound enforces gating). Form fields prefill from the
+  // persisted profile so a resumed flow never re-asks known answers.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/onboarding/state", { headers: traceHeaders("GET") });
+        const body = (await res.json().catch(() => null)) as {
+          state?: OnboardingServerState | null;
+        } | null;
+        const persisted = body?.state ?? null;
+        if (cancelled) return;
+        const completedIds = ONBOARDING_STEP_ORDER.filter(
+          (id) => persisted?.steps?.[id]?.completed || persisted?.steps?.[id]?.skipped
+        );
+        dispatch({ type: "restore", state: resumeOnboarding(completedIds) });
+        if (routeStep) dispatch({ type: "goto", step: routeStep });
+        const profile = (persisted?.profile ?? {}) as Record<string, unknown>;
+        if (typeof profile.name === "string" && profile.name) setName(profile.name);
+        if (typeof profile.email === "string" && profile.email) setEmail(profile.email);
+        if (typeof profile.role === "string") setRole(profile.role as Role);
+        if (typeof profile.department === "string") {
+          setDepartment(profile.department as Department);
+        }
+        if (typeof profile.industry === "string") setIndustry(profile.industry as Industry);
+        if (typeof persisted?.tenantId === "string" && persisted.tenantId) {
+          setServerTenantId(persisted.tenantId);
+        }
+        if (typeof profile.connectedConnectors === "string") {
+          setConnectedIds(profile.connectedConnectors.split(",").filter(Boolean));
+        }
+        if (profile.governancePosture || profile.projectionDepth || profile.primaryDomain) {
+          setPreferences({
+            governancePosture:
+              (profile.governancePosture as ConfigurePreferences["governancePosture"]) ??
+              "standard",
+            projectionDepth:
+              (profile.projectionDepth as ConfigurePreferences["projectionDepth"]) ?? "standard",
+            primaryDomain:
+              typeof profile.primaryDomain === "string" ? profile.primaryDomain : undefined,
+          });
+        }
+      } catch {
+        // Fail-soft: a missing or unreadable record means a fresh flow.
+      } finally {
+        if (!cancelled) setRestored(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Runs once on mount — routeStep only seeds the initial landing step.
+  }, []);
+
+  // Keep the URL on the canonical segment of the step the machine is actually
+  // showing (gated deep-links re-route to the reachable segment).
+  useEffect(() => {
+    if (!restored || !routeStep) return;
+    const expected = onboardingRouteSegmentForStep(step);
+    if (expected !== onboardingRouteSegmentForStep(routeStep)) {
+      router.replace(onboardingRouteForStep(step));
+    }
+  }, [restored, step, routeStep, router]);
 
   /** Persist onboarding progress to the signed server state (D2). */
   const persistState = async (partial: {
@@ -143,37 +228,6 @@ export function OnboardingContainer({
     }
   };
 
-  function getDomainRouteForRole(role: Role | null): string {
-    switch (role) {
-      case "founder":
-        return "/founder";
-      case "sales-rep":
-      case "sales-manager":
-        return "/sales";
-      case "revops":
-        return "/revops";
-      case "cs-manager":
-      case "support":
-        return "/customer-success";
-      case "marketing":
-        return "/marketing";
-      case "finance":
-        return "/finance";
-      case "operations":
-        return "/operations";
-      case "product":
-        return "/products";
-      case "engineering":
-        return "/engineering";
-      case "admin":
-        return "/admin";
-      case "hr":
-      case "legal":
-      default:
-        return "/workspace";
-    }
-  }
-
   const finalizeOnboarding = async () => {
     setIsSubmitting(true);
     try {
@@ -209,7 +263,7 @@ export function OnboardingContainer({
         metadata: { role, department, industry, primaryDomain: targetDomain },
       });
 
-      router.push(targetDomain);
+      router.push(nextPath ?? targetDomain);
     } catch (error) {
       console.error("[v0] Onboarding submission error:", error);
       setIsSubmitting(false);
@@ -302,6 +356,14 @@ export function OnboardingContainer({
     dispatch({ type: "next" });
   };
 
+  if (!restored) {
+    return (
+      <div role="status" className="flex min-h-[40vh] items-center justify-center">
+        <p className="text-sm text-muted-foreground">Restoring your onboarding progress…</p>
+      </div>
+    );
+  }
+
   return (
     <OnboardingLayout
       steps={layoutSteps}
@@ -388,11 +450,13 @@ export function OnboardingContainer({
           <div>
             <h2 className="text-xl font-semibold">Resolve accounts and capabilities</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Existing account routes and governed capabilities will be reused before anything new is connected.
+              Existing account routes and governed capabilities will be reused before anything new
+              is connected.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-            Capability resolution is staged for the connected estate. Continue to keep this decision explicit in the onboarding record.
+            Capability resolution is staged for the connected estate. Continue to keep this decision
+            explicit in the onboarding record.
           </div>
         </div>
       )}
@@ -462,11 +526,13 @@ export function OnboardingContainer({
           <div>
             <h2 className="text-xl font-semibold">Your common workbench is ready</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              The shared workspace is now the stable surface for governed work. Your projection resolves continuously from your role, work, context, policy, and capabilities.
+              The shared workspace is now the stable surface for governed work. Your projection
+              resolves continuously from your role, work, context, policy, and capabilities.
             </p>
           </div>
           <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-sm text-muted-foreground">
-            Business context, personal context, and memory remain separate while working from the same Spine.
+            Business context, personal context, and memory remain separate while working from the
+            same Spine.
           </div>
         </div>
       )}

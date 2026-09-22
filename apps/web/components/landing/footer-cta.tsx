@@ -108,13 +108,16 @@ export function FooterCTA() {
             <Link href="/#how-it-works" className="hover:text-foreground transition-colors">
               How It Works
             </Link>
-            <Link href="/workbenches" className="hover:text-foreground transition-colors">
+            <Link href="/workspace" className="hover:text-foreground transition-colors">
               Workbenches
             </Link>
-            <Link href="/customer-success" className="hover:text-foreground transition-colors">
+            <Link
+              href="/workspace/work/account-success/dashboard"
+              className="hover:text-foreground transition-colors"
+            >
               Solutions
             </Link>
-            <Link href="/integrations" className="hover:text-foreground transition-colors">
+            <Link href="/platform/integrations" className="hover:text-foreground transition-colors">
               Integrations
             </Link>
             <Link href="/platform" className="hover:text-foreground transition-colors">

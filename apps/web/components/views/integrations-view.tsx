@@ -168,7 +168,7 @@ export function IntegrationsView() {
       });
       mutateConnectors();
       // Clean URL
-      window.history.replaceState({}, "", "/integrations");
+      window.history.replaceState({}, "", "/platform/integrations");
     }
 
     if (error) {
@@ -177,7 +177,7 @@ export function IntegrationsView() {
         description: `Failed to connect: ${error.replace(/_/g, " ")}`,
         variant: "destructive",
       });
-      window.history.replaceState({}, "", "/integrations");
+      window.history.replaceState({}, "", "/platform/integrations");
     }
   }, [searchParams, mutateConnectors]);
 

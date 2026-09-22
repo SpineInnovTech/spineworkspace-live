@@ -18,7 +18,7 @@ const PLANS = [
     period: "",
     description: "Connect your first application and activate your Workbench.",
     cta: "Activate Workspace",
-    ctaHref: "/sign-up",
+    ctaHref: "/signup",
     highlight: false,
     features: [
       "1 connected application",
@@ -42,7 +42,7 @@ const PLANS = [
     period: "/seat/mo",
     description: "Assign the heavy lifting. Govern every action.",
     cta: "Start Free Trial",
-    ctaHref: "/sign-up",
+    ctaHref: "/signup",
     highlight: true,
     badge: "Most popular",
     features: [
@@ -70,7 +70,7 @@ const PLANS = [
     period: "",
     description: "Deploy the Spine Network across your entire organization.",
     cta: "Talk to Us",
-    ctaHref: "/sign-up",
+    ctaHref: "/signup",
     highlight: false,
     features: [
       "Unlimited connected applications",
@@ -149,13 +149,13 @@ export default function PricingPage() {
               Platform
             </Link>
             <Link
-              href="/workbenches"
+              href="/workspace"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               Solutions
             </Link>
             <Link
-              href="/capabilities"
+              href="/platform/capabilities"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               Integrations
@@ -166,14 +166,14 @@ export default function PricingPage() {
           </div>
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" asChild>
-              <Link href="/sign-in">Sign In</Link>
+              <Link href="/login">Sign In</Link>
             </Button>
             <Button
               size="sm"
               className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
               asChild
             >
-              <Link href="/sign-up">Activate Workspace</Link>
+              <Link href="/signup">Activate Workspace</Link>
             </Button>
           </div>
         </div>
@@ -323,7 +323,7 @@ export default function PricingPage() {
             className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-10"
             asChild
           >
-            <Link href="/sign-up">Activate Workspace</Link>
+            <Link href="/signup">Activate Workspace</Link>
           </Button>
         </div>
       </section>

@@ -124,13 +124,13 @@ export default function PlatformPage() {
               Spine Network
             </Link>
             <Link
-              href="/workbenches"
+              href="/workspace"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               Solutions
             </Link>
             <Link
-              href="/capabilities"
+              href="/platform/capabilities"
               className="text-muted-foreground hover:text-foreground transition-colors"
             >
               Integrations
@@ -144,14 +144,14 @@ export default function PlatformPage() {
           </div>
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" asChild>
-              <Link href="/sign-in">Sign In</Link>
+              <Link href="/login">Sign In</Link>
             </Button>
             <Button
               size="sm"
               className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
               asChild
             >
-              <Link href="/sign-up">Activate Workspace</Link>
+              <Link href="/signup">Activate Workspace</Link>
             </Button>
           </div>
         </div>
@@ -311,7 +311,7 @@ export default function PlatformPage() {
               className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
               asChild
             >
-              <Link href="/sign-up">
+              <Link href="/signup">
                 Activate Workspace <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>

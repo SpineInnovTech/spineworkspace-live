@@ -196,7 +196,7 @@ export function AccountSuccessDashboard({ domain }: { domain?: string } = {}) {
         ].map((a) => (
           <button
             key={a.label}
-            onClick={() => router.replace(`/app/work/${a.path}`)}
+            onClick={() => router.replace(`/workspace/work/${a.path}`)}
             className="flex items-center gap-1.5 px-3 py-2 text-xs rounded-lg bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors whitespace-nowrap"
             style={{ fontWeight: 500 }}
           >

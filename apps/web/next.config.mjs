@@ -15,9 +15,18 @@ const nextConfig = {
   },
   async redirects() {
     return [
-      // Single Surface Law (§11.2) — Collapse duplicate namespaces into canonical /workspace and /projections
+      // Single Surface Law (§11.2) — Collapse duplicate namespaces into canonical /workspace
       { source: "/workbench", destination: "/workspace", permanent: true },
       { source: "/workbenches", destination: "/workspace", permanent: true },
+      { source: "/app", destination: "/workspace", permanent: true },
+      { source: "/app/:path*", destination: "/workspace", permanent: true },
+
+      // Identity Plane (§4) — canonical auth entries are /login, /signup and
+      // /auth/callback; every legacy auth path reconciles here.
+      { source: "/sign-in", destination: "/login", permanent: true },
+      { source: "/sign-up", destination: "/signup", permanent: true },
+      { source: "/auth/login", destination: "/login", permanent: true },
+      { source: "/auth/sign-up", destination: "/signup", permanent: true },
 
       // Workspace route consolidation — common Workbench surfaces moved from
       // root-level paths to /workspace/* (tranche after #199).
@@ -44,38 +53,99 @@ const nextConfig = {
         destination: "/workspace/accounts/:accountId",
         permanent: true,
       },
+      {
+        source: "/brainstorming",
+        destination: "/workspace/personal/brainstorming",
+        permanent: true,
+      },
+      { source: "/tasks", destination: "/workspace/tasks", permanent: true },
       { source: "/work", destination: "/workspace", permanent: true },
       { source: "/work/:path*", destination: "/workspace/work/:path*", permanent: true },
 
-      // Tranche 4 — Legacy route consolidation. Redirect duplicate/legacy
-      // routes to their canonical equivalents. Legacy page files are NOT
-      // deleted — only redirected. Deletion is a separate future tranche.
-      { source: "/tenant-landing", destination: "/", permanent: true },
-      { source: "/login", destination: "/sign-in", permanent: true },
-      { source: "/auth/login", destination: "/sign-in", permanent: true },
-      { source: "/app/work/dashboard", destination: "/workspace", permanent: true },
-      { source: "/app/admin/connectors", destination: "/platform/integrations", permanent: true },
-
-      // Domain-as-Route normalization (§8.5, §11.5) — Redirect hardcoded department paths to projection lenses
-      { source: "/sales", destination: "/projections/sales", permanent: true },
-      { source: "/finance", destination: "/projections/finance", permanent: true },
-      { source: "/operations", destination: "/projections/operations", permanent: true },
+      // Department-route collapse — legacy top-level shells are Work
+      // projections. Canonical form: /workspace/work/{projectionId}/{viewPath}
+      // (HOST_TO_PROJECTION / projection-registry resolution).
       {
-        source: "/customer-success",
-        destination: "/projections/customer-success",
+        source: "/founder",
+        destination: "/workspace/work/founder/company-overview",
         permanent: true,
       },
-      { source: "/founder", destination: "/projections/founder", permanent: true },
-      { source: "/marketing", destination: "/projections/marketing", permanent: true },
-      { source: "/content", destination: "/projections/content", permanent: true },
-      { source: "/campaigns", destination: "/projections/campaigns", permanent: true },
-      { source: "/deals", destination: "/projections/deals", permanent: true },
-      { source: "/leads", destination: "/projections/leads", permanent: true },
-      { source: "/clients", destination: "/projections/clients", permanent: true },
-      { source: "/tasks", destination: "/workspace/tasks", permanent: true },
-      { source: "/pipeline", destination: "/projections/pipeline", permanent: true },
-      { source: "/projects", destination: "/projections/projects", permanent: true },
-      { source: "/metrics", destination: "/projections/metrics", permanent: true },
+      { source: "/sales", destination: "/workspace/work/sales/dashboard", permanent: true },
+      {
+        source: "/customer-success",
+        destination: "/workspace/work/account-success/dashboard",
+        permanent: true,
+      },
+      { source: "/marketing", destination: "/workspace/work/marketing/dashboard", permanent: true },
+      { source: "/finance", destination: "/workspace/work/finance/dashboard", permanent: true },
+      {
+        source: "/operations",
+        destination: "/workspace/work/operations/dashboard",
+        permanent: true,
+      },
+      { source: "/content", destination: "/workspace/work/content/dashboard", permanent: true },
+      { source: "/campaigns", destination: "/workspace/work/campaigns/dashboard", permanent: true },
+      { source: "/products", destination: "/workspace/work/product/dashboard", permanent: true },
+      { source: "/projects", destination: "/workspace/work/operations/projects", permanent: true },
+      { source: "/leads", destination: "/workspace/work/sales/leads", permanent: true },
+      { source: "/deals", destination: "/workspace/work/sales/deals", permanent: true },
+      { source: "/clients", destination: "/workspace/work/sales/clients", permanent: true },
+      {
+        source: "/clients/:id",
+        destination: "/workspace/work/sales/clients",
+        permanent: true,
+      },
+      { source: "/pipeline", destination: "/workspace/work/sales/pipeline", permanent: true },
+      {
+        source: "/metrics",
+        destination: "/workspace/work/business-intelligence/metrics",
+        permanent: true,
+      },
+      {
+        source: "/strategy",
+        destination: "/workspace/work/founder/strategic-hub",
+        permanent: true,
+      },
+      {
+        source: "/technology",
+        destination: "/workspace/work/productengineering/dashboard",
+        permanent: true,
+      },
+      { source: "/website", destination: "/workspace/work/marketing/website", permanent: true },
+      {
+        source: "/evidence",
+        destination: "/workspace/work/book-of-records/dashboard",
+        permanent: true,
+      },
+
+      // Legacy standalone work shell — slugs were view paths; the SpineWorkspace
+      // shell resolves them under /workspace/work/*.
+      {
+        source: "/projections/:slug",
+        destination: "/workspace/work/:slug",
+        permanent: true,
+      },
+
+      // Platform / administration duplicates — the canonical zones already live
+      // under /platform/* and /admin/*.
+      { source: "/integrations", destination: "/platform/integrations", permanent: true },
+      { source: "/platform/connectors", destination: "/platform/integrations", permanent: true },
+      { source: "/capabilities", destination: "/platform/capabilities", permanent: true },
+      { source: "/knowledge", destination: "/platform/knowledge", permanent: true },
+      { source: "/knowledge/:path*", destination: "/platform/knowledge", permanent: true },
+      { source: "/mcp", destination: "/platform/mcp", permanent: true },
+      { source: "/data-sources", destination: "/platform/integrations", permanent: true },
+      { source: "/data-flow", destination: "/platform/observability", permanent: true },
+      { source: "/services", destination: "/platform/observability", permanent: true },
+      { source: "/sessions", destination: "/platform/observability", permanent: true },
+      { source: "/architecture", destination: "/platform/observability", permanent: true },
+      { source: "/agents", destination: "/platform/automation", permanent: true },
+      { source: "/settings", destination: "/admin/organizations", permanent: true },
+      { source: "/administration", destination: "/admin/organizations", permanent: true },
+      { source: "/administration/:path*", destination: "/admin/:path*", permanent: true },
+
+      // Tranche 4 — Legacy route consolidation leftovers.
+      { source: "/tenant-landing", destination: "/", permanent: true },
     ];
   },
 };

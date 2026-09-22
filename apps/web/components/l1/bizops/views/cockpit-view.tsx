@@ -320,7 +320,7 @@ export function CockpitView() {
             change={12}
             trend="up"
             icon={DollarSign}
-            href="/metrics"
+            href="/workspace/work/business-intelligence/metrics"
             loading={isLoading}
             showChart
           />
@@ -330,7 +330,7 @@ export function CockpitView() {
             change={8}
             trend="up"
             icon={Target}
-            href="/pipeline"
+            href="/workspace/work/sales/pipeline"
             loading={isLoading}
             showChart
           />
@@ -340,14 +340,14 @@ export function CockpitView() {
             change={5}
             trend="up"
             icon={Building2}
-            href="/clients"
+            href="/workspace/work/sales/clients"
             loading={isLoading}
           />
           <LiveKPI
             label="Open Deals"
             value={String(activeDeals || 4)}
             icon={BarChart3}
-            href="/deals"
+            href="/workspace/work/sales/deals"
             loading={isLoading}
           />
           <LiveKPI
@@ -361,7 +361,7 @@ export function CockpitView() {
             label="Active Projects"
             value={String(activeProjects || 3)}
             icon={FolderKanban}
-            href="/projects"
+            href="/workspace/work/operations/projects"
             loading={isLoading}
           />
         </div>
@@ -450,7 +450,10 @@ export function CockpitView() {
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium flex items-center justify-between">
                     <span>Pipeline Stages</span>
-                    <Link href="/pipeline" className="text-xs text-primary hover:underline">
+                    <Link
+                      href="/workspace/work/sales/pipeline"
+                      className="text-xs text-primary hover:underline"
+                    >
                       View all
                     </Link>
                   </CardTitle>
@@ -480,7 +483,10 @@ export function CockpitView() {
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium flex items-center justify-between">
                     <span>Team Utilization</span>
-                    <Link href="/metrics" className="text-xs text-primary hover:underline">
+                    <Link
+                      href="/workspace/work/business-intelligence/metrics"
+                      className="text-xs text-primary hover:underline"
+                    >
                       Details
                     </Link>
                   </CardTitle>
@@ -531,7 +537,7 @@ export function CockpitView() {
                 <QuickAction icon={Target} label="Add Deal" href="/deals?new=true" />
                 <QuickAction icon={Users} label="Add Client" href="/clients?new=true" />
                 <QuickAction icon={Brain} label="IQ Hub" href="/iq-hub" />
-                <QuickAction icon={Calendar} label="Schedule" href="/sessions" />
+                <QuickAction icon={Calendar} label="Schedule" href="/platform/observability" />
                 <QuickAction icon={Mail} label="Compose" href="/campaigns?new=true" />
               </CardContent>
             </Card>

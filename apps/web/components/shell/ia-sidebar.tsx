@@ -170,15 +170,20 @@ export function IASidebar({ compact = false, className }: IASidebarProps) {
               {!compact && (
                 <h2 className="px-3 text-xs font-semibold uppercase text-muted-foreground">Work</h2>
               )}
-              {profile.navigation.work.map((view) => (
-                <ProfileLink
-                  key={view.id}
-                  href={`/workspace/work/${view.path}`}
-                  label={view.label}
-                  active={pathname === `/workspace/work/${view.path}`}
-                  compact={compact}
-                />
-              ))}
+              {profile.navigation.work.map((view) => {
+                const href = profile.projectionId
+                  ? `/workspace/work/${profile.projectionId}/${view.path}`
+                  : `/workspace/work/${view.path}`;
+                return (
+                  <ProfileLink
+                    key={view.id}
+                    href={href}
+                    label={view.label}
+                    active={pathname === href}
+                    compact={compact}
+                  />
+                );
+              })}
             </section>
             {platformItems.length + ecosystemItems.length > 0 && (
               <section aria-label="Platform" className="space-y-1 border-t pt-3">

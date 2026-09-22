@@ -120,24 +120,29 @@ export interface ContextualTwinInvocation {
  * incoming order (stable). This is the ranking surfaces must use instead of
  * recency or screen position.
  */
-export function orderByBusinessPriority(
-  invocations: readonly ContextualTwinInvocation[]
-): ContextualTwinInvocation[] {
-  const rankOf = (invocation: ContextualTwinInvocation): number => {
-    const alignment = invocation.businessAlignment;
+export function orderByBusinessPriority<T>(
+  items: readonly T[],
+  ranker?: (item: T) => number | undefined
+): T[] {
+  const rankOf = (item: T): number => {
+    if (ranker) {
+      const rank = ranker(item);
+      return typeof rank === "number" ? rank : Number.POSITIVE_INFINITY;
+    }
+    const alignment = (item as ContextualTwinInvocation).businessAlignment;
     if (alignment && alignment.chainComplete && typeof alignment.priorityRank === "number") {
       return alignment.priorityRank;
     }
     return Number.POSITIVE_INFINITY;
   };
-  return invocations
-    .map((invocation, index) => ({ invocation, index }))
+  return items
+    .map((item, index) => ({ item, index }))
     .sort((a, b) => {
-      const byRank = rankOf(a.invocation) - rankOf(b.invocation);
+      const byRank = rankOf(a.item) - rankOf(b.item);
       if (byRank !== 0) return byRank;
       return a.index - b.index;
     })
-    .map((entry) => entry.invocation);
+    .map((entry) => entry.item);
 }
 
 function hasControl(

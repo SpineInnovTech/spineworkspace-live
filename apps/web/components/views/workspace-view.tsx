@@ -55,9 +55,9 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       },
     ],
     links: [
-      { label: "Strategic Hub", href: "/strategy" },
-      { label: "Metrics Dashboard", href: "/metrics" },
-      { label: "Evidence", href: "/evidence" },
+      { label: "Strategic Hub", href: "/workspace/work/founder/strategic-hub" },
+      { label: "Metrics Dashboard", href: "/workspace/work/business-intelligence/metrics" },
+      { label: "Evidence", href: "/workspace/work/book-of-records/dashboard" },
     ],
   },
   sales: {
@@ -75,9 +75,9 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       },
     ],
     links: [
-      { label: "Leads", href: "/leads" },
-      { label: "Pipeline", href: "/pipeline" },
-      { label: "Deals", href: "/deals" },
+      { label: "Leads", href: "/workspace/work/sales/leads" },
+      { label: "Pipeline", href: "/workspace/work/sales/pipeline" },
+      { label: "Deals", href: "/workspace/work/sales/deals" },
     ],
   },
   marketing: {
@@ -99,9 +99,9 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       { label: "Campaigns Live", value: "6", detail: "across channels" },
     ],
     links: [
-      { label: "Content Library", href: "/content" },
-      { label: "Campaigns", href: "/campaigns" },
-      { label: "Website Manager", href: "/website" },
+      { label: "Content Library", href: "/workspace/work/content/dashboard" },
+      { label: "Campaigns", href: "/workspace/work/campaigns/dashboard" },
+      { label: "Website Manager", href: "/workspace/work/marketing/website" },
     ],
   },
   operations: {
@@ -124,8 +124,8 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
     ],
     links: [
       { label: "Tasks", href: "/workspace/tasks" },
-      { label: "Projects", href: "/projects" },
-      { label: "Data Flow", href: "/data-flow" },
+      { label: "Projects", href: "/workspace/work/operations/projects" },
+      { label: "Data Flow", href: "/platform/observability" },
     ],
   },
   technology: {
@@ -152,9 +152,9 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       },
     ],
     links: [
-      { label: "Architecture", href: "/architecture" },
-      { label: "Integrations", href: "/integrations" },
-      { label: "Data Sources", href: "/data-sources" },
+      { label: "Architecture", href: "/platform/observability" },
+      { label: "Integrations", href: "/platform/integrations" },
+      { label: "Data Sources", href: "/platform/integrations" },
     ],
   },
   customer_success: {
@@ -176,8 +176,8 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       },
     ],
     links: [
-      { label: "Clients", href: "/clients" },
-      { label: "Sessions", href: "/sessions" },
+      { label: "Clients", href: "/workspace/work/sales/clients" },
+      { label: "Sessions", href: "/platform/observability" },
     ],
   },
   finance: {
@@ -195,8 +195,8 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       },
     ],
     links: [
-      { label: "Metrics Dashboard", href: "/metrics" },
-      { label: "Products", href: "/products" },
+      { label: "Metrics Dashboard", href: "/workspace/work/business-intelligence/metrics" },
+      { label: "Products", href: "/workspace/work/product/dashboard" },
     ],
   },
   administration: {
@@ -211,8 +211,8 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
     ],
     links: [
       { label: "Admin Console", href: "/admin" },
-      { label: "Settings", href: "/settings" },
-      { label: "Data Sources", href: "/data-sources" },
+      { label: "Settings", href: "/admin/organizations" },
+      { label: "Data Sources", href: "/platform/integrations" },
     ],
   },
   product: {
@@ -224,7 +224,7 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       { label: "Open Work", value: `${platform.agentRuntime.active()}` },
     ],
     links: [
-      { label: "Projects", href: "/projects" },
+      { label: "Projects", href: "/workspace/work/operations/projects" },
       { label: "Tasks", href: "/workspace/tasks" },
     ],
   },
@@ -237,8 +237,8 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       { label: "Open Approvals", value: `${platform.notifications.approvals().length}` },
     ],
     links: [
-      { label: "Clients", href: "/clients" },
-      { label: "Integrations", href: "/integrations" },
+      { label: "Clients", href: "/workspace/work/sales/clients" },
+      { label: "Integrations", href: "/platform/integrations" },
     ],
   },
   knowledge: {
@@ -254,8 +254,8 @@ export const WORKSPACES: Record<DepartmentId, WorkspaceConfig> = {
       { label: "Documents", value: platform.knowledge.totals().documents.toLocaleString() },
     ],
     links: [
-      { label: "Knowledge Bank", href: "/knowledge" },
-      { label: "Architecture", href: "/architecture" },
+      { label: "Knowledge Bank", href: "/platform/knowledge" },
+      { label: "Architecture", href: "/platform/observability" },
     ],
   },
 };
@@ -303,7 +303,7 @@ export function WorkspaceView({ department }: { department: DepartmentId }) {
               {agents.map((a) => (
                 <Link
                   key={a.id}
-                  href="/agents"
+                  href="/platform/automation"
                   className="flex items-center justify-between rounded-lg bg-muted/40 p-3 transition-colors hover:bg-muted"
                 >
                   <div className="flex items-center gap-3">

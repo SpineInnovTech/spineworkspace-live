@@ -30,6 +30,7 @@ export type OnboardingAction =
   | { type: "next" }
   | { type: "back" }
   | { type: "goto"; step: OnboardingStepId }
+  | { type: "restore"; state: OnboardingMachineState }
   | { type: "submit" };
 
 function emptyRecords(): Record<OnboardingStepId, OnboardingStepRecord> {
@@ -135,6 +136,14 @@ export function onboardingReducer(
       const target = stepIndex(action.step);
       if (target > state.maxReachedIndex) return state;
       return { ...state, index: target };
+    }
+
+    case "restore": {
+      // Hydrate from the persisted onboarding record (signed server state).
+      // Built via resumeOnboarding, so gating fields are consistent by
+      // construction; a submitted machine is never reopened.
+      if (state.submitted) return state;
+      return action.state;
     }
 
     case "submit": {

@@ -27,7 +27,7 @@ export default function TenantLandingPage() {
         router.push("/onboarding");
       }
     } else {
-      router.push("/auth/sign-in");
+      router.push("/login");
     }
   };
 
@@ -70,7 +70,7 @@ export default function TenantLandingPage() {
                 </Button>
               </>
             ) : (
-              <Link href="/auth/sign-in">
+              <Link href="/login">
                 <Button size="sm" className="bg-[var(--primary-color)] text-white hover:opacity-90">
                   Sign In
                 </Button>
@@ -124,7 +124,7 @@ export default function TenantLandingPage() {
               </Button>
               {!user && (
                 <Button size="lg" variant="outline" className="text-base h-12" asChild>
-                  <Link href="/auth/sign-up">Create Account</Link>
+                  <Link href="/signup">Create Account</Link>
                 </Button>
               )}
             </div>
