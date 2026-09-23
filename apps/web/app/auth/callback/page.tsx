@@ -5,13 +5,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { AlertCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { extractAuthFromCallback, storeSession } from "@/lib/integratewise";
+import { extractSessionToken } from "@/lib/integratewise";
 
 /**
- * Identity Plane callback — the single return surface every identity authority
- * (OAuth broker, SSO, install intent) lands on. It persists the resolved
- * session and continues to `next` (default: /workspace) so the frontend stays
- * decoupled from any one provider's callback mechanics.
+ * Identity Plane callback — the single return surface identity flows land on.
+ * The credential (fragment `#token=` from the brokered OAuth path, or a
+ * `?token=`/`?code=` parameter) is exchanged server-side at /api/auth/session,
+ * which validates it against the Gateway and sets the httpOnly session
+ * cookie. Tenant/user/role are resolved by the Gateway — never taken from
+ * the callback URL.
  */
 function AuthCallbackContent() {
   const router = useRouter();
@@ -19,14 +21,36 @@ function AuthCallbackContent() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const session = extractAuthFromCallback(window.location.href);
-    if (!session) {
-      setError("The sign-in callback did not carry a usable session.");
+    const authError = searchParams.get("auth_error");
+    if (authError) {
+      setError(`Sign-in failed (${authError.replace(/_/g, " ")}).`);
       return;
     }
-    storeSession(session);
+
+    const token = extractSessionToken(window.location.href);
+    if (!token) {
+      setError("The sign-in callback did not carry a usable session credential.");
+      return;
+    }
+
     const next = searchParams.get("next") || searchParams.get("returnTo");
-    router.replace(next && next.startsWith("/") ? next : "/workspace");
+    fetch("/api/auth/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        credential: token,
+        returnTo: next && next.startsWith("/") ? next : "/workspace",
+      }),
+    })
+      .then(async (res) => {
+        const data = (await res.json().catch(() => null)) as { returnTo?: string } | null;
+        if (!res.ok) {
+          setError("Your credential was rejected by the workspace. Please sign in again.");
+          return;
+        }
+        router.replace(data?.returnTo || "/workspace");
+      })
+      .catch(() => setError("Could not reach the workspace session service."));
   }, [router, searchParams]);
 
   return (

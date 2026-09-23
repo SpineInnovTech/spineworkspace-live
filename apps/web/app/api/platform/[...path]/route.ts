@@ -1,42 +1,53 @@
 /**
  * Platform API Proxy
- * Forwards requests to IntegrateWise Gateway with auth headers
+ * Forwards requests to the IntegrateWise Gateway with the caller's session
+ * credential. The browser never supplies tenant identity — the Gateway
+ * resolves principal + tenant from the bearer (Descope session JWT via
+ * iw_session/DS cookie, or an explicit Authorization header).
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { bearerFromRequestHeaders } from "@/lib/session";
 
 const GATEWAY_URL =
+  process.env.IW_GATEWAY_URL ||
   process.env.GATEWAY_URL ||
+  process.env.NEXT_PUBLIC_IW_API_URL ||
   process.env.NEXT_PUBLIC_GATEWAY_URL ||
   "https://gateway.dev.integratewise.ai";
 
-const DEFAULT_TENANT = process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero";
-const DEFAULT_TOKEN = process.env.GATEWAY_SERVICE_TOKEN || "Bearer iw_dev_token";
+function gatewayUrl(request: NextRequest, path: string[] | undefined): string {
+  const url = new URL("/" + (path || []).join("/"), GATEWAY_URL);
+  url.search = request.nextUrl.search;
+  return url.toString();
+}
+
+function forwardedHeaders(request: NextRequest): Headers | null {
+  const bearer = bearerFromRequestHeaders(request.headers);
+  if (!bearer) return null;
+  const headers = new Headers({
+    Authorization: bearer,
+    "Content-Type": "application/json",
+  });
+  const correlationId = request.headers.get("x-correlation-id");
+  if (correlationId) headers.set("x-correlation-id", correlationId);
+  return headers;
+}
+
+const UNAUTHENTICATED = NextResponse.json(
+  { error: "authentication_required" },
+  { status: 401 }
+);
 
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ path: string[] }> }
 ) {
+  const headers = forwardedHeaders(request);
+  if (!headers) return UNAUTHENTICATED;
   try {
     const { path } = await params;
-    const pathSegments = path || [];
-    const pathname = "/" + pathSegments.join("/");
-
-    const url = new URL(pathname, GATEWAY_URL);
-    url.search = request.nextUrl.search;
-
-    const token = request.headers.get("Authorization") || DEFAULT_TOKEN;
-    const tenantId = request.headers.get("x-tenant-id") || DEFAULT_TENANT;
-
-    const response = await fetch(url.toString(), {
-      method: "GET",
-      headers: {
-        Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}`,
-        "x-tenant-id": tenantId,
-        "Content-Type": "application/json",
-      },
-    });
-
+    const response = await fetch(gatewayUrl(request, path), { method: "GET", headers });
     const data = await response.json();
     return NextResponse.json(data, { status: response.status });
   } catch (error) {
@@ -49,28 +60,16 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ path: string[] }> }
 ) {
+  const headers = forwardedHeaders(request);
+  if (!headers) return UNAUTHENTICATED;
   try {
     const { path } = await params;
-    const pathSegments = path || [];
-    const pathname = "/" + pathSegments.join("/");
-
-    const url = new URL(pathname, GATEWAY_URL);
-
-    const token = request.headers.get("Authorization") || DEFAULT_TOKEN;
-    const tenantId = request.headers.get("x-tenant-id") || DEFAULT_TENANT;
-
     const body = await request.json().catch(() => ({}));
-
-    const response = await fetch(url.toString(), {
+    const response = await fetch(gatewayUrl(request, path), {
       method: "POST",
-      headers: {
-        Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}`,
-        "x-tenant-id": tenantId,
-        "Content-Type": "application/json",
-      },
+      headers,
       body: JSON.stringify(body),
     });
-
     const data = await response.json();
     return NextResponse.json(data, { status: response.status });
   } catch (error) {
@@ -83,25 +82,11 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ path: string[] }> }
 ) {
+  const headers = forwardedHeaders(request);
+  if (!headers) return UNAUTHENTICATED;
   try {
     const { path } = await params;
-    const pathSegments = path || [];
-    const pathname = "/" + pathSegments.join("/");
-
-    const url = new URL(pathname, GATEWAY_URL);
-
-    const token = request.headers.get("Authorization") || DEFAULT_TOKEN;
-    const tenantId = request.headers.get("x-tenant-id") || DEFAULT_TENANT;
-
-    const response = await fetch(url.toString(), {
-      method: "DELETE",
-      headers: {
-        Authorization: token.startsWith("Bearer ") ? token : `Bearer ${token}`,
-        "x-tenant-id": tenantId,
-        "Content-Type": "application/json",
-      },
-    });
-
+    const response = await fetch(gatewayUrl(request, path), { method: "DELETE", headers });
     const data = await response.json();
     return NextResponse.json(data, { status: response.status });
   } catch (error) {

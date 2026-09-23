@@ -1,0 +1,138 @@
+/**
+ * Platform session exchange — POST /api/auth/session
+ *
+ * The browser submits ONLY an identity credential (a Descope session JWT —
+ * Descope is the sole identity authority — or a gateway-issued JWT from a
+ * brokered OAuth callback on non-Descope environments). This route validates
+ * the credential with the identity authority server-side, then sets the
+ * httpOnly `iw_session` cookie. Tenant/user/role are never accepted from the
+ * client — the Gateway resolves them from the credential on every call.
+ *
+ *   POST { credential, returnTo? } → { authenticated, userId, returnTo }
+ *   DELETE → clears the session cookie
+ *   GET    → { authenticated: boolean } (presence check, not validation)
+ */
+
+import { NextRequest, NextResponse } from "next/server";
+import { createSdk } from "@descope/nextjs-sdk/server";
+import { PLATFORM_SESSION_COOKIE, readCookieValue } from "@/lib/session";
+
+export const dynamic = "force-dynamic";
+
+const MAX_COOKIE_AGE_SECONDS = 30 * 24 * 60 * 60; // 30 days ceiling
+const DEFAULT_COOKIE_AGE_SECONDS = 60 * 60;
+
+interface SessionCredentialBody {
+  credential?: string;
+  returnTo?: string;
+}
+
+function decodeJwtPayload(token: string): Record<string, unknown> | null {
+  try {
+    const part = token.split(".")[1];
+    if (!part) return null;
+    const b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(Buffer.from(b64, "base64").toString("utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function safeReturnTo(value: string | undefined | null): string {
+  if (value && value.startsWith("/") && !value.startsWith("//")) return value;
+  return "/";
+}
+
+/**
+ * Validate the credential. Descope session JWTs are verified against the
+ * Descope key set via the server SDK; non-Descope credentials (legacy
+ * gateway-issued JWTs) are validated structurally only — the Gateway remains
+ * the authoritative verifier on every downstream call.
+ */
+async function validateCredential(
+  credential: string
+): Promise<{ userId: string | null; expiresAt: number | null } | null> {
+  const payload = decodeJwtPayload(credential);
+  if (!payload) return null;
+
+  const projectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
+  if (projectId) {
+    try {
+      const sdk = createSdk({ projectId });
+      const info = await sdk.validateSession(credential);
+      const claims = decodeJwtPayload(info?.token?.jwt || credential);
+      return {
+        userId: (claims?.sub as string) ?? null,
+        expiresAt: typeof claims?.exp === "number" ? claims.exp : null,
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  // No identity authority configured — accept structurally valid JWTs only.
+  // The Gateway still rejects invalid credentials on every call.
+  return {
+    userId: (payload.sub as string) ?? null,
+    expiresAt: typeof payload.exp === "number" ? payload.exp : null,
+  };
+}
+
+export async function POST(request: NextRequest) {
+  let body: SessionCredentialBody;
+  try {
+    body = (await request.json()) as SessionCredentialBody;
+  } catch {
+    return NextResponse.json({ error: "invalid_request" }, { status: 400 });
+  }
+
+  const credential = body.credential;
+  if (!credential || typeof credential !== "string" || credential.split(".").length !== 3) {
+    return NextResponse.json({ error: "missing_credential" }, { status: 400 });
+  }
+
+  const validated = await validateCredential(credential);
+  if (!validated) {
+    return NextResponse.json({ error: "credential_rejected" }, { status: 401 });
+  }
+
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  const maxAge = validated.expiresAt
+    ? Math.min(Math.max(validated.expiresAt - nowSeconds, 0), MAX_COOKIE_AGE_SECONDS)
+    : DEFAULT_COOKIE_AGE_SECONDS;
+
+  const response = NextResponse.json({
+    authenticated: true,
+    userId: validated.userId,
+    returnTo: safeReturnTo(body.returnTo),
+  });
+  response.cookies.set(PLATFORM_SESSION_COOKIE, credential, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge,
+  });
+  return response;
+}
+
+export async function DELETE() {
+  const response = NextResponse.json({ ok: true });
+  response.cookies.set(PLATFORM_SESSION_COOKIE, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
+  return response;
+}
+
+export async function GET(request: NextRequest) {
+  const cookieHeader = request.headers.get("cookie");
+  const authenticated =
+    Boolean(readCookieValue(cookieHeader, PLATFORM_SESSION_COOKIE)) ||
+    Boolean(readCookieValue(cookieHeader, "DS")) ||
+    Boolean(request.headers.get("authorization"));
+  return NextResponse.json({ authenticated });
+}

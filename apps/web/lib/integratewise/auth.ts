@@ -1,6 +1,11 @@
 /**
- * Authentication utilities for IntegrateWise
- * Handles JWT tokens, session management, and tenant resolution
+ * Authentication utilities for IntegrateWise.
+ *
+ * Canonical model: Descope is the sole identity authority. The browser holds
+ * only an identity credential (session JWT); the httpOnly `iw_session` cookie
+ * is set exclusively by the server-side /api/auth/session exchange, and the
+ * Gateway resolves principal + tenant from that credential. The browser never
+ * authors tenantId, userId, role, or organization values.
  */
 
 const STORAGE_KEY_TOKEN = "iw_api_token";
@@ -16,7 +21,9 @@ export interface AuthSession {
 }
 
 /**
- * Get stored authentication session
+ * @deprecated Legacy localStorage read retained for inert hooks. The live
+ * session lives in the httpOnly `iw_session` cookie and is not visible to
+ * client code. Returns whatever a pre-migration browser still holds.
  */
 export function getStoredSession(): AuthSession | null {
   if (typeof window === "undefined") return null;
@@ -31,27 +38,60 @@ export function getStoredSession(): AuthSession | null {
 }
 
 /**
- * Store authentication session
+ * Establish the platform session: submits the identity credential to
+ * /api/auth/session, which validates it against the Gateway and sets the
+ * httpOnly `iw_session` cookie. Returns the server-sanctioned returnTo path
+ * on success, null on rejection.
  */
-export function storeSession(session: AuthSession): void {
-  if (typeof window === "undefined") return;
-
-  localStorage.setItem(STORAGE_KEY_TOKEN, session.token);
-  localStorage.setItem(STORAGE_KEY_TENANT, session.tenantId);
-  if (session.userId) {
-    localStorage.setItem(STORAGE_KEY_USER, session.userId);
+export async function establishSession(
+  credential: string,
+  returnTo?: string
+): Promise<{ returnTo: string } | null> {
+  try {
+    const res = await fetch("/api/auth/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ credential, returnTo }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json().catch(() => null)) as { returnTo?: string } | null;
+    return { returnTo: data?.returnTo || returnTo || "/workspace" };
+  } catch {
+    return null;
   }
 }
 
 /**
- * Clear stored session
+ * Extract the identity credential from an auth callback URL. Reads the
+ * fragment (`#token=`, used by the brokered OAuth callback) first, then query
+ * parameters. Returns ONLY the credential — tenant/user claims in the URL
+ * are deliberately ignored.
+ */
+export function extractSessionToken(url: string): string | null {
+  try {
+    const urlObj = new URL(url);
+    if (urlObj.hash.length > 1) {
+      const fragmentParams = new URLSearchParams(urlObj.hash.slice(1));
+      const fragmentToken = fragmentParams.get("token");
+      if (fragmentToken) return fragmentToken;
+    }
+    return urlObj.searchParams.get("token") || urlObj.searchParams.get("session_token");
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Clear the session: legacy localStorage keys plus the server-side
+ * `iw_session` cookie (fire-and-forget DELETE).
  */
 export function clearSession(): void {
-  if (typeof window === "undefined") return;
-
-  localStorage.removeItem(STORAGE_KEY_TOKEN);
-  localStorage.removeItem(STORAGE_KEY_TENANT);
-  localStorage.removeItem(STORAGE_KEY_USER);
+  if (typeof window !== "undefined") {
+    localStorage.removeItem(STORAGE_KEY_TOKEN);
+    localStorage.removeItem(STORAGE_KEY_TENANT);
+    localStorage.removeItem(STORAGE_KEY_USER);
+    void fetch("/api/auth/session", { method: "DELETE" }).catch(() => {});
+  }
 }
 
 /**
@@ -60,7 +100,6 @@ export function clearSession(): void {
 export function isSessionValid(session: AuthSession | null): boolean {
   if (!session || !session.token || !session.tenantId) return false;
 
-  // If expiry is set, check if token is expired
   if (session.expiresAt && Date.now() > session.expiresAt) {
     return false;
   }
@@ -71,7 +110,7 @@ export function isSessionValid(session: AuthSession | null): boolean {
 /**
  * Parse JWT token to get expiry time
  */
-export function parseJwt(token: string): { exp?: number; [key: string]: any } {
+export function parseJwt(token: string): { exp?: number; [key: string]: unknown } {
   try {
     const base64Url = token.split(".")[1];
     const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
@@ -85,82 +124,5 @@ export function parseJwt(token: string): { exp?: number; [key: string]: any } {
   } catch (error) {
     console.error("Failed to parse JWT:", error);
     return {};
-  }
-}
-
-/**
- * Get OAuth authorize URL
- */
-export function getOAuthUrl(
-  baseUrl: string = "https://gateway.dev.integratewise.ai",
-  provider: string = "google"
-): string {
-  return `${baseUrl}/api/v1/auth/descope?provider=${provider}`;
-}
-
-/**
- * Extract token and tenant from OAuth callback URL
- */
-export function extractAuthFromCallback(url: string): AuthSession | null {
-  try {
-    const urlObj = new URL(url);
-    const token = urlObj.searchParams.get("token");
-    const tenantId = urlObj.searchParams.get("tenant_id") || urlObj.searchParams.get("tenantId");
-    const userId = urlObj.searchParams.get("user_id") || urlObj.searchParams.get("userId");
-
-    if (!token || !tenantId) return null;
-
-    return { token, tenantId, userId: userId || undefined };
-  } catch (error) {
-    console.error("Failed to extract auth from callback:", error);
-    return null;
-  }
-}
-
-/**
- * Refresh token if close to expiry
- */
-export async function refreshTokenIfNeeded(
-  session: AuthSession,
-  baseUrl: string = "https://gateway.dev.integratewise.ai"
-): Promise<AuthSession | null> {
-  if (!session.expiresAt) return session;
-
-  const timeUntilExpiry = session.expiresAt - Date.now();
-  const REFRESH_THRESHOLD = 5 * 60 * 1000; // Refresh if within 5 minutes of expiry
-
-  if (timeUntilExpiry > REFRESH_THRESHOLD) {
-    return session;
-  }
-
-  try {
-    const response = await fetch(`${baseUrl}/api/v1/auth/refresh`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${session.token}`,
-        "x-tenant-id": session.tenantId,
-      },
-    });
-
-    if (!response.ok) return null;
-
-    const data = (await response.json()) as any;
-    const newSession: AuthSession = {
-      token: data.token || session.token,
-      tenantId: session.tenantId,
-      userId: session.userId,
-    };
-
-    if (data.token) {
-      const parsed = parseJwt(data.token);
-      if (parsed.exp) {
-        newSession.expiresAt = parsed.exp * 1000;
-      }
-    }
-
-    return newSession;
-  } catch (error) {
-    console.error("Failed to refresh token:", error);
-    return null;
   }
 }

@@ -66,8 +66,26 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  /* --- Phase B: onboarding guard --- */
+  /* --- Phase B: session + onboarding guards --- */
   if (isGuarded(pathname)) {
+    // Session gate: when the identity authority is configured, guarded
+    // surfaces require a session credential (iw_session platform cookie or
+    // the Descope DS cookie). Authorization headers on document requests are
+    // not expected but accepted. When Descope is not configured the app runs
+    // in preview mode and this gate is skipped.
+    const identityConfigured = Boolean(process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID);
+    const hasSession = Boolean(
+      request.cookies.get("iw_session")?.value ||
+        request.cookies.get("DS")?.value ||
+        request.headers.get("authorization")
+    );
+    if (identityConfigured && !hasSession) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.search = `?next=${encodeURIComponent(pathname + search)}`;
+      return NextResponse.redirect(url);
+    }
+
     const state = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
     if (!state || !state.completed) {
       const url = request.nextUrl.clone();

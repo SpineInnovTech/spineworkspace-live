@@ -7,17 +7,22 @@
  * Authority: IMPLEMENTATION_CONTRACT_v1.1.md §3, v2-identity-ingress.md §3.2
  *
  * Identity contract:
- *   Clerk is the browser identity authority.
- *   Gateway validates the Clerk session and resolves tenant membership.
- *   The iw_session cookie carries the platform-signed session derived from
- *   the Gateway-verified Clerk JWT — the browser never supplies authoritative
- *   userId, tenantId, profile, or role values.
+ *   Descope is the sole identity authority (One Access). Enterprise IdPs —
+ *   Okta, Microsoft Entra, Google Workspace, generic SAML/OIDC — federate
+ *   behind Descope; the app never integrates a second auth system.
+ *   Gateway validates the Descope session JWT and resolves tenant membership,
+ *   principal, role, and permissions server-side.
+ *   The iw_session cookie carries the verified session credential — the
+ *   browser never supplies authoritative userId, tenantId, profile, or role
+ *   values. SSO authentication is identity only: directory/estate discovery
+ *   requires separately authorized provider connections.
  */
 
 // ---------------------------------------------------------------------------
 // Gateway JWT
-// Issued by the tenants service after OAuth callback / Clerk verification.
-// Signed RS256. Private key in Cloudflare Secrets, public key in KV.
+// Issued by the Gateway after identity verification (Descope session
+// validation) or brokered OAuth callback. Signed RS256. Private key in
+// Cloudflare Secrets, public key in KV.
 // ---------------------------------------------------------------------------
 
 export type GatewayRole = "owner" | "admin" | "member" | "viewer" | "api";
@@ -76,16 +81,17 @@ export interface JwtVerificationResult {
 
 // ---------------------------------------------------------------------------
 // Credential exchange shape
-// Used by POST /api/v1/auth/session in the platform shell.
-// The browser submits a provider-issued credential; the platform validates it
-// server-side and derives authoritative identity — the client never chooses.
+// Used by POST /api/auth/session in apps/web (the platform shell).
+// The browser submits an identity-authority credential; the platform validates
+// it server-side via the Gateway and derives authoritative identity — the
+// client never chooses tenant/user/role values.
 // ---------------------------------------------------------------------------
 
 export interface SessionCredentialRequest {
   /**
-   * A Clerk session token (from `useAuth().getToken()`) or a one-time
-   * authorization code issued by the Gateway OAuth authorization server.
-   * The platform validates this server-side before creating iw_session.
+   * A Descope session JWT, or a one-time authorization code / gateway-issued
+   * JWT from a brokered OAuth callback. Validated server-side before the
+   * iw_session cookie is set.
    */
   credential: string;
   /**

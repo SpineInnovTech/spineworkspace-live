@@ -1,37 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Chrome, AlertCircle } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { getOAuthUrl, getStoredSession } from "@/lib/integratewise";
+import { DescopeSignIn } from "@/components/auth/descope-flow";
 
 /**
  * Canonical sign-up entry (Identity Plane). Account creation is
- * provider-agnostic: the Identity authority brokers the OAuth install/sign-in
- * intent and returns a session to /auth/callback, which continues to onboarding
- * or the workspace. No provider SDK lives in the frontend.
+ * provider-agnostic: Descope — the sole identity authority — brokers
+ * sign-up/sign-in (including enterprise SSO via federated IdPs) and the
+ * Gateway resolves tenant + principal from the verified credential.
+ * The browser never supplies tenant identity.
  */
-export default function SignupPage() {
-  const router = useRouter();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const session = getStoredSession();
-    if (session) {
-      router.push("/workspace");
-    }
-  }, [router]);
-
-  const handleOAuthSignup = () => {
-    setError("");
-    setLoading(true);
-    const oauthUrl = getOAuthUrl("https://gateway.dev.integratewise.ai", "google");
-    window.location.href = oauthUrl;
-  };
+function SignupContent() {
+  const searchParams = useSearchParams();
+  const next = searchParams.get("next") || "/onboarding";
+  const projectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20 flex items-center justify-center p-6">
@@ -46,18 +32,18 @@ export default function SignupPage() {
           <p className="text-muted-foreground">Create your workspace account</p>
         </div>
 
-        {error && (
-          <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-4 flex items-start gap-3">
-            <AlertCircle className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0" />
-            <p className="text-sm text-red-500">{error}</p>
-          </div>
-        )}
-
         <Card className="p-6 space-y-4">
-          <Button onClick={handleOAuthSignup} disabled={loading} size="lg" className="w-full gap-2">
-            <Chrome className="w-4 h-4" />
-            {loading ? "Redirecting..." : "Sign up with Google"}
-          </Button>
+          {projectId ? (
+            <DescopeSignIn next={next} />
+          ) : (
+            <div className="flex items-start gap-3 text-muted-foreground">
+              <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+              <p className="text-sm">
+                Identity is not configured for this environment. Set
+                NEXT_PUBLIC_DESCOPE_PROJECT_ID to enable sign-up.
+              </p>
+            </div>
+          )}
           <p className="text-xs text-muted-foreground text-center">
             Your identity authority provisions the account and returns you to workspace setup.
           </p>
@@ -78,5 +64,19 @@ export default function SignupPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <Loader2 className="w-5 h-5 animate-spin text-primary" />
+        </div>
+      }
+    >
+      <SignupContent />
+    </Suspense>
   );
 }
