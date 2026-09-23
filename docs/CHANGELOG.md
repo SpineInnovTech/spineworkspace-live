@@ -106,6 +106,18 @@ architecture decisions
   - Boundary: no fresh axe/screen-reader audit at consolidation.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #185).
 
+- **[SPINE-UI / SPINE-AUTH]** Onboarding's Organization step can now
+  complete: the client sends a tenant `slug` derived from the tenant
+  name (URL-safe, 40-char cap, `"org"` fallback) along with `name` and
+  `email` to `POST /api/onboarding/tenant`, which requires all three —
+  previously the non-skippable step always returned 400.
+  - Proof: request body now matches the route's `name`/`slug`/`email`
+    contract in
+    `apps/web/components/onboarding/onboarding-container.tsx`;
+    server-side slug sanitization and fallback remain in place.
+  - Boundary: code-level fix; no live onboarding run verified.
+  - Evidence: merge commit `23dae798` (PR #211).
+
 ### Added
 
 - **[SPINE-OPS / SPINE-DOC]** DNS subdomain inventory reconciling live
