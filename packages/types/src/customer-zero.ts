@@ -14,6 +14,7 @@ export const CUSTOMER_ZERO_DOMAIN = "integratewise.ai";
 export const CUSTOMER_ZERO_FOUNDER_EMAILS = [
   "nirmal@integratewise.ai",
   "connect@integratewise.ai",
+  "founder@spineworkspace.com",
 ] as const;
 
 /**

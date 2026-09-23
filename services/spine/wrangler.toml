@@ -1,3 +1,8 @@
+name = "integratewise-live"
+main = "src/index.ts"
+compatibility_date = "2026-04-01"
+compatibility_flags = ["nodejs_compat"]
+
 [observability]
 enabled = true
 [observability.logs]
@@ -7,10 +12,6 @@ head_sampling_rate = 1
 [observability.traces]
 enabled = true
 head_sampling_rate = 1
-name = "integratewise-live"
-main = "src/index.ts"
-compatibility_date = "2026-04-01"
-compatibility_flags = ["nodejs_compat"]
 
 # Legacy registry data remains in D1 while the canonical Workbench Spine is
 # served from Neon through the FORTRESS_DATABASE_URL Worker secret. D1 bindings are

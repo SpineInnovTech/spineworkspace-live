@@ -185,6 +185,20 @@ DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 binding = "CONTINUITY"
 service = "continuity"
 
+# One Access — trusted claims producers for the projection boundary.
+# Co-hosted on this worker (see AuthorityResolver / AudienceResolver exports in
+# src/index.ts): the account is at the Workers plan limit, and the resolvers
+# must read the same tenant store this Gateway writes.
+[[services]]
+binding = "PROJECTION_AUTHORITY"
+service = "gateway"
+entrypoint = "AuthorityResolver"
+
+[[services]]
+binding = "PROJECTION_AUDIENCE"
+service = "gateway"
+entrypoint = "AudienceResolver"
+
 # [[services]]
 # binding = "LOADER"
 # service = "integratewise-loader"
@@ -414,17 +428,16 @@ binding = "VERCEL_MCP"
 service = "integratewise-vercel-mcp-test"
 
 # One Access — trusted claims producers for the projection boundary.
-# Named entrypoints on the same worker: POST /resolve → authority grant /
-# audience host respectively. Test env co-hosts them on the spine worker
-# because the account is at the Workers plan limit.
+# Co-hosted on this worker (loopback bindings): POST /resolve → authority
+# grant / audience host respectively.
 [[env.test.services]]
 binding = "PROJECTION_AUTHORITY"
-service = "integratewise-spine-test"
+service = "gateway-test"
 entrypoint = "AuthorityResolver"
 
 [[env.test.services]]
 binding = "PROJECTION_AUDIENCE"
-service = "integratewise-spine-test"
+service = "gateway-test"
 entrypoint = "AudienceResolver"
 
 [[env.test.kv_namespaces]]
@@ -649,6 +662,18 @@ service = "folder-watcher-prod"
 [[env.prod.services]]
 binding = "MCP_POOL"
 service = "integratewise-mcp-pool-prod"
+
+# One Access — trusted claims producers for the projection boundary.
+# Co-hosted on this worker (loopback bindings).
+[[env.prod.services]]
+binding = "PROJECTION_AUTHORITY"
+service = "gateway-prod"
+entrypoint = "AuthorityResolver"
+
+[[env.prod.services]]
+binding = "PROJECTION_AUDIENCE"
+service = "gateway-prod"
+entrypoint = "AudienceResolver"
 
 [[env.prod.services]]
 binding = "MARKETPLACE_INSTALLATION"

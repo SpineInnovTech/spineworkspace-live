@@ -56,6 +56,7 @@ import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
 import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
 import { handleCapabilityStatusRequest } from "./capability-status";
 import { mapDescopePrincipal, type DescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
+import { isCustomerZeroEmail, CUSTOMER_ZERO_TENANT_ID } from "@integratewise/types";
 import { descopeCallback, descopeCallbackHealth } from "./descope-callback";
 import { routeWorkbenchCapabilityRequest } from "./workbench-capabilities";
 import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
@@ -2183,10 +2184,16 @@ const handler = {
 
         user = { id: descopePrincipal.userId, email: descopePrincipal.email || "" };
 
-        // Customer Zero: @integratewise.ai → iw-customer-zero (enterprise, all layers)
-        const domain = (user.email || "").split("@")[1];
-        if (domain === "integratewise.ai") {
-          await ensureCustomerZeroMembership(env, user.email, user.id);
+        // Customer Zero: identity is on the CZ domain OR the verified Descope
+        // token already carries membership in the CZ tenant. Tenant authority
+        // comes from Descope membership, not the email domain alone.
+        const isCzPrincipal =
+          isCustomerZeroEmail(user.email, { domain: env.CUSTOMER_ZERO_DOMAIN }) ||
+          descopePrincipal.tenantId === CUSTOMER_ZERO_TENANT_ID;
+        if (isCzPrincipal) {
+          await ensureCustomerZeroMembership(env, user.email, user.id, {
+            tenantId: descopePrincipal.tenantId,
+          });
           const cz = resolveCustomerZeroProfile(user.email);
           profile = {
             tenant_id: cz.tenant_id as any,
@@ -2706,6 +2713,12 @@ const handler = {
   },
 };
 
+// One Access claims resolvers are co-hosted on this worker and reached through
+// the PROJECTION_AUTHORITY / PROJECTION_AUDIENCE loopback service bindings —
+// the account's Workers limit precludes a separate one-access deployment, and
+// the resolvers must read the same tenant store the Gateway writes.
+export { AuthorityResolver, AudienceResolver } from "../../one-access/src/index";
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     try {
@@ -3082,11 +3095,22 @@ async function resolveDescopePrincipal(
 
     const token = result.token;
 
+    // Descope session JWTs carry `tenants` as an object map:
+    // { "<tenantId>": { roles: [...], permissions: [...] } }. Normalize to the
+    // tenant-id list the mapper contract expects.
+    const rawTenants = (token as unknown as Record<string, unknown>).tenants;
+    const tenants = Array.isArray(rawTenants)
+      ? rawTenants
+      : rawTenants && typeof rawTenants === "object"
+        ? Object.keys(rawTenants)
+        : [];
+
     const principal: DescopePrincipal = {
       userId: token.sub || "",
       email: (token as any).email || "",
       name: (token as any).name || (token as any).nickname || "",
       roles: Array.isArray((token as any).roles) ? (token as any).roles : [],
+      tenants,
     };
 
     return mapDescopePrincipal(principal, { surface: "integratewise-web", customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN });
