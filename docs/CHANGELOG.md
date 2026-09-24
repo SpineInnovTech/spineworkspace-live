@@ -106,6 +106,47 @@ architecture decisions
   - Boundary: no fresh axe/screen-reader audit at consolidation.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #185).
 
+- **[SPINE-PROJ / SPINE-AUTH]** Projection authority wired end-to-end —
+  `gateway.dev.integratewise.ai` returned `503
+PROJECTION_AUTHORITY_UNAVAILABLE` on every `/api/v1/projections/*`
+  request, blocking the canonical projected Work route. The
+  `PROJECTION_AUTHORITY` / `PROJECTION_AUDIENCE` service bindings existed
+  only under `env.test` (bound to `integratewise-spine-test`, which does
+  not export the resolvers); default and prod envs had none. The
+  `AuthorityResolver` / `AudienceResolver` entrypoints from
+  `services/one-access/` are now re-exported by the Gateway worker and
+  reached through loopback service bindings in all envs — the account is
+  at the Workers plan limit, and the resolvers must read the same tenant
+  store the Gateway writes membership to. Session resolution fixed to
+  match: `resolveDescopePrincipal` now normalizes the Descope JWT
+  `tenants` object map into tenant ids (verified Customer Zero members
+  no longer fall back to synthetic `tenant-*` ids), Customer Zero
+  provisioning qualifies on verified Descope membership in
+  `iw-customer-zero` rather than the `@integratewise.ai` domain alone,
+  `tenant_users` upserts are keyed by the authenticated principal id
+  across the dev and test schemas with `department` carried in metadata,
+  and `founder@spineworkspace.com` was added to
+  `CUSTOMER_ZERO_FOUNDER_EMAILS`.
+  - Proof: verified live against the deployed dev gateway — session
+    creation 200, `GET /api/v1/projections/profile` 200 with
+    `tenantId=iw-customer-zero` and a real Descope principal id, compose
+    projection and `/workspace` Work routes 200; `tsc --noEmit` clean on
+    `services/gateway`; descope-auth + projections vitest suites 60 pass.
+  - Boundary: loopback bindings share the Gateway worker's deployment
+    (a Workers-limit workaround — `one-access` still cannot deploy
+    separately); one pre-existing nav-href vitest failure on `main`
+    unrelated to this change.
+  - Evidence: merge commit `12b68dd0` (PR #218).
+
+- **[SPINE-OPS]** `services/spine/wrangler.toml` malformed block fixed —
+  `name`, `main`, `compatibility_date`, and `compatibility_flags` were
+  nested under `[observability]`, which broke deploys of the
+  `integratewise-live` worker; they are now top-level again.
+  - Proof: corrected ordering landed on `main`; worker health endpoint
+    verified after redeploy.
+  - Boundary: no other spine runtime behavior changed.
+  - Evidence: merge commit `12b68dd0` (PR #218).
+
 ### Added
 
 - **[SPINE-OPS / SPINE-DOC]** DNS subdomain inventory reconciling live
