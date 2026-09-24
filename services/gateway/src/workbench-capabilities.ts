@@ -950,6 +950,16 @@ async function preparePlan(
       actor,
       capabilityId
     );
+    // A host-managed route is connectivity evidence through the owning host
+    // plane, not a Nango-executable connection. Plans fail closed here rather
+    // than signing a proposal the runtime can never honor.
+    if (route.adapter !== "nango") {
+      throw new CapabilityError(
+        409,
+        "capability_not_executable",
+        "This capability is connected through a host-managed plane and is not executable through the governed Nango runtime."
+      );
+    }
     const parsedInput = definition.inputSchema.safeParse(inputEnvelope.data.input);
     if (!parsedInput.success) {
       throw new CapabilityError(

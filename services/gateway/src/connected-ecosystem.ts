@@ -101,6 +101,34 @@ const CAPABILITY_EVIDENCE: Record<
     contribution: "Turns reviewed work into a tracked Jira issue.",
     capabilities: ["Create a reviewed task, bug, or story"],
   },
+  "repo.read": {
+    contribution: "Reads the connected GitHub organization and repositories through the host plane.",
+    capabilities: ["Read repository and organization state"],
+  },
+  "repo.pr.read": {
+    contribution: "Reads pull requests in the connected GitHub organization through the host plane.",
+    capabilities: ["Read pull requests"],
+  },
+  "infrastructure.inspect": {
+    contribution: "Inspects connected deployment teams, projects, and repository links through the host plane.",
+    capabilities: ["Inspect deployment infrastructure"],
+  },
+  "db.branch.manage": {
+    contribution: "Reaches the connected database organization and its branches through the host plane.",
+    capabilities: ["Inspect and manage database branches"],
+  },
+  "identity.user.manage": {
+    contribution: "Reaches the connected identity project and its user records through the host plane.",
+    capabilities: ["Inspect and manage project identities"],
+  },
+  "connector.discover": {
+    contribution: "Discovers the connectors already connected inside the reporting host plane.",
+    capabilities: ["Discover connected estate"],
+  },
+  "action.execute": {
+    contribution: "Executes governed work through the connected host runtime.",
+    capabilities: ["Execute governed work"],
+  },
 };
 
 function json(data: unknown, status = 200): Response {
@@ -272,7 +300,7 @@ export async function resolveConnectedEcosystemEvidence(
         "Capability Fabric",
         "Governance approval",
         "Hermes",
-        "Activated Nango adapter",
+        route.adapter === "nango" ? "Activated Nango adapter" : "Host-managed connection",
         `Provider: ${route.provider}`,
       ],
       health: { state: health, source: "tenant_integration_registry" as const },
