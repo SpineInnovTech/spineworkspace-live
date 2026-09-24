@@ -15,6 +15,11 @@ IW MCP Pool is capability routing; Continuity Bridge is session continuity;
 OmniRoute routes governed ecosystem access. Canon pack: `docs/canon/`;
 source-of-truth precedence in root `AGENTS.md`.
 
+**ADR-2026-09-24-01** (frozen): Business Context is the center (Goals → KPIs →
+State → Attention → Work → Evidence → Source). Spine is SSOT of Business
+Context, not a data warehouse. Twin is embedded in Work, not a separate
+Workbench. `apps/web` = sole frontend. UI is the primary P0.
+
 ## Open security incident (OPEN — not closed)
 
 - Exposed Cloudflare `cfut_`/`cfat_` tokens + R2 S3 keypair scrubbed from
