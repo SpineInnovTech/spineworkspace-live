@@ -22,6 +22,7 @@
     "src/**/*.ts",
     "../admin/src/**/*.ts",
     "../billing/src/**/*.ts",
+    "../one-access/src/**/*.ts",
     "../tenants/src/**/*.ts"
   ],
   "exclude": ["node_modules", "dist"]

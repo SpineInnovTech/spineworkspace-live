@@ -31,26 +31,30 @@ export function resolveCustomerZeroProfile(email: string): CustomerZeroProfile {
 }
 
 /**
- * Ensure @integratewise.ai user exists in tenant_users for Customer Zero.
+ * Ensure a Customer Zero member exists in tenant_users. Membership is keyed
+ * by the authenticated principal id (the identity authority's user id — for
+ * Descope sessions, the JWT `sub`), which is what downstream resolvers query.
+ * Allowed when the email is on the Customer Zero domain OR when the verified
+ * Descope tenant membership already resolves to the CZ tenant.
  * Idempotent — safe on every authenticated request.
  */
 export async function ensureCustomerZeroMembership(
   env: Env,
   email: string,
-  cfUserId: string
+  principalId: string,
+  opts?: { tenantId?: string | null }
 ): Promise<void> {
-  if (!isCustomerZeroEmail(email) || !env.DB) return;
+  const isMember =
+    isCustomerZeroEmail(email) || opts?.tenantId === CUSTOMER_ZERO_TENANT_ID;
+  if (!isMember || !env.DB || !principalId) return;
 
   const profile = resolveCustomerZeroProfile(email);
-  const stableUserId =
-    email === "nirmal@integratewise.ai"
-      ? "user-nirmal-cz"
-      : email === "connect@integratewise.ai"
-        ? "user-connect-cz"
-        : `user-cz-${email.split("@")[0].replace(/[^a-z0-9-]/gi, "-")}`;
-
   const now = new Date().toISOString();
   const displayName = email.split("@")[0];
+  const metadata = JSON.stringify({
+    customer_zero: true,
+    department: profile.department,
+  });
 
   try {
     await env.DB.prepare(
@@ -61,31 +65,36 @@ export async function ensureCustomerZeroMembership(
       .bind(CUSTOMER_ZERO_TENANT_ID, now, now)
       .run();
 
-    await env.DB.prepare(
-      `INSERT INTO tenant_users (id, tenant_id, email, name, role, status, department, awareness_profile_id, plan, metadata, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, 'active', ?, ?, 'enterprise', '{"customer_zero":true}', ?, ?)
-       ON CONFLICT(tenant_id, email) DO UPDATE SET
-         role = excluded.role,
-         department = excluded.department,
-         awareness_profile_id = excluded.awareness_profile_id,
-         plan = 'enterprise',
-         status = 'active',
-         updated_at = excluded.updated_at`
+    // Portable upsert: the dev and test tenant stores enforce different unique
+    // constraints (tenant_id+email vs email), so UPDATE first and INSERT only
+    // when no row matched. `id` is re-keyed to the authenticated principal id
+    // so downstream resolvers can find the member by identity-authority id.
+    const updated = await env.DB.prepare(
+      `UPDATE tenant_users SET id = ?, role = ?, status = 'active', metadata = ?, updated_at = ?
+        WHERE tenant_id = ? AND email = ?`
     )
-      .bind(
-        stableUserId,
-        CUSTOMER_ZERO_TENANT_ID,
-        email,
-        displayName,
-        profile.role,
-        profile.department,
-        profile.awareness_profile_id,
-        now,
-        now
-      )
+      .bind(principalId, profile.role, metadata, now, CUSTOMER_ZERO_TENANT_ID, email)
       .run();
+
+    if (!updated.meta.changes) {
+      await env.DB.prepare(
+        `INSERT INTO tenant_users (id, tenant_id, email, name, role, status, metadata, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, 'active', ?, ?, ?)`
+      )
+        .bind(
+          principalId,
+          CUSTOMER_ZERO_TENANT_ID,
+          email,
+          displayName,
+          profile.role,
+          metadata,
+          now,
+          now
+        )
+        .run();
+    }
   } catch (err) {
-    console.error("[customer-zero] JIT membership failed:", err, { email, cfUserId });
+    console.error("[customer-zero] JIT membership failed:", err, { email });
   }
 }
 
