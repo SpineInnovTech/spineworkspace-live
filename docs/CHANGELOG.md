@@ -598,6 +598,18 @@ architecture decisions
   - Boundary: consolidated record.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #181).
 
+- **[SPINE-UI]** `apps/workspace` retired — the duplicate placeholder
+  Next.js app carrying the superseded navigation model was deleted;
+  `apps/web` is the sole SpineWorkspace frontend and sole owner of the
+  Spine Workbench. The architecture-boundary check's `APP_DIRS` no
+  longer scans the retired tree.
+  - Proof: `apps/workspace/` absent under `apps/` on `main`;
+    `scripts/check-architecture-boundaries.mjs` `APP_DIRS` updated;
+    remaining `apps/workspace` mentions are archived docs, not code.
+  - Boundary: `pnpm-lock.yaml` trimmed for the removed workspace entry
+    only; no runtime behavior changed.
+  - Evidence: merge commit `ef9baeab` (PR #229).
+
 ## [2026-09-15] — KPI Signal Foundation
 
 ### Added
