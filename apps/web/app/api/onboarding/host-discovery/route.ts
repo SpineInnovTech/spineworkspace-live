@@ -17,7 +17,8 @@ import { NextResponse } from "next/server";
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, resolve, extname } from "node:path";
+import { parse as parseYaml } from "yaml";
 
 export const runtime = "nodejs";
 
@@ -50,7 +51,12 @@ interface DiscoveryResult {
 
 function readJson(path: string): Record<string, unknown> | null {
   try {
-    return JSON.parse(readFileSync(path, "utf8"));
+    const content = readFileSync(path, "utf8");
+    const ext = extname(path).toLowerCase();
+    if (ext === ".yaml" || ext === ".yml") {
+      return parseYaml(content);
+    }
+    return JSON.parse(content);
   } catch {
     return null;
   }
