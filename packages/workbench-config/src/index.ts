@@ -142,3 +142,18 @@ export function getRoleForContext(ctx: string): RoleConfig | undefined {
   const roleId = ctxMap[ctx];
   return roleId ? (roleConfigs[roleId] as unknown as RoleConfig) : undefined;
 }
+
+// Domain catalog — single source of truth for all entry surfaces
+export {
+  SURFACE_CATALOG,
+  resolveSurface,
+  resolveProjectionFamily,
+  getWorkDomains,
+  getSurfacesByClass,
+  isWorkDomain,
+  isValidSurface,
+  type SurfaceClass,
+  type SurfaceDefinition,
+  type DomainLandingDefinition,
+  type DomainFeature,
+} from "./domain-catalog";

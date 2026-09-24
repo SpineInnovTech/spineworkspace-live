@@ -18,7 +18,7 @@ import {
   getWorkDomains,
   type DomainLandingDefinition,
   type SurfaceDefinition,
-} from "@integratewise/workbench-config/src/domain-catalog";
+} from "@integratewise/workbench-config";
 
 // Icon map for landing features
 import {
