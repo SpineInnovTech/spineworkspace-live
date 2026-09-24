@@ -157,10 +157,26 @@ export class EntityAssembler {
     }
 
     try {
-      // Build query based on requested entity types
+      // Build query based on requested entity types.
+      // spine_entities diverged across D1 databases: cache/prod carry
+      // `source` + `data`; test carries `source_tool` and no `data`.
+      // Introspect once so the read works against either shape.
+      const tableInfo = await this.env.DB.prepare(
+        "PRAGMA table_info(spine_entities)"
+      ).all();
+      const columns = new Set(
+        (tableInfo.results || []).map((c: any) => c.name as string)
+      );
+      const sourceCol = columns.has("source_tool")
+        ? "source_tool"
+        : columns.has("source")
+          ? "source"
+          : "NULL";
+      const dataCol = columns.has("data") ? "data" : "NULL";
       const placeholders = entityTypes.map(() => "?").join(",");
       const query = `
-        SELECT id, entity_type, name, status, data, metadata, source_tool, source_id,
+        SELECT id, entity_type, name, status, ${dataCol} AS data, metadata,
+               ${sourceCol} AS source_tool, source_id,
                tenant_id, created_at, updated_at
         FROM spine_entities
         WHERE tenant_id = ? AND entity_type IN (${placeholders})
