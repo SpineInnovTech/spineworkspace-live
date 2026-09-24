@@ -138,6 +138,9 @@ function effectsCorrespond(expected: Effect, observed: ObservedEffect): boolean 
   if (expected.kind !== observed.kind) return false;
   if (expected.operation !== observed.operation) return false;
   if (expected.targetType !== observed.targetType) return false;
+  // F1 fix: if the plan names an exact target, the observation must confirm it.
+  // A missing observed targetId is not proof that the expected record changed.
+  if (expected.targetId && !observed.targetId) return false;
   if (expected.targetId && observed.targetId && expected.targetId !== observed.targetId) {
     return false;
   }
@@ -146,7 +149,10 @@ function effectsCorrespond(expected: Effect, observed: ObservedEffect): boolean 
 
 function assertionMismatches(expected: Effect, observed: ObservedEffect): string[] {
   const reasons: string[] = [];
-  if (expected.targetId && observed.targetId && expected.targetId !== observed.targetId) {
+  // F1 consistency: missing observed targetId when expected names one is a mismatch
+  if (expected.targetId && !observed.targetId) {
+    reasons.push("target_id_missing");
+  } else if (expected.targetId && observed.targetId && expected.targetId !== observed.targetId) {
     reasons.push("target_id_mismatch");
   }
   for (const [key, value] of Object.entries(expected.assertions ?? {})) {
