@@ -5,7 +5,7 @@
  * Entity type: "task" (cs.task schema)
  */
 import { useState, useMemo } from "react";
-import { GovernedErrorPanel } from "@/components/errors/governed-error-panel";
+import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
 import {
   CheckSquare,
   Plus,
@@ -158,13 +158,13 @@ export function TasksView() {
           <div className="flex p-0.5 bg-secondary rounded-md">
             <button
               onClick={() => setViewMode("list")}
-              className={`px-3 py-1 rounded text-xs transition ${viewMode === "list" ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+              className={`px-3 py-1 rounded text-xs transition-all ${viewMode === "list" ? "bg-card shadow-sm" : "text-muted-foreground"}`}
             >
               <List className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => setViewMode("kanban")}
-              className={`px-3 py-1 rounded text-xs transition ${viewMode === "kanban" ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+              className={`px-3 py-1 rounded text-xs transition-all ${viewMode === "kanban" ? "bg-card shadow-sm" : "text-muted-foreground"}`}
             >
               <KanbanSquare className="w-3.5 h-3.5" />
             </button>
@@ -209,7 +209,7 @@ export function TasksView() {
         <select
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value)}
-          className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
+          className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none cursor-pointer"
         >
           <option value="all">All Priorities</option>
           <option value="urgent">Urgent</option>
@@ -375,7 +375,7 @@ export function TasksView() {
                     return (
                       <div
                         key={task.id}
-                        className="bg-card border border-border rounded-lg p-3 hover:shadow-sm transition cursor-pointer"
+                        className="bg-card border border-border rounded-lg p-3 hover:shadow-sm transition-all cursor-pointer"
                       >
                         <div className="text-sm mb-1" style={{ fontWeight: 500 }}>
                           {task.title}

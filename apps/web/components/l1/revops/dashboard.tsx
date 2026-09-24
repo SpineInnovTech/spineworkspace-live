@@ -24,7 +24,7 @@ import {
   Cell,
 } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { ReadinessBar } from "@/components/spine/readiness-bar";
+import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
 
 export function RevOpsDashboard() {
   const { data: projection, loading } = useHydrateProjection<any>("revops");
@@ -152,7 +152,7 @@ export function RevOpsDashboard() {
                   </div>
                   <div className="w-full h-3 bg-secondary rounded-full overflow-hidden">
                     <div
-                      className="h-full rounded-full transition"
+                      className="h-full rounded-full transition-all"
                       style={{
                         width: `${pct}%`,
                         backgroundColor: stageColors[i] || "var(--muted-foreground)",
@@ -197,7 +197,7 @@ export function RevOpsDashboard() {
                   </div>
                   <div className="w-full h-2 bg-secondary rounded-full overflow-hidden">
                     <div
-                      className="h-full rounded-full transition"
+                      className="h-full rounded-full transition-all"
                       style={{
                         width: `${Math.min(100, pct)}%`,
                         backgroundColor:

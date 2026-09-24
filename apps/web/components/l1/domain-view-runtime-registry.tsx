@@ -1,12 +1,5 @@
 "use client";
 
-/**
- * @deprecated Use `PROJECTION_REGISTRY` from `@/lib/projection-registry/registry`
- * instead. This runtime registry duplicates the canonical projection registry
- * and is retained only as a QA fallback. Do not extend. Actual deletion is a
- * future tranche after full verification.
- */
-
 import type { ComponentType } from "react";
 import dynamic from "next/dynamic";
 
@@ -30,14 +23,7 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
       () => import("./account-success/views/account-health-view"),
       "AccountHealthView"
     ),
-    "account-360": load(
-      () => import("./account-success/views/account-360-view"),
-      "Account360DomainView"
-    ),
-    "account-team": load(
-      () => import("./account-success/views/account-team-view"),
-      "AccountTeamView"
-    ),
+    "account-team": load(() => import("./account-success/views/account-team-view"), "AccountTeamView"),
     "people-team": load(() => import("./account-success/views/people-team-view"), "PeopleTeamView"),
     "business-context": load(
       () => import("./account-success/views/business-context-view"),
@@ -52,47 +38,26 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
       "StakeholderOutcomesView"
     ),
     initiatives: load(() => import("./account-success/views/initiatives-view"), "InitiativesView"),
-    "success-plans": load(
-      () => import("./account-success/views/success-plans-view"),
-      "SuccessPlansView"
-    ),
-    "risk-register": load(
-      () => import("./account-success/views/risk-register-view"),
-      "RiskRegisterView"
-    ),
+    "success-plans": load(() => import("./account-success/views/success-plans-view"), "SuccessPlansView"),
+    "risk-register": load(() => import("./account-success/views/risk-register-view"), "RiskRegisterView"),
     "engagement-log": load(
       () => import("./account-success/views/engagement-log-view"),
       "EngagementLogView"
     ),
-    "task-manager": load(
-      () => import("./account-success/views/task-manager-view"),
-      "TaskManagerView"
-    ),
-    capabilities: load(
-      () => import("./account-success/views/capabilities-view"),
-      "CapabilitiesView"
-    ),
+    "task-manager": load(() => import("./account-success/views/task-manager-view"), "TaskManagerView"),
+    capabilities: load(() => import("./account-success/views/capabilities-view"), "CapabilitiesView"),
     "platform-health": load(
       () => import("./account-success/views/platform-health-view"),
       "PlatformHealthView"
     ),
-    "value-streams": load(
-      () => import("./account-success/views/value-streams-view"),
-      "ValueStreamsView"
-    ),
+    "value-streams": load(() => import("./account-success/views/value-streams-view"), "ValueStreamsView"),
     insights: load(() => import("./account-success/views/insights-view"), "InsightsView"),
     "company-growth": load(
       () => import("./account-success/views/company-growth-view"),
       "CompanyGrowthView"
     ),
-    "cs-accounts-hub": load(
-      () => import("./account-success/views/cs-accounts-view"),
-      "CSAccountsView"
-    ),
-    "cs-account-detail": load(
-      () => import("./account-success/views/cs-account-detail-view"),
-      "CSAccountDetailView"
-    ),
+    "cs-accounts-hub": load(() => import("./account-success/views/cs-accounts-view"), "CSAccountsView"),
+    "cs-account-detail": load(() => import("./account-success/views/cs-account-detail-view"), "CSAccountDetailView"),
     "cs-contacts": load(() => import("./account-success/views/cs-contacts-view"), "CSContactsView"),
     "cs-meetings": load(() => import("./account-success/views/cs-meetings-view"), "CSMeetingsView"),
     "intelligence-center": load(
@@ -164,10 +129,7 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
     website: load(() => import("./marketing/views/website-view"), "WebsiteManagerView"),
     content: load(() => import("./marketing/views/content-view"), "ContentLibraryView"),
     forms: load(() => import("./marketing/views/forms-view"), "MarketingFormsView"),
-    attribution: load(
-      () => import("./marketing/views/attribution-view"),
-      "MarketingAttributionView"
-    ),
+    attribution: load(() => import("./marketing/views/attribution-view"), "MarketingAttributionView"),
     analytics: load(() => import("./marketing/views/analytics-view"), "MarketingAnalyticsView"),
   },
   personal: {
@@ -187,10 +149,7 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
     contracts: load(() => import("./procurement/procurement-views"), "ContractsView"),
     spend: load(() => import("./procurement/procurement-views"), "SpendView"),
     savings: load(() => import("./procurement/procurement-views"), "SavingsView"),
-    "spend-insights": load(
-      () => import("./procurement/views/spend-insights-view"),
-      "SpendInsightsView"
-    ),
+    "spend-insights": load(() => import("./procurement/views/spend-insights-view"), "SpendInsightsView"),
   },
   "product-engineering": {
     dashboard: load(() => import("./product-engineering/dashboard"), "ProductDashboard"),
@@ -202,10 +161,7 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
     releases: load(() => import("./product-engineering/views/releases-view"), "ReleaseControlView"),
     feedback: load(() => import("./product-engineering/product-views"), "ProductFeedbackView"),
     analytics: load(() => import("./product-engineering/product-views"), "ProductAnalyticsView"),
-    architecture: load(
-      () => import("./product-engineering/views/architecture-view"),
-      "ArchitectureView"
-    ),
+    architecture: load(() => import("./product-engineering/views/architecture-view"), "ArchitectureView"),
     "data-flow": load(() => import("./product-engineering/views/data-flow-view"), "DataFlowView"),
     projects: load(() => import("./product-engineering/views/projects-view"), "ProjectsView"),
   },
@@ -248,22 +204,6 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
   },
 };
 
-const DOMAIN_ALIASES: Record<string, string> = {
-  sales: "salesops",
-  operations: "bizops",
-  ops: "it-admin",
-  founderops: "bizops",
-  founder: "bizops",
-  cs: "account-success",
-  support: "service",
-  productengineering: "product-engineering",
-  product: "product-engineering",
-  engineering: "product-engineering",
-};
-
 export function getRuntimeDomainView(domainId: string, viewId: string): ComponentType | undefined {
-  const canonicalDomain = DOMAIN_ALIASES[domainId] ?? domainId;
-  return (
-    runtimeDomainViewMap[canonicalDomain]?.[viewId] ?? runtimeDomainViewMap[domainId]?.[viewId]
-  );
+  return runtimeDomainViewMap[domainId]?.[viewId];
 }

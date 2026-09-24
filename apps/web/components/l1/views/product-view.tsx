@@ -1,21 +1,21 @@
-"use client";
+'use client'
 
-import { ArrowRight, Boxes, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight, Boxes, CheckCircle2, Sparkles } from 'lucide-react'
 
 export function ProductView({
   productId,
   title,
   subtitle,
 }: {
-  productId: string;
-  title: string;
-  subtitle: string;
+  productId: string
+  title: string
+  subtitle: string
 }) {
   const capabilities = [
-    "Spine-backed context",
-    "Role-specific projection",
-    "Governed Twin actions",
-  ];
+    'Spine-backed context',
+    'Role-specific projection',
+    'Governed Twin actions',
+  ]
 
   return (
     <div className="h-full overflow-y-auto p-6">
@@ -25,7 +25,7 @@ export function ProductView({
             <Boxes className="h-5 w-5" />
           </div>
           <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            {productId.replaceAll("_", " ")}
+            {productId.replaceAll('_', ' ')}
           </p>
           <h1 className="mt-2 text-2xl font-semibold tracking-tight">{title}</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{subtitle}</p>
@@ -60,5 +60,5 @@ export function ProductView({
         </section>
       </div>
     </div>
-  );
+  )
 }

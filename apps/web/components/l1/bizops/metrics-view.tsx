@@ -78,7 +78,7 @@ export function MetricsView() {
               <button
                 key={p}
                 onClick={() => setPeriod(p)}
-                className={`px-3 py-1 rounded text-xs transition ${period === p ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+                className={`px-3 py-1 rounded text-xs transition-all ${period === p ? "bg-card shadow-sm" : "text-muted-foreground"}`}
                 style={{ fontWeight: period === p ? 500 : 400 }}
               >
                 {p}

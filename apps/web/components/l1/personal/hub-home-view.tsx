@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
-import { openAIWorkbench } from "@/lib/twin-handoff";
+import { openTwinWorkbench } from "@/lib/twin-handoff";
 
 export function HubHomeView() {
   const router = useRouter();
@@ -149,7 +149,7 @@ export function HubHomeView() {
               <button
                 type="button"
                 onClick={() =>
-                  openAIWorkbench({
+                  openTwinWorkbench({
                     mode: "assist",
                     domain: "PERSONAL",
                     source: "l1",
@@ -177,7 +177,7 @@ export function HubHomeView() {
               <h3 className="text-lg font-semibold text-white">Active Goals</h3>
               <button
                 type="button"
-                onClick={() => router.push("/workspace/personal/goals")}
+                onClick={() => router.push("/personal/goals")}
                 className="text-sm font-medium text-[#3d7a50] hover:text-[#5e9277]"
               >
                 View all
@@ -206,7 +206,7 @@ export function HubHomeView() {
                       style={{ backgroundColor: "var(--iw-bg-tertiary)" }}
                     >
                       <div
-                        className="h-full transition rounded-full"
+                        className="h-full transition-all rounded-full"
                         style={{
                           width: `${Math.min(100, goal.progress || 0)}%`,
                           backgroundColor:
@@ -236,7 +236,7 @@ export function HubHomeView() {
               <h3 className="text-lg font-semibold text-white">Recent Activity</h3>
               <button
                 type="button"
-                onClick={() => router.push("/workspace/personal/today")}
+                onClick={() => router.push("/personal/today")}
                 className="text-sm font-medium text-[var(--brand-primary-light)] hover:text-white"
               >
                 View all

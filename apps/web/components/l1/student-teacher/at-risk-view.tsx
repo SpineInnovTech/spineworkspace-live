@@ -75,7 +75,7 @@ export function StudentTeacherAtRiskView() {
                 placeholder="Search at-risk students..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -110,7 +110,7 @@ export function StudentTeacherAtRiskView() {
             return (
               <div
                 key={s.student_id || s.id}
-                className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer"
+                className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">

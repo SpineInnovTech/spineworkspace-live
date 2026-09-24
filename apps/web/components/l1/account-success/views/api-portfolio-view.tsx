@@ -14,7 +14,7 @@ import {
   Code,
   ArrowRight,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useNavigate } from "react-router";
 import {
   getAccountName,
   formatNumber,
@@ -30,8 +30,7 @@ const typeColors: Record<string, string> = {
 };
 
 export function ApiPortfolioView() {
-  const router = useRouter();
-  const navigate = router.push;
+  const navigate = useNavigate();
   const {
     data: apiPortfolioData,
     isLoading,
@@ -124,15 +123,15 @@ export function ApiPortfolioView() {
         {total > 0 && (
           <div className="h-2 bg-muted rounded-full overflow-hidden flex">
             <div
-              className="h-full bg-iw-forest-bright transition"
+              className="h-full bg-iw-forest-bright transition-all"
               style={{ width: `${(healthy / total) * 100}%` }}
             />
             <div
-              className="h-full bg-iw-gold transition"
+              className="h-full bg-iw-gold transition-all"
               style={{ width: `${(warning / total) * 100}%` }}
             />
             <div
-              className="h-full bg-iw-red transition"
+              className="h-full bg-iw-red transition-all"
               style={{ width: `${((critical + offline) / total) * 100}%` }}
             />
           </div>

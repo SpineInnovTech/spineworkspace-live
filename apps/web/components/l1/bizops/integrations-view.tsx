@@ -16,7 +16,7 @@
  * connector-catalog-web.ts. Accelerators and MCP servers are surfaced too.
  */
 import { useState, useMemo, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import {
   Search,
   Plus,
@@ -57,7 +57,7 @@ import {
   useSpineReadiness,
   useConnectedEcosystem,
   type ConnectedEcosystemIntegration,
-} from "@/components/spine/spine-client";
+} from "@/components/l2/spine/spine-client";
 import {
   WEB_CONNECTOR_CATALOG,
   WEB_ACCELERATOR_CATALOG,
@@ -254,7 +254,7 @@ export function IntegrationHub() {
           icon={Database}
           label="Spine Objects"
           value={formatNumber(spineMetadata.data?.totalEntities || 0)}
-          sub={`${Object.keys((spineMetadata.data as any)?.entityCounts || {}).length} types`}
+          sub={`${Object.keys(spineMetadata.data?.entityCounts || {}).length} types`}
           color="text-emerald-600"
           bgColor="bg-emerald-500/10"
         />
@@ -271,7 +271,7 @@ export function IntegrationHub() {
         <SpineMetricCard
           icon={GitBranch}
           label="Relationships"
-          value={formatNumber((spineMetadata.data as any)?.totalRelationships || 0)}
+          value={formatNumber(spineMetadata.data?.totalRelationships || 0)}
           sub="Entity links"
           color="text-purple-600"
           bgColor="bg-purple-500/10"
@@ -321,7 +321,7 @@ export function IntegrationHub() {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
               activeTab === tab.id
                 ? "bg-card shadow-sm text-foreground"
                 : "text-muted-foreground hover:text-foreground"
@@ -356,7 +356,7 @@ export function IntegrationHub() {
             <div className="flex gap-2 flex-wrap">
               <button
                 onClick={() => setDomainFilter("all")}
-                className={`px-2.5 py-1 text-xs rounded-md transition ${
+                className={`px-2.5 py-1 text-xs rounded-md transition-all ${
                   domainFilter === "all"
                     ? "bg-primary text-primary-foreground"
                     : "bg-secondary text-muted-foreground hover:text-foreground"
@@ -368,7 +368,7 @@ export function IntegrationHub() {
                 <button
                   key={dom}
                   onClick={() => setDomainFilter(dom)}
-                  className={`px-2.5 py-1 text-xs rounded-md transition capitalize ${
+                  className={`px-2.5 py-1 text-xs rounded-md transition-all capitalize ${
                     domainFilter === dom
                       ? "bg-primary text-primary-foreground"
                       : "bg-secondary text-muted-foreground hover:text-foreground"
@@ -610,7 +610,7 @@ function OperationalConnectorCard({
       layout
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition cursor-pointer group"
+      className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all cursor-pointer group"
       onClick={onClick}
     >
       <div className="flex items-start justify-between mb-3">
@@ -713,7 +713,7 @@ function CatalogConnectorCard({
 }) {
   return (
     <div
-      className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition cursor-pointer group"
+      className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all cursor-pointer group"
       onClick={onClick}
     >
       <div className="flex items-start justify-between mb-2">
@@ -836,7 +836,7 @@ function ConnectorDetailDrawer({
               <button
                 key={tab.id}
                 onClick={() => setDetailTab(tab.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap transition-all ${
                   detailTab === tab.id
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground hover:bg-secondary"

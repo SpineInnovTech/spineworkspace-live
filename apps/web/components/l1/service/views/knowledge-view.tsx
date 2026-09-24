@@ -1,34 +1,17 @@
-"use client";
+"use client"
 
-import { useState, useMemo } from "react";
+import { useState, useMemo } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Card, CardContent } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Badge } from "@/components/ui/badge"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import {
   Search,
   FileText,
@@ -71,14 +54,13 @@ import {
   GitBranch,
   Bot,
   Sparkles,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useDocuments } from "@/lib/hooks/use-data";
-import { createClient } from "@/lib/supabase/client";
-import { mutate } from "swr";
+} from "lucide-react"
+import { cn } from "@/lib/utils"
+import { useDocuments } from "@/lib/hooks/use-data"
+import { mutate } from "swr"
 
 interface KnowledgeViewProps {
-  category?: string;
+  category?: string
 }
 
 const categories = [
@@ -90,21 +72,19 @@ const categories = [
   { id: "digital-it", name: "Digital Presence & IT", icon: Monitor },
   { id: "finance", name: "Finance & Billing", icon: DollarSign },
   { id: "innovation", name: "Innovation & R&D", icon: FlaskConical },
-  { id: "all", name: "All Documents", icon: FileText },
-  { id: "marketing", name: "Marketing", icon: Megaphone },
-  { id: "campaigns", name: "Campaigns", icon: Rocket },
-  { id: "social-media", name: "Social Media", icon: Linkedin },
-  { id: "branding", name: "Branding", icon: Award },
-  { id: "customer-success", name: "Customer Success", icon: Target },
-  { id: "consulting", name: "Consulting", icon: Briefcase },
-  { id: "templates", name: "Templates", icon: Package },
-  { id: "finance", name: "Finance", icon: DollarSign },
-  { id: "training-enablement", name: "Training & Enablement", icon: BookOpen },
+  { id: "investor-relations", name: "Investor Relations", icon: TrendingUp },
+  { id: "marketing", name: "Marketing & Brand", icon: Megaphone },
+  { id: "metrics", name: "Metrics & Dashboard", icon: BarChart3 },
+  { id: "misc-ops", name: "Misc & General Ops", icon: FolderKanban },
+  { id: "saas-tech", name: "SaaS & Tech", icon: Database },
+  { id: "sales", name: "Sales & Growth", icon: Target },
+  { id: "startup-launch", name: "Startup Launch", icon: Sparkles },
+  { id: "team-culture", name: "Team & Culture", icon: Users },
   { id: "automations", name: "Automations", icon: Workflow },
   { id: "github-internal", name: "GitHub & Internal", icon: GitBranch },
   { id: "product-docs", name: "Product Docs & Runbooks", icon: FileText },
   { id: "ai-exports", name: "AI Exports", icon: Bot },
-];
+]
 
 const iconOptions = [
   { value: "FileText", label: "Document", icon: FileText },
@@ -113,7 +93,7 @@ const iconOptions = [
   { value: "DollarSign", label: "Finance", icon: DollarSign },
   { value: "Award", label: "Award", icon: Award },
   { value: "Megaphone", label: "Marketing", icon: Megaphone },
-  { value: "Linkedin", label: "LinkedIn", icon: Linkedin },
+  { value: "Linkedin", label: "LinkedIn", icon: LinkedinIcon },
   { value: "Rocket", label: "Rocket", icon: Rocket },
   { value: "Workflow", label: "Workflow", icon: Workflow },
   { value: "Briefcase", label: "Business", icon: Briefcase },
@@ -139,7 +119,7 @@ const iconOptions = [
   { value: "Github", label: "GitHub", icon: GitBranch },
   { value: "Bot", label: "AI", icon: Bot },
   { value: "Sparkles", label: "Launch", icon: Sparkles },
-];
+]
 
 const iconMap: Record<string, any> = {
   Target,
@@ -147,7 +127,7 @@ const iconMap: Record<string, any> = {
   DollarSign,
   Award,
   Megaphone,
-
+  
   Rocket,
   Workflow,
   Briefcase,
@@ -172,14 +152,14 @@ const iconMap: Record<string, any> = {
   Monitor,
   FlaskConical,
   FolderKanban,
-
+  
   Bot,
   Sparkles,
-};
+}
 
 function getIconComponent(iconName: string | null) {
-  if (!iconName) return FileText;
-  return iconMap[iconName] || FileText;
+  if (!iconName) return FileText
+  return iconMap[iconName] || FileText
 }
 
 function formatDate(dateStr: string) {
@@ -187,17 +167,17 @@ function formatDate(dateStr: string) {
     month: "short",
     day: "numeric",
     year: "numeric",
-  });
+  })
 }
 
 export function KnowledgeView({ category }: KnowledgeViewProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState(category || "all");
-  const [isAddOpen, setIsAddOpen] = useState(false);
-  const [isViewOpen, setIsViewOpen] = useState(false);
-  const [isEditOpen, setIsEditOpen] = useState(false);
-  const [selectedDoc, setSelectedDoc] = useState<any>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("")
+  const [activeCategory, setActiveCategory] = useState(category || "all")
+  const [isAddOpen, setIsAddOpen] = useState(false)
+  const [isViewOpen, setIsViewOpen] = useState(false)
+  const [isEditOpen, setIsEditOpen] = useState(false)
+  const [selectedDoc, setSelectedDoc] = useState<any>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const [formData, setFormData] = useState({
     title: "",
@@ -205,27 +185,25 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
     content: "",
     category: "marketing",
     icon: "FileText",
-  });
+  })
 
-  const { data: documents, isLoading } = useDocuments();
-  const supabase = createClient();
+  const { data: documents, isLoading } = useDocuments()
+  const supabase = createClient()
 
   const filteredDocs = useMemo(() => {
-    if (!documents) return [];
+    if (!documents) return []
     return documents.filter((doc: any) => {
       const matchesSearch =
         doc.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         doc.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        doc.content?.toLowerCase().includes(searchQuery.toLowerCase());
-      const matchesCategory = activeCategory === "all" || doc.category === activeCategory;
-      return matchesSearch && matchesCategory;
-    });
-  }, [documents, searchQuery, activeCategory]);
+        doc.content?.toLowerCase().includes(searchQuery.toLowerCase())
+      const matchesCategory = activeCategory === "all" || doc.category === activeCategory
+      return matchesSearch && matchesCategory
+    })
+  }, [documents, searchQuery, activeCategory])
 
   const categoryLabel =
-    activeCategory === "all"
-      ? "All Documents"
-      : categories.find((c) => c.id === activeCategory)?.name || "Documents";
+    activeCategory === "all" ? "All Documents" : categories.find((c) => c.id === activeCategory)?.name || "Documents"
 
   const resetForm = () => {
     setFormData({
@@ -234,12 +212,12 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
       content: "",
       category: "marketing",
       icon: "FileText",
-    });
-  };
+    })
+  }
 
   const handleCreate = async () => {
-    if (!formData.title.trim()) return;
-    setIsSubmitting(true);
+    if (!formData.title.trim()) return
+    setIsSubmitting(true)
 
     try {
       const { error } = await supabase.from("documents").insert({
@@ -250,23 +228,23 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
         icon: formData.icon,
         is_starred: false,
         view_count: 0,
-      });
+      })
 
-      if (error) throw error;
+      if (error) throw error
 
-      mutate("documents");
-      setIsAddOpen(false);
-      resetForm();
+      mutate("documents")
+      setIsAddOpen(false)
+      resetForm()
     } catch (err) {
-      console.error("Failed to create document:", err);
+      console.error("Failed to create document:", err)
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
   const handleUpdate = async () => {
-    if (!selectedDoc || !formData.title.trim()) return;
-    setIsSubmitting(true);
+    if (!selectedDoc || !formData.title.trim()) return
+    setIsSubmitting(true)
 
     try {
       const { error } = await supabase
@@ -279,75 +257,72 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
           icon: formData.icon,
           updated_at: new Date().toISOString(),
         })
-        .eq("id", selectedDoc.id);
+        .eq("id", selectedDoc.id)
 
-      if (error) throw error;
+      if (error) throw error
 
-      mutate("documents");
-      setIsEditOpen(false);
-      setSelectedDoc(null);
-      resetForm();
+      mutate("documents")
+      setIsEditOpen(false)
+      setSelectedDoc(null)
+      resetForm()
     } catch (err) {
-      console.error("Failed to update document:", err);
+      console.error("Failed to update document:", err)
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
   const handleDelete = async (docId: string) => {
-    if (!confirm("Are you sure you want to delete this document?")) return;
+    if (!confirm("Are you sure you want to delete this document?")) return
 
     try {
-      const { error } = await supabase.from("documents").delete().eq("id", docId);
-      if (error) throw error;
-      mutate("documents");
+      const { error } = await supabase.from("documents").delete().eq("id", docId)
+      if (error) throw error
+      mutate("documents")
     } catch (err) {
-      console.error("Failed to delete document:", err);
+      console.error("Failed to delete document:", err)
     }
-  };
+  }
 
   const handleToggleStar = async (doc: any) => {
     try {
-      const { error } = await supabase
-        .from("documents")
-        .update({ is_starred: !doc.is_starred })
-        .eq("id", doc.id);
-      if (error) throw error;
-      mutate("documents");
+      const { error } = await supabase.from("documents").update({ is_starred: !doc.is_starred }).eq("id", doc.id)
+      if (error) throw error
+      mutate("documents")
     } catch (err) {
-      console.error("Failed to toggle star:", err);
+      console.error("Failed to toggle star:", err)
     }
-  };
+  }
 
   const handleView = async (doc: any) => {
-    setSelectedDoc(doc);
-    setIsViewOpen(true);
+    setSelectedDoc(doc)
+    setIsViewOpen(true)
 
     try {
       await supabase
         .from("documents")
         .update({ view_count: (doc.view_count || 0) + 1 })
-        .eq("id", doc.id);
-      mutate("documents");
+        .eq("id", doc.id)
+      mutate("documents")
     } catch (err) {
-      console.error("Failed to update view count:", err);
+      console.error("Failed to update view count:", err)
     }
-  };
+  }
 
   const openEdit = (doc: any) => {
-    setSelectedDoc(doc);
+    setSelectedDoc(doc)
     setFormData({
       title: doc.title || "",
       description: doc.description || "",
       content: doc.content || "",
       category: doc.category || "marketing",
       icon: doc.icon || "FileText",
-    });
-    setIsEditOpen(true);
-  };
+    })
+    setIsEditOpen(true)
+  }
 
-  const starredDocs = filteredDocs.filter((doc: any) => doc.is_starred);
-  const regularDocs = filteredDocs.filter((doc: any) => !doc.is_starred);
+  const starredDocs = filteredDocs.filter((doc: any) => doc.is_starred)
+  const regularDocs = filteredDocs.filter((doc: any) => !doc.is_starred)
 
   return (
     <div className="p-6 space-y-6">
@@ -361,8 +336,8 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
           <DialogTrigger asChild>
             <Button
               onClick={() => {
-                resetForm();
-                setIsAddOpen(true);
+                resetForm()
+                setIsAddOpen(true)
               }}
             >
               <Plus className="h-4 w-4 mr-2" />
@@ -385,16 +360,13 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
                 </div>
                 <div className="space-y-2">
                   <Label>Icon</Label>
-                  <Select
-                    value={formData.icon}
-                    onValueChange={(v) => setFormData({ ...formData, icon: v })}
-                  >
+                  <Select value={formData.icon} onValueChange={(v) => setFormData({ ...formData, icon: v })}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {iconOptions.map((opt) => {
-                        const Icon = opt.icon;
+                        const Icon = opt.icon
                         return (
                           <SelectItem key={opt.value} value={opt.value}>
                             <div className="flex items-center gap-2">
@@ -402,7 +374,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
                               {opt.label}
                             </div>
                           </SelectItem>
-                        );
+                        )
                       })}
                     </SelectContent>
                   </Select>
@@ -411,10 +383,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
 
               <div className="space-y-2">
                 <Label>Category</Label>
-                <Select
-                  value={formData.category}
-                  onValueChange={(v) => setFormData({ ...formData, category: v })}
-                >
+                <Select value={formData.category} onValueChange={(v) => setFormData({ ...formData, category: v })}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
@@ -422,7 +391,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
                     {categories
                       .filter((c) => c.id !== "all")
                       .map((cat) => {
-                        const Icon = cat.icon;
+                        const Icon = cat.icon
                         return (
                           <SelectItem key={cat.id} value={cat.id}>
                             <div className="flex items-center gap-2">
@@ -430,7 +399,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
                               {cat.name}
                             </div>
                           </SelectItem>
-                        );
+                        )
                       })}
                   </SelectContent>
                 </Select>
@@ -483,7 +452,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
 
       <div className="flex items-center gap-2 overflow-x-auto pb-2">
         {categories.map((cat) => {
-          const Icon = cat.icon;
+          const Icon = cat.icon
           return (
             <button
               key={cat.id}
@@ -492,13 +461,13 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
                 "flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-medium transition-colors border whitespace-nowrap",
                 activeCategory === cat.id
                   ? "bg-primary text-primary-foreground border-primary"
-                  : "bg-card text-foreground border-border hover:bg-muted"
+                  : "bg-card text-foreground border-border hover:bg-muted",
               )}
             >
               <Icon className="h-3.5 w-3.5" />
               {cat.name}
             </button>
-          );
+          )
         })}
       </div>
 
@@ -570,12 +539,12 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
                     {(() => {
-                      const Icon = getIconComponent(selectedDoc.icon);
+                      const Icon = getIconComponent(selectedDoc.icon)
                       return (
                         <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
                           <Icon className="h-5 w-5" />
                         </div>
-                      );
+                      )
                     })()}
                     <div>
                       <DialogTitle className="text-xl">{selectedDoc.title}</DialogTitle>
@@ -592,11 +561,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
                     </div>
                   </div>
                   <div className="flex items-center gap-1">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleToggleStar(selectedDoc)}
-                    >
+                    <Button variant="ghost" size="icon" onClick={() => handleToggleStar(selectedDoc)}>
                       {selectedDoc.is_starred ? (
                         <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
                       ) : (
@@ -607,8 +572,8 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
                       variant="ghost"
                       size="icon"
                       onClick={() => {
-                        setIsViewOpen(false);
-                        openEdit(selectedDoc);
+                        setIsViewOpen(false)
+                        openEdit(selectedDoc)
                       }}
                     >
                       <Edit className="h-4 w-4" />
@@ -617,9 +582,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
                 </div>
               </DialogHeader>
               <div className="py-4">
-                {selectedDoc.description && (
-                  <p className="text-muted-foreground mb-4">{selectedDoc.description}</p>
-                )}
+                {selectedDoc.description && <p className="text-muted-foreground mb-4">{selectedDoc.description}</p>}
                 <div className="prose prose-sm dark:prose-invert max-w-none whitespace-pre-wrap">
                   {selectedDoc.content || "No content yet."}
                 </div>
@@ -647,16 +610,13 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
               </div>
               <div className="space-y-2">
                 <Label>Icon</Label>
-                <Select
-                  value={formData.icon}
-                  onValueChange={(v) => setFormData({ ...formData, icon: v })}
-                >
+                <Select value={formData.icon} onValueChange={(v) => setFormData({ ...formData, icon: v })}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {iconOptions.map((opt) => {
-                      const Icon = opt.icon;
+                      const Icon = opt.icon
                       return (
                         <SelectItem key={opt.value} value={opt.value}>
                           <div className="flex items-center gap-2">
@@ -664,7 +624,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
                             {opt.label}
                           </div>
                         </SelectItem>
-                      );
+                      )
                     })}
                   </SelectContent>
                 </Select>
@@ -673,10 +633,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
 
             <div className="space-y-2">
               <Label>Category</Label>
-              <Select
-                value={formData.category}
-                onValueChange={(v) => setFormData({ ...formData, category: v })}
-              >
+              <Select value={formData.category} onValueChange={(v) => setFormData({ ...formData, category: v })}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -684,7 +641,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
                   {categories
                     .filter((c) => c.id !== "all")
                     .map((cat) => {
-                      const Icon = cat.icon;
+                      const Icon = cat.icon
                       return (
                         <SelectItem key={cat.id} value={cat.id}>
                           <div className="flex items-center gap-2">
@@ -692,7 +649,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
                             {cat.name}
                           </div>
                         </SelectItem>
-                      );
+                      )
                     })}
                 </SelectContent>
               </Select>
@@ -731,7 +688,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
         </DialogContent>
       </Dialog>
     </div>
-  );
+  )
 }
 
 // Document Card Component
@@ -742,19 +699,19 @@ function DocumentCard({
   onDelete,
   onToggleStar,
 }: {
-  doc: any;
-  onView: (doc: any) => void;
-  onEdit: (doc: any) => void;
-  onDelete: (id: string) => void;
-  onToggleStar: (doc: any) => void;
+  doc: any
+  onView: (doc: any) => void
+  onEdit: (doc: any) => void
+  onDelete: (id: string) => void
+  onToggleStar: (doc: any) => void
 }) {
-  const Icon = getIconComponent(doc.icon);
-  const categoryInfo = categories.find((c) => c.id === doc.category);
-  const CategoryIcon = categoryInfo?.icon || FileText;
+  const Icon = getIconComponent(doc.icon)
+  const categoryInfo = categories.find((c) => c.id === doc.category)
+  const CategoryIcon = categoryInfo?.icon || FileText
 
   return (
     <Card
-      className="group hover:shadow-md transition cursor-pointer border-border/50 hover:border-primary/30"
+      className="group hover:shadow-md transition-all cursor-pointer border-border/50 hover:border-primary/30"
       onClick={() => onView(doc)}
     >
       <CardContent className="p-4">
@@ -764,19 +721,15 @@ function DocumentCard({
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 opacity-0 group-hover:opacity-100"
-              >
+              <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100">
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem
                 onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleStar(doc);
+                  e.stopPropagation()
+                  onToggleStar(doc)
                 }}
               >
                 {doc.is_starred ? (
@@ -791,16 +744,16 @@ function DocumentCard({
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={(e) => {
-                  e.stopPropagation();
-                  onEdit(doc);
+                  e.stopPropagation()
+                  onEdit(doc)
                 }}
               >
                 <Edit className="h-4 w-4 mr-2" /> Edit
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete(doc.id);
+                  e.stopPropagation()
+                  onDelete(doc.id)
                 }}
                 className="text-destructive"
               >
@@ -811,9 +764,7 @@ function DocumentCard({
         </div>
 
         <h3 className="font-semibold text-foreground mb-1 line-clamp-2">{doc.title}</h3>
-        {doc.description && (
-          <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{doc.description}</p>
-        )}
+        {doc.description && <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{doc.description}</p>}
 
         <div className="flex items-center justify-between mt-auto pt-2 border-t border-border/50">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -827,5 +778,5 @@ function DocumentCard({
         </div>
       </CardContent>
     </Card>
-  );
+  )
 }

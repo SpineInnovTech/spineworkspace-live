@@ -153,13 +153,13 @@ export function DocumentsView() {
           <div className="flex p-0.5 bg-secondary rounded-md">
             <button
               onClick={() => setViewMode("grid")}
-              className={`px-3 py-1 rounded text-xs transition ${viewMode === "grid" ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+              className={`px-3 py-1 rounded text-xs transition-all ${viewMode === "grid" ? "bg-card shadow-sm" : "text-muted-foreground"}`}
             >
               <Grid3x3 className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => setViewMode("list")}
-              className={`px-3 py-1 rounded text-xs transition ${viewMode === "list" ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+              className={`px-3 py-1 rounded text-xs transition-all ${viewMode === "list" ? "bg-card shadow-sm" : "text-muted-foreground"}`}
             >
               <List className="w-3.5 h-3.5" />
             </button>
@@ -207,7 +207,7 @@ export function DocumentsView() {
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
+            className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none cursor-pointer"
           >
             <option value="all">All Types</option>
             {types.map((t) => (
@@ -221,7 +221,7 @@ export function DocumentsView() {
           <select
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value)}
-            className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
+            className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none cursor-pointer"
           >
             <option value="all">All Sources</option>
             {sources.map((s) => (
@@ -256,7 +256,7 @@ export function DocumentsView() {
             return (
               <div
                 key={doc.id}
-                className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition cursor-pointer group"
+                className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all cursor-pointer group"
               >
                 <div className="flex items-start justify-between mb-3">
                   <div

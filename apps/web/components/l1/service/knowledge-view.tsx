@@ -14,7 +14,7 @@ export function KnowledgeView() {
     );
   }
 
-  const articles = Array.isArray(data) ? data : (data as any)?.items || [];
+  const articles = data?.items || [];
   const filtered = articles.filter(
     (a: any) => !search || a.title?.toLowerCase().includes(search.toLowerCase())
   );
@@ -38,7 +38,7 @@ export function KnowledgeView() {
           placeholder="Search knowledge base..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
+          className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground"
         />
       </div>
 

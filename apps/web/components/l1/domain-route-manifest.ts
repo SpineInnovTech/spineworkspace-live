@@ -1,9 +1,4 @@
 /**
- * @deprecated Use `PROJECTION_REGISTRY` from `@/lib/projection-registry/registry`
- * instead. This manifest duplicates the canonical projection registry's view
- * counts and is retained only for server-side generateStaticParams. Do not
- * extend. Actual deletion is a future tranche after full verification.
- *
  * Domain Route Manifest — server-safe list of domain + view ids.
  *
  * Used by App Router pages (generateStaticParams / validation) which cannot
@@ -17,7 +12,6 @@ export const domainRouteManifest: Record<string, string[]> = {
     "cs-today",
     "cs-accounts-hub",
     "cs-account-detail",
-    "account-360",
     "cs-contacts",
     "cs-meetings",
     "intelligence-center",
@@ -80,7 +74,7 @@ export const domainRouteManifest: Record<string, string[]> = {
     "governance",
     "cockpit",
     "data-sources",
-    "iq-hub",
+    "iq-hub"
   ],
   finance: [
     "dashboard",
@@ -92,17 +86,7 @@ export const domainRouteManifest: Record<string, string[]> = {
     "forecasting",
     "budget",
   ],
-  "it-admin": [
-    "dashboard",
-    "systems",
-    "incidents",
-    "vulnerabilities",
-    "certificates",
-    "licenses",
-    "admin",
-    "settings",
-    "data-flow",
-  ],
+  "it-admin": ["dashboard", "systems", "incidents", "vulnerabilities", "certificates", "licenses", "admin", "settings", "data-flow"],
   leads: ["dashboard"],
   marketing: [
     "dashboard",
@@ -115,7 +99,7 @@ export const domainRouteManifest: Record<string, string[]> = {
     "forms",
     "attribution",
     "analytics",
-    "content",
+    "content"
   ],
   personal: [
     "dashboard",
@@ -134,18 +118,9 @@ export const domainRouteManifest: Record<string, string[]> = {
     "whats-new",
     "brainstorming",
     "profile",
-    "insights",
+    "insights"
   ],
-  procurement: [
-    "dashboard",
-    "vendors",
-    "orders",
-    "contracts",
-    "renewals",
-    "spend",
-    "savings",
-    "spend-insights",
-  ],
+  procurement: ["dashboard", "vendors", "orders", "contracts", "renewals", "spend", "savings", "spend-insights"],
   "product-engineering": [
     "dashboard",
     "roadmap",
@@ -159,7 +134,7 @@ export const domainRouteManifest: Record<string, string[]> = {
     "analytics",
     "architecture",
     "data-flow",
-    "projects",
+    "projects"
   ],
   revops: [
     "dashboard",
@@ -173,28 +148,8 @@ export const domainRouteManifest: Record<string, string[]> = {
     "pending-review",
     "decision-log",
   ],
-  salesops: [
-    "dashboard",
-    "pipeline",
-    "deals",
-    "contacts",
-    "activities",
-    "sequences",
-    "analytics",
-    "sales-hub",
-    "clients",
-    "client-detail",
-  ],
-  service: [
-    "dashboard",
-    "tickets",
-    "customers",
-    "knowledge",
-    "csat",
-    "sla",
-    "analytics",
-    "sessions",
-  ],
+  salesops: ["dashboard", "pipeline", "deals", "contacts", "activities", "sequences", "analytics", "sales-hub", "clients", "client-detail"],
+  service: ["dashboard", "tickets", "customers", "knowledge", "csat", "sla", "analytics", "sessions"],
   "student-teacher": ["dashboard", "students", "courses", "assignments", "gradebook", "at-risk"],
 };
 

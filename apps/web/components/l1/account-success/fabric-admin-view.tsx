@@ -144,45 +144,38 @@ export default function FabricAdminView() {
             </p>
           ) : (
             <div className="space-y-3">
-              {Object.entries(health).map(([providerName, rawHealth]) => {
-                const providerHealth = (
-                  typeof rawHealth === "object"
-                    ? rawHealth
-                    : { healthy: rawHealth === "healthy", provider: providerName }
-                ) as any;
-                return (
-                  <div
-                    key={providerName}
-                    className="flex items-center justify-between rounded-lg border p-3"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-2.5 h-2.5 rounded-full ${providerHealth.healthy ? "bg-iw-forest-bright" : "bg-iw-red"}`}
-                      />
-                      <div>
-                        <div className="text-sm font-medium capitalize">
-                          {providerHealth.provider || providerName}
-                        </div>
-                        {providerHealth.errorMessage && (
-                          <div className="text-xs text-muted-foreground mt-0.5">
-                            {providerHealth.errorMessage}
-                          </div>
-                        )}
+              {Object.entries(health).map(([providerName, providerHealth]) => (
+                <div
+                  key={providerName}
+                  className="flex items-center justify-between rounded-lg border p-3"
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`w-2.5 h-2.5 rounded-full ${providerHealth.healthy ? "bg-iw-forest-bright" : "bg-iw-red"}`}
+                    />
+                    <div>
+                      <div className="text-sm font-medium capitalize">
+                        {providerHealth.provider || providerName}
                       </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs text-muted-foreground">
-                        {providerHealth.latencyMs != null
-                          ? `${providerHealth.latencyMs.toFixed(0)}ms`
-                          : "—"}
-                      </span>
-                      <Badge variant={providerHealth.healthy ? "secondary" : "destructive"}>
-                        {providerHealth.healthy ? "Healthy" : "Degraded"}
-                      </Badge>
+                      {providerHealth.errorMessage && (
+                        <div className="text-xs text-muted-foreground mt-0.5">
+                          {providerHealth.errorMessage}
+                        </div>
+                      )}
                     </div>
                   </div>
-                );
-              })}
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-muted-foreground">
+                      {providerHealth.latencyMs != null
+                        ? `${providerHealth.latencyMs.toFixed(0)}ms`
+                        : "—"}
+                    </span>
+                    <Badge variant={providerHealth.healthy ? "secondary" : "destructive"}>
+                      {providerHealth.healthy ? "Healthy" : "Degraded"}
+                    </Badge>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </CardContent>

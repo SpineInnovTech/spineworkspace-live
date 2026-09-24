@@ -228,7 +228,7 @@ function LeadsList({
 
   useEffect(() => {
     publishContext({
-      route: "/workspace/work/leads",
+      route: "/app/work/leads",
       viewId: "leads",
       eventType: "view.opened",
       metadata: { workState: "collection" },
@@ -411,7 +411,7 @@ function LeadDetail({
 
   useEffect(() => {
     publishContext({
-      route: "/workspace/work/leads",
+      route: "/app/work/leads",
       viewId: "leads",
       contextType: "lead",
       contextId: lead.id,
@@ -432,7 +432,7 @@ function LeadDetail({
     if (!trimmed) return;
     onLog(trimmed);
     publishContext({
-      route: "/workspace/work/leads",
+      route: "/app/work/leads",
       viewId: "leads",
       contextType: "lead",
       contextId: lead.id,
@@ -531,7 +531,7 @@ function LeadDetail({
                   onClick={() => {
                     onUpdate(primaryAction.patch);
                     publishContext({
-                      route: "/workspace/work/leads",
+                      route: "/app/work/leads",
                       viewId: "leads",
                       contextType: "lead",
                       contextId: lead.id,

@@ -5,7 +5,7 @@
  * Entity type: "workflow" (bizops.workflow schema)
  */
 import { useState, useMemo } from "react";
-import { GovernedErrorPanel } from "@/components/errors/governed-error-panel";
+import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
 import {
   GitBranch,
   Plus,
@@ -217,7 +217,7 @@ export function WorkflowsView() {
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
+          className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none cursor-pointer"
         >
           <option value="all">All Status</option>
           <option value="active">Active</option>
@@ -228,7 +228,7 @@ export function WorkflowsView() {
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer"
+          className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none cursor-pointer"
         >
           <option value="all">All Categories</option>
           {categories.filter(Boolean).map((c: string) => (
@@ -247,7 +247,7 @@ export function WorkflowsView() {
           return (
             <div
               key={wf.id}
-              className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition"
+              className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-3">
@@ -383,7 +383,7 @@ export function WorkflowsView() {
               </div>
               <div>
                 <label className="text-xs text-muted-foreground mb-1 block">Trigger Type</label>
-                <select className="w-full px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring cursor-pointer">
+                <select className="w-full px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none cursor-pointer">
                   <option>Record Created</option>
                   <option>Record Updated</option>
                   <option>Scheduled (Cron)</option>

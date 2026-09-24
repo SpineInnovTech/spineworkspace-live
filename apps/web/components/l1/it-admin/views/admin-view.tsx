@@ -1,19 +1,12 @@
-"use client";
+"use client"
 
-import { useState } from "react";
+import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import {
   Users,
   Shield,
@@ -28,8 +21,8 @@ import {
   Database,
   Server,
   Activity,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+} from "lucide-react"
+import { cn } from "@/lib/utils"
 
 const mockUsers = [
   {
@@ -77,7 +70,7 @@ const mockUsers = [
     lastActive: "2 days ago",
     permissions: "Read-only access",
   },
-];
+]
 
 const systemSettings = [
   { category: "Authentication", items: 3, status: "configured" },
@@ -85,17 +78,17 @@ const systemSettings = [
   { category: "Integrations", items: 12, status: "active" },
   { category: "Security", items: 8, status: "enforced" },
   { category: "Backups", items: 2, status: "scheduled" },
-];
+]
 
 export function AdminView() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [activeTab, setActiveTab] = useState<"users" | "settings" | "system">("users");
+  const [searchQuery, setSearchQuery] = useState("")
+  const [activeTab, setActiveTab] = useState<"users" | "settings" | "system">("users")
 
   const filteredUsers = mockUsers.filter(
     (user) =>
       user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+      user.email.toLowerCase().includes(searchQuery.toLowerCase()),
+  )
 
   const getRoleBadge = (role: string) => {
     const variants: Record<string, string> = {
@@ -104,17 +97,17 @@ export function AdminView() {
       Manager: "bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30",
       Member: "bg-muted text-muted-foreground border-border",
       Viewer: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30",
-    };
-    return variants[role] || variants.Member;
-  };
+    }
+    return variants[role] || variants.Member
+  }
 
   const getStatusIcon = (status: string) => {
     return status === "active" ? (
       <CheckCircle className="h-4 w-4 text-green-500" />
     ) : (
       <XCircle className="h-4 w-4 text-muted-foreground" />
-    );
-  };
+    )
+  }
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-6 py-8">
@@ -124,7 +117,9 @@ export function AdminView() {
           <div>
             <div className="flex items-center gap-3">
               <Shield className="h-8 w-8 text-primary flex-shrink-0" />
-              <h1 className="text-3xl font-bold text-foreground tracking-tight">Admin Panel</h1>
+              <h1 className="text-3xl font-bold text-foreground tracking-tight">
+                Admin Panel
+              </h1>
             </div>
             <p className="text-base text-muted-foreground max-w-3xl">
               User management, permissions, and system settings
@@ -148,9 +143,7 @@ export function AdminView() {
               onClick={() => setActiveTab(tab.id as any)}
               className={cn(
                 "px-4 py-2 text-sm font-medium rounded-lg transition-colors flex items-center gap-2",
-                activeTab === tab.id
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted"
+                activeTab === tab.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
               )}
             >
               <tab.icon className="h-4 w-4" />
@@ -209,10 +202,7 @@ export function AdminView() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge
-                            variant="outline"
-                            className={cn("border-2", getRoleBadge(user.role))}
-                          >
+                          <Badge variant="outline" className={cn("border-2", getRoleBadge(user.role))}>
                             {user.role}
                           </Badge>
                         </TableCell>
@@ -222,12 +212,8 @@ export function AdminView() {
                             <span className="capitalize">{user.status}</span>
                           </div>
                         </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
-                          {user.permissions}
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
-                          {user.lastActive}
-                        </TableCell>
+                        <TableCell className="text-sm text-muted-foreground">{user.permissions}</TableCell>
+                        <TableCell className="text-sm text-muted-foreground">{user.lastActive}</TableCell>
                         <TableCell className="text-right">
                           <Button variant="ghost" size="sm">
                             <MoreVertical className="h-4 w-4" />
@@ -248,30 +234,16 @@ export function AdminView() {
               <CardContent>
                 <div className="space-y-4">
                   {[
-                    {
-                      role: "Owner",
-                      permissions: [
-                        "Full access",
-                        "Billing",
-                        "Delete workspace",
-                        "User management",
-                      ],
-                    },
+                    { role: "Owner", permissions: ["Full access", "Billing", "Delete workspace", "User management"] },
                     { role: "Admin", permissions: ["Full access", "User management", "Settings"] },
-                    {
-                      role: "Manager",
-                      permissions: ["Data access", "Limited settings", "Team management"],
-                    },
+                    { role: "Manager", permissions: ["Data access", "Limited settings", "Team management"] },
                     { role: "Member", permissions: ["Standard access", "Assigned lens"] },
                     { role: "Viewer", permissions: ["Read-only access"] },
                     { role: "Guest", permissions: ["Limited access", "Specific entities"] },
                   ].map((role) => (
                     <div key={role.role} className="flex items-start gap-4 p-4 border rounded-lg">
                       <div className="w-24">
-                        <Badge
-                          variant="outline"
-                          className={cn("border-2", getRoleBadge(role.role))}
-                        >
+                        <Badge variant="outline" className={cn("border-2", getRoleBadge(role.role))}>
                           {role.role}
                         </Badge>
                       </div>
@@ -310,11 +282,9 @@ export function AdminView() {
                         variant="outline"
                         className={cn(
                           "border-2",
-                          setting.status === "configured" ||
-                            setting.status === "healthy" ||
-                            setting.status === "active"
+                          setting.status === "configured" || setting.status === "healthy" || setting.status === "active"
                             ? "bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30"
-                            : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                            : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30",
                         )}
                       >
                         {setting.status}
@@ -344,9 +314,7 @@ export function AdminView() {
                   <div className="space-y-3">
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">Status</span>
-                      <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">
-                        Healthy
-                      </Badge>
+                      <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">Healthy</Badge>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">Connections</span>
@@ -371,9 +339,7 @@ export function AdminView() {
                   <div className="space-y-3">
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">Status</span>
-                      <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">
-                        Online
-                      </Badge>
+                      <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">Online</Badge>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">Uptime</span>
@@ -398,15 +364,11 @@ export function AdminView() {
                   <div className="space-y-3">
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">SSL</span>
-                      <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">
-                        Valid
-                      </Badge>
+                      <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">Valid</Badge>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">2FA</span>
-                      <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">
-                        Enabled
-                      </Badge>
+                      <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">Enabled</Badge>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">Last Audit</span>
@@ -420,5 +382,5 @@ export function AdminView() {
         )}
       </div>
     </div>
-  );
+  )
 }

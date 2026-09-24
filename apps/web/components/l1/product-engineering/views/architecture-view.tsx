@@ -1,9 +1,9 @@
-"use client";
+"use client"
 
-import { useState } from "react";
+import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
 import {
   Home,
   Target,
@@ -25,36 +25,31 @@ import {
   Server,
   Cloud,
   Monitor,
-} from "lucide-react";
+} from "lucide-react"
 
 export function ArchitectureView() {
-  const [activeLayer, setActiveLayer] = useState<string | null>(null);
+  const [activeLayer, setActiveLayer] = useState<string | null>(null)
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       {/* Header */}
       <div className="text-center space-y-2">
         <h1 className="text-3xl font-bold">IntegrateWise OS Architecture</h1>
-        <p className="text-muted-foreground">
-          Comprehensive system overview showing all layers, APIs, and data flows
-        </p>
+        <p className="text-muted-foreground">Comprehensive system overview showing all layers, APIs, and data flows</p>
       </div>
 
       {/* Architecture Layers */}
       <div className="space-y-6">
         {/* Layer 1: Frontend */}
         <Card
-          className={`border-2 transition cursor-pointer ${activeLayer === "frontend" ? "border-blue-500 bg-blue-500/5" : "border-blue-500/30 hover:border-blue-500/60"}`}
+          className={`border-2 transition-all cursor-pointer ${activeLayer === "frontend" ? "border-blue-500 bg-blue-500/5" : "border-blue-500/30 hover:border-blue-500/60"}`}
           onClick={() => setActiveLayer(activeLayer === "frontend" ? null : "frontend")}
         >
           <CardHeader className="pb-2">
             <div className="flex items-center gap-2">
               <Monitor className="h-5 w-5 text-blue-500" />
               <CardTitle className="text-lg">Frontend Layer</CardTitle>
-              <Badge
-                variant="outline"
-                className="ml-auto bg-blue-500/10 text-blue-600 border-blue-500/30"
-              >
+              <Badge variant="outline" className="ml-auto bg-blue-500/10 text-blue-600 border-blue-500/30">
                 Next.js App Router
               </Badge>
             </div>
@@ -63,18 +58,10 @@ export function ArchitectureView() {
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
               {[
                 { icon: Home, name: "Home Dashboard", path: "/" },
-                {
-                  icon: Target,
-                  name: "Strategic Hub",
-                  path: "/workspace/work/founder/strategic-hub",
-                },
-                { icon: Globe, name: "Website Manager", path: "/workspace/work/marketing/website" },
-                { icon: Users, name: "CRM & Sales Hub", path: "/workspace/work/sales/dashboard" },
-                {
-                  icon: BarChart3,
-                  name: "Metrics Dashboard",
-                  path: "/workspace/work/business-intelligence/metrics",
-                },
+                { icon: Target, name: "Strategic Hub", path: "/strategy" },
+                { icon: Globe, name: "Website Manager", path: "/website" },
+                { icon: Users, name: "CRM & Sales Hub", path: "/sales" },
+                { icon: BarChart3, name: "Metrics Dashboard", path: "/metrics" },
               ].map((item, i) => (
                 <div
                   key={i}
@@ -90,9 +77,8 @@ export function ArchitectureView() {
             </div>
             {activeLayer === "frontend" && (
               <div className="mt-4 p-3 bg-muted/50 rounded-lg text-sm text-muted-foreground">
-                <strong>Additional Views:</strong> Brainstorming, Knowledge Hub, Products, Services,
-                Clients, Sessions, Projects, Tasks, Leads, Campaigns, Pipeline, Integrations,
-                Settings
+                <strong>Additional Views:</strong> Brainstorming, Knowledge Hub, Products, Services, Clients, Sessions,
+                Projects, Tasks, Leads, Campaigns, Pipeline, Integrations, Settings
               </div>
             )}
           </CardContent>
@@ -108,17 +94,14 @@ export function ArchitectureView() {
 
         {/* Layer 2: Backend APIs */}
         <Card
-          className={`border-2 transition cursor-pointer ${activeLayer === "backend" ? "border-green-500 bg-green-500/5" : "border-green-500/30 hover:border-green-500/60"}`}
+          className={`border-2 transition-all cursor-pointer ${activeLayer === "backend" ? "border-green-500 bg-green-500/5" : "border-green-500/30 hover:border-green-500/60"}`}
           onClick={() => setActiveLayer(activeLayer === "backend" ? null : "backend")}
         >
           <CardHeader className="pb-2">
             <div className="flex items-center gap-2">
               <Server className="h-5 w-5 text-green-500" />
               <CardTitle className="text-lg">Backend API Layer</CardTitle>
-              <Badge
-                variant="outline"
-                className="ml-auto bg-green-500/10 text-green-600 border-green-500/30"
-              >
+              <Badge variant="outline" className="ml-auto bg-green-500/10 text-green-600 border-green-500/30">
                 Route Handlers
               </Badge>
             </div>
@@ -136,10 +119,7 @@ export function ArchitectureView() {
                     { path: "/api/cron/hourly-insights", desc: "AI Webhook Reports" },
                     { path: "/api/cron/daily-insights", desc: "Daily Summaries" },
                   ].map((item, i) => (
-                    <div
-                      key={i}
-                      className="p-2 rounded bg-green-500/10 border border-green-500/20 text-xs"
-                    >
+                    <div key={i} className="p-2 rounded bg-green-500/10 border border-green-500/20 text-xs">
                       <code className="text-green-700">{item.path}</code>
                       <p className="text-muted-foreground mt-0.5">{item.desc}</p>
                     </div>
@@ -160,10 +140,7 @@ export function ArchitectureView() {
                     { path: "/api/webhooks/hubspot", desc: "HubSpot CRM" },
                     { path: "/api/webhooks/brainstorm", desc: "Brainstorm Sync" },
                   ].map((item, i) => (
-                    <div
-                      key={i}
-                      className="p-2 rounded bg-green-500/10 border border-green-500/20 text-xs"
-                    >
+                    <div key={i} className="p-2 rounded bg-green-500/10 border border-green-500/20 text-xs">
                       <code className="text-green-700">{item.path}</code>
                       <p className="text-muted-foreground mt-0.5">{item.desc}</p>
                     </div>
@@ -184,10 +161,7 @@ export function ArchitectureView() {
                     { path: "/api/brainstorm/execute", desc: "Action Execution" },
                     { path: "/api/website/track", desc: "Visitor Tracking" },
                   ].map((item, i) => (
-                    <div
-                      key={i}
-                      className="p-2 rounded bg-green-500/10 border border-green-500/20 text-xs"
-                    >
+                    <div key={i} className="p-2 rounded bg-green-500/10 border border-green-500/20 text-xs">
                       <code className="text-green-700">{item.path}</code>
                       <p className="text-muted-foreground mt-0.5">{item.desc}</p>
                     </div>
@@ -215,7 +189,7 @@ export function ArchitectureView() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* External Integrations */}
           <Card
-            className={`border-2 transition cursor-pointer ${activeLayer === "external" ? "border-purple-500 bg-purple-500/5" : "border-purple-500/30 hover:border-purple-500/60"}`}
+            className={`border-2 transition-all cursor-pointer ${activeLayer === "external" ? "border-purple-500 bg-purple-500/5" : "border-purple-500/30 hover:border-purple-500/60"}`}
             onClick={() => setActiveLayer(activeLayer === "external" ? null : "external")}
           >
             <CardHeader className="pb-2">
@@ -299,17 +273,14 @@ export function ArchitectureView() {
 
           {/* Database */}
           <Card
-            className={`border-2 transition cursor-pointer ${activeLayer === "database" ? "border-amber-500 bg-amber-500/5" : "border-amber-500/30 hover:border-amber-500/60"}`}
+            className={`border-2 transition-all cursor-pointer ${activeLayer === "database" ? "border-amber-500 bg-amber-500/5" : "border-amber-500/30 hover:border-amber-500/60"}`}
             onClick={() => setActiveLayer(activeLayer === "database" ? null : "database")}
           >
             <CardHeader className="pb-2">
               <div className="flex items-center gap-2">
                 <Database className="h-5 w-5 text-amber-500" />
                 <CardTitle className="text-lg">Database Layer</CardTitle>
-                <Badge
-                  variant="outline"
-                  className="ml-auto bg-amber-500/10 text-amber-600 border-amber-500/30"
-                >
+                <Badge variant="outline" className="ml-auto bg-amber-500/10 text-amber-600 border-amber-500/30">
                   Supabase PostgreSQL
                 </Badge>
               </div>
@@ -398,9 +369,7 @@ export function ArchitectureView() {
                       <item.icon className="h-5 w-5" />
                     </div>
                     <div className="text-sm font-medium">{item.label}</div>
-                    {i < arr.length - 1 && (
-                      <ArrowRight className="h-5 w-5 text-muted-foreground hidden md:block" />
-                    )}
+                    {i < arr.length - 1 && <ArrowRight className="h-5 w-5 text-muted-foreground hidden md:block" />}
                   </div>
                 ))}
               </div>
@@ -450,5 +419,5 @@ export function ArchitectureView() {
         </div>
       </div>
     </div>
-  );
+  )
 }

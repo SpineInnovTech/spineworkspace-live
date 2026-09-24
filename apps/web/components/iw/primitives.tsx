@@ -1,11 +1,17 @@
-"use client";
+'use client'
 
-import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
-import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { ReactNode } from 'react'
+import type { LucideIcon } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import {
   Table,
   TableBody,
@@ -13,18 +19,18 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { cn } from "@/lib/utils";
+} from '@/components/ui/table'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { cn } from '@/lib/utils'
 
 export function PageHeader({
   title,
   description,
   actions,
 }: {
-  title: string;
-  description?: string;
-  actions?: ReactNode;
+  title: string
+  description?: string
+  actions?: ReactNode
 }) {
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -36,7 +42,7 @@ export function PageHeader({
       </div>
       {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
     </div>
-  );
+  )
 }
 
 export function Stat({
@@ -46,23 +52,25 @@ export function Stat({
   trend,
   hint,
 }: {
-  label: string;
-  value: string;
-  delta?: string;
-  trend?: "up" | "down";
-  hint?: string;
+  label: string
+  value: string
+  delta?: string
+  trend?: 'up' | 'down'
+  hint?: string
 }) {
   return (
     <Card>
       <CardHeader>
-        <CardDescription className="text-xs uppercase tracking-wider">{label}</CardDescription>
+        <CardDescription className="text-xs uppercase tracking-wider">
+          {label}
+        </CardDescription>
         <CardTitle className="text-2xl font-semibold tabular-nums">{value}</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           {delta ? (
             <Badge variant="secondary" className="gap-1">
-              {trend === "down" ? (
+              {trend === 'down' ? (
                 <ArrowDownRight className="text-destructive" />
               ) : (
                 <ArrowUpRight className="text-primary" />
@@ -74,40 +82,40 @@ export function Stat({
         </div>
       </CardContent>
     </Card>
-  );
+  )
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  positive: "border-primary/40 text-primary",
-  neutral: "border-border text-muted-foreground",
-  warning: "border-chart-2/50 text-chart-2",
-  negative: "border-destructive/50 text-destructive",
-};
-
-export function StatusBadge({
-  tone = "neutral",
-  children,
-}: {
-  tone?: "positive" | "neutral" | "warning" | "negative";
-  children: ReactNode;
-}) {
-  return (
-    <Badge variant="outline" className={cn("font-normal", STATUS_STYLES[tone])}>
-      {children}
-    </Badge>
-  );
+  positive: 'border-primary/40 text-primary',
+  neutral: 'border-border text-muted-foreground',
+  warning: 'border-chart-2/50 text-chart-2',
+  negative: 'border-destructive/50 text-destructive',
 }
 
-export type Column = { key: string; label: string; className?: string };
+export function StatusBadge({
+  tone = 'neutral',
+  children,
+}: {
+  tone?: 'positive' | 'neutral' | 'warning' | 'negative'
+  children: ReactNode
+}) {
+  return (
+    <Badge variant="outline" className={cn('font-normal', STATUS_STYLES[tone])}>
+      {children}
+    </Badge>
+  )
+}
+
+export type Column = { key: string; label: string; className?: string }
 
 export function DataTable({
   columns,
   rows,
   caption,
 }: {
-  columns: Column[];
-  rows: Record<string, ReactNode>[];
-  caption?: string;
+  columns: Column[]
+  rows: Record<string, ReactNode>[]
+  caption?: string
 }) {
   return (
     <div className="rounded-lg border bg-card">
@@ -118,7 +126,7 @@ export function DataTable({
             {columns.map((col) => (
               <TableHead
                 key={col.key}
-                className={cn("text-xs uppercase tracking-wider", col.className)}
+                className={cn('text-xs uppercase tracking-wider', col.className)}
               >
                 {col.label}
               </TableHead>
@@ -138,40 +146,43 @@ export function DataTable({
         </TableBody>
       </Table>
     </div>
-  );
+  )
 }
 
 export function FeedList({
   items,
 }: {
   items: {
-    actor: string;
-    action: string;
-    target: string;
-    time: string;
-    icon?: LucideIcon;
-  }[];
+    actor: string
+    action: string
+    target: string
+    time: string
+    icon?: LucideIcon
+  }[]
 }) {
   return (
     <div className="flex flex-col rounded-lg border bg-card">
       {items.map((item, i) => (
         <div
           key={i}
-          className={cn("flex items-start gap-3 px-4 py-3", i > 0 && "border-t border-border")}
+          className={cn(
+            'flex items-start gap-3 px-4 py-3',
+            i > 0 && 'border-t border-border',
+          )}
         >
           <Avatar className="size-8">
             <AvatarFallback className="text-xs">
               {item.actor
-                .split(" ")
+                .split(' ')
                 .map((w) => w[0])
                 .slice(0, 2)
-                .join("")}
+                .join('')}
             </AvatarFallback>
           </Avatar>
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <p className="text-sm leading-relaxed">
-              <span className="font-medium">{item.actor}</span>{" "}
-              <span className="text-muted-foreground">{item.action}</span>{" "}
+              <span className="font-medium">{item.actor}</span>{' '}
+              <span className="text-muted-foreground">{item.action}</span>{' '}
               <span className="font-medium">{item.target}</span>
             </p>
             <span className="text-xs text-muted-foreground">{item.time}</span>
@@ -179,7 +190,7 @@ export function FeedList({
         </div>
       ))}
     </div>
-  );
+  )
 }
 
 export function EntityCard({
@@ -191,13 +202,13 @@ export function EntityCard({
   tone,
   action,
 }: {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  meta?: string;
-  status?: string;
-  tone?: "positive" | "neutral" | "warning" | "negative";
-  action?: string;
+  icon: LucideIcon
+  title: string
+  description: string
+  meta?: string
+  status?: string
+  tone?: 'positive' | 'neutral' | 'warning' | 'negative'
+  action?: string
 }) {
   return (
     <Card className="justify-between">
@@ -220,13 +231,17 @@ export function EntityCard({
         ) : null}
       </CardContent>
     </Card>
-  );
+  )
 }
 
 export function CardGrid({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">{children}</div>;
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">{children}</div>
+  )
 }
 
 export function StatRow({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">{children}</div>;
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">{children}</div>
+  )
 }

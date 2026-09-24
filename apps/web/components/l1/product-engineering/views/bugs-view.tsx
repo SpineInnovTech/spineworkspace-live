@@ -1,50 +1,18 @@
-"use client";
+"use client"
 
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Search, Bug, AlertTriangle, AlertCircle, CheckCircle2 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Search, Bug, AlertTriangle, AlertCircle, CheckCircle2 } from "lucide-react"
 
 const bugs = [
-  {
-    id: "ENG-8021",
-    title: "Memory leak in Projection Engine during bulk hydrate",
-    severity: "Critical",
-    status: "In Progress",
-    component: "Core/Hydration",
-    assignee: "Alex K.",
-    reportedAt: "2h ago",
-  },
-  {
-    id: "ENG-8044",
-    title: "Canvas unmounts when websocket reconnects",
-    severity: "High",
-    status: "Triage",
-    component: "UI/Canvas",
-    assignee: "Unassigned",
-    reportedAt: "5h ago",
-  },
-  {
-    id: "ENG-8052",
-    title: "Twin chat drops context after 50 turns",
-    severity: "Medium",
-    status: "Backlog",
-    component: "AI/Twin",
-    assignee: "Sarah J.",
-    reportedAt: "1d ago",
-  },
-  {
-    id: "ENG-8012",
-    title: "Missing padding on mobile sidebar",
-    severity: "Low",
-    status: "Resolved",
-    component: "UI/Shell",
-    assignee: "Mike T.",
-    reportedAt: "3d ago",
-  },
-];
+  { id: "ENG-8021", title: "Memory leak in Projection Engine during bulk hydrate", severity: "Critical", status: "In Progress", component: "Core/Hydration", assignee: "Alex K.", reportedAt: "2h ago" },
+  { id: "ENG-8044", title: "Canvas unmounts when websocket reconnects", severity: "High", status: "Triage", component: "UI/Canvas", assignee: "Unassigned", reportedAt: "5h ago" },
+  { id: "ENG-8052", title: "Twin chat drops context after 50 turns", severity: "Medium", status: "Backlog", component: "AI/Twin", assignee: "Sarah J.", reportedAt: "1d ago" },
+  { id: "ENG-8012", title: "Missing padding on mobile sidebar", severity: "Low", status: "Resolved", component: "UI/Shell", assignee: "Mike T.", reportedAt: "3d ago" }
+]
 
 export function ProductBugsView() {
   return (
@@ -57,44 +25,16 @@ export function ProductBugsView() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button>
-            <Bug className="mr-2 h-4 w-4" /> Report Bug
-          </Button>
+          <Button><Bug className="mr-2 h-4 w-4" /> Report Bug</Button>
         </div>
       </div>
 
       <div className="flex-1 overflow-auto p-6 space-y-6">
         <div className="grid gap-4 md:grid-cols-4">
-          <Card>
-            <CardContent className="p-6">
-              <div className="text-sm font-medium text-muted-foreground">Open Bugs</div>
-              <div className="text-3xl font-bold mt-2">142</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-6">
-              <div className="text-sm font-medium text-muted-foreground flex items-center justify-between">
-                Critical <AlertCircle className="h-4 w-4 text-red-500" />
-              </div>
-              <div className="text-3xl font-bold mt-2 text-red-600">3</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-6">
-              <div className="text-sm font-medium text-muted-foreground flex items-center justify-between">
-                High <AlertTriangle className="h-4 w-4 text-amber-500" />
-              </div>
-              <div className="text-3xl font-bold mt-2 text-amber-600">18</div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="p-6">
-              <div className="text-sm font-medium text-muted-foreground flex items-center justify-between">
-                Resolved (7d) <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-              </div>
-              <div className="text-3xl font-bold mt-2 text-emerald-600">45</div>
-            </CardContent>
-          </Card>
+          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground">Open Bugs</div><div className="text-3xl font-bold mt-2">142</div></CardContent></Card>
+          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground flex items-center justify-between">Critical <AlertCircle className="h-4 w-4 text-red-500"/></div><div className="text-3xl font-bold mt-2 text-red-600">3</div></CardContent></Card>
+          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground flex items-center justify-between">High <AlertTriangle className="h-4 w-4 text-amber-500"/></div><div className="text-3xl font-bold mt-2 text-amber-600">18</div></CardContent></Card>
+          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground flex items-center justify-between">Resolved (7d) <CheckCircle2 className="h-4 w-4 text-emerald-500"/></div><div className="text-3xl font-bold mt-2 text-emerald-600">45</div></CardContent></Card>
         </div>
 
         <Card className="flex-1">
@@ -124,18 +64,12 @@ export function ProductBugsView() {
                       <div className="text-xs text-muted-foreground font-mono mt-1">{bug.id}</div>
                     </td>
                     <td className="px-6 py-4">
-                      <Badge
-                        variant="outline"
-                        className={
-                          bug.severity === "Critical"
-                            ? "bg-red-100 text-red-700 border-red-200"
-                            : bug.severity === "High"
-                              ? "bg-amber-100 text-amber-700 border-amber-200"
-                              : bug.severity === "Medium"
-                                ? "bg-blue-100 text-blue-700 border-blue-200"
-                                : "bg-gray-100 text-gray-700 border-gray-200"
-                        }
-                      >
+                      <Badge variant="outline" className={
+                        bug.severity === 'Critical' ? 'bg-red-100 text-red-700 border-red-200' :
+                        bug.severity === 'High' ? 'bg-amber-100 text-amber-700 border-amber-200' :
+                        bug.severity === 'Medium' ? 'bg-blue-100 text-blue-700 border-blue-200' :
+                        'bg-gray-100 text-gray-700 border-gray-200'
+                      }>
                         {bug.severity}
                       </Badge>
                     </td>
@@ -151,5 +85,5 @@ export function ProductBugsView() {
         </Card>
       </div>
     </div>
-  );
+  )
 }

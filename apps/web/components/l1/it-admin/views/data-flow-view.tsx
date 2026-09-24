@@ -1,10 +1,10 @@
-"use client";
+"use client"
 
-import { useState } from "react";
+import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Globe,
   Users,
@@ -30,7 +30,7 @@ import {
   Timer,
   CheckCircle2,
   Activity,
-} from "lucide-react";
+} from "lucide-react"
 
 const dataSources = [
   {
@@ -61,7 +61,7 @@ const dataSources = [
     color: "bg-purple-500",
     items: ["Slack", "Discord", "Asana", "Custom"],
   },
-];
+]
 
 const ingestionSteps = [
   {
@@ -92,14 +92,8 @@ const ingestionSteps = [
     description: "Add metadata, geo-location, timestamps",
     timing: "< 150ms",
   },
-  {
-    id: "ai",
-    name: "AI Analysis",
-    icon: Brain,
-    description: "Claude/DeepSeek semantic analysis",
-    timing: "< 2s",
-  },
-];
+  { id: "ai", name: "AI Analysis", icon: Brain, description: "Claude/DeepSeek semantic analysis", timing: "< 2s" },
+]
 
 const storageTargets = [
   {
@@ -109,13 +103,7 @@ const storageTargets = [
     color: "bg-emerald-500",
     description: "Primary data store with RLS",
   },
-  {
-    id: "redis",
-    name: "Redis Cache",
-    icon: HardDrive,
-    color: "bg-red-500",
-    description: "Session & real-time cache",
-  },
+  { id: "redis", name: "Redis Cache", icon: HardDrive, color: "bg-red-500", description: "Session & real-time cache" },
   {
     id: "search",
     name: "Search Index",
@@ -130,18 +118,18 @@ const storageTargets = [
     color: "bg-indigo-500",
     description: "Aggregated metrics & reports",
   },
-];
+]
 
 const outputs = [
   { id: "dashboard", name: "Dashboard Updates", icon: LayoutDashboard, timing: "Real-time" },
   { id: "insights", name: "AI Insights", icon: Lightbulb, timing: "Hourly" },
   { id: "notifications", name: "Webhook Alerts", icon: Bell, timing: "Instant" },
   { id: "reports", name: "Report Generation", icon: FileText, timing: "Daily" },
-];
+]
 
 export function DataFlowView() {
-  const [activeSource, setActiveSource] = useState<string | null>(null);
-  const [activeStep, setActiveStep] = useState<string | null>(null);
+  const [activeSource, setActiveSource] = useState<string | null>(null)
+  const [activeStep, setActiveStep] = useState<string | null>(null)
 
   return (
     <div className="p-6 space-y-8 max-w-7xl mx-auto">
@@ -176,24 +164,19 @@ export function DataFlowView() {
                 {dataSources.map((source) => (
                   <Card
                     key={source.id}
-                    className={`cursor-pointer transition hover:shadow-md ${activeSource === source.id ? "ring-2 ring-primary" : ""}`}
+                    className={`cursor-pointer transition-all hover:shadow-md ${activeSource === source.id ? "ring-2 ring-primary" : ""}`}
                     onClick={() => setActiveSource(activeSource === source.id ? null : source.id)}
                   >
                     <CardContent className="p-4">
                       <div className="flex items-center gap-3 mb-3">
-                        <div
-                          className={`w-10 h-10 rounded-lg ${source.color} flex items-center justify-center`}
-                        >
+                        <div className={`w-10 h-10 rounded-lg ${source.color} flex items-center justify-center`}>
                           <source.icon className="w-5 h-5 text-white" />
                         </div>
                         <span className="font-medium">{source.name}</span>
                       </div>
                       <div className="space-y-1">
                         {source.items.map((item) => (
-                          <div
-                            key={item}
-                            className="text-xs text-muted-foreground flex items-center gap-1"
-                          >
+                          <div key={item} className="text-xs text-muted-foreground flex items-center gap-1">
                             <CheckCircle2 className="w-3 h-3 text-green-500" />
                             {item}
                           </div>
@@ -230,7 +213,7 @@ export function DataFlowView() {
                     {ingestionSteps.map((step, index) => (
                       <div key={step.id} className="flex items-center gap-2">
                         <div
-                          className={`flex flex-col items-center p-4 rounded-lg border cursor-pointer transition hover:bg-accent ${activeStep === step.id ? "bg-accent border-primary" : ""}`}
+                          className={`flex flex-col items-center p-4 rounded-lg border cursor-pointer transition-all hover:bg-accent ${activeStep === step.id ? "bg-accent border-primary" : ""}`}
                           onClick={() => setActiveStep(activeStep === step.id ? null : step.id)}
                         >
                           <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-2">
@@ -281,9 +264,7 @@ export function DataFlowView() {
                   <Card key={target.id}>
                     <CardContent className="p-4">
                       <div className="flex items-center gap-3 mb-2">
-                        <div
-                          className={`w-10 h-10 rounded-lg ${target.color} flex items-center justify-center`}
-                        >
+                        <div className={`w-10 h-10 rounded-lg ${target.color} flex items-center justify-center`}>
                           <target.icon className="w-5 h-5 text-white" />
                         </div>
                         <span className="font-medium">{target.name}</span>
@@ -354,9 +335,7 @@ export function DataFlowView() {
                 <div className="space-y-2">
                   {ingestionSteps.map((step, index) => (
                     <div key={step.id} className="flex items-center gap-4">
-                      <div className="w-8 text-center text-sm text-muted-foreground">
-                        {index + 1}
-                      </div>
+                      <div className="w-8 text-center text-sm text-muted-foreground">{index + 1}</div>
                       <div className="flex-1">
                         <div className="flex items-center justify-between mb-1">
                           <span className="text-sm">{step.name}</span>
@@ -364,7 +343,7 @@ export function DataFlowView() {
                         </div>
                         <div className="h-2 bg-muted rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-primary rounded-full transition"
+                            className="h-full bg-primary rounded-full transition-all"
                             style={{
                               width:
                                 step.id === "ai"
@@ -438,9 +417,7 @@ export function DataFlowView() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Non-critical data processed hourly for efficiency.
-                </p>
+                <p className="text-sm text-muted-foreground mb-4">Non-critical data processed hourly for efficiency.</p>
                 <div className="space-y-2">
                   {[
                     "Analytics aggregation",
@@ -456,9 +433,7 @@ export function DataFlowView() {
                   ))}
                 </div>
                 <div className="mt-4 p-3 bg-blue-500/10 rounded-lg">
-                  <span className="text-sm font-medium text-blue-600">
-                    Schedule: Every hour at :00
-                  </span>
+                  <span className="text-sm font-medium text-blue-600">Schedule: Every hour at :00</span>
                 </div>
               </CardContent>
             </Card>
@@ -466,5 +441,5 @@ export function DataFlowView() {
         </TabsContent>
       </Tabs>
     </div>
-  );
+  )
 }
