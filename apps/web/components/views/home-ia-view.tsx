@@ -1,28 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+/**
+ * Home — Business Context overview (ADR-2026-09-24-01).
+ *
+ * The first surface a user sees. Expresses the canonical hierarchy:
+ *   WHAT MATTERS  → Goals / KPIs / Priorities
+ *   WHY IT MATTERS → KPI targets / business impact
+ *   CURRENT STATE  → Canonical business state
+ *   ATTENTION      → Signals / risks / deviations
+ *   WORK           → Active Work items
+ *
+ * Twin is contextual — appears where needed in Work, not as a separate area.
+ *
+ * Current state: fixture data. Will be replaced with live Spine data when
+ * the 5 new Spine Tools (get_goals, get_kpis, get_signals, get_work,
+ * get_evidence) are wired.
+ */
+
+import { useState, useEffect } from "react";
 import {
+  Target,
+  TrendingUp,
+  Activity,
+  AlertTriangle,
+  FileText,
   CheckCircle2,
   Clock,
-  AlertCircle,
-  Zap,
-  TrendingUp,
-  Sparkles,
-  Send,
-  Bot,
-  Brain,
-  ShieldCheck,
-  Activity,
-  Layers,
   ArrowRight,
+  Shield,
+  Bot,
+  Send,
   RefreshCw,
-  FolderOpen,
-  LayoutGrid,
-  FileText,
-  SlidersHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDepartment } from "@/components/providers/department-provider";
@@ -38,39 +46,198 @@ import {
   AdminDashboard,
 } from "@/components/workbench/dashboards";
 
-interface DailyBriefItem {
+// ── Fixture data (placeholder until Spine Tools are wired) ─────────────────
+
+interface Goal {
   id: string;
-  type: "task" | "approval" | "signal" | "event";
-  title: string;
-  description?: string;
-  status?: "pending" | "urgent" | "completed";
-  dueDate?: string;
-  linkedEntity?: {
-    type: string;
-    name: string;
-  };
-  impactScore?: number;
+  name: string;
+  priority: "critical" | "high" | "medium";
+  kpi: string;
+  target: string;
+  current: string;
+  trend: "up" | "down" | "flat";
 }
 
-interface ActionProposal {
+interface Signal {
+  id: string;
+  severity: "critical" | "warning" | "info";
+  title: string;
+  description: string;
+  linkedEntity: string;
+  since: string;
+}
+
+interface WorkItem {
   id: string;
   title: string;
-  role: string;
-  confidence: number;
-  governanceLevel: "automatic" | "hitl_required" | "strictly_governed";
-  actionType: string;
-  status: "pending" | "approved" | "executing" | "completed";
+  status: "in_progress" | "attention_required" | "blocked" | "resolved";
+  entity: string;
+  due: string;
+  hasProposal: boolean;
 }
 
-interface HomeIAViewProps {
-  userId?: string;
+const GOALS: Goal[] = [
+  {
+    id: "g1",
+    name: "Q3 Revenue Target",
+    priority: "critical",
+    kpi: "ARR",
+    target: "$2.4M",
+    current: "$1.8M",
+    trend: "up",
+  },
+  {
+    id: "g2",
+    name: "Customer Retention",
+    priority: "high",
+    kpi: "Net Retention Rate",
+    target: "> 115%",
+    current: "108%",
+    trend: "down",
+  },
+  {
+    id: "g3",
+    name: "Platform Reliability",
+    priority: "high",
+    kpi: "Uptime",
+    target: "99.9%",
+    current: "99.7%",
+    trend: "flat",
+  },
+];
+
+const SIGNALS: Signal[] = [
+  {
+    id: "s1",
+    severity: "critical",
+    title: "SLA breach risk — Support queue",
+    description: "24 active tickets, target < 20. Escalation needed.",
+    linkedEntity: "Customer Support",
+    since: "2 hours ago",
+  },
+  {
+    id: "s2",
+    severity: "warning",
+    title: "Churn risk — CloudMatrix Inc",
+    description: "Usage down 34%, health score 51. Renewal in 47 days.",
+    linkedEntity: "CloudMatrix Inc",
+    since: "Yesterday",
+  },
+  {
+    id: "s3",
+    severity: "info",
+    title: "Pipeline gap — Q3 board prep",
+    description: "$380k gap across 3 at-risk deals before Friday.",
+    linkedEntity: "Q3 Pipeline",
+    since: "Today",
+  },
+];
+
+const WORK_ITEMS: WorkItem[] = [
+  {
+    id: "w1",
+    title: "Escalate SLA clause to legal — Acme Corp renewal",
+    status: "in_progress",
+    entity: "Acme Corp ($480k)",
+    due: "Today",
+    hasProposal: true,
+  },
+  {
+    id: "w2",
+    title: "Approve Tier 1 promotion — Meridian Financial",
+    status: "attention_required",
+    entity: "Meridian Financial",
+    due: "2 hours",
+    hasProposal: true,
+  },
+  {
+    id: "w3",
+    title: "Send CTO status update — Vertex onboarding",
+    status: "in_progress",
+    entity: "Vertex Systems",
+    due: "Today",
+    hasProposal: false,
+  },
+];
+
+const SEVERITY_META: Record<string, { color: string; icon: typeof AlertTriangle }> = {
+  critical: { color: "text-red-600 bg-red-500/10 border-red-500/20", icon: AlertTriangle },
+  warning: { color: "text-amber-600 bg-amber-500/10 border-amber-500/20", icon: AlertTriangle },
+  info: { color: "text-blue-600 bg-blue-500/10 border-blue-500/20", icon: Activity },
+};
+
+const WORK_STATUS_META: Record<string, { label: string; color: string }> = {
+  in_progress: { label: "In Progress", color: "text-blue-600 bg-blue-500/10" },
+  attention_required: { label: "Attention", color: "text-amber-600 bg-amber-500/10" },
+  blocked: { label: "Blocked", color: "text-red-600 bg-red-500/10" },
+  resolved: { label: "Resolved", color: "text-emerald-600 bg-emerald-500/10" },
+};
+
+// ── Section component ──────────────────────────────────────────────────────
+
+function Section({
+  icon: Icon,
+  label,
+  children,
+  className,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={cn("space-y-3", className)}>
+      <div className="flex items-center gap-2">
+        <Icon className="h-4 w-4 text-muted-foreground" />
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          {label}
+        </h2>
+      </div>
+      <div className="pl-6">{children}</div>
+    </section>
+  );
 }
 
-export function HomeIAView({ userId }: HomeIAViewProps) {
+// ── Home view ──────────────────────────────────────────────────────────────
+
+export function HomeIAView() {
   const { department, profile } = useDepartment();
   const currentSlug = department?.slug || profile?.projectionId || "founder";
 
-  const [activeTab, setActiveTab] = useState<"brief" | "canvas" | "governance">("brief");
+  // Live Business Context from Spine Tools
+  const [liveData, setLiveData] = useState<{
+    goals: Goal[];
+    signals: Signal[];
+    work: WorkItem[];
+    source: "spine" | "empty";
+  } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/spine/business-context")
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled) return;
+        const bc = data.businessContext;
+        if (bc && data.source === "spine") {
+          setLiveData({
+            goals: bc.goals?.length ? bc.goals : null,
+            signals: bc.signals?.length ? bc.signals : null,
+            work: bc.work?.length ? bc.work : null,
+            source: "spine",
+          });
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  // Use live data when available, fall back to fixtures
+  const goals = liveData?.goals ?? GOALS;
+  const signals = liveData?.signals ?? SIGNALS;
+  const workItems = liveData?.work ?? WORK_ITEMS;
+
   const [promptInput, setPromptInput] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [messages, setMessages] = useState<
@@ -79,77 +246,8 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
     {
       role: "assistant",
       content:
-        "Good morning! I've completed the overnight Signal Sweep across all operational domains. Live KPIs, governance proposals, and priority tasks are synchronized with Spine.",
+        "Good morning. I've assembled your Business Context: 3 goals tracked, 3 signals require attention, 5 active Work items. The SLA breach in Support is the highest-priority deviation.",
       timestamp: "Just now",
-    },
-  ]);
-
-  const [briefItems] = useState<DailyBriefItem[]>([
-    {
-      id: "1",
-      type: "approval",
-      title: "Approve quarterly budget allocation & hiring plan",
-      description:
-        "Finance requested approval for Q3 budget distribution and engineering expansion",
-      status: "urgent",
-      linkedEntity: { type: "Department", name: "Engineering / Finance" },
-      impactScore: 94,
-    },
-    {
-      id: "2",
-      type: "task",
-      title: "Review client proposal for Project Sphinx Implementation",
-      status: "pending",
-      dueDate: "Today, 4:00 PM",
-      linkedEntity: { type: "Deal", name: "Sphinx Enterprise ($180k ARR)" },
-      impactScore: 88,
-    },
-    {
-      id: "3",
-      type: "signal",
-      title: "SLA breach detected in Customer Support Queue",
-      description: "High-priority queue exceeding threshold: 24 active tickets (target < 20)",
-      status: "urgent",
-      linkedEntity: { type: "Team", name: "Customer Support" },
-      impactScore: 91,
-    },
-    {
-      id: "4",
-      type: "event",
-      title: "Cross-functional Strategy Session on Q4 Roadmap",
-      dueDate: "2:00 PM today",
-      linkedEntity: { type: "Team", name: "Product & Engineering" },
-      impactScore: 75,
-    },
-  ]);
-
-  const [actionProposals, setActionProposals] = useState<ActionProposal[]>([
-    {
-      id: "prop-1",
-      title: "Draft and dispatch SLA escalation notice to Support Leads",
-      role: "Support Lead Agent",
-      confidence: 0.96,
-      governanceLevel: "hitl_required",
-      actionType: "dispatch_notification",
-      status: "pending",
-    },
-    {
-      id: "prop-2",
-      title: "Generate Q3 Financial Runway Forecast from QuickBooks Sync",
-      role: "Finance Agent",
-      confidence: 0.98,
-      governanceLevel: "automatic",
-      actionType: "generate_report",
-      status: "approved",
-    },
-    {
-      id: "prop-3",
-      title: "Promote synthesized customer feedback to Product Sprint Backlog",
-      role: "Product Agent",
-      confidence: 0.92,
-      governanceLevel: "hitl_required",
-      actionType: "create_backlog_item",
-      status: "pending",
     },
   ]);
 
@@ -159,13 +257,12 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
     setMessages((prev) => [...prev, { role: "user", content: userMsg, timestamp: "Just now" }]);
     setPromptInput("");
     setIsProcessing(true);
-
     setTimeout(() => {
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          content: `I've assembled the context for "${userMsg}" across the Spine fabric. I've formulated a proposal to execute this task with full HITL governance verification.`,
+          content: `I've assembled context for "${userMsg}" across the Spine fabric. The relevant Work, signals, and evidence are linked below.`,
           timestamp: "Just now",
         },
       ]);
@@ -173,9 +270,8 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
     }, 800);
   };
 
-  const handleApproveProposal = (id: string) => {
-    setActionProposals((prev) => prev.map((p) => (p.id === id ? { ...p, status: "approved" } : p)));
-  };
+  const criticalSignals = signals.filter((s) => s.severity === "critical").length;
+  const activeWork = workItems.filter((w) => w.status !== "resolved").length;
 
   const renderRoleDashboard = () => {
     switch (currentSlug) {
@@ -213,186 +309,164 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
 
   return (
     <div className="flex flex-col h-[calc(100vh-4rem)] bg-background overflow-hidden">
-      {/* OWUI Top Command & Context Assembly Header */}
-      <header className="border-b bg-card px-6 py-4 flex flex-wrap items-center justify-between gap-4 shrink-0">
+      {/* Header */}
+      <header className="border-b bg-card px-6 py-4 flex items-center justify-between shrink-0">
         <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              {department?.name ?? "Executive"} Command Hub
-            </h1>
-            <Badge
-              variant="outline"
-              className="bg-primary/10 text-primary border-primary/20 flex items-center gap-1.5 py-0.5"
-            >
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              Cognitive Twin Live
-            </Badge>
-          </div>
+          <h1 className="text-xl font-bold tracking-tight text-foreground">
+            {department?.name ?? "Executive"} — Business Context
+          </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Role Brief & Operations • Unified Spine Sync
+            {goals.length} goals · {criticalSignals} critical signals · {activeWork} active Work
           </p>
         </div>
-
-        {/* View Switcher Tabs */}
-        <div className="flex items-center gap-1 bg-muted/60 p-1 rounded-lg border text-xs font-medium">
-          <button
-            onClick={() => setActiveTab("brief")}
-            className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-md transition",
-              activeTab === "brief"
-                ? "bg-background text-foreground shadow-sm font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            Command Center
-          </button>
-          <button
-            onClick={() => setActiveTab("canvas")}
-            className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-md transition",
-              activeTab === "canvas"
-                ? "bg-background text-foreground shadow-sm font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            Planning Canvas
-          </button>
-          <button
-            onClick={() => setActiveTab("governance")}
-            className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-md transition",
-              activeTab === "governance"
-                ? "bg-background text-foreground shadow-sm font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            HITL Governance
-          </button>
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            Spine connected
+          </span>
         </div>
       </header>
 
-      {/* Main Workspace Body */}
+      {/* Main body */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Left / Center Work Area */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {activeTab === "brief" && (
-            <div className="space-y-6">
-              {/* Domain Specific Command Center */}
-              {renderRoleDashboard()}
+        <div className="flex-1 overflow-y-auto p-6 space-y-8">
+          {/* Role-specific dashboard (preserved) */}
+          {renderRoleDashboard()}
 
-              {/* Governed Action Proposals */}
-              <Card className="shadow-none border-primary/20 bg-primary/[0.01]">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-primary" />
-                    Agentic Proposals (Governed by HITL)
-                  </CardTitle>
-                  <CardDescription className="text-xs">
-                    Autonomous proposals formulated by specialized role agents awaiting approval
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                  {actionProposals.map((prop) => (
-                    <div
-                      key={prop.id}
-                      className="p-3 rounded-lg border bg-card flex items-center justify-between gap-4 text-xs"
+          {/* WHAT MATTERS — Goals / KPIs / Priorities */}
+          <Section icon={Target} label="What matters">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {goals.map((goal) => (
+                <div
+                  key={goal.id}
+                  className="rounded-lg border bg-card p-4 space-y-2 hover:border-primary/30 transition-colors"
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="text-sm font-medium text-foreground">{goal.name}</p>
+                    <span
+                      className={cn(
+                        "text-[10px] font-medium rounded-full px-2 py-0.5 border",
+                        goal.priority === "critical"
+                          ? "bg-red-500/10 text-red-600 border-red-500/20"
+                          : "bg-amber-500/10 text-amber-600 border-amber-500/20"
+                      )}
                     >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-foreground">{prop.title}</span>
-                          <Badge variant="outline" className="text-[10px]">
-                            {prop.role}
-                          </Badge>
-                        </div>
-                        <div className="text-[11px] text-muted-foreground flex items-center gap-3">
-                          <span>Confidence: {(prop.confidence * 100).toFixed(0)}%</span>
-                          <span>•</span>
-                          <span className="capitalize">
-                            {prop.governanceLevel.replace("_", " ")}
-                          </span>
-                        </div>
-                      </div>
+                      {goal.priority}
+                    </span>
+                  </div>
+                  <div className="flex items-end justify-between">
+                    <div>
+                      <p className="text-xs text-muted-foreground">{goal.kpi}</p>
+                      <p className="text-lg font-bold text-foreground">{goal.current}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-muted-foreground">Target</p>
+                      <p className="text-sm font-medium text-muted-foreground">{goal.target}</p>
+                    </div>
+                    <TrendingUp
+                      className={cn(
+                        "h-4 w-4 ml-2",
+                        goal.trend === "up"
+                          ? "text-emerald-500"
+                          : goal.trend === "down"
+                            ? "text-red-500 rotate-180"
+                            : "text-muted-foreground"
+                      )}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Section>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        {prop.status === "approved" ? (
-                          <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/20 text-[10px]">
-                            Approved
-                          </Badge>
-                        ) : (
-                          <Button
-                            size="sm"
-                            className="text-xs h-7 gap-1"
-                            onClick={() => handleApproveProposal(prop.id)}
-                          >
-                            <CheckCircle2 className="h-3 w-3" />
-                            Approve Action
-                          </Button>
+          {/* ATTENTION — Signals / Risks / Deviations */}
+          <Section icon={AlertTriangle} label="Attention">
+            <div className="space-y-2">
+              {signals.map((signal) => {
+                const meta = SEVERITY_META[signal.severity];
+                const SignalIcon = meta.icon;
+                return (
+                  <div
+                    key={signal.id}
+                    className="flex items-start gap-3 rounded-lg border bg-card p-3 hover:border-primary/30 transition-colors cursor-pointer"
+                  >
+                    <div className="mt-0.5">
+                      <SignalIcon className={cn("h-4 w-4", meta.color.split(" ")[0])} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-foreground">{signal.title}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{signal.description}</p>
+                      <div className="flex items-center gap-2 mt-1.5">
+                        <span className="text-[10px] text-muted-foreground">
+                          {signal.linkedEntity}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">·</span>
+                        <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                          <Clock className="h-2.5 w-2.5" />
+                          {signal.since}
+                        </span>
+                      </div>
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-muted-foreground/40 shrink-0 mt-0.5" />
+                  </div>
+                );
+              })}
+            </div>
+          </Section>
+
+          {/* WORK — Active Work items */}
+          <Section icon={FileText} label="Work">
+            <div className="space-y-2">
+              {workItems.map((item) => {
+                const statusMeta = WORK_STATUS_META[item.status];
+                return (
+                  <div
+                    key={item.id}
+                    className="flex items-start gap-3 rounded-lg border bg-card p-3 hover:border-primary/30 transition-colors cursor-pointer"
+                  >
+                    <div className="mt-0.5">
+                      <FileText className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-foreground">{item.title}</p>
+                      <div className="flex items-center gap-2 mt-1.5">
+                        <span
+                          className={cn(
+                            "text-[10px] font-medium rounded-full px-2 py-0.5",
+                            statusMeta.color
+                          )}
+                        >
+                          {statusMeta.label}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">{item.entity}</span>
+                        <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                          <Clock className="h-2.5 w-2.5" />
+                          {item.due}
+                        </span>
+                        {item.hasProposal && (
+                          <span className="text-[10px] text-primary flex items-center gap-1">
+                            <Bot className="h-2.5 w-2.5" />
+                            Twin proposal
+                          </span>
                         )}
                       </div>
                     </div>
-                  ))}
-                </CardContent>
-              </Card>
+                    <ArrowRight className="h-4 w-4 text-muted-foreground/40 shrink-0 mt-0.5" />
+                  </div>
+                );
+              })}
             </div>
-          )}
-
-          {activeTab === "canvas" && (
-            <Card className="shadow-none h-[420px] flex flex-col items-center justify-center text-center p-8 border-dashed">
-              <Layers className="h-12 w-12 text-muted-foreground/40 mb-3" />
-              <h3 className="text-base font-semibold text-foreground">Interactive Domain Canvas</h3>
-              <p className="text-xs text-muted-foreground max-w-md mt-1 mb-4">
-                Dynamic live canvas rendering multi-touch attribution, financial waterfalls, sprint
-                kanban, and SLA breach timelines streamed via SSE.
-              </p>
-              <Button variant="outline" size="sm" className="text-xs">
-                Open Fullscreen Department Canvas
-              </Button>
-            </Card>
-          )}
-
-          {activeTab === "governance" && (
-            <Card className="shadow-none">
-              <CardHeader>
-                <CardTitle className="text-base">Governance Audit & Execution Policy</CardTitle>
-                <CardDescription className="text-xs">
-                  Rule R5 Enforced: Confidence never grants authority. All mutative actions pass
-                  through @integratewise/govern.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3 text-xs text-muted-foreground">
-                <div className="p-3 bg-muted/40 rounded border flex items-center justify-between">
-                  <span>
-                    Policy Snapshot: <code>policy-v2-production</code>
-                  </span>
-                  <Badge variant="outline" className="text-emerald-600 border-emerald-300">
-                    Active
-                  </Badge>
-                </div>
-                <div className="p-3 bg-muted/40 rounded border flex items-center justify-between">
-                  <span>Connector Access Level: Host-Controlled Read/Write Projections</span>
-                  <Badge variant="outline">Strict</Badge>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+          </Section>
         </div>
 
-        {/* Right Rail: OWUI Agentic Copilot Chat */}
+        {/* Contextual Twin panel */}
         <aside className="w-96 border-l bg-card flex flex-col shrink-0">
-          <div className="p-4 border-b flex items-center justify-between bg-muted/20">
-            <div className="flex items-center gap-2">
-              <Bot className="h-4 w-4 text-primary" />
-              <span className="font-semibold text-sm">Cognitive Twin Assistant</span>
-            </div>
-            <Badge variant="secondary" className="text-[10px]">
-              OODA Loop Active
-            </Badge>
+          <div className="p-4 border-b flex items-center gap-2 bg-muted/20">
+            <Bot className="h-4 w-4 text-primary" />
+            <span className="font-semibold text-sm">Twin</span>
+            <span className="text-[10px] text-muted-foreground ml-auto">Contextual</span>
           </div>
 
-          {/* Chat Stream Area */}
           <div className="flex-1 overflow-y-auto p-4 space-y-3 text-xs">
             {messages.map((msg, idx) => (
               <div
@@ -420,12 +494,11 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
             {isProcessing && (
               <div className="p-3 rounded-lg bg-muted/40 border text-muted-foreground flex items-center gap-2">
                 <RefreshCw className="h-3 w-3 animate-spin text-primary" />
-                <span>Assembling Spine context & evaluating governance policies...</span>
+                <span>Assembling context…</span>
               </div>
             )}
           </div>
 
-          {/* Chat Input Bar */}
           <div className="p-3 border-t bg-card">
             <div className="flex items-center gap-2">
               <input
@@ -433,12 +506,16 @@ export function HomeIAView({ userId }: HomeIAViewProps) {
                 value={promptInput}
                 onChange={(e) => setPromptInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleSendPrompt()}
-                placeholder="Ask your Twin or command an action..."
+                placeholder="Ask about your Business Context…"
                 className="flex-1 bg-muted/50 border rounded-md px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
               />
-              <Button size="icon" className="h-8 w-8 shrink-0" onClick={handleSendPrompt}>
+              <button
+                type="button"
+                onClick={handleSendPrompt}
+                className="h-8 w-8 shrink-0 inline-flex items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90"
+              >
                 <Send className="h-3.5 w-3.5" />
-              </Button>
+              </button>
             </div>
           </div>
         </aside>

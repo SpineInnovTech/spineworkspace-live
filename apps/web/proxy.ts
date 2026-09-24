@@ -24,7 +24,8 @@ import { ONBOARDING_COOKIE, decodeOnboardingState } from "@/lib/onboarding/serve
  */
 
 const GUARDED_PREFIXES = ["/workspace", "/inbox", "/app", "/platform"];
-const PUBLIC_ROOT_PATHS = new Set(["/", "/onboarding"]);
+const PUBLIC_ROOT_PATHS = new Set(["/", "/onboarding", "/login", "/signup"]);
+const ENTRY_PREFIX = "/entry/";
 
 function isGuarded(pathname: string): boolean {
   if (PUBLIC_ROOT_PATHS.has(pathname)) return false;
@@ -46,12 +47,21 @@ export async function proxy(request: NextRequest) {
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? "";
   const entry = parseEntryHostname(host);
 
-  /* --- Phase A: projection hints --- */
+  /* --- Phase A: projection hints + subdomain rewrite --- */
   let responseHeaders: Headers | undefined;
 
   if (entry.kind === "invalid") {
     const target = request.nextUrl.clone();
     target.pathname = "/404-workspace";
+    target.search = "";
+    return NextResponse.rewrite(target);
+  }
+
+  // Projection subdomain on root path → rewrite to domain landing page
+  // e.g. sales.spineworkspace.com/ → /entry/sales
+  if (entry.projectionHint && pathname === "/") {
+    const target = request.nextUrl.clone();
+    target.pathname = `${ENTRY_PREFIX}${entry.projectionHint}`;
     target.search = "";
     return NextResponse.rewrite(target);
   }
@@ -86,6 +96,9 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
+    // Onboarding gate: always required for workspace routes, even in
+    // preview mode. The onboarding flow sets up identity, organization,
+    // role, and host connections — it works without Descope.
     const state = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
     if (!state || !state.completed) {
       const url = request.nextUrl.clone();

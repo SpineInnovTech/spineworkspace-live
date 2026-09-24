@@ -135,7 +135,7 @@ export function ContactsView() {
             <div
               key={contact.id}
               onClick={() => setSelectedContact(contact)}
-              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer group"
+              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer group"
             >
               <div className="flex items-start gap-3 mb-3">
                 <div

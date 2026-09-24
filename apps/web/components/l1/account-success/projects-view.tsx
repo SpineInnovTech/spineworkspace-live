@@ -146,7 +146,7 @@ function StatusIcon({ status }: { status: string }) {
 
 function ProjectCard({ project: p }: { project: CSMProject }) {
   return (
-    <div className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer">
+    <div className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer">
       <div className="flex items-start gap-3 mb-3">
         <StatusIcon status={p.status} />
         <div className="flex-1 min-w-0">
@@ -176,7 +176,7 @@ function ProjectCard({ project: p }: { project: CSMProject }) {
         </div>
         <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
           <div
-            className="h-full rounded-full transition"
+            className="h-full rounded-full transition-all"
             style={{ width: `${p.progress}%`, backgroundColor: getStatusColor(p.status) }}
           />
         </div>

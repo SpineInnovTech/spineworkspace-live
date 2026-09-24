@@ -1,39 +1,18 @@
-"use client";
+"use client"
 
-import { useState } from "react";
+import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import useSWR from "swr";
-import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Building2,
-  Search,
-  Plus,
-  TrendingUp,
-  IndianRupee,
-  Activity,
-  ChevronRight,
-} from "lucide-react";
+import useSWR from "swr"
+import Link from "next/link"
+import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Building2, Search, Plus, TrendingUp, IndianRupee, Activity, ChevronRight } from "lucide-react"
 
 const statusColors: Record<string, string> = {
   active: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
@@ -41,7 +20,7 @@ const statusColors: Record<string, string> = {
   prospect: "bg-amber-500/10 text-amber-500 border-amber-500/20",
   churned: "bg-red-500/10 text-red-500 border-red-500/20",
   paused: "bg-slate-500/10 text-slate-500 border-slate-500/20",
-};
+}
 
 const tierColors: Record<string, string> = {
   enterprise: "bg-purple-500/10 text-purple-400 border-purple-500/20",
@@ -49,30 +28,28 @@ const tierColors: Record<string, string> = {
   growth: "bg-blue-500/10 text-blue-400 border-blue-500/20",
   foundation: "bg-amber-500/10 text-amber-400 border-amber-500/20",
   essentials: "bg-slate-500/10 text-slate-400 border-slate-500/20",
-};
+}
 
 const fetcher = async () => {
-  const supabase = createClient();
+  const supabase = createClient()
   const { data, error } = await supabase
     .from("clients")
-    .select(
-      `
+    .select(`
       *,
       client_engagements(count),
       sessions(count),
       client_projects(count)
-    `
-    )
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return data;
-};
+    `)
+    .order("created_at", { ascending: false })
+  if (error) throw error
+  return data
+}
 
 export function ClientsView() {
-  const { data: clients, isLoading, mutate } = useSWR("clients", fetcher);
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string | null>(null);
-  const [showNewClient, setShowNewClient] = useState(false);
+  const { data: clients, isLoading, mutate } = useSWR("clients", fetcher)
+  const [search, setSearch] = useState("")
+  const [statusFilter, setStatusFilter] = useState<string | null>(null)
+  const [showNewClient, setShowNewClient] = useState(false)
   const [newClient, setNewClient] = useState({
     name: "",
     company: "",
@@ -83,46 +60,44 @@ export function ClientsView() {
     tier: "foundation",
     primary_contact: "",
     primary_contact_title: "",
-  });
+  })
 
-  const supabase = createClient();
+  const supabase = createClient()
 
   const filteredClients = clients?.filter((client: any) => {
     const matchesSearch =
       !search ||
       client.company?.toLowerCase().includes(search.toLowerCase()) ||
       client.name?.toLowerCase().includes(search.toLowerCase()) ||
-      client.email?.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = !statusFilter || client.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+      client.email?.toLowerCase().includes(search.toLowerCase())
+    const matchesStatus = !statusFilter || client.status === statusFilter
+    return matchesSearch && matchesStatus
+  })
 
   const stats = {
     total: clients?.length || 0,
     active: clients?.filter((c: any) => c.status === "active").length || 0,
     totalRevenue: clients?.reduce((sum: number, c: any) => sum + (c.total_revenue || 0), 0) || 0,
     avgHealth: clients?.length
-      ? Math.round(
-          clients.reduce((sum: number, c: any) => sum + (c.health_score || 0), 0) / clients.length
-        )
+      ? Math.round(clients.reduce((sum: number, c: any) => sum + (c.health_score || 0), 0) / clients.length)
       : 0,
-  };
+  }
 
   const formatCurrency = (value: number) => {
-    if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
-    if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
-    return `₹${value.toLocaleString()}`;
-  };
+    if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`
+    if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`
+    return `₹${value.toLocaleString()}`
+  }
 
   async function createNewClient() {
     const { error } = await supabase.from("clients").insert({
       ...newClient,
       status: "onboarding",
       health_score: 100,
-    });
+    })
 
     if (!error) {
-      setShowNewClient(false);
+      setShowNewClient(false)
       setNewClient({
         name: "",
         company: "",
@@ -133,8 +108,8 @@ export function ClientsView() {
         tier: "foundation",
         primary_contact: "",
         primary_contact_title: "",
-      });
-      mutate();
+      })
+      mutate()
     }
   }
 
@@ -168,10 +143,7 @@ export function ClientsView() {
                 </div>
                 <div>
                   <Label className="text-muted-foreground">Industry</Label>
-                  <Select
-                    value={newClient.industry}
-                    onValueChange={(v) => setNewClient({ ...newClient, industry: v })}
-                  >
+                  <Select value={newClient.industry} onValueChange={(v) => setNewClient({ ...newClient, industry: v })}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select industry" />
                     </SelectTrigger>
@@ -192,11 +164,7 @@ export function ClientsView() {
                   <Input
                     value={newClient.primary_contact}
                     onChange={(e) =>
-                      setNewClient({
-                        ...newClient,
-                        primary_contact: e.target.value,
-                        name: e.target.value,
-                      })
+                      setNewClient({ ...newClient, primary_contact: e.target.value, name: e.target.value })
                     }
                     placeholder="Rajesh Kumar"
                   />
@@ -205,9 +173,7 @@ export function ClientsView() {
                   <Label className="text-muted-foreground">Title</Label>
                   <Input
                     value={newClient.primary_contact_title}
-                    onChange={(e) =>
-                      setNewClient({ ...newClient, primary_contact_title: e.target.value })
-                    }
+                    onChange={(e) => setNewClient({ ...newClient, primary_contact_title: e.target.value })}
                     placeholder="CTO"
                   />
                 </div>
@@ -234,10 +200,7 @@ export function ClientsView() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label className="text-muted-foreground">Company Size</Label>
-                  <Select
-                    value={newClient.size}
-                    onValueChange={(v) => setNewClient({ ...newClient, size: v })}
-                  >
+                  <Select value={newClient.size} onValueChange={(v) => setNewClient({ ...newClient, size: v })}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -251,10 +214,7 @@ export function ClientsView() {
                 </div>
                 <div>
                   <Label className="text-muted-foreground">Service Tier</Label>
-                  <Select
-                    value={newClient.tier}
-                    onValueChange={(v) => setNewClient({ ...newClient, tier: v })}
-                  >
+                  <Select value={newClient.tier} onValueChange={(v) => setNewClient({ ...newClient, tier: v })}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
@@ -307,9 +267,7 @@ export function ClientsView() {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Total Revenue</p>
-              <p className="text-2xl font-bold text-foreground">
-                {formatCurrency(stats.totalRevenue)}
-              </p>
+              <p className="text-2xl font-bold text-foreground">{formatCurrency(stats.totalRevenue)}</p>
             </div>
           </CardContent>
         </Card>
@@ -363,7 +321,7 @@ export function ClientsView() {
         <div className="space-y-3">
           {filteredClients?.map((client: any) => (
             <Link key={client.id} href={`/clients/${client.id}`}>
-              <Card className="bg-card hover:bg-muted/50 transition cursor-pointer group">
+              <Card className="bg-card hover:bg-muted/50 transition-all cursor-pointer group">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
@@ -408,9 +366,7 @@ export function ClientsView() {
                         <p className="text-xs text-muted-foreground">Engagements</p>
                       </div>
                       <div className="text-center">
-                        <p className="text-lg font-semibold text-foreground">
-                          {client.sessions?.[0]?.count || 0}
-                        </p>
+                        <p className="text-lg font-semibold text-foreground">{client.sessions?.[0]?.count || 0}</p>
                         <p className="text-xs text-muted-foreground">Sessions</p>
                       </div>
                       <div className="text-center">
@@ -458,5 +414,5 @@ export function ClientsView() {
         </div>
       )}
     </div>
-  );
+  )
 }

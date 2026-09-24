@@ -91,7 +91,7 @@ export function ClientsView() {
             <button
               key={f}
               onClick={() => setHealthFilter(f)}
-              className={`px-3 py-1 rounded text-xs transition capitalize ${healthFilter === f ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+              className={`px-3 py-1 rounded text-xs transition-all capitalize ${healthFilter === f ? "bg-card shadow-sm" : "text-muted-foreground"}`}
             >
               {f}
             </button>
@@ -104,7 +104,7 @@ export function ClientsView() {
         {filtered.map((client) => (
           <div
             key={client.id}
-            className={`bg-card border rounded-lg p-4 hover:shadow-md transition cursor-pointer ${client.health === "critical" ? "border-[var(--iw-danger)]/30" : client.health === "at-risk" ? "border-[var(--iw-warning)]/30" : "border-border"}`}
+            className={`bg-card border rounded-lg p-4 hover:shadow-md transition-all cursor-pointer ${client.health === "critical" ? "border-[var(--iw-danger)]/30" : client.health === "at-risk" ? "border-[var(--iw-warning)]/30" : "border-border"}`}
           >
             <div className="flex items-start justify-between mb-3">
               <div>

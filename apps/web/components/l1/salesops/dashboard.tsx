@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { ReadinessBar } from "@/components/spine/readiness-bar";
+import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
 
 export function SalesOpsDashboard() {
   const { data: projection, loading } = useHydrateProjection<any>("salesops");
@@ -110,7 +110,7 @@ export function SalesOpsDashboard() {
                   {stageDeals.map((deal: any) => (
                     <div
                       key={deal.id}
-                      className="p-2 bg-card rounded-md border border-border hover:shadow-sm transition cursor-pointer"
+                      className="p-2 bg-card rounded-md border border-border hover:shadow-sm transition-all cursor-pointer"
                     >
                       <div className="text-xs truncate" style={{ fontWeight: 500 }}>
                         {deal.name}

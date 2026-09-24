@@ -10,6 +10,8 @@ import {
   Plug,
   Users,
   Zap,
+  Globe,
+  Bot,
 } from "lucide-react";
 
 import { traceHeaders } from "@/lib/trace";
@@ -59,6 +61,23 @@ const CATEGORY_ICON: Record<string, ReactNode> = {
 
 const NANGO_CONNECT_URL = "https://connect.nango.dev";
 
+interface DiscoveredHost {
+  id: string;
+  kind: string;
+  status: "discovered" | "declared" | "unavailable";
+  mcpServers: number;
+  skills: number;
+  plugins: number;
+  agents: number;
+  externalAccounts: string[];
+}
+
+interface HostDiscoveryResult {
+  hosts: DiscoveredHost[];
+  resources: { id: string; type: string; name: string; host: string }[];
+  externalAccounts: { provider: string; account: string; hosts: string[] }[];
+}
+
 interface ConnectStepProps {
   onComplete: (connectedIds: string[], selectedIds: string[]) => void;
   onError: (message: string | null) => void;
@@ -67,23 +86,34 @@ interface ConnectStepProps {
 export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
   const meta = onboardingStepMeta("connect" as OnboardingStepId);
   const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
+  const [hostDiscovery, setHostDiscovery] = useState<HostDiscoveryResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [connectingId, setConnectingId] = useState<string | null>(null);
 
+  // Load both connector catalog and host discovery
   const loadCatalog = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await fetch("/api/onboarding/connectors", {
-        headers: traceHeaders("GET"),
-      });
-      const payload: CatalogResponse = await res.json().catch(() => ({}));
-      if (!res.ok) {
+      const [catalogRes, discoveryRes] = await Promise.all([
+        fetch("/api/onboarding/connectors", { headers: traceHeaders("GET") }),
+        fetch("/api/onboarding/host-discovery", { headers: traceHeaders("GET") }),
+      ]);
+      const payload: CatalogResponse = await catalogRes.json().catch(() => ({}));
+      if (!catalogRes.ok) {
         onError(payload?.error || "Unable to load the connector catalog.");
         setCatalog(null);
       } else {
         onError(null);
         setCatalog(payload);
+      }
+      if (discoveryRes.ok) {
+        const discovery: HostDiscoveryResult = await discoveryRes.json().catch(() => ({
+          hosts: [],
+          resources: [],
+          externalAccounts: [],
+        }));
+        setHostDiscovery(discovery);
       }
     } catch {
       onError("Unable to load the connector catalog.");
@@ -217,6 +247,64 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
         ) : null}
       </div>
 
+      {/* Host Environment Discovery */}
+      {hostDiscovery && hostDiscovery.hosts.some((h) => h.status === "discovered") && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <Globe className="size-4 text-primary" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Your Connected Environment
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            These are tools, MCP servers, and skills your host environments already have connected.
+            Connections stay with the environments that own them.
+          </p>
+          <div className="grid gap-2 md:grid-cols-2">
+            {hostDiscovery.hosts
+              .filter((h) => h.status === "discovered")
+              .map((host) => (
+                <div
+                  key={host.id}
+                  className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 p-3"
+                >
+                  <Bot className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-foreground">{host.id}</span>
+                      <span className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-600">
+                        discovered
+                      </span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">
+                      {[
+                        host.mcpServers > 0 && `${host.mcpServers} MCP server${host.mcpServers > 1 ? "s" : ""}`,
+                        host.skills > 0 && `${host.skills} skill${host.skills > 1 ? "s" : ""}`,
+                        host.plugins > 0 && `${host.plugins} plugin${host.plugins > 1 ? "s" : ""}`,
+                        host.agents > 0 && `${host.agents} agent${host.agents > 1 ? "s" : ""}`,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ") || "No resources discovered"}
+                    </span>
+                  </div>
+                  <Check className="mt-0.5 size-4 shrink-0 text-primary" />
+                </div>
+              ))}
+          </div>
+          {hostDiscovery.externalAccounts.length > 0 && (
+            <div className="rounded-lg border border-border bg-secondary/50 px-4 py-3">
+              <p className="text-xs text-muted-foreground">
+                <span className="font-medium text-foreground">
+                  {hostDiscovery.externalAccounts.length} external account{hostDiscovery.externalAccounts.length > 1 ? "s" : ""}
+                </span>{" "}
+                found across hosts — these will be unified into canonical accounts during workspace setup.
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Connector Catalog */}
       <div className="max-h-[420px] overflow-y-auto pr-1 space-y-5">
         {Object.entries(grouped).map(([category, categoryConnectors]) => (
           <div key={category} className="space-y-3">

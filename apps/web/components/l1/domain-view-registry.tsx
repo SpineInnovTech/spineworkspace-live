@@ -1,11 +1,6 @@
 "use client";
 
 /**
- * @deprecated Use `PROJECTION_REGISTRY` from `@/lib/projection-registry/registry`
- * instead. This registry duplicates the canonical projection registry with
- * drift. Retained as a fallback only — do not extend. Actual deletion is a
- * future tranche after full verification of PROJECTION_REGISTRY coverage.
- *
  * Domain View Registry — single source of truth for route-based domain views.
  *
  * Maps every domain workspace (apps/web/src/components/l1/domains/<domain>)
@@ -57,20 +52,9 @@ const accountSuccessViews: DomainViewEntry[] = [
     component: load(() => import("./account-success/views/csm-accounts-hub"), "CSMAccountsHub"),
   },
   {
-    id: "account-360",
-    label: "Account 360",
-    component: load(
-      () => import("./account-success/views/account-360-view"),
-      "Account360DomainView"
-    ),
-  },
-  {
     id: "intelligence-center",
     label: "Intelligence Center",
-    component: load(
-      () => import("./account-success/views/intelligence-center"),
-      "IntelligenceCenter"
-    ),
+    component: load(() => import("./account-success/views/intelligence-center"), "IntelligenceCenter"),
   },
   {
     id: "accounts",
@@ -80,18 +64,12 @@ const accountSuccessViews: DomainViewEntry[] = [
   {
     id: "account-master",
     label: "Account Master",
-    component: load(
-      () => import("./account-success/views/account-master-view"),
-      "AccountMasterView"
-    ),
+    component: load(() => import("./account-success/views/account-master-view"), "AccountMasterView"),
   },
   {
     id: "account-health",
     label: "Account Health",
-    component: load(
-      () => import("./account-success/views/account-health-view"),
-      "AccountHealthView"
-    ),
+    component: load(() => import("./account-success/views/account-health-view"), "AccountHealthView"),
   },
   {
     id: "at-risk",
@@ -136,10 +114,7 @@ const accountSuccessViews: DomainViewEntry[] = [
   {
     id: "engagement-log",
     label: "Engagement Log",
-    component: load(
-      () => import("./account-success/views/engagement-log-view"),
-      "EngagementLogView"
-    ),
+    component: load(() => import("./account-success/views/engagement-log-view"), "EngagementLogView"),
   },
   {
     id: "meetings",
@@ -170,10 +145,7 @@ const accountSuccessViews: DomainViewEntry[] = [
   {
     id: "business-context",
     label: "Business Context",
-    component: load(
-      () => import("./account-success/views/business-context-view"),
-      "BusinessContextView"
-    ),
+    component: load(() => import("./account-success/views/business-context-view"), "BusinessContextView"),
   },
   {
     id: "projects",
@@ -203,10 +175,7 @@ const accountSuccessViews: DomainViewEntry[] = [
   {
     id: "platform-health",
     label: "Platform Health",
-    component: load(
-      () => import("./account-success/views/platform-health-view"),
-      "PlatformHealthView"
-    ),
+    component: load(() => import("./account-success/views/platform-health-view"), "PlatformHealthView"),
   },
   {
     id: "value-streams",
@@ -221,10 +190,7 @@ const accountSuccessViews: DomainViewEntry[] = [
   {
     id: "company-growth",
     label: "Company Growth",
-    component: load(
-      () => import("./account-success/views/company-growth-view"),
-      "CompanyGrowthView"
-    ),
+    component: load(() => import("./account-success/views/company-growth-view"), "CompanyGrowthView"),
   },
   {
     id: "strategic-account-success",

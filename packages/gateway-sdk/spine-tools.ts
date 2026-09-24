@@ -32,21 +32,27 @@ export const IW_SPINE_TOOL_NAMES = [
   "get_action_plan",
   "approve_action",
   "store_in_spine",
+  // Business Context tools (Phase 11)
+  "get_goals",
+  "get_kpis",
+  "get_signals",
+  "get_work",
+  "get_evidence",
 ] as const satisfies readonly string[];
 
 /**
- * Exhaustive union of the 19 public IW Spine Tool names.
+ * Exhaustive union of the 24 public IW Spine Tool names.
  * Use this type to prevent accidental tool-name drift across packages.
  */
 export type IwSpineToolName = (typeof IW_SPINE_TOOL_NAMES)[number];
 
 /**
- * Assert at compile time that the list has exactly 19 entries.
+ * Assert at compile time that the list has exactly 24 entries.
  * A TypeScript tuple length check: if this line errors, the list is wrong.
  */
-type _Assert19 = (typeof IW_SPINE_TOOL_NAMES)["length"] extends 19 ? true : never;
+type _Assert24 = (typeof IW_SPINE_TOOL_NAMES)["length"] extends 24 ? true : never;
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const _check: _Assert19 = true;
+const _check: _Assert24 = true;
 
 /**
  * Minimal MCP tool descriptor used in the public manifest.
@@ -171,5 +177,36 @@ export const IW_SPINE_TOOLS: readonly SpineToolDescriptor[] = [
     description:
       "Propose a memory, knowledge, or decision record for governed promotion into the Spine. Requires Triage review.",
     requiresApproval: true,
+  },
+  // Business Context tools (Phase 11)
+  {
+    name: "get_goals",
+    description:
+      "Return the organization's current goals, objectives, and priorities from the Business Context Spine.",
+    requiresApproval: false,
+  },
+  {
+    name: "get_kpis",
+    description:
+      "Return current KPIs, targets, and business impact metrics from the Business Context Spine.",
+    requiresApproval: false,
+  },
+  {
+    name: "get_signals",
+    description:
+      "Return active signals, risks, and deviations requiring attention from the Business Context Spine.",
+    requiresApproval: false,
+  },
+  {
+    name: "get_work",
+    description:
+      "Return Work items — the primary coordination unit — from the Business Context Spine.",
+    requiresApproval: false,
+  },
+  {
+    name: "get_evidence",
+    description:
+      "Return evidence and verification records supporting the current Business Context.",
+    requiresApproval: false,
   },
 ] as const;

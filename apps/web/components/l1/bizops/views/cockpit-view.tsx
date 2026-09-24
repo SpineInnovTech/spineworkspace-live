@@ -1,15 +1,14 @@
-"use client";
+"use client"
 
-import { useState } from "react";
+import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import Link from "next/link";
-import useSWR from "swr";
-import { createClient } from "@/lib/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import Link from "next/link"
+import useSWR from "swr"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   ArrowRight,
   TrendingUp,
@@ -34,23 +33,23 @@ import {
   Settings,
   GitBranch,
   Brain,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Area, AreaChart, ResponsiveContainer } from "recharts";
-import { CognitiveTwinChat } from "@/components/cognitive-twin-chat";
+} from "lucide-react"
+import { cn } from "@/lib/utils"
+import { Area, AreaChart, ResponsiveContainer } from "recharts"
+import { CognitiveTwinChat } from "@/components/cognitive-twin-chat"
 
 // Fetchers
 const fetcher = async (table: string, query?: any) => {
-  const supabase = createClient();
-  let q = supabase.from(table).select(query?.select || "*");
-  if (query?.eq) q = q.eq(query.eq[0], query.eq[1]);
-  if (query?.limit) q = q.limit(query.limit);
-  if (query?.order) q = q.order(query.order[0], { ascending: query.order[1] === "asc" });
-  const { data } = await q;
-  return data;
-};
+  const supabase = createClient()
+  let q = supabase.from(table).select(query?.select || "*")
+  if (query?.eq) q = q.eq(query.eq[0], query.eq[1])
+  if (query?.limit) q = q.limit(query.limit)
+  if (query?.order) q = q.order(query.order[0], { ascending: query.order[1] === "asc" })
+  const { data } = await q
+  return data
+}
 
-const miniChartData = [{ v: 20 }, { v: 35 }, { v: 28 }, { v: 45 }, { v: 40 }, { v: 55 }, { v: 52 }];
+const miniChartData = [{ v: 20 }, { v: 35 }, { v: 28 }, { v: 45 }, { v: 40 }, { v: 55 }, { v: 52 }]
 
 // Live KPI Card
 function LiveKPI({
@@ -63,22 +62,22 @@ function LiveKPI({
   loading,
   showChart,
 }: {
-  label: string;
-  value: string;
-  change?: number;
-  trend?: "up" | "down" | "stable";
-  icon: any;
-  href: string;
-  loading?: boolean;
-  showChart?: boolean;
+  label: string
+  value: string
+  change?: number
+  trend?: "up" | "down" | "stable"
+  icon: any
+  href: string
+  loading?: boolean
+  showChart?: boolean
 }) {
   if (loading) {
-    return <Skeleton className="h-28 w-full rounded-xl" />;
+    return <Skeleton className="h-28 w-full rounded-xl" />
   }
 
   return (
     <Link href={href}>
-      <Card className="h-28 hover:border-primary/50 transition cursor-pointer group">
+      <Card className="h-28 hover:border-primary/50 transition-all cursor-pointer group">
         <CardContent className="p-4 h-full flex flex-col justify-between">
           <div className="flex items-start justify-between">
             <div className="p-2 rounded-lg bg-primary/10 group-hover:bg-primary/20 transition-colors">
@@ -108,11 +107,7 @@ function LiveKPI({
                 <span
                   className={cn(
                     "text-xs font-medium flex items-center",
-                    trend === "up"
-                      ? "text-green-600"
-                      : trend === "down"
-                        ? "text-red-500"
-                        : "text-muted-foreground"
+                    trend === "up" ? "text-green-600" : trend === "down" ? "text-red-500" : "text-muted-foreground",
                   )}
                 >
                   {trend === "up" ? (
@@ -128,28 +123,18 @@ function LiveKPI({
         </CardContent>
       </Card>
     </Link>
-  );
+  )
 }
 
 // Activity Feed Item
-function ActivityItem({
-  icon: Icon,
-  title,
-  time,
-  type,
-}: {
-  icon: any;
-  title: string;
-  time: string;
-  type: string;
-}) {
+function ActivityItem({ icon: Icon, title, time, type }: { icon: any; title: string; time: string; type: string }) {
   const colors: Record<string, string> = {
     task: "text-blue-500 bg-blue-500/10",
     deal: "text-green-500 bg-green-500/10",
     client: "text-purple-500 bg-purple-500/10",
     alert: "text-amber-500 bg-amber-500/10",
     insight: "text-primary bg-primary/10",
-  };
+  }
 
   return (
     <div className="flex items-start gap-3 py-3 border-b border-border last:border-0">
@@ -161,23 +146,19 @@ function ActivityItem({
         <p className="text-xs text-muted-foreground">{time}</p>
       </div>
     </div>
-  );
+  )
 }
 
 // Quick Action Button
 function QuickAction({ icon: Icon, label, href }: { icon: any; label: string; href: string }) {
   return (
     <Link href={href}>
-      <Button
-        variant="outline"
-        size="sm"
-        className="w-full justify-start gap-2 h-10 bg-transparent"
-      >
+      <Button variant="outline" size="sm" className="w-full justify-start gap-2 h-10 bg-transparent">
         <Icon className="h-4 w-4 text-muted-foreground" />
         <span className="truncate">{label}</span>
       </Button>
     </Link>
-  );
+  )
 }
 
 // System Status Indicator
@@ -185,16 +166,12 @@ function SystemStatus({
   name,
   status,
   lastSync,
-}: {
-  name: string;
-  status: "connected" | "syncing" | "error";
-  lastSync: string;
-}) {
+}: { name: string; status: "connected" | "syncing" | "error"; lastSync: string }) {
   const statusColors = {
     connected: "bg-green-500",
     syncing: "bg-amber-500 animate-pulse",
     error: "bg-red-500",
-  };
+  }
 
   return (
     <div className="flex items-center justify-between py-2">
@@ -204,48 +181,41 @@ function SystemStatus({
       </div>
       <span className="text-xs text-muted-foreground">{lastSync}</span>
     </div>
-  );
+  )
 }
 
 export function CockpitView() {
-  const [activeTab, setActiveTab] = useState<"overview" | "insights" | "alerts">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "insights" | "alerts">("overview")
 
   // Live data fetching
-  const { data: clients, isLoading: clientsLoading } = useSWR("clients", () => fetcher("clients"));
-  const { data: deals, isLoading: dealsLoading } = useSWR("deals", () => fetcher("deals"));
+  const { data: clients, isLoading: clientsLoading } = useSWR("clients", () => fetcher("clients"))
+  const { data: deals, isLoading: dealsLoading } = useSWR("deals", () => fetcher("deals"))
   const { data: tasks, isLoading: tasksLoading } = useSWR("tasks", () =>
-    fetcher("tasks", { eq: ["status", "pending"] })
-  );
-  const { data: opportunities, isLoading: oppsLoading } = useSWR("opportunities", () =>
-    fetcher("opportunities")
-  );
-  const { data: subscriptions } = useSWR("subscriptions", () =>
-    fetcher("subscriptions", { eq: ["status", "active"] })
-  );
-  const { data: projects } = useSWR("projects", () =>
-    fetcher("projects", { eq: ["status", "active"] })
-  );
+    fetcher("tasks", { eq: ["status", "pending"] }),
+  )
+  const { data: opportunities, isLoading: oppsLoading } = useSWR("opportunities", () => fetcher("opportunities"))
+  const { data: subscriptions } = useSWR("subscriptions", () => fetcher("subscriptions", { eq: ["status", "active"] }))
+  const { data: projects } = useSWR("projects", () => fetcher("projects", { eq: ["status", "active"] }))
   const { data: insights } = useSWR("daily_insights", () =>
-    fetcher("daily_insights", { limit: 5, order: ["created_at", "desc"] })
-  );
+    fetcher("daily_insights", { limit: 5, order: ["created_at", "desc"] }),
+  )
 
-  const isLoading = clientsLoading || dealsLoading || tasksLoading || oppsLoading;
+  const isLoading = clientsLoading || dealsLoading || tasksLoading || oppsLoading
 
   // Computed metrics
-  const totalClients = clients?.length || 0;
-  const activeDeals = deals?.filter((d: any) => d.status === "active")?.length || 0;
-  const pendingTasks = tasks?.length || 0;
-  const pipelineValue =
-    opportunities?.reduce((sum: number, o: any) => sum + (o.value || 0), 0) || 0;
-  const mrr = subscriptions?.reduce((sum: number, s: any) => sum + (s.mrr || 0), 0) || 0;
-  const activeProjects = projects?.length || 0;
+  const totalClients = clients?.length || 0
+  const activeDeals = deals?.filter((d: any) => d.status === "active")?.length || 0
+  const pendingTasks = tasks?.length || 0
+  const pipelineValue = opportunities?.reduce((sum: number, o: any) => sum + (o.value || 0), 0) || 0
+  const mrr = subscriptions?.reduce((sum: number, s: any) => sum + (s.mrr || 0), 0) || 0
+  const activeProjects = projects?.length || 0
 
   const formatCurrency = (n: number) => {
-    if (n >= 10000000) return `₹${(n / 10000000).toFixed(1)}Cr`;
-    if (n >= 100000) return `₹${(n / 100000).toFixed(1)}L`;
-    if (n >= 1000) return `₹${(n / 1000).toFixed(0)}K`;
-    return `₹${n}`;
-  };
+    if (n >= 10000000) return `₹${(n / 10000000).toFixed(1)}Cr`
+    if (n >= 100000) return `₹${(n / 100000).toFixed(1)}L`
+    if (n >= 1000) return `₹${(n / 1000).toFixed(0)}K`
+    return `₹${n}`
+  }
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-6 py-8">
@@ -255,13 +225,8 @@ export function CockpitView() {
           <div>
             <h1 className="text-3xl font-bold text-foreground tracking-tight">Nirmal's Cockpit</h1>
             <p className="text-base text-muted-foreground max-w-3xl">
-              Good{" "}
-              {new Date().getHours() < 12
-                ? "morning"
-                : new Date().getHours() < 17
-                  ? "afternoon"
-                  : "evening"}
-              , Nirmal. Business OS - Your command center.
+              Good {new Date().getHours() < 12 ? "morning" : new Date().getHours() < 17 ? "afternoon" : "evening"},
+              Nirmal. Business OS - Your command center.
             </p>
           </div>
           <div className="flex items-center gap-3">
@@ -300,9 +265,7 @@ export function CockpitView() {
               onClick={() => setActiveTab(tab.id as any)}
               className={cn(
                 "px-4 py-2 text-sm font-medium rounded-lg transition-colors",
-                activeTab === tab.id
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:bg-muted"
+                activeTab === tab.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted",
               )}
             >
               {tab.label}
@@ -320,7 +283,7 @@ export function CockpitView() {
             change={12}
             trend="up"
             icon={DollarSign}
-            href="/workspace/work/business-intelligence/metrics"
+            href="/metrics"
             loading={isLoading}
             showChart
           />
@@ -330,7 +293,7 @@ export function CockpitView() {
             change={8}
             trend="up"
             icon={Target}
-            href="/workspace/work/sales/pipeline"
+            href="/pipeline"
             loading={isLoading}
             showChart
           />
@@ -340,28 +303,28 @@ export function CockpitView() {
             change={5}
             trend="up"
             icon={Building2}
-            href="/workspace/work/sales/clients"
+            href="/clients"
             loading={isLoading}
           />
           <LiveKPI
             label="Open Deals"
             value={String(activeDeals || 4)}
             icon={BarChart3}
-            href="/workspace/work/sales/deals"
+            href="/deals"
             loading={isLoading}
           />
           <LiveKPI
             label="Pending Tasks"
             value={String(pendingTasks || 7)}
             icon={CheckSquare}
-            href="/workspace/tasks"
+            href="/tasks"
             loading={isLoading}
           />
           <LiveKPI
             label="Active Projects"
             value={String(activeProjects || 3)}
             icon={FolderKanban}
-            href="/workspace/work/operations/projects"
+            href="/projects"
             loading={isLoading}
           />
         </div>
@@ -403,9 +366,7 @@ export function CockpitView() {
                       </div>
                       <div className="flex-1">
                         <p className="text-sm font-medium">Follow up with TechCorp India</p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Contract renewal due in 5 days
-                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">Contract renewal due in 5 days</p>
                       </div>
                       <Button variant="ghost" size="sm" className="shrink-0">
                         <ArrowRight className="h-4 w-4" />
@@ -417,9 +378,7 @@ export function CockpitView() {
                       </div>
                       <div className="flex-1">
                         <p className="text-sm font-medium">Review MuleSoft project milestone</p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          Phase 2 deliverables pending review
-                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">Phase 2 deliverables pending review</p>
                       </div>
                       <Button variant="ghost" size="sm" className="shrink-0">
                         <ArrowRight className="h-4 w-4" />
@@ -431,9 +390,7 @@ export function CockpitView() {
                       </div>
                       <div className="flex-1">
                         <p className="text-sm font-medium">Onboard EduTech Ventures</p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          New client kickoff scheduled for today
-                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">New client kickoff scheduled for today</p>
                       </div>
                       <Button variant="ghost" size="sm" className="shrink-0">
                         <ArrowRight className="h-4 w-4" />
@@ -450,10 +407,7 @@ export function CockpitView() {
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium flex items-center justify-between">
                     <span>Pipeline Stages</span>
-                    <Link
-                      href="/workspace/work/sales/pipeline"
-                      className="text-xs text-primary hover:underline"
-                    >
+                    <Link href="/pipeline" className="text-xs text-primary hover:underline">
                       View all
                     </Link>
                   </CardTitle>
@@ -483,10 +437,7 @@ export function CockpitView() {
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium flex items-center justify-between">
                     <span>Team Utilization</span>
-                    <Link
-                      href="/workspace/work/business-intelligence/metrics"
-                      className="text-xs text-primary hover:underline"
-                    >
+                    <Link href="/metrics" className="text-xs text-primary hover:underline">
                       Details
                     </Link>
                   </CardTitle>
@@ -506,11 +457,7 @@ export function CockpitView() {
                         <div
                           className={cn(
                             "h-full rounded-full",
-                            item.value > 80
-                              ? "bg-green-500/80"
-                              : item.value > 60
-                                ? "bg-amber-500/80"
-                                : "bg-red-500/80"
+                            item.value > 80 ? "bg-green-500/80" : item.value > 60 ? "bg-amber-500/80" : "bg-red-500/80",
                           )}
                           style={{ width: `${item.value}%` }}
                         />
@@ -526,18 +473,18 @@ export function CockpitView() {
           <div className="space-y-6">
             {/* Cognitive Twin Chat */}
             <CognitiveTwinChat />
-
+            
             {/* Quick Actions */}
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium">Quick Actions</CardTitle>
               </CardHeader>
               <CardContent className="grid grid-cols-2 gap-2">
-                <QuickAction icon={CheckSquare} label="New Task" href="/workspace/tasks?new=true" />
+                <QuickAction icon={CheckSquare} label="New Task" href="/tasks?new=true" />
                 <QuickAction icon={Target} label="Add Deal" href="/deals?new=true" />
                 <QuickAction icon={Users} label="Add Client" href="/clients?new=true" />
                 <QuickAction icon={Brain} label="IQ Hub" href="/iq-hub" />
-                <QuickAction icon={Calendar} label="Schedule" href="/platform/observability" />
+                <QuickAction icon={Calendar} label="Schedule" href="/sessions" />
                 <QuickAction icon={Mail} label="Compose" href="/campaigns?new=true" />
               </CardContent>
             </Card>
@@ -558,18 +505,8 @@ export function CockpitView() {
                     time="10 min ago"
                     type="task"
                   />
-                  <ActivityItem
-                    icon={Target}
-                    title="Deal moved to Negotiation"
-                    time="25 min ago"
-                    type="deal"
-                  />
-                  <ActivityItem
-                    icon={Users}
-                    title="New client: EduTech Ventures"
-                    time="1 hour ago"
-                    type="client"
-                  />
+                  <ActivityItem icon={Target} title="Deal moved to Negotiation" time="25 min ago" type="deal" />
+                  <ActivityItem icon={Users} title="New client: EduTech Ventures" time="1 hour ago" type="client" />
                   <ActivityItem
                     icon={Sparkles}
                     title="AI Insight: Revenue trend up 15%"
@@ -612,5 +549,5 @@ export function CockpitView() {
         </div>
       </div>
     </div>
-  );
+  )
 }

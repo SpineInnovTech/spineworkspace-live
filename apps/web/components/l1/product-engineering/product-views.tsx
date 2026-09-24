@@ -78,7 +78,7 @@ export function ProductRoadmapView() {
           {filtered.map((item: any) => (
             <div
               key={item.roadmap_item_id || item.id}
-              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer"
+              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
             >
               <div className="flex items-start justify-between mb-2">
                 <div>
@@ -163,7 +163,7 @@ export function ProductFeaturesView() {
                 placeholder="Search features..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground"
               />
             </div>
           </div>
@@ -179,7 +179,7 @@ export function ProductFeaturesView() {
             return (
               <div
                 key={f.feature_id || f.id}
-                className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer"
+                className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
               >
                 <div className="flex items-start justify-between mb-2">
                   <div>
@@ -564,7 +564,7 @@ export function ProductReleasesView() {
           {releases.map((r: any) => (
             <div
               key={r.release_id || r.id}
-              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition cursor-pointer"
+              className="bg-card border border-border rounded-xl p-4 hover:shadow-md transition-all cursor-pointer"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2">
@@ -873,7 +873,7 @@ export function ProductFeedbackView() {
         <select
           value={filterType}
           onChange={(e) => setFilterType(e.target.value)}
-          className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="px-3 py-2 bg-secondary rounded-md text-sm border-none outline-none"
         >
           <option value="all">All Types</option>
           {Object.keys(typeDistribution).map((t) => (
@@ -893,7 +893,7 @@ export function ProductFeedbackView() {
           return (
             <div
               key={item.id || item.feedback_id}
-              className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition"
+              className="bg-card border border-border rounded-lg p-4 hover:shadow-md transition-all"
             >
               <div className="flex items-start gap-3">
                 <div className="mt-1">{ratingIcon(rating)}</div>

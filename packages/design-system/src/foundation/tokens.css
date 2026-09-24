@@ -50,6 +50,27 @@
   --iw-info: #0284c7;
   --iw-info-soft: rgba(2, 132, 199, 0.1);
 
+  /* ===== Domain color aliases (from donor workbench) ===== */
+  /* These map the donor's extended palette to the production semantic system.
+     The donor used --iw-forest-*, --iw-gold, --iw-purple, etc. for domain-
+     specific coloring. Map them to the closest production token so ported
+     views render correctly without rewriting every color reference. */
+  --iw-forest-mid: var(--iw-success);
+  --iw-forest-bright: var(--iw-success);
+  --iw-forest: var(--iw-success);
+  --iw-gold: var(--iw-warning);
+  --iw-gold-light: var(--iw-warning-soft);
+  --iw-sales: var(--iw-info);
+  --iw-signal-info: var(--iw-info);
+  --iw-signal-success: var(--iw-success);
+  --iw-signal-warning: var(--iw-warning);
+  --iw-signal-critical: var(--iw-danger);
+  --iw-pink: var(--iw-danger-soft);
+  --iw-purple: var(--iw-info);
+  --iw-teal: var(--iw-info);
+  --iw-blue: var(--iw-primary);
+  --iw-text-tertiary: var(--iw-text-muted);
+
   /* ===== Focus ===== */
   --iw-ring: #0176d3;
 

@@ -1,6 +1,6 @@
-"use client";
+'use client'
 
-import * as React from "react";
+import * as React from 'react'
 import {
   AlertTriangle,
   Brain,
@@ -13,74 +13,74 @@ import {
   Ticket,
   X,
   Zap,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
-import { ScrollArea } from "@/components/ui/scroll-area";
+} from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Progress } from '@/components/ui/progress'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@/components/ui/sheet";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+} from '@/components/ui/sheet'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { cn } from '@/lib/utils'
+import { toast } from 'sonner'
 import {
   useWorkspace,
   type LinkedRecord,
   type TimelineEvent,
   type TwinSuggestion,
   type WorkspaceEntity,
-} from "@/components/iw/state/workspace-store";
+} from '@/components/iw/state/workspace-store'
 
-const linkedIcon: Record<LinkedRecord["kind"], React.ComponentType<{ className?: string }>> = {
+const linkedIcon: Record<LinkedRecord['kind'], React.ComponentType<{ className?: string }>> = {
   email: Mail,
   meeting: Calendar,
   document: FileText,
   task: Check,
   invoice: Receipt,
   ticket: Ticket,
-};
+}
 
-const channelDot: Record<TimelineEvent["channel"], string> = {
-  crm: "bg-sky-400",
-  email: "bg-amber-400",
-  support: "bg-violet-400",
-  billing: "bg-emerald-400",
-  calendar: "bg-rose-400",
-  docs: "bg-blue-400",
-  twin: "bg-primary",
-};
+const channelDot: Record<TimelineEvent['channel'], string> = {
+  crm: 'bg-sky-400',
+  email: 'bg-amber-400',
+  support: 'bg-violet-400',
+  billing: 'bg-emerald-400',
+  calendar: 'bg-rose-400',
+  docs: 'bg-blue-400',
+  twin: 'bg-primary',
+}
 
 function healthTone(health: number) {
-  if (health >= 80) return "text-emerald-400";
-  if (health >= 60) return "text-amber-400";
-  return "text-rose-400";
+  if (health >= 80) return 'text-emerald-400'
+  if (health >= 60) return 'text-amber-400'
+  return 'text-rose-400'
 }
 
 /* ------------------------------ Twin suggestion card ------------------------------ */
 
-const twinIcon: Record<TwinSuggestion["tone"], React.ComponentType<{ className?: string }>> = {
+const twinIcon: Record<TwinSuggestion['tone'], React.ComponentType<{ className?: string }>> = {
   insight: Sparkles,
   risk: AlertTriangle,
   action: Zap,
-};
+}
 
-const twinTone: Record<TwinSuggestion["tone"], string> = {
-  insight: "border-sky-500/30 bg-sky-500/5",
-  risk: "border-rose-500/30 bg-rose-500/5",
-  action: "border-primary/30 bg-primary/5",
-};
+const twinTone: Record<TwinSuggestion['tone'], string> = {
+  insight: 'border-sky-500/30 bg-sky-500/5',
+  risk: 'border-rose-500/30 bg-rose-500/5',
+  action: 'border-primary/30 bg-primary/5',
+}
 
 function TwinCard({ entity, suggestion }: { entity: WorkspaceEntity; suggestion: TwinSuggestion }) {
-  const { sendCommand } = useWorkspace();
-  const Icon = twinIcon[suggestion.tone];
+  const { sendCommand } = useWorkspace()
+  const Icon = twinIcon[suggestion.tone]
   return (
-    <div className={cn("flex flex-col gap-2 rounded-lg border p-3", twinTone[suggestion.tone])}>
+    <div className={cn('flex flex-col gap-2 rounded-lg border p-3', twinTone[suggestion.tone])}>
       <div className="flex items-start gap-2">
         <Icon className="mt-0.5 size-4 shrink-0 text-foreground" aria-hidden="true" />
         <div className="flex flex-col gap-0.5">
@@ -99,7 +99,7 @@ function TwinCard({ entity, suggestion }: { entity: WorkspaceEntity; suggestion:
             className="h-7"
             onClick={() => {
               void sendCommand({
-                commandType: "twin.suggestion.approve",
+                commandType: 'twin.suggestion.approve',
                 projectionId: `entity.${entity.id}`,
                 target: { entityType: entity.kind, entityId: entity.id },
                 payload: {
@@ -108,13 +108,13 @@ function TwinCard({ entity, suggestion }: { entity: WorkspaceEntity; suggestion:
                 },
                 optimisticActions: [
                   {
-                    type: "apply-twin",
+                    type: 'apply-twin',
                     entityId: entity.id,
                     suggestionId: suggestion.id,
                   },
                 ],
-              });
-              toast.success("Twin executed", { description: suggestion.capability });
+              })
+              toast.success('Twin executed', { description: suggestion.capability })
             }}
           >
             Approve &amp; run
@@ -126,19 +126,19 @@ function TwinCard({ entity, suggestion }: { entity: WorkspaceEntity; suggestion:
           className="h-7"
           onClick={() => {
             void sendCommand({
-              commandType: "twin.suggestion.dismiss",
+              commandType: 'twin.suggestion.dismiss',
               projectionId: `entity.${entity.id}`,
               target: { entityType: entity.kind, entityId: entity.id },
               payload: { suggestionId: suggestion.id },
-              optimisticActions: [{ type: "dismiss-twin", id: suggestion.id }],
-            });
+              optimisticActions: [{ type: 'dismiss-twin', id: suggestion.id }],
+            })
           }}
         >
           Dismiss
         </Button>
       </div>
     </div>
-  );
+  )
 }
 
 /* ------------------------------ Editable field ------------------------------ */
@@ -149,28 +149,28 @@ function EditableField({
   value,
   editable,
 }: {
-  entityId: string;
-  label: string;
-  value: string;
-  editable?: boolean;
+  entityId: string
+  label: string
+  value: string
+  editable?: boolean
 }) {
-  const { sendCommand } = useWorkspace();
-  const [editing, setEditing] = React.useState(false);
-  const [draft, setDraft] = React.useState(value);
+  const { sendCommand } = useWorkspace()
+  const [editing, setEditing] = React.useState(false)
+  const [draft, setDraft] = React.useState(value)
 
-  React.useEffect(() => setDraft(value), [value]);
+  React.useEffect(() => setDraft(value), [value])
 
   function commit() {
-    setEditing(false);
+    setEditing(false)
     if (draft !== value) {
       void sendCommand({
-        commandType: "entity.field.update",
+        commandType: 'entity.field.update',
         projectionId: `entity.${entityId}`,
-        target: { entityType: "entity", entityId },
+        target: { entityType: 'entity', entityId },
         payload: { label, value: draft },
-        optimisticActions: [{ type: "update-entity-field", entityId, label, value: draft }],
-      });
-      toast.success("Field updated", { description: label });
+        optimisticActions: [{ type: 'update-entity-field', entityId, label, value: draft }],
+      })
+      toast.success('Field updated', { description: label })
     }
   }
 
@@ -184,10 +184,10 @@ function EditableField({
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.nativeEvent.isComposing) commit();
-            if (e.key === "Escape") {
-              setDraft(value);
-              setEditing(false);
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing) commit()
+            if (e.key === 'Escape') {
+              setDraft(value)
+              setEditing(false)
             }
           }}
           className="h-8"
@@ -197,28 +197,29 @@ function EditableField({
           type="button"
           disabled={!editable}
           onClick={() => setEditing(true)}
-          className={cn("rounded text-left text-sm", editable && "cursor-text hover:text-primary")}
+          className={cn(
+            'rounded text-left text-sm',
+            editable && 'cursor-text hover:text-primary',
+          )}
         >
           {value}
         </button>
       )}
     </div>
-  );
+  )
 }
 
 /* ------------------------------ Entity workspace drawer ------------------------------ */
 
-const STAGES = ["Discovery", "Proposal", "Negotiation", "Renewal", "Closed Won"];
+const STAGES = ['Discovery', 'Proposal', 'Negotiation', 'Renewal', 'Closed Won']
 
 export function EntityWorkspace() {
-  const { openEntity, openEntityId, dispatch } = useWorkspace();
+  const { openEntity, openEntityId, dispatch } = useWorkspace()
 
   return (
-    <Sheet open={!!openEntityId} onOpenChange={(o) => !o && dispatch({ type: "close-entity" })}>
+    <Sheet open={!!openEntityId} onOpenChange={(o) => !o && dispatch({ type: 'close-entity' })}>
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-3xl">
-        {openEntity ? (
-          <EntityBody entity={openEntity} />
-        ) : (
+        {openEntity ? <EntityBody entity={openEntity} /> : (
           <SheetHeader className="p-6">
             <SheetTitle>Entity</SheetTitle>
             <SheetDescription>No entity selected.</SheetDescription>
@@ -226,14 +227,14 @@ export function EntityWorkspace() {
         )}
       </SheetContent>
     </Sheet>
-  );
+  )
 }
 
 function EntityBody({ entity }: { entity: WorkspaceEntity }) {
-  const { dispatch, sendCommand, twinDismissed, articles, views } = useWorkspace();
-  const activeSuggestions = entity.suggestions.filter((s) => !twinDismissed.includes(s.id));
-  const linkedPages = articles.filter((article) => article.linkedEntityIds.includes(entity.id));
-  const relatedViews = views.filter((view) => view.entityIds.includes(entity.id));
+  const { dispatch, sendCommand, twinDismissed, articles, views } = useWorkspace()
+  const activeSuggestions = entity.suggestions.filter((s) => !twinDismissed.includes(s.id))
+  const linkedPages = articles.filter((article) => article.linkedEntityIds.includes(entity.id))
+  const relatedViews = views.filter((view) => view.entityIds.includes(entity.id))
 
   return (
     <>
@@ -244,7 +245,7 @@ function EntityBody({ entity }: { entity: WorkspaceEntity }) {
             <SheetDescription>{entity.subtitle}</SheetDescription>
           </div>
           <div className="flex flex-col items-end gap-1">
-            <span className={cn("text-2xl font-semibold tabular-nums", healthTone(entity.health))}>
+            <span className={cn('text-2xl font-semibold tabular-nums', healthTone(entity.health))}>
               {entity.health}
             </span>
             <span className="text-[11px] text-muted-foreground">Health score</span>
@@ -257,32 +258,32 @@ function EntityBody({ entity }: { entity: WorkspaceEntity }) {
               type="button"
               onClick={() => {
                 void sendCommand({
-                  commandType: "entity.stage.update",
+                  commandType: 'entity.stage.update',
                   projectionId: `entity.${entity.id}`,
                   target: { entityType: entity.kind, entityId: entity.id },
                   payload: { stage },
                   optimisticActions: [
-                    { type: "advance-stage", entityId: entity.id, stage },
+                    { type: 'advance-stage', entityId: entity.id, stage },
                     {
-                      type: "add-timeline",
+                      type: 'add-timeline',
                       entityId: entity.id,
                       event: {
                         id: `st-${Date.now()}`,
-                        actor: "You",
+                        actor: 'You',
                         action: `Moved to ${stage}`,
-                        time: "just now",
-                        channel: "crm",
+                        time: 'just now',
+                        channel: 'crm',
                       },
                     },
                   ],
-                });
-                toast.success("Stage updated", { description: stage });
+                })
+                toast.success('Stage updated', { description: stage })
               }}
               className={cn(
-                "rounded-full border px-2.5 py-1 text-xs transition-colors",
+                'rounded-full border px-2.5 py-1 text-xs transition-colors',
                 entity.stage === stage
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border text-muted-foreground hover:border-primary/40 hover:text-foreground',
               )}
             >
               {stage}
@@ -379,20 +380,19 @@ function EntityBody({ entity }: { entity: WorkspaceEntity }) {
                           </Badge>
                         ))}
                         {page.embeddedViewIds.map((viewId) => {
-                          const embeddedView = views.find((view) => view.id === viewId);
+                          const embeddedView = views.find((view) => view.id === viewId)
                           return embeddedView ? (
                             <Badge key={embeddedView.id} variant="outline">
                               {embeddedView.name}
                             </Badge>
-                          ) : null;
+                          ) : null
                         })}
                       </div>
                     </div>
                   ))
                 ) : (
                   <p className="text-sm text-muted-foreground">
-                    No linked pages yet. Twin can propose a narrative page when enough context
-                    accumulates.
+                    No linked pages yet. Twin can propose a narrative page when enough context accumulates.
                   </p>
                 )}
               </div>
@@ -434,7 +434,7 @@ function EntityBody({ entity }: { entity: WorkspaceEntity }) {
 
             <TabsContent value="linked" className="mt-0 flex flex-col gap-2">
               {entity.linked.map((rec) => {
-                const Icon = linkedIcon[rec.kind];
+                const Icon = linkedIcon[rec.kind]
                 return (
                   <div
                     key={rec.id}
@@ -451,7 +451,7 @@ function EntityBody({ entity }: { entity: WorkspaceEntity }) {
                       {rec.kind}
                     </Badge>
                   </div>
-                );
+                )
               })}
             </TabsContent>
 
@@ -460,12 +460,12 @@ function EntityBody({ entity }: { entity: WorkspaceEntity }) {
                 {entity.timeline.map((ev) => (
                   <li key={ev.id} className="flex gap-3">
                     <div className="flex flex-col items-center">
-                      <span className={cn("mt-1 size-2 rounded-full", channelDot[ev.channel])} />
+                      <span className={cn('mt-1 size-2 rounded-full', channelDot[ev.channel])} />
                       <span className="mt-1 w-px flex-1 bg-border" />
                     </div>
                     <div className="flex flex-col pb-1">
                       <span className="text-sm">
-                        <span className="font-medium">{ev.actor}</span>{" "}
+                        <span className="font-medium">{ev.actor}</span>{' '}
                         <span className="text-muted-foreground">{ev.action}</span>
                       </span>
                       <span className="text-xs text-muted-foreground">{ev.time}</span>
@@ -478,7 +478,7 @@ function EntityBody({ entity }: { entity: WorkspaceEntity }) {
         </ScrollArea>
       </Tabs>
     </>
-  );
+  )
 }
 
 /* ------------------------------ Health bar (used in tables) ------------------------------ */
@@ -487,7 +487,7 @@ export function HealthBar({ health }: { health: number }) {
   return (
     <div className="flex items-center gap-2">
       <Progress value={health} className="h-1.5 w-16" />
-      <span className={cn("text-xs tabular-nums", healthTone(health))}>{health}</span>
+      <span className={cn('text-xs tabular-nums', healthTone(health))}>{health}</span>
     </div>
-  );
+  )
 }

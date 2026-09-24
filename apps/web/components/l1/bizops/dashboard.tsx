@@ -47,8 +47,8 @@ import {
 } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
-import { ReadinessBar } from "@/components/spine/readiness-bar";
-import { useSpine } from "@/components/spine/spine-client";
+import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
+import { useSpine } from "@/components/l2/spine/spine-client";
 import { useAuth } from "@/components/core/auth/auth-provider";
 import { useL2Recommendations, useL2Decide } from "@/hooks/use-l2";
 import { PendingApprovalsCard } from "@/components/_deprecated/l2-removed/approvals/pending-approvals-card";
@@ -568,7 +568,7 @@ export function BizOpsDashboard() {
             <button
               key={id}
               onClick={() => router.replace(`/workspace/work/${id}`)}
-              className="flex flex-col items-center gap-2 p-3 bg-card border border-border rounded-lg hover:shadow-sm hover:border-primary/30 transition group"
+              className="flex flex-col items-center gap-2 p-3 bg-card border border-border rounded-lg hover:shadow-sm hover:border-primary/30 transition-all group"
             >
               <div
                 className="w-9 h-9 rounded-lg flex items-center justify-center"

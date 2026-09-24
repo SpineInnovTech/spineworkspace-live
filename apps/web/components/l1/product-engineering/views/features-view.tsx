@@ -1,14 +1,13 @@
-"use client";
+"use client"
 
-import type React from "react";
+import type React from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 
-import { useState, useEffect } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
+import { useState, useEffect } from "react"
+import { Card, CardContent } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
 import {
   Search,
   Star,
@@ -28,26 +27,26 @@ import {
   ArrowRight,
   Filter,
   ShoppingCart,
-} from "lucide-react";
-import Link from "next/link";
+} from "lucide-react"
+import Link from "next/link"
 
 interface Product {
-  id: string;
-  name: string;
-  description: string;
-  tier: number;
-  tier_name: string;
-  category: string;
-  pricing_model: string;
-  price_min: number;
-  price_max: number;
-  currency: string;
-  is_featured: boolean;
-  is_active: boolean;
-  icon: string;
-  features: string[];
-  ideal_for: string;
-  external_url: string | null;
+  id: string
+  name: string
+  description: string
+  tier: number
+  tier_name: string
+  category: string
+  pricing_model: string
+  price_min: number
+  price_max: number
+  currency: string
+  is_featured: boolean
+  is_active: boolean
+  icon: string
+  features: string[]
+  ideal_for: string
+  external_url: string | null
 }
 
 const tierConfig = [
@@ -63,25 +62,15 @@ const tierConfig = [
     color: "bg-amber-500",
     lightColor: "bg-amber-50 text-amber-700 border-amber-200",
   },
-  {
-    id: 3,
-    name: "Scalable",
-    color: "bg-teal-500",
-    lightColor: "bg-teal-50 text-teal-700 border-teal-200",
-  },
+  { id: 3, name: "Scalable", color: "bg-teal-500", lightColor: "bg-teal-50 text-teal-700 border-teal-200" },
   {
     id: 4,
     name: "Digital + SaaS",
     color: "bg-emerald-500",
     lightColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
   },
-  {
-    id: 5,
-    name: "Community",
-    color: "bg-rose-500",
-    lightColor: "bg-rose-50 text-rose-700 border-rose-200",
-  },
-];
+  { id: 5, name: "Community", color: "bg-rose-500", lightColor: "bg-rose-50 text-rose-700 border-rose-200" },
+]
 
 const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Building2,
@@ -96,56 +85,55 @@ const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
   Database,
   Share2,
   Users2,
-};
+}
 
 function formatPrice(min: number, max: number, currency: string, model: string): string {
-  if (model === "free" || (min === 0 && max === 0)) return "Free";
-  const symbol = currency === "USD" ? "$" : "₹";
+  if (model === "free" || (min === 0 && max === 0)) return "Free"
+  const symbol = currency === "USD" ? "$" : "₹"
   const formatNum = (n: number) => {
-    if (currency === "USD") return n.toLocaleString();
-    if (n >= 10000000) return `${(n / 10000000).toFixed(1)}Cr`;
-    if (n >= 100000) return `${(n / 100000).toFixed(1)}L`;
-    if (n >= 1000) return `${(n / 1000).toFixed(0)}K`;
-    return n.toLocaleString();
-  };
-  const suffix = model === "monthly" ? "/mo" : model === "yearly" ? "/yr" : "";
-  if (min === max) return `${symbol}${formatNum(min)}${suffix}`;
-  return `${symbol}${formatNum(min)} - ${symbol}${formatNum(max)}${suffix}`;
+    if (currency === "USD") return n.toLocaleString()
+    if (n >= 10000000) return `${(n / 10000000).toFixed(1)}Cr`
+    if (n >= 100000) return `${(n / 100000).toFixed(1)}L`
+    if (n >= 1000) return `${(n / 1000).toFixed(0)}K`
+    return n.toLocaleString()
+  }
+  const suffix = model === "monthly" ? "/mo" : model === "yearly" ? "/yr" : ""
+  if (min === max) return `${symbol}${formatNum(min)}${suffix}`
+  return `${symbol}${formatNum(min)} - ${symbol}${formatNum(max)}${suffix}`
 }
 
 export function ProductsView() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [selectedTier, setSelectedTier] = useState<number | null>(null);
+  const [products, setProducts] = useState<Product[]>([])
+  const [loading, setLoading] = useState(true)
+  const [search, setSearch] = useState("")
+  const [selectedTier, setSelectedTier] = useState<number | null>(null)
 
   useEffect(() => {
     async function fetchProducts() {
-      const supabase = createClient();
+      const supabase = createClient()
       const { data, error } = await supabase
         .from("products")
         .select("*")
         .eq("is_active", true)
         .order("tier", { ascending: true })
-        .order("is_featured", { ascending: false });
-      if (!error && data) setProducts(data);
-      setLoading(false);
+        .order("is_featured", { ascending: false })
+      if (!error && data) setProducts(data)
+      setLoading(false)
     }
-    fetchProducts();
-  }, []);
+    fetchProducts()
+  }, [])
 
   const filteredProducts = products.filter((p) => {
     const matchesSearch =
-      p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.description?.toLowerCase().includes(search.toLowerCase());
-    const matchesTier = !selectedTier || p.tier === selectedTier;
-    return matchesSearch && matchesTier;
-  });
+      p.name.toLowerCase().includes(search.toLowerCase()) || p.description?.toLowerCase().includes(search.toLowerCase())
+    const matchesTier = !selectedTier || p.tier === selectedTier
+    return matchesSearch && matchesTier
+  })
 
   const tierCounts = tierConfig.map((t) => ({
     ...t,
     count: products.filter((p) => p.tier === t.id).length,
-  }));
+  }))
 
   if (loading) {
     return (
@@ -156,7 +144,7 @@ export function ProductsView() {
           ))}
         </div>
       </div>
-    );
+    )
   }
 
   return (
@@ -165,9 +153,7 @@ export function ProductsView() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Products</h1>
-          <p className="text-sm text-muted-foreground">
-            {products.length} offerings across 5 tiers
-          </p>
+          <p className="text-sm text-muted-foreground">{products.length} offerings across 5 tiers</p>
         </div>
         <div className="flex items-center gap-3">
           <div className="relative w-full sm:w-72">
@@ -180,7 +166,7 @@ export function ProductsView() {
             />
           </div>
           <Button size="sm" className="h-9 shrink-0" asChild>
-            <Link href="/workspace/work/sales/dashboard">
+            <Link href="/sales">
               <ShoppingCart className="h-4 w-4 mr-1.5" />
               Sales Hub
             </Link>
@@ -216,11 +202,11 @@ export function ProductsView() {
       {/* Products Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredProducts.map((product) => {
-          const IconComponent = iconMap[product.icon] || Building2;
-          const tier = tierConfig.find((t) => t.id === product.tier);
+          const IconComponent = iconMap[product.icon] || Building2
+          const tier = tierConfig.find((t) => t.id === product.tier)
 
           return (
-            <Card key={product.id} className="group hover:shadow-md transition border-border/50">
+            <Card key={product.id} className="group hover:shadow-md transition-all border-border/50">
               <CardContent className="p-5">
                 {/* Header */}
                 <div className="flex items-start gap-3 mb-3">
@@ -232,9 +218,7 @@ export function ProductsView() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <h3 className="font-semibold text-foreground truncate">{product.name}</h3>
-                      {product.is_featured && (
-                        <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500 shrink-0" />
-                      )}
+                      {product.is_featured && <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500 shrink-0" />}
                     </div>
                     <Badge variant="outline" className={`text-xs mt-1 ${tier?.lightColor}`}>
                       {product.tier_name || tier?.name}
@@ -243,9 +227,7 @@ export function ProductsView() {
                 </div>
 
                 {/* Description */}
-                <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
-                  {product.description}
-                </p>
+                <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{product.description}</p>
 
                 <div className="flex items-center justify-between pt-3 border-t border-border/50">
                   <Badge variant="secondary" className="text-xs">
@@ -267,7 +249,7 @@ export function ProductsView() {
                 </div>
               </CardContent>
             </Card>
-          );
+          )
         })}
       </div>
 
@@ -280,7 +262,5 @@ export function ProductsView() {
         </div>
       )}
     </div>
-  );
+  )
 }
-
-export const FeaturesView = ProductsView;

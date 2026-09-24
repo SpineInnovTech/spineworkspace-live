@@ -1,16 +1,17 @@
-"use client";
+"use client"
 
-import type React from "react";
+import type React from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
+import { PageHeader, StatRow, Stat } from "@/components/iw/primitives";
+import { cn } from "@/lib/utils";
 
-import { useState, useEffect, useRef } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Input } from "@/components/ui/input";
+import { useState, useEffect, useRef } from "react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Progress } from "@/components/ui/progress"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Input } from "@/components/ui/input"
 import {
   Dialog,
   DialogContent,
@@ -18,16 +19,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+} from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import {
   Target,
   Heart,
@@ -43,64 +38,64 @@ import {
   Users,
   ExternalLink,
   RefreshCw,
-} from "lucide-react";
+} from "lucide-react"
 
 interface Goal {
-  id: string;
-  title: string;
-  description: string;
-  goal_type: string;
-  period_type: string;
-  period_start: string;
-  period_end: string;
-  target_value: number;
-  current_value: number;
-  target_unit: string;
-  currency: string;
-  status: string;
-  progress: number;
-  owner: string;
-  priority: string;
+  id: string
+  title: string
+  description: string
+  goal_type: string
+  period_type: string
+  period_start: string
+  period_end: string
+  target_value: number
+  current_value: number
+  target_unit: string
+  currency: string
+  status: string
+  progress: number
+  owner: string
+  priority: string
 }
 
 interface Value {
-  id: string;
-  name: string;
-  description: string;
-  icon: string;
-  color: string;
-  principles: string[];
-  examples: string[];
+  id: string
+  name: string
+  description: string
+  icon: string
+  color: string
+  principles: string[]
+  examples: string[]
 }
 
 interface Tool {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  vendor: string;
-  url: string;
-  icon: string;
-  status: string;
-  integration_status: string;
-  api_connected: boolean;
-  monthly_cost: number;
-  currency: string;
-  used_by: string[];
-  features: string[];
+  id: string
+  name: string
+  description: string
+  category: string
+  vendor: string
+  url: string
+  icon: string
+  status: string
+  integration_status: string
+  api_connected: boolean
+  monthly_cost: number
+  currency: string
+  used_by: string[]
+  features: string[]
 }
 
 interface ROI {
-  id: string;
-  entity_type: string;
-  entity_name: string;
-  period_start: string;
-  period_end: string;
-  investment: number;
-  revenue_generated: number;
-  leads_generated: number;
-  deals_closed: number;
-  roi_percentage: number;
+  id: string
+  entity_type: string
+  entity_name: string
+  period_start: string
+  period_end: string
+  investment: number
+  revenue_generated: number
+  leads_generated: number
+  deals_closed: number
+  roi_percentage: number
 }
 
 const iconMap: Record<string, React.ReactNode> = {
@@ -109,7 +104,7 @@ const iconMap: Record<string, React.ReactNode> = {
   "book-open": <BookOpen className="h-5 w-5" />,
   lightbulb: <Lightbulb className="h-5 w-5" />,
   eye: <Eye className="h-5 w-5" />,
-};
+}
 
 const colorMap: Record<string, string> = {
   blue: "bg-blue-500/10 text-blue-600 border-blue-500/20",
@@ -117,21 +112,21 @@ const colorMap: Record<string, string> = {
   purple: "bg-purple-500/10 text-purple-600 border-purple-500/20",
   amber: "bg-amber-500/10 text-amber-600 border-amber-500/20",
   cyan: "bg-cyan-500/10 text-cyan-600 border-cyan-500/20",
-};
+}
 
 // Empty state component for better UX when no data
-function EmptyState({
-  icon: Icon,
-  title,
-  description,
-  actionLabel,
-  onAction,
-}: {
-  icon: React.ElementType;
-  title: string;
-  description: string;
-  actionLabel?: string;
-  onAction?: () => void;
+function EmptyState({ 
+  icon: Icon, 
+  title, 
+  description, 
+  actionLabel, 
+  onAction 
+}: { 
+  icon: React.ElementType
+  title: string
+  description: string
+  actionLabel?: string
+  onAction?: () => void
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
@@ -147,38 +142,38 @@ function EmptyState({
         </Button>
       )}
     </div>
-  );
+  )
 }
 
 export function StrategicHubView() {
-  const [goals, setGoals] = useState<Goal[]>([]);
-  const [values, setValues] = useState<Value[]>([]);
-  const [tools, setTools] = useState<Tool[]>([]);
-  const [roiData, setRoiData] = useState<ROI[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("goals");
-  const [showAddGoal, setShowAddGoal] = useState(false);
+  const [goals, setGoals] = useState<Goal[]>([])
+  const [values, setValues] = useState<Value[]>([])
+  const [tools, setTools] = useState<Tool[]>([])
+  const [roiData, setRoiData] = useState<ROI[]>([])
+  const [loading, setLoading] = useState(true)
+  const [activeTab, setActiveTab] = useState("goals")
+  const [showAddGoal, setShowAddGoal] = useState(false)
   const [metrics, setMetrics] = useState({
     totalRevenue: 0,
     totalDeals: 0,
     totalLeads: 0,
     avgRoi: 0,
-  });
+  })
 
-  const supabaseRef = useRef(createClient());
+  const supabaseRef = useRef(createClient())
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    fetchData()
+  }, [])
 
   async function fetchData() {
-    const supabase = supabaseRef.current;
+    const supabase = supabaseRef.current
     if (!supabase) {
-      setLoading(false);
-      return;
+      setLoading(false)
+      return
     }
 
-    setLoading(true);
+    setLoading(true)
     try {
       const [goalsRes, valuesRes, toolsRes, roiRes, dealsRes, leadsRes] = await Promise.all([
         supabase.from("business_goals").select("*").order("priority"),
@@ -187,67 +182,60 @@ export function StrategicHubView() {
         supabase.from("roi_tracking").select("*").order("period_end", { ascending: false }),
         supabase.from("deals").select("value, stage"),
         supabase.from("leads").select("id, status"),
-      ]);
+      ])
 
-      if (goalsRes.data) setGoals(goalsRes.data);
-      if (valuesRes.data) setValues(valuesRes.data);
-      if (toolsRes.data) setTools(toolsRes.data);
-      if (roiRes.data) setRoiData(roiRes.data);
+      if (goalsRes.data) setGoals(goalsRes.data)
+      if (valuesRes.data) setValues(valuesRes.data)
+      if (toolsRes.data) setTools(toolsRes.data)
+      if (roiRes.data) setRoiData(roiRes.data)
 
       // Calculate metrics
-      const totalRevenue =
-        roiRes.data?.reduce((sum, r) => sum + (r.revenue_generated || 0), 0) || 0;
-      const totalDeals = dealsRes.data?.filter((d) => d.stage === "won").length || 0;
-      const totalLeads = leadsRes.data?.length || 0;
+      const totalRevenue = roiRes.data?.reduce((sum, r) => sum + (r.revenue_generated || 0), 0) || 0
+      const totalDeals = dealsRes.data?.filter((d) => d.stage === "won").length || 0
+      const totalLeads = leadsRes.data?.length || 0
       const avgRoi = roiRes.data?.length
         ? roiRes.data.reduce((sum, r) => sum + (r.roi_percentage || 0), 0) / roiRes.data.length
-        : 0;
+        : 0
 
-      setMetrics({ totalRevenue, totalDeals, totalLeads, avgRoi });
+      setMetrics({ totalRevenue, totalDeals, totalLeads, avgRoi })
     } catch (error) {
-      console.error("Error fetching strategic data:", error);
+      console.error("Error fetching strategic data:", error)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }
 
   function formatCurrency(value: number, currency = "INR") {
     if (currency === "INR") {
-      if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
-      if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
-      if (value >= 1000) return `₹${(value / 1000).toFixed(1)}K`;
-      return `₹${value.toLocaleString()}`;
+      if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`
+      if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`
+      if (value >= 1000) return `₹${(value / 1000).toFixed(1)}K`
+      return `₹${value.toLocaleString()}`
     }
-    return `$${value.toLocaleString()}`;
+    return `$${value.toLocaleString()}`
   }
 
   function getStatusBadge(status: string) {
     switch (status) {
       case "achieved":
-        return (
-          <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Achieved</Badge>
-        );
+        return <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Achieved</Badge>
       case "active":
-        return <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">Active</Badge>;
+        return <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">Active</Badge>
       case "missed":
-        return <Badge className="bg-red-500/10 text-red-600 border-red-500/20">Missed</Badge>;
+        return <Badge className="bg-red-500/10 text-red-600 border-red-500/20">Missed</Badge>
       default:
-        return <Badge variant="secondary">{status}</Badge>;
+        return <Badge variant="secondary">{status}</Badge>
     }
   }
 
   function getIntegrationBadge(status: string) {
     switch (status) {
       case "connected":
-        return (
-          <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Connected</Badge>
-        );
+        return <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Connected</Badge>
       case "partial":
-        return (
-          <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">Partial</Badge>
-        );
+        return <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">Partial</Badge>
       default:
-        return <Badge className="bg-muted text-muted-foreground">Not Connected</Badge>;
+        return <Badge className="bg-muted text-muted-foreground">Not Connected</Badge>
     }
   }
 
@@ -256,7 +244,7 @@ export function StrategicHubView() {
       <div className="flex items-center justify-center h-96">
         <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
-    );
+    )
   }
 
   return (
@@ -352,124 +340,106 @@ export function StrategicHubView() {
               />
             </Card>
           ) : (
-            <div className="grid gap-4">
-              {/* Quarterly Goals */}
-              <div>
-                <h3 className="text-lg font-semibold mb-3">Q1 2025 Goals</h3>
-                {goals.filter((g) => g.period_type === "quarterly").length === 0 ? (
-                  <Card className="p-6">
-                    <p className="text-sm text-muted-foreground text-center">
-                      No quarterly goals set.{" "}
-                      <button
-                        onClick={() => setShowAddGoal(true)}
-                        className="text-primary underline"
-                      >
-                        Add one
-                      </button>
-                    </p>
-                  </Card>
-                ) : (
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {goals
-                      .filter((g) => g.period_type === "quarterly")
-                      .map((goal) => (
-                        <Card key={goal.id} className="hover:shadow-md transition-shadow">
-                          <CardHeader className="pb-2">
-                            <div className="flex items-start justify-between">
-                              <div className="flex items-center gap-2">
-                                <Badge variant="outline" className="text-xs capitalize">
-                                  {goal.goal_type}
-                                </Badge>
-                                {getStatusBadge(goal.status)}
-                              </div>
-                              <span className="text-xs text-muted-foreground">
-                                {goal.priority} priority
-                              </span>
-                            </div>
-                            <CardTitle className="text-base mt-2">{goal.title}</CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-3">
-                            <div className="flex items-center justify-between text-sm">
-                              <span className="text-muted-foreground">Progress</span>
-                              <span className="font-medium">{goal.progress}%</span>
-                            </div>
-                            <Progress value={goal.progress} className="h-2" />
-                            <div className="flex items-center justify-between text-sm">
-                              <span className="text-muted-foreground">Current</span>
-                              <span className="font-medium">
-                                {goal.target_unit === "currency"
-                                  ? formatCurrency(goal.current_value, goal.currency)
-                                  : goal.current_value.toLocaleString()}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between text-sm">
-                              <span className="text-muted-foreground">Target</span>
-                              <span className="font-medium">
-                                {goal.target_unit === "currency"
-                                  ? formatCurrency(goal.target_value, goal.currency)
-                                  : goal.target_value.toLocaleString()}
-                              </span>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                  </div>
-                )}
+          <div className="grid gap-4">
+            {/* Quarterly Goals */}
+            <div>
+              <h3 className="text-lg font-semibold mb-3">Q1 2025 Goals</h3>
+              {goals.filter((g) => g.period_type === "quarterly").length === 0 ? (
+                <Card className="p-6">
+                  <p className="text-sm text-muted-foreground text-center">No quarterly goals set. <button onClick={() => setShowAddGoal(true)} className="text-primary underline">Add one</button></p>
+                </Card>
+              ) : (
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {goals
+                  .filter((g) => g.period_type === "quarterly")
+                  .map((goal) => (
+                    <Card key={goal.id} className="hover:shadow-md transition-shadow">
+                      <CardHeader className="pb-2">
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="text-xs capitalize">
+                              {goal.goal_type}
+                            </Badge>
+                            {getStatusBadge(goal.status)}
+                          </div>
+                          <span className="text-xs text-muted-foreground">{goal.priority} priority</span>
+                        </div>
+                        <CardTitle className="text-base mt-2">{goal.title}</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Progress</span>
+                          <span className="font-medium">{goal.progress}%</span>
+                        </div>
+                        <Progress value={goal.progress} className="h-2" />
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Current</span>
+                          <span className="font-medium">
+                            {goal.target_unit === "currency"
+                              ? formatCurrency(goal.current_value, goal.currency)
+                              : goal.current_value.toLocaleString()}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Target</span>
+                          <span className="font-medium">
+                            {goal.target_unit === "currency"
+                              ? formatCurrency(goal.target_value, goal.currency)
+                              : goal.target_value.toLocaleString()}
+                          </span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
               </div>
-
-              {/* Annual Goals */}
-              <div>
-                <h3 className="text-lg font-semibold mb-3">FY 2025 Goals</h3>
-                {goals.filter((g) => g.period_type === "annual").length === 0 ? (
-                  <Card className="p-6">
-                    <p className="text-sm text-muted-foreground text-center">
-                      No annual goals set.{" "}
-                      <button
-                        onClick={() => setShowAddGoal(true)}
-                        className="text-primary underline"
-                      >
-                        Add one
-                      </button>
-                    </p>
-                  </Card>
-                ) : (
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {goals
-                      .filter((g) => g.period_type === "annual")
-                      .map((goal) => (
-                        <Card key={goal.id} className="hover:shadow-md transition-shadow">
-                          <CardHeader className="pb-2">
-                            <div className="flex items-start justify-between">
-                              <div className="flex items-center gap-2">
-                                <Badge variant="outline" className="text-xs capitalize">
-                                  {goal.goal_type}
-                                </Badge>
-                                {getStatusBadge(goal.status)}
-                              </div>
-                            </div>
-                            <CardTitle className="text-base mt-2">{goal.title}</CardTitle>
-                          </CardHeader>
-                          <CardContent className="space-y-3">
-                            <div className="flex items-center justify-between text-sm">
-                              <span className="text-muted-foreground">Progress</span>
-                              <span className="font-medium">{goal.progress}%</span>
-                            </div>
-                            <Progress value={goal.progress} className="h-2" />
-                            <div className="flex items-center justify-between text-sm">
-                              <span className="text-muted-foreground">Target</span>
-                              <span className="font-medium">
-                                {goal.target_unit === "currency"
-                                  ? formatCurrency(goal.target_value, goal.currency)
-                                  : goal.target_value.toLocaleString()}
-                              </span>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      ))}
-                  </div>
-                )}
-              </div>
+              )}
             </div>
+
+            {/* Annual Goals */}
+            <div>
+              <h3 className="text-lg font-semibold mb-3">FY 2025 Goals</h3>
+              {goals.filter((g) => g.period_type === "annual").length === 0 ? (
+                <Card className="p-6">
+                  <p className="text-sm text-muted-foreground text-center">No annual goals set. <button onClick={() => setShowAddGoal(true)} className="text-primary underline">Add one</button></p>
+                </Card>
+              ) : (
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {goals
+                  .filter((g) => g.period_type === "annual")
+                  .map((goal) => (
+                    <Card key={goal.id} className="hover:shadow-md transition-shadow">
+                      <CardHeader className="pb-2">
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="text-xs capitalize">
+                              {goal.goal_type}
+                            </Badge>
+                            {getStatusBadge(goal.status)}
+                          </div>
+                        </div>
+                        <CardTitle className="text-base mt-2">{goal.title}</CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Progress</span>
+                          <span className="font-medium">{goal.progress}%</span>
+                        </div>
+                        <Progress value={goal.progress} className="h-2" />
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-muted-foreground">Target</span>
+                          <span className="font-medium">
+                            {goal.target_unit === "currency"
+                              ? formatCurrency(goal.target_value, goal.currency)
+                              : goal.target_value.toLocaleString()}
+                          </span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+              </div>
+              )}
+            </div>
+          </div>
           )}
         </TabsContent>
 
@@ -484,39 +454,39 @@ export function StrategicHubView() {
               />
             </Card>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {values.map((value) => (
-                <Card key={value.id} className={`border ${colorMap[value.color] || ""}`}>
-                  <CardHeader>
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`h-10 w-10 rounded-full flex items-center justify-center ${colorMap[value.color]?.split(" ")[0] || "bg-muted"}`}
-                      >
-                        {iconMap[value.icon] || <Heart className="h-5 w-5" />}
-                      </div>
-                      <CardTitle className="text-lg">{value.name}</CardTitle>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {values.map((value) => (
+              <Card key={value.id} className={`border ${colorMap[value.color] || ""}`}>
+                <CardHeader>
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`h-10 w-10 rounded-full flex items-center justify-center ${colorMap[value.color]?.split(" ")[0] || "bg-muted"}`}
+                    >
+                      {iconMap[value.icon] || <Heart className="h-5 w-5" />}
                     </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <p className="text-sm text-muted-foreground">{value.description}</p>
+                    <CardTitle className="text-lg">{value.name}</CardTitle>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <p className="text-sm text-muted-foreground">{value.description}</p>
 
-                    {value.principles?.length > 0 && (
-                      <div>
-                        <p className="text-xs font-medium text-muted-foreground mb-2">Principles</p>
-                        <ul className="space-y-1">
-                          {value.principles.map((p, i) => (
-                            <li key={i} className="text-sm flex items-center gap-2">
-                              <CheckCircle2 className="h-3 w-3 text-green-500" />
-                              {p}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                  {value.principles?.length > 0 && (
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground mb-2">Principles</p>
+                      <ul className="space-y-1">
+                        {value.principles.map((p, i) => (
+                          <li key={i} className="text-sm flex items-center gap-2">
+                            <CheckCircle2 className="h-3 w-3 text-green-500" />
+                            {p}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
           )}
         </TabsContent>
 
@@ -531,61 +501,55 @@ export function StrategicHubView() {
               />
             </Card>
           ) : (
-            <div className="grid gap-4">
-              {["crm", "sales", "marketing", "analytics", "productivity", "development"].map(
-                (category) => {
-                  const categoryTools = tools.filter((t) => t.category === category);
-                  if (categoryTools.length === 0) return null;
+          <div className="grid gap-4">
+            {["crm", "sales", "marketing", "analytics", "productivity", "development"].map((category) => {
+              const categoryTools = tools.filter((t) => t.category === category)
+              if (categoryTools.length === 0) return null
 
-                  return (
-                    <div key={category}>
-                      <h3 className="text-sm font-medium text-muted-foreground mb-3 capitalize">
-                        {category}
-                      </h3>
-                      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {categoryTools.map((tool) => (
-                          <Card key={tool.id} className="hover:shadow-md transition-shadow">
-                            <CardContent className="pt-6">
-                              <div className="flex items-start justify-between mb-3">
-                                <div className="flex items-center gap-3">
-                                  <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
-                                    <Wrench className="h-5 w-5 text-muted-foreground" />
-                                  </div>
-                                  <div>
-                                    <h4 className="font-medium">{tool.name}</h4>
-                                    <p className="text-xs text-muted-foreground">{tool.vendor}</p>
-                                  </div>
-                                </div>
-                                {getIntegrationBadge(tool.integration_status)}
+              return (
+                <div key={category}>
+                  <h3 className="text-sm font-medium text-muted-foreground mb-3 capitalize">{category}</h3>
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {categoryTools.map((tool) => (
+                      <Card key={tool.id} className="hover:shadow-md transition-shadow">
+                        <CardContent className="pt-6">
+                          <div className="flex items-start justify-between mb-3">
+                            <div className="flex items-center gap-3">
+                              <div className="h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
+                                <Wrench className="h-5 w-5 text-muted-foreground" />
                               </div>
-                              <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-                                {tool.description}
-                              </p>
-                              <div className="flex items-center justify-between">
-                                <div className="flex flex-wrap gap-1">
-                                  {tool.used_by?.slice(0, 2).map((dept, i) => (
-                                    <Badge key={i} variant="secondary" className="text-xs">
-                                      {dept}
-                                    </Badge>
-                                  ))}
-                                </div>
-                                {tool.url && (
-                                  <Button variant="ghost" size="sm" asChild>
-                                    <a href={tool.url} target="_blank" rel="noopener noreferrer">
-                                      <ExternalLink className="h-4 w-4" />
-                                    </a>
-                                  </Button>
-                                )}
+                              <div>
+                                <h4 className="font-medium">{tool.name}</h4>
+                                <p className="text-xs text-muted-foreground">{tool.vendor}</p>
                               </div>
-                            </CardContent>
-                          </Card>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                }
-              )}
-            </div>
+                            </div>
+                            {getIntegrationBadge(tool.integration_status)}
+                          </div>
+                          <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{tool.description}</p>
+                          <div className="flex items-center justify-between">
+                            <div className="flex flex-wrap gap-1">
+                              {tool.used_by?.slice(0, 2).map((dept, i) => (
+                                <Badge key={i} variant="secondary" className="text-xs">
+                                  {dept}
+                                </Badge>
+                              ))}
+                            </div>
+                            {tool.url && (
+                              <Button variant="ghost" size="sm" asChild>
+                                <a href={tool.url} target="_blank" rel="noopener noreferrer">
+                                  <ExternalLink className="h-4 w-4" />
+                                </a>
+                              </Button>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
           )}
         </TabsContent>
 
@@ -610,17 +574,13 @@ export function StrategicHubView() {
                       >
                         <div>
                           <p className="font-medium text-sm">{campaign.entity_name}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {campaign.leads_generated} leads generated
-                          </p>
+                          <p className="text-xs text-muted-foreground">{campaign.leads_generated} leads generated</p>
                         </div>
                         <div className="text-right">
                           <p className="font-medium text-sm text-green-600">
                             {formatCurrency(campaign.revenue_generated)}
                           </p>
-                          <p className="text-xs text-muted-foreground">
-                            {campaign.roi_percentage}% ROI
-                          </p>
+                          <p className="text-xs text-muted-foreground">{campaign.roi_percentage}% ROI</p>
                         </div>
                       </div>
                     ))}
@@ -650,16 +610,11 @@ export function StrategicHubView() {
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-sm text-muted-foreground">Conversion Rate</span>
                       <span className="font-medium">
-                        {metrics.totalLeads > 0
-                          ? ((metrics.totalDeals / metrics.totalLeads) * 100).toFixed(1)
-                          : 0}
-                        %
+                        {metrics.totalLeads > 0 ? ((metrics.totalDeals / metrics.totalLeads) * 100).toFixed(1) : 0}%
                       </span>
                     </div>
                     <Progress
-                      value={
-                        metrics.totalLeads > 0 ? (metrics.totalDeals / metrics.totalLeads) * 100 : 0
-                      }
+                      value={metrics.totalLeads > 0 ? (metrics.totalDeals / metrics.totalLeads) * 100 : 0}
                       className="h-2"
                     />
                   </div>
@@ -684,50 +639,46 @@ export function StrategicHubView() {
                   description="Track your campaigns and initiatives to measure return on investment and optimize your spending."
                 />
               ) : (
-                <div className="space-y-4">
-                  {roiData.map((roi) => (
-                    <div key={roi.id} className="p-4 rounded-lg border bg-card">
-                      <div className="flex items-start justify-between mb-3">
-                        <div>
-                          <Badge variant="outline" className="text-xs capitalize mb-2">
-                            {roi.entity_type}
-                          </Badge>
-                          <h4 className="font-medium">{roi.entity_name}</h4>
-                          <p className="text-xs text-muted-foreground">
-                            {new Date(roi.period_start).toLocaleDateString()} -{" "}
-                            {new Date(roi.period_end).toLocaleDateString()}
-                          </p>
-                        </div>
-                        <div
-                          className={`text-right ${roi.roi_percentage > 0 ? "text-green-600" : "text-red-600"}`}
-                        >
-                          <p className="text-2xl font-bold">{roi.roi_percentage.toFixed(0)}%</p>
-                          <p className="text-xs">ROI</p>
-                        </div>
+              <div className="space-y-4">
+                {roiData.map((roi) => (
+                  <div key={roi.id} className="p-4 rounded-lg border bg-card">
+                    <div className="flex items-start justify-between mb-3">
+                      <div>
+                        <Badge variant="outline" className="text-xs capitalize mb-2">
+                          {roi.entity_type}
+                        </Badge>
+                        <h4 className="font-medium">{roi.entity_name}</h4>
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(roi.period_start).toLocaleDateString()} -{" "}
+                          {new Date(roi.period_end).toLocaleDateString()}
+                        </p>
                       </div>
-                      <div className="grid grid-cols-4 gap-4 text-sm">
-                        <div>
-                          <p className="text-muted-foreground">Investment</p>
-                          <p className="font-medium">{formatCurrency(roi.investment)}</p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Revenue</p>
-                          <p className="font-medium text-green-600">
-                            {formatCurrency(roi.revenue_generated)}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Leads</p>
-                          <p className="font-medium">{roi.leads_generated}</p>
-                        </div>
-                        <div>
-                          <p className="text-muted-foreground">Deals</p>
-                          <p className="font-medium">{roi.deals_closed}</p>
-                        </div>
+                      <div className={`text-right ${roi.roi_percentage > 0 ? "text-green-600" : "text-red-600"}`}>
+                        <p className="text-2xl font-bold">{roi.roi_percentage.toFixed(0)}%</p>
+                        <p className="text-xs">ROI</p>
                       </div>
                     </div>
-                  ))}
-                </div>
+                    <div className="grid grid-cols-4 gap-4 text-sm">
+                      <div>
+                        <p className="text-muted-foreground">Investment</p>
+                        <p className="font-medium">{formatCurrency(roi.investment)}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Revenue</p>
+                        <p className="font-medium text-green-600">{formatCurrency(roi.revenue_generated)}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Leads</p>
+                        <p className="font-medium">{roi.leads_generated}</p>
+                      </div>
+                      <div>
+                        <p className="text-muted-foreground">Deals</p>
+                        <p className="font-medium">{roi.deals_closed}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
               )}
             </CardContent>
           </Card>
@@ -743,10 +694,10 @@ export function StrategicHubView() {
           </DialogHeader>
           <form
             onSubmit={async (e) => {
-              e.preventDefault();
-              const supabase = supabaseRef.current;
-              if (!supabase) return;
-              const formData = new FormData(e.currentTarget);
+              e.preventDefault()
+              const supabase = supabaseRef.current
+              if (!supabase) return
+              const formData = new FormData(e.currentTarget)
               const { error } = await supabase.from("business_goals").insert({
                 title: formData.get("title"),
                 description: formData.get("description"),
@@ -758,10 +709,10 @@ export function StrategicHubView() {
                 target_unit: formData.get("target_unit"),
                 owner: "Nirmal Prince",
                 priority: formData.get("priority"),
-              });
+              })
               if (!error) {
-                setShowAddGoal(false);
-                fetchData();
+                setShowAddGoal(false)
+                fetchData()
               }
             }}
           >
@@ -817,13 +768,7 @@ export function StrategicHubView() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="target_value">Target Value</Label>
-                  <Input
-                    id="target_value"
-                    name="target_value"
-                    type="number"
-                    placeholder="1000000"
-                    required
-                  />
+                  <Input id="target_value" name="target_value" type="number" placeholder="1000000" required />
                 </div>
                 <div>
                   <Label htmlFor="target_unit">Unit</Label>
@@ -863,5 +808,5 @@ export function StrategicHubView() {
         </DialogContent>
       </Dialog>
     </div>
-  );
+  )
 }

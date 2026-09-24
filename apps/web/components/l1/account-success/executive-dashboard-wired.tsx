@@ -77,7 +77,7 @@ function MetricCard({
   }
 
   return (
-    <Card className="transition hover:shadow-md">
+    <Card className="transition-all hover:shadow-md">
       <CardContent className="p-5">
         <div className="flex items-start justify-between">
           <div className="flex-1">
@@ -394,7 +394,7 @@ export function ExecutiveDashboardWired() {
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">Confidence</p>
                 <p className="font-semibold text-iw-forest-bright">
-                  {formatPercent(Number(primaryAccount.renewalConfidence || 0))}
+                  {formatPercent(primaryAccount.renewalConfidence)}
                 </p>
               </div>
             </>
@@ -429,7 +429,7 @@ export function ExecutiveDashboardWired() {
               {isLoading ? (
                 <Skeleton className="h-2 w-full" />
               ) : (
-                <Progress value={Number(primaryAccount?.renewalConfidence || 0)} className="h-2" />
+                <Progress value={primaryAccount?.renewalConfidence || 0} className="h-2" />
               )}
               <div className="flex items-center justify-between mt-4 text-sm text-muted-foreground">
                 <span>

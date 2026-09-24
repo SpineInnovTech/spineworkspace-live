@@ -37,8 +37,12 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import { useSpineProjection } from "@/components/spine/spine-client";
-import { ReadinessBar } from "@/components/spine/readiness-bar";
+import { useSpineProjection } from "@/components/l2/spine/spine-client";
+import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
+import { PageHeader, StatRow, Stat } from "@/components/iw/primitives";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import {
   healthColor,
   getHealthLabel,

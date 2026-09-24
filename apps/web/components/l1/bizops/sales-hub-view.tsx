@@ -100,7 +100,7 @@ export function SalesHubView() {
             <button
               key={f}
               onClick={() => setStageFilter(f)}
-              className={`px-3 py-1 rounded text-xs transition capitalize ${stageFilter === f ? "bg-card shadow-sm" : "text-muted-foreground"}`}
+              className={`px-3 py-1 rounded text-xs transition-all capitalize ${stageFilter === f ? "bg-card shadow-sm" : "text-muted-foreground"}`}
             >
               {f === "active" ? "Active Deals" : "All Deals"}
             </button>
@@ -131,7 +131,7 @@ export function SalesHubView() {
                   {stageDeals.map((deal) => (
                     <div
                       key={deal.id}
-                      className="bg-card border border-border rounded-lg p-3 hover:shadow-sm transition cursor-pointer"
+                      className="bg-card border border-border rounded-lg p-3 hover:shadow-sm transition-all cursor-pointer"
                     >
                       <p className="text-xs font-semibold truncate mb-1">{deal.name}</p>
                       <p className="text-[10px] text-muted-foreground mb-2">{deal.company}</p>

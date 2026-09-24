@@ -1,65 +1,43 @@
-"use client";
+"use client"
 
-import { Badge } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { Button } from "@/components/ui/button";
-import { createClient } from "@/lib/supabase/client";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Calendar,
-  CheckCircle2,
-  FileText,
-  Lightbulb,
-  Link,
-  Mail,
-  TrendingUp,
-  Users,
-  Zap,
-  Brain,
-  Target,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Calendar, CheckCircle2, FileText, Lightbulb, Link, Mail, TrendingUp, Users, Zap, Brain, Target } from "lucide-react"
+import { useEffect, useState } from "react"
 
 export function IQHubView() {
-  const [sessions, setSessions] = useState<any[]>([]);
-  const [insights, setInsights] = useState<any[]>([]);
-  const [dailyInsights, setDailyInsights] = useState<any | null>(null);
-  const [selectedSession, setSelectedSession] = useState<any | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [sessions, setSessions] = useState<any[]>([])
+  const [insights, setInsights] = useState<any[]>([])
+  const [dailyInsights, setDailyInsights] = useState<any | null>(null)
+  const [selectedSession, setSelectedSession] = useState<any | null>(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    fetchData()
+  }, [])
 
   const fetchData = async () => {
-    const supabase = createClient();
+    const supabase = createClient()
 
     const [sessionsRes, insightsRes, dailyRes] = await Promise.all([
-      supabase
-        .from("brainstorm_sessions")
-        .select("*")
-        .order("session_date", { ascending: false })
-        .limit(50),
+      supabase.from("brainstorm_sessions").select("*").order("session_date", { ascending: false }).limit(50),
       supabase
         .from("brainstorm_insights")
         .select("*, brainstorm_sessions(title)")
         .order("created_at", { ascending: false })
         .limit(100),
-      supabase
-        .from("daily_insights")
-        .select("*")
-        .order("insight_date", { ascending: false })
-        .limit(1)
-        .single(),
-    ]);
+      supabase.from("daily_insights").select("*").order("insight_date", { ascending: false }).limit(1).single(),
+    ])
 
-    setSessions(sessionsRes.data || []);
-    setInsights(insightsRes.data || []);
-    setDailyInsights(dailyRes.data);
-    setLoading(false);
-  };
+    setSessions(sessionsRes.data || [])
+    setInsights(insightsRes.data || [])
+    setDailyInsights(dailyRes.data)
+    setLoading(false)
+  }
 
   const getInsightIcon = (type: string) => {
     const icons = {
@@ -69,9 +47,9 @@ export function IQHubView() {
       email_campaign: Mail,
       pipeline_update: TrendingUp,
       knowledge_article: FileText,
-    };
-    return icons[type as keyof typeof icons] || Lightbulb;
-  };
+    }
+    return icons[type as keyof typeof icons] || Lightbulb
+  }
 
   const getStatusColor = (status: string) => {
     const colors = {
@@ -80,9 +58,9 @@ export function IQHubView() {
       published: "green",
       completed: "green",
       cancelled: "red",
-    };
-    return colors[status as keyof typeof colors] || "gray";
-  };
+    }
+    return colors[status as keyof typeof colors] || "gray"
+  }
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto px-6 py-8">
@@ -90,11 +68,12 @@ export function IQHubView() {
       <div className="space-y-2">
         <div className="flex items-center gap-3">
           <Brain className="h-8 w-8 text-primary flex-shrink-0" />
-          <h1 className="text-3xl font-bold text-foreground tracking-tight">IQ Hub</h1>
+          <h1 className="text-3xl font-bold text-foreground tracking-tight">
+            IQ Hub
+          </h1>
         </div>
         <p className="text-base text-muted-foreground max-w-3xl">
-          Your working memory where captured knowledge becomes reusable assets: templates,
-          playbooks, decisions, and research.
+          Your working memory where captured knowledge becomes reusable assets: templates, playbooks, decisions, and research.
         </p>
       </div>
 
@@ -168,9 +147,7 @@ export function IQHubView() {
               <div className="text-center py-12 text-muted-foreground">
                 <Target className="h-12 w-12 mx-auto mb-4 opacity-50" />
                 <p>Goals & Metrics coming soon</p>
-                <p className="text-xs mt-2">
-                  Track goals, define metrics, progress visualization, AI suggestions
-                </p>
+                <p className="text-xs mt-2">Track goals, define metrics, progress visualization, AI suggestions</p>
               </div>
             </CardContent>
           </Card>
@@ -180,17 +157,13 @@ export function IQHubView() {
           <Card>
             <CardHeader>
               <CardTitle>Tasks</CardTitle>
-              <CardDescription>
-                Tasks inside IQ Hub - List, Board, Calendar, Timeline views
-              </CardDescription>
+              <CardDescription>Tasks inside IQ Hub - List, Board, Calendar, Timeline views</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="text-center py-12 text-muted-foreground">
                 <CheckCircle2 className="h-12 w-12 mx-auto mb-4 opacity-50" />
                 <p>Tasks view coming soon</p>
-                <p className="text-xs mt-2">
-                  Tasks integrated into IQ Hub with multiple view options
-                </p>
+                <p className="text-xs mt-2">Tasks integrated into IQ Hub with multiple view options</p>
               </div>
             </CardContent>
           </Card>
@@ -200,17 +173,13 @@ export function IQHubView() {
           <Card>
             <CardHeader>
               <CardTitle>Knowledge Hub</CardTitle>
-              <CardDescription>
-                AI conversations, uploaded docs, tool data, semantic search
-              </CardDescription>
+              <CardDescription>AI conversations, uploaded docs, tool data, semantic search</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="text-center py-12 text-muted-foreground">
                 <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
                 <p>Knowledge Hub coming soon</p>
-                <p className="text-xs mt-2">
-                  AI conversations, uploaded docs, tool data, semantic search
-                </p>
+                <p className="text-xs mt-2">AI conversations, uploaded docs, tool data, semantic search</p>
               </div>
             </CardContent>
           </Card>
@@ -250,18 +219,14 @@ export function IQHubView() {
                     <Badge variant="outline" className="text-xs">
                       {session.session_type}
                     </Badge>
-                    <Badge
-                      variant={session.status === "active" ? "default" : "secondary"}
-                      className="text-xs"
-                    >
+                    <Badge variant={session.status === "active" ? "default" : "secondary"} className="text-xs">
                       {session.status}
                     </Badge>
                   </div>
 
                   {session.key_insights && session.key_insights.length > 0 && (
                     <div className="text-xs text-muted-foreground">
-                      {session.key_insights.length} insights • {session.action_items?.length || 0}{" "}
-                      actions
+                      {session.key_insights.length} insights • {session.action_items?.length || 0} actions
                     </div>
                   )}
                 </CardContent>
@@ -273,7 +238,7 @@ export function IQHubView() {
         <TabsContent value="insights" className="space-y-4">
           <div className="grid gap-4">
             {insights.map((insight) => {
-              const Icon = getInsightIcon(insight.insight_type);
+              const Icon = getInsightIcon(insight.insight_type)
 
               return (
                 <Card key={insight.id}>
@@ -289,9 +254,7 @@ export function IQHubView() {
                         </CardDescription>
                       </div>
                       <div className="flex flex-col items-end gap-2">
-                        <Badge variant={getStatusColor(insight.status) as any}>
-                          {insight.status}
-                        </Badge>
+                        <Badge variant={getStatusColor(insight.status) as any}>{insight.status}</Badge>
                         <Badge variant="outline" className="text-xs">
                           {Math.round(insight.confidence_score * 100)}% confidence
                         </Badge>
@@ -306,10 +269,7 @@ export function IQHubView() {
                         <Badge variant="secondary" className="text-xs">
                           {insight.insight_type.replace("_", " ")}
                         </Badge>
-                        <Badge
-                          variant={insight.priority === "urgent" ? "destructive" : "outline"}
-                          className="text-xs"
-                        >
+                        <Badge variant={insight.priority === "urgent" ? "destructive" : "outline"} className="text-xs">
                           {insight.priority}
                         </Badge>
                       </div>
@@ -322,14 +282,12 @@ export function IQHubView() {
                       )}
 
                       {insight.status === "completed" && insight.result_type && (
-                        <div className="text-xs text-muted-foreground">
-                          Created: {insight.result_type}
-                        </div>
+                        <div className="text-xs text-muted-foreground">Created: {insight.result_type}</div>
                       )}
                     </div>
                   </CardContent>
                 </Card>
-              );
+              )
             })}
           </div>
         </TabsContent>
@@ -345,9 +303,7 @@ export function IQHubView() {
             <div className="space-y-4">
               <div className="space-y-2">
                 <div className="text-sm font-medium">Context:</div>
-                <div className="whitespace-pre-wrap rounded-md bg-muted p-3 text-sm">
-                  {selectedSession.context}
-                </div>
+                <div className="whitespace-pre-wrap rounded-md bg-muted p-3 text-sm">{selectedSession.context}</div>
               </div>
 
               {selectedSession.key_insights && selectedSession.key_insights.length > 0 && (
@@ -382,5 +338,5 @@ export function IQHubView() {
         </DialogContent>
       </Dialog>
     </div>
-  );
+  )
 }

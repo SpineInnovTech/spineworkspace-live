@@ -1,15 +1,16 @@
-"use client";
-
 /**
  * Kanban Board — Drag-and-drop task board for CSM tasks
- * Clean HTML5 native drag-and-drop implementation
+ * Cherry-picked from Project Task Organizer, adapted for IntegrateWise
  */
 import { useState } from "react";
+import { useDrag, useDrop } from "react-dnd";
 import { Calendar, User, GripVertical } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { cn } from "@/components/ui/utils";
 import { type CSMTask, getPriorityColor } from "./csm-data";
+
+const ITEM_TYPE = "TASK";
 
 type TaskStatus = CSMTask["status"];
 
@@ -18,19 +19,23 @@ interface TaskCardProps {
   onMove: (taskId: string, newStatus: TaskStatus) => void;
 }
 
-function TaskCard({ task }: TaskCardProps) {
-  const [isDragging, setIsDragging] = useState(false);
+function TaskCard({ task, onMove }: TaskCardProps) {
+  const [{ isDragging }, drag] = useDrag({
+    type: ITEM_TYPE,
+    item: { id: task.id, status: task.status },
+    collect: (monitor) => ({
+      isDragging: monitor.isDragging(),
+    }),
+  });
+
   const priorityColor = getPriorityColor(task.priority);
 
   return (
     <div
-      draggable
-      onDragStart={(e) => {
-        setIsDragging(true);
-        e.dataTransfer.setData("text/plain", JSON.stringify({ id: task.id, status: task.status }));
+      ref={(node) => {
+        if (node) drag(node);
       }}
-      onDragEnd={() => setIsDragging(false)}
-      className={cn("cursor-move transition hover:shadow-md", isDragging && "opacity-50")}
+      className={cn("cursor-move transition-all hover:shadow-md", isDragging && "opacity-50")}
     >
       <Card className="border-l-4" style={{ borderLeftColor: priorityColor }}>
         <CardContent className="p-3">
@@ -51,9 +56,9 @@ function TaskCard({ task }: TaskCardProps) {
                     className={cn(
                       "text-xs",
                       task.dueDays < 0
-                        ? "text-red-500"
+                        ? "text-iw-red"
                         : task.dueDays === 0
-                          ? "text-amber-500"
+                          ? "text-iw-gold"
                           : "text-muted-foreground"
                     )}
                   >
@@ -96,31 +101,29 @@ interface KanbanColumnProps {
 }
 
 function KanbanColumn({ title, status, tasks, onMove, count }: KanbanColumnProps) {
-  const [isOver, setIsOver] = useState(false);
+  const [{ isOver }, drop] = useDrop({
+    accept: ITEM_TYPE,
+    drop: (item: { id: string; status: TaskStatus }) => {
+      if (item.status !== status) {
+        onMove(item.id, status);
+      }
+    },
+    collect: (monitor) => ({
+      isOver: monitor.isOver(),
+    }),
+  });
 
   const columnColors: Record<TaskStatus, string> = {
     todo: "bg-slate-100 dark:bg-slate-900",
-    "in-progress": "bg-muted/40",
-    overdue: "bg-amber-500/5",
-    done: "bg-emerald-500/5",
+    "in-progress": "bg-iw-slate/5 dark:bg-iw-slate/95/20",
+    overdue: "bg-iw-gold/5 dark:bg-iw-gold/95/20",
+    done: "bg-iw-forest/5 dark:bg-iw-forest/95/20",
   };
 
   return (
     <div
-      onDragOver={(e) => {
-        e.preventDefault();
-        setIsOver(true);
-      }}
-      onDragLeave={() => setIsOver(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setIsOver(false);
-        try {
-          const data = JSON.parse(e.dataTransfer.getData("text/plain"));
-          if (data && data.id && data.status !== status) {
-            onMove(data.id, status);
-          }
-        } catch {}
+      ref={(node) => {
+        if (node) drop(node);
       }}
       className={cn(
         "flex flex-col rounded-lg p-3 min-w-[280px] flex-1 transition-colors",
@@ -135,10 +138,18 @@ function KanbanColumn({ title, status, tasks, onMove, count }: KanbanColumnProps
         </Badge>
       </div>
 
-      <div className="space-y-2 flex-1 overflow-y-auto min-h-[200px]">
-        {tasks.map((task) => (
-          <TaskCard key={task.id} task={task} onMove={onMove} />
-        ))}
+      <div className="space-y-2">
+        {tasks.length > 0 ? (
+          tasks.map((task) => <TaskCard key={task.id} task={task} onMove={onMove} />)
+        ) : (
+          <div className="text-center py-8 text-sm text-muted-foreground">
+            {status === "done"
+              ? "No completed tasks"
+              : status === "overdue"
+                ? "No overdue tasks"
+                : "Drop tasks here"}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -146,32 +157,43 @@ function KanbanColumn({ title, status, tasks, onMove, count }: KanbanColumnProps
 
 interface KanbanBoardProps {
   tasks: CSMTask[];
-  onTaskMove: (taskId: string, newStatus: TaskStatus) => void;
+  onTaskMove?: (taskId: string, newStatus: TaskStatus) => void;
 }
 
 export function KanbanBoard({ tasks, onTaskMove }: KanbanBoardProps) {
-  const columns: { title: string; status: TaskStatus }[] = [
-    { title: "To Do", status: "todo" },
-    { title: "In Progress", status: "in-progress" },
-    { title: "Overdue", status: "overdue" },
-    { title: "Done", status: "done" },
+  const [taskList, setTaskList] = useState<CSMTask[]>(tasks);
+
+  const handleMove = (taskId: string, newStatus: TaskStatus) => {
+    setTaskList((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t)));
+    onTaskMove?.(taskId, newStatus);
+  };
+
+  const columns: { id: TaskStatus; title: string }[] = [
+    { id: "todo", title: "To Do" },
+    { id: "in-progress", title: "In Progress" },
+    { id: "overdue", title: "Overdue" },
+    { id: "done", title: "Done" },
   ];
+
+  const counts = {
+    todo: taskList.filter((t) => t.status === "todo").length,
+    "in-progress": taskList.filter((t) => t.status === "in-progress").length,
+    overdue: taskList.filter((t) => t.status === "overdue").length,
+    done: taskList.filter((t) => t.status === "done").length,
+  };
 
   return (
     <div className="flex gap-4 overflow-x-auto pb-4">
-      {columns.map((col) => {
-        const colTasks = tasks.filter((t) => t.status === col.status);
-        return (
-          <KanbanColumn
-            key={col.status}
-            title={col.title}
-            status={col.status}
-            tasks={colTasks}
-            count={colTasks.length}
-            onMove={onTaskMove}
-          />
-        );
-      })}
+      {columns.map((col) => (
+        <KanbanColumn
+          key={col.id}
+          title={col.title}
+          status={col.id}
+          tasks={taskList.filter((t) => t.status === col.id)}
+          onMove={handleMove}
+          count={counts[col.id]}
+        />
+      ))}
     </div>
   );
 }

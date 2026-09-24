@@ -1,60 +1,72 @@
-"use client";
+'use client'
 
-import * as React from "react";
-import { ArrowRight, Eye, FileText, Link2, Sparkles } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { DataTable, PageHeader, Stat, StatRow, StatusBadge } from "@/components/iw/primitives";
-import { DEPT_MAP } from "@/components/iw/config/department-schema";
-import { useWorkspace } from "@/components/iw/state/workspace-store";
+import * as React from 'react'
+import { ArrowRight, Eye, FileText, Link2, Sparkles } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import {
+  DataTable,
+  PageHeader,
+  Stat,
+  StatRow,
+  StatusBadge,
+} from '@/components/iw/primitives'
+import { DEPT_MAP } from '@/components/iw/config/department-schema'
+import { useWorkspace } from '@/components/iw/state/workspace-store'
 
 function formatUpdatedAt(timestamp: number) {
-  const diffMinutes = Math.max(1, Math.round((Date.now() - timestamp) / 60_000));
-  if (diffMinutes < 60) return `${diffMinutes}m ago`;
-  const diffHours = Math.round(diffMinutes / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
-  return `${Math.round(diffHours / 24)}d ago`;
+  const diffMinutes = Math.max(1, Math.round((Date.now() - timestamp) / 60_000))
+  if (diffMinutes < 60) return `${diffMinutes}m ago`
+  const diffHours = Math.round(diffMinutes / 60)
+  if (diffHours < 24) return `${diffHours}h ago`
+  return `${Math.round(diffHours / 24)}d ago`
 }
 
 function ViewsWorkbenchView() {
-  const { views, articles, entities, dispatch, activeContext } = useWorkspace();
+  const { views, articles, entities, dispatch, activeContext } = useWorkspace()
   const [selectedId, setSelectedId] = React.useState(
     () =>
-      (activeContext.kind === "view" && views.some((view) => view.id === activeContext.id)
+      (activeContext.kind === 'view' && views.some((view) => view.id === activeContext.id)
         ? activeContext.id
-        : views[0]?.id) ?? ""
-  );
+        : views[0]?.id) ?? '',
+  )
 
   React.useEffect(() => {
-    if (activeContext.kind === "view" && views.some((view) => view.id === activeContext.id)) {
-      setSelectedId(activeContext.id);
+    if (activeContext.kind === 'view' && views.some((view) => view.id === activeContext.id)) {
+      setSelectedId(activeContext.id)
     }
-  }, [activeContext, views]);
+  }, [activeContext, views])
 
   React.useEffect(() => {
-    const selected = views.find((view) => view.id === selectedId);
-    if (!selected) return;
+    const selected = views.find((view) => view.id === selectedId)
+    if (!selected) return
     dispatch({
-      type: "set-active-context",
+      type: 'set-active-context',
       context: {
-        kind: "view",
+        kind: 'view',
         id: selected.id,
         label: selected.name,
         description: selected.description,
       },
-    });
-  }, [dispatch, selectedId, views]);
+    })
+  }, [dispatch, selectedId, views])
 
-  const selectedView = views.find((view) => view.id === selectedId) ?? null;
+  const selectedView = views.find((view) => view.id === selectedId) ?? null
   const selectedEntities = selectedView
     ? entities.filter((entity) => selectedView.entityIds.includes(entity.id))
-    : [];
+    : []
   const linkedPages = selectedView
     ? articles.filter((article) => selectedView.linkedArticleIds.includes(article.id))
-    : [];
+    : []
 
   return (
     <>
@@ -63,31 +75,11 @@ function ViewsWorkbenchView() {
         description="Operational lenses over canonical truth. Tables stay internal; users work through routed views."
       />
       <StatRow>
-        <Stat
-          label="Live Views"
-          value={String(views.filter((view) => view.status === "live").length)}
-          hint="available now"
-        />
-        <Stat
-          label="Draft Views"
-          value={String(views.filter((view) => view.status === "draft").length)}
-          hint="Twin proposed"
-        />
-        <Stat
-          label="Linked Pages"
-          value={String(articles.filter((article) => article.embeddedViewIds.length > 0).length)}
-          hint="narrative embeds"
-        />
-        <Stat
-          label="Projections Covered"
-          value={String(new Set(views.map((view) => view.departmentId).filter(Boolean)).size)}
-          hint="L1 + workbench catalog"
-        />
-        <Stat
-          label="Projected Records"
-          value={String(selectedEntities.length)}
-          hint={selectedView?.name ?? "select a view"}
-        />
+        <Stat label="Live Views" value={String(views.filter((view) => view.status === 'live').length)} hint="available now" />
+        <Stat label="Draft Views" value={String(views.filter((view) => view.status === 'draft').length)} hint="Twin proposed" />
+        <Stat label="Linked Pages" value={String(articles.filter((article) => article.embeddedViewIds.length > 0).length)} hint="narrative embeds" />
+        <Stat label="Projections Covered" value={String(new Set(views.map((view) => view.departmentId).filter(Boolean)).size)} hint="L1 + workbench catalog" />
+        <Stat label="Projected Records" value={String(selectedEntities.length)} hint={selectedView?.name ?? 'select a view'} />
       </StatRow>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(18rem,0.9fr)_minmax(0,1.1fr)]">
@@ -95,8 +87,7 @@ function ViewsWorkbenchView() {
           <CardHeader>
             <CardTitle>Saved view lenses</CardTitle>
             <CardDescription>
-              Each view is a governed lens over shared truth, tuned for role, workflow, and
-              connector mix.
+              Each view is a governed lens over shared truth, tuned for role, workflow, and connector mix.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
@@ -105,11 +96,11 @@ function ViewsWorkbenchView() {
                 key={view.id}
                 type="button"
                 onClick={() => setSelectedId(view.id)}
-                className={`flex flex-col gap-2 rounded-xl border p-4 text-left transition-colors ${selectedId === view.id ? "border-primary bg-primary/5" : "hover:border-primary/30"}`}
+                className={`flex flex-col gap-2 rounded-xl border p-4 text-left transition-colors ${selectedId === view.id ? 'border-primary bg-primary/5' : 'hover:border-primary/30'}`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-medium">{view.name}</span>
-                  <StatusBadge tone={view.status === "live" ? "positive" : "warning"}>
+                  <StatusBadge tone={view.status === 'live' ? 'positive' : 'warning'}>
                     {view.status}
                   </StatusBadge>
                 </div>
@@ -119,9 +110,7 @@ function ViewsWorkbenchView() {
                     <Badge variant="outline">{DEPT_MAP[view.departmentId].workbenchLabel}</Badge>
                   ) : null}
                   <Badge variant="secondary">{view.primaryMetric}</Badge>
-                  <span className="text-xs text-muted-foreground">
-                    {formatUpdatedAt(view.updatedAt)}
-                  </span>
+                  <span className="text-xs text-muted-foreground">{formatUpdatedAt(view.updatedAt)}</span>
                 </div>
               </button>
             ))}
@@ -132,9 +121,9 @@ function ViewsWorkbenchView() {
           <CardHeader>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="flex flex-col gap-1">
-                <CardTitle>{selectedView?.name ?? "Select a view"}</CardTitle>
+                <CardTitle>{selectedView?.name ?? 'Select a view'}</CardTitle>
                 <CardDescription>
-                  {selectedView?.description ?? "Choose a view to inspect the records it projects."}
+                  {selectedView?.description ?? 'Choose a view to inspect the records it projects.'}
                 </CardDescription>
               </div>
               {selectedView ? (
@@ -164,10 +153,10 @@ function ViewsWorkbenchView() {
                 <DataTable
                   caption={`${selectedView.name} projected records`}
                   columns={[
-                    { key: "entity", label: "Record" },
-                    { key: "stage", label: "Stage" },
-                    { key: "health", label: "Health" },
-                    { key: "action", label: "Action", className: "text-right" },
+                    { key: 'entity', label: 'Record' },
+                    { key: 'stage', label: 'Stage' },
+                    { key: 'health', label: 'Health' },
+                    { key: 'action', label: 'Action', className: 'text-right' },
                   ]}
                   rows={selectedEntities.map((entity) => ({
                     entity: (
@@ -178,13 +167,15 @@ function ViewsWorkbenchView() {
                     ),
                     stage: <StatusBadge tone="neutral">{entity.stage}</StatusBadge>,
                     health: (
-                      <span className="text-sm font-medium tabular-nums">{entity.health}</span>
+                      <span className="text-sm font-medium tabular-nums">
+                        {entity.health}
+                      </span>
                     ),
                     action: (
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => dispatch({ type: "open-entity", id: entity.id })}
+                        onClick={() => dispatch({ type: 'open-entity', id: entity.id })}
                       >
                         Open canvas
                       </Button>
@@ -203,15 +194,7 @@ function ViewsWorkbenchView() {
                         <div key={page.id} className="rounded-lg border bg-secondary/30 p-3">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-sm font-medium">{page.title}</span>
-                            <StatusBadge
-                              tone={
-                                page.status === "canonical"
-                                  ? "positive"
-                                  : page.status === "review"
-                                    ? "warning"
-                                    : "neutral"
-                              }
-                            >
+                            <StatusBadge tone={page.status === 'canonical' ? 'positive' : page.status === 'review' ? 'warning' : 'neutral'}>
                               {page.status}
                             </StatusBadge>
                           </div>
@@ -245,48 +228,45 @@ function ViewsWorkbenchView() {
         </Card>
       </div>
     </>
-  );
+  )
 }
 
 function PagesWorkbenchView() {
-  const { articles, views, entities, dispatch, activeContext } = useWorkspace();
+  const { articles, views, entities, dispatch, activeContext } = useWorkspace()
   const [selectedId, setSelectedId] = React.useState(
     () =>
-      (activeContext.kind === "page" && articles.some((article) => article.id === activeContext.id)
+      (activeContext.kind === 'page' && articles.some((article) => article.id === activeContext.id)
         ? activeContext.id
-        : articles[0]?.id) ?? ""
-  );
+        : articles[0]?.id) ?? '',
+  )
 
   React.useEffect(() => {
-    if (
-      activeContext.kind === "page" &&
-      articles.some((article) => article.id === activeContext.id)
-    ) {
-      setSelectedId(activeContext.id);
+    if (activeContext.kind === 'page' && articles.some((article) => article.id === activeContext.id)) {
+      setSelectedId(activeContext.id)
     }
-  }, [activeContext, articles]);
+  }, [activeContext, articles])
 
   React.useEffect(() => {
-    const selected = articles.find((article) => article.id === selectedId);
-    if (!selected) return;
+    const selected = articles.find((article) => article.id === selectedId)
+    if (!selected) return
     dispatch({
-      type: "set-active-context",
+      type: 'set-active-context',
       context: {
-        kind: "page",
+        kind: 'page',
         id: selected.id,
         label: selected.title,
         description: selected.summary,
       },
-    });
-  }, [articles, dispatch, selectedId]);
+    })
+  }, [articles, dispatch, selectedId])
 
-  const selected = articles.find((article) => article.id === selectedId) ?? null;
+  const selected = articles.find((article) => article.id === selectedId) ?? null
   const linkedEntities = selected
     ? entities.filter((entity) => selected.linkedEntityIds.includes(entity.id))
-    : [];
+    : []
   const embeddedViews = selected
     ? views.filter((view) => selected.embeddedViewIds.includes(view.id))
-    : [];
+    : []
 
   return (
     <>
@@ -296,30 +276,10 @@ function PagesWorkbenchView() {
       />
       <StatRow>
         <Stat label="Pages" value={String(articles.length)} hint="linked narratives" />
-        <Stat
-          label="Canonical"
-          value={String(articles.filter((article) => article.status === "canonical").length)}
-          hint="approved pages"
-        />
-        <Stat
-          label="Embedded Views"
-          value={String(
-            articles.reduce((total, article) => total + article.embeddedViewIds.length, 0)
-          )}
-          hint="live projections"
-        />
-        <Stat
-          label="Projections Covered"
-          value={String(
-            new Set(articles.map((article) => article.departmentId).filter(Boolean)).size
-          )}
-          hint="narrative coverage"
-        />
-        <Stat
-          label="Linked Entities"
-          value={String(linkedEntities.length)}
-          hint={selected?.title ?? "select a page"}
-        />
+        <Stat label="Canonical" value={String(articles.filter((article) => article.status === 'canonical').length)} hint="approved pages" />
+        <Stat label="Embedded Views" value={String(articles.reduce((total, article) => total + article.embeddedViewIds.length, 0))} hint="live projections" />
+        <Stat label="Projections Covered" value={String(new Set(articles.map((article) => article.departmentId).filter(Boolean)).size)} hint="narrative coverage" />
+        <Stat label="Linked Entities" value={String(linkedEntities.length)} hint={selected?.title ?? 'select a page'} />
       </StatRow>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(18rem,0.85fr)_minmax(0,1.15fr)]">
@@ -327,8 +287,7 @@ function PagesWorkbenchView() {
           <CardHeader>
             <CardTitle>Pages database</CardTitle>
             <CardDescription>
-              Free-form context pages that stay connected to entities, evidence, and live view
-              embeds.
+              Free-form context pages that stay connected to entities, evidence, and live view embeds.
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
@@ -337,19 +296,11 @@ function PagesWorkbenchView() {
                 key={article.id}
                 type="button"
                 onClick={() => setSelectedId(article.id)}
-                className={`flex flex-col gap-2 rounded-xl border p-4 text-left transition-colors ${selectedId === article.id ? "border-primary bg-primary/5" : "hover:border-primary/30"}`}
+                className={`flex flex-col gap-2 rounded-xl border p-4 text-left transition-colors ${selectedId === article.id ? 'border-primary bg-primary/5' : 'hover:border-primary/30'}`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-medium">{article.title}</span>
-                  <StatusBadge
-                    tone={
-                      article.status === "canonical"
-                        ? "positive"
-                        : article.status === "review"
-                          ? "warning"
-                          : "neutral"
-                    }
-                  >
+                  <StatusBadge tone={article.status === 'canonical' ? 'positive' : article.status === 'review' ? 'warning' : 'neutral'}>
                     {article.status}
                   </StatusBadge>
                 </div>
@@ -378,9 +329,7 @@ function PagesWorkbenchView() {
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="flex flex-col gap-1">
                     <CardTitle>{selected.title}</CardTitle>
-                    <CardDescription>
-                      {selected.domain} · owned by {selected.owner}
-                    </CardDescription>
+                    <CardDescription>{selected.domain} · owned by {selected.owner}</CardDescription>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {selected.departmentId ? (
@@ -399,11 +348,10 @@ function PagesWorkbenchView() {
                   value={selected.title}
                   onChange={(event) =>
                     dispatch({
-                      type: "update-article",
+                      type: 'update-article',
                       id: selected.id,
                       patch: { title: event.target.value },
-                    })
-                  }
+                    })}
                   aria-label="Page title"
                   className="text-base font-medium"
                 />
@@ -411,11 +359,10 @@ function PagesWorkbenchView() {
                   value={selected.summary}
                   onChange={(event) =>
                     dispatch({
-                      type: "update-article",
+                      type: 'update-article',
                       id: selected.id,
                       patch: { summary: event.target.value },
-                    })
-                  }
+                    })}
                   aria-label="Page summary"
                   className="min-h-24 resize-y"
                 />
@@ -423,11 +370,10 @@ function PagesWorkbenchView() {
                   value={selected.body}
                   onChange={(event) =>
                     dispatch({
-                      type: "update-article",
+                      type: 'update-article',
                       id: selected.id,
                       patch: { body: event.target.value },
-                    })
-                  }
+                    })}
                   aria-label="Page body"
                   className="min-h-56 resize-y"
                 />
@@ -445,7 +391,7 @@ function PagesWorkbenchView() {
                           variant="outline"
                           size="sm"
                           className="justify-start"
-                          onClick={() => dispatch({ type: "open-entity", id: entity.id })}
+                          onClick={() => dispatch({ type: 'open-entity', id: entity.id })}
                         >
                           {entity.name}
                         </Button>
@@ -466,8 +412,7 @@ function PagesWorkbenchView() {
                             <Badge variant="secondary">{view.primaryMetric}</Badge>
                           </div>
                           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                            {view.entityIds.length} live records · updated{" "}
-                            {formatUpdatedAt(view.updatedAt)}
+                            {view.entityIds.length} live records · updated {formatUpdatedAt(view.updatedAt)}
                           </p>
                         </div>
                       ))}
@@ -506,10 +451,10 @@ function PagesWorkbenchView() {
         </Card>
       </div>
     </>
-  );
+  )
 }
 
 export const WORKSPACE_PRIMITIVE_VIEWS = {
   views: ViewsWorkbenchView,
   pages: PagesWorkbenchView,
-};
+}

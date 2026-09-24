@@ -1,6 +1,6 @@
-"use client";
+'use client'
 
-import { useState } from "react";
+import { useState } from 'react'
 import {
   Bot,
   CornerDownLeft,
@@ -12,17 +12,17 @@ import {
   ShieldAlert,
   Sparkles,
   User,
-  Workflow,
-} from "lucide-react";
+  Workflow
+} from 'lucide-react'
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { ScrollArea } from '@/components/ui/scroll-area'
 
 export function RealChatView() {
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState('')
 
   return (
     <div className="flex h-[calc(100vh-80px)] w-full rounded-lg border bg-background overflow-hidden">
@@ -36,17 +36,13 @@ export function RealChatView() {
         </div>
         <ScrollArea className="flex-1">
           <div className="p-2 space-y-2">
-            <div className="text-xs font-medium text-muted-foreground px-2 pt-2 pb-1">
-              Triage Channels
-            </div>
+            <div className="text-xs font-medium text-muted-foreground px-2 pt-2 pb-1">Triage Channels</div>
             <ChannelItem active title="Triage Support" tag="AI Active" />
             <ChannelItem title="Triage Sales Ops" tag="AI Active" />
             <div className="text-xs font-medium text-muted-foreground px-2 pt-4 pb-1">Channels</div>
             <ChannelItem title="# customer-zero" />
             <ChannelItem title="# product-engineering" />
-            <div className="text-xs font-medium text-muted-foreground px-2 pt-4 pb-1">
-              Direct Messages
-            </div>
+            <div className="text-xs font-medium text-muted-foreground px-2 pt-4 pb-1">Direct Messages</div>
             <ChannelItem title="Priya Sharma" />
             <ChannelItem title="Dev Patel" />
           </div>
@@ -64,9 +60,7 @@ export function RealChatView() {
             <div>
               <h2 className="text-sm font-semibold">Triage Support</h2>
               <div className="text-xs text-muted-foreground flex items-center gap-1">
-                <Badge variant="secondary" className="h-4 text-[10px] px-1 font-normal">
-                  Triage Agent Linked
-                </Badge>
+                <Badge variant="secondary" className="h-4 text-[10px] px-1 font-normal">Triage Agent Linked</Badge>
                 • Monitored by Orchestrator
               </div>
             </div>
@@ -81,13 +75,9 @@ export function RealChatView() {
           <div className="max-w-3xl mx-auto space-y-6 pb-20">
             {/* System Context Message */}
             <div className="flex justify-center">
-              <Badge
-                variant="outline"
-                className="bg-primary/10 text-primary border-primary/20 text-xs font-normal py-1 px-3"
-              >
+              <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-xs font-normal py-1 px-3">
                 <ShieldAlert className="h-3.5 w-3.5 mr-1.5" />
-                This Triage channel acts as the gateway to the Fortress Spine. Mutations are
-                proposed and must be approved.
+                This Triage channel acts as the gateway to the Fortress Spine. Mutations are proposed and must be approved.
               </Badge>
             </div>
 
@@ -96,13 +86,13 @@ export function RealChatView() {
               role="user"
               content="A customer reported that their integration key is failing after the latest sync. Can you check their tenant?"
             />
-
+            
             <ChatMessage
               role="twin"
               content="I am querying the telemetry data and the Spine Cache for recent sync failures."
               tools={[
-                { name: "Query Telemetry: Failed Syncs", status: "completed" },
-                { name: "Fetch Tenant Config: Integrations", status: "completed" },
+                { name: 'Query Telemetry: Failed Syncs', status: 'completed' },
+                { name: 'Fetch Tenant Config: Integrations', status: 'completed' },
               ]}
             />
 
@@ -112,8 +102,11 @@ export function RealChatView() {
 
 I can push a config update to their connected integration via the API. Do you want me to propose this change?"
             />
-
-            <ChatMessage role="user" content="Yes, please propose the fix." />
+            
+            <ChatMessage
+              role="user"
+              content="Yes, please propose the fix."
+            />
 
             <ChatMessage
               role="twin"
@@ -121,9 +114,10 @@ I can push a config update to their connected integration via the API. Do you wa
               action={{
                 title: "Config Patch: Update Integration Key",
                 description: "Proposing an API mutation to external tool for Tenant #4092",
-                status: "Pending Approval in My Work",
+                status: "Pending Approval in My Work"
               }}
             />
+
           </div>
         </ScrollArea>
 
@@ -132,23 +126,15 @@ I can push a config update to their connected integration via the API. Do you wa
           <div className="max-w-3xl mx-auto">
             <div className="relative flex items-end w-full rounded-lg border bg-background shadow-sm focus-within:ring-1 focus-within:ring-ring">
               <div className="flex items-center gap-1 p-2">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-muted-foreground rounded-full hover:bg-muted"
-                >
+                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground rounded-full hover:bg-muted">
                   <Plus className="h-4 w-4" />
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-muted-foreground rounded-full hover:bg-muted"
-                >
+                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground rounded-full hover:bg-muted">
                   <Paperclip className="h-4 w-4" />
                 </Button>
               </div>
               <textarea
-                className="flex-1 max-h-32 min-h-[44px] resize-none bg-transparent py-3 text-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
+                className="flex-1 max-h-32 min-h-[44px] resize-none bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground"
                 placeholder="Message Triage Support..."
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -167,24 +153,20 @@ I can push a config update to their connected integration via the API. Do you wa
         </div>
       </div>
     </div>
-  );
+  )
 }
 
 function ChannelItem({ title, tag, active }: { title: string; tag?: string; active?: boolean }) {
   return (
     <button
       className={`w-full text-left px-3 py-2 rounded-md text-sm transition-colors flex items-center justify-between gap-1 ${
-        active ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted text-muted-foreground"
+        active ? 'bg-primary/10 text-primary font-medium' : 'hover:bg-muted text-muted-foreground'
       }`}
     >
       <div className="truncate">{title}</div>
-      {tag && (
-        <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded uppercase font-bold">
-          {tag}
-        </span>
-      )}
+      {tag && <span className="text-[10px] bg-primary/20 text-primary px-1.5 py-0.5 rounded uppercase font-bold">{tag}</span>}
     </button>
-  );
+  )
 }
 
 function ChatMessage({
@@ -193,39 +175,30 @@ function ChatMessage({
   tools,
   action,
 }: {
-  role: "user" | "twin";
-  content: string;
-  tools?: { name: string; status: "loading" | "completed" }[];
-  action?: { title: string; description: string; status: string };
+  role: 'user' | 'twin'
+  content: string
+  tools?: { name: string; status: 'loading' | 'completed' }[]
+  action?: { title: string; description: string; status: string }
 }) {
   return (
-    <div className={`flex gap-4 ${role === "user" ? "flex-row-reverse" : ""}`}>
+    <div className={`flex gap-4 ${role === 'user' ? 'flex-row-reverse' : ''}`}>
       <Avatar className="h-8 w-8 mt-0.5 border">
-        {role === "user" ? (
-          <AvatarFallback className="bg-primary text-primary-foreground">
-            <User className="h-4 w-4" />
-          </AvatarFallback>
+        {role === 'user' ? (
+          <AvatarFallback className="bg-primary text-primary-foreground"><User className="h-4 w-4" /></AvatarFallback>
         ) : (
-          <AvatarFallback className="bg-secondary text-secondary-foreground border-primary/20 text-primary">
-            <Bot className="h-4 w-4" />
-          </AvatarFallback>
+          <AvatarFallback className="bg-secondary text-secondary-foreground border-primary/20 text-primary"><Bot className="h-4 w-4" /></AvatarFallback>
         )}
       </Avatar>
-
-      <div
-        className={`flex flex-col gap-2 max-w-[80%] ${role === "user" ? "items-end" : "items-start"}`}
-      >
+      
+      <div className={`flex flex-col gap-2 max-w-[80%] ${role === 'user' ? 'items-end' : 'items-start'}`}>
         <div className="text-xs font-medium text-muted-foreground px-1">
-          {role === "user" ? "You" : "Triage Agent"}
+          {role === 'user' ? 'You' : 'Triage Agent'}
         </div>
-
+        
         {tools && tools.length > 0 && (
           <div className="flex flex-col gap-1.5 w-full">
             {tools.map((t, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-2 text-xs bg-muted/50 border rounded-md px-3 py-1.5 text-muted-foreground w-fit"
-              >
+              <div key={i} className="flex items-center gap-2 text-xs bg-muted/50 border rounded-md px-3 py-1.5 text-muted-foreground w-fit">
                 <Workflow className="h-3 w-3" />
                 {t.name}
               </div>
@@ -236,9 +209,9 @@ function ChatMessage({
         {content && (
           <div
             className={`rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${
-              role === "user"
-                ? "bg-primary text-primary-foreground rounded-tr-sm"
-                : "bg-muted/50 border text-foreground rounded-tl-sm"
+              role === 'user'
+                ? 'bg-primary text-primary-foreground rounded-tr-sm'
+                : 'bg-muted/50 border text-foreground rounded-tl-sm'
             }`}
           >
             {content}
@@ -257,13 +230,11 @@ function ChatMessage({
                 <CornerDownLeft className="h-3 w-3" />
                 {action.status}
               </span>
-              <Button variant="link" size="sm" className="h-auto p-0 text-primary">
-                View Queue
-              </Button>
+              <Button variant="link" size="sm" className="h-auto p-0 text-primary">View Queue</Button>
             </div>
           </Card>
         )}
       </div>
     </div>
-  );
+  )
 }

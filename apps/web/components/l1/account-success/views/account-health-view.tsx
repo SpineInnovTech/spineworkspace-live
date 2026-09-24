@@ -422,7 +422,7 @@ export function AccountHealthView() {
                     </div>
                     <div className="h-2 bg-muted rounded-full overflow-hidden">
                       <div
-                        className="h-full rounded-full transition"
+                        className="h-full rounded-full transition-all"
                         style={{ width: `${account.healthScore}%`, backgroundColor: hColor }}
                       />
                     </div>
@@ -433,7 +433,7 @@ export function AccountHealthView() {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        router.push(`/workspace/accounts/${account.accountId}`);
+                        router.push(`/work/entity/${account.accountId}`);
                       }}
                       className="flex items-center gap-1 text-[11px] font-medium px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                     >
@@ -442,7 +442,7 @@ export function AccountHealthView() {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        router.push(`/workspace/accounts/${account.accountId}?tab=health`);
+                        router.push(`/work/entity/${account.accountId}?tab=health`);
                       }}
                       className="flex items-center gap-1 text-[11px] font-medium px-3 py-1.5 rounded-lg border border-border hover:bg-muted transition-colors"
                     >

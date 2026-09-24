@@ -559,7 +559,7 @@ export function CSAtRiskView() {
                 {/* Card Footer Actions */}
                 <div className="px-5 py-3 border-t border-border/50 bg-muted/20 flex items-center gap-2">
                   <button
-                    onClick={() => router.push(`/workspace/accounts/${account.accountId}`)}
+                    onClick={() => router.push(`/work/entity/${account.accountId}`)}
                     className="flex items-center gap-1 text-[11px] font-medium px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                   >
                     View 360 <ArrowRight className="w-3 h-3" />
@@ -573,9 +573,7 @@ export function CSAtRiskView() {
                     </a>
                   )}
                   <button
-                    onClick={() =>
-                      router.push(`/workspace/accounts/${account.accountId}?tab=meetings`)
-                    }
+                    onClick={() => router.push(`/work/entity/${account.accountId}?tab=meetings`)}
                     className="flex items-center gap-1 text-[11px] font-medium px-3 py-1.5 rounded-lg border border-border hover:bg-muted transition-colors"
                   >
                     <Phone className="w-3 h-3" /> Schedule

@@ -25,7 +25,7 @@ import {
   Cell,
 } from "recharts";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { ReadinessBar } from "@/components/spine/readiness-bar";
+import { ReadinessBar } from "@/components/l2/spine/readiness-bar";
 
 export function ServiceDashboard() {
   const { data: projection, loading } = useHydrateProjection<any>("service");

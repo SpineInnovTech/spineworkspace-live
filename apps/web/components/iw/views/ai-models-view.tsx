@@ -1,4 +1,4 @@
-"use client";
+'use client'
 
 import {
   Brain,
@@ -16,14 +16,20 @@ import {
   ShieldAlert,
   Sparkles,
   Zap,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PageHeader, DataTable, Stat, StatRow } from "@/components/iw/primitives";
+} from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Progress } from '@/components/ui/progress'
+import { Switch } from '@/components/ui/switch'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { PageHeader, DataTable, Stat, StatRow } from '@/components/iw/primitives'
 
 export function RealAiModelsView() {
   return (
@@ -107,16 +113,13 @@ export function RealAiModelsView() {
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
                 {[
-                  { label: "Prefer fast model for sub-2K token tasks", on: true },
-                  { label: "Escalate to frontier model on low confidence", on: true },
-                  { label: "Allow provider fallback on rate limits", on: true },
-                  { label: "Log all prompts to secure audit store", on: true },
-                  { label: "Enforce DLP mask before hitting public models", on: true },
+                  { label: 'Prefer fast model for sub-2K token tasks', on: true },
+                  { label: 'Escalate to frontier model on low confidence', on: true },
+                  { label: 'Allow provider fallback on rate limits', on: true },
+                  { label: 'Log all prompts to secure audit store', on: true },
+                  { label: 'Enforce DLP mask before hitting public models', on: true },
                 ].map((rule, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between gap-3 rounded-md border border-border/50 bg-muted/20 px-4 py-3"
-                  >
+                  <div key={i} className="flex items-center justify-between gap-3 rounded-md border border-border/50 bg-muted/20 px-4 py-3">
                     <span className="text-sm font-medium text-foreground">{rule.label}</span>
                     <Switch defaultChecked={rule.on} aria-label={rule.label} />
                   </div>
@@ -134,40 +137,23 @@ export function RealAiModelsView() {
                   <div className="flex items-start justify-between border-b pb-3">
                     <div>
                       <div className="text-sm font-medium">Read-Only Tools</div>
-                      <div className="text-xs text-muted-foreground mt-0.5">
-                        Spine Cache Search, Telemetry
-                      </div>
+                      <div className="text-xs text-muted-foreground mt-0.5">Spine Cache Search, Telemetry</div>
                     </div>
-                    <Badge variant="outline" className="bg-primary/5">
-                      All Models
-                    </Badge>
+                    <Badge variant="outline" className="bg-primary/5">All Models</Badge>
                   </div>
                   <div className="flex items-start justify-between border-b pb-3">
                     <div>
                       <div className="text-sm font-medium">Proposal Drafting</div>
-                      <div className="text-xs text-muted-foreground mt-0.5">
-                        Documents, Mitigation Plans
-                      </div>
+                      <div className="text-xs text-muted-foreground mt-0.5">Documents, Mitigation Plans</div>
                     </div>
-                    <Badge variant="outline" className="bg-primary/5">
-                      Frontier & Fast
-                    </Badge>
+                    <Badge variant="outline" className="bg-primary/5">Frontier & Fast</Badge>
                   </div>
                   <div className="flex items-start justify-between">
                     <div>
-                      <div className="text-sm font-medium text-amber-600">
-                        Action Execution (Proposals)
-                      </div>
-                      <div className="text-xs text-muted-foreground mt-0.5">
-                        Config patches, state mutations
-                      </div>
+                      <div className="text-sm font-medium text-amber-600">Action Execution (Proposals)</div>
+                      <div className="text-xs text-muted-foreground mt-0.5">Config patches, state mutations</div>
                     </div>
-                    <Badge
-                      variant="outline"
-                      className="bg-amber-500/10 text-amber-600 border-amber-500/20"
-                    >
-                      Frontier Only
-                    </Badge>
+                    <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/20">Frontier Only</Badge>
                   </div>
                 </div>
               </CardContent>
@@ -184,42 +170,12 @@ export function RealAiModelsView() {
             <CardContent>
               <DataTable
                 caption="Usage by Model"
-                columns={[
-                  { key: "tier", label: "Model Tier" },
-                  { key: "promptTokens", label: "Prompt Tokens" },
-                  { key: "completionTokens", label: "Completion Tokens" },
-                  { key: "requests", label: "Requests" },
-                  { key: "cost", label: "Cost" },
-                ]}
+                headers={['Model Tier', 'Prompt Tokens', 'Completion Tokens', 'Requests', 'Cost']}
                 rows={[
-                  {
-                    tier: "Reasoning • Frontier",
-                    promptTokens: "24.1M",
-                    completionTokens: "6.8M",
-                    requests: "14,203",
-                    cost: "$412.50",
-                  },
-                  {
-                    tier: "General • Fast",
-                    promptTokens: "180.5M",
-                    completionTokens: "31.5M",
-                    requests: "142,801",
-                    cost: "$186.20",
-                  },
-                  {
-                    tier: "Embeddings • Semantic",
-                    promptTokens: "890.1M",
-                    completionTokens: "-",
-                    requests: "284,110",
-                    cost: "$74.10",
-                  },
-                  {
-                    tier: "Vision • Analysis",
-                    promptTokens: "4.2M",
-                    completionTokens: "0.8M",
-                    requests: "1,402",
-                    cost: "$38.40",
-                  },
+                  ['Reasoning • Frontier', '24.1M', '6.8M', '14,203', '$412.50'],
+                  ['General • Fast', '180.5M', '31.5M', '142,801', '$186.20'],
+                  ['Embeddings • Semantic', '890.1M', '-', '284,110', '$74.10'],
+                  ['Vision • Analysis', '4.2M', '0.8M', '1,402', '$38.40'],
                 ]}
               />
             </CardContent>
@@ -227,7 +183,7 @@ export function RealAiModelsView() {
         </TabsContent>
       </Tabs>
     </>
-  );
+  )
 }
 
 function ModelCard({
@@ -238,23 +194,19 @@ function ModelCard({
   latency,
   context,
 }: {
-  name: string;
-  provider: string;
-  role: string;
-  status: "active" | "standby" | "testing";
-  latency: string;
-  context: string;
+  name: string
+  provider: string
+  role: string
+  status: 'active' | 'standby' | 'testing'
+  latency: string
+  context: string
 }) {
   return (
-    <Card
-      className={`overflow-hidden border-border/50 shadow-sm ${status === "active" ? "bg-card" : "bg-muted/10"}`}
-    >
+    <Card className={`overflow-hidden border-border/50 shadow-sm ${status === 'active' ? 'bg-card' : 'bg-muted/10'}`}>
       <div className="p-5 flex flex-col h-full">
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div
-              className={`p-2 rounded-md ${status === "active" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}
-            >
+            <div className={`p-2 rounded-md ${status === 'active' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>
               <BrainCog className="h-5 w-5" />
             </div>
             <div>
@@ -262,27 +214,23 @@ function ModelCard({
               <p className="text-xs text-muted-foreground font-mono">{provider}</p>
             </div>
           </div>
-          <Badge
-            variant="outline"
+          <Badge 
+            variant="outline" 
             className={`uppercase tracking-wider text-[10px] font-bold ${
-              status === "active"
-                ? "bg-green-500/10 text-green-600 border-green-500/20"
-                : status === "standby"
-                  ? "bg-amber-500/10 text-amber-600 border-amber-500/20"
-                  : "bg-blue-500/10 text-blue-600 border-blue-500/20"
+              status === 'active' ? 'bg-green-500/10 text-green-600 border-green-500/20' : 
+              status === 'standby' ? 'bg-amber-500/10 text-amber-600 border-amber-500/20' : 
+              'bg-blue-500/10 text-blue-600 border-blue-500/20'
             }`}
           >
             {status}
           </Badge>
         </div>
-
+        
         <div className="flex-1 mb-4">
-          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-1.5">
-            Assigned Role
-          </div>
+          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-1.5">Assigned Role</div>
           <p className="text-sm font-medium leading-snug">{role}</p>
         </div>
-
+        
         <div className="flex items-center gap-4 pt-4 border-t border-border/50">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Gauge className="h-3.5 w-3.5" />
@@ -295,5 +243,5 @@ function ModelCard({
         </div>
       </div>
     </Card>
-  );
+  )
 }

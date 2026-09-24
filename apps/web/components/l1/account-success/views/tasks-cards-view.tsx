@@ -355,7 +355,7 @@ export function TasksCardsView() {
           return (
             <div
               key={task.id}
-              className="rounded-xl border bg-card overflow-hidden transition hover:shadow-md hover:border-[var(--iw-signal-info)]/30"
+              className="rounded-xl border bg-card overflow-hidden transition-all hover:shadow-md hover:border-[var(--iw-signal-info)]/30"
               style={{ borderColor: "var(--border)" }}
             >
               <div className="p-5">

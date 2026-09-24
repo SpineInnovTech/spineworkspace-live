@@ -267,6 +267,35 @@
         "{repo}/config/model-routing.toml"
       ],
       "auth": "none \u2014 file-scope only"
+    },
+    {
+      "id": "jules",
+      "kind": "ai-agent",
+      "provider": "google",
+      "mcp": {
+        "paths": [
+          "~/.jules/config.json"
+        ],
+        "extractor": "serverMap",
+        "key": "mcpServers"
+      },
+      "skills": [
+        "~/.jules/skills"
+      ],
+      "chat_stores": [
+        {
+          "name": "sessions",
+          "path": "~/.jules/sessions"
+        }
+      ],
+      "accounts": [
+        {
+          "provider": "google",
+          "extractor": "julesApiKey",
+          "path": "${env:JULES_API_KEY}"
+        }
+      ],
+      "auth": "api-key:env:JULES_API_KEY"
     }
   ]
 }

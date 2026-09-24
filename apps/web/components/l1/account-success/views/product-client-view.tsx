@@ -406,7 +406,7 @@ export function ProductClientView() {
               return (
                 <div
                   key={ca.account.accountId}
-                  className="rounded-xl border border-border bg-card overflow-hidden transition"
+                  className="rounded-xl border border-border bg-card overflow-hidden transition-all"
                 >
                   {/* Client Header */}
                   <button
@@ -472,7 +472,7 @@ export function ProductClientView() {
                     <div className="flex items-center gap-2">
                       <div className="flex-1 h-1.5 rounded-full bg-secondary overflow-hidden">
                         <div
-                          className="h-full rounded-full transition"
+                          className="h-full rounded-full transition-all"
                           style={{
                             width: `${Math.min(100, ca.adoptionDepth)}%`,
                             background:

@@ -1,12 +1,27 @@
-"use client";
+'use client'
 
-import { Building2, KeyRound, Layers, Lock, Plus, ShieldCheck, UserCog, Users } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Switch } from "@/components/ui/switch";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  Building2,
+  KeyRound,
+  Layers,
+  Lock,
+  Plus,
+  ShieldCheck,
+  UserCog,
+  Users,
+} from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Progress } from '@/components/ui/progress'
+import { Switch } from '@/components/ui/switch'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   CardGrid,
   DataTable,
@@ -15,7 +30,7 @@ import {
   Stat,
   StatRow,
   StatusBadge,
-} from "@/components/iw/primitives";
+} from '@/components/iw/primitives'
 
 /* ------------------------------ Organizations ------------------------------ */
 
@@ -41,50 +56,50 @@ function OrganizationsView() {
       <DataTable
         caption="All organizations"
         columns={[
-          { key: "name", label: "Organization" },
-          { key: "id", label: "Tenant ID", className: "font-mono text-xs" },
-          { key: "tenants", label: "Tenants" },
-          { key: "users", label: "Users" },
-          { key: "plan", label: "Plan" },
-          { key: "status", label: "Status" },
+          { key: 'name', label: 'Organization' },
+          { key: 'id', label: 'Tenant ID', className: 'font-mono text-xs' },
+          { key: 'tenants', label: 'Tenants' },
+          { key: 'users', label: 'Users' },
+          { key: 'plan', label: 'Plan' },
+          { key: 'status', label: 'Status' },
         ]}
         rows={[
           {
-            name: "IntegrateWise (Customer Zero)",
-            id: "iw-customer-zero",
-            tenants: "3",
-            users: "24",
+            name: 'IntegrateWise (Customer Zero)',
+            id: 'iw-customer-zero',
+            tenants: '3',
+            users: '24',
             plan: <Badge variant="outline">Enterprise</Badge>,
             status: <StatusBadge tone="positive">Active</StatusBadge>,
           },
           {
-            name: "Northwind Health",
-            id: "northwind-health",
-            tenants: "1",
-            users: "142",
+            name: 'Northwind Health',
+            id: 'northwind-health',
+            tenants: '1',
+            users: '142',
             plan: <Badge variant="outline">Enterprise</Badge>,
             status: <StatusBadge tone="positive">Active</StatusBadge>,
           },
           {
-            name: "Acme Logistics",
-            id: "acme-logistics",
-            tenants: "2",
-            users: "67",
+            name: 'Acme Logistics',
+            id: 'acme-logistics',
+            tenants: '2',
+            users: '67',
             plan: <Badge variant="outline">Growth</Badge>,
             status: <StatusBadge tone="positive">Active</StatusBadge>,
           },
           {
-            name: "Brightline Finance",
-            id: "brightline-fin",
-            tenants: "1",
-            users: "38",
+            name: 'Brightline Finance',
+            id: 'brightline-fin',
+            tenants: '1',
+            users: '38',
             plan: <Badge variant="outline">Growth</Badge>,
             status: <StatusBadge tone="warning">In review</StatusBadge>,
           },
         ]}
       />
     </div>
-  );
+  )
 }
 
 /* ---------------------------------- Users ---------------------------------- */
@@ -95,10 +110,10 @@ function UserCell({ name, email }: { name: string; email: string }) {
       <Avatar className="size-8">
         <AvatarFallback className="text-xs">
           {name
-            .split(" ")
+            .split(' ')
             .map((w) => w[0])
             .slice(0, 2)
-            .join("")}
+            .join('')}
         </AvatarFallback>
       </Avatar>
       <div className="flex flex-col">
@@ -106,7 +121,7 @@ function UserCell({ name, email }: { name: string; email: string }) {
         <span className="text-xs text-muted-foreground">{email}</span>
       </div>
     </div>
-  );
+  )
 }
 
 function UsersView() {
@@ -125,52 +140,52 @@ function UsersView() {
       <DataTable
         caption="Members"
         columns={[
-          { key: "user", label: "User" },
-          { key: "role", label: "Role" },
-          { key: "dept", label: "Department" },
-          { key: "lastActive", label: "Last active" },
-          { key: "status", label: "Status" },
+          { key: 'user', label: 'User' },
+          { key: 'role', label: 'Role' },
+          { key: 'dept', label: 'Department' },
+          { key: 'lastActive', label: 'Last active' },
+          { key: 'status', label: 'Status' },
         ]}
         rows={[
           {
             user: <UserCell name="Sam Iyer" email="sam@integratewise.ai" />,
             role: <Badge>Owner</Badge>,
-            dept: "Leadership",
-            lastActive: "2 min ago",
+            dept: 'Leadership',
+            lastActive: '2 min ago',
             status: <StatusBadge tone="positive">Active</StatusBadge>,
           },
           {
             user: <UserCell name="Priya Nair" email="priya@integratewise.ai" />,
             role: <Badge variant="outline">Admin</Badge>,
-            dept: "Engineering",
-            lastActive: "14 min ago",
+            dept: 'Engineering',
+            lastActive: '14 min ago',
             status: <StatusBadge tone="positive">Active</StatusBadge>,
           },
           {
             user: <UserCell name="Marcus Chen" email="marcus@integratewise.ai" />,
             role: <Badge variant="outline">Member</Badge>,
-            dept: "Product",
-            lastActive: "1 hr ago",
+            dept: 'Product',
+            lastActive: '1 hr ago',
             status: <StatusBadge tone="positive">Active</StatusBadge>,
           },
           {
             user: <UserCell name="Elena Rodriguez" email="elena@integratewise.ai" />,
             role: <Badge variant="outline">Member</Badge>,
-            dept: "Finance",
-            lastActive: "—",
+            dept: 'Finance',
+            lastActive: '—',
             status: <StatusBadge tone="warning">Invited</StatusBadge>,
           },
           {
             user: <UserCell name="David Okafor" email="david@integratewise.ai" />,
             role: <Badge variant="outline">Viewer</Badge>,
-            dept: "Sales",
-            lastActive: "3 days ago",
+            dept: 'Sales',
+            lastActive: '3 days ago',
             status: <StatusBadge tone="positive">Active</StatusBadge>,
           },
         ]}
       />
     </div>
-  );
+  )
 }
 
 /* ---------------------------------- Roles ---------------------------------- */
@@ -237,7 +252,7 @@ function RolesView() {
         <EntityCard
           icon={Layers}
           title="Integration Manager"
-          description="Custom role: INTEGRATION_CONNECT and INTEGRATION_USE for the connected ecosystem."
+          description="Custom role: INTEGRATION_CONNECT and INTEGRATION_USE for the connector marketplace."
           meta="2 members"
           status="Custom"
           tone="positive"
@@ -245,55 +260,20 @@ function RolesView() {
         />
       </CardGrid>
     </div>
-  );
+  )
 }
 
 /* ------------------------------- Permissions ------------------------------- */
 
 const AUTHORITIES = [
-  {
-    authority: "INTEGRATION_CONNECT",
-    description: "Connect a new provider through the connection hub",
-    owner: "Admin, Integration Manager",
-    gated: true,
-  },
-  {
-    authority: "INTEGRATION_USE",
-    description: "Execute capabilities against a connected provider",
-    owner: "Member and above",
-    gated: false,
-  },
-  {
-    authority: "CAPABILITY_EXECUTE",
-    description: "Run a capability through the MCP pool",
-    owner: "Member and above",
-    gated: false,
-  },
-  {
-    authority: "PAYMENT_INITIATE",
-    description: "Start a payment or transfer from the finance workbench",
-    owner: "Finance Approver",
-    gated: true,
-  },
-  {
-    authority: "PAYMENT_APPROVE",
-    description: "Approve a pending payment above threshold",
-    owner: "Owner, Finance Approver",
-    gated: true,
-  },
-  {
-    authority: "GOVERNANCE_OVERRIDE",
-    description: "Override a governance verdict with justification",
-    owner: "Owner",
-    gated: true,
-  },
-  {
-    authority: "MEMORY_WRITE",
-    description: "Write durable memories to Spine on behalf of a Twin",
-    owner: "Member and above",
-    gated: false,
-  },
-];
+  { authority: 'INTEGRATION_CONNECT', description: 'Connect a new provider through the connection hub', owner: 'Admin, Integration Manager', gated: true },
+  { authority: 'INTEGRATION_USE', description: 'Execute capabilities against a connected provider', owner: 'Member and above', gated: false },
+  { authority: 'CAPABILITY_EXECUTE', description: 'Run a capability through the MCP pool', owner: 'Member and above', gated: false },
+  { authority: 'PAYMENT_INITIATE', description: 'Start a payment or transfer from the finance workbench', owner: 'Finance Approver', gated: true },
+  { authority: 'PAYMENT_APPROVE', description: 'Approve a pending payment above threshold', owner: 'Owner, Finance Approver', gated: true },
+  { authority: 'GOVERNANCE_OVERRIDE', description: 'Override a governance verdict with justification', owner: 'Owner', gated: true },
+  { authority: 'MEMORY_WRITE', description: 'Write durable memories to Spine on behalf of a Twin', owner: 'Member and above', gated: false },
+]
 
 function PermissionsView() {
   return (
@@ -305,10 +285,10 @@ function PermissionsView() {
       <DataTable
         caption="Authorities"
         columns={[
-          { key: "authority", label: "Authority", className: "font-mono text-xs" },
-          { key: "description", label: "Description" },
-          { key: "owner", label: "Granted to" },
-          { key: "gated", label: "Approval gate" },
+          { key: 'authority', label: 'Authority', className: 'font-mono text-xs' },
+          { key: 'description', label: 'Description' },
+          { key: 'owner', label: 'Granted to' },
+          { key: 'gated', label: 'Approval gate' },
         ]}
         rows={AUTHORITIES.map((a) => ({
           authority: a.authority,
@@ -322,7 +302,7 @@ function PermissionsView() {
         }))}
       />
     </div>
-  );
+  )
 }
 
 /* ---------------------------------- Audit ---------------------------------- */
@@ -343,72 +323,52 @@ function AuditView() {
       <DataTable
         caption="Recent audit events"
         columns={[
-          { key: "time", label: "Time", className: "font-mono text-xs" },
-          { key: "actor", label: "Actor" },
-          { key: "action", label: "Action" },
-          { key: "target", label: "Target" },
-          { key: "result", label: "Result" },
+          { key: 'time', label: 'Time', className: 'font-mono text-xs' },
+          { key: 'actor', label: 'Actor' },
+          { key: 'action', label: 'Action' },
+          { key: 'target', label: 'Target' },
+          { key: 'result', label: 'Result' },
         ]}
         rows={[
           {
-            time: "14:32:08",
-            actor: "sam@integratewise.ai",
-            action: (
-              <Badge variant="outline" className="font-mono text-xs">
-                INTEGRATION_CONNECT
-              </Badge>
-            ),
-            target: "github-primary",
+            time: '14:32:08',
+            actor: 'sam@integratewise.ai',
+            action: <Badge variant="outline" className="font-mono text-xs">INTEGRATION_CONNECT</Badge>,
+            target: 'github-primary',
             result: <StatusBadge tone="positive">Allowed</StatusBadge>,
           },
           {
-            time: "14:28:41",
-            actor: "hermes-agent",
-            action: (
-              <Badge variant="outline" className="font-mono text-xs">
-                CAPABILITY_EXECUTE
-              </Badge>
-            ),
-            target: "repo.read via GitHub MCP",
+            time: '14:28:41',
+            actor: 'hermes-agent',
+            action: <Badge variant="outline" className="font-mono text-xs">CAPABILITY_EXECUTE</Badge>,
+            target: 'repo.read via GitHub MCP',
             result: <StatusBadge tone="positive">Allowed</StatusBadge>,
           },
           {
-            time: "13:55:12",
-            actor: "priya@integratewise.ai",
-            action: (
-              <Badge variant="outline" className="font-mono text-xs">
-                ROLE_UPDATE
-              </Badge>
-            ),
-            target: "marcus@integratewise.ai → Member",
+            time: '13:55:12',
+            actor: 'priya@integratewise.ai',
+            action: <Badge variant="outline" className="font-mono text-xs">ROLE_UPDATE</Badge>,
+            target: 'marcus@integratewise.ai → Member',
             result: <StatusBadge tone="positive">Allowed</StatusBadge>,
           },
           {
-            time: "13:12:47",
-            actor: "finance-twin",
-            action: (
-              <Badge variant="outline" className="font-mono text-xs">
-                PAYMENT_INITIATE
-              </Badge>
-            ),
-            target: "Invoice INV-2214",
+            time: '13:12:47',
+            actor: 'finance-twin',
+            action: <Badge variant="outline" className="font-mono text-xs">PAYMENT_INITIATE</Badge>,
+            target: 'Invoice INV-2214',
             result: <StatusBadge tone="warning">Pending approval</StatusBadge>,
           },
           {
-            time: "11:40:03",
-            actor: "unknown",
-            action: (
-              <Badge variant="outline" className="font-mono text-xs">
-                LOGIN_ATTEMPT
-              </Badge>
-            ),
-            target: "gateway /auth",
+            time: '11:40:03',
+            actor: 'unknown',
+            action: <Badge variant="outline" className="font-mono text-xs">LOGIN_ATTEMPT</Badge>,
+            target: 'gateway /auth',
             result: <StatusBadge tone="negative">Denied</StatusBadge>,
           },
         ]}
       />
     </div>
-  );
+  )
 }
 
 /* --------------------------------- Billing --------------------------------- */
@@ -431,10 +391,10 @@ function BillingView() {
           </CardHeader>
           <CardContent className="flex flex-col gap-5">
             {[
-              { label: "Capability executions", used: "182k / 250k", pct: 73 },
-              { label: "AI model tokens", used: "41.2M / 60M", pct: 69 },
-              { label: "Connector API calls", used: "96k / 100k", pct: 96 },
-              { label: "Memory storage", used: "18 GB / 50 GB", pct: 36 },
+              { label: 'Capability executions', used: '182k / 250k', pct: 73 },
+              { label: 'AI model tokens', used: '41.2M / 60M', pct: 69 },
+              { label: 'Connector API calls', used: '96k / 100k', pct: 96 },
+              { label: 'Memory storage', used: '18 GB / 50 GB', pct: 36 },
             ].map((row) => (
               <div key={row.label} className="flex flex-col gap-1.5">
                 <div className="flex items-center justify-between text-sm">
@@ -455,37 +415,22 @@ function BillingView() {
             <DataTable
               caption="Invoices"
               columns={[
-                { key: "id", label: "Invoice", className: "font-mono text-xs" },
-                { key: "period", label: "Period" },
-                { key: "amount", label: "Amount" },
-                { key: "status", label: "Status" },
+                { key: 'id', label: 'Invoice', className: 'font-mono text-xs' },
+                { key: 'period', label: 'Period' },
+                { key: 'amount', label: 'Amount' },
+                { key: 'status', label: 'Status' },
               ]}
               rows={[
-                {
-                  id: "INV-2214",
-                  period: "Jun 2026",
-                  amount: "$5,840",
-                  status: <StatusBadge tone="positive">Paid</StatusBadge>,
-                },
-                {
-                  id: "INV-2160",
-                  period: "May 2026",
-                  amount: "$5,420",
-                  status: <StatusBadge tone="positive">Paid</StatusBadge>,
-                },
-                {
-                  id: "INV-2101",
-                  period: "Apr 2026",
-                  amount: "$4,980",
-                  status: <StatusBadge tone="positive">Paid</StatusBadge>,
-                },
+                { id: 'INV-2214', period: 'Jun 2026', amount: '$5,840', status: <StatusBadge tone="positive">Paid</StatusBadge> },
+                { id: 'INV-2160', period: 'May 2026', amount: '$5,420', status: <StatusBadge tone="positive">Paid</StatusBadge> },
+                { id: 'INV-2101', period: 'Apr 2026', amount: '$4,980', status: <StatusBadge tone="positive">Paid</StatusBadge> },
               ]}
             />
           </CardContent>
         </Card>
       </div>
     </div>
-  );
+  )
 }
 
 /* ------------------------------- Deployments ------------------------------- */
@@ -500,52 +445,52 @@ function DeploymentsView() {
       <DataTable
         caption="Deployments"
         columns={[
-          { key: "service", label: "Service" },
-          { key: "env", label: "Environment" },
-          { key: "version", label: "Version", className: "font-mono text-xs" },
-          { key: "deployed", label: "Deployed" },
-          { key: "status", label: "Status" },
+          { key: 'service', label: 'Service' },
+          { key: 'env', label: 'Environment' },
+          { key: 'version', label: 'Version', className: 'font-mono text-xs' },
+          { key: 'deployed', label: 'Deployed' },
+          { key: 'status', label: 'Status' },
         ]}
         rows={[
           {
-            service: "apps/web",
+            service: 'apps/web',
             env: <Badge variant="outline">Production</Badge>,
-            version: "v4.6.2",
-            deployed: "2 hours ago",
+            version: 'v4.6.2',
+            deployed: '2 hours ago',
             status: <StatusBadge tone="positive">Healthy</StatusBadge>,
           },
           {
-            service: "services/gateway",
+            service: 'services/gateway',
             env: <Badge variant="outline">Production</Badge>,
-            version: "v4.6.0",
-            deployed: "1 day ago",
+            version: 'v4.6.0',
+            deployed: '1 day ago',
             status: <StatusBadge tone="positive">Healthy</StatusBadge>,
           },
           {
-            service: "services/mcp-connector",
+            service: 'services/mcp-connector',
             env: <Badge variant="outline">Production</Badge>,
-            version: "v4.5.9",
-            deployed: "2 days ago",
+            version: 'v4.5.9',
+            deployed: '2 days ago',
             status: <StatusBadge tone="positive">Healthy</StatusBadge>,
           },
           {
-            service: "apps/web",
+            service: 'apps/web',
             env: <Badge variant="outline">Preview</Badge>,
-            version: "v4.7.0-rc.1",
-            deployed: "20 min ago",
+            version: 'v4.7.0-rc.1',
+            deployed: '20 min ago',
             status: <StatusBadge tone="warning">Building</StatusBadge>,
           },
           {
-            service: "services/gateway",
+            service: 'services/gateway',
             env: <Badge variant="outline">Staging</Badge>,
-            version: "v4.7.0-rc.1",
-            deployed: "35 min ago",
+            version: 'v4.7.0-rc.1',
+            deployed: '35 min ago',
             status: <StatusBadge tone="positive">Healthy</StatusBadge>,
           },
         ]}
       />
     </div>
-  );
+  )
 }
 
 /* -------------------------------- API Keys --------------------------------- */
@@ -566,92 +511,56 @@ function ApiKeysView() {
       <DataTable
         caption="API keys"
         columns={[
-          { key: "name", label: "Name" },
-          { key: "prefix", label: "Key", className: "font-mono text-xs" },
-          { key: "scope", label: "Scope" },
-          { key: "lastUsed", label: "Last used" },
-          { key: "status", label: "Status" },
+          { key: 'name', label: 'Name' },
+          { key: 'prefix', label: 'Key', className: 'font-mono text-xs' },
+          { key: 'scope', label: 'Scope' },
+          { key: 'lastUsed', label: 'Last used' },
+          { key: 'status', label: 'Status' },
         ]}
         rows={[
           {
-            name: "Gateway production",
-            prefix: "iw_live_4f8a...",
-            scope: (
-              <Badge variant="outline" className="font-mono text-xs">
-                full-access
-              </Badge>
-            ),
-            lastUsed: "2 min ago",
+            name: 'Gateway production',
+            prefix: 'iw_live_4f8a...',
+            scope: <Badge variant="outline" className="font-mono text-xs">full-access</Badge>,
+            lastUsed: '2 min ago',
             status: <StatusBadge tone="positive">Active</StatusBadge>,
           },
           {
-            name: "MCP connector service",
-            prefix: "iw_live_9c1d...",
-            scope: (
-              <Badge variant="outline" className="font-mono text-xs">
-                capabilities:execute
-              </Badge>
-            ),
-            lastUsed: "14 min ago",
+            name: 'MCP connector service',
+            prefix: 'iw_live_9c1d...',
+            scope: <Badge variant="outline" className="font-mono text-xs">capabilities:execute</Badge>,
+            lastUsed: '14 min ago',
             status: <StatusBadge tone="positive">Active</StatusBadge>,
           },
           {
-            name: "CI deploy key",
-            prefix: "iw_live_2e7b...",
-            scope: (
-              <Badge variant="outline" className="font-mono text-xs">
-                deploy:write
-              </Badge>
-            ),
-            lastUsed: "3 days ago",
+            name: 'CI deploy key',
+            prefix: 'iw_live_2e7b...',
+            scope: <Badge variant="outline" className="font-mono text-xs">deploy:write</Badge>,
+            lastUsed: '3 days ago',
             status: <StatusBadge tone="positive">Active</StatusBadge>,
           },
           {
-            name: "Legacy staging key",
-            prefix: "iw_test_8d3f...",
-            scope: (
-              <Badge variant="outline" className="font-mono text-xs">
-                read-only
-              </Badge>
-            ),
-            lastUsed: "42 days ago",
+            name: 'Legacy staging key',
+            prefix: 'iw_test_8d3f...',
+            scope: <Badge variant="outline" className="font-mono text-xs">read-only</Badge>,
+            lastUsed: '42 days ago',
             status: <StatusBadge tone="negative">Expired</StatusBadge>,
           },
         ]}
       />
     </div>
-  );
+  )
 }
 
 /* --------------------------------- Security -------------------------------- */
 
 const SECURITY_CONTROLS = [
-  {
-    label: "Require SSO for all members",
-    description: "Members must authenticate through the identity provider (OIDC).",
-    enabled: true,
-  },
-  {
-    label: "Enforce MFA",
-    description: "Multi-factor authentication required at every login.",
-    enabled: true,
-  },
-  {
-    label: "Conservative governance mode",
-    description: "Stricter approval gates for healthcare and finance data.",
-    enabled: true,
-  },
-  {
-    label: "Session timeout (30 min)",
-    description: "Idle sessions are terminated automatically.",
-    enabled: false,
-  },
-  {
-    label: "IP allowlist",
-    description: "Restrict gateway access to approved network ranges.",
-    enabled: false,
-  },
-];
+  { label: 'Require SSO for all members', description: 'Members must authenticate through the identity provider (OIDC).', enabled: true },
+  { label: 'Enforce MFA', description: 'Multi-factor authentication required at every login.', enabled: true },
+  { label: 'Conservative governance mode', description: 'Stricter approval gates for healthcare and finance data.', enabled: true },
+  { label: 'Session timeout (30 min)', description: 'Idle sessions are terminated automatically.', enabled: false },
+  { label: 'IP allowlist', description: 'Restrict gateway access to approved network ranges.', enabled: false },
+]
 
 function SecurityView() {
   return (
@@ -686,7 +595,7 @@ function SecurityView() {
         </CardContent>
       </Card>
     </div>
-  );
+  )
 }
 
 export const ADMIN_VIEWS = {
@@ -697,6 +606,6 @@ export const ADMIN_VIEWS = {
   audit: AuditView,
   billing: BillingView,
   deployments: DeploymentsView,
-  "api-keys": ApiKeysView,
+  'api-keys': ApiKeysView,
   security: SecurityView,
-};
+}

@@ -1,13 +1,12 @@
-"use client";
+"use client"
 
-import { useState } from "react";
+import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { createClient } from "@/lib/supabase/client";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Input } from "@/components/ui/input"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   CreditCard,
   GitBranch,
@@ -22,8 +21,8 @@ import {
   Activity,
   MessageSquare,
   Hash,
-} from "lucide-react";
-import useSWR from "swr";
+} from "lucide-react"
+import useSWR from "swr"
 
 const PROVIDERS = [
   {
@@ -107,40 +106,38 @@ const PROVIDERS = [
     signature: "HMAC-SHA256",
     events: ["chat.completion", "embedding.created", "function.called"],
   },
-];
+]
 
 const fetcher = async () => {
-  const supabase = createClient();
+  const supabase = createClient()
   const { data, error } = await supabase
     .from("webhooks")
     .select("*")
     .order("created_at", { ascending: false })
-    .limit(50);
+    .limit(50)
 
-  if (error) throw error;
-  return data;
-};
+  if (error) throw error
+  return data
+}
 
 export function IntegrationsView() {
-  const [copiedEndpoint, setCopiedEndpoint] = useState<string | null>(null);
-  const { data: webhooks, isLoading, mutate } = useSWR("webhooks", fetcher);
+  const [copiedEndpoint, setCopiedEndpoint] = useState<string | null>(null)
+  const { data: webhooks, isLoading, mutate } = useSWR("webhooks", fetcher)
 
-  const baseUrl = typeof window !== "undefined" ? window.location.origin : "";
+  const baseUrl = typeof window !== "undefined" ? window.location.origin : ""
 
   const copyEndpoint = (provider: string) => {
-    navigator.clipboard.writeText(`${baseUrl}/api/webhooks/${provider}`);
-    setCopiedEndpoint(provider);
-    setTimeout(() => setCopiedEndpoint(null), 2000);
-  };
+    navigator.clipboard.writeText(`${baseUrl}/api/webhooks/${provider}`)
+    setCopiedEndpoint(provider)
+    setTimeout(() => setCopiedEndpoint(null), 2000)
+  }
 
   const getProviderStats = (providerId: string) => {
-    if (!webhooks) return { total: 0, recent: 0 };
-    const providerWebhooks = webhooks.filter((w) => w.provider === providerId);
-    const last24h = providerWebhooks.filter(
-      (w) => new Date(w.created_at) > new Date(Date.now() - 24 * 60 * 60 * 1000)
-    );
-    return { total: providerWebhooks.length, recent: last24h.length };
-  };
+    if (!webhooks) return { total: 0, recent: 0 }
+    const providerWebhooks = webhooks.filter((w) => w.provider === providerId)
+    const last24h = providerWebhooks.filter((w) => new Date(w.created_at) > new Date(Date.now() - 24 * 60 * 60 * 1000))
+    return { total: providerWebhooks.length, recent: last24h.length }
+  }
 
   return (
     <div className="space-y-6">
@@ -164,8 +161,8 @@ export function IntegrationsView() {
         <TabsContent value="providers" className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {PROVIDERS.map((provider) => {
-              const stats = getProviderStats(provider.id);
-              const Icon = provider.icon;
+              const stats = getProviderStats(provider.id)
+              const Icon = provider.icon
 
               return (
                 <Card key={provider.id} className="border-border/50">
@@ -188,11 +185,7 @@ export function IntegrationsView() {
                         value={`${baseUrl}/api/webhooks/${provider.id}`}
                         className="text-xs font-mono bg-muted/50"
                       />
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={() => copyEndpoint(provider.id)}
-                      >
+                      <Button variant="outline" size="icon" onClick={() => copyEndpoint(provider.id)}>
                         {copiedEndpoint === provider.id ? (
                           <Check className="h-4 w-4 text-teal-500" />
                         ) : (
@@ -225,7 +218,7 @@ export function IntegrationsView() {
                     </div>
                   </CardContent>
                 </Card>
-              );
+              )
             })}
           </div>
         </TabsContent>
@@ -249,14 +242,11 @@ export function IntegrationsView() {
               ) : webhooks && webhooks.length > 0 ? (
                 <div className="space-y-2">
                   {webhooks.map((webhook) => {
-                    const provider = PROVIDERS.find((p) => p.id === webhook.provider);
-                    const Icon = provider?.icon || Webhook;
+                    const provider = PROVIDERS.find((p) => p.id === webhook.provider)
+                    const Icon = provider?.icon || Webhook
 
                     return (
-                      <div
-                        key={webhook.id}
-                        className="flex items-center gap-4 rounded-lg border border-border/50 p-3"
-                      >
+                      <div key={webhook.id} className="flex items-center gap-4 rounded-lg border border-border/50 p-3">
                         <div className={`rounded-lg p-2 ${provider?.color || "bg-gray-500"}`}>
                           <Icon className="h-4 w-4 text-white" />
                         </div>
@@ -272,15 +262,13 @@ export function IntegrationsView() {
                               </Badge>
                             )}
                           </div>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {webhook.event_id || "No event ID"}
-                          </p>
+                          <p className="text-xs text-muted-foreground truncate">{webhook.event_id || "No event ID"}</p>
                         </div>
                         <div className="text-right text-xs text-muted-foreground">
                           {new Date(webhook.created_at).toLocaleString()}
                         </div>
                       </div>
-                    );
+                    )
                   })}
                 </div>
               ) : (
@@ -297,5 +285,5 @@ export function IntegrationsView() {
         </TabsContent>
       </Tabs>
     </div>
-  );
+  )
 }

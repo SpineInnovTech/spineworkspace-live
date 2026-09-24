@@ -95,7 +95,7 @@ export function StrategicHubView() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`px-4 py-1.5 rounded-md text-sm font-medium transition capitalize ${activeTab === tab ? "bg-card shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            className={`px-4 py-1.5 rounded-md text-sm font-medium transition-all capitalize ${activeTab === tab ? "bg-card shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
           >
             {tab === "roi" ? "ROI Map" : tab}
           </button>
@@ -138,7 +138,7 @@ export function StrategicHubView() {
                 </div>
                 <div className="w-full h-2 bg-secondary rounded-full overflow-hidden mb-2">
                   <div
-                    className="h-full rounded-full transition"
+                    className="h-full rounded-full transition-all"
                     style={{
                       width: `${goal.progress}%`,
                       backgroundColor:

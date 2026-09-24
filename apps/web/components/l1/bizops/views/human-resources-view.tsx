@@ -6,7 +6,7 @@
  */
 import { useState } from "react";
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
-import { GovernedErrorPanel } from "@/components/errors/governed-error-panel";
+import { GovernedErrorPanel } from "@/components/l2/errors/governed-error-panel";
 import { useWorkspaceEntitiesBatch } from "@/hooks/use-workspace-entities";
 import {
   Users,

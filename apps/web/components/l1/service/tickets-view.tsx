@@ -40,7 +40,7 @@ export function TicketsView() {
     );
   }
 
-  const tickets = Array.isArray(data) ? data : (data as any)?.items || [];
+  const tickets = data?.items || [];
   const filtered = tickets.filter((t: any) => {
     if (search && !t.subject?.toLowerCase().includes(search.toLowerCase())) return false;
     if (statusFilter !== "all" && t.status !== statusFilter) return false;
@@ -65,7 +65,7 @@ export function TicketsView() {
             placeholder="Search tickets..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring placeholder:text-muted-foreground"
+            className="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-secondary border-none outline-none placeholder:text-muted-foreground"
           />
         </div>
         <div className="flex items-center gap-1.5">
