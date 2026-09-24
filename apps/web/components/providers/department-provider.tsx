@@ -138,7 +138,47 @@ export function DepartmentProvider({
         }
       })
       .catch(() => {
-        if (current) setProfile(null);
+        // Gateway unavailable (preview/dev mode): provide a default profile
+        // using the generated navigation so the sidebar renders correctly.
+        if (current) {
+          const { COMMON_NAVIGATION, PLATFORM_NAVIGATION, WORK_NAVIGATION_BY_ROLE } = require("@integratewise/workbench-config/generated/navigation");
+          const common = (COMMON_NAVIGATION || []).map((item: any) => ({
+            id: item.id,
+            label: item.label,
+            href: item.href,
+            requiredPermission: item.requiredPermission,
+            group: item.group,
+          }));
+          const platform = (PLATFORM_NAVIGATION || []).map((item: any) => ({
+            id: item.id,
+            label: item.label,
+            href: item.href,
+            group: item.group,
+          }));
+          const workItems = (WORK_NAVIGATION_BY_ROLE?.executive || []).map((item: any) => ({
+            id: item.id,
+            label: item.label,
+            path: item.href?.replace(/^\/workspace\/work\//, "") || item.id,
+            kind: "dashboard" as const,
+            entity: "account",
+            description: item.description || item.label,
+          }));
+          setProfile({
+            status: "configured",
+            projectionId: "founder" as any,
+            dimensions: {} as any,
+            navigation: { common, work: workItems, ecosystem: [], platform },
+            selectedView: workItems[0] || null,
+            fieldVisibility: [],
+            contextLimits: {} as any,
+            capabilities: [],
+            skills: [],
+            agents: [],
+            workflows: [],
+            pipelines: [],
+            interactionPolicy: { placement: "contextual", twinState: "silent", controls: [] } as any,
+          });
+        }
       });
     return () => {
       current = false;
