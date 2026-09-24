@@ -80,6 +80,15 @@ export const operations: ProjectionManifest = {
       entity: "schedule",
       description: "Operational milestone and release calendar",
     },
+    {
+      id: "work",
+      label: "Work",
+      path: "work",
+      icon: "ClipboardList",
+      kind: "table",
+      entity: "work",
+      description: "Governed work items — findings, evidence, and execution state",
+    },
   ],
   skills: [
     {

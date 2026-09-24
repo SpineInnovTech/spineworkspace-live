@@ -2718,6 +2718,12 @@ export const OPERATIONS_VIEW_DISPOSITIONS: readonly OperationsDispositionRecord[
     rationale:
       "Donor-catalog-appended id, not a canonical manifest view — appended by the businessops donor catalog but the canonical Operations manifest declares no such surface (initiative vocabulary lives in the donor but the view identity is not canonical here). Deferred until the canonical manifest declares the view.",
   },
+  {
+    viewId: "work",
+    disposition: "preserve",
+    rationale:
+      "Canonical governed Work surface — renders Spine work entities verbatim (status, finding, evidence refs, last execution) plus the Twin proposal seam through the canonical operational view and selected-entity detail. No donor carries governed Work vocabulary; a donor adapter would reduce canonical fidelity, so the canonical renderer remains the surface.",
+  },
 ];
 
 /**

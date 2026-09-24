@@ -60,7 +60,7 @@ async function validateCredential(
     try {
       const sdk = createSdk({ projectId });
       const info = await sdk.validateSession(credential);
-      const claims = decodeJwtPayload(info?.token?.jwt || credential);
+      const claims = decodeJwtPayload(String(info?.token?.jwt || credential));
       return {
         userId: (claims?.sub as string) ?? null,
         expiresAt: typeof claims?.exp === "number" ? claims.exp : null,

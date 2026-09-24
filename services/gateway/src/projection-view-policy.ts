@@ -163,6 +163,7 @@ export const EXPLICIT_VIEW_POLICY_REFERENCES = {
     resources: "context_free",
     schedule: "context_free",
     initiatives: "active_work",
+    work: "context_free",
   },
   businessops: {
     dashboard: "context_free",

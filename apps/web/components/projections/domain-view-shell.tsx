@@ -33,6 +33,7 @@ import {
 import { ProposalApprovalCard } from "@/components/context-actions/proposal-approval-card";
 import { assembleContextActionDecision } from "@/components/context-actions/use-context-actions";
 import { ProjectionTwinPane } from "@/components/projections/projection-twin-pane";
+import { WorkEntityDetail } from "@/components/projections/work-entity-detail";
 import {
   InteractiveCanvasSurface,
   type CanvasNode,
@@ -718,6 +719,12 @@ export function DomainViewShell({
                     onStoreInSpine={(o) => interactions?.onStoreInSpine?.(o)}
                     onApprove={(proposalId, o) => interactions?.onApproveProposal?.(proposalId, o)}
                   />
+                  {selected.entity_type === "work" && (
+                    <WorkEntityDetail
+                      entity={selected}
+                      evidenceEntities={payload.workbench.entities["execution_evidence"] ?? []}
+                    />
+                  )}
                 </section>
               );
             })()}

@@ -157,10 +157,26 @@ export class EntityAssembler {
     }
 
     try {
-      // Build query based on requested entity types
+      // Build query based on requested entity types.
+      // spine_entities diverged across D1 databases: cache/prod carry
+      // `source` + `data`; test carries `source_tool` and no `data`.
+      // Introspect once so the read works against either shape.
+      const tableInfo = await this.env.DB.prepare(
+        "PRAGMA table_info(spine_entities)"
+      ).all();
+      const columns = new Set(
+        (tableInfo.results || []).map((c: { name: string }) => c.name)
+      );
+      const sourceCol = columns.has("source_tool")
+        ? "source_tool"
+        : columns.has("source")
+          ? "source"
+          : "NULL";
+      const dataCol = columns.has("data") ? "data" : "NULL";
       const placeholders = entityTypes.map(() => "?").join(",");
       const query = `
-        SELECT id, entity_type, name, status, metadata, source_tool, source_id, 
+        SELECT id, entity_type, name, status, ${dataCol} AS data, metadata,
+               ${sourceCol} AS source_tool, source_id,
                tenant_id, created_at, updated_at
         FROM spine_entities
         WHERE tenant_id = ? AND entity_type IN (${placeholders})
@@ -180,6 +196,11 @@ export class EntityAssembler {
               ? JSON.parse(row.metadata)
               : row.metadata
             : {};
+          const data = row.data
+            ? typeof row.data === "string"
+              ? JSON.parse(row.data)
+              : row.data
+            : {};
 
           return {
             canonical_id: row.id,
@@ -190,10 +211,11 @@ export class EntityAssembler {
             valid_until: null,
             payload: {
               ...meta,
-              name: row.name ?? meta.name,
-              status: row.status ?? meta.status,
-              source_tool: row.source_tool ?? meta.source_tool,
-              source_id: row.source_id ?? meta.source_id,
+              ...data,
+              name: row.name ?? data.name ?? meta.name,
+              status: row.status ?? data.status ?? meta.status,
+              source_tool: row.source_tool ?? data.source_tool ?? meta.source_tool,
+              source_id: row.source_id ?? data.source_id ?? meta.source_id,
             },
             evidence_refs: meta.evidence_refs || [],
             permissions: meta.permissions || {
@@ -325,6 +347,8 @@ export class EntityAssembler {
         "signal",
         "document",
         "event",
+        "work",
+        "execution_evidence",
       ],
       PERSONAL: ["person", "task", "document", "event", "note", "signal", "engagement", "goal"],
     };
