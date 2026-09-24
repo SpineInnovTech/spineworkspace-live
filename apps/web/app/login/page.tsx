@@ -1,56 +1,71 @@
 "use client";
 
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+/**
+ * Login page — Descope is the sole identity authority.
+ *
+ * When NEXT_PUBLIC_DESCOPE_PROJECT_ID is set, renders the Descope sign-in flow.
+ * In preview mode (no Descope), redirects directly to onboarding so the full
+ * flow Landing → Onboarding → Workspace works end-to-end.
+ *
+ * Every subdomain (auth, connector, platform, sales, etc.) uses this same
+ * login page — the subdomain context is preserved via the ?next= parameter.
+ */
+
+import { Suspense, useEffect } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { DescopeSignIn } from "@/components/auth/descope-flow";
 
-/**
- * Canonical sign-in entry (Identity Plane). Authentication is delegated to
- * Descope — the sole identity authority; enterprise IdPs (Okta, Entra,
- * Google Workspace, SAML/OIDC) federate behind it. On success the session
- * credential is exchanged server-side at /api/auth/session, and the Gateway
- * resolves principal + tenant. The browser never supplies tenant identity.
- */
 function LoginContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const next = searchParams.get("next") || searchParams.get("returnTo") || undefined;
   const projectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
 
+  // Preview mode: skip Descope, go directly to onboarding
+  useEffect(() => {
+    if (!projectId) {
+      const target = next ? `/onboarding?next=${encodeURIComponent(next)}` : "/onboarding";
+      router.replace(target);
+    }
+  }, [projectId, next, router]);
+
+  if (!projectId) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center p-6">
+        <div className="flex items-center gap-3 text-muted-foreground">
+          <Loader2 className="w-5 h-5 animate-spin text-primary" />
+          <span className="text-sm">Redirecting to workspace setup…</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-background flex items-center justify-center p-6">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <div className="flex justify-center mb-4">
-            <div className="w-12 h-12 bg-gradient-to-br from-primary to-primary/60 rounded-lg flex items-center justify-center">
-              <span className="text-xl font-bold text-primary-foreground">iW</span>
+          <Link href="/" className="inline-block">
+            <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center mx-auto mb-4">
+              <span className="text-xl font-bold text-primary-foreground">S</span>
             </div>
-          </div>
-          <h1 className="text-3xl font-bold">SpineWorkspace</h1>
-          <p className="text-muted-foreground">Sign in to your workspace</p>
+          </Link>
+          <h1 className="text-2xl font-bold text-foreground">SpineWorkspace</h1>
+          <p className="text-sm text-muted-foreground">Sign in to your workspace</p>
         </div>
 
         <Card className="p-6">
-          {projectId ? (
-            <DescopeSignIn next={next} />
-          ) : (
-            <div className="flex items-start gap-3 text-muted-foreground">
-              <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-              <p className="text-sm">
-                Identity is not configured for this environment. Set
-                NEXT_PUBLIC_DESCOPE_PROJECT_ID to enable sign-in.
-              </p>
-            </div>
-          )}
+          <DescopeSignIn next={next} />
         </Card>
 
         <div className="text-center text-sm text-muted-foreground space-y-2">
           <p>
             Don&apos;t have an account?{" "}
-            <Link href="/signup" className="text-primary hover:underline">
-              Sign up
+            <Link href="/onboarding" className="text-primary hover:underline">
+              Start Workspace
+              <ArrowRight className="w-3 h-3 inline ml-1" />
             </Link>
           </p>
           <p>
@@ -68,7 +83,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center">
+        <div className="min-h-screen flex items-center justify-center bg-background">
           <Loader2 className="w-5 h-5 animate-spin text-primary" />
         </div>
       }
