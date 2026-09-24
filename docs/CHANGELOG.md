@@ -544,6 +544,38 @@ architecture decisions
     roots do not have per-host gateway credentials.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #196).
 
+- **[SPINE-VERIFY / SPINE-WORK]** Closed-loop reconciliation — host
+  execution outcomes now project back into Spine entities.
+  `POST /api/v1/handoff/prepare` resolves a named `work.id` against
+  `spine_entities` (tenant-scoped, `entity_type='work'`, by id or
+  `source_id`; missing work returns 404 `work_not_found`) and embeds
+  the real Work context — title, status, and bound data — into the
+  handoff package, alongside a new `context_refs` passthrough
+  (≤20 refs). `POST /api/v1/handoff/outcome` now reconciles: it
+  inserts an append-only `execution_evidence` entity keyed
+  deterministically by handoff package (`ent_ev_{pkg16}`, idempotent
+  on retry) carrying action, work_id, host (`adapter_target`),
+  capabilities, providers, status (`verified`/`needs_review`/`failed`),
+  finding, evidence, `observed_at`, and `outcome_ref`, then mutates
+  the bound Work entity in place — `status`, `data.finding`,
+  `data.evidence_refs`, `data.last_execution`, and
+  `data.last_reconciled_at`. Reconciler intent wins: an explicit
+  `reconciliation.work_status` is honored
+  (`in_progress`/`attention_required`/`blocked`/`resolved`), otherwise
+  success defaults to `in_progress`, partial to `attention_required`,
+  failure to `blocked` — handoff COMPLETED no longer implies Work
+  resolved. The outcome response now returns `evidence_entity`.
+  - Proof: 9 new unit tests (work binding, 404 on missing work,
+    evidence + work reconciliation, success-doesn't-resolve-work);
+    the full loop was exercised live on the deployed gateway —
+    outcome reported → `ent_ev_635b84f82d0f49ab` created → bound Work
+    moved to `attention_required` with the evidence ref attached.
+  - Boundary: browser-visible Workbench render of the reconciled Work
+    not verified (Vercel deployment-blocked at merge); reconciliation
+    is best-effort — a failed entity write returns `null` for
+    `evidence_entity` without failing the outcome.
+  - Evidence: merge commit `bb2d07e3` (PR #224).
+
 ### Changed
 
 - **[SPINE-CAP]** `config/profiles/engineering.json` converted from the
