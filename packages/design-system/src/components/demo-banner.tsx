@@ -29,7 +29,7 @@ function DemoBannerContent() {
         <div className="fixed top-4 right-4 z-50 bg-destructive text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 animate-in slide-in-from-top-2">
           <Ban className="h-5 w-5" />
           <span className="text-sm font-medium">This area is not available in demo mode</span>
-          <button onClick={() => setShowRestricted(false)} className="ml-2 hover:opacity-70">
+          <button onClick={() => setShowRestricted(false)} className="ml-2 hover:opacity-70" aria-label="Dismiss notice">
             <X className="h-4 w-4" />
           </button>
         </div>
