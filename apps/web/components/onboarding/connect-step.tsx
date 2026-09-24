@@ -305,6 +305,7 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
       )}
 
       {/* Connector Catalog */}
+      <div className="max-h-[420px] overflow-y-auto pr-1 space-y-5">
         {Object.entries(grouped).map(([category, categoryConnectors]) => (
           <div key={category} className="space-y-3">
             <div className="flex items-center gap-2">
