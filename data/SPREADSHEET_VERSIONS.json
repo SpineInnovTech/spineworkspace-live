@@ -1,6 +1,6 @@
 {
   "workbench": {
-    "version": "v2.0",
+    "version": "v3.0 (canonical architecture spec alignment)",
     "sourceFiles": [
       "docs/specifications/surfaces/role-workbench-package/IntegrateWise_Definitive_Role_Workbench_Mapping_Master.xlsx",
       "data/IntegrateWise_Tenant_Linked_Views_Schema_v2.0-36492b.xlsx"

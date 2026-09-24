@@ -16,6 +16,7 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
+    "prettier": "^3.4.2",
     "tsx": "^4.23.1",
     "typescript": "^5.5.0",
     "vitest": "^2.0.0"
