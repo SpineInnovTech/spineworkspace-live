@@ -412,6 +412,91 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
       additionalProperties: false,
     },
   }),
+  // ── Business Context tools (Phase 11) ──────────────────────────────────
+  defineTool({
+    name: "get_goals",
+    description:
+      "Get the organization's current goals, objectives, and priorities from the Business Context Spine.",
+    properties: { limit: { type: "integer", minimum: 1, maximum: 50 } },
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        goals: { type: "array", items: { type: "object" } },
+        count: { type: "integer" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_kpis",
+    description:
+      "Get current KPIs, targets, and business impact metrics from the Business Context Spine.",
+    properties: { limit: { type: "integer", minimum: 1, maximum: 50 } },
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        kpis: { type: "array", items: { type: "object" } },
+        count: { type: "integer" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_signals",
+    description:
+      "Get active signals, risks, and deviations requiring attention from the Business Context Spine.",
+    properties: {
+      status: { type: "string", enum: ["all", "active", "resolved", "acknowledged"] },
+      limit: { type: "integer", minimum: 1, maximum: 50 },
+    },
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        signals: { type: "array", items: { type: "object" } },
+        count: { type: "integer" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_work",
+    description:
+      "Get Work items — the primary coordination unit — from the Business Context Spine.",
+    properties: {
+      status: { type: "string", enum: ["all", "active", "blocked", "resolved"] },
+      limit: { type: "integer", minimum: 1, maximum: 50 },
+    },
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        work: { type: "array", items: { type: "object" } },
+        count: { type: "integer" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_evidence",
+    description:
+      "Get evidence and verification records supporting the current Business Context.",
+    properties: {
+      entity_id: { type: "string" },
+      limit: { type: "integer", minimum: 1, maximum: 50 },
+    },
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        evidence: { type: "array", items: { type: "object" } },
+        count: { type: "integer" },
+      },
+      additionalProperties: false,
+    },
+  }),
 ];
 
 /**
@@ -1753,6 +1838,98 @@ export async function dispatchBridgeTool(
           expires_at: approval.expires_at,
         },
       };
+    }
+    // ── Business Context dispatch (Phase 11) ─────────────────────────────
+    case "get_goals": {
+      const limit = Math.min(Number(rawArgs.limit) || 20, 50);
+      if (!env.DB) return { goals: [], count: 0, message: "Database not available" };
+      try {
+        const result = await env.DB.prepare(
+          "SELECT id, name, status, data, created_at, updated_at FROM spine_entities WHERE tenant_id = ? AND entity_type = 'goal' ORDER BY updated_at DESC LIMIT ?"
+        ).bind(actor.tenant_id, limit).all();
+        const goals = (result.results || []).map((row: Record<string, unknown>) => ({
+          id: row.id,
+          name: row.name,
+          status: row.status,
+          data: typeof row.data === "string" ? JSON.parse(row.data) : row.data,
+          updated_at: row.updated_at,
+        }));
+        return { goals, count: goals.length };
+      } catch (err) {
+        log.warn("get_goals failed", { error: String(err) });
+        return { goals: [], count: 0, message: "Query failed" };
+      }
+    }
+    case "get_kpis": {
+      const limit = Math.min(Number(rawArgs.limit) || 20, 50);
+      if (!env.DB) return { kpis: [], count: 0, message: "Database not available" };
+      try {
+        const result = await env.DB.prepare(
+          "SELECT id, name, status, data, created_at, updated_at FROM spine_entities WHERE tenant_id = ? AND entity_type = 'kpi' ORDER BY updated_at DESC LIMIT ?"
+        ).bind(actor.tenant_id, limit).all();
+        const kpis = (result.results || []).map((row: Record<string, unknown>) => ({
+          id: row.id,
+          name: row.name,
+          status: row.status,
+          data: typeof row.data === "string" ? JSON.parse(row.data) : row.data,
+          updated_at: row.updated_at,
+        }));
+        return { kpis, count: kpis.length };
+      } catch (err) {
+        log.warn("get_kpis failed", { error: String(err) });
+        return { kpis: [], count: 0, message: "Query failed" };
+      }
+    }
+    case "get_signals": {
+      const status = (typeof rawArgs.status === "string" ? rawArgs.status : "all") as "all" | "pending_review" | "approved";
+      const limit = Math.min(Number(rawArgs.limit) || 20, 50);
+      return signalList({ tenant_id: actor.tenant_id, status, limit }, env, log);
+    }
+    case "get_work": {
+      const limit = Math.min(Number(rawArgs.limit) || 20, 50);
+      if (!env.DB) return { work: [], count: 0, message: "Database not available" };
+      try {
+        const result = await env.DB.prepare(
+          "SELECT id, name, status, data, created_at, updated_at FROM spine_entities WHERE tenant_id = ? AND entity_type = 'work' ORDER BY updated_at DESC LIMIT ?"
+        ).bind(actor.tenant_id, limit).all();
+        const work = (result.results || []).map((row: Record<string, unknown>) => ({
+          id: row.id,
+          name: row.name,
+          status: row.status,
+          data: typeof row.data === "string" ? JSON.parse(row.data) : row.data,
+          updated_at: row.updated_at,
+        }));
+        return { work, count: work.length };
+      } catch (err) {
+        log.warn("get_work failed", { error: String(err) });
+        return { work: [], count: 0, message: "Query failed" };
+      }
+    }
+    case "get_evidence": {
+      const limit = Math.min(Number(rawArgs.limit) || 20, 50);
+      if (!env.DB) return { evidence: [], count: 0, message: "Database not available" };
+      try {
+        let query = "SELECT id, name, status, data, created_at, updated_at FROM spine_entities WHERE tenant_id = ? AND entity_type = 'execution_evidence'";
+        const params: unknown[] = [actor.tenant_id];
+        if (typeof rawArgs.entity_id === "string" && rawArgs.entity_id) {
+          query += " AND source_id = ?";
+          params.push(rawArgs.entity_id);
+        }
+        query += " ORDER BY updated_at DESC LIMIT ?";
+        params.push(limit);
+        const result = await env.DB.prepare(query).bind(...params).all();
+        const evidence = (result.results || []).map((row: Record<string, unknown>) => ({
+          id: row.id,
+          name: row.name,
+          status: row.status,
+          data: typeof row.data === "string" ? JSON.parse(row.data) : row.data,
+          updated_at: row.updated_at,
+        }));
+        return { evidence, count: evidence.length };
+      } catch (err) {
+        log.warn("get_evidence failed", { error: String(err) });
+        return { evidence: [], count: 0, message: "Query failed" };
+      }
     }
     case "store_in_spine": {
       const input = StoreSchema.parse(rawArgs);
