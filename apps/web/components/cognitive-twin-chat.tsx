@@ -1,160 +1,110 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Sparkles, Send, Bot, User } from "lucide-react";
+import { useState } from "react"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { MessageSquare, Sparkles, CheckCircle2, FileText, Lightbulb, Send } from "lucide-react"
 
-interface Message {
-  id: string;
-  role: "user" | "twin";
-  content: string;
-  timestamp: Date;
+interface CognitiveTwinChatProps {
+  className?: string
 }
 
-export function CognitiveTwinChat() {
-  const [messages, setMessages] = useState<Message[]>([
+export function CognitiveTwinChat({ className }: CognitiveTwinChatProps) {
+  const [input, setInput] = useState("")
+  const [messages, setMessages] = useState<Array<{ role: "user" | "assistant"; content: string }>>([
     {
-      id: "1",
-      role: "twin",
-      content:
-        "Hello! I am your Autonomous Twin. I'm actively observing workspace signals and ready to assist with actions, summaries, or sync workflows.",
-      timestamp: new Date(),
+      role: "assistant",
+      content: "Hello! I'm your Cognitive Twin. I can help you with questions, extract tasks, summarize content, and find connections across your workspace.",
     },
-  ]);
-  const [input, setInput] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  ])
 
   const handleSend = async () => {
-    if (!input.trim() || isLoading) return;
+    if (!input.trim()) return
 
-    const userMessage: Message = {
-      id: `user_${Date.now()}`,
-      role: "user",
-      content: input,
-      timestamp: new Date(),
-    };
+    const userMessage = input
+    setInput("")
+    setMessages((prev) => [...prev, { role: "user", content: userMessage }])
 
-    setMessages((prev) => [...prev, userMessage]);
-    const currentInput = input;
-    setInput("");
-    setIsLoading(true);
-
-    try {
-      const res = await fetch("/api/twin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "ask", query: currentInput }),
-      });
-
-      const data = (await res.json()) as any;
-      const twinMessage: Message = {
-        id: `twin_${Date.now()}`,
-        role: "twin",
-        content:
-          data?.response ||
-          data?.message ||
-          "Observation recorded. Actions and timeline have been updated across your Spine.",
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, twinMessage]);
-    } catch {
+    // Simulate AI response (in real app, call API)
+    setTimeout(() => {
       setMessages((prev) => [
         ...prev,
         {
-          id: `twin_${Date.now()}`,
-          role: "twin",
-          content: "Spine signal processed. Standing by for next command.",
-          timestamp: new Date(),
+          role: "assistant",
+          content: "I'm processing your request. In the full implementation, I'll retrieve context from The Spine, surface relevant insights, and propose actions.",
         },
-      ]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      ])
+    }, 1000)
+  }
 
   return (
-    <Card className="flex flex-col shadow-sm">
-      <CardHeader className="pb-3 border-b">
+    <Card className={cn("bg-gradient-to-br from-card to-card/95 border-border/50 shadow-lg", className)}>
+      <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 bg-primary/10 rounded-lg text-primary">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <div>
-              <CardTitle className="text-sm font-semibold">Autonomous Twin</CardTitle>
-              <CardDescription className="text-xs">Continuous OODA Assistant</CardDescription>
-            </div>
+            <MessageSquare className="h-5 w-5 text-primary" />
+            <CardTitle>Cognitive Twin</CardTitle>
           </div>
-          <Badge
-            variant="outline"
-            className="text-[10px] bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
-          >
-            ● Active
+          <Badge variant="outline" className="text-xs">
+            <Sparkles className="h-3 w-3 mr-1" />
+            Active
           </Badge>
         </div>
+        <CardDescription>Ask questions, get summaries, extract tasks, or draft content from your knowledge</CardDescription>
       </CardHeader>
-      <CardContent className="p-3 flex-1 flex flex-col gap-3">
-        <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1 text-xs">
-          {messages.map((m) => (
+      <CardContent className="space-y-4">
+        {/* Chat Messages */}
+        <div className="space-y-3 max-h-64 overflow-y-auto">
+          {messages.map((message, index) => (
             <div
-              key={m.id}
-              className={`flex gap-2 ${m.role === "user" ? "justify-end" : "justify-start"}`}
+              key={index}
+              className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
             >
-              {m.role === "twin" && (
-                <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center text-primary flex-shrink-0 mt-0.5">
-                  <Bot className="w-3 h-3" />
-                </div>
-              )}
               <div
-                className={`p-2.5 rounded-lg max-w-[85%] leading-relaxed ${
-                  m.role === "user"
-                    ? "bg-primary text-primary-foreground ml-auto"
+                className={`max-w-[80%] rounded-lg p-3 ${
+                  message.role === "user"
+                    ? "bg-primary text-primary-foreground"
                     : "bg-muted text-foreground"
                 }`}
               >
-                {m.content}
+                <p className="text-sm">{message.content}</p>
               </div>
-              {m.role === "user" && (
-                <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-muted-foreground flex-shrink-0 mt-0.5">
-                  <User className="w-3 h-3" />
-                </div>
-              )}
             </div>
           ))}
-          {isLoading && (
-            <div className="flex gap-2 items-center text-muted-foreground text-[11px]">
-              <Sparkles className="w-3 h-3 animate-spin text-primary" />
-              <span>Twin analyzing Spine...</span>
-            </div>
-          )}
         </div>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            handleSend();
-          }}
-          className="flex items-center gap-2 pt-1 border-t"
-        >
+        {/* Input */}
+        <div className="flex gap-2">
           <Input
-            placeholder="Ask your Twin or assign action..."
+            placeholder="Ask Cognitive Twin anything..."
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            className="h-8 text-xs flex-1"
+            onKeyDown={(e) => e.key === "Enter" && handleSend()}
+            className="flex-1"
           />
-          <Button
-            type="submit"
-            size="sm"
-            className="h-8 px-2.5"
-            disabled={isLoading || !input.trim()}
-          >
-            <Send className="w-3.5 h-3.5" />
+          <Button onClick={handleSend} size="icon">
+            <Send className="h-4 w-4" />
           </Button>
-        </form>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="flex gap-2 flex-wrap">
+          <Button variant="ghost" size="sm" className="text-xs">
+            <CheckCircle2 className="h-3 w-3 mr-1" />
+            Extract Tasks
+          </Button>
+          <Button variant="ghost" size="sm" className="text-xs">
+            <FileText className="h-3 w-3 mr-1" />
+            Summarize
+          </Button>
+          <Button variant="ghost" size="sm" className="text-xs">
+            <Lightbulb className="h-3 w-3 mr-1" />
+            Find Connections
+          </Button>
+        </div>
       </CardContent>
     </Card>
-  );
+  )
 }

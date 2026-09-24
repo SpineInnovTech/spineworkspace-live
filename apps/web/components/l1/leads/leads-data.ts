@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiFetch } from "@/lib/api-client";
 import { useSpineEntities } from "@/hooks/use-spine-entities";
-import type { Lead, LeadStage, CRMActivity } from "@/components/l1/domains/bizops/bizops-data";
+import type { Lead, LeadStage, CRMActivity } from "@/components/l1/bizops/bizops-data";
 
 export type { Lead, LeadStage, CRMActivity };
 
