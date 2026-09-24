@@ -590,6 +590,37 @@ architecture decisions
   - Boundary: non-default issuer/audience pair not exercised.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #196).
 
+- **[SPINE-AUTH / SPINE-UI]** Customer Zero authentication path wired
+  end-to-end in `apps/web`. Descope is the sole identity authority —
+  Okta, Microsoft Entra, Google, generic SAML/OIDC federate behind it —
+  and the browser no longer authors tenant identity: `/login` and
+  `/signup` embed the Descope `sign-up-or-in` flow and the manual
+  API-token + Tenant-ID login was removed. New `POST /api/auth/session`
+  validates the submitted credential server-side
+  (`createSdk().validateSession`) and sets the httpOnly `iw_session`
+  cookie, returning only `{authenticated, userId, returnTo}`;
+  `/auth/callback` exchanges the brokered `#token=` fragment through the
+  same route and ignores tenant claims in the URL. New `lib/session.ts`
+  promotes `iw_session`/`DS` cookies to `Authorization: Bearer` for all
+  server-side Gateway calls (projection route loader, `api/platform/*`
+  proxy, `api/workbench/connected-ecosystem`); `api/platform/*` dropped
+  the `iw_dev_token` Bearer fallback and browser-supplied `x-tenant-id`
+  and now fails closed 401. `proxy.ts` adds a session gate ahead of the
+  onboarding guard, active when `NEXT_PUBLIC_DESCOPE_PROJECT_ID` is
+  configured; `.env.example` documents `IW_GATEWAY_URL`;
+  `useConnectedEcosystem` reads the real BFF route; `packages/auth`
+  contract reconciled from stale Clerk language to Descope.
+  - Proof: session exchange, cookie, gates, and BFF verified against
+    `gateway.dev.integratewise.ai` with a management-minted Descope
+    session (garbage token → 401 `credential_rejected`, `/workspace`
+    without session → 307 to `/login`, connected-ecosystem → 200);
+    `tsc --noEmit` and ESLint clean on changed files.
+  - Boundary: interactive founder login through the Descope flow in a
+    real browser remains unverified; the deployed gateway returns
+    `PROJECTION_AUTHORITY_UNAVAILABLE` for `/api/v1/projections/profile`
+    (downstream binding issue, not auth).
+  - Evidence: merge commit `fcf48645` (PR #217).
+
 ### Removed
 
 - **[SPINE-OPS]** Committed `.expo` build artifacts deleted from
