@@ -325,6 +325,45 @@ export function SpineSelfOrganizingLanding() {
         </div>
       </section>
 
+      {/* ─── CHOOSE YOUR DOMAIN ──────────────────────────────────────── */}
+      <section className="border-b border-border">
+        <div className="max-w-6xl mx-auto px-6 py-16">
+          <h2 className="text-2xl font-bold text-foreground text-center mb-3">
+            Choose how you work
+          </h2>
+          <p className="text-center text-muted-foreground text-sm mb-10 max-w-xl mx-auto">
+            Each domain has its own landing experience. Same Workbench, same Spine, different projections.
+          </p>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+            {[
+              { slug: "account-success", label: "Account Success", icon: "🤝" },
+              { slug: "sales", label: "Sales", icon: "💼" },
+              { slug: "finance", label: "Finance", icon: "💳" },
+              { slug: "businessops", label: "Business Operations", icon: "⚙️" },
+              { slug: "revops", label: "Revenue Operations", icon: "📊" },
+              { slug: "marketing", label: "Marketing", icon: "📢" },
+              { slug: "productengineering", label: "Product & Engineering", icon: "🛠" },
+              { slug: "service", label: "Service & Support", icon: "🎧" },
+              { slug: "humanresources", label: "People / HR", icon: "👥" },
+              { slug: "legal", label: "Legal", icon: "⚖️" },
+              { slug: "founderops", label: "Founder Ops", icon: "🎯" },
+              { slug: "ops", label: "Operations", icon: "🔧" },
+              { slug: "personal", label: "Personal", icon: "🧠" },
+            ].map((d) => (
+              <Link
+                key={d.slug}
+                href={`/entry/${d.slug}`}
+                className="flex items-center gap-3 rounded-lg border border-border bg-card p-4 hover:border-primary/30 hover:bg-primary/5 transition-colors"
+              >
+                <span className="text-lg">{d.icon}</span>
+                <span className="text-sm font-medium text-foreground">{d.label}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ─── PLATFORM ────────────────────────────────────────────── */}
       <section id="platform" className="border-b border-border bg-muted/30">
         <div className="max-w-6xl mx-auto px-6 py-16">
