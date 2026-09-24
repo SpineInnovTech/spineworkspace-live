@@ -106,6 +106,29 @@ architecture decisions
   - Boundary: no fresh axe/screen-reader audit at consolidation.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #185).
 
+- **[SPINE-DOC / SPINE-UI]** Spreadsheet importer navigation emitter
+  reconciled with the committed generated nav — the generated-artifact ↔
+  importer drift recorded as a known tooling integrity gap. The emitter
+  now materializes the locked Two-Path structure byte-equal to
+  `packages/workbench-config/src/generated/navigation.ts` — Common,
+  Ecosystem, Platform, and `WORKBENCH_NAVIGATION_GROUPS` sections are
+  emitted in the canonical `/workspace/*` grouping, while role work
+  navigation (`WORK_NAVIGATION_BY_ROLE`) still derives from the view
+  registry. All emitted artifacts are run through repo prettier
+  (`resolveConfig` + `format`) before write/compare so generator output
+  and the checked tree can be byte-equal; `data/SPREADSHEET_VERSIONS.json`
+  bumped to `v3.0 (canonical architecture spec alignment)`, matching the
+  stamp the committed artifacts already carried.
+  - Proof: `pnpm run check:generated-spreadsheets` at merge `198933d9`
+    no longer lists `generated/navigation.ts` as stale — all four
+    artifacts were red before this change.
+  - Boundary: the check stays red on the three remaining artifacts
+    (`generated/roles.ts`, `generated/workbench-schema.ts`,
+    `generated/role-entity-coverage.ts`) — reconciliation is partial;
+    the `AGENTS.md` temporary drift guard rules are unchanged and still
+    apply.
+  - Evidence: merge commit `198933d9` (PR #215).
+
 ### Added
 
 - **[SPINE-OPS / SPINE-DOC]** DNS subdomain inventory reconciling live
