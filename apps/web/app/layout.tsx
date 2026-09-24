@@ -4,7 +4,6 @@ import { Analytics } from "@vercel/analytics/next";
 import { Toaster } from "@/components/ui/sonner";
 import { DescopeAuthProvider } from "@/components/providers/descope-auth-provider";
 import "./globals.css";
-import "./spine-theme.css";
 
 import { Inter, Geist_Mono, Source_Serif_4 } from "next/font/google";
 

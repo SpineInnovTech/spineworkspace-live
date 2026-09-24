@@ -86,6 +86,9 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(url);
     }
 
+    // Onboarding gate: always required for workspace routes, even in
+    // preview mode. The onboarding flow sets up identity, organization,
+    // role, and host connections — it works without Descope.
     const state = await decodeOnboardingState(request.cookies.get(ONBOARDING_COOKIE)?.value);
     if (!state || !state.completed) {
       const url = request.nextUrl.clone();
