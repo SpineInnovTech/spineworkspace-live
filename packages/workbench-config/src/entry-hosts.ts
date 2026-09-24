@@ -49,7 +49,6 @@ export const ENTRY_PROJECTION_LABELS = [
   "personal",
   "humanresources",
   "legal",
-  "brandstore",
   "book-of-records",
 ] as const;
 
@@ -79,6 +78,7 @@ export const RESERVED_ENTRY_LABELS = [
   "portfolio",
   "changelog",
   "blog",
+  "brandstore",
 ] as const;
 
 const reservedLabels: ReadonlySet<string> = new Set(RESERVED_ENTRY_LABELS);
