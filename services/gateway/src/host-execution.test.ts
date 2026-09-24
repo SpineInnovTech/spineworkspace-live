@@ -16,6 +16,8 @@ interface DbOptions {
   packages?: Row[];
   /** seeded outcome idempotency keys */
   outcomeKeys?: string[];
+  /** seeded spine_entities */
+  entities?: Row[];
   stateLog?: Row[];
 }
 
@@ -28,6 +30,7 @@ function createDb(options: DbOptions = {}) {
   const packages = [...(options.packages || [])];
   const outcomeKeys = new Set(options.outcomeKeys || []);
   const stateLog = [...(options.stateLog || [])];
+  const entities = [...(options.entities || [])];
   const inserted: { table: string; binds: unknown[] }[] = [];
 
   const stmt = (sql: string, binds: unknown[]) => ({
@@ -73,16 +76,32 @@ function createDb(options: DbOptions = {}) {
       if (sql.includes("FROM outcome_events") && sql.includes("idempotency_key")) {
         return outcomeKeys.has(String(binds[0])) ? { id: "dup" } : null;
       }
+      if (sql.includes("SELECT id FROM spine_entities WHERE id = ?")) {
+        return entities.find((e) => e.id === binds[0]) || null;
+      }
+      if (sql.includes("FROM spine_entities")) {
+        return (
+          entities.find(
+            (e) =>
+              e.tenant_id === binds[0] &&
+              e.entity_type === "work" &&
+              (e.id === binds[1] || e.source_id === binds[2])
+          ) || null
+        );
+      }
       return null;
     }),
     run: vi.fn(async () => {
       if (sql.includes("INSERT INTO handoff_packages")) {
+        // real binds: package_id, proposal_id, tenant_id, adapter_target,
+        // payload_json, state, idempotency_key, created_at, updated_at, expires_at
+        // ('customer_zero' tenant_class is a SQL literal)
         packages.push({
           package_id: binds[0],
           tenant_id: binds[2],
-          adapter_target: binds[4],
-          payload_json: binds[5],
-          state: binds[6],
+          adapter_target: binds[3],
+          payload_json: binds[4],
+          state: binds[5],
         });
       }
       if (sql.includes("INSERT INTO handoff_state_log")) {
@@ -97,6 +116,27 @@ function createDb(options: DbOptions = {}) {
       if (sql.includes("INSERT INTO outcome_events")) {
         outcomeKeys.add(String(binds[5]));
       }
+      if (sql.includes("INSERT INTO spine_entities")) {
+        // real binds: id, tenant_id, name, source_id, status, data,
+        // created_at, updated_at ('execution_evidence'/'execution' are literals)
+        entities.push({
+          id: binds[0],
+          tenant_id: binds[1],
+          entity_type: "execution_evidence",
+          name: binds[2],
+          source: "execution",
+          source_id: binds[3],
+          status: binds[4],
+          data: binds[5],
+        });
+      }
+      if (sql.includes("UPDATE spine_entities")) {
+        const entity = entities.find((e) => e.id === binds[3]);
+        if (entity) {
+          entity.status = binds[0];
+          entity.data = binds[1];
+        }
+      }
       inserted.push({ table: sql.slice(0, 60), binds });
       return { success: true };
     }),
@@ -110,7 +150,12 @@ function createDb(options: DbOptions = {}) {
     }),
     _packages: packages,
     _stateLog: stateLog,
-  } as unknown as D1Database & { _packages: Row[]; _stateLog: Row[] };
+    _entities: entities,
+  } as unknown as D1Database & {
+    _packages: Row[];
+    _stateLog: Row[];
+    _entities: Row[];
+  };
 }
 
 /** Managed-route fixture set matching the live Customer Zero estate. */
@@ -242,5 +287,155 @@ describe("Host execution route", () => {
     );
     expect(res?.status).toBe(409);
     expect(((await res!.json()) as { error: string }).error).toBe("host_executor_not_connected");
+  });
+
+  it("binds the named Work entity's real context into the package", async () => {
+    const db = createDb({
+      integrations: managedIntegrations,
+      connectedConnectors: connectedPermit,
+      entities: [
+        {
+          id: "ent_work_cz_production_health",
+          tenant_id: "tenant-cz",
+          entity_type: "work",
+          name: "Production Deployment Health",
+          status: "in_progress",
+          data: JSON.stringify({ finding: "Verification required", providers: ["github", "vercel"] }),
+        },
+      ],
+    });
+    const res = await routeHostExecutionRequest(
+      prepareRequest({
+        capabilities: ["repo.read"],
+        action: { kind: "deployment.drift.verify", target: "prod" },
+        work: { id: "ent_work_cz_production_health" },
+      }),
+      { DB: db },
+      actor
+    );
+    expect(res?.status).toBe(201);
+    const payload = JSON.parse(
+      String((db as unknown as { _packages: Row[] })._packages[0].payload_json)
+    );
+    expect(payload.work.id).toBe("ent_work_cz_production_health");
+    expect(payload.work.title).toBe("Production Deployment Health");
+    expect(payload.work.context.finding).toBe("Verification required");
+  });
+
+  it("rejects prepare when the named Work entity does not exist", async () => {
+    const db = createDb({ integrations: managedIntegrations, connectedConnectors: connectedPermit });
+    const res = await routeHostExecutionRequest(
+      prepareRequest({
+        capabilities: ["repo.read"],
+        action: { kind: "k", target: "t" },
+        work: { id: "ent_work_missing" },
+      }),
+      { DB: db },
+      actor
+    );
+    expect(res?.status).toBe(404);
+    expect(((await res!.json()) as { error: string }).error).toBe("work_not_found");
+  });
+
+  const executingPackage = {
+    package_id: "0300b68d-9c54-4514-993d-5c13a29f99db",
+    tenant_id: "tenant-cz",
+    adapter_target: "host:devin",
+    state: "EXECUTING",
+    payload_json: JSON.stringify({
+      action: { kind: "deployment.drift.verify", target: "prod" },
+      work: { id: "ent_work_cz_production_health" },
+      resolved_routes: [
+        { capabilityId: "repo.read", provider: "github" },
+        { capabilityId: "infrastructure.inspect", provider: "vercel" },
+      ],
+    }),
+  };
+
+  const workEntity = {
+    id: "ent_work_cz_production_health",
+    tenant_id: "tenant-cz",
+    entity_type: "work",
+    name: "Production Deployment Health",
+    status: "in_progress",
+    data: JSON.stringify({ finding: "Verification required" }),
+  };
+
+  function outcomeRequest(body: unknown): Request {
+    return new Request("https://gw/api/v1/handoff/outcome", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  }
+
+  it("reconciles outcome into execution_evidence + Work entity", async () => {
+    const db = createDb({
+      packages: [{ ...executingPackage }],
+      entities: [{ ...workEntity }],
+    });
+    const res = await routeHostExecutionRequest(
+      outcomeRequest({
+        handoff_id: executingPackage.package_id,
+        status: "partial",
+        source: "devin",
+        idempotency_key: "outcome-x1",
+        evidence: [{ kind: "drift.verdict", details: { matches_main: false } }],
+        reconciliation: {
+          finding: "Production deployment is unhealthy and not aligned with canonical main.",
+          work_status: "attention_required",
+        },
+      }),
+      { DB: db },
+      actor
+    );
+    expect(res?.status).toBe(200);
+    const body = (await res!.json()) as { package_state: string; evidence_entity: string };
+    expect(body.package_state).toBe("COMPLETED");
+    expect(body.evidence_entity).toMatch(/^ent_ev_/);
+
+    const entities = (db as unknown as { _entities: Row[] })._entities;
+    const ev = entities.find((e) => e.entity_type === "execution_evidence");
+    expect(ev).toBeTruthy();
+    const evData = JSON.parse(String(ev!.data));
+    expect(evData.work_id).toBe("ent_work_cz_production_health");
+    expect(evData.handoff_id).toBe(executingPackage.package_id);
+    expect(evData.host).toBe("devin");
+    expect(evData.providers).toEqual(["github", "vercel"]);
+    expect(ev!.status).toBe("needs_review");
+
+    const work = entities.find((e) => e.id === "ent_work_cz_production_health");
+    expect(work!.status).toBe("attention_required");
+    const workData = JSON.parse(String(work!.data));
+    expect(workData.finding).toContain("unhealthy");
+    expect(workData.evidence_refs).toContain(body.evidence_entity);
+    expect(workData.last_execution.handoff_id).toBe(executingPackage.package_id);
+    expect(workData.last_reconciled_at).toBeTruthy();
+  });
+
+  it("a successful execution alone does not resolve the Work", async () => {
+    const db = createDb({
+      packages: [{ ...executingPackage }],
+      entities: [{ ...workEntity }],
+    });
+    const res = await routeHostExecutionRequest(
+      outcomeRequest({
+        handoff_id: executingPackage.package_id,
+        status: "success",
+        source: "devin",
+        idempotency_key: "outcome-x2",
+        evidence: [],
+        reconciliation: { finding: "Deployment verified healthy" },
+      }),
+      { DB: db },
+      actor
+    );
+    expect(res?.status).toBe(200);
+    const work = (db as unknown as { _entities: Row[] })._entities.find(
+      (e) => e.id === "ent_work_cz_production_health"
+    );
+    // COMPLETED handoff ≠ resolved Work — it stays in_progress unless the
+    // reconciler explicitly reports a resolved finding.
+    expect(work!.status).toBe("in_progress");
   });
 });
