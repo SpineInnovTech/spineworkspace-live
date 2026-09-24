@@ -6,6 +6,7 @@
  * Spine SSOT infrastructure.
  */
 
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 
 export interface SpineState {
@@ -86,11 +87,91 @@ export interface ConnectedEcosystemIntegration {
   [key: string]: unknown;
 }
 
+export interface EcosystemEstateRoute {
+  routeId: string;
+  host: string;
+  accessSurface: string;
+  serverId: string;
+  routeStatus: string;
+  classification: string;
+  confidence?: number;
+  authBindingId?: string;
+  evidenceCount: number;
+}
+
+export interface EcosystemEstateAccount {
+  fingerprint: string | null;
+  displayName?: string;
+  accountType?: string;
+  confidence?: number;
+  ecosystemState?: string;
+  routes: EcosystemEstateRoute[];
+}
+
+export interface EcosystemEstateProvider {
+  id: string;
+  name: string;
+  category?: string;
+  declared: boolean;
+  accounts: EcosystemEstateAccount[];
+}
+
+export interface EcosystemEstateBinding {
+  id: string;
+  provider: string;
+  principalId: string;
+  externalAccountId?: string;
+  authType: string;
+  credentialOwner: string;
+  status: string;
+  hosts: string[];
+  routeCount: number;
+}
+
+export interface ConnectedEcosystemEstate {
+  generatedAt: string;
+  authoritySet: Record<string, unknown>[];
+  principals: string[];
+  bindingsByStatus: Record<string, number>;
+  routesByStatus: Record<string, number>;
+  providers: EcosystemEstateProvider[];
+  bindings: EcosystemEstateBinding[];
+}
+
+export interface ConnectedEcosystemData {
+  integrations: ConnectedEcosystemIntegration[];
+  routes?: unknown[];
+  estate?: ConnectedEcosystemEstate;
+}
+
+/**
+ * Live Connected Ecosystem read — same authenticated principal and tenant as
+ * the Workbench, resolved by the Gateway via the platform session cookie.
+ * Fails closed to an empty integration list when unauthenticated.
+ */
 export function useConnectedEcosystem(): {
-  data: { integrations: ConnectedEcosystemIntegration[] };
+  data: ConnectedEcosystemData;
+  loading: boolean;
   refetch: () => void;
 } {
-  return { data: { integrations: [] }, refetch: () => {} };
+  const [data, setData] = useState<ConnectedEcosystemData>({ integrations: [] });
+  const [loading, setLoading] = useState(true);
+  const load = useCallback(() => {
+    setLoading(true);
+    fetch("/api/workbench/connected-ecosystem")
+      .then((r) => (r.ok ? r.json() : { integrations: [] }))
+      .then((d) =>
+        setData(
+          d && typeof d === "object" && !Array.isArray(d)
+            ? (d as ConnectedEcosystemData)
+            : { integrations: [] }
+        )
+      )
+      .catch(() => setData({ integrations: [] }))
+      .finally(() => setLoading(false));
+  }, []);
+  useEffect(load, [load]);
+  return { data, loading, refetch: load };
 }
 
 export function useHydrateProjection<T = unknown>(

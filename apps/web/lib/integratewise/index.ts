@@ -4,13 +4,11 @@ export { IntegrateWiseClient, createClient, getClient } from "./client";
 // Auth
 export {
   getStoredSession,
-  storeSession,
+  establishSession,
   clearSession,
   isSessionValid,
   parseJwt,
-  getOAuthUrl,
-  extractAuthFromCallback,
-  refreshTokenIfNeeded,
+  extractSessionToken,
   type AuthSession,
 } from "./auth";
 

@@ -2,6 +2,7 @@ import type React from "react";
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Toaster } from "@/components/ui/sonner";
+import { DescopeAuthProvider } from "@/components/providers/descope-auth-provider";
 import "./globals.css";
 import "./spine-theme.css";
 
@@ -51,7 +52,8 @@ export default async function RootLayout({
 }>) {
   const clerkKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
-  // Conditionally wrap with Clerk only when the key is present
+  // Conditionally wrap with Clerk only when the key is present (legacy path —
+  // Descope is the canonical identity authority via DescopeAuthProvider).
   if (clerkKey) {
     const { ClerkProvider } = await import("@clerk/nextjs");
     const { PlatformProvider } = await import("@/lib/platform");
@@ -61,7 +63,7 @@ export default async function RootLayout({
         <PlatformProvider>
           <html lang="en" className={`${inter.variable} bg-background`}>
             <body className="font-sans antialiased">
-              {children}
+              <DescopeAuthProvider>{children}</DescopeAuthProvider>
               <Toaster />
               <Analytics />
             </body>
@@ -71,11 +73,12 @@ export default async function RootLayout({
     );
   }
 
-  // No Clerk key — render without auth wrappers so the UI is previewable
+  // Canonical path: Descope identity context around every surface. When the
+  // project id is unset the provider degrades to passthrough (preview mode).
   return (
     <html lang="en" className={`${inter.variable} bg-background`}>
       <body className="font-sans antialiased">
-        {children}
+        <DescopeAuthProvider>{children}</DescopeAuthProvider>
         <Toaster />
         <Analytics />
       </body>
