@@ -150,7 +150,7 @@ export async function GET() {
         ["~/.claude/skills"],
         ["~/.claude/plugins/installed_plugins.json"],
         ["~/.claude/agents"],
-        ["~/.claude.json"]
+        [] // ~/.claude.json is internal config, not an account registry
       ),
       discoverHost(
         "cursor", "ai-agent",
