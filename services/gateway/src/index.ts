@@ -59,6 +59,7 @@ import { mapDescopePrincipal, type DescopePrincipal, type VerifiedPrincipal } fr
 import { descopeCallback, descopeCallbackHealth } from "./descope-callback";
 import { routeWorkbenchCapabilityRequest } from "./workbench-capabilities";
 import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
+import { routeHostExecutionRequest } from "./host-execution";
 import {
   isPlatformDiscoveryPath,
   platformDiscoveryOptionsResponse,
@@ -2537,6 +2538,33 @@ const handler = {
         corsEcosystem.headers.set("Vary", "Origin");
         return corsEcosystem;
       }
+    }
+
+    // ─── Host Execution — governed action dispatch to a host plane ────────
+    // Managed connections are connectivity evidence; execution resolves a
+    // Host Execution Route (managed connection + authorized host executor +
+    // host-supported capability + policy) into a handoff package the host
+    // pulls, claims, executes, and reports outcomes against.
+    if (url.pathname.startsWith("/api/v1/handoff")) {
+      const hostExecutionResponse = await routeHostExecutionRequest(enrichedRequest, env, {
+        tenantId,
+        userId: user.id,
+        role: profile?.role || "member",
+      });
+      if (hostExecutionResponse) {
+        const corsHostExecution = new Response(
+          hostExecutionResponse.body,
+          hostExecutionResponse
+        );
+        corsHostExecution.headers.set("Access-Control-Allow-Origin", corsOrigin);
+        corsHostExecution.headers.set("Access-Control-Allow-Credentials", "true");
+        corsHostExecution.headers.set("Vary", "Origin");
+        return corsHostExecution;
+      }
+      return new Response(JSON.stringify({ error: "Unknown handoff endpoint" }), {
+        status: 404,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     // ─── Twin Handoff (POST /v1/twin/handoff) ─────────────────────────────
