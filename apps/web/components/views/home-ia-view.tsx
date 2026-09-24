@@ -17,7 +17,7 @@
  * get_evidence) are wired.
  */
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Target,
   TrendingUp,
@@ -205,6 +205,39 @@ export function HomeIAView() {
   const { department, profile } = useDepartment();
   const currentSlug = department?.slug || profile?.projectionId || "founder";
 
+  // Live Business Context from Spine Tools
+  const [liveData, setLiveData] = useState<{
+    goals: Goal[];
+    signals: Signal[];
+    work: WorkItem[];
+    source: "spine" | "empty";
+  } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/spine/business-context")
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled) return;
+        const bc = data.businessContext;
+        if (bc && data.source === "spine") {
+          setLiveData({
+            goals: bc.goals?.length ? bc.goals : null,
+            signals: bc.signals?.length ? bc.signals : null,
+            work: bc.work?.length ? bc.work : null,
+            source: "spine",
+          });
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  // Use live data when available, fall back to fixtures
+  const goals = liveData?.goals ?? GOALS;
+  const signals = liveData?.signals ?? SIGNALS;
+  const workItems = liveData?.work ?? WORK_ITEMS;
+
   const [promptInput, setPromptInput] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [messages, setMessages] = useState<
@@ -237,8 +270,8 @@ export function HomeIAView() {
     }, 800);
   };
 
-  const criticalSignals = SIGNALS.filter((s) => s.severity === "critical").length;
-  const activeWork = WORK_ITEMS.filter((w) => w.status !== "resolved").length;
+  const criticalSignals = signals.filter((s) => s.severity === "critical").length;
+  const activeWork = workItems.filter((w) => w.status !== "resolved").length;
 
   const renderRoleDashboard = () => {
     switch (currentSlug) {
@@ -283,7 +316,7 @@ export function HomeIAView() {
             {department?.name ?? "Executive"} — Business Context
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            {GOALS.length} goals · {criticalSignals} critical signals · {activeWork} active Work
+            {goals.length} goals · {criticalSignals} critical signals · {activeWork} active Work
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -303,7 +336,7 @@ export function HomeIAView() {
           {/* WHAT MATTERS — Goals / KPIs / Priorities */}
           <Section icon={Target} label="What matters">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {GOALS.map((goal) => (
+              {goals.map((goal) => (
                 <div
                   key={goal.id}
                   className="rounded-lg border bg-card p-4 space-y-2 hover:border-primary/30 transition-colors"
@@ -349,7 +382,7 @@ export function HomeIAView() {
           {/* ATTENTION — Signals / Risks / Deviations */}
           <Section icon={AlertTriangle} label="Attention">
             <div className="space-y-2">
-              {SIGNALS.map((signal) => {
+              {signals.map((signal) => {
                 const meta = SEVERITY_META[signal.severity];
                 const SignalIcon = meta.icon;
                 return (
@@ -384,7 +417,7 @@ export function HomeIAView() {
           {/* WORK — Active Work items */}
           <Section icon={FileText} label="Work">
             <div className="space-y-2">
-              {WORK_ITEMS.map((item) => {
+              {workItems.map((item) => {
                 const statusMeta = WORK_STATUS_META[item.status];
                 return (
                   <div
