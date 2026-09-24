@@ -87,7 +87,7 @@ export function NotificationCenter() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
+        <Button variant="ghost" size="icon" className="relative" aria-label="Notifications">
           <Bell className="h-[18px] w-[18px]" />
           {data.unreadCount > 0 && (
             <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
@@ -103,7 +103,12 @@ export function NotificationCenter() {
             {data.unreadCount > 0 && (
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon-sm" onClick={handleMarkAllRead}>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={handleMarkAllRead}
+                    aria-label="Mark all as read"
+                  >
                     <CheckCheck className="h-4 w-4" />
                   </Button>
                 </TooltipTrigger>
