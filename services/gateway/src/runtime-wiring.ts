@@ -20,11 +20,22 @@
 
 export type RuntimeWiringSource = "bootstrap" | "tenant_spine_config";
 
+/**
+ * Adapter families a configured route may belong to.
+ *
+ * - `nango`   — platform-owned provider connection, executable through Nango.
+ * - `managed` — host-owned connection projected via host-report. The route is
+ *               connectivity evidence (account, scope, health observed through
+ *               the host plane) and is deliberately NOT Nango-executable; the
+ *               execution path fails closed on it.
+ */
+export type RuntimeAdapter = "nango" | "managed";
+
 export interface RuntimeBindingConfiguration {
   /** Stable, server-owned contract identifier. */
   capabilityId: string;
   /** The isolated adapter family that owns provider-native execution. */
-  adapter: "nango";
+  adapter: RuntimeAdapter;
   /** Display/provider identity selected by configuration, never by a caller. */
   provider: string;
   /**
@@ -49,7 +60,7 @@ export interface CompiledRuntimeWiring {
 
 export interface CompiledRuntimeBinding {
   capabilityId: string;
-  adapter: "nango";
+  adapter: RuntimeAdapter;
   provider: string;
   providerConfigKeys: readonly string[];
 }
@@ -64,7 +75,7 @@ export interface RuntimeProviderRegistryEntry {
 
 export interface ResolvedRuntimeBinding {
   capabilityId: string;
-  adapter: "nango";
+  adapter: RuntimeAdapter;
   provider: string;
   providerConfigKey: string;
   connectionId: string;
@@ -144,6 +155,52 @@ export const BOOTSTRAP_WORKBENCH_RUNTIME_WIRING: RuntimeWiringConfiguration = Ob
       provider: "jira",
       providerConfigKeys: Object.freeze(["jira"]),
     }),
+    // Host-managed connectivity evidence. These bindings activate only from
+    // host-reported registry rows (`managed:` connection refs observed through
+    // a host plane such as Devin). They are connectivity routes — the governed
+    // execution path fails closed on the `managed` adapter.
+    Object.freeze({
+      capabilityId: "repo.read",
+      adapter: "managed" as const,
+      provider: "github",
+      providerConfigKeys: Object.freeze(["github"]),
+    }),
+    Object.freeze({
+      capabilityId: "repo.pr.read",
+      adapter: "managed" as const,
+      provider: "github",
+      providerConfigKeys: Object.freeze(["github"]),
+    }),
+    Object.freeze({
+      capabilityId: "infrastructure.inspect",
+      adapter: "managed" as const,
+      provider: "vercel",
+      providerConfigKeys: Object.freeze(["vercel"]),
+    }),
+    Object.freeze({
+      capabilityId: "db.branch.manage",
+      adapter: "managed" as const,
+      provider: "neon",
+      providerConfigKeys: Object.freeze(["neon"]),
+    }),
+    Object.freeze({
+      capabilityId: "identity.user.manage",
+      adapter: "managed" as const,
+      provider: "descope",
+      providerConfigKeys: Object.freeze(["descope"]),
+    }),
+    Object.freeze({
+      capabilityId: "connector.discover",
+      adapter: "managed" as const,
+      provider: "devin",
+      providerConfigKeys: Object.freeze(["devin"]),
+    }),
+    Object.freeze({
+      capabilityId: "action.execute",
+      adapter: "managed" as const,
+      provider: "devin",
+      providerConfigKeys: Object.freeze(["devin"]),
+    }),
   ]),
 });
 
@@ -195,7 +252,7 @@ export function compileRuntimeWiring(
     if (
       !capabilityId ||
       !provider ||
-      binding.adapter !== "nango" ||
+      (binding.adapter !== "nango" && binding.adapter !== "managed") ||
       providerConfigKeys.length === 0
     ) {
       throw new RuntimeWiringError("Runtime wiring contains an invalid capability binding.");
