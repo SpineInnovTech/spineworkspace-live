@@ -7,7 +7,7 @@
 //
 // Fixture data is clearly marked. No fabricated APIs.
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -171,12 +171,32 @@ const STATUS_META: Record<WorkStatus, { label: string; className: string }> = {
 export function MyWorkWorkbench({ destination }: { destination: ProjectionDestination }) {
   const [filter, setFilter] = useState<"all" | WorkKind>("all");
 
-  const filtered = filter === "all" ? WORK_ITEMS : WORK_ITEMS.filter((i) => i.kind === filter);
-  const criticalCount = WORK_ITEMS.filter((i) => i.priority === "critical").length;
-  const approvalsCount = WORK_ITEMS.filter((i) => i.kind === "approval").length;
+  // Live Work from Spine Tools
+  const [liveWork, setLiveWork] = useState<WorkItem[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/spine/business-context")
+      .then((r) => r.json())
+      .then((data) => {
+        if (cancelled) return;
+        const bc = data.businessContext;
+        if (bc?.work?.length && data.source === "spine") {
+          setLiveWork(bc.work);
+        }
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  const workItems = liveWork ?? WORK_ITEMS;
+
+  const filtered = filter === "all" ? workItems : workItems.filter((i) => i.kind === filter);
+  const criticalCount = workItems.filter((i) => i.priority === "critical").length;
+  const approvalsCount = workItems.filter((i) => i.kind === "approval").length;
 
   const FILTERS: { key: typeof filter; label: string }[] = [
-    { key: "all", label: `All · ${WORK_ITEMS.length}` },
+    { key: "all", label: `All · ${workItems.length}` },
     { key: "task", label: "Tasks" },
     { key: "approval", label: `Approvals · ${approvalsCount}` },
     { key: "queue", label: "Queue" },
