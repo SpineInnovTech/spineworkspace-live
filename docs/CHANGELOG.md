@@ -106,6 +106,21 @@ architecture decisions
   - Boundary: no fresh axe/screen-reader audit at consolidation.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #185).
 
+- **[SPINE-PROJ]** `spine_entities` D1 reads are schema-portable — the
+  table shape diverged across databases (cache/prod carry `source` +
+  `data`; test carries `source_tool`, no `data`), and the fallback
+  query's unconditional `source_tool` select threw `SQLITE_ERROR` on
+  every D1 read, leaving `workbench.entities` empty on gateway.dev.
+  The entity assembler now introspects `PRAGMA table_info` once per
+  assemble and aliases whichever source/data columns exist.
+  - Proof: `packages/projection-engine/src/assemblers/entity-assembler.ts`
+    on `main` resolves `source`/`source_tool`/`data` from introspected
+    columns; the gateway.dev failure mode is recorded in commit
+    `587ba23f`.
+  - Boundary: code-level fix verified against the landed diff; live
+    gateway.dev reads not re-exercised.
+  - Evidence: merge commit `5c7debe5` (PR #228).
+
 ### Added
 
 - **[SPINE-OPS / SPINE-DOC]** DNS subdomain inventory reconciling live
@@ -543,6 +558,38 @@ architecture decisions
     Zed is marked provisioned with gateway binding pending; shared/file/CLI
     roots do not have per-host gateway credentials.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #196).
+
+- **[SPINE-WORK / SPINE-TWIN / SPINE-UI]** Work detail + Twin proposal
+  seam on the canonical projected route. Selecting a Work entity under
+  `/workspace/work/{projectionId}/{view}` renders its governed Spine
+  state — objective, finding, evidence refs, last execution — plus the
+  bounded Twin proposal card: `POST /api/twin/propose` → human confirm
+  → `POST` the returned `prepare_body` to `/api/handoff/prepare` →
+  `GET /api/handoff/{id}/state` polling → projection re-read via
+  `router.refresh()`, so the card re-renders from the reconciled entity
+  rather than the handoff response (Spine remains the UI authority for
+  Work state). The Workbench BFF exposes the seam narrowly:
+  `POST /api/twin/propose` proxies the Gateway's
+  `/api/v1/twin/propose` with the session bearer forwarded, and the
+  `/api/handoff/*` proxy whitelists only `POST /prepare`,
+  `GET /pending`, and `GET /{id}/state` — host claim/outcome endpoints
+  stay host-side. Supporting the seam, the Operations manifest gains a
+  canonical `work` view (entity `work`, context-free; `preserve`
+  disposition), the BIZOPS assembler now assembles `work` +
+  `execution_evidence`, and the D1 read path carries the entity `data`
+  column (finding/evidence_refs/last_execution) into the projected
+  payload.
+  - Proof: `apps/web/components/projections/work-entity-detail.tsx`,
+    `apps/web/app/api/twin/propose/route.ts`, the method/path whitelist
+    in `apps/web/app/api/handoff/[...path]/route.ts`, the `work` view in
+    `apps/web/lib/projection-registry/work/operations.ts`, and `work` +
+    `execution_evidence` in the BIZOPS set in
+    `packages/projection-engine/src/assemblers/entity-assembler.ts` — all
+    present on `main`.
+  - Boundary: the live propose → confirm → outcome loop was not
+    exercised end-to-end through the deployed gateway; host-side claim
+    and outcome remain unproven from the browser surface by design.
+  - Evidence: merge commit `5c7debe5` (PR #228).
 
 ### Changed
 
