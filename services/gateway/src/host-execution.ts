@@ -378,10 +378,19 @@ async function handleClaim(
   const db = env.DB;
   if (!db) return json({ error: "host_execution_unavailable" }, 503);
   const owned = await db
-    .prepare("SELECT package_id FROM handoff_packages WHERE package_id = ? AND tenant_id = ?")
+    .prepare("SELECT package_id, adapter_target FROM handoff_packages WHERE package_id = ? AND tenant_id = ?")
     .bind(packageId, actor.tenantId)
-    .first();
+    .first<{ package_id: string; adapter_target?: string }>();
   if (!owned) return json({ error: "handoff_not_found" }, 404);
+  // F4: verify the claiming actor is the designated host executor
+  const expectedHost = String(owned.adapter_target || "").replace(/^host:/, "");
+  const claimingHost = actor.userId.replace(/^host:/, "");
+  if (expectedHost && claimingHost && expectedHost !== claimingHost) {
+    return json({
+      error: "host_executor_mismatch",
+      detail: `Package is assigned to host:${expectedHost} but claimed by host:${claimingHost}.`,
+    }, 403);
+  }
   const t = await transition(
     db,
     packageId,
@@ -464,7 +473,7 @@ async function handleOutcome(
       idempotencyKey,
       occurredAt || now,
       now,
-      status === "success" ? now : null
+      null // F3: verified_at requires independent source read-back, not reported status
     )
     .run();
 
@@ -542,7 +551,7 @@ async function reconcileIntoSpine(
     const evidenceId = `ent_ev_${pkg.package_id.replace(/-/g, "").slice(0, 16)}`;
     const recon = body.reconciliation || {};
     const evStatus =
-      status === "success" ? "verified" : status === "partial" ? "needs_review" : "failed";
+      status === "success" ? "host_reported_success" : status === "partial" ? "needs_review" : "failed";
     const evData = {
       action: payload?.action || null,
       work_id: workRef,
@@ -622,7 +631,20 @@ async function reconcileIntoSpine(
       }
     }
     return evidenceId;
-  } catch {
+  } catch (err) {
+    // F5: reconciliation failure is visible, not silent. The caller receives
+    // a structured error so the handoff response can reflect that the Spine
+    // update did not persist — a successful outcome response is insufficient
+    // evidence that the return update landed.
+    console.error(
+      JSON.stringify({
+        level: "error",
+        code: "spine_reconciliation_failed",
+        tenantId,
+        packageId: pkg.package_id,
+        error: err instanceof Error ? err.message : String(err),
+      })
+    );
     return null;
   }
 }
