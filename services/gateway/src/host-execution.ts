@@ -182,6 +182,7 @@ async function handlePrepare(
     capabilities?: string[];
     action?: { kind?: string; target?: string; params?: Record<string, unknown> };
     work?: { id?: string; title?: string };
+    context_refs?: string[];
     success_criteria?: string[];
   } | null;
   const capabilities = (body?.capabilities || [])
@@ -192,6 +193,30 @@ async function handlePrepare(
   const target = String(body?.action?.target || "").trim();
   if (capabilities.length === 0 || !kind || !target) {
     return json({ error: "capabilities[] + action.kind + action.target are required" }, 400);
+  }
+
+  // Work-context binding: a proposal that names a Work entity pulls its real
+  // Spine context into the package — Twin proposes from Work, the governed
+  // seam carries the bound context to the host.
+  let workContext: Record<string, unknown> | null = null;
+  const workRef = String(body?.work?.id || "").trim();
+  if (workRef) {
+    const entity = await db
+      .prepare(
+        `SELECT id, name, status, data FROM spine_entities
+          WHERE tenant_id = ? AND entity_type = 'work' AND (id = ? OR source_id = ?)`
+      )
+      .bind(actor.tenantId, workRef, workRef)
+      .first<{ id?: string; name?: string; status?: string; data?: string }>();
+    if (!entity) {
+      return json({ error: "work_not_found", detail: workRef }, 404);
+    }
+    workContext = {
+      id: entity.id,
+      title: entity.name,
+      status: entity.status,
+      context: safeParseJson(entity.data),
+    };
   }
 
   const runtime = await getActivatedWorkbenchRuntimeEvidence(db, actor.tenantId);
@@ -225,11 +250,14 @@ async function handlePrepare(
 
   const payload = {
     action: { kind, target, params: body?.action?.params || {} },
-    work: body?.work?.id
-      ? { id: body.work.id, title: body.work.title || null }
-      : body?.work?.title
-        ? { title: body.work.title }
-        : null,
+    work: workContext
+      ? workContext
+      : workRef
+        ? { id: workRef, title: body?.work?.title || null }
+        : body?.work?.title
+          ? { title: body.work.title }
+          : null,
+    context_refs: (body?.context_refs || []).map(String).slice(0, 20),
     resolved_routes: resolved.routes.map((r) => ({
       capabilityId: r.capabilityId,
       provider: r.provider,
@@ -380,6 +408,12 @@ async function handleOutcome(
     source?: string;
     idempotency_key?: string;
     occurred_at?: string;
+    /** Reconciler output — what this execution means for the bound Work. */
+    reconciliation?: {
+      finding?: string;
+      work_status?: "in_progress" | "attention_required" | "blocked" | "resolved";
+      evidence_label?: string;
+    };
   } | null;
 
   const handoffId = String(body?.handoff_id || "").trim();
@@ -395,9 +429,9 @@ async function handleOutcome(
   }
 
   const pkg = await db
-    .prepare("SELECT package_id, tenant_id, state FROM handoff_packages WHERE package_id = ?")
+    .prepare("SELECT package_id, tenant_id, state, payload_json FROM handoff_packages WHERE package_id = ?")
     .bind(handoffId)
-    .first<{ package_id: string; tenant_id: string; state: string }>();
+    .first<{ package_id: string; tenant_id: string; state: string; payload_json?: string }>();
   if (!pkg || pkg.tenant_id !== actor.tenantId) {
     return json({ error: "handoff_not_found" }, 404);
   }
@@ -434,6 +468,21 @@ async function handleOutcome(
     )
     .run();
 
+  // Spine reconciliation — the return loop projects execution into the entity
+  // store: an execution_evidence entity plus a reconciled update on the Work
+  // the package was bound to. Handoff COMPLETED ≠ work resolved; the finding
+  // determines what the Work means next.
+  const evidenceEntityId = await reconcileIntoSpine(
+    db,
+    actor.tenantId,
+    pkg,
+    { status, evidence: body?.evidence, reconciliation: body?.reconciliation },
+    status,
+    occurredAt || now,
+    idempotencyKey,
+    now
+  );
+
   // Org-memory staging proposal — the return loop writes a governed memory
   // candidate, never an approved fact.
   try {
@@ -455,7 +504,127 @@ async function handleOutcome(
     // org_memory columns vary across environments — memory proposal is best-effort
   }
 
-  return json({ package_state: target });
+  return json({ package_state: target, evidence_entity: evidenceEntityId });
+}
+
+/**
+ * Reconcile one outcome into Spine:
+ *
+ *   outcome → execution_evidence entity → update bound work entity
+ *
+ * The evidence entity is append-only and keyed deterministically by handoff
+ * package, so an idempotent retry cannot duplicate it. The work entity is
+ * mutated in place — status, finding, evidence refs, last execution — the
+ * projection layer reads the same entity the Workbench renders.
+ */
+async function reconcileIntoSpine(
+  db: D1Database,
+  tenantId: string,
+  pkg: { package_id: string; adapter_target?: string; payload_json?: string },
+  body: {
+    status?: string;
+    evidence?: { kind: string; url?: string; details?: Record<string, unknown> }[];
+    reconciliation?: { finding?: string; work_status?: string; evidence_label?: string };
+  },
+  status: string,
+  observedAt: string,
+  outcomeRef: string,
+  now: string
+): Promise<string | null> {
+  try {
+    const payload = safeParseJson(pkg.payload_json) as {
+      action?: { kind?: string; target?: string };
+      work?: { id?: string } | null;
+      resolved_routes?: { capabilityId: string; provider: string }[];
+    };
+    const workRef = payload?.work?.id || null;
+    const host = String(pkg.adapter_target || "").replace(/^host:/, "") || null;
+    const evidenceId = `ent_ev_${pkg.package_id.replace(/-/g, "").slice(0, 16)}`;
+    const recon = body.reconciliation || {};
+    const evStatus =
+      status === "success" ? "verified" : status === "partial" ? "needs_review" : "failed";
+    const evData = {
+      action: payload?.action || null,
+      work_id: workRef,
+      handoff_id: pkg.package_id,
+      host,
+      capabilities: (payload?.resolved_routes || []).map((r) => r.capabilityId),
+      providers: (payload?.resolved_routes || []).map((r) => r.provider),
+      status,
+      finding: recon.finding || null,
+      evidence: Array.isArray(body.evidence) ? body.evidence.slice(0, 50) : [],
+      observed_at: observedAt,
+      outcome_ref: outcomeRef,
+    };
+
+    const exists = await db
+      .prepare("SELECT id FROM spine_entities WHERE id = ?")
+      .bind(evidenceId)
+      .first();
+    if (!exists) {
+      await db
+        .prepare(
+          `INSERT INTO spine_entities
+             (id, tenant_id, entity_type, name, source, source_id, status, data, metadata, created_at, updated_at)
+           VALUES (?, ?, 'execution_evidence', ?, 'execution', ?, ?, ?, '{}', ?, ?)`
+        )
+        .bind(
+          evidenceId,
+          tenantId,
+          recon.evidence_label ||
+            `${payload?.action?.kind || "execution"} via ${host || "host"}`,
+          `evidence:${pkg.package_id}`,
+          evStatus,
+          JSON.stringify(evData),
+          now,
+          now
+        )
+        .run();
+    }
+
+    if (workRef) {
+      const work = await db
+        .prepare(
+          `SELECT id, status, data FROM spine_entities
+            WHERE tenant_id = ? AND entity_type = 'work' AND (id = ? OR source_id = ?)`
+        )
+        .bind(tenantId, workRef, workRef)
+        .first<{ id: string; status?: string; data?: string }>();
+      if (work) {
+        const data = safeParseJson(work.data) as Record<string, unknown>;
+        const refs = new Set<string>([
+          ...((data.evidence_refs as string[]) || []),
+          evidenceId,
+        ]);
+        const nextStatus =
+          recon.work_status ||
+          (status === "success"
+            ? "in_progress"
+            : status === "partial"
+              ? "attention_required"
+              : "blocked");
+        const nextData = {
+          ...data,
+          finding: recon.finding ?? data.finding ?? null,
+          evidence_refs: [...refs],
+          last_execution: {
+            handoff_id: pkg.package_id,
+            status,
+            host,
+            observed_at: observedAt,
+          },
+          last_reconciled_at: now,
+        };
+        await db
+          .prepare("UPDATE spine_entities SET status = ?, data = ?, updated_at = ? WHERE id = ?")
+          .bind(nextStatus, JSON.stringify(nextData), now, work.id)
+          .run();
+      }
+    }
+    return evidenceId;
+  } catch {
+    return null;
+  }
 }
 
 async function handleState(
