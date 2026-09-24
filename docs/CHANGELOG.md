@@ -544,6 +544,36 @@ architecture decisions
     roots do not have per-host gateway credentials.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #196).
 
+- **[SPINE-ECO / SPINE-EXEC / SPINE-GOV]** Host-managed adapter and the
+  Host Execution Route. `RuntimeAdapter` is now `nango | managed`:
+  host-reported connections (Devin first) activate into the Connected
+  Ecosystem as real connectivity evidence labeled
+  `Host-managed connection → Provider: X`, while the Nango
+  plan-prepare path fails closed on `managed` routes with
+  `capability_not_executable`. A managed connection becomes executable
+  only through the new handoff contract —
+  `POST /api/v1/handoff/prepare` resolves capabilities → managed
+  routes → an authorized host executor (a registry `metadata.host` row
+  that is itself an active managed connection) → a governance decision
+  (read-class capabilities auto-approve, write-class requires
+  approval); the host then pulls `GET /api/v1/handoff/pending`,
+  transitions APPROVED → EXECUTING via
+  `POST /api/v1/handoff/:id/claim`, reports terminal state through the
+  idempotent `POST /api/v1/handoff/outcome` (evidence staged to org
+  memory), and `GET /api/v1/handoff/:id/state` exposes the
+  reconciliation view — all served by the gateway directly on the
+  existing D1 tables `handoff_packages` / `handoff_state_log` /
+  `outcome_events`.
+  - Proof: 5 new host-execution unit tests (read auto-approve, write
+    gate, fail-closed ×3); the full prepare → claim → execute →
+    outcome → state loop was exercised live on the deployed gateway
+    with real JWT and real providers.
+  - Boundary: Workbench UI render under Platform → Connected Ecosystem
+    not verified (live app 402-blocked at merge); `managed` connections
+    remain connectivity evidence — they execute only via an authorized
+    host executor, never through Nango.
+  - Evidence: merge commit `85df1f35` (PR #220).
+
 ### Changed
 
 - **[SPINE-CAP]** `config/profiles/engineering.json` converted from the
