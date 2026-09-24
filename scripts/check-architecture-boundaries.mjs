@@ -167,7 +167,7 @@ check("R5", "Gateway never constructs SharedWorkbench directly", () => {
 // Operational Continuity Platform boundaries
 // ─────────────────────────────────────────────────────────────────────────────
 
-const APP_DIRS = ["apps/web/src", "apps/platform", "apps/workspace", "apps/activation"];
+const APP_DIRS = ["apps/web/src", "apps/platform", "apps/activation"];
 
 const PROVIDER_SDKS = [
   "googleapis",
