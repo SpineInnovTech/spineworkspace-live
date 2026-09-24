@@ -429,7 +429,7 @@ async function handleOutcome(
   }
 
   const pkg = await db
-    .prepare("SELECT package_id, tenant_id, state, payload_json FROM handoff_packages WHERE package_id = ?")
+    .prepare("SELECT package_id, tenant_id, state, adapter_target, payload_json FROM handoff_packages WHERE package_id = ?")
     .bind(handoffId)
     .first<{ package_id: string; tenant_id: string; state: string; payload_json?: string }>();
   if (!pkg || pkg.tenant_id !== actor.tenantId) {
