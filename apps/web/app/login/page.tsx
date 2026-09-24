@@ -3,12 +3,15 @@
 /**
  * Login page — Descope is the sole identity authority.
  *
- * When NEXT_PUBLIC_DESCOPE_PROJECT_ID is set, renders the Descope sign-in flow.
- * In preview mode (no Descope), redirects directly to onboarding so the full
- * flow Landing → Onboarding → Workspace works end-to-end.
+ * Every subdomain (sales, finance, account-success, etc.) uses this same
+ * login page. The entry domain context is preserved via the ?next= parameter.
  *
- * Every subdomain (auth, connector, platform, sales, etc.) uses this same
- * login page — the subdomain context is preserved via the ?next= parameter.
+ * Flow:
+ *   Descope configured → Descope widget → /api/auth/session → onboarding → workspace
+ *   Descope NOT configured → preview mode → redirect to onboarding
+ *
+ * The browser never supplies tenant identity. Tenant/workspace/role are
+ * resolved server-side from the verified credential.
  */
 
 import { Suspense, useEffect } from "react";
@@ -63,8 +66,11 @@ function LoginContent() {
         <div className="text-center text-sm text-muted-foreground space-y-2">
           <p>
             Don&apos;t have an account?{" "}
-            <Link href="/onboarding" className="text-primary hover:underline">
-              Start Workspace
+            <Link
+              href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`}
+              className="text-primary hover:underline"
+            >
+              Sign up
               <ArrowRight className="w-3 h-3 inline ml-1" />
             </Link>
           </p>

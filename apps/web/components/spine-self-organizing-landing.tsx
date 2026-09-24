@@ -165,7 +165,7 @@ export function SpineSelfOrganizingLanding() {
               Sign In
             </Link>
             <Link
-              href="/onboarding"
+              href="/login"
               className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
             >
               Start Workspace
@@ -197,7 +197,7 @@ export function SpineSelfOrganizingLanding() {
 
           <div className="mt-10 flex items-center justify-center gap-4">
             <Link
-              href="/onboarding"
+              href="/login"
               className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
             >
               Start Workspace
@@ -555,7 +555,7 @@ export function SpineSelfOrganizingLanding() {
                   ))}
                 </ul>
                 <Link
-                  href="/onboarding"
+                  href="/login"
                   className={cn(
                     "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors",
                     plan.highlighted
@@ -581,7 +581,7 @@ export function SpineSelfOrganizingLanding() {
             SpineWorkspace turns it into a self-organizing operational environment.
           </p>
           <Link
-            href="/onboarding"
+            href="/login"
             className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
           >
             Start Workspace
