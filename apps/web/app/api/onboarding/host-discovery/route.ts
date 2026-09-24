@@ -239,7 +239,11 @@ export async function GET() {
         });
       }
       for (const account of host.externalAccounts) {
-        const key = `github:${account}`;
+        // Group all gh-cli accounts under "github" provider
+        // The gh hosts.yml has keys like "github.com", "github.enterprise.com"
+        // Each key represents a GitHub host, not a separate provider
+        const provider = host.id === "gh-cli" ? "github" : host.id;
+        const key = `${provider}:${account}`;
         if (!externalAccountMap.has(key)) externalAccountMap.set(key, new Set());
         externalAccountMap.get(key)!.add(host.id);
       }
