@@ -165,7 +165,7 @@ export class EntityAssembler {
         "PRAGMA table_info(spine_entities)"
       ).all();
       const columns = new Set(
-        (tableInfo.results || []).map((c: any) => c.name as string)
+        (tableInfo.results || []).map((c: { name: string }) => c.name)
       );
       const sourceCol = columns.has("source_tool")
         ? "source_tool"
