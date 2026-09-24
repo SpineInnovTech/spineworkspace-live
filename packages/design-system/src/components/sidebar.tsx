@@ -105,7 +105,7 @@ export function Sidebar({ onSearchClick: _onSearchClick, onAIClick }: SidebarPro
       <Link
         href={href}
         className={cn(
-          "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors",
+          "flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
           isActive(href)
             ? "bg-sidebar-accent text-sidebar-accent-foreground"
             : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground"
@@ -140,8 +140,10 @@ export function Sidebar({ onSearchClick: _onSearchClick, onAIClick }: SidebarPro
         <div>
           <button
             onClick={() => setCrmOpen(!crmOpen)}
+            aria-expanded={crmOpen}
+            aria-controls="sidebar-crm-menu"
             className={cn(
-              "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors",
+              "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
               pathname.startsWith("/leads") || pathname === "/pipeline" || pathname === "/deals"
                 ? "bg-sidebar-accent text-sidebar-accent-foreground"
                 : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground"
@@ -153,31 +155,34 @@ export function Sidebar({ onSearchClick: _onSearchClick, onAIClick }: SidebarPro
             </span>
             {crmOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
           </button>
-          {crmOpen && (
-            <div className="ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4">
-              {crmItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
-                    isActive(item.href)
-                      ? "text-sidebar-primary font-medium"
-                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground"
-                  )}
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </div>
-          )}
+          <div
+            id="sidebar-crm-menu"
+            className={cn("ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4", !crmOpen && "hidden")}
+          >
+            {crmItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                  isActive(item.href)
+                    ? "text-sidebar-primary font-medium"
+                    : "text-sidebar-foreground/60 hover:text-sidebar-foreground"
+                )}
+              >
+                {item.name}
+              </Link>
+            ))}
+          </div>
         </div>
 
         <div>
           <button
             onClick={() => setMarketingOpen(!marketingOpen)}
+            aria-expanded={marketingOpen}
+            aria-controls="sidebar-marketing-menu"
             className={cn(
-              "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors",
+              "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
               pathname.startsWith("/content") || pathname === "/campaigns"
                 ? "bg-sidebar-accent text-sidebar-accent-foreground"
                 : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground"
@@ -193,24 +198,25 @@ export function Sidebar({ onSearchClick: _onSearchClick, onAIClick }: SidebarPro
               <ChevronRight className="h-4 w-4" />
             )}
           </button>
-          {marketingOpen && (
-            <div className="ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4">
-              {marketingItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
-                    isActive(item.href)
-                      ? "text-sidebar-primary font-medium"
-                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground"
-                  )}
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </div>
-          )}
+          <div
+            id="sidebar-marketing-menu"
+            className={cn("ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4", !marketingOpen && "hidden")}
+          >
+            {marketingItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                  isActive(item.href)
+                    ? "text-sidebar-primary font-medium"
+                    : "text-sidebar-foreground/60 hover:text-sidebar-foreground"
+                )}
+              >
+                {item.name}
+              </Link>
+            ))}
+          </div>
         </div>
 
         {renderLink("/products", <ShoppingBag className="h-5 w-5" />, "Products")}
@@ -220,8 +226,10 @@ export function Sidebar({ onSearchClick: _onSearchClick, onAIClick }: SidebarPro
         <div>
           <button
             onClick={() => setClientsOpen(!clientsOpen)}
+            aria-expanded={clientsOpen}
+            aria-controls="sidebar-clients-menu"
             className={cn(
-              "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors",
+              "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
               pathname.startsWith("/clients") ||
                 pathname === "/sessions" ||
                 pathname === "/projects"
@@ -239,24 +247,25 @@ export function Sidebar({ onSearchClick: _onSearchClick, onAIClick }: SidebarPro
               <ChevronRight className="h-4 w-4" />
             )}
           </button>
-          {clientsOpen && (
-            <div className="ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4">
-              {clientItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors",
-                    isActive(item.href)
-                      ? "text-sidebar-primary font-medium"
-                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground"
-                  )}
-                >
-                  {item.name}
-                </Link>
-              ))}
-            </div>
-          )}
+          <div
+            id="sidebar-clients-menu"
+            className={cn("ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4", !clientsOpen && "hidden")}
+          >
+            {clientItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                  isActive(item.href)
+                    ? "text-sidebar-primary font-medium"
+                    : "text-sidebar-foreground/60 hover:text-sidebar-foreground"
+                )}
+              >
+                {item.name}
+              </Link>
+            ))}
+          </div>
         </div>
 
         {renderLink("/tasks", <FolderKanban className="h-5 w-5" />, "Tasks")}
@@ -264,8 +273,10 @@ export function Sidebar({ onSearchClick: _onSearchClick, onAIClick }: SidebarPro
         <div>
           <button
             onClick={() => setKnowledgeOpen(!knowledgeOpen)}
+            aria-expanded={knowledgeOpen}
+            aria-controls="sidebar-knowledge-menu"
             className={cn(
-              "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors",
+              "flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
               pathname.startsWith("/knowledge")
                 ? "bg-sidebar-accent text-sidebar-accent-foreground"
                 : "text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground"
@@ -281,28 +292,29 @@ export function Sidebar({ onSearchClick: _onSearchClick, onAIClick }: SidebarPro
               <ChevronRight className="h-4 w-4" />
             )}
           </button>
-          {knowledgeOpen && (
-            <div className="ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4 max-h-80 overflow-y-auto">
-              {knowledgeBaseItems.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors",
-                      pathname === item.href
-                        ? "text-sidebar-primary font-medium"
-                        : "text-sidebar-foreground/60 hover:text-sidebar-foreground"
-                    )}
-                  >
-                    <Icon className="h-3.5 w-3.5 flex-shrink-0" />
-                    <span className="truncate">{item.name}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
+          <div
+            id="sidebar-knowledge-menu"
+            className={cn("ml-8 mt-1 space-y-0.5 border-l border-sidebar-border pl-4 max-h-80 overflow-y-auto", !knowledgeOpen && "hidden")}
+          >
+            {knowledgeBaseItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "flex items-center gap-2 px-3 py-2 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
+                    pathname === item.href
+                      ? "text-sidebar-primary font-medium"
+                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground"
+                  )}
+                >
+                  <Icon className="h-3.5 w-3.5 flex-shrink-0" />
+                  <span className="truncate">{item.name}</span>
+                </Link>
+              );
+            })}
+          </div>
         </div>
 
         {renderLink("/data-sources", <Database className="h-5 w-5" />, "Data Sources")}
@@ -310,7 +322,7 @@ export function Sidebar({ onSearchClick: _onSearchClick, onAIClick }: SidebarPro
 
         <button
           onClick={onAIClick}
-          className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground transition-colors w-full text-left"
+          className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-sidebar-foreground/70 hover:bg-sidebar-muted hover:text-sidebar-foreground transition-colors w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
         >
           <Bot className="h-5 w-5" />
           AI Assistant
