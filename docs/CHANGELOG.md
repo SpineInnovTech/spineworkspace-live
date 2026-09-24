@@ -544,6 +544,36 @@ architecture decisions
     roots do not have per-host gateway credentials.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #196).
 
+- **[SPINE-TWIN / SPINE-GOV]** `POST /api/v1/twin/propose` — the
+  contextual Twin proposer surface. Given a `work_id`, the gateway
+  loads the Work spine entity (tenant-scoped, `entity_type='work'`,
+  by id or `source_id`; 404 `work_not_found` when absent) and derives
+  a bounded action from Spine state only: an explicit
+  `data.proposed_action` authored in Spine always wins, otherwise a
+  `deployment.drift.verify` action is inferred when the Work's
+  providers/objective carry deployment context; when nothing
+  executable can be derived the route returns `proposal: null` with
+  `no_executable_proposal` rather than fabricating. Every requested
+  capability is bound against the activated workbench manifest —
+  unrouted capabilities are dropped and reported — and the proposal
+  is classified `auto_read` only when all resolved routes are managed
+  read-class, otherwise `requires_approval`. The response carries the
+  Work context, resolved routes, a rationale built from `data.finding`
+  and `data.last_execution` continuity, and a `prepare_body` shaped
+  exactly for `POST /api/v1/handoff/prepare` — Twin proposes; the
+  existing governed seam executes only on confirm.
+  - Proof: `services/gateway/src/twin-proposal.ts` and its
+    `twin-proposal.test.ts` (4 tests — managed-capability binding,
+    404 on unknown work, no-fabrication null, write-class →
+    `requires_approval`) present on `main`; route registered in
+    `services/gateway/src/index.ts` behind the tenant/user actor
+    context.
+  - Boundary: proposing does not execute — no live confirm → prepare
+    → outcome loop exercised through this surface; action inference
+    is deliberately narrow (explicit `proposed_action` or
+    deployment-context inference only).
+  - Evidence: merge commit `c964dcee` (PR #226).
+
 ### Changed
 
 - **[SPINE-CAP]** `config/profiles/engineering.json` converted from the
