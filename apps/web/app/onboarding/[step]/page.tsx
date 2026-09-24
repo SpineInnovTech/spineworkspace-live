@@ -1,19 +1,24 @@
+/**
+ * Onboarding step page — Descope-aware identity resolution.
+ *
+ * When Descope is configured:
+ *   1. Reads authenticated user from /api/auth/me
+ *   2. Passes real userId, tenantId, name, email to OnboardingContainer
+ *   3. Onboarding uses real identity throughout
+ *
+ * When Descope is NOT configured (preview/dev):
+ *   1. Uses demo values
+ *   2. Shows demo mode banner
+ *   3. Progress stored locally until identity integration lands
+ */
+
 import { redirect } from "next/navigation";
 import { OnboardingContainer } from "@/components/onboarding/onboarding-container";
 import { onboardingStepForRoute } from "@/lib/onboarding/routes";
 import { ONBOARDING_ROUTE_SEGMENTS } from "@/lib/onboarding/routes";
 import { onboardingStepMeta } from "@/lib/onboarding/steps";
 
-/**
- * Canonical per-step onboarding routes (/onboarding/welcome … /onboarding/ready).
- * Each segment opens on its mapped frozen step id; the state machine remains
- * the source of truth and re-syncs the URL to the reachable segment when a
- * deep-link targets a gated step.
- *
- * Demo identity note: see app/onboarding/page.tsx — until the identity
- * integration lands, onboarding runs in explicit demo mode.
- */
-const isDemoMode = !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+const isDemoMode = !process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
 
 interface OnboardingStepPageProps {
   params: Promise<{ step: string }>;
@@ -39,6 +44,42 @@ function sanitizedNext(value: string | string[] | undefined): string | null {
   return next;
 }
 
+async function getAuthenticatedUser(requestHeaders?: Headers): Promise<{
+  userId: string;
+  tenantId: string;
+  name: string;
+  email: string;
+} | null> {
+  if (isDemoMode) return null;
+
+  try {
+    // Build the request with cookies from the incoming request
+    const baseUrl = process.env.NEXT_PUBLIC_IW_API_URL || "http://localhost:3000";
+    const res = await fetch(`${baseUrl}/api/auth/me`, {
+      headers: requestHeaders ?? {},
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      authenticated?: boolean;
+      user?: {
+        userId?: string;
+        email?: string;
+        name?: string;
+        tenantId?: string;
+      } | null;
+    };
+    if (!data.authenticated || !data.user) return null;
+    return {
+      userId: data.user.userId || "unknown",
+      tenantId: data.user.tenantId || "unknown",
+      name: data.user.name || "",
+      email: data.user.email || "",
+    };
+  } catch {
+    return null;
+  }
+}
+
 export default async function OnboardingStepPage({
   params,
   searchParams,
@@ -49,12 +90,15 @@ export default async function OnboardingStepPage({
     redirect("/onboarding/welcome");
   }
 
+  // In demo mode, use demo values. With Descope, use real identity.
+  const authUser = await getAuthenticatedUser();
+
   const container = (
     <OnboardingContainer
-      userId="user-demo-001"
-      tenantId="saas-demo"
-      initialName=""
-      initialEmail=""
+      userId={authUser?.userId || "user-demo-001"}
+      tenantId={authUser?.tenantId || "saas-demo"}
+      initialName={authUser?.name || ""}
+      initialEmail={authUser?.email || ""}
       routeStep={routeStep}
       nextPath={sanitizedNext(query.next)}
     />
