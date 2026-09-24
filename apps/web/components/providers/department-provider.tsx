@@ -112,10 +112,63 @@ export function DepartmentProvider({
       };
     }
 
-    if (!departmentSlug)
+    if (!departmentSlug) {
+      // No projection hint available (preview/dev mode or common workspace):
+      // provide a default profile with the canonical sidebar structure.
+      if (current) {
+        const common = [
+          { id: "home", label: "Home", href: "/workspace/home", group: "home" },
+          { id: "my-work", label: "My Work", href: "/workspace/my-work", group: "my-work" },
+          { id: "inbox", label: "Inbox", href: "/workspace/inbox", group: "my-work" },
+          { id: "tasks", label: "Tasks", href: "/workspace/tasks", group: "my-work" },
+          { id: "queue", label: "My Queue", href: "/workspace/queue", group: "my-work" },
+          { id: "approvals", label: "Approvals", href: "/workspace/approvals", group: "my-work" },
+          { id: "notifications", label: "Notifications", href: "/workspace/notifications", group: "my-work" },
+          { id: "recent-work", label: "Recent Work", href: "/workspace/recent-work", group: "my-work" },
+          { id: "favorites", label: "Favorites", href: "/workspace/favorites", group: "my-work" },
+          { id: "activity-feed", label: "Activity", href: "/workspace/communications/activity", group: "communications" },
+          { id: "email", label: "Email", href: "/workspace/communications/email", group: "communications" },
+          { id: "calendar", label: "Calendar", href: "/workspace/communications/calendar", group: "communications" },
+          { id: "meetings", label: "Meetings", href: "/workspace/communications/meetings", group: "communications" },
+          { id: "chat", label: "Chat", href: "/workspace/communications/chat", group: "communications" },
+          { id: "calls", label: "Calls", href: "/workspace/communications/calls", group: "communications" },
+          { id: "documents-shared", label: "Shared Documents", href: "/workspace/communications/documents", group: "communications" },
+          { id: "notes", label: "Notes", href: "/workspace/personal/notes", group: "personal" },
+          { id: "knowledge-base", label: "Knowledge", href: "/workspace/personal/knowledge", group: "personal" },
+          { id: "brainstorming", label: "Brainstorming", href: "/workspace/personal/brainstorming", group: "personal" },
+          { id: "activity", label: "Activity", href: "/workspace/personal/activity", group: "personal" },
+        ];
+        const platform = [
+          { id: "connected-ecosystem", label: "Connected Ecosystem", href: "/platform/connectors", group: "platform" },
+          { id: "integration-manager", label: "Integration Manager", href: "/platform/connectors", group: "platform" },
+          { id: "connector-marketplace", label: "Connector Marketplace", href: "/platform/marketplace", group: "platform" },
+          { id: "capability-manager", label: "Capability Manager", href: "/platform/capabilities", group: "platform" },
+          { id: "mcp-pool", label: "MCP Pool", href: "/platform/mcp", group: "platform" },
+          { id: "governance", label: "Governance", href: "/platform/governance", group: "platform" },
+        ];
+        const workItems = [
+          { id: "founder-workbench", label: "Founder / Executive", path: "founder/dashboard", kind: "dashboard" as const, entity: "account", description: "Executive overview" },
+        ];
+        setProfile({
+          status: "configured",
+          projectionId: "founder" as any,
+          dimensions: {} as any,
+          navigation: { common, work: workItems, ecosystem: [], platform },
+          selectedView: workItems[0],
+          fieldVisibility: [],
+          contextLimits: {} as any,
+          capabilities: [],
+          skills: [],
+          agents: [],
+          workflows: [],
+          pipelines: [],
+          interactionPolicy: { placement: "contextual", twinState: "silent", controls: [] } as any,
+        });
+      }
       return () => {
         current = false;
       };
+    }
 
     const requestedView = pathname.replace(/^\/+|\/+$/g, "").replace(/^workspace\/work\//, "");
     void profileClient
