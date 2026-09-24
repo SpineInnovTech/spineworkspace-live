@@ -61,6 +61,7 @@ import { descopeCallback, descopeCallbackHealth } from "./descope-callback";
 import { routeWorkbenchCapabilityRequest } from "./workbench-capabilities";
 import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
 import { routeHostExecutionRequest } from "./host-execution";
+import { routeTwinProposalRequest } from "./twin-proposal";
 import {
   isPlatformDiscoveryPath,
   platformDiscoveryOptionsResponse,
@@ -2569,6 +2570,31 @@ const handler = {
         return corsHostExecution;
       }
       return new Response(JSON.stringify({ error: "Unknown handoff endpoint" }), {
+        status: 404,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
+    // ─── Twin Proposal — contextual proposer over Work + connected estate ──
+    // Returns a bounded proposal whose prepare_body feeds the governed
+    // /api/v1/handoff/prepare seam. Twin proposes; the human confirms.
+    if (url.pathname === "/api/v1/twin/propose") {
+      const twinProposalResponse = await routeTwinProposalRequest(enrichedRequest, env, {
+        tenantId,
+        userId: user.id,
+        role: profile?.role || "member",
+      });
+      if (twinProposalResponse) {
+        const corsTwinProposal = new Response(
+          twinProposalResponse.body,
+          twinProposalResponse
+        );
+        corsTwinProposal.headers.set("Access-Control-Allow-Origin", corsOrigin);
+        corsTwinProposal.headers.set("Access-Control-Allow-Credentials", "true");
+        corsTwinProposal.headers.set("Vary", "Origin");
+        return corsTwinProposal;
+      }
+      return new Response(JSON.stringify({ error: "Unknown twin endpoint" }), {
         status: 404,
         headers: { "Content-Type": "application/json" },
       });
