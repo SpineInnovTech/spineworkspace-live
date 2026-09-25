@@ -198,9 +198,29 @@ export async function verifyJWT(
     }
 
     // RS256 verification
+    // Fetch Descope's public key when issuer is Descope
+    let verificationKey = publicJwkOverride || PUBLIC_JWK;
+    if (payload.iss && payload.iss.includes("descope")) {
+      try {
+        const projectId = payload.iss.split("/apps/")[1]?.split("/")[0];
+        if (projectId) {
+          const jwksUrl = `https://api.descope.com/${projectId}/.well-known/jwks.json`;
+          const jwksResponse = await fetch(jwksUrl);
+          if (jwksResponse.ok) {
+            const jwks = await jwksResponse.json() as { keys: JsonWebKey[] };
+            if (jwks.keys?.length > 0) {
+              verificationKey = jwks.keys[0];
+            }
+          }
+        }
+      } catch {
+        // Fallback to default key
+      }
+    }
+
     const cryptoKey = await crypto.subtle.importKey(
       "jwk",
-      publicJwkOverride || PUBLIC_JWK,
+      verificationKey,
       { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
       false,
       ["verify"]
