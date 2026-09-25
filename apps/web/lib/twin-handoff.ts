@@ -9,3 +9,6 @@ export function openAIWorkbench(context?: TwinHandoffContext) {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new CustomEvent(TWIN_CONTEXT_EVENT, { detail: context ?? {} }));
 }
+
+/** @alias openAIWorkbench — consumers may import either name */
+export const openTwinWorkbench = openAIWorkbench;
