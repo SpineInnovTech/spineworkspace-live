@@ -14,12 +14,57 @@
  * resolved server-side from the verified credential.
  */
 
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, FlaskConical } from "lucide-react";
 import Link from "next/link";
 import { DescopeSignIn } from "@/components/auth/descope-flow";
+
+/**
+ * Demo Login Button — development only.
+ * Calls /api/auth/demo-login to create a demo session.
+ */
+function DemoLoginButton({ entryDomain, resolvedNext }: { entryDomain: string | null; resolvedNext?: string }) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+
+  const handleDemoLogin = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/demo-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entryDomain, returnTo: resolvedNext }),
+      });
+      const data = await res.json();
+      if (data.authenticated) {
+        router.replace(data.returnTo || "/workspace/home");
+      }
+    } catch (err) {
+      console.error("Demo login failed:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="text-center space-y-2">
+      <p className="text-xs text-amber-600 font-medium">Development Mode</p>
+      <button
+        onClick={handleDemoLogin}
+        disabled={loading}
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-amber-500/50 bg-amber-500/10 text-sm font-medium text-amber-700 hover:bg-amber-500/20 transition disabled:opacity-50"
+      >
+        {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FlaskConical className="w-4 h-4" />}
+        Demo Login{entryDomain ? ` (${entryDomain})` : ""}
+      </button>
+      <p className="text-[10px] text-muted-foreground">
+        Gateway validates on every request — this only sets a local session cookie
+      </p>
+    </div>
+  );
+}
 
 function LoginContent() {
   const searchParams = useSearchParams();
@@ -67,6 +112,13 @@ function LoginContent() {
         <Card className="p-6">
           <DescopeSignIn next={resolvedNext} />
         </Card>
+
+        {/* Demo login — development only */}
+        {process.env.NODE_ENV !== "production" && (
+          <Card className="p-4 border-dashed border-amber-500/50">
+            <DemoLoginButton entryDomain={entryDomain} resolvedNext={resolvedNext} />
+          </Card>
+        )}
 
         <div className="text-center text-sm text-muted-foreground space-y-2">
           <p>
