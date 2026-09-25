@@ -845,6 +845,112 @@ export function DomainViewShell({
               emptyBlockData("Twin controls")
             );
           }
+          case "business-context": {
+            // Derive business context from entities and signals
+            const goalEntities = entities.filter(e => e.entity_type === "goal" || e.entity_type === "objective");
+            const kpiEntities = entities.filter(e => e.entity_type === "kpi" || e.entity_type === "metric");
+            const highSignals = payload.workbench.signals.filter(s => s.severity === "critical" || s.severity === "high");
+            const hasContext = goalEntities.length || kpiEntities.length || highSignals.length;
+            return hasContext ? (
+              <div className="space-y-2">
+                {goalEntities.length > 0 && (
+                  <div>
+                    <span className="text-[10px] uppercase text-muted-foreground">Goals</span>
+                    {goalEntities.slice(0, 3).map((g) => (
+                      <p key={g.id} className="text-xs text-foreground">{g.name}</p>
+                    ))}
+                  </div>
+                )}
+                {kpiEntities.length > 0 && (
+                  <div>
+                    <span className="text-[10px] uppercase text-muted-foreground">KPIs</span>
+                    {kpiEntities.slice(0, 3).map((k) => (
+                      <p key={k.id} className="text-xs text-foreground">{k.name} {String((k.metadata as Record<string, unknown>)?.current_value ?? "")}</p>
+                    ))}
+                  </div>
+                )}
+                {highSignals.length > 0 && (
+                  <div>
+                    <span className="text-[10px] uppercase text-muted-foreground">Attention</span>
+                    {highSignals.slice(0, 3).map((s) => (
+                      <p key={s.id} className="text-xs text-foreground">{s.title}</p>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : emptyBlockData("business context");
+          }
+          case "goal": {
+            const goals = entities.filter(e => e.entity_type === "goal" || e.entity_type === "objective");
+            return goals.length > 0 ? (
+              <ul className="space-y-1">
+                {goals.slice(0, 5).map((g) => (
+                  <li key={g.id} className="text-xs text-foreground">{g.name} {g.status ? `(${g.status})` : ""}</li>
+                ))}
+              </ul>
+            ) : emptyBlockData("goals");
+          }
+          case "kpi": {
+            const kpis = entities.filter(e => e.entity_type === "kpi" || e.entity_type === "metric");
+            return kpis.length > 0 ? (
+              <ul className="space-y-1">
+                {kpis.slice(0, 5).map((k) => (
+                  <li key={k.id} className="flex items-center justify-between text-xs">
+                    <span className="text-foreground">{k.name}</span>
+                    <span className="text-[10px] text-muted-foreground">{String((k.metadata as Record<string, unknown>)?.current_value ?? "—")}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : emptyBlockData("KPIs");
+          }
+          case "work": {
+            const workItems = (payload.workbench.entities["work_item"] ?? entities).filter(e => e.entity_type === "work_item" || e.entity_type === "task");
+            return workItems.length > 0 ? (
+              <ul className="space-y-1">
+                {workItems.slice(0, 5).map((w) => (
+                  <li key={w.id} className="flex items-center justify-between text-xs">
+                    <span className="text-foreground">{w.name}</span>
+                    <span className="text-[10px] uppercase text-muted-foreground">{w.status ?? "active"}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : emptyBlockData("work items");
+          }
+          case "entity": {
+            return entities.length > 0 ? (
+              <ul className="space-y-1">
+                {entities.slice(0, 6).map((entity) => (
+                  <li key={entity.id} className="flex items-center justify-between text-xs">
+                    <span className="text-foreground">{entity.name}</span>
+                    <span className="text-[10px] uppercase text-muted-foreground">{entity.entity_type}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : emptyBlockData("entities");
+          }
+          case "evidence": {
+            const prov = payload.workbench.provenance;
+            return prov ? (
+              <div className="space-y-1 text-xs text-muted-foreground">
+                <p>Spine read: {prov.spine_read_at}</p>
+                <p>Sources: {prov.source_tenants.join(", ")}</p>
+                <p>Entities: {Object.values(prov.entity_counts).reduce((a, b) => a + b, 0)}</p>
+              </div>
+            ) : emptyBlockData("evidence");
+          }
+          case "action": {
+            const actions = payload.workbench.actions;
+            return actions.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {actions.slice(0, 5).map((a) => (
+                  <span key={a.id} className="rounded-full border px-2 py-0.5 text-[10px] font-medium text-foreground">
+                    {a.label}
+                    {a.requires_approval && <span className="ml-1 text-amber-500">🔒</span>}
+                  </span>
+                ))}
+              </div>
+            ) : emptyBlockData("actions");
+          }
           default:
             return null;
         }

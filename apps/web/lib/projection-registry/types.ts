@@ -69,8 +69,30 @@ export interface ViewActionDefinition {
 
 export interface CanvasBlockDefinition {
   id: string;
-  type: "metric" | "chart" | "table" | "timeline" | "signals" | "notes" | "twin";
+  type:
+    | "metric"
+    | "chart"
+    | "table"
+    | "timeline"
+    | "signals"
+    | "notes"
+    | "twin"
+    | "business-context"
+    | "goal"
+    | "kpi"
+    | "work"
+    | "entity"
+    | "evidence"
+    | "action";
   title: string;
+  /** Semantic capabilities this block can invoke */
+  capabilityIds?: readonly string[];
+  /** Governed commands available from this block */
+  governedCommands?: readonly string[];
+  /** Entity refs this block operates on */
+  refs?: readonly string[];
+  /** Whether this block is read-only (no actions) */
+  readOnly?: boolean;
 }
 
 export interface ViewManifest {
