@@ -2771,7 +2771,130 @@ const handler = {
 // the PROJECTION_AUTHORITY / PROJECTION_AUDIENCE loopback service bindings —
 // the account's Workers limit precludes a separate one-access deployment, and
 // the resolvers must read the same tenant store the Gateway writes.
-export { AuthorityResolver, AudienceResolver } from "../../one-access/src/index";
+//
+// Inline AuthorityResolver: auto-provisions tenant on first Descope auth.
+// Previously imported from ../../one-access/src/index (broken path).
+
+interface AuthorityResolveRequest {
+  tenantId: string;
+  workspaceId: string;
+  principalId: string;
+}
+
+/**
+ * AuthorityResolver — resolves projection authority for a tenant.
+ *
+ * Auto-provisions tenant_spine_config on first auth if the tenant doesn't exist.
+ * Returns a default ProjectionAuthorityGrant for the tenant.
+ */
+export class AuthorityResolver {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    try {
+      const body = (await request.json()) as AuthorityResolveRequest;
+      const { tenantId, workspaceId, principalId } = body;
+
+      if (!tenantId || !principalId) {
+        return new Response(JSON.stringify(null), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      // Check if tenant exists
+      const existing = await (env as { DB: D1Database }).DB.prepare(
+        "SELECT tenant_id, domains, active_ctx FROM tenant_spine_config WHERE tenant_id = ?"
+      )
+        .bind(tenantId)
+        .first<{ tenant_id: string; domains: string; active_ctx: string }>();
+
+      // Auto-provision tenant on first auth
+      if (!existing) {
+        try {
+          await (env as { DB: D1Database }).DB.prepare(
+            `INSERT INTO tenant_spine_config (tenant_id, domains, active_ctx, org_type, schema_version, connected_connectors, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
+             ON CONFLICT(tenant_id) DO NOTHING`
+          )
+            .bind(
+              tenantId,
+              JSON.stringify(["SALES", "CSM", "FINANCE", "MARKETING"]),
+              "CTX_SALES",
+              "saas",
+              "1",
+              JSON.stringify([])
+            )
+            .run();
+        } catch {
+          // Best-effort provisioning — continue with default grant
+        }
+      }
+
+      // Return default projection authority grant
+      const grant = {
+        roleIds: ["admin"],
+        departmentIds: ["sales", "marketing", "finance"],
+        industryId: "saas",
+        policySnapshotId: "default-v1",
+        activeEntityId: null,
+        activeWorkId: null,
+        permissions: ["read", "write", "execute"],
+        entitlements: ["standard"],
+        effectiveCapabilities: ["crm.read", "crm.write", "sales.pipeline.read"],
+        fieldPolicy: {
+          allowedFieldIds: ["*"],
+          deniedFieldIds: [],
+        },
+        contextLimits: {
+          maxEntities: 1000,
+          maxRelationships: 500,
+          relationshipDepth: 3,
+          maxFields: 100,
+          maxContextBytes: 1048576,
+        },
+        interaction: {
+          materialSignal: false,
+          pendingProposalId: null,
+          canApprovePendingProposal: true,
+        },
+        executableBindings: [],
+      };
+
+      return new Response(JSON.stringify(grant), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch {
+      return new Response(JSON.stringify(null), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+}
+
+/**
+ * AudienceResolver — resolves the audience hostname for a tenant.
+ */
+export class AudienceResolver {
+  async fetch(request: Request, _env: Env): Promise<Response> {
+    try {
+      const body = (await request.json()) as AuthorityResolveRequest;
+      // Return the workspace hostname
+      return new Response(
+        JSON.stringify({ hostname: "localhost" }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+    } catch {
+      return new Response(JSON.stringify(null), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+}
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {

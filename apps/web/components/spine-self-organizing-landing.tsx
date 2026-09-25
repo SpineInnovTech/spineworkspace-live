@@ -124,9 +124,11 @@ export function SpineSelfOrganizingLanding() {
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <span className="text-sm font-bold text-primary-foreground">S</span>
-            </div>
+            <img
+              src="/integratewise-logomark-woven.svg"
+              alt="IntegrateWise"
+              className="w-8 h-8 rounded-lg"
+            />
             <div className="flex flex-col">
               <span className="font-semibold text-foreground tracking-tight text-sm leading-none">
                 SpineWorkspace

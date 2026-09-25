@@ -101,9 +101,11 @@ function LoginContent() {
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
           <Link href="/" className="inline-block">
-            <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center mx-auto mb-4">
-              <span className="text-xl font-bold text-primary-foreground">S</span>
-            </div>
+            <img
+              src="/integratewise-logomark-woven.svg"
+              alt="IntegrateWise"
+              className="w-12 h-12 rounded-lg mx-auto mb-4"
+            />
           </Link>
           <h1 className="text-2xl font-bold text-foreground">SpineWorkspace</h1>
           <p className="text-sm text-muted-foreground">Sign in to your workspace</p>

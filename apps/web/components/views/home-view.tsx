@@ -174,8 +174,16 @@ export function HomeView() {
 
   return (
     <div className="p-6 space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-foreground">HOME</h1>
+      <div className="flex items-center gap-3">
+        <img
+          src="/integratewise-logomark-woven.svg"
+          alt="IntegrateWise"
+          className="w-8 h-8 rounded"
+        />
+        <div>
+          <h1 className="text-xl font-semibold text-foreground">HOME</h1>
+          <p className="text-xs text-muted-foreground">Business Context Spine</p>
+        </div>
       </div>
 
       {/* Top Row: Health Score + AI Insights */}

@@ -61,14 +61,21 @@ const HEALTH_META: Record<string, { color: string; label: string }> = {
   unknown: { color: "text-muted-foreground", label: "Unknown" },
 };
 
+import { getHostLogo } from "@/lib/host-logos";
+
 function HostRouteCard({ route }: { route: HostRoute }) {
   const statusMeta = STATUS_META[route.status] ?? STATUS_META.unavailable;
   const healthMeta = HEALTH_META[route.health] ?? HEALTH_META.unknown;
   const StatusIcon = statusMeta.icon;
+  const hostLogo = getHostLogo(route.host);
 
   return (
     <div className="flex items-start gap-3 rounded-lg border border-border bg-card p-3">
-      <StatusIcon className={cn("mt-0.5 h-4 w-4 shrink-0", statusMeta.color)} />
+      {hostLogo ? (
+        <img src={hostLogo.src} alt={hostLogo.alt} className="mt-0.5 h-5 w-5 shrink-0 rounded" />
+      ) : (
+        <StatusIcon className={cn("mt-0.5 h-4 w-4 shrink-0", statusMeta.color)} />
+      )}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium text-foreground">{route.host}</span>
@@ -99,13 +106,18 @@ function HostRouteCard({ route }: { route: HostRoute }) {
 function ExternalAccountCard({ account }: { account: ExternalAccount }) {
   const authorizedCount = account.routes.filter((r) => r.status === "authorized").length;
   const totalCount = account.routes.length;
+  const providerLogo = getHostLogo(account.provider);
 
   return (
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Globe className="h-4 w-4 text-primary" />
+            {providerLogo ? (
+              <img src={providerLogo.src} alt={providerLogo.alt} className="h-5 w-5 rounded" />
+            ) : (
+              <Globe className="h-4 w-4 text-primary" />
+            )}
             <CardTitle className="text-sm">
               {account.provider} — {account.accountLabel}
             </CardTitle>

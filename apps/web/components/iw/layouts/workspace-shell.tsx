@@ -402,9 +402,11 @@ function WorkspaceShellContent() {
       <Sidebar collapsible="offcanvas">
         <SidebarHeader>
           <div className="flex items-center gap-2 px-2 py-1.5">
-            <div className="flex size-7 items-center justify-center rounded-md bg-primary font-mono text-xs font-bold text-primary-foreground">
-              IW
-            </div>
+            <img
+              src="/integratewise-logomark-woven.svg"
+              alt="IntegrateWise"
+              className="size-7 rounded-md"
+            />
             <div className="flex flex-col">
               <span className="text-sm font-semibold leading-none">IntegrateWise</span>
               <span className="mt-0.5 text-xs text-muted-foreground">Workspace One</span>
