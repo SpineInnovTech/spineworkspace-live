@@ -100,7 +100,22 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
   const handleContinue = async () => {
     setCompleting(true);
     try {
-      // 1. Create tenant schema based on discovered hosts
+      // 1. Provision tenant membership (enables AuthorityResolver)
+      try {
+        await fetch("/api/onboarding/complete-membership", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: "current", // Resolved from session cookie server-side
+            tenantId: "current", // Resolved from Descope JWT server-side
+            role: "admin",
+          }),
+        });
+      } catch {
+        // Best-effort — membership will be auto-provisioned on first projection
+      }
+
+      // 2. Create tenant schema based on discovered hosts
       if (discovery && discovery.hosts.length > 0) {
         try {
           const hostCapabilities = discovery.hosts.flatMap(h => {
@@ -131,7 +146,7 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
         }
       }
 
-      // 2. Mark onboarding as complete
+      // 3. Mark onboarding as complete
       await fetch("/api/onboarding/state", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

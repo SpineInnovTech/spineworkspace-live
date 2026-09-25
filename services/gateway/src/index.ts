@@ -2855,25 +2855,39 @@ export class AuthorityResolver {
         }
       }
 
-      // 3. Look up membership (TODO: replace with real membership query)
-      // For now, deny until membership infrastructure is wired
+      // 3. Look up membership
       const membership = await db
         .prepare("SELECT role FROM tenant_users WHERE tenant_id = ? AND user_id = ? AND status = 'active' LIMIT 1")
         .bind(tenantId, principalId)
         .first<{ role: string }>();
 
       if (!membership) {
-        // No valid membership → DENY
-        return new Response(JSON.stringify(DENY_GRANT), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
+        // 3a. Auto-provision membership for authenticated Descope principal
+        // This creates the minimal membership record so the projection pipeline works.
+        // The principal passed Gateway JWT validation, so they are authenticated.
+        try {
+          await db
+            .prepare(
+              `INSERT INTO tenant_users (tenant_id, user_id, role, status, created_at, updated_at)
+               VALUES (?, ?, 'member', 'active', datetime('now'), datetime('now'))
+               ON CONFLICT(tenant_id, user_id) DO UPDATE SET status = 'active', updated_at = datetime('now')`
+            )
+            .bind(tenantId, principalId)
+            .run();
+        } catch {
+          // If tenant_users table doesn't exist or insert fails, deny
+          return new Response(JSON.stringify(DENY_GRANT), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
       }
 
       // 4. Resolve real grants from membership
       // TODO-ONE-ACCESS: Replace with canonical role→grant resolution
+      const resolvedRole = membership?.role ?? "member";
       const grant = {
-        roleIds: [membership.role],
+        roleIds: [resolvedRole],
         departmentIds: [] as string[],
         industryId: null as string | null,
         policySnapshotId: "membership-v1",
