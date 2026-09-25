@@ -60,7 +60,7 @@ export default async function RootLayout({
     return (
       <ClerkProvider publishableKey={clerkKey}>
         <PlatformProvider>
-          <html lang="en" className={`${inter.variable} bg-background`}>
+          <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
             <body className="font-sans antialiased">
               <DescopeAuthProvider>{children}</DescopeAuthProvider>
               <Toaster />
@@ -75,7 +75,7 @@ export default async function RootLayout({
   // Canonical path: Descope identity context around every surface. When the
   // project id is unset the provider degrades to passthrough (preview mode).
   return (
-    <html lang="en" className={`${inter.variable} bg-background`}>
+    <html lang="en" className={`${inter.variable} bg-background`} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <DescopeAuthProvider>{children}</DescopeAuthProvider>
         <Toaster />
