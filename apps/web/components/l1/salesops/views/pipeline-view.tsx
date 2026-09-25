@@ -2,12 +2,14 @@
 
 import { useMemo } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection"
+import { shouldRenderView, shouldShowPreview } from "@/lib/projection-state"
+import { ProjectionStateView } from "@/components/projections/projection-state-view"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Filter, Download, ArrowRight, Target, DollarSign, Users } from "lucide-react"
+import { Filter, Target } from "lucide-react"
 
-// ─── Mock fallback (used when no projection data is available) ──────────────
+// ─── Mock data (dev/preview only) ───────────────────────────────────────────
 
 const MOCK_STAGES = [
   { name: "Discovery", amount: "$1.2M", count: 24, color: "border-blue-500" },
@@ -23,8 +25,6 @@ const MOCK_DEALS = [
   { id: "OPP-4115", name: "Acme Corp - Initial Rollout", company: "Acme Corp", amount: "$85,000", stage: "Qualified", owner: "Mike T.", probability: "40%", closeDate: "Dec 01" }
 ]
 
-// ─── Projection-derived data ────────────────────────────────────────────────
-
 const STAGE_COLORS: Record<string, string> = {
   discovery: "border-blue-500",
   qualified: "border-indigo-500",
@@ -34,26 +34,24 @@ const STAGE_COLORS: Record<string, string> = {
   "closed-won": "border-emerald-500",
 }
 
-interface ProjectionData {
-  stages: typeof MOCK_STAGES
-  deals: typeof MOCK_DEALS
-  isLive: boolean
-}
+// ─── View ───────────────────────────────────────────────────────────────────
 
-function useProjectionPipelineData(): ProjectionData {
-  const { data, loading } = useHydrateProjection<{
+export function PipelineView() {
+  const { data, status } = useHydrateProjection<{
     opportunities?: Array<Record<string, unknown>>
     deals?: Array<Record<string, unknown>>
   }>("sales")
 
-  return useMemo(() => {
-    if (!data) return { stages: MOCK_STAGES, deals: MOCK_DEALS, isLive: false }
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
 
-    const entities = (data.opportunities ?? data.deals ?? []) as Array<Record<string, unknown>>
+  const { stages, deals } = useMemo(() => {
+    if (!isLive && !isPreview) return { stages: MOCK_STAGES, deals: MOCK_DEALS }
 
-    if (entities.length === 0) return { stages: MOCK_STAGES, deals: MOCK_DEALS, isLive: false }
+    const entities = ((data?.opportunities ?? data?.deals ?? []) as Array<Record<string, unknown>>)
 
-    // Group by stage
+    if (entities.length === 0) return { stages: MOCK_STAGES, deals: MOCK_DEALS }
+
     const stageMap = new Map<string, { count: number; totalAmount: number }>()
     for (const entity of entities) {
       const stage = String(entity.stage ?? "uncategorized")
@@ -62,14 +60,14 @@ function useProjectionPipelineData(): ProjectionData {
       stageMap.set(stage, { count: existing.count + 1, totalAmount: existing.totalAmount + amount })
     }
 
-    const stages = Array.from(stageMap.entries()).map(([name, { count, totalAmount }]) => ({
+    const derivedStages = Array.from(stageMap.entries()).map(([name, { count, totalAmount }]) => ({
       name,
       amount: totalAmount > 0 ? `$${(totalAmount / 1000).toFixed(1)}K` : "—",
       count,
       color: STAGE_COLORS[name.toLowerCase()] ?? "border-gray-500",
     }))
 
-    const deals = entities.slice(0, 10).map((e) => ({
+    const derivedDeals = entities.slice(0, 10).map((e) => ({
       id: String(e.source_id ?? e.id),
       name: String(e.name ?? e.deal_name ?? "Untitled"),
       company: String(e.company_name ?? "—"),
@@ -80,14 +78,13 @@ function useProjectionPipelineData(): ProjectionData {
       closeDate: String(e.expected_close_date ?? "—"),
     }))
 
-    return { stages, deals, isLive: true }
-  }, [data])
-}
+    return { stages: derivedStages, deals: derivedDeals }
+  }, [data, isLive, isPreview])
 
-// ─── View ───────────────────────────────────────────────────────────────────
-
-export function PipelineView() {
-  const { stages, deals, isLive } = useProjectionPipelineData()
+  // Governed states: show state view instead of fabricated data
+  if (!isLive && !isPreview) {
+    return <ProjectionStateView state={status.state} message={status.message} />
+  }
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-background">
@@ -96,7 +93,8 @@ export function PipelineView() {
           <h1 className="text-2xl font-semibold tracking-tight">Sales Pipeline</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Track deal stages, forecast revenue, and manage sales capacity.
-            {!isLive && <span className="ml-2 text-xs text-amber-500">(preview data)</span>}
+            {isPreview && <span className="ml-2 text-xs text-amber-500">(preview data)</span>}
+            {status.state === "stale" && <span className="ml-2 text-xs text-amber-500">({status.message})</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">

@@ -1,11 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { AlertCircle, TrendingUp, Zap, CheckCircle, Clock } from 'lucide-react'
 import { formatDistanceToNow } from 'date-fns'
+import { useHydrateProjection } from '@/components/core/hydration/use-hydrate-projection'
+import { shouldRenderView, shouldShowPreview } from '@/lib/projection-state'
+import type { AuthorizedSignal } from '@/components/projections/domain-view-shell'
 
 interface Signal {
   id: string
@@ -26,89 +29,112 @@ interface TwinSignalFeedProps {
   maxSignals?: number
 }
 
+// ─── Mock signals (dev/preview only) ────────────────────────────────────────
+
+const MOCK_SIGNALS: Signal[] = [
+  {
+    id: 'mock-1',
+    type: 'risk',
+    title: 'Account at Risk',
+    description: 'Acme Corp has not engaged in 30 days. NPS dropped 15 points.',
+    entityId: 'acc-001',
+    entityType: 'account',
+    confidence: 0.92,
+    timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
+    read: false,
+    proposalId: 'prop-001',
+  },
+  {
+    id: 'mock-2',
+    type: 'opportunity',
+    title: 'Upsell Opportunity',
+    description: 'Jane Smith at Acme changed role to VP Engineering. Potential expansion deal.',
+    entityId: 'contact-001',
+    entityType: 'contact',
+    confidence: 0.78,
+    timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000),
+    read: false,
+    proposalId: 'prop-002',
+  },
+  {
+    id: 'mock-3',
+    type: 'action',
+    title: 'Schedule Renewal Call',
+    description: 'Renewal date approaching: 45 days remaining for Acme Corp.',
+    entityId: 'acc-001',
+    entityType: 'account',
+    confidence: 1.0,
+    timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000),
+    read: true,
+    proposalId: 'prop-003',
+  },
+  {
+    id: 'mock-4',
+    type: 'insight',
+    title: 'Similar Pattern Detected',
+    description: 'TechVision Inc followed same engagement pattern before churning. Recommend proactive outreach.',
+    entityId: 'acc-002',
+    entityType: 'account',
+    confidence: 0.85,
+    timestamp: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+    read: true,
+    proposalId: 'prop-004',
+  },
+]
+
+// ─── Signal mapping ─────────────────────────────────────────────────────────
+
+function mapProjectionSignal(s: AuthorizedSignal, index: number): Signal {
+  const typeMap: Record<string, Signal['type']> = {
+    critical: 'risk',
+    high: 'risk',
+    medium: 'action',
+    low: 'insight',
+  }
+
+  return {
+    id: s.id || `signal-${index}`,
+    type: typeMap[s.severity] ?? (s.type as Signal['type']) ?? 'insight',
+    title: s.title || 'Untitled signal',
+    description: s.description || '',
+    entityId: s.entity_id,
+    entityType: s.entity_type,
+    timestamp: new Date(s.created_at || Date.now()),
+    read: s.acknowledged ?? false,
+  }
+}
+
+// ─── Component ──────────────────────────────────────────────────────────────
+
 export function TwinSignalFeed({
   entityId,
   entityType,
   maxSignals = 5,
 }: TwinSignalFeedProps) {
-  const [signals, setSignals] = useState<Signal[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const { data, status } = useHydrateProjection<{ signals?: AuthorizedSignal[] }>('default')
+  const isLive = shouldRenderView(status)
+  const isPreview = shouldShowPreview(status)
 
-  useEffect(() => {
-    // Simulate fetching signals from Twin
-    setIsLoading(true)
-    const timer = setTimeout(() => {
-      const mockSignals: Signal[] = [
-        {
-          id: '1',
-          type: 'risk',
-          title: 'Account at Risk',
-          description: 'Acme Corp has not engaged in 30 days. NPS dropped 15 points.',
-          entityId: 'acc-001',
-          entityType: 'account',
-          confidence: 0.92,
-          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
-          read: false,
-          proposalId: 'prop-001',
-        },
-        {
-          id: '2',
-          type: 'opportunity',
-          title: 'Upsell Opportunity',
-          description: 'Jane Smith at Acme changed role to VP Engineering. Potential expansion deal.',
-          entityId: 'contact-001',
-          entityType: 'contact',
-          confidence: 0.78,
-          timestamp: new Date(Date.now() - 4 * 60 * 60 * 1000),
-          read: false,
-          proposalId: 'prop-002',
-        },
-        {
-          id: '3',
-          type: 'action',
-          title: 'Schedule Renewal Call',
-          description: 'Renewal date approaching: 45 days remaining for Acme Corp.',
-          entityId: 'acc-001',
-          entityType: 'account',
-          confidence: 1.0,
-          timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000),
-          read: true,
-          proposalId: 'prop-003',
-        },
-        {
-          id: '4',
-          type: 'insight',
-          title: 'Similar Pattern Detected',
-          description: 'TechVision Inc followed same engagement pattern before churning. Recommend proactive outreach.',
-          entityId: 'acc-002',
-          entityType: 'account',
-          confidence: 0.85,
-          timestamp: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
-          read: true,
-          proposalId: 'prop-004',
-        },
-      ]
+  const signals = useMemo(() => {
+    if (isLive && data?.signals) {
+      return data.signals
+        .map((s, i) => mapProjectionSignal(s, i))
+        .filter((s) => {
+          if (entityId && s.entityId !== entityId) return false
+          if (entityType && s.entityType !== entityType) return false
+          return true
+        })
+        .slice(0, maxSignals)
+    }
 
-      setSignals(mockSignals.slice(0, maxSignals))
-      setIsLoading(false)
-    }, 500)
+    if (isPreview) {
+      return MOCK_SIGNALS.slice(0, maxSignals)
+    }
 
-    return () => clearTimeout(timer)
-  }, [entityId, entityType, maxSignals])
+    return []
+  }, [data, isLive, isPreview, entityId, entityType, maxSignals])
 
   const unreadCount = signals.filter((s) => !s.read).length
-
-  if (isLoading) {
-    return (
-      <Card className="p-4">
-        <div className="animate-pulse space-y-3">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-20 bg-muted rounded" />
-          ))}
-        </div>
-      </Card>
-    )
-  }
 
   return (
     <div className="space-y-3">
@@ -120,13 +146,16 @@ export function TwinSignalFeed({
           {unreadCount > 0 && (
             <Badge className="bg-primary/20 text-primary">{unreadCount}</Badge>
           )}
+          {isPreview && (
+            <span className="text-xs text-muted-foreground font-normal">(preview)</span>
+          )}
         </h3>
       </div>
 
       {/* Signal List */}
       {signals.length === 0 ? (
         <Card className="p-4 text-center text-muted-foreground">
-          No signals at this time
+          {isLive ? 'No signals at this time' : 'Sign in to see live signals'}
         </Card>
       ) : (
         <div className="space-y-2">
@@ -139,39 +168,37 @@ export function TwinSignalFeed({
   )
 }
 
-interface SignalCardProps {
-  signal: Signal
+// ─── Signal Card ────────────────────────────────────────────────────────────
+
+const TYPE_CONFIG = {
+  risk: {
+    icon: AlertCircle,
+    color: '#EF4444',
+    bg: 'bg-red-500/10',
+    border: 'border-red-500/30',
+  },
+  opportunity: {
+    icon: TrendingUp,
+    color: '#10B981',
+    bg: 'bg-green-500/10',
+    border: 'border-green-500/30',
+  },
+  action: {
+    icon: CheckCircle,
+    color: '#3B82F6',
+    bg: 'bg-blue-500/10',
+    border: 'border-blue-500/30',
+  },
+  insight: {
+    icon: Clock,
+    color: '#8B5CF6',
+    bg: 'bg-purple-500/10',
+    border: 'border-purple-500/30',
+  },
 }
 
-function SignalCard({ signal }: SignalCardProps) {
-  const typeConfig = {
-    risk: {
-      icon: AlertCircle,
-      color: '#EF4444',
-      bg: 'bg-red-500/10',
-      border: 'border-red-500/30',
-    },
-    opportunity: {
-      icon: TrendingUp,
-      color: '#10B981',
-      bg: 'bg-green-500/10',
-      border: 'border-green-500/30',
-    },
-    action: {
-      icon: CheckCircle,
-      color: '#3B82F6',
-      bg: 'bg-blue-500/10',
-      border: 'border-blue-500/30',
-    },
-    insight: {
-      icon: Clock,
-      color: '#8B5CF6',
-      bg: 'bg-purple-500/10',
-      border: 'border-purple-500/30',
-    },
-  }
-
-  const config = typeConfig[signal.type]
+function SignalCard({ signal }: { signal: Signal }) {
+  const config = TYPE_CONFIG[signal.type]
   const Icon = config.icon
 
   return (

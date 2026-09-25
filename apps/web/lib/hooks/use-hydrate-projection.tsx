@@ -1,16 +1,26 @@
 "use client";
 
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { AuthorizedProjectionPayload } from "@/components/projections/domain-view-shell";
+import {
+  deriveProjectionStatus,
+  type ProjectionStatus,
+} from "@/lib/projection-state";
 
 interface ProjectionDataContextValue {
   payload: AuthorizedProjectionPayload | null;
   projectionId: string | null;
+  status: ProjectionStatus;
 }
 
 const ProjectionDataContext = createContext<ProjectionDataContextValue>({
   payload: null,
   projectionId: null,
+  status: {
+    state: "unavailable",
+    message: "No projection context provider",
+    isPreview: false,
+  },
 });
 
 const IRREGULAR_ENTITY_PLURALS: Readonly<Record<string, string>> = {
@@ -29,14 +39,30 @@ export function projectionEntityPlural(entityType: string): string {
 export function ProjectionDataProvider({
   payload,
   projectionId,
+  isGatewayConfigured = false,
   children,
 }: {
   payload: AuthorizedProjectionPayload | null;
   projectionId: string | null;
+  isGatewayConfigured?: boolean;
   children: ReactNode;
 }) {
+  const status = useMemo<ProjectionStatus>(() => {
+    const entityCount = payload
+      ? Object.values(payload.workbench.entities).flat().length
+      : 0;
+    return deriveProjectionStatus({
+      hasPayload: payload !== null,
+      entityCount,
+      composedAt: payload?.workbench.composed_at,
+      isGatewayConfigured,
+      isAuthorized: payload !== null, // payload presence implies authorization
+      previewMode: !isGatewayConfigured,
+    });
+  }, [payload, isGatewayConfigured]);
+
   return (
-    <ProjectionDataContext.Provider value={{ payload, projectionId }}>
+    <ProjectionDataContext.Provider value={{ payload, projectionId, status }}>
       {children}
     </ProjectionDataContext.Provider>
   );
@@ -46,11 +72,15 @@ export function useProjectionPayload(): AuthorizedProjectionPayload | null {
   return useContext(ProjectionDataContext).payload;
 }
 
+export function useProjectionStatus(): ProjectionStatus {
+  return useContext(ProjectionDataContext).status;
+}
+
 export function useHydrateProjection<T = Record<string, unknown>>(
   _projectionId?: string
-): { data: T | null; loading: boolean; error: null } {
-  const { payload } = useContext(ProjectionDataContext);
-  if (!payload) return { data: null, loading: false, error: null };
+): { data: T | null; loading: boolean; error: null; status: ProjectionStatus } {
+  const { payload, status } = useContext(ProjectionDataContext);
+  if (!payload) return { data: null, loading: status.state === "loading", error: null, status };
 
   const entities = payload.workbench.entities;
   const flat: Record<string, unknown> = {};
@@ -83,22 +113,22 @@ export function useHydrateProjection<T = Record<string, unknown>>(
     provenance: payload.workbench.provenance,
   } as T;
 
-  return { data, loading: false, error: null };
+  return { data, loading: false, error: null, status };
 }
 
 export function useSpineProjection<T = Record<string, unknown>>(
   projectionId?: string
-): { data: T | null; loading: boolean; error: null } {
+): { data: T | null; loading: boolean; error: null; status: ProjectionStatus } {
   return useHydrateProjection<T>(projectionId);
 }
 
 export function useHydrateDomainTable<T = unknown[]>(
   _projectionId: string,
   entityType: string
-): { data: T | null; loading: boolean; error: null } {
-  const { payload } = useContext(ProjectionDataContext);
-  if (!payload) return { data: null, loading: false, error: null };
+): { data: T | null; loading: boolean; error: null; status: ProjectionStatus } {
+  const { payload, status } = useContext(ProjectionDataContext);
+  if (!payload) return { data: null, loading: status.state === "loading", error: null, status };
 
   const entities = payload.workbench.entities[entityType] ?? [];
-  return { data: entities as T, loading: false, error: null };
+  return { data: entities as T, loading: false, error: null, status };
 }
