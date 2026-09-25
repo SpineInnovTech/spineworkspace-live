@@ -113,8 +113,8 @@ function LoginContent() {
           <DescopeSignIn next={resolvedNext} />
         </Card>
 
-        {/* Demo login — development only */}
-        {process.env.NODE_ENV !== "production" && (
+        {/* Demo login — development harness only, not a product auth path */}
+        {process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_DEMO_AUTH_ENABLED === "true" && (
           <Card className="p-4 border-dashed border-amber-500/50">
             <DemoLoginButton entryDomain={entryDomain} resolvedNext={resolvedNext} />
           </Card>
