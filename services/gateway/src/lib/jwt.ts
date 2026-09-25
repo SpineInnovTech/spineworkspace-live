@@ -25,6 +25,16 @@ export const PUBLIC_JWK = {
   use: "sig",
 };
 
+// Descope public key for JWT verification (fetched from JWKS endpoint)
+export const DESCOPE_PUBLIC_JWK = {
+  kty: "RSA",
+  n: "0FsSD0yzrKT_GVhkEOPSdDKfkq_liyeHSshpkqPsx3_rzkDiX3CMhxqWdRUJmS8hG4ReipWrBdwSXV4Qdo_XiXwTNRkUcfkB-OGg4x9GbpeolVk3ki_8GnK-ihUxUBS_ajKjCw17szdEecrtBGm76HAEN7RwWi1sa-P2ZPaCzo4URQjosyRMXyD0tEaF8XsOxGHREncbCqliWnI2GQO3b6CVHj0tYyFkLpK1_-uhGLV3doR5ZR3SOLhs5ee651-sCp1JLWuFCKTZseaSBJm9jKdg0f_DhV4g9t5WnWQA7hprEvCmanL9G6YbJ_xGAIIChqsH1hwTUBEQsJJkdQ3DEQ",
+  e: "AQAB",
+  kid: "SK3JXSS8f3cTylSYVlyhYhHAMIHA1",
+  alg: "RS256",
+  use: "sig",
+};
+
 // Base64URL encoding/decoding helper utilities
 function base64UrlEncode(str: string): string {
   return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
@@ -201,6 +211,9 @@ export async function verifyJWT(
     // Fetch Descope's public key when issuer is Descope
     let verificationKey = publicJwkOverride || PUBLIC_JWK;
     if (payload.iss && payload.iss.includes("descope")) {
+      // Use hardcoded Descope key first (avoids network fetch latency)
+      verificationKey = DESCOPE_PUBLIC_JWK;
+      // Then try to fetch fresh key from JWKS endpoint
       try {
         const projectId = payload.iss.split("/apps/")[1]?.split("/")[0];
         if (projectId) {
@@ -214,7 +227,7 @@ export async function verifyJWT(
           }
         }
       } catch {
-        // Fallback to default key
+        // Keep using hardcoded key
       }
     }
 
