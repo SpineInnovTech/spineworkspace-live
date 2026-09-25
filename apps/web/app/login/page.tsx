@@ -25,15 +25,20 @@ function LoginContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const next = searchParams.get("next") || searchParams.get("returnTo") || undefined;
+  const entryDomain = searchParams.get("entry_domain");
+
+  // If entry_domain is present, resolve it to the canonical workspace path.
+  // This preserves domain intent through the Descope authentication flow.
+  const resolvedNext = next ?? (entryDomain ? `/workspace/work/${entryDomain}/dashboard` : undefined);
   const projectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
 
   // Preview mode: skip Descope, go directly to onboarding
   useEffect(() => {
     if (!projectId) {
-      const target = next ? `/onboarding?next=${encodeURIComponent(next)}` : "/onboarding";
+      const target = resolvedNext ? `/onboarding?next=${encodeURIComponent(resolvedNext)}` : "/onboarding";
       router.replace(target);
     }
-  }, [projectId, next, router]);
+  }, [projectId, resolvedNext, router]);
 
   if (!projectId) {
     return (
@@ -60,14 +65,14 @@ function LoginContent() {
         </div>
 
         <Card className="p-6">
-          <DescopeSignIn next={next} />
+          <DescopeSignIn next={resolvedNext} />
         </Card>
 
         <div className="text-center text-sm text-muted-foreground space-y-2">
           <p>
             Don&apos;t have an account?{" "}
             <Link
-              href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`}
+              href={`/signup${resolvedNext ? `?next=${encodeURIComponent(resolvedNext)}` : ""}`}
               className="text-primary hover:underline"
             >
               Sign up
