@@ -100,7 +100,38 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
   const handleContinue = async () => {
     setCompleting(true);
     try {
-      // Mark onboarding as complete
+      // 1. Create tenant schema based on discovered hosts
+      if (discovery && discovery.hosts.length > 0) {
+        try {
+          const hostCapabilities = discovery.hosts.flatMap(h => {
+            const caps: string[] = [];
+            if (h.mcpServers > 0) caps.push("mcp");
+            if (h.skills > 0) caps.push("skills");
+            if (h.plugins > 0) caps.push("plugins");
+            caps.push(h.kind);
+            return caps;
+          });
+
+          await fetch("/api/onboarding/schema", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              hosts: discovery.hosts.map(h => ({
+                id: h.id,
+                kind: h.kind,
+                mcpServers: h.mcpServers,
+                skills: h.skills,
+              })),
+              externalAccounts: discovery.externalAccounts,
+              capabilities: [...new Set(hostCapabilities)],
+            }),
+          });
+        } catch {
+          // Best-effort — schema creation failure doesn't block onboarding
+        }
+      }
+
+      // 2. Mark onboarding as complete
       await fetch("/api/onboarding/state", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

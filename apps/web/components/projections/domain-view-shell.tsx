@@ -930,13 +930,37 @@ export function DomainViewShell({
           }
           case "evidence": {
             const prov = payload.workbench.provenance;
-            return prov ? (
-              <div className="space-y-1 text-xs text-muted-foreground">
-                <p>Spine read: {prov.spine_read_at}</p>
-                <p>Sources: {prov.source_tenants.join(", ")}</p>
-                <p>Entities: {Object.values(prov.entity_counts).reduce((a, b) => a + b, 0)}</p>
+            // Extract document entities from the projection
+            const docs = entities.filter(e =>
+              e.entity_type === "document" || e.entity_type === "file" ||
+              e.entity_type === "knowledge_article" || e.entity_type === "report"
+            );
+            return (
+              <div className="space-y-3">
+                {prov && (
+                  <div className="space-y-1 text-xs text-muted-foreground">
+                    <p>Spine read: {prov.spine_read_at}</p>
+                    <p>Sources: {prov.source_tenants.join(", ")}</p>
+                    <p>Entities: {Object.values(prov.entity_counts).reduce((a, b) => a + b, 0)}</p>
+                  </div>
+                )}
+                {docs.length > 0 && (
+                  <div className="space-y-2">
+                    <span className="text-[10px] uppercase text-muted-foreground">Documents</span>
+                    {docs.slice(0, 5).map((doc) => (
+                      <div key={doc.id} className="flex items-center gap-2 text-xs p-2 rounded border">
+                        <span className="text-muted-foreground">
+                          {doc.entity_type === "document" ? "📄" : doc.entity_type === "file" ? "📎" : "📊"}
+                        </span>
+                        <span className="text-foreground truncate">{doc.name}</span>
+                        <span className="text-[10px] text-muted-foreground ml-auto">{doc.entity_type}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {!prov && docs.length === 0 && emptyBlockData("evidence")}
               </div>
-            ) : emptyBlockData("evidence");
+            );
           }
           case "action": {
             const actions = payload.workbench.actions;
