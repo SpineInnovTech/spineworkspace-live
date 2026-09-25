@@ -1,18 +1,17 @@
 "use client";
 
 /**
- * DomainRouteShell — direct domain navigation shell.
+ * DomainRouteShell — domain workspace shell for authenticated use.
  *
- * Serves /domains/[domain]/[view] — the fast path when the user knows
- * which domain they want. Uses the static domain-view-registry (159 views
- * with rich metadata) and does NOT require gateway authorization.
+ * Renders the domain sidebar + active view. Used by the projection
+ * pipeline (/workspace/work/[...view]) as a presentation layer.
  *
- * This is distinct from the projection pipeline (/workspace/work/[...view])
- * which resolves through the gateway for authority-bound projections.
+ * NOT a public route. NOT an unauthenticated access path.
+ * Authorization is resolved upstream by the gateway before this
+ * component renders.
  *
- * Two access patterns, both valid:
- *   /domains/[domain]/[view]  → DomainRouteShell (direct, no gateway)
- *   /workspace/work/[...view] → ProjectionRouteRuntime → DomainViewShell (authority-resolved)
+ * Public domain experience lives at /domains/[domain] (landing pages).
+ * Operational views live at /workspace/work/[domain]/[view] (behind auth).
  */
 
 import { useMemo, useState } from "react";
