@@ -37,7 +37,7 @@ function DemoLoginButton({ entryDomain, resolvedNext }: { entryDomain: string | 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ entryDomain, returnTo: resolvedNext }),
       });
-      const data = await res.json();
+      const data = (await res.json()) as { authenticated?: boolean; returnTo?: string };
       if (data.authenticated) {
         router.replace(data.returnTo || "/workspace/home");
       }
