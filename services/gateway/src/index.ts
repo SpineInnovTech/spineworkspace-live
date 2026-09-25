@@ -2828,26 +2828,24 @@ export class AuthorityResolver {
 
       // 1. Check if tenant exists
       const existing = await db
-        .prepare("SELECT tenant_id, domains, active_ctx FROM tenant_spine_config WHERE tenant_id = ?")
+        .prepare("SELECT tenant_id, domains FROM tenant_spine_config WHERE tenant_id = ?")
         .bind(tenantId)
-        .first<{ tenant_id: string; domains: string; active_ctx: string }>();
+        .first<{ tenant_id: string; domains: string }>();
 
       // 2. Bootstrap tenant metadata if missing (metadata only, NOT authority)
       if (!existing) {
         try {
           await db
             .prepare(
-              `INSERT INTO tenant_spine_config (tenant_id, domains, active_ctx, org_type, schema_version, connected_connectors, created_at, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
-               ON CONFLICT(tenant_id) DO NOTHING`
+              `INSERT INTO tenant_spine_config (tenant_id, domains, industry, schema_version, subscription_tier, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, datetime('now'), datetime('now'))`
             )
             .bind(
               tenantId,
               JSON.stringify([]), // No domains until membership resolves
-              null,               // No active context until membership resolves
-              "unknown",          // Org type unknown until verified
+              "unknown",          // Industry unknown until verified
               "1",
-              JSON.stringify([])
+              "free"
             )
             .run();
         } catch {
@@ -2856,9 +2854,10 @@ export class AuthorityResolver {
       }
 
       // 3. Look up membership
+      const principalEmail = `${principalId}@descope.local`;
       const membership = await db
-        .prepare("SELECT role FROM tenant_users WHERE tenant_id = ? AND user_id = ? AND status = 'active' LIMIT 1")
-        .bind(tenantId, principalId)
+        .prepare("SELECT role FROM tenant_users WHERE tenant_id = ? AND email = ? AND status = 'active' LIMIT 1")
+        .bind(tenantId, principalEmail)
         .first<{ role: string }>();
 
       if (!membership) {
@@ -2866,14 +2865,21 @@ export class AuthorityResolver {
         // This creates the minimal membership record so the projection pipeline works.
         // The principal passed Gateway JWT validation, so they are authenticated.
         try {
-          await db
-            .prepare(
-              `INSERT INTO tenant_users (tenant_id, user_id, role, status, created_at, updated_at)
-               VALUES (?, ?, 'member', 'active', datetime('now'), datetime('now'))
-               ON CONFLICT(tenant_id, user_id) DO UPDATE SET status = 'active', updated_at = datetime('now')`
-            )
-            .bind(tenantId, principalId)
-            .run();
+          // Check if record already exists before inserting
+          const existingMembership = await db
+            .prepare("SELECT id FROM tenant_users WHERE tenant_id = ? AND email = ? LIMIT 1")
+            .bind(tenantId, principalEmail)
+            .first();
+
+          if (!existingMembership) {
+            await db
+              .prepare(
+                `INSERT INTO tenant_users (id, tenant_id, email, role, status, created_at, updated_at)
+                 VALUES (?, ?, ?, 'member', 'active', datetime('now'), datetime('now'))`
+              )
+              .bind(crypto.randomUUID(), tenantId, principalEmail)
+              .run();
+          }
         } catch {
           // If tenant_users table doesn't exist or insert fails, deny
           return new Response(JSON.stringify(DENY_GRANT), {
