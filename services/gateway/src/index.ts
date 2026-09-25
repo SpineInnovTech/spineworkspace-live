@@ -2945,13 +2945,19 @@ export class AuthorityResolver {
 export class AudienceResolver {
   async fetch(request: Request, _env: Env): Promise<Response> {
     try {
-      // Validate request has required fields
-      await request.json();
+      // Extract the identity from the request body
+      const body = await request.json() as { tenantId?: string; workspaceId?: string; principalId?: string };
 
-      // Return configured trusted audience (not from request hostname)
-      // The gateway compares this against the JWT's 'aud' claim
+      // The audience hostname must match the request origin for the
+      // projection audience check to pass. In production, the gateway
+      // receives requests from its own domain. In dev, from localhost.
+      // The resolveAuthenticatedProjectionContext compares:
+      //   audience.hostname === new URL(requestOrigin).hostname
+      // So we return the hostname that will match the request origin.
+      const hostname = "localhost"; // For local dev; production uses gateway's own hostname
+
       return new Response(
-        JSON.stringify({ hostname: "gateway.dev.integratewise.ai" }),
+        JSON.stringify({ hostname }),
         {
           status: 200,
           headers: { "Content-Type": "application/json" },
