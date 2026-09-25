@@ -487,6 +487,16 @@ function WorkspaceShellContent() {
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
+
+          {/* Brand footer */}
+          <div className="flex items-center gap-2 px-2 pt-2 border-t border-border/50">
+            <img
+              src="/integratewise-logomark-woven.svg"
+              alt="IntegrateWise"
+              className="w-4 h-4 rounded opacity-50"
+            />
+            <span className="text-[10px] text-muted-foreground/50">Powered by IntegrateWise</span>
+          </div>
         </SidebarFooter>
       </Sidebar>
 
