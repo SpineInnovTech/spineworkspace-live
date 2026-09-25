@@ -202,6 +202,9 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
     assignments: load(() => import("./student-teacher/student-teacher-views"), "AssignmentsView"),
     gradebook: load(() => import("./student-teacher/student-teacher-views"), "GradebookView"),
   },
+  leads: {
+    dashboard: load(() => import("./leads/leads-workbench"), "LeadsWorkbench"),
+  },
 };
 
 /**
