@@ -129,7 +129,7 @@ const GOVERNED_WRITE = {
 /**
  * The complete public Spine Tools MCP contract.
  *
- * This list is intentionally fixed at 19 semantic tools. Provider, transport,
+ * This list is fixed at 24 semantic Spine Tools. Provider, transport,
  * context-relay, and agent-handoff operations remain internal capabilities and
  * must never leak through tools/list.
  */

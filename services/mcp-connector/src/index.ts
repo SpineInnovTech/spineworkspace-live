@@ -427,7 +427,7 @@ app.get("/health", (c) => {
     timestamp: new Date().toISOString(),
     features: ["active-work-context", "bounded-context-projection", "governed-spine-promotion"],
     tools: {
-      count: 19,
+      count: 24,
       names: [
         "get_my_continuity",
         "get_active_context",
@@ -448,6 +448,11 @@ app.get("/health", (c) => {
         "get_action_plan",
         "approve_action",
         "store_in_spine",
+        "get_goals",
+        "get_kpis",
+        "get_signals",
+        "get_work",
+        "get_evidence",
       ],
     },
   });
