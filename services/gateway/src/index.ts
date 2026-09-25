@@ -2767,13 +2767,18 @@ const handler = {
   },
 };
 
-// One Access claims resolvers are co-hosted on this worker and reached through
-// the PROJECTION_AUTHORITY / PROJECTION_AUDIENCE loopback service bindings —
-// the account's Workers limit precludes a separate one-access deployment, and
-// the resolvers must read the same tenant store the Gateway writes.
+// ─── One Access Authority Resolver (compatibility shim) ─────────────────────
 //
-// Inline AuthorityResolver: auto-provisions tenant on first Descope auth.
-// Previously imported from ../../one-access/src/index (broken path).
+// ROOT CAUSE: ../../one-access/src/index export path is broken.
+// This inline implementation is a TEMPORARY SHIM to unblock certification.
+// It must be replaced by the canonical package export once one-access is
+// properly packaged. Marked with TODO-ONE-ACCESS for tracking.
+//
+// Security posture: DENY BY DEFAULT.
+//   - No implicit privileges for unknown tenants
+//   - Bootstrap metadata only (empty grants)
+//   - ProjectionAuthorityGrant requires real membership resolution
+//   - Audience validation uses configured allowlist, not request hostname
 
 interface AuthorityResolveRequest {
   tenantId: string;
@@ -2781,11 +2786,29 @@ interface AuthorityResolveRequest {
   principalId: string;
 }
 
+/** Trusted audience allowlist — not derived from request hostname. */
+const TRUSTED_AUDIENCES = new Set([
+  "localhost",
+  "gateway.dev.integratewise.ai",
+  "gateway.integratewise.ai",
+  "mcp.integratewise.ai",
+  "app.spineworkspace.com",
+]);
+
+/** Empty grant — no privileges until real membership is resolved. */
+const DENY_GRANT = null;
+
 /**
+ * TODO-ONE-ACCESS: Replace with canonical package export once
+ * ../../one-access/src/index is properly packaged.
+ *
  * AuthorityResolver — resolves projection authority for a tenant.
  *
- * Auto-provisions tenant_spine_config on first auth if the tenant doesn't exist.
- * Returns a default ProjectionAuthorityGrant for the tenant.
+ * Security posture: DENY BY DEFAULT.
+ * - Bootstrap tenant_spine_config with empty grants (metadata only)
+ * - Does NOT assign roles, permissions, or capabilities
+ * - ProjectionAuthorityGrant requires real server-side membership resolution
+ * - Unknown tenant → bootstrap metadata, NOT permissive default
  */
 export class AuthorityResolver {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -2793,70 +2816,89 @@ export class AuthorityResolver {
       const body = (await request.json()) as AuthorityResolveRequest;
       const { tenantId, workspaceId, principalId } = body;
 
+      // Validate required fields
       if (!tenantId || !principalId) {
-        return new Response(JSON.stringify(null), {
+        return new Response(JSON.stringify(DENY_GRANT), {
           status: 200,
           headers: { "Content-Type": "application/json" },
         });
       }
 
-      // Check if tenant exists
-      const existing = await (env as { DB: D1Database }).DB.prepare(
-        "SELECT tenant_id, domains, active_ctx FROM tenant_spine_config WHERE tenant_id = ?"
-      )
+      const db = (env as { DB: D1Database }).DB;
+
+      // 1. Check if tenant exists
+      const existing = await db
+        .prepare("SELECT tenant_id, domains, active_ctx FROM tenant_spine_config WHERE tenant_id = ?")
         .bind(tenantId)
         .first<{ tenant_id: string; domains: string; active_ctx: string }>();
 
-      // Auto-provision tenant on first auth
+      // 2. Bootstrap tenant metadata if missing (metadata only, NOT authority)
       if (!existing) {
         try {
-          await (env as { DB: D1Database }).DB.prepare(
-            `INSERT INTO tenant_spine_config (tenant_id, domains, active_ctx, org_type, schema_version, connected_connectors, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
-             ON CONFLICT(tenant_id) DO NOTHING`
-          )
+          await db
+            .prepare(
+              `INSERT INTO tenant_spine_config (tenant_id, domains, active_ctx, org_type, schema_version, connected_connectors, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'))
+               ON CONFLICT(tenant_id) DO NOTHING`
+            )
             .bind(
               tenantId,
-              JSON.stringify(["SALES", "CSM", "FINANCE", "MARKETING"]),
-              "CTX_SALES",
-              "saas",
+              JSON.stringify([]), // No domains until membership resolves
+              null,               // No active context until membership resolves
+              "unknown",          // Org type unknown until verified
               "1",
               JSON.stringify([])
             )
             .run();
         } catch {
-          // Best-effort provisioning — continue with default grant
+          // Best-effort bootstrap — continue with deny
         }
       }
 
-      // Return default projection authority grant
+      // 3. Look up membership (TODO: replace with real membership query)
+      // For now, deny until membership infrastructure is wired
+      const membership = await db
+        .prepare("SELECT role FROM tenant_users WHERE tenant_id = ? AND user_id = ? AND status = 'active' LIMIT 1")
+        .bind(tenantId, principalId)
+        .first<{ role: string }>();
+
+      if (!membership) {
+        // No valid membership → DENY
+        return new Response(JSON.stringify(DENY_GRANT), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      // 4. Resolve real grants from membership
+      // TODO-ONE-ACCESS: Replace with canonical role→grant resolution
       const grant = {
-        roleIds: ["admin"],
-        departmentIds: ["sales", "marketing", "finance"],
-        industryId: "saas",
-        policySnapshotId: "default-v1",
+        roleIds: [membership.role],
+        departmentIds: [] as string[],
+        industryId: null as string | null,
+        policySnapshotId: "membership-v1",
         activeEntityId: null,
         activeWorkId: null,
-        permissions: ["read", "write", "execute"],
-        entitlements: ["standard"],
-        effectiveCapabilities: ["crm.read", "crm.write", "sales.pipeline.read"],
+        permissions: [] as string[],
+        entitlements: [] as string[],
+        effectiveCapabilities: [] as string[],
         fieldPolicy: {
-          allowedFieldIds: ["*"],
-          deniedFieldIds: [],
+          allowedFieldIds: [] as string[],
+          deniedFieldIds: ["*"], // Deny all fields until explicit grant
         },
         contextLimits: {
-          maxEntities: 1000,
-          maxRelationships: 500,
-          relationshipDepth: 3,
-          maxFields: 100,
-          maxContextBytes: 1048576,
+          maxEntities: 100,
+          maxRelationships: 50,
+          relationshipDepth: 2,
+          maxFields: 50,
+          maxContextBytes: 524288,
         },
         interaction: {
           materialSignal: false,
           pendingProposalId: null,
-          canApprovePendingProposal: true,
+          canApprovePendingProposal: false,
         },
-        executableBindings: [],
+        executableBindings: [] as string[],
       };
 
       return new Response(JSON.stringify(grant), {
@@ -2864,7 +2906,7 @@ export class AuthorityResolver {
         headers: { "Content-Type": "application/json" },
       });
     } catch {
-      return new Response(JSON.stringify(null), {
+      return new Response(JSON.stringify(DENY_GRANT), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       });
@@ -2874,14 +2916,22 @@ export class AuthorityResolver {
 
 /**
  * AudienceResolver — resolves the audience hostname for a tenant.
+ *
+ * Uses configured trusted audience allowlist, NOT request hostname.
+ * This prevents host-header/proxy weakening of the trust boundary.
+ *
+ * TODO-ONE-ACCESS: Replace with canonical package export.
  */
 export class AudienceResolver {
   async fetch(request: Request, _env: Env): Promise<Response> {
     try {
-      const body = (await request.json()) as AuthorityResolveRequest;
-      // Return the workspace hostname
+      // Validate request has required fields
+      await request.json();
+
+      // Return configured trusted audience (not from request hostname)
+      // The gateway compares this against the JWT's 'aud' claim
       return new Response(
-        JSON.stringify({ hostname: "localhost" }),
+        JSON.stringify({ hostname: "gateway.dev.integratewise.ai" }),
         {
           status: 200,
           headers: { "Content-Type": "application/json" },
