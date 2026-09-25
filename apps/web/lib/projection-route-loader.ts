@@ -166,9 +166,11 @@ export async function loadProjectionRoute({
   const headers = gatewayHeaders(requestHeaders);
   const profileUrl = new URL("/api/v1/projections/profile", requestOrigin);
   profileUrl.searchParams.set("view", viewPath);
-  // Pass projection ID so gateway can resolve it without hostname dependency
-  if (projectionId) {
-    profileUrl.searchParams.set("projection", projectionId);
+  // Pass projection ID so gateway can resolve it without hostname dependency.
+  // Auto-detect from view path when not explicitly provided (e.g., "sales/dashboard" → "sales")
+  const resolvedProjectionId = projectionId ?? (viewPath.includes("/") ? viewPath.split("/")[0] : undefined);
+  if (resolvedProjectionId) {
+    profileUrl.searchParams.set("projection", resolvedProjectionId);
   }
 
   let profileResponse: Response;
