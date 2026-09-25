@@ -1,133 +1,124 @@
-"use client";
+"use client"
 
-import { useState, useEffect } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Bell,
-  Send,
-  Clock,
-  CheckCircle,
-  XCircle,
-  RefreshCw,
-  MessageSquare,
-  Settings,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useState, useEffect } from "react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
+import { Bell, Send, Clock, CheckCircle, XCircle, RefreshCw, MessageSquare, Settings } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 interface WebhookNotification {
-  id: string;
-  channel: string;
-  notification_type: string;
-  title: string;
-  status: string;
-  sent_at: string;
-  created_at: string;
+  id: string
+  channel: string
+  notification_type: string
+  title: string
+  status: string
+  sent_at: string
+  created_at: string
 }
 
 export function WebhookSchedulerWidget() {
-  const [notifications, setNotifications] = useState<WebhookNotification[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [sending, setSending] = useState(false);
-  const [lastSent, setLastSent] = useState<string | null>(null);
-  const [configured, setConfigured] = useState(false);
+  const [notifications, setNotifications] = useState<WebhookNotification[]>([])
+  const [loading, setLoading] = useState(true)
+  const [sending, setSending] = useState(false)
+  const [lastSent, setLastSent] = useState<string | null>(null)
+  const [configured, setConfigured] = useState(false)
 
   const fetchHistory = async () => {
     try {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000); // 5s timeout
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 5000) // 5s timeout
 
       const response = await fetch("/api/webhook-scheduler/trigger", {
         signal: controller.signal,
-      }).catch(() => null); // Catch network errors
+      }).catch(() => null) // Catch network errors
 
-      clearTimeout(timeoutId);
+      clearTimeout(timeoutId)
 
       // If fetch failed completely, show not configured
       if (!response) {
-        setConfigured(false);
-        setNotifications([]);
-        setLoading(false);
-        return;
+        setConfigured(false)
+        setNotifications([])
+        setLoading(false)
+        return
       }
 
       if (!response.ok) {
-        setConfigured(false);
-        setNotifications([]);
-        setLoading(false);
-        return;
+        setConfigured(false)
+        setNotifications([])
+        setLoading(false)
+        return
       }
 
-      const data = await response.json().catch(() => ({ configured: false }));
+      const data = await response.json().catch(() => ({ configured: false }))
 
       if (data.configured === false) {
-        setConfigured(false);
-        setNotifications([]);
-        setLoading(false);
-        return;
+        setConfigured(false)
+        setNotifications([])
+        setLoading(false)
+        return
       }
 
-      setNotifications(data.notifications || []);
+      setNotifications(data.notifications || [])
 
       if (data.notifications?.length > 0) {
-        setLastSent(data.notifications[0].sent_at);
+        setLastSent(data.notifications[0].sent_at)
       }
-      setConfigured(true);
+      setConfigured(true)
     } catch {
       // Silently fail and show not configured state
-      setConfigured(false);
-      setNotifications([]);
+      setConfigured(false)
+      setNotifications([])
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   useEffect(() => {
-    fetchHistory();
-  }, []);
+    fetchHistory()
+  }, [])
 
   const triggerManual = async () => {
-    setSending(true);
+    setSending(true)
     try {
       const response = await fetch("/api/webhook-scheduler/trigger", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ channel: "both" }),
-      });
+      })
 
-      const data = (await response.json()) as any;
-      if (data?.success) {
-        fetchHistory();
+      const data = await response.json() as { success: boolean }
+      if (data.success) {
+        fetchHistory()
       }
     } catch (error) {
-      console.error("Failed to trigger webhook:", error);
+      console.error("Failed to trigger webhook:", error)
     } finally {
-      setSending(false);
+      setSending(false)
     }
-  };
+  }
 
   const formatTime = (dateStr: string) => {
-    if (!dateStr) return "Never";
+    if (!dateStr) return "Never"
     return new Date(dateStr).toLocaleString("en-IN", {
       timeZone: "Asia/Kolkata",
       month: "short",
       day: "numeric",
       hour: "2-digit",
       minute: "2-digit",
-    });
-  };
+    })
+  }
 
   const formatRelative = (dateStr: string) => {
-    if (!dateStr) return "Never";
-    const diff = Date.now() - new Date(dateStr).getTime();
-    const mins = Math.floor(diff / 60000);
-    if (mins < 1) return "Just now";
-    if (mins < 60) return `${mins}m ago`;
-    const hours = Math.floor(mins / 60);
-    if (hours < 24) return `${hours}h ago`;
-    return `${Math.floor(hours / 24)}d ago`;
-  };
+    if (!dateStr) return "Never"
+    const diff = Date.now() - new Date(dateStr).getTime()
+    const mins = Math.floor(diff / 60000)
+    if (mins < 1) return "Just now"
+    if (mins < 60) return `${mins}m ago`
+    const hours = Math.floor(mins / 60)
+    if (hours < 24) return `${hours}h ago`
+    return `${Math.floor(hours / 24)}d ago`
+  }
 
   if (!configured && !loading) {
     return (
@@ -154,7 +145,7 @@ export function WebhookSchedulerWidget() {
           </div>
         </CardContent>
       </Card>
-    );
+    )
   }
 
   return (
@@ -169,11 +160,7 @@ export function WebhookSchedulerWidget() {
             <CardDescription>Hourly business intelligence to Slack/Discord</CardDescription>
           </div>
           <Button size="sm" onClick={triggerManual} disabled={sending} className="h-8">
-            {sending ? (
-              <RefreshCw className="h-3 w-3 mr-1 animate-spin" />
-            ) : (
-              <Send className="h-3 w-3 mr-1" />
-            )}
+            {sending ? <RefreshCw className="h-3 w-3 mr-1 animate-spin" /> : <Send className="h-3 w-3 mr-1" />}
             {sending ? "Sending..." : "Send Now"}
           </Button>
         </div>
@@ -185,9 +172,7 @@ export function WebhookSchedulerWidget() {
             <Clock className="h-4 w-4 text-muted-foreground" />
             <span className="text-sm text-muted-foreground">Last sent:</span>
           </div>
-          <span className="text-sm font-medium">
-            {lastSent ? formatRelative(lastSent) : "Never"}
-          </span>
+          <span className="text-sm font-medium">{lastSent ? formatRelative(lastSent) : "Never"}</span>
         </div>
 
         {/* Recent notifications */}
@@ -206,10 +191,7 @@ export function WebhookSchedulerWidget() {
             </div>
           ) : (
             notifications.slice(0, 5).map((notification) => (
-              <div
-                key={notification.id}
-                className="flex items-center justify-between p-2 rounded-lg bg-muted/30"
-              >
+              <div key={notification.id} className="flex items-center justify-between p-2 rounded-lg bg-muted/30">
                 <div className="flex items-center gap-2">
                   {notification.status === "sent" ? (
                     <CheckCircle className="h-4 w-4 text-emerald-500" />
@@ -217,12 +199,8 @@ export function WebhookSchedulerWidget() {
                     <XCircle className="h-4 w-4 text-rose-500" />
                   )}
                   <div>
-                    <p className="text-sm font-medium truncate max-w-[180px]">
-                      {notification.title}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {formatTime(notification.sent_at)}
-                    </p>
+                    <p className="text-sm font-medium truncate max-w-[180px]">{notification.title}</p>
+                    <p className="text-xs text-muted-foreground">{formatTime(notification.sent_at)}</p>
                   </div>
                 </div>
                 <Badge
@@ -231,7 +209,7 @@ export function WebhookSchedulerWidget() {
                     "text-xs capitalize",
                     notification.channel === "slack" && "bg-purple-500/10 text-purple-500",
                     notification.channel === "discord" && "bg-indigo-500/10 text-indigo-500",
-                    notification.channel === "both" && "bg-primary/10 text-primary"
+                    notification.channel === "both" && "bg-primary/10 text-primary",
                   )}
                 >
                   {notification.channel}
@@ -247,5 +225,5 @@ export function WebhookSchedulerWidget() {
         </div>
       </CardContent>
     </Card>
-  );
+  )
 }
