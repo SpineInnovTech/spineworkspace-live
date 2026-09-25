@@ -30,6 +30,7 @@ export * from "./catalog";
 export * from "./fabric";
 export * from "./resolver";
 export * from "./source-providers";
+export * from "./host-capability-contract";
 
 /**
  * Retained for existing capability service binding shape. New code should
