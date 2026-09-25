@@ -1,12 +1,15 @@
 "use client"
 
-import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
+import { useMemo } from "react"
+import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Filter, Download, ArrowRight, Target, DollarSign, Users } from "lucide-react"
 
-const stages = [
+// ─── Mock fallback (used when no projection data is available) ──────────────
+
+const MOCK_STAGES = [
   { name: "Discovery", amount: "$1.2M", count: 24, color: "border-blue-500" },
   { name: "Qualified", amount: "$3.4M", count: 18, color: "border-indigo-500" },
   { name: "Proposal", amount: "$5.1M", count: 12, color: "border-purple-500" },
@@ -14,13 +17,78 @@ const stages = [
   { name: "Closed Won", amount: "$8.5M", count: 42, color: "border-emerald-500" }
 ]
 
-const deals = [
+const MOCK_DEALS = [
   { id: "OPP-4091", name: "GlobalRetail - Q4 Expansion", company: "GlobalRetail", amount: "$450,000", stage: "Proposal", owner: "Sarah J.", probability: "60%", closeDate: "Nov 15" },
   { id: "OPP-4102", name: "TechFlow Enterprise License", company: "TechFlow", amount: "$120,000", stage: "Negotiation", owner: "Alex K.", probability: "90%", closeDate: "Oct 30" },
   { id: "OPP-4115", name: "Acme Corp - Initial Rollout", company: "Acme Corp", amount: "$85,000", stage: "Qualified", owner: "Mike T.", probability: "40%", closeDate: "Dec 01" }
 ]
 
+// ─── Projection-derived data ────────────────────────────────────────────────
+
+const STAGE_COLORS: Record<string, string> = {
+  discovery: "border-blue-500",
+  qualified: "border-indigo-500",
+  proposal: "border-purple-500",
+  negotiation: "border-amber-500",
+  "closed won": "border-emerald-500",
+  "closed-won": "border-emerald-500",
+}
+
+interface ProjectionData {
+  stages: typeof MOCK_STAGES
+  deals: typeof MOCK_DEALS
+  isLive: boolean
+}
+
+function useProjectionPipelineData(): ProjectionData {
+  const { data, loading } = useHydrateProjection<{
+    opportunities?: Array<Record<string, unknown>>
+    deals?: Array<Record<string, unknown>>
+  }>("sales")
+
+  return useMemo(() => {
+    if (!data) return { stages: MOCK_STAGES, deals: MOCK_DEALS, isLive: false }
+
+    const entities = (data.opportunities ?? data.deals ?? []) as Array<Record<string, unknown>>
+
+    if (entities.length === 0) return { stages: MOCK_STAGES, deals: MOCK_DEALS, isLive: false }
+
+    // Group by stage
+    const stageMap = new Map<string, { count: number; totalAmount: number }>()
+    for (const entity of entities) {
+      const stage = String(entity.stage ?? "uncategorized")
+      const existing = stageMap.get(stage) ?? { count: 0, totalAmount: 0 }
+      const amount = Number(entity.amount ?? 0)
+      stageMap.set(stage, { count: existing.count + 1, totalAmount: existing.totalAmount + amount })
+    }
+
+    const stages = Array.from(stageMap.entries()).map(([name, { count, totalAmount }]) => ({
+      name,
+      amount: totalAmount > 0 ? `$${(totalAmount / 1000).toFixed(1)}K` : "—",
+      count,
+      color: STAGE_COLORS[name.toLowerCase()] ?? "border-gray-500",
+    }))
+
+    const deals = entities.slice(0, 10).map((e) => ({
+      id: String(e.source_id ?? e.id),
+      name: String(e.name ?? e.deal_name ?? "Untitled"),
+      company: String(e.company_name ?? "—"),
+      amount: e.amount ? `$${Number(e.amount).toLocaleString()}` : "—",
+      stage: String(e.stage ?? "—"),
+      owner: String(e.assignee ?? "—"),
+      probability: e.probability ? `${e.probability}%` : "—",
+      closeDate: String(e.expected_close_date ?? "—"),
+    }))
+
+    return { stages, deals, isLive: true }
+  }, [data])
+}
+
+// ─── View ───────────────────────────────────────────────────────────────────
+
 export function PipelineView() {
+  const { stages, deals, isLive } = useProjectionPipelineData()
+
   return (
     <div className="flex h-full flex-col overflow-hidden bg-background">
       <div className="flex items-center justify-between border-b px-6 py-4">
@@ -28,6 +96,7 @@ export function PipelineView() {
           <h1 className="text-2xl font-semibold tracking-tight">Sales Pipeline</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Track deal stages, forecast revenue, and manage sales capacity.
+            {!isLive && <span className="ml-2 text-xs text-amber-500">(preview data)</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">
