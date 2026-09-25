@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { domainRouteManifest } from "@/components/l1/domain-route-manifest";
 import { getPublicDomainName } from "@/lib/domain-aliases";
+import { getDomainLogo } from "@/lib/host-logos";
 
 /**
  * /domains — public index of all domain workspaces.
@@ -63,10 +64,19 @@ export default function DomainsPage() {
                 className="block rounded-lg border bg-card p-5 hover:shadow-md transition group"
               >
                 <div className="flex items-start gap-3">
-                  <div
-                    className="w-3 h-3 rounded-full mt-1.5 flex-shrink-0"
-                    style={{ backgroundColor: domainColors[internalId] ?? "#6B7280" }}
-                  />
+                  <div className="flex-shrink-0">
+                    {(() => {
+                      const logo = getDomainLogo(internalId);
+                      return logo ? (
+                        <img src={logo.src} alt={logo.alt} className="w-8 h-8 rounded" />
+                      ) : (
+                        <div
+                          className="w-3 h-3 rounded-full mt-1.5"
+                          style={{ backgroundColor: domainColors[internalId] ?? "#6B7280" }}
+                        />
+                      );
+                    })()}
+                  </div>
                   <div className="flex-1 min-w-0">
                     <h2 className="font-semibold group-hover:text-primary transition">
                       {domainLabels[internalId] ?? internalId}

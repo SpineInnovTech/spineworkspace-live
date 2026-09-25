@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { domainRouteManifest } from "@/components/l1/domain-route-manifest";
+import { getDomainLogo } from "@/lib/host-logos";
 
 /**
  * Domain landing content — public-facing domain description.
@@ -238,6 +239,7 @@ export function DomainLandingContent({ domainId, publicName }: DomainLandingCont
   if (!meta) return null;
 
   const viewCount = domainRouteManifest[domainId]?.length ?? 0;
+  const domainLogo = getDomainLogo(domainId);
 
   // Preserve entry_domain for post-auth routing
   const loginHref = `/login?entry_domain=${encodeURIComponent(publicName)}`;
@@ -252,7 +254,12 @@ export function DomainLandingContent({ domainId, publicName }: DomainLandingCont
         }}
       >
         <div className="max-w-5xl mx-auto px-6 py-20">
-          <div className="text-6xl mb-6">{meta.icon}</div>
+          <div className="flex items-center gap-4 mb-6">
+            <span className="text-6xl">{meta.icon}</span>
+            {domainLogo && (
+              <img src={domainLogo.src} alt={domainLogo.alt} className="w-12 h-12 rounded-lg" />
+            )}
+          </div>
           <h1 className="text-4xl font-bold tracking-tight">{meta.label}</h1>
           <p className="text-xl text-muted-foreground mt-3 max-w-2xl">{meta.tagline}</p>
           <p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed">{meta.description}</p>

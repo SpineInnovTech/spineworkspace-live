@@ -29,6 +29,7 @@ import {
   ArrowRight,
   Terminal,
 } from "lucide-react";
+import { getHostLogo } from "@/lib/host-logos";
 
 interface DiscoveredHost {
   id: string;
@@ -172,7 +173,14 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
                 const Icon = HOST_ICONS[host.kind] || Monitor;
                 return (
                   <Card key={host.id} className="p-4 flex items-center gap-4">
-                    <Icon className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                    {(() => {
+                      const logo = getHostLogo(host.id);
+                      return logo ? (
+                        <img src={logo.src} alt={logo.alt} className="w-6 h-6 rounded flex-shrink-0" />
+                      ) : (
+                        <Icon className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                      );
+                    })()}
                     <div className="flex-1 min-w-0">
                       <div className="font-medium">{host.id}</div>
                       <div className="text-xs text-muted-foreground flex gap-3 mt-1">
@@ -222,9 +230,15 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
               These accounts are connected through your hosts. Credentials stay with the host.
             </p>
             <div className="space-y-2">
-              {accounts.map((acct) => (
-                <Card key={`${acct.provider}-${acct.account}`} className="p-4 flex items-center gap-4">
-                  <Globe className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+              {accounts.map((acct) => {
+                const logo = getHostLogo(acct.provider);
+                return (
+                  <Card key={`${acct.provider}-${acct.account}`} className="p-4 flex items-center gap-4">
+                    {logo ? (
+                      <img src={logo.src} alt={logo.alt} className="w-6 h-6 rounded flex-shrink-0" />
+                    ) : (
+                      <Globe className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                    )}
                   <div className="flex-1 min-w-0">
                     <div className="font-medium">{acct.provider}</div>
                     <div className="text-xs text-muted-foreground">
@@ -233,7 +247,8 @@ export function DiscoverOnboarding({ nextPath }: DiscoverOnboardingProps) {
                   </div>
                   <Badge variant="secondary">Connected</Badge>
                 </Card>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
