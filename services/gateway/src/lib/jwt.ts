@@ -168,10 +168,12 @@ export async function verifyJWT(
     if (payload.nbf && now < payload.nbf) {
       return { valid: false, error: "Token not active yet" };
     }
-    if (payload.iss && payload.iss !== expectedIssuer && !payload.iss.includes("integratewise")) {
+    // Accept Descope issuer (https://api.descope.com/v1/apps/...) or IntegrateWise issuer
+    if (payload.iss && payload.iss !== expectedIssuer && !payload.iss.includes("integratewise") && !payload.iss.includes("descope")) {
       return { valid: false, error: `Invalid issuer: ${payload.iss}` };
     }
-    if (payload.aud && payload.aud !== expectedAudience && !payload.aud.includes("integratewise")) {
+    // Accept Descope audience or IntegrateWise audience
+    if (payload.aud && payload.aud !== expectedAudience && !payload.aud.includes("integratewise") && !payload.aud.includes("descope")) {
       return { valid: false, error: `Invalid audience: ${payload.aud}` };
     }
 
