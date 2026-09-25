@@ -1,21 +1,15 @@
 import { redirect } from "next/navigation";
+import { resolveDomainId } from "@/lib/domain-aliases";
 import { isValidDomainRoute } from "@/components/l1/domain-route-manifest";
 
 /**
  * /domains/[domain]/[view] — compatibility redirect.
  *
- * This route does NOT independently render an operational Workbench view.
- * Knowing that someone wants Sales does not grant access to Sales Work.
+ * Resolves public domain name → internal canonical ID.
+ * If session exists → redirect to /workspace/work/{internalId}/{view}
+ * If no session → redirect to /domains/{publicName} (landing)
  *
- * If a session exists, redirect to the canonical projection path:
- *   /workspace/work/{domain}/{view}
- *
- * If no session exists, redirect to the public domain landing:
- *   /domains/{domain}
- *
- * Authorization comes from: Authenticated Principal + Tenant + Workspace +
- * Membership + Role + Permissions + Entitlements — resolved by the gateway
- * through /workspace/work/[...view].
+ * Authorization comes from the gateway, not this route.
  */
 
 interface DomainViewPageProps {
@@ -23,16 +17,13 @@ interface DomainViewPageProps {
 }
 
 export default async function DomainViewPage({ params }: DomainViewPageProps) {
-  const { domain, view } = await params;
+  const { domain: publicName, view } = await params;
 
-  if (!isValidDomainRoute(domain, view)) {
+  const internalId = resolveDomainId(publicName);
+  if (!internalId || !isValidDomainRoute(internalId, view)) {
     redirect("/domains");
   }
 
-  // The session cookie is set by Descope during authentication.
-  // We check for its presence to determine if the user is authenticated.
-  // The actual authorization is resolved by the gateway — this is just
-  // a routing hint, not an authorization decision.
   const { cookies } = await import("next/headers");
   const cookieStore = await cookies();
   const hasSession =
@@ -41,10 +32,8 @@ export default async function DomainViewPage({ params }: DomainViewPageProps) {
     cookieStore.has("__session");
 
   if (hasSession) {
-    // Authenticated → canonical projection path (gateway resolves authority)
-    redirect(`/workspace/work/${domain}/${view}`);
+    redirect(`/workspace/work/${internalId}/${view}`);
   }
 
-  // Not authenticated → public domain landing
-  redirect(`/domains/${domain}`);
+  redirect(`/domains/${publicName}`);
 }
