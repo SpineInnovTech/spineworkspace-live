@@ -49,6 +49,10 @@ service = "integratewise-govern-worker"
 [env.staging]
 name = "spine-mcp-gateway-staging"
 workers_dev = true
+# Secrets (wrangler secret put <NAME> --env staging), never committed:
+#   GOVERN_SERVICE_SECRET  — must equal govern-test SERVICE_SECRET; without it
+#                            prepare_action / get_available_actions / get_action_plan
+#                            fail closed ("GOVERN service secret unavailable").
 vars = { ENVIRONMENT = "staging", AI_GATEWAY_ID = "iw-cognition", DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW", JWKS_URL = "https://api.descope.com/P3HJyxnAdfub8F7R5kDaaYWyJWTW/.well-known/jwks.json,https://api.stack-auth.com/api/v1/projects/82fc8797-c2a3-4994-9341-07f8caf18cf2/.well-known/jwks.json", TENANT_OVERRIDES = "{\"U3JTnantN8p3F9RWrVP55mp53Alh\":\"iw-customer-zero\",\"founder@spineworkspace.com\":\"iw-customer-zero\"}", INFISICAL_PROJECT_ID = "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031", INFISICAL_ENV = "prod" }
 
 [[env.staging.kv_namespaces]]

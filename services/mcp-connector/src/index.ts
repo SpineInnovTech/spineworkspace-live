@@ -25,8 +25,6 @@ import {
   authorizationServerMetadata,
   protectedResourceMetadata,
   jwksDocument,
-  renderAuthorizeConsentHtml,
-  handleAuthorizeConfirm,
   handleTokenExchange,
   type OAuthAuthServerEnv,
 } from "./lib/oauth-auth-server";
@@ -230,47 +228,35 @@ app.get("/.well-known/jwks.json", (c) => {
   });
 });
 
+// ─── Retired host login (S1 containment, 2026-09-26) ──────────────────────────
+// This server no longer registers clients or issues authorization codes.
+// The consent path bound every dynamically registered client to the Customer
+// Zero tenant with registrant-chosen scopes, and took the consenting tenant
+// from a form field without verifying a Descope session. Hosts sign in with
+// their own Descope identity on the Spine MCP (iw-spine); this service stays
+// an internal continuity implementation reached through trusted bindings.
+function retiredHostLogin(c: any) {
+  return c.json(
+    {
+      error: "host_login_retired",
+      message:
+        "IntegrateWise hosts authenticate with their Descope identity on the Spine MCP (iw-spine). " +
+        "This authorization server no longer registers clients or issues authorization codes.",
+    },
+    410
+  );
+}
+
 app.get("/oauth/authorize", (c) => {
   if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
-  if (!externalOAuthEnabled(c.env)) {
-    return c.json(
-      {
-        error: "private_alpha_only",
-        message:
-          "Public IW-Spine-Network MCP OAuth authorization is disabled pending verified tenant-membership consent.",
-      },
-      403
-    );
-  }
-  const url = new URL(c.req.url);
-  const redirect_uri = url.searchParams.get("redirect_uri");
-  if (!redirect_uri) {
-    return c.text("Missing redirect_uri parameter", 400);
-  }
-
-  // Extract user identity from headers (passed by Gateway for authenticated requests)
-  const userEmail = c.req.header("x-user-email");
-  const tenantId = c.req.header("x-tenant-id");
-
-  return c.html(
-    renderAuthorizeConsentHtml({
-      client_id: url.searchParams.get("client_id"),
-      redirect_uri,
-      state: url.searchParams.get("state"),
-      scope: url.searchParams.get("scope") || "",
-      user_email: userEmail,
-      tenant_id: tenantId,
-    })
-  );
+  return retiredHostLogin(c);
 });
 
 app.post("/oauth/authorize/confirm", (c) => {
   if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
-  if (!externalOAuthEnabled(c.env)) {
-    return c.json({ error: "private_alpha_only" }, 403);
-  }
-  return handleAuthorizeConfirm(c.req.raw, c.env);
+  return retiredHostLogin(c);
 });
+
 app.post("/oauth/token", (c) => {
   if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
   if (!externalOAuthEnabled(c.env)) {
@@ -279,78 +265,10 @@ app.post("/oauth/token", (c) => {
   return handleTokenExchange(c.req.raw, c.env);
 });
 
-// OAuth 2.0 Dynamic Client Registration (RFC 7591)
-// Required by MCP spec for clients like Kiro, Claude Desktop, Cursor to auto-register
-app.post("/oauth/register", async (c) => {
+// Dynamic Client Registration is retired with the host login (see above).
+app.post("/oauth/register", (c) => {
   if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
-  if (!externalOAuthEnabled(c.env)) {
-    return c.json(
-      {
-        error: "private_alpha_only",
-        message:
-          "Dynamic client registration is disabled until client ownership and tenant membership are verified.",
-      },
-      403
-    );
-  }
-  try {
-    const body = (await c.req.json()) as {
-      client_name?: string;
-      redirect_uris?: string[];
-      grant_types?: string[];
-      response_types?: string[];
-      token_endpoint_auth_method?: string;
-      scope?: string;
-    };
-
-    const clientId = `dyn_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
-    const clientSecret = crypto.randomUUID();
-
-    // Hash the secret for storage (same as existing clients)
-    const encoder = new TextEncoder();
-    const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(clientSecret));
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    const clientSecretHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-
-    const scopes = body.scope ? body.scope.split(" ") : ["mcp:tools", "mcp:resources"];
-
-    // Store in D1 oauth_clients table (matching existing schema)
-    const db = c.env.DB as D1Database;
-    await db
-      .prepare(
-        `INSERT INTO oauth_clients (client_id, client_secret_hash, client_name, redirect_uris, allowed_scopes, tenant_id, grant_types, is_active, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, 1, datetime('now'), datetime('now'))`
-      )
-      .bind(
-        clientId,
-        clientSecretHash,
-        body.client_name || "dynamic-mcp-client",
-        JSON.stringify(body.redirect_uris || []),
-        JSON.stringify(scopes),
-        "iw-customer-zero",
-        JSON.stringify(body.grant_types || ["authorization_code"])
-      )
-      .run();
-
-    // Return RFC 7591 response
-    return c.json(
-      {
-        client_id: clientId,
-        client_secret: clientSecret,
-        client_name: body.client_name || "dynamic-mcp-client",
-        redirect_uris: body.redirect_uris || [],
-        grant_types: body.grant_types || ["authorization_code"],
-        response_types: body.response_types || ["code"],
-        token_endpoint_auth_method: body.token_endpoint_auth_method || "client_secret_post",
-        scope: scopes.join(" "),
-        client_id_issued_at: Math.floor(Date.now() / 1000),
-      },
-      201
-    );
-  } catch (err: any) {
-    console.error("[OAuth Register] Error:", err.message);
-    return c.json({ error: "server_error", error_description: err.message }, 500);
-  }
+  return retiredHostLogin(c);
 });
 
 // OAuth 2.0 Token Revocation (RFC 7009)

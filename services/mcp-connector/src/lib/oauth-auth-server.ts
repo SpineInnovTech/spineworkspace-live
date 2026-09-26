@@ -14,9 +14,7 @@ import { MCP_OAUTH_SCOPES } from "./oauth-constants";
 import {
   getClient,
   verifyClientSecret,
-  isRedirectUriAllowed,
   resolveScopes,
-  validateUserTenantAccess,
 } from "./oauth-clients";
 import { issueRefreshToken, consumeRefreshToken } from "./oauth-refresh";
 
@@ -62,26 +60,17 @@ function resourceForRequest(url: URL, env: OAuthAuthServerEnv): string {
   return `https://${host}`;
 }
 
-function isValidUrl(urlString: string): boolean {
-  try {
-    const url = new URL(urlString);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
 export function authorizationServerMetadata(url: URL, env: OAuthAuthServerEnv) {
   const issuer = issuerForRequest(url, env);
   return {
     issuer,
-    authorization_endpoint: `${issuer}/oauth/authorize`,
+    // No authorization_endpoint / registration_endpoint: host login and
+    // Dynamic Client Registration are retired (S1 containment, 2026-09-26).
     token_endpoint: `${issuer}/oauth/token`,
-    registration_endpoint: `${issuer}/oauth/register`,
     jwks_uri: `${issuer}/.well-known/jwks.json`,
     scopes_supported: [...MCP_OAUTH_SCOPES],
-    response_types_supported: ["code"],
-    grant_types_supported: ["authorization_code", "client_credentials", "refresh_token"],
+    response_types_supported: [],
+    grant_types_supported: ["client_credentials", "refresh_token"],
     token_endpoint_auth_methods_supported: ["client_secret_post", "client_secret_basic", "none"],
     integratewise_availability: publicOAuthEnabled(env) ? "enabled" : "private_alpha",
   };
@@ -100,153 +89,6 @@ export function protectedResourceMetadata(url: URL, env: OAuthAuthServerEnv) {
 
 export function jwksDocument() {
   return { keys: [PUBLIC_JWK] };
-}
-
-export function renderAuthorizeConsentHtml(params: {
-  client_id?: string | null;
-  redirect_uri: string;
-  state?: string | null;
-  scope: string;
-  user_email?: string | null;
-  tenant_id?: string | null;
-}) {
-  const { client_id, redirect_uri, state, scope, user_email, tenant_id } = params;
-  const displayTenant = tenant_id || "unresolved";
-  const displayUser = user_email || "unknown";
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IntegrateWise — Authorize MCP</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #0d0f1a; color: #f3f4f6; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
-    .card { background: #151929; border: 1px solid #2a3147; border-radius: 16px; padding: 32px; max-width: 420px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
-    h1 { margin: 0 0 8px; font-size: 1.4rem; }
-    p { color: #9ca3af; line-height: 1.5; }
-    label { display: block; margin-top: 16px; font-size: .85rem; color: #d1d5db; }
-    input, select { width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 8px; border: 1px solid #374151; background: #0f1320; color: #fff; box-sizing: border-box; }
-    button { margin-top: 24px; width: 100%; padding: 12px; border: 0; border-radius: 10px; background: linear-gradient(90deg,#4154A3,#EB4379); color: #fff; font-weight: 600; cursor: pointer; }
-    .scopes { margin-top: 12px; font-size: .8rem; color: #6b7280; }
-    .info { margin-top: 16px; padding: 12px; background: #0f1320; border-radius: 8px; font-size: .85rem; color: #d1d5db; }
-    .info-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
-    .info-label { color: #9ca3af; }
-    .info-value { font-weight: 500; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>Authorize MCP Connection</h1>
-    <p>An AI client${client_id ? ` (${client_id})` : ""} is requesting access to your IntegrateWise workspace tools and memory.</p>
-    <form method="POST" action="/oauth/authorize/confirm">
-      <input type="hidden" name="client_id" value="${client_id || ""}">
-      <input type="hidden" name="redirect_uri" value="${redirect_uri}">
-      <input type="hidden" name="state" value="${state || ""}">
-      <input type="hidden" name="scope" value="${scope}">
-      <input type="hidden" name="user_email" value="${user_email || ""}">
-      <input type="hidden" name="tenant_id" value="${tenant_id || ""}">
-      <div class="info">
-        <div class="info-row">
-          <span class="info-label">User:</span>
-          <span class="info-value">${displayUser}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Workspace:</span>
-          <span class="info-value">${displayTenant}</span>
-        </div>
-      </div>
-      <div class="scopes">Scopes: ${scope || MCP_OAUTH_SCOPES.join(" ")}</div>
-      <button type="submit">Authorize</button>
-    </form>
-  </div>
-</body>
-</html>`;
-}
-
-export async function handleAuthorizeConfirm(
-  request: Request,
-  env: OAuthAuthServerEnv
-): Promise<Response> {
-  const formData = await request.formData();
-  const clientId = formData.get("client_id")?.toString() || "";
-  const redirect_uri = formData.get("redirect_uri")?.toString() || "";
-  const state = formData.get("state")?.toString() || "";
-  const scope = formData.get("scope")?.toString() || "mcp:tools mcp:resources";
-  const userTenantId = formData.get("tenant_id")?.toString();
-
-  // Validate required fields
-  const violations: string[] = [];
-  if (!clientId || clientId.length === 0) {
-    violations.push("client_id is required");
-  }
-  if (!redirect_uri) {
-    violations.push("redirect_uri is required");
-  } else if (!isValidUrl(redirect_uri)) {
-    violations.push("redirect_uri is not a valid URL");
-  }
-
-  if (violations.length > 0) {
-    return new Response(`Invalid request: ${violations.join("; ")}`, { status: 400 });
-  }
-
-  // Verify client exists
-  if (!env.DB) {
-    return new Response("OAuth client registry is unavailable", { status: 503 });
-  }
-
-  const client = await getClient(env.DB, clientId);
-  if (!client) {
-    return new Response("Unknown OAuth client", { status: 400 });
-  }
-
-  // Validate redirect URI against client's whitelist
-  if (!isRedirectUriAllowed(client, redirect_uri)) {
-    return new Response("Invalid redirect_uri for this client", { status: 400 });
-  }
-
-  // When public OAuth is enabled, validate user's tenant membership
-  let tenant_id = client.tenant_id;
-  if (publicOAuthEnabled(env)) {
-    // User must have provided their tenant from authenticated session
-    if (!userTenantId) {
-      return new Response(
-        "Public OAuth requires authenticated user tenant binding. Did you go through /oauth/authorize first?",
-        { status: 400 }
-      );
-    }
-
-    // Validate tenant access using centralized membership logic
-    try {
-      tenant_id = validateUserTenantAccess(client, userTenantId);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Tenant validation failed";
-      return new Response(message, { status: 403 });
-    }
-  }
-
-  const resolvedScope = resolveScopes(client, scope);
-
-  const code = `code_${crypto.randomUUID().replace(/-/g, "")}`;
-  const store = oauthStore(env);
-  if (store) {
-    await store.put(
-      `oauth_code:${code}`,
-      JSON.stringify({
-        client_id: clientId,
-        tenant_id,
-        scope: resolvedScope,
-        expires_at: Date.now() + 10 * 60 * 1000,
-      }),
-      { expirationTtl: 600 }
-    );
-  }
-
-  const redirectUrl = new URL(redirect_uri);
-  redirectUrl.searchParams.set("code", code);
-  if (state) redirectUrl.searchParams.set("state", state);
-
-  return Response.redirect(redirectUrl.toString(), 302);
 }
 
 export async function handleTokenExchange(

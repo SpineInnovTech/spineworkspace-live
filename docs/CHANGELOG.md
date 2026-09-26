@@ -24,6 +24,51 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-SEC / SPINE-AUTH / SPINE-GOV / SPINE-CAP]** Host Spine P0 —
+  one truthful, Descope-authenticated host surface (`claude/host-spine-p0`).
+  - **S1 containment (mcp-connector):** host login retired. `/oauth/register`,
+    `/oauth/authorize` and `/oauth/authorize/confirm` return `410
+    host_login_retired` regardless of `MCP_EXTERNAL_OAUTH_ENABLED`. Before
+    this, DCR bound every registered client to `iw-customer-zero` with
+    registrant-chosen scopes, and consent took the tenant from a hidden form
+    field without verifying a Descope session. Authorization-server metadata
+    no longer advertises authorization/registration endpoints or the
+    `authorization_code` grant. `MCP_EXTERNAL_OAUTH_ENABLED` is set to `false`
+    in dev/test/prod. The dev value previously contradicted its own "stays
+    off" comment.
+  - **Catalog truth (spine-mcp-gateway):** `tools/list` is now exactly the
+    dispatch table. Retired, because their target routes do not exist in the
+    backing services (every call 404'd): 15 account/Work/KPI tools incl.
+    `get_work_context` and `propose_action`; A2A `delegate_to_agent`,
+    `get_agent_status`, `list_agents`; `approve_proposal`, `reject_proposal`;
+    the connector-invoke layer; and dispatch tools `spine_connector_list`,
+    `govern_list_approvals`, `govern_decide` and `a2a_delegate`. A
+    plain-text 2xx from a backing service is now reported as
+    `non_contract_response` instead of success.
+  - **Governed intent (spine-mcp-gateway):** `get_available_actions`,
+    `prepare_action` and `get_action_plan` call Govern's existing
+    `/v1/capability/*` contracts as an `agent` actor, with evidence refs and
+    Work binding. Govern returns an immutable plan and its decision; nothing
+    executes, and hosts have no approve/decide tool. Requires the
+    `GOVERN_SERVICE_SECRET` secret, and fails closed without it.
+  - Proof: `vitest run apps/mcp-servers` — 9/9 (new
+    `dispatch.governance.test.ts`); `services/mcp-connector vitest` — 74 pass
+    / 4 fail, identical to baseline (discovery-tools ×3, oauth-scopes ×1),
+    `oauth.test.ts` 13/13 incl. 4 new S1 negative tests; `tsc --noEmit`
+    apps/mcp-servers 0 errors; mcp-connector error set identical to
+    baseline (10 pre-existing); `check-architecture-boundaries` identical to
+    baseline (R9/R12/R13/R19 pre-existing); `git diff --check` clean.
+  - Boundary: no deploy performed. Live test/prod still run the old
+    code. `submit_host_observation` is **not** added: the Loader's
+    `processIncoming` targets `NORMALIZER_URL`/`STORE_URL`, which are unset
+    in every Loader env and default to `localhost`, so the
+    Loader→Normalizer hop has no live wiring to build on. The gateway
+    `auth.*` metadata (services/gateway) still advertises the retired
+    endpoints.
+  - Trace: SPINE-HOST → SPINE-GOV → SPINE-CAP
+  - Evidence: `docs/evidence/2026-09-26/claude-host-spine-p0.md`,
+    `docs/evidence/2026-09-26/claude-host-estate.md`
+
 - **[SPINE-AUTH / SPINE-UI / SPINE-PROJ]** `iw-current` branch landing:
   36 commits delivering the P0-C entry-to-continuity flow — demo login
   with triple guard, Descope host authentication, deny-by-default

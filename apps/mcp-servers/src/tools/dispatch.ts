@@ -27,6 +27,8 @@ export interface ToolBindings {
   AGENT_REGISTRY?: ServiceBinding;
   CONTEXT_FETCH?: ServiceBinding;
   GATEWAY_CONNECTOR_AUTH_SECRET?: string;
+  /** Trusted-service secret for Govern (`x-service-secret`). Without it no intent can be prepared. */
+  GOVERN_SERVICE_SECRET?: string;
   CONTEXT_FETCH_ASSERTION_SECRET?: string;
   AI?: Ai;
   VECTORIZE_INDEX?: VectorizeIndex;
@@ -75,13 +77,27 @@ async function svc(
   );
   const text = await res.text();
   let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    data = { raw: text.slice(0, 4000) };
+  let contract = true;
+  if (text.trim() === "") {
+    data = {};
+  } else {
+    try {
+      data = JSON.parse(text);
+    } catch {
+      contract = false;
+      data = { raw: text.slice(0, 4000) };
+    }
   }
   if (!res.ok) {
     return { error: `${name} ${res.status} :: ${JSON.stringify(data).slice(0, 500)}` };
+  }
+  if (!contract) {
+    // A 2xx that is not a JSON contract response is not success. Some backing
+    // services answer unmatched routes with a plain-text 200 ("OK: <url>"),
+    // which previously surfaced to hosts as a successful tool result.
+    return {
+      error: `${name} ${res.status} :: non_contract_response ${JSON.stringify(data).slice(0, 200)}`,
+    };
   }
   return data as ToolResult;
 }
@@ -99,6 +115,95 @@ async function uuidFromString(input: string): Promise<string> {
 
 const num = (v: unknown, d: number) => (typeof v === "number" ? v : d);
 const str = (v: unknown) => (typeof v === "string" && v.length ? v : undefined);
+
+// ─── Governance: intent → immutable plan (Govern /v1/capability/*) ─────────
+//
+// A host expresses WHAT should happen (a governed semantic capability plus the
+// expected effect). Govern resolves the capability, binds the route and
+// credential owner, persists an immutable execution plan and returns its
+// decision. Nothing here executes, approves or names a provider.
+
+const EVIDENCE_KINDS = [
+  "source_record",
+  "spine_entity",
+  "projection",
+  "twin_reasoning",
+  "document",
+  "signal",
+  "prior_execution",
+] as const;
+
+async function govern(
+  env: ToolBindings,
+  principal: SpineRequestContext,
+  method: "GET" | "POST",
+  path: string,
+  body?: unknown
+): Promise<ToolResult> {
+  if (!env.GOVERN) return { error: "GOVERN binding unavailable" };
+  if (!env.GOVERN_SERVICE_SECRET) {
+    return { error: "GOVERN service secret unavailable: no intent can be prepared or read" };
+  }
+  const res = await env.GOVERN.fetch(
+    new Request(`https://govern.internal${path}`, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        "x-service-secret": env.GOVERN_SERVICE_SECRET,
+        "x-tenant-id": principal.tenantId,
+        // Tenants without a provisioned workspace record (Customer Zero today)
+        // use the tenant as the workspace boundary. Never caller-asserted.
+        "x-workspace-id": principal.tenantId,
+        "x-actor-id": principal.userId,
+        "x-actor-type": "agent",
+        "x-actor-roles": principal.roles.join(","),
+        "x-actor-permissions": principal.permissions.join(","),
+        "x-request-id": principal.requestId,
+        "x-correlation-id": principal.requestId,
+      },
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    })
+  );
+  const text = await res.text();
+  let data: unknown;
+  try {
+    data = text.trim() === "" ? {} : JSON.parse(text);
+  } catch {
+    return { error: `GOVERN ${res.status} :: non_contract_response` };
+  }
+  if (!res.ok) {
+    return { error: `GOVERN ${res.status} :: ${JSON.stringify(data).slice(0, 500)}` };
+  }
+  return data as ToolResult;
+}
+
+function evidenceRefs(value: unknown): Record<string, unknown>[] {
+  if (!Array.isArray(value)) return [];
+  const now = new Date().toISOString();
+  return value.slice(0, 50).flatMap((item) => {
+    if (typeof item === "string" && item.length) {
+      return [{ id: item.slice(0, 240), kind: "source_record", capturedAt: now }];
+    }
+    if (item && typeof item === "object") {
+      const e = item as Record<string, unknown>;
+      const id = str(e.id);
+      if (!id) return [];
+      const kind = (EVIDENCE_KINDS as readonly string[]).includes(String(e.kind))
+        ? String(e.kind)
+        : "source_record";
+      return [
+        {
+          id: id.slice(0, 240),
+          kind,
+          ...(str(e.uri) ? { uri: String(e.uri).slice(0, 2000) } : {}),
+          capturedAt: str(e.captured_at) ?? now,
+          ...(str(e.summary) ? { summary: String(e.summary).slice(0, 2000) } : {}),
+        },
+      ];
+    }
+    return [];
+  });
+}
 
 // ─── Tool dispatch ───────────────────────────────────────────────────────────
 
@@ -613,16 +718,6 @@ export async function dispatchTool(
     }
 
     // ── Connectors / governance / A2A ──
-    case "spine_connector_list": {
-      return svc(
-        env.CONNECTOR,
-        "CONNECTOR",
-        "GET",
-        `/internal/capability/connections?tenant_id=${encodeURIComponent(principal.tenantId)}`,
-        principal,
-        env
-      );
-    }
     case "spine_connector_call": {
       return svc(
         env.CONNECTOR,
@@ -639,37 +734,46 @@ export async function dispatchTool(
         }
       );
     }
-    case "govern_list_approvals": {
-      return svc(
-        env.GOVERN,
-        "GOVERN",
-        "GET",
-        `/v1/approvals${str(args.status) ? `?status=${encodeURIComponent(String(args.status))}` : ""}`,
-        principal,
-        env
-      );
-    }
-    case "govern_decide": {
-      return svc(
-        env.GOVERN,
-        "GOVERN",
-        "POST",
-        `/v1/approvals/${encodeURIComponent(String(args.approval_id))}/decide`,
-        principal,
-        env,
-        { decision: args.decision, reason: args.reason, decided_by: principal.userId }
-      );
-    }
-    case "a2a_delegate": {
-      return svc(env.HERMES, "HERMES", "POST", "/execute", principal, env, {
-        task: args.task,
-        agent: args.agent,
-        tenant_id: principal.tenantId,
-        context: args.context,
-      });
-    }
     case "agents_list": {
       return svc(env.AGENT_REGISTRY, "AGENT_REGISTRY", "GET", "/api/agents", principal, env);
+    }
+
+    case "get_available_actions": {
+      return govern(env, principal, "GET", "/v1/capabilities");
+    }
+    case "prepare_action": {
+      const capabilityId = str(args.capability_id);
+      const intent = str(args.intent);
+      if (!capabilityId || !intent) {
+        return { error: "prepare_action requires capability_id and intent" };
+      }
+      return govern(env, principal, "POST", "/v1/capability/prepare", {
+        capability_id: capabilityId,
+        input: args.input && typeof args.input === "object" ? args.input : {},
+        expected_effects: [
+          {
+            description: intent,
+            ...(str(args.target_id) ? { targetId: args.target_id } : {}),
+          },
+        ],
+        evidence: evidenceRefs(args.evidence),
+        origin: "mcp",
+        work_id: str(args.work_id) ?? principal.workId,
+        entity_id: str(args.entity_id),
+        entity_type: str(args.entity_type),
+        idempotency_key: str(args.idempotency_key),
+        correlation_id: principal.requestId,
+      });
+    }
+    case "get_action_plan": {
+      const planId = str(args.plan_id);
+      if (!planId) return { error: "get_action_plan requires plan_id" };
+      return govern(
+        env,
+        principal,
+        "GET",
+        `/v1/capability/plans/${encodeURIComponent(planId)}`
+      );
     }
 
     default:
@@ -1018,12 +1122,6 @@ export const TOOL_CATALOG = [
     annotations: { category: "fabric", readOnlyHint: true, riskLevel: "low" },
   },
   {
-    name: "spine_connector_list",
-    description: "List connected provider connections for this tenant.",
-    inputSchema: { type: "object", properties: {} },
-    annotations: { category: "connector", readOnlyHint: true, riskLevel: "low" },
-  },
-  {
     name: "spine_connector_call",
     description: "Dispatch a capability to a connected provider through the connector service.",
     inputSchema: {
@@ -1038,47 +1136,61 @@ export const TOOL_CATALOG = [
     annotations: { category: "connector", readOnlyHint: false, riskLevel: "medium" },
   },
   {
-    name: "govern_list_approvals",
-    description: "List pending governance approvals.",
-    inputSchema: {
-      type: "object",
-      properties: { status: { type: "string" } },
-    },
-    annotations: { category: "governance", readOnlyHint: true, riskLevel: "low" },
-  },
-  {
-    name: "govern_decide",
-    description: "Approve or reject a governance proposal. WRITE — audited decision.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        approval_id: { type: "string" },
-        decision: { type: "string", enum: ["approve", "reject"] },
-        reason: { type: "string" },
-      },
-      required: ["approval_id", "decision"],
-    },
-    annotations: { category: "governance", readOnlyHint: false, riskLevel: "high" },
-  },
-  {
-    name: "a2a_delegate",
-    description: "Delegate a task to another agent via Hermes (agent-to-agent).",
-    inputSchema: {
-      type: "object",
-      properties: {
-        agent: { type: "string" },
-        task: { type: "string" },
-        context: { type: "object" },
-      },
-      required: ["agent", "task"],
-    },
-    annotations: { category: "a2a", readOnlyHint: false, riskLevel: "medium" },
-  },
-  {
     name: "agents_list",
     description: "List registered agents in the agent registry.",
     inputSchema: { type: "object", properties: {} },
     annotations: { category: "a2a", readOnlyHint: true, riskLevel: "low" },
+  },
+  {
+    name: "get_available_actions",
+    description:
+      "List the governed semantic capabilities this tenant can prepare. Use a returned " +
+      "capability id with prepare_action. Read-only.",
+    inputSchema: { type: "object", properties: {} },
+    annotations: { category: "governance", readOnlyHint: true, riskLevel: "low" },
+  },
+  {
+    name: "prepare_action",
+    description:
+      "Express a CapabilityIntent for governed Work: WHAT should happen, not how. Governance " +
+      "resolves the capability, binds route and credential owner, stores an immutable execution " +
+      "plan and returns its decision. Nothing is executed. When approval is required it is a " +
+      "human decision in the Workbench; a host can never approve its own plan.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        capability_id: { type: "string", description: "Semantic capability id from get_available_actions" },
+        intent: { type: "string", description: "Expected effect in business terms" },
+        input: { type: "object", description: "Capability input (no credentials, no provider mechanics)" },
+        work_id: { type: "string", description: "Canonical Work id (defaults to x-work-id)" },
+        entity_id: { type: "string" },
+        entity_type: { type: "string" },
+        target_id: { type: "string", description: "Business target of the expected effect" },
+        evidence: {
+          type: "array",
+          description: "Evidence refs: ids, or {id, kind, uri, captured_at, summary}",
+          items: {},
+        },
+        idempotency_key: { type: "string" },
+      },
+      required: ["capability_id", "intent"],
+    },
+    annotations: {
+      category: "governance",
+      readOnlyHint: false,
+      requiresApproval: true,
+      riskLevel: "medium",
+    },
+  },
+  {
+    name: "get_action_plan",
+    description: "Read back a governed execution plan (status, bound route, decision) by plan id.",
+    inputSchema: {
+      type: "object",
+      properties: { plan_id: { type: "string" } },
+      required: ["plan_id"],
+    },
+    annotations: { category: "governance", readOnlyHint: true, riskLevel: "low" },
   },
 ] as const;
 

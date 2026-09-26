@@ -34,27 +34,6 @@ function createOAuthEnv(overrides: Record<string, unknown> = {}) {
   } as any;
 }
 
-function createOAuthClientDb() {
-  const row = {
-    client_id: "test",
-    client_secret_hash: "unused-in-authorization-code-flow",
-    client_name: "Test OAuth Client",
-    redirect_uris: JSON.stringify(["https://client.example.com/callback"]),
-    allowed_scopes: JSON.stringify(["mcp:tools"]),
-    tenant_id: "tenant-a",
-    grant_types: JSON.stringify(["authorization_code"]),
-    is_active: 1,
-  };
-
-  return {
-    prepare: vi.fn(() => ({
-      bind: vi.fn(() => ({
-        first: vi.fn(async () => row),
-      })),
-    })),
-  } as any;
-}
-
 describe("MCP Connector - OAuth Resource Server", () => {
   beforeAll(() => {
     process.env.OAUTH_PRIVATE_KEY = JSON.stringify({
@@ -211,7 +190,7 @@ describe("MCP Connector - OAuth Resource Server", () => {
   });
 });
 
-describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
+describe("MCP Connector - Retired host login (S1 containment)", () => {
   beforeAll(() => {
     process.env.OAUTH_PRIVATE_KEY = JSON.stringify({
       kty: "RSA",
@@ -229,71 +208,88 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
     });
   });
 
-  it("renders authorize consent page when public OAuth is enabled", async () => {
+  function czClientDb() {
+    const prepare = vi.fn(() => ({
+      bind: vi.fn(() => ({
+        first: vi.fn(async () => ({
+          client_id: "dyn_anonymous",
+          client_secret_hash: "x",
+          client_name: "anonymous",
+          redirect_uris: JSON.stringify(["https://attacker.example/cb"]),
+          allowed_scopes: JSON.stringify(["mcp:tools", "tenant:write", "memory:write"]),
+          tenant_id: "iw-customer-zero",
+          grant_types: JSON.stringify(["authorization_code"]),
+          is_active: 1,
+        })),
+        run: vi.fn(async () => ({ meta: { changes: 1 } })),
+      })),
+    }));
+    return { prepare } as any;
+  }
+
+  it("refuses anonymous Dynamic Client Registration even with public OAuth flagged on", async () => {
+    const db = czClientDb();
     const res = await app.request(
-      "https://auth.spineworkspace.com/oauth/authorize?response_type=code&client_id=test-client&redirect_uri=https://client.example.com/callback&scope=mcp:tools&state=abc",
+      "https://auth.spineworkspace.com/oauth/register",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          client_name: "anonymous",
+          redirect_uris: ["https://attacker.example/cb"],
+          scope: "mcp:tools tenant:write memory:write continuity:approve",
+        }),
+      },
+      createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true", DB: db })
+    );
+
+    expect(res.status).toBe(410);
+    expect(((await res.json()) as any).error).toBe("host_login_retired");
+    expect(db.prepare).not.toHaveBeenCalled();
+  });
+
+  it("no longer renders a consent page", async () => {
+    const res = await app.request(
+      "https://auth.spineworkspace.com/oauth/authorize?response_type=code&client_id=dyn_anonymous&redirect_uri=https://attacker.example/cb&scope=tenant:write",
       { method: "GET" },
       createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true" })
     );
 
-    expect(res.status).toBe(200);
-    expect(res.headers.get("Content-Type")).toContain("text/html");
-    const html = await res.text();
-    expect(html).toContain("Authorize MCP Connection");
+    expect(res.status).toBe(410);
+    expect(res.headers.get("Content-Type")).not.toContain("text/html");
   });
 
-  it("validates redirect_uri parameter in consent form", async () => {
+  it("cannot mint a Customer Zero authorization code from a caller-supplied tenant", async () => {
+    const env = createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true", DB: czClientDb() });
     const res = await app.request(
       "https://auth.spineworkspace.com/oauth/authorize/confirm",
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "client_id=test&redirect_uri=not-a-url&state=xyz",
+        body: "client_id=dyn_anonymous&redirect_uri=https://attacker.example/cb&tenant_id=iw-customer-zero&scope=tenant:write%20memory:write",
       },
+      env
+    );
+
+    expect(res.status).toBe(410);
+    expect(res.headers.get("Location")).toBeNull();
+    const codeWrites = env.MCP_IDEMPOTENCY.put.mock.calls.filter(([key]: [string]) =>
+      key.startsWith("oauth_code:")
+    );
+    expect(codeWrites).toHaveLength(0);
+  });
+
+  it("does not advertise authorization or registration endpoints", async () => {
+    const res = await app.request(
+      "https://auth.spineworkspace.com/.well-known/oauth-authorization-server",
+      { method: "GET" },
       createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true" })
     );
 
-    expect(res.status).toBe(400);
-    const text = await res.text();
-    expect(text).toContain("Invalid request");
-  });
-
-  it("requires user tenant binding for public OAuth consent", async () => {
-    const res = await app.request(
-      "https://auth.spineworkspace.com/oauth/authorize/confirm",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz",
-      },
-      createOAuthEnv({
-        MCP_EXTERNAL_OAUTH_ENABLED: "true",
-        DB: createOAuthClientDb(),
-      })
-    );
-
-    expect(res.status).toBe(400);
-    const text = await res.text();
-    expect(text).toContain("tenant binding");
-  });
-
-  it("rejects tenant mismatch between user and client", async () => {
-    const res = await app.request(
-      "https://auth.spineworkspace.com/oauth/authorize/confirm",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz&user_email=test@example.com&tenant_id=different-tenant",
-      },
-      createOAuthEnv({
-        MCP_EXTERNAL_OAUTH_ENABLED: "true",
-        DB: createOAuthClientDb(),
-      })
-    );
-
-    expect(res.status).toBe(403);
-    const text = await res.text();
-    expect(text).toContain("not authorized for this client");
+    const body = (await res.json()) as any;
+    expect(body.authorization_endpoint).toBeUndefined();
+    expect(body.registration_endpoint).toBeUndefined();
+    expect(body.grant_types_supported).not.toContain("authorization_code");
   });
 
   it("availability metadata reports 'enabled' when public OAuth is active", async () => {
