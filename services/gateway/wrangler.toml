@@ -4,8 +4,8 @@ main = "src/index.ts"
 compatibility_date = "2026-07-14"
 compatibility_flags = ["nodejs_compat"]
 
-# Custom domain for dev
-route = { pattern = "gateway.spineworkspace.com", custom_domain = true }
+# No custom-domain route at top level (dev): workers.dev default only.
+# gateway.spineworkspace.com is owned exclusively by [env.prod].
 
 # ─── D1 Database (auth reads tenant/user records) ───
 [[d1_databases]]
