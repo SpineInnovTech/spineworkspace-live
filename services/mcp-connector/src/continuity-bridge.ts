@@ -1069,6 +1069,17 @@ const StoreSchema = z
     target_entity_type: z.string().max(120).optional(),
     target_entity_id: z.string().max(240).optional(),
     evidence_refs: z.array(z.string().max(240)).max(50).default([]),
+    // ── Host-observation provenance (additive, optional) ──
+    // When present, the observation flows through Loader → Normalizer → Spine
+    // instead of the ordinary memory proposal path.
+    source_plane: z.enum(["host", "agent", "twin"]).optional(),
+    host: z.string().max(120).optional(),
+    provider: z.string().max(120).optional(),
+    provider_object_type: z.string().max(120).optional(),
+    provider_object_id: z.string().max(500).optional(),
+    capability_id: z.string().max(160).optional(),
+    observed_at: z.string().datetime().optional(),
+    observation: z.record(z.unknown()).optional(),
   })
   .strict();
 
@@ -1144,13 +1155,23 @@ async function loadMemoryAssembly(
     role: primaryRole(actor),
     limit: "25",
   });
+
+  // F-V16: propagate the Gateway shared assertion so Continuity's
+  // fail-closed middleware recognises this as a trusted internal call.
+  // The cf-worker header is set automatically by the service binding;
+  // x-iw-gateway-auth must be supplied explicitly.
+  const headers: Record<string, string> = {
+    "x-tenant-id": actor.tenant_id,
+    "x-user-id": actor.user_id,
+    "x-user-role": primaryRole(actor),
+  };
+  if (env.GATEWAY_CONNECTOR_AUTH_SECRET) {
+    headers["x-iw-gateway-auth"] = env.GATEWAY_CONNECTOR_AUTH_SECRET;
+  }
+
   const response = await env.CONTINUITY.fetch(
     new Request(`http://internal/v1/continuity/assemble?${query.toString()}`, {
-      headers: {
-        "x-tenant-id": actor.tenant_id,
-        "x-user-id": actor.user_id,
-        "x-user-role": primaryRole(actor),
-      },
+      headers,
     })
   );
 
@@ -1933,6 +1954,99 @@ export async function dispatchBridgeTool(
     }
     case "store_in_spine": {
       const input = StoreSchema.parse(rawArgs);
+
+      // ── Host/provider observation → Loader → Normalizer → Spine ──
+      //
+      // BUSINESS CONTEXT HIERARCHY (frozen architecture):
+      //   1. WHAT MATTERS   — Goals, KPIs, priorities, current Work
+      //   2. WHY IT MATTERS — Relationship to objectives and strategy
+      //   3. CURRENT STATE  — What is happening now
+      //   4. ATTENTION      — Deviations, risks, signals requiring action
+      //   5. WORK           — Decisions, actions, commitments
+      //   6. EVIDENCE       — Supporting proof for the business state
+      //   7. SOURCE DETAIL  — Where to verify or retrieve more
+      //
+      // Spine Fabric is NOT an ETL or store-all-data system. It is the
+      // governed SSOT of Business Context. The Normalizer decides whether
+      // an observation matters to the business (goals, KPIs, current Work)
+      // before it becomes canonical state. Not every host observation
+      // produces a Spine entity — only those that affect what matters.
+      //
+      // When the caller supplies provider provenance, the observation is a
+      // governed host-data event that enters the canonical pipeline.
+      // Ordinary decisions/insights/preferences keep the memory-proposal path.
+      const isHostObservation =
+        input.source_plane === "host" && input.provider;
+
+      if (isHostObservation) {
+        if (!env.PIPELINE_QUEUE) {
+          throw new Error(
+            "PIPELINE_QUEUE binding is not configured; host observations cannot be ingested"
+          );
+        }
+
+        const traceId = crypto.randomUUID();
+        const observedAt = input.observed_at || new Date().toISOString();
+
+        // Build the raw observation envelope for the Loader.
+        // Actor/tenant/host are resolved server-side from the authenticated
+        // boundary — never trusted from the caller.
+        const envelope = {
+          message_version: 1,
+          stage: "analyze",
+          source: input.provider!,
+          source_type: "host_observation",
+          tenant_id: actor.tenant_id,
+          payload: {
+            _entity_type: input.provider_object_type || input.target_entity_type || "observation",
+            _source_id: input.provider_object_id || input.target_entity_id || crypto.randomUUID(),
+            _tenant_id: actor.tenant_id,
+            _host: input.host || "unknown",
+            _capability_id: input.capability_id,
+            content_type: input.content_type,
+            title: input.title,
+            body: input.body,
+            target_entity_type: input.target_entity_type,
+            target_entity_id: input.target_entity_id,
+            evidence_refs: input.evidence_refs,
+            observation: input.observation,
+          },
+          metadata: {
+            trace_id: traceId,
+            attempt: 1,
+            received_at: observedAt,
+            extracted_at: observedAt,
+            phase: "host_observation",
+            host: input.host,
+            provider: input.provider!,
+            source_plane: input.source_plane,
+            actor_id: actor.user_id,
+          },
+        };
+
+        await env.PIPELINE_QUEUE.send(
+          envelope as unknown as Parameters<Queue["send"]>[0]
+        );
+
+        log.info("store_in_spine: host observation enqueued", {
+          trace_id: traceId,
+          provider: input.provider,
+          host: input.host,
+          entity_type: envelope.payload._entity_type,
+        });
+
+        return {
+          status: "observation_ingested",
+          trace_id: traceId,
+          route: "loader → normalizer → spine",
+          provider: input.provider,
+          host: input.host,
+          message:
+            "The host observation has entered the governed pipeline. It will appear in canonical context after normalization.",
+        };
+      }
+
+      // ── Ordinary memory proposal (decision, insight, preference, etc.) ──
       return proposeMemory(
         {
           tenant_id: actor.tenant_id,

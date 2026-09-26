@@ -2,6 +2,13 @@ import { describe, expect, it, vi } from "vitest";
 
 import { dispatchBridgeTool, resolveWorkbenchContinuity } from "./continuity-bridge";
 
+const { proposeMemoryMock } = vi.hoisted(() => ({ proposeMemoryMock: vi.fn() }));
+
+vi.mock("./handlers/tools", async (importOriginal) => {
+  const mod = await importOriginal<typeof import("./handlers/tools")>();
+  return { ...mod, proposeMemory: proposeMemoryMock };
+});
+
 const log = {
   info: vi.fn(),
   warn: vi.fn(),
@@ -164,5 +171,103 @@ describe("Continuity Bridge business context", () => {
         view_id: "account-detail",
       },
     });
+  });
+});
+
+describe("store_in_spine host-observation branch", () => {
+  const actor = {
+    tenant_id: "tenant-123",
+    user_id: "user-456",
+    roles: ["member"],
+    scope: "continuity:write",
+  };
+
+  const hostObservationArgs = {
+    content_type: "external_signal",
+    title: "Acme renewed for 12 months",
+    body: "Host CRM shows a closed-won renewal worth $48k ARR.",
+    target_entity_type: "account",
+    target_entity_id: "acct-7",
+    source_plane: "host",
+    host: "chatgpt",
+    provider: "salesforce",
+    provider_object_type: "opportunity",
+    provider_object_id: "006xx0000012345",
+    capability_id: "crm.opportunity.read",
+    observed_at: "2026-09-26T10:00:00.000Z",
+    observation: { stage: "Closed Won", amount: 48000 },
+  };
+
+  it("enqueues provider-backed host observations to Loader → Normalizer → Spine", async () => {
+    const queueSend = vi.fn(async (_envelope: unknown): Promise<void> => {});
+    proposeMemoryMock.mockReset();
+
+    const result = (await dispatchBridgeTool(
+      "store_in_spine",
+      hostObservationArgs,
+      { PIPELINE_QUEUE: { send: queueSend } } as any,
+      actor,
+      log as any
+    )) as any;
+
+    expect(result.status).toBe("observation_ingested");
+    expect(result.route).toBe("loader → normalizer → spine");
+    expect(typeof result.trace_id).toBe("string");
+    expect(result.provider).toBe("salesforce");
+    expect(result.host).toBe("chatgpt");
+
+    expect(queueSend).toHaveBeenCalledOnce();
+    const envelope = queueSend.mock.calls[0][0] as any;
+    // Actor and tenant come from the authenticated boundary, never the caller.
+    expect(envelope.tenant_id).toBe("tenant-123");
+    expect(envelope.source).toBe("salesforce");
+    expect(envelope.source_type).toBe("host_observation");
+    expect(envelope.payload._tenant_id).toBe("tenant-123");
+    expect(envelope.payload._host).toBe("chatgpt");
+    expect(envelope.payload._capability_id).toBe("crm.opportunity.read");
+    expect(envelope.payload._source_id).toBe("006xx0000012345");
+    expect(envelope.metadata.provider).toBe("salesforce");
+    expect(envelope.metadata.source_plane).toBe("host");
+    expect(envelope.metadata.actor_id).toBe("user-456");
+    expect(envelope.metadata.trace_id).toBe(result.trace_id);
+
+    // The memory-proposal path must not run for host observations.
+    expect(proposeMemoryMock).not.toHaveBeenCalled();
+  });
+
+  it("keeps the ordinary memory-proposal path when no host provenance is supplied", async () => {
+    const queueSend = vi.fn(async (_envelope: unknown): Promise<void> => {});
+    proposeMemoryMock.mockReset();
+    proposeMemoryMock.mockResolvedValue({ id: "mem-1", status: "proposed", created_at: "2026-09-26T10:00:00.000Z" });
+
+    const result = (await dispatchBridgeTool(
+      "store_in_spine",
+      {
+        content_type: "decision",
+        title: "Renew Acme with annual terms",
+        body: "Annual billing reduces churn risk for this segment.",
+      },
+      { PIPELINE_QUEUE: { send: queueSend } } as any,
+      actor,
+      log as any
+    )) as any;
+
+    expect(queueSend).not.toHaveBeenCalled();
+    expect(proposeMemoryMock).toHaveBeenCalledOnce();
+    expect(proposeMemoryMock.mock.calls[0][0]).toMatchObject({
+      tenant_id: "tenant-123",
+      content_type: "decision",
+      title: "Renew Acme with annual terms",
+    });
+    expect(result).toEqual({ id: "mem-1", status: "proposed", created_at: "2026-09-26T10:00:00.000Z" });
+  });
+
+  it("fails closed when a host observation arrives without a queue binding", async () => {
+    proposeMemoryMock.mockReset();
+
+    await expect(
+      dispatchBridgeTool("store_in_spine", hostObservationArgs, {} as any, actor, log as any)
+    ).rejects.toThrow("PIPELINE_QUEUE binding is not configured; host observations cannot be ingested");
+    expect(proposeMemoryMock).not.toHaveBeenCalled();
   });
 });
