@@ -8,6 +8,7 @@
  * This is the bridge between Descope auth and the onboarding flow.
  */
 
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createSdk } from "@descope/nextjs-sdk/server";
 import { PLATFORM_SESSION_COOKIE, readCookieValue } from "@/lib/session";
@@ -68,6 +69,41 @@ export async function GET(request: Request) {
 
   if (!token) {
     return NextResponse.json({ authenticated: false, user: null });
+  }
+
+  // Dev-only demo harness token — only honoured when the HS256 signature
+  // verifies against DEMO_AUTH_SECRET (an unsigned iss=demo-dev-only cookie is
+  // treated as unauthenticated). The Gateway verifies again independently.
+  const decoded = decodeJwtPayload(token);
+  if (decoded && decoded.iss === "demo-dev-only") {
+    const secret = process.env.DEMO_AUTH_SECRET;
+    const [h, p, s] = token.split(".");
+    const expected =
+      secret && secret.length >= 32 && h && p
+        ? createHmac("sha256", secret).update(`${h}.${p}`).digest("base64url")
+        : null;
+    const signatureOk =
+      !!expected &&
+      !!s &&
+      expected.length === s.length &&
+      timingSafeEqual(Buffer.from(expected), Buffer.from(s));
+    const unexpired = typeof decoded.exp === "number" && decoded.exp > Date.now() / 1000;
+    if (!signatureOk || !unexpired || process.env.NODE_ENV === "production") {
+      return NextResponse.json({ authenticated: false, user: null });
+    }
+    const roles = Array.isArray(decoded.roles) ? decoded.roles as string[] : ["admin"];
+    return NextResponse.json({
+      authenticated: true,
+      user: {
+        userId: decoded.sub ?? null,
+        email: decoded.email ?? null,
+        name: decoded.name ?? null,
+        tenantId: "iw-customer-zero",
+        roles,
+        permissions: [],
+        accessibleDomains: resolveAccessibleDomains(roles),
+      },
+    });
   }
 
   const projectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;

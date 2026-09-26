@@ -1,4 +1,4 @@
-const GATEWAY_URL = process.env.NEXT_PUBLIC_GATEWAY_URL || "https://gateway.dev.integratewise.ai";
+const GATEWAY_URL = process.env.NEXT_PUBLIC_GATEWAY_URL || "https://gateway.spineworkspace.com";
 
 export interface WorkspaceProjection {
   id: string;

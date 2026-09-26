@@ -340,13 +340,13 @@ if (user.approved && !outcome.success) {
 
 ```bash
 # 1. Check registration
-curl -X GET https://api.integratewise.ai/v1/agents/lee-twin-1 \
+curl -X GET https://api.spineworkspace.com/v1/agents/lee-twin-1 \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected: agent_id, capabilities, status=active
 
 # 2. Test Twin communication
-curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
+curl -X POST https://api.spineworkspace.com/v1/agents/lee-twin-1/send \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "receiver_agent_id": "csm-agent-1",
@@ -357,13 +357,13 @@ curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
 # Expected: message_id, correlation_id, status=sent
 
 # 3. Verify shared memory access
-curl -X GET https://api.integratewise.ai/v1/memory?scope=global \
+curl -X GET https://api.spineworkspace.com/v1/memory?scope=global \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected: Array of memory entries with decay scores
 
 # 4. Check learned profile
-curl -X GET https://api.integratewise.ai/v1/agents/lee-twin-1/profile \
+curl -X GET https://api.spineworkspace.com/v1/agents/lee-twin-1/profile \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected: learned_profile with recent_lessons, patterns, etc.
@@ -433,7 +433,7 @@ Awaiting your approval on Priority Action #1 ↓
 
 ```bash
 # 1. Register new agent
-curl -X POST https://api.integratewise.ai/v1/agents/register \
+curl -X POST https://api.spineworkspace.com/v1/agents/register \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "agent_id": "campaign-1",
@@ -453,7 +453,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/register \
 
 ### Agent Lee Not Responding
 
-1. Check registration: `curl https://api.integratewise.ai/v1/agents/lee-twin-1`
+1. Check registration: `curl https://api.spineworkspace.com/v1/agents/lee-twin-1`
 2. Check last heartbeat: Compare `updated_at` to current time
 3. Check service binding: Verify `CONTINUITY` binding in wrangler.toml
 4. Check D1 connection: Verify database queries execute
@@ -467,7 +467,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/register \
 ### Inter-Agent Messages Not Delivered
 
 1. Check D1 log: `SELECT * FROM agent_communication_log WHERE sender_agent_id='lee-twin-1'`
-2. Check KV cache: `curl https://cache.integratewise.ai/agent_msg:tenant:agent_id:msg_id`
+2. Check KV cache: `curl https://cache.spineworkspace.com/agent_msg:tenant:agent_id:msg_id`
 3. Verify receiver polling inbox: `getInbox(db, receiver_agent_id, tenant_id)`
 
 ---

@@ -468,6 +468,8 @@ export interface WorkbenchProvenance {
   compose_duration_ms: number;
   cache_hits: string[];
   cache_misses: string[];
+  /** Substrate that served the entity read: pipeline | hyperdrive | neon-http | d1 | none. */
+  spine_read_path?: string;
 }
 
 // ─── Projection Response ─────────────────────────────────────────────────────

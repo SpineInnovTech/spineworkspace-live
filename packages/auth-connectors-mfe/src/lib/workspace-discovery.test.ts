@@ -48,7 +48,7 @@ describe("entry Discovery client", () => {
       })
     );
     const discover = createWorkspaceDiscoveryClient({
-      gatewayUrl: "https://gateway.integratewise.ai/",
+      gatewayUrl: "https://gateway.spineworkspace.com/",
       getAccessToken: () => "session-token",
       fetcher,
     });
@@ -56,7 +56,7 @@ describe("entry Discovery client", () => {
     await discover();
 
     expect(fetcher).toHaveBeenCalledWith(
-      "https://gateway.integratewise.ai/api/v1/workspace/discovery",
+      "https://gateway.spineworkspace.com/api/v1/workspace/discovery",
       expect.objectContaining({
         method: "GET",
         headers: expect.objectContaining({ Authorization: "Bearer session-token" }),

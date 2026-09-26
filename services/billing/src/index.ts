@@ -293,7 +293,7 @@ const app = new Hono<{ Bindings: Env }>();
 app.use(
   "*",
   cors({
-    origin: ["https://integratewise.ai", "http://localhost:3000"],
+    origin: ["https://spineworkspace.com", "http://localhost:3000"],
     allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowHeaders: [
       "Content-Type",
@@ -807,8 +807,8 @@ app.post("/v1/billing/checkout", async (c) => {
           "line_items[0][quantity]": "1",
           success_url:
             success_url ||
-            "https://integratewise.ai/app?billing=success&session_id={CHECKOUT_SESSION_ID}",
-          cancel_url: cancel_url || "https://integratewise.ai/app?billing=cancel",
+            "https://spineworkspace.com/app?billing=success&session_id={CHECKOUT_SESSION_ID}",
+          cancel_url: cancel_url || "https://spineworkspace.com/app?billing=cancel",
           client_reference_id: tenantId,
           "metadata[tenant_id]": tenantId,
           "metadata[sku_id]": sku_id,

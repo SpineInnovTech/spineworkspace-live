@@ -39,7 +39,7 @@ public/governed docs match the source repo.
 
 5. TWIN ACCESS PATH
    "Twin reads via MCP"  →  Twin reads via Continuity Bridge (continuity-tool-server → pipeline).
-   mcp.integratewise.ai is the EXTERNAL door (Claude, ChatGPT, 3rd-party agents).
+   mcp.spineworkspace.com is the EXTERNAL door (Claude, ChatGPT, 3rd-party agents).
 
 6. GATEWAY RESPONSIBILITY
    "context assembly"  →  request-context assembly (auth + tenant + policy envelope).
@@ -60,7 +60,7 @@ public/governed docs match the source repo.
    Approval = U4 Decide; UI on S2 Awareness; never in S3 Twin chat.
    "L1–L4" UI table = S1–S4. See docs/tech/CANONICAL_TAXONOMY.md.
 
-10. DOCS PUBLICATION (how docs.integratewise.ai + internal docs are produced)
+10. DOCS PUBLICATION (how docs.spineworkspace.com + internal docs are produced)
    Governed PROJECTION of org_memory via the docs-publish flow
    (propose → govern → promote → project → publish). integratewise-docs is an
    OUTPUT repo — never hand-edited. Classification routes the surface:

@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import type React from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { PageHeader, StatRow, Stat } from "@/components/iw/primitives";
@@ -107,10 +109,10 @@ const iconMap: Record<string, React.ReactNode> = {
 }
 
 const colorMap: Record<string, string> = {
-  blue: "bg-blue-500/10 text-blue-600 border-blue-500/20",
-  green: "bg-green-500/10 text-green-600 border-green-500/20",
-  purple: "bg-purple-500/10 text-purple-600 border-purple-500/20",
-  amber: "bg-amber-500/10 text-amber-600 border-amber-500/20",
+  blue: "bg-primary/10 text-primary border-primary/20",
+  green: "bg-success/10 text-success border-success/20",
+  purple: "bg-purple-500/10 text-primary border-purple-500/20",
+  amber: "bg-warning/10 text-warning border-warning/20",
   cyan: "bg-cyan-500/10 text-cyan-600 border-cyan-500/20",
 }
 
@@ -218,11 +220,11 @@ export function StrategicHubView() {
   function getStatusBadge(status: string) {
     switch (status) {
       case "achieved":
-        return <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Achieved</Badge>
+        return <Badge className="bg-success/10 text-success border-success/20">Achieved</Badge>
       case "active":
-        return <Badge className="bg-blue-500/10 text-blue-600 border-blue-500/20">Active</Badge>
+        return <Badge className="bg-primary/10 text-primary border-primary/20">Active</Badge>
       case "missed":
-        return <Badge className="bg-red-500/10 text-red-600 border-red-500/20">Missed</Badge>
+        return <Badge className="bg-danger/10 text-danger border-danger/20">Missed</Badge>
       default:
         return <Badge variant="secondary">{status}</Badge>
     }
@@ -231,9 +233,9 @@ export function StrategicHubView() {
   function getIntegrationBadge(status: string) {
     switch (status) {
       case "connected":
-        return <Badge className="bg-green-500/10 text-green-600 border-green-500/20">Connected</Badge>
+        return <Badge className="bg-success/10 text-success border-success/20">Connected</Badge>
       case "partial":
-        return <Badge className="bg-amber-500/10 text-amber-600 border-amber-500/20">Partial</Badge>
+        return <Badge className="bg-warning/10 text-warning border-warning/20">Partial</Badge>
       default:
         return <Badge className="bg-muted text-muted-foreground">Not Connected</Badge>
     }
@@ -270,8 +272,8 @@ export function StrategicHubView() {
                 <p className="text-sm text-muted-foreground">Total Revenue</p>
                 <p className="text-2xl font-bold">{formatCurrency(metrics.totalRevenue)}</p>
               </div>
-              <div className="h-10 w-10 rounded-full bg-green-500/10 flex items-center justify-center">
-                <DollarSign className="h-5 w-5 text-green-600" />
+              <div className="h-10 w-10 rounded-full bg-success/10 flex items-center justify-center">
+                <DollarSign className="h-5 w-5 text-success" />
               </div>
             </div>
           </CardContent>
@@ -283,8 +285,8 @@ export function StrategicHubView() {
                 <p className="text-sm text-muted-foreground">Deals Won</p>
                 <p className="text-2xl font-bold">{metrics.totalDeals}</p>
               </div>
-              <div className="h-10 w-10 rounded-full bg-blue-500/10 flex items-center justify-center">
-                <Target className="h-5 w-5 text-blue-600" />
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Target className="h-5 w-5 text-primary" />
               </div>
             </div>
           </CardContent>
@@ -297,7 +299,7 @@ export function StrategicHubView() {
                 <p className="text-2xl font-bold">{metrics.totalLeads}</p>
               </div>
               <div className="h-10 w-10 rounded-full bg-purple-500/10 flex items-center justify-center">
-                <Users className="h-5 w-5 text-purple-600" />
+                <Users className="h-5 w-5 text-primary" />
               </div>
             </div>
           </CardContent>
@@ -309,8 +311,8 @@ export function StrategicHubView() {
                 <p className="text-sm text-muted-foreground">Avg ROI</p>
                 <p className="text-2xl font-bold">{metrics.avgRoi.toFixed(0)}%</p>
               </div>
-              <div className="h-10 w-10 rounded-full bg-amber-500/10 flex items-center justify-center">
-                <TrendingUp className="h-5 w-5 text-amber-600" />
+              <div className="h-10 w-10 rounded-full bg-warning/10 flex items-center justify-center">
+                <TrendingUp className="h-5 w-5 text-warning" />
               </div>
             </div>
           </CardContent>
@@ -476,7 +478,7 @@ export function StrategicHubView() {
                       <ul className="space-y-1">
                         {value.principles.map((p, i) => (
                           <li key={i} className="text-sm flex items-center gap-2">
-                            <CheckCircle2 className="h-3 w-3 text-green-500" />
+                            <CheckCircle2 className="h-3 w-3 text-success" />
                             {p}
                           </li>
                         ))}
@@ -577,7 +579,7 @@ export function StrategicHubView() {
                           <p className="text-xs text-muted-foreground">{campaign.leads_generated} leads generated</p>
                         </div>
                         <div className="text-right">
-                          <p className="font-medium text-sm text-green-600">
+                          <p className="font-medium text-sm text-success">
                             {formatCurrency(campaign.revenue_generated)}
                           </p>
                           <p className="text-xs text-muted-foreground">{campaign.roi_percentage}% ROI</p>
@@ -653,7 +655,7 @@ export function StrategicHubView() {
                           {new Date(roi.period_end).toLocaleDateString()}
                         </p>
                       </div>
-                      <div className={`text-right ${roi.roi_percentage > 0 ? "text-green-600" : "text-red-600"}`}>
+                      <div className={`text-right ${roi.roi_percentage > 0 ? "text-success" : "text-danger"}`}>
                         <p className="text-2xl font-bold">{roi.roi_percentage.toFixed(0)}%</p>
                         <p className="text-xs">ROI</p>
                       </div>
@@ -665,7 +667,7 @@ export function StrategicHubView() {
                       </div>
                       <div>
                         <p className="text-muted-foreground">Revenue</p>
-                        <p className="font-medium text-green-600">{formatCurrency(roi.revenue_generated)}</p>
+                        <p className="font-medium text-success">{formatCurrency(roi.revenue_generated)}</p>
                       </div>
                       <div>
                         <p className="text-muted-foreground">Leads</p>

@@ -1782,7 +1782,7 @@
           "host": "claude-code",
           "ref": "integratewise-docs",
           "transport": "http",
-          "endpoint": "https://docs.integratewise.ai/mcp"
+          "endpoint": "https://docs.spineworkspace.com/mcp"
         },
         {
           "host": "claude-code",
@@ -1818,7 +1818,7 @@
           "host": "claude-desktop",
           "ref": "integratewise-docs",
           "transport": "http",
-          "endpoint": "https://docs.integratewise.ai/mcp"
+          "endpoint": "https://docs.spineworkspace.com/mcp"
         },
         {
           "host": "cursor",
@@ -1830,7 +1830,7 @@
           "host": "cursor",
           "ref": "integratewise-docs",
           "transport": "http",
-          "endpoint": "https://docs.integratewise.ai/mcp"
+          "endpoint": "https://docs.spineworkspace.com/mcp"
         },
         {
           "host": "cursor",
@@ -1879,7 +1879,7 @@
           "host": "windsurf",
           "ref": "integratewise-docs",
           "transport": "http",
-          "endpoint": "https://docs.integratewise.ai/mcp"
+          "endpoint": "https://docs.spineworkspace.com/mcp"
         },
         {
           "host": "opencode",
@@ -1892,7 +1892,7 @@
           "host": "opencode",
           "ref": "integratewise-docs",
           "transport": "http",
-          "endpoint": "https://docs.integratewise.ai/mcp"
+          "endpoint": "https://docs.spineworkspace.com/mcp"
         },
         {
           "host": "opencode",
@@ -1934,7 +1934,7 @@
           "host": "codex",
           "ref": "integratewise-docs",
           "transport": "http",
-          "endpoint": "https://docs.integratewise.ai/mcp"
+          "endpoint": "https://docs.spineworkspace.com/mcp"
         },
         {
           "host": "codex",
@@ -4542,7 +4542,7 @@
       ],
       "endpoints": [
         "http://127.0.0.1:3456/mcp",
-        "https://docs.integratewise.ai/mcp",
+        "https://docs.spineworkspace.com/mcp",
         "https://mcp.spineworkspace.com/mcp",
         "https://spine.spineworkspace.com/mcp"
       ]

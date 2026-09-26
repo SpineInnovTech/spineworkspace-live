@@ -59,15 +59,15 @@ export function PipelineView() {
           {pipelineMetrics.map((metric, i) => (
             <Card key={i} className="relative overflow-hidden">
               <div className={`absolute top-0 left-0 w-1 h-full ${
-                metric.health === 'success' ? 'bg-emerald-500' : 
-                metric.health === 'warning' ? 'bg-amber-500' : 'bg-red-500'
+                metric.health === 'success' ? 'bg-success' : 
+                metric.health === 'warning' ? 'bg-warning' : 'bg-danger'
               }`} />
               <CardContent className="p-6">
                 <div className="text-sm font-medium text-muted-foreground">{metric.label}</div>
                 <div className="text-3xl font-bold mt-2">{metric.value}</div>
                 <div className="text-xs text-muted-foreground mt-1 flex items-center justify-between">
                   <span>Target: {metric.target}</span>
-                  {metric.health === 'critical' && <AlertTriangle className="h-3 w-3 text-red-500" />}
+                  {metric.health === 'critical' && <AlertTriangle className="h-3 w-3 text-danger" />}
                 </div>
               </CardContent>
             </Card>
@@ -110,7 +110,7 @@ export function PipelineView() {
                       <div className="font-bold text-sm">{deal.amount}</div>
                     </div>
                     <div className="flex items-center justify-between mt-2">
-                      <Badge variant="outline" className="text-red-600 bg-red-50 border-red-200 text-[10px]">
+                      <Badge variant="outline" className="text-danger bg-red-50 border-red-200 text-[10px]">
                         {deal.risk}
                       </Badge>
                       <span className="text-xs text-muted-foreground">{deal.owner}</span>

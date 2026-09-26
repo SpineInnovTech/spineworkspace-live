@@ -149,7 +149,7 @@ If a working workflow exists, IntegrateWise calls or coordinates it rather than 
 Same logical thing across surfaces resolves to one canonical entity:
 
 ```text
-"IntegrateWise" · "integratewise.ai" · CRM account X · Apollo org X · Salesforce org X
+"IntegrateWise" · "spineworkspace.com" · CRM account X · Apollo org X · Salesforce org X
 → canonical entity
 ```
 

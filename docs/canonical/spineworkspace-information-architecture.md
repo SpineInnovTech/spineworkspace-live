@@ -208,12 +208,12 @@ Observed DNS state (zone exports 2026-09-17; full reconciliation in
 - `auth`, `connector`, `mcp`, `marketplace`, `admin`, and the internal
   labels currently have **no explicit record** — they fall through to the
   web app and resolve as canonical hosts. `auth` lives on
-  `integratewise.ai` (→ gateway Worker); the other platform deploys are
+  `spineworkspace.com` (→ gateway Worker); the other platform deploys are
   either elsewhere or unprovisioned at DNS level.
-- `integratewise.ai` carries the ops plane: internal services behind one
+- `spineworkspace.com` carries the ops plane: internal services behind one
   Cloudflare Tunnel (`postgres`, `redis`, `couchdb`, `infisical`, …), a
   single-VPS A-record set, Clerk/MS365/SES mail auth.
-- Anomaly: `omniroute.integratewise.ai.spineworkspace.com` is a nested
+- Anomaly: `omniroute.spineworkspace.com.spineworkspace.com` is a nested
   record that looks like a zone error — flagged for cleanup.
 
 A CNAME resolving is deployment-declared, not runtime-verified.

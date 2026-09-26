@@ -1209,7 +1209,7 @@ function ConnectorCard({
 
 function PublishPanel({ onClose }: { onClose: () => void }) {
   const [copied, setCopied] = useState(false);
-  const mcpUrl = "https://mcp.integratewise.ai/pool";
+  const mcpUrl = "https://mcp.spineworkspace.com/pool";
 
   const copy = () => {
     navigator.clipboard.writeText(mcpUrl);

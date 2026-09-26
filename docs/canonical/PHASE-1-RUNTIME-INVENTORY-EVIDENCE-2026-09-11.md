@@ -243,20 +243,20 @@ These are timestamped public DNS/HTTP probe results collected at `2026-09-11T13:
 
 | Endpoint                                                         | Timestamped probe result                                  | Bounded interpretation                                                       |
 | ---------------------------------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `gateway.integratewise.ai/health`                                | DNS resolution failed; HTTP probe recorded `000`.         | Application health and provider-route state unverified.                      |
-| `gateway.test.integratewise.ai/health`                           | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
-| `gateway.test.integratewise.ai/health/ready`                     | Cloudflare managed-challenge `403`.                       | Dependency readiness not observed.                                           |
-| `gateway.dev.integratewise.ai/health`                            | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
-| `pipeline.integratewise.ai/health`                               | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
-| `pipeline.test.integratewise.ai/health`                          | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
-| `intelligence.integratewise.ai/health`                           | DNS resolution failed; HTTP probe recorded `000`.         | Application health and provider-route state unverified.                      |
-| `intelligence.test.integratewise.ai/health`                      | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
-| `mcp.integratewise.ai/health`                                    | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
-| `mcp.integratewise.ai/.well-known/oauth-protected-resource`      | `200 application/json`; metadata reports `private_alpha`. | Protected-resource metadata observed only; activation not proved.            |
-| `auth.integratewise.ai/.well-known/jwks.json`                    | Cloudflare `522`.                                         | JWKS was not retrieved from this probe; cause and provider state unverified. |
-| `mcp.test.integratewise.ai/.well-known/oauth-protected-resource` | `200 application/json`; metadata reports `private_alpha`. | Protected-resource metadata observed only; activation not proved.            |
-| `auth.test.integratewise.ai/.well-known/jwks.json`               | DNS resolution failed; HTTP probe recorded `000`.         | JWKS and provider-route state unverified.                                    |
-| `integratewise.ai/`                                              | Cloudflare managed-challenge `403`.                       | Edge reachable; frontend readiness not observed.                             |
+| `gateway.spineworkspace.com/health`                                | DNS resolution failed; HTTP probe recorded `000`.         | Application health and provider-route state unverified.                      |
+| `gateway.test.spineworkspace.com/health`                           | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
+| `gateway.test.spineworkspace.com/health/ready`                     | Cloudflare managed-challenge `403`.                       | Dependency readiness not observed.                                           |
+| `gateway.dev.spineworkspace.com/health`                            | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
+| `pipeline.spineworkspace.com/health`                               | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
+| `pipeline.test.spineworkspace.com/health`                          | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
+| `intelligence.spineworkspace.com/health`                           | DNS resolution failed; HTTP probe recorded `000`.         | Application health and provider-route state unverified.                      |
+| `intelligence.test.spineworkspace.com/health`                      | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
+| `mcp.spineworkspace.com/health`                                    | Cloudflare managed-challenge `403`.                       | Edge reachable; application health not observed.                             |
+| `mcp.spineworkspace.com/.well-known/oauth-protected-resource`      | `200 application/json`; metadata reports `private_alpha`. | Protected-resource metadata observed only; activation not proved.            |
+| `auth.spineworkspace.com/.well-known/jwks.json`                    | Cloudflare `522`.                                         | JWKS was not retrieved from this probe; cause and provider state unverified. |
+| `mcp.test.spineworkspace.com/.well-known/oauth-protected-resource` | `200 application/json`; metadata reports `private_alpha`. | Protected-resource metadata observed only; activation not proved.            |
+| `auth.test.spineworkspace.com/.well-known/jwks.json`               | DNS resolution failed; HTTP probe recorded `000`.         | JWKS and provider-route state unverified.                                    |
+| `spineworkspace.com/`                                              | Cloudflare managed-challenge `403`.                       | Edge reachable; frontend readiness not observed.                             |
 
 The observed challenge policy blocks unattended application-health evaluation from this probe position. A production health contract should use an authenticated machine probe or a minimal non-sensitive liveness endpoint with an explicitly reviewed edge policy.
 

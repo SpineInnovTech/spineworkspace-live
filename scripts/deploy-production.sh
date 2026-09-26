@@ -357,7 +357,7 @@ deploy_frontend() {
     log "${CYAN}Deployment URLs:${NC}"
     log "  Preview: https://$CF_BRANCH.integratewise.pages.dev"
     if [[ "$IS_PRODUCTION" == true ]]; then
-        log "  Production: https://integratewise.ai"
+        log "  Production: https://spineworkspace.com"
     fi
 }
 
@@ -462,14 +462,14 @@ health_check() {
     
     if [[ "$TARGET" == "frontend" || "$TARGET" == "all" ]]; then
         if [[ "$IS_PRODUCTION" == true ]]; then
-            ENDPOINTS+=("https://integratewise.ai/deployment.json")
+            ENDPOINTS+=("https://spineworkspace.com/deployment.json")
         else
             ENDPOINTS+=("https://$CF_BRANCH.integratewise.pages.dev/deployment.json")
         fi
     fi
     
     if [[ "$TARGET" == "workers" || "$TARGET" == "all" ]]; then
-        ENDPOINTS+=("https://gateway.integratewise.ai/health")
+        ENDPOINTS+=("https://gateway.spineworkspace.com/health")
     fi
     
     local ALL_HEALTHY=true

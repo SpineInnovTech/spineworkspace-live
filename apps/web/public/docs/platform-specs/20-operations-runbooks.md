@@ -18,7 +18,7 @@ P2: Signal lag → check rule DSL hot-reload.
 Quarterly RBAC review.
 Annual encryption & key rotation.
 20.4 DR runbook
-R2 snapshot restore flow in https://docs.integratewise.ai/runbooks/dr.
+R2 snapshot restore flow in https://docs.spineworkspace.com/runbooks/dr.
 Product Specifications (now formalized)
 P-1 Universal Search
 Indexes Spine (02), Memory (07), Knowledge (07).

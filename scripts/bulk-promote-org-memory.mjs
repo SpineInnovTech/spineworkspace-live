@@ -14,7 +14,7 @@ import { join, relative, basename, dirname } from "path";
 import { randomUUID } from "crypto";
 
 const ORG_MEMORY_ROOT = "/Users/nirmal/Github/IntegrateWise - Memory/Organisational memory";
-const MCP_URL = "https://mcp.integratewise.ai";
+const MCP_URL = "https://mcp.spineworkspace.com";
 const TENANT_ID = "iw-customer-zero";
 const CLIENT_ID = "kiro-iw";
 const BATCH_SIZE = 25;

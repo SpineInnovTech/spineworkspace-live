@@ -81,7 +81,7 @@ describe("Gateway projection profile boundary", () => {
       const view = manifest.views[0];
       const response = await routeProjectionRequest(
         new Request(
-          `https://gateway.integratewise.ai/api/v1/projections/profile?view=${view.path}`
+          `https://gateway.spineworkspace.com/api/v1/projections/profile?view=${view.path}`
         ),
         env,
         {
@@ -100,7 +100,7 @@ describe("Gateway projection profile boundary", () => {
   );
 
   it("builds the profile from authenticated context and ignores browser authority overrides", async () => {
-    const url = new URL("https://gateway.integratewise.ai/api/v1/projections/profile");
+    const url = new URL("https://gateway.spineworkspace.com/api/v1/projections/profile");
     url.searchParams.set("view", "pipeline");
     url.searchParams.set("tenantId", "tenant-attacker");
     url.searchParams.set("workspaceId", "workspace-attacker");
@@ -142,7 +142,7 @@ describe("Gateway projection profile boundary", () => {
   });
 
   it("takes active entity/work selection only from authenticated server context", async () => {
-    const url = new URL("https://gateway.integratewise.ai/api/v1/projections/profile");
+    const url = new URL("https://gateway.spineworkspace.com/api/v1/projections/profile");
     url.searchParams.set("view", "pipeline");
     url.searchParams.set("activeEntityId", "entity-attacker");
     url.searchParams.set("activeWorkId", "work-attacker");
@@ -156,7 +156,7 @@ describe("Gateway projection profile boundary", () => {
 
   it("requires an authenticated projection context instead of trusting request headers", async () => {
     const request = new Request(
-      "https://gateway.integratewise.ai/api/v1/projections/profile?view=pipeline",
+      "https://gateway.spineworkspace.com/api/v1/projections/profile?view=pipeline",
       {
         headers: {
           "x-tenant-id": "tenant-attacker",
@@ -175,7 +175,7 @@ describe("Gateway projection profile boundary", () => {
 
   it("fails closed for an authenticated but unknown hostname", async () => {
     const response = await routeProjectionRequest(
-      new Request("https://gateway.integratewise.ai/api/v1/projections/profile?view=dashboard"),
+      new Request("https://gateway.spineworkspace.com/api/v1/projections/profile?view=dashboard"),
       env,
       { ...trusted, hostname: "unknown.spineworkspace.com" }
     );
@@ -193,7 +193,7 @@ describe("Gateway projection profile boundary", () => {
     const tracker = spineReadTracker();
     const response = await routeProjectionRequest(
       new Request(
-        "https://gateway.integratewise.ai/api/v1/projections/compose/sales?view=pipeline"
+        "https://gateway.spineworkspace.com/api/v1/projections/compose/sales?view=pipeline"
       ),
       tracker.env,
       { ...trusted, hostname: "unknown.spineworkspace.com" }
@@ -207,7 +207,7 @@ describe("Gateway projection profile boundary", () => {
     const tracker = spineReadTracker();
     const response = await routeProjectionRequest(
       new Request(
-        "https://gateway.integratewise.ai/api/v1/projections/compose/sales?view=not-a-real-view"
+        "https://gateway.spineworkspace.com/api/v1/projections/compose/sales?view=not-a-real-view"
       ),
       tracker.env,
       trusted
@@ -221,7 +221,7 @@ describe("Gateway projection profile boundary", () => {
     const tracker = spineReadTracker();
     const response = await routeProjectionRequest(
       new Request(
-        "https://gateway.integratewise.ai/api/v1/projections/compose/sales?view=pipeline"
+        "https://gateway.spineworkspace.com/api/v1/projections/compose/sales?view=pipeline"
       ),
       tracker.env,
       { ...trusted, roleIds: ["support"] }
@@ -235,7 +235,7 @@ describe("Gateway projection profile boundary", () => {
     const tracker = spineReadTracker();
     const response = await routeProjectionRequest(
       new Request(
-        "https://gateway.integratewise.ai/api/v1/projections/governance/board?view=pipeline"
+        "https://gateway.spineworkspace.com/api/v1/projections/governance/board?view=pipeline"
       ),
       tracker.env,
       { ...trusted, hostname: "unknown.spineworkspace.com" }
@@ -248,7 +248,7 @@ describe("Gateway projection profile boundary", () => {
   it("returns a typed response and no partial data when the serialized envelope cannot fit", async () => {
     const response = await routeProjectionRequest(
       new Request(
-        "https://gateway.integratewise.ai/api/v1/projections/compose/sales?view=pipeline"
+        "https://gateway.spineworkspace.com/api/v1/projections/compose/sales?view=pipeline"
       ),
       spineReadTracker().env,
       { ...trusted, contextLimits: { ...trusted.contextLimits, maxContextBytes: 0 } }

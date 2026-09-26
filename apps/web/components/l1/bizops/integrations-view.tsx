@@ -96,12 +96,12 @@ function timeAgo(dateStr: string | null): string {
 
 function StatusDot({ status }: { status: string }) {
   const colors: Record<string, string> = {
-    healthy: "bg-emerald-500",
-    active: "bg-emerald-500",
-    connected: "bg-emerald-500",
-    building: "bg-amber-500",
-    degraded: "bg-amber-500",
-    offline: "bg-red-500",
+    healthy: "bg-success",
+    active: "bg-success",
+    connected: "bg-success",
+    building: "bg-warning",
+    degraded: "bg-warning",
+    offline: "bg-danger",
   };
   return (
     <span className={`inline-block w-1.5 h-1.5 rounded-full ${colors[status] || "bg-gray-400"}`} />
@@ -255,8 +255,8 @@ export function IntegrationHub() {
           label="Spine Objects"
           value={formatNumber(spineMetadata.data?.totalEntities || 0)}
           sub={`${Object.keys(spineMetadata.data?.entityCounts || {}).length} types`}
-          color="text-emerald-600"
-          bgColor="bg-emerald-500/10"
+          color="text-success"
+          bgColor="bg-success/10"
         />
         <SpineMetricCard
           icon={Activity}
@@ -265,15 +265,15 @@ export function IntegrationHub() {
           sub={
             syncMetrics.eventsPerMinute > 0 ? `${syncMetrics.eventsPerMinute}/min` : "No activity"
           }
-          color="text-blue-600"
-          bgColor="bg-blue-500/10"
+          color="text-primary"
+          bgColor="bg-primary/10"
         />
         <SpineMetricCard
           icon={GitBranch}
           label="Relationships"
           value={formatNumber(spineMetadata.data?.totalRelationships || 0)}
           sub="Entity links"
-          color="text-purple-600"
+          color="text-primary"
           bgColor="bg-purple-500/10"
         />
         <SpineMetricCard
@@ -281,33 +281,33 @@ export function IntegrationHub() {
           label="Knowledge"
           value={connected.length > 0 ? "Ready" : "Pending"}
           sub={`${connected.length} connectors feeding`}
-          color="text-amber-600"
-          bgColor="bg-amber-500/10"
+          color="text-warning"
+          bgColor="bg-warning/10"
         />
       </div>
 
       {/* ─── Sync Status (when connected) ────────────────────────────── */}
       {connected.length > 0 && (
-        <div className="flex items-center gap-4 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-xs">
-          <div className="flex items-center gap-1.5 text-emerald-700">
+        <div className="flex items-center gap-4 p-3 rounded-lg bg-success/5 border border-emerald-500/20 text-xs">
+          <div className="flex items-center gap-1.5 text-success">
             <CircleDot className="w-3 h-3 animate-pulse" />
             <span className="font-medium">Receiving</span>
             <span className="font-mono">{syncMetrics.eventsPerMinute} events/min</span>
           </div>
-          <div className="w-px h-3 bg-emerald-500/20" />
-          <div className="flex items-center gap-1.5 text-emerald-700">
+          <div className="w-px h-3 bg-success/20" />
+          <div className="flex items-center gap-1.5 text-success">
             <Cpu className="w-3 h-3" />
             <span className="font-medium">Processing</span>
             <span className="font-mono">{syncMetrics.processingWorkers} workers</span>
           </div>
-          <div className="w-px h-3 bg-emerald-500/20" />
-          <div className="flex items-center gap-1.5 text-emerald-700">
+          <div className="w-px h-3 bg-success/20" />
+          <div className="flex items-center gap-1.5 text-success">
             <Layers className="w-3 h-3" />
             <span className="font-medium">Projection</span>
             <span>{syncMetrics.projectionUpToDate ? "Up to date" : "Building"}</span>
           </div>
-          <div className="w-px h-3 bg-emerald-500/20" />
-          <div className="flex items-center gap-1.5 text-emerald-700">
+          <div className="w-px h-3 bg-success/20" />
+          <div className="flex items-center gap-1.5 text-success">
             <Timer className="w-3 h-3" />
             <span className="font-medium">Latency</span>
             <span className="font-mono">{syncMetrics.latencyMs}ms</span>
@@ -384,7 +384,7 @@ export function IntegrationHub() {
           {connected.length > 0 && (
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <CheckCircle className="w-4 h-4 text-emerald-600" />
+                <CheckCircle className="w-4 h-4 text-success" />
                 <h3 className="text-sm font-semibold">Connected — Live Runtime</h3>
                 <span className="text-xs text-muted-foreground">({connected.length})</span>
               </div>
@@ -457,7 +457,7 @@ export function IntegrationHub() {
                   <span
                     className={`flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] ${
                       acc.ready
-                        ? "bg-emerald-500/10 text-emerald-700"
+                        ? "bg-success/10 text-success"
                         : "bg-secondary text-muted-foreground"
                     }`}
                   >
@@ -473,7 +473,7 @@ export function IntegrationHub() {
                     {acc.missing.map((m) => (
                       <span
                         key={m}
-                        className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700"
+                        className="text-[9px] px-1.5 py-0.5 rounded bg-warning/10 text-warning"
                       >
                         connect {m}
                       </span>
@@ -621,7 +621,7 @@ function OperationalConnectorCard({
             <div className="text-[10px] text-muted-foreground capitalize">{connector.domain}</div>
           </div>
         </div>
-        <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-500/10 text-emerald-700 font-medium">
+        <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] bg-success/10 text-success font-medium">
           <StatusDot status="connected" />
           Connected
         </div>
@@ -660,7 +660,7 @@ function OperationalConnectorCard({
           </span>
           <span className="font-medium">
             {healthyProjections}/{projectionCount || "—"}
-            {healthyProjections > 0 && <span className="text-emerald-600 ml-1">healthy</span>}
+            {healthyProjections > 0 && <span className="text-success ml-1">healthy</span>}
           </span>
         </div>
         <div className="flex items-center justify-between text-[11px]">
@@ -676,7 +676,7 @@ function OperationalConnectorCard({
         {connector.capabilities.slice(0, 3).map((cap) => (
           <span
             key={cap}
-            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] bg-emerald-500/10 text-emerald-700"
+            className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] bg-success/10 text-success"
           >
             <Check className="w-2.5 h-2.5" />
             {cap}
@@ -814,7 +814,7 @@ function ConnectorDetailDrawer({
                   <span>•</span>
                   <span
                     className={`flex items-center gap-1 ${
-                      isConnected ? "text-emerald-600" : "text-muted-foreground"
+                      isConnected ? "text-success" : "text-muted-foreground"
                     }`}
                   >
                     <StatusDot status={isConnected ? "connected" : "offline"} />
@@ -890,7 +890,7 @@ function OverviewTab({
         <div className="bg-secondary/50 rounded-lg p-3">
           <div className="text-[10px] text-muted-foreground uppercase font-bold">Identity</div>
           <div className="text-sm font-bold flex items-center gap-2 mt-1">
-            <Shield className="w-3.5 h-3.5 text-emerald-600" />
+            <Shield className="w-3.5 h-3.5 text-success" />
             {isConnected ? "OAuth Valid" : "No credential"}
           </div>
         </div>
@@ -923,7 +923,7 @@ function OverviewTab({
       )}
 
       {connector.webhookSupport && (
-        <div className="flex items-center gap-2 text-xs text-emerald-600">
+        <div className="flex items-center gap-2 text-xs text-success">
           <CheckCircle className="w-3.5 h-3.5" />
           Webhook support enabled
         </div>
@@ -941,7 +941,7 @@ function OverviewTab({
               </div>
               <span className="font-medium">{obj}</span>
               {isConnected && (
-                <span className="ml-auto text-[10px] text-emerald-600 flex items-center gap-0.5">
+                <span className="ml-auto text-[10px] text-success flex items-center gap-0.5">
                   <CheckCircle className="w-3 h-3" />
                   Syncing
                 </span>
@@ -987,7 +987,7 @@ function CapabilitiesTab({
           Capabilities ({connector.capabilities.length})
         </h4>
         <div className="flex items-center gap-2 text-[10px]">
-          <span className="flex items-center gap-1 text-emerald-600">
+          <span className="flex items-center gap-1 text-success">
             <CheckCircle className="w-3 h-3" /> {connector.capabilities.length} Available
           </span>
         </div>
@@ -1002,13 +1002,13 @@ function CapabilitiesTab({
               className="flex items-center gap-2.5 p-2.5 rounded-lg bg-secondary/50 text-xs"
             >
               {isActive ? (
-                <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <CheckCircle className="w-3.5 h-3.5 text-success shrink-0" />
               ) : (
                 <Minus className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               )}
               <span className={isActive ? "font-medium" : "text-muted-foreground"}>{cap}</span>
               {isActive && (
-                <span className="ml-auto text-[9px] text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                <span className="ml-auto text-[9px] text-success bg-success/10 px-1.5 py-0.5 rounded">
                   Active
                 </span>
               )}
@@ -1132,10 +1132,10 @@ function ProjectionsTab({
               <span
                 className={`flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded ${
                   proj.status === "healthy"
-                    ? "bg-emerald-500/10 text-emerald-700"
+                    ? "bg-success/10 text-success"
                     : proj.status === "building"
-                      ? "bg-amber-500/10 text-amber-700"
-                      : "bg-red-500/10 text-red-700"
+                      ? "bg-warning/10 text-warning"
+                      : "bg-danger/10 text-danger"
                 }`}
               >
                 <StatusDot status={proj.status} />
@@ -1298,9 +1298,9 @@ function ProjectionExplorer() {
                 <span
                   className={`flex items-center gap-1 text-[9px] font-medium px-1.5 py-0.5 rounded ${
                     proj.state === "live" || proj.state === "seeded"
-                      ? "bg-emerald-500/10 text-emerald-700"
+                      ? "bg-success/10 text-success"
                       : proj.state === "adding"
-                        ? "bg-amber-500/10 text-amber-700"
+                        ? "bg-warning/10 text-warning"
                         : "bg-gray-100 text-gray-600"
                   }`}
                 >

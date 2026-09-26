@@ -602,7 +602,7 @@ export async function handleNangoCallback(request: Request, env: Env): Promise<R
     url.searchParams.get("providerConfigKey") || url.searchParams.get("provider_config_key") || "";
   const errorType = url.searchParams.get("errorType") || url.searchParams.get("error");
 
-  const appBase = env.APP_URL || "https://app.integratewise.ai";
+  const appBase = env.APP_URL || "https://app.spineworkspace.com";
 
   if (errorType) {
     const errorDesc =

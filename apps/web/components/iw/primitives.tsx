@@ -61,7 +61,7 @@ export function Stat({
   return (
     <Card>
       <CardHeader>
-        <CardDescription className="text-xs uppercase tracking-wider">
+        <CardDescription className="text-xs text-muted-foreground font-medium">
           {label}
         </CardDescription>
         <CardTitle className="text-2xl font-semibold tabular-nums">{value}</CardTitle>
@@ -110,23 +110,34 @@ export type Column = { key: string; label: string; className?: string }
 
 export function DataTable({
   columns,
+  headers,
   rows,
   caption,
 }: {
-  columns: Column[]
-  rows: Record<string, ReactNode>[]
+  columns?: Column[]
+  headers?: string[]
+  rows: Record<string, ReactNode>[] | (string | number)[][]
   caption?: string
 }) {
+  // Normalize: if headers+array-rows provided, convert to columns+record-rows
+  const resolvedColumns: Column[] = columns ?? (headers ?? []).map((h, i) => ({ key: `col_${i}`, label: h }))
+  const resolvedRows: Record<string, ReactNode>[] = rows.length > 0 && Array.isArray(rows[0])
+    ? (rows as (string | number)[][]).map((row) => {
+        const record: Record<string, ReactNode> = {}
+        row.forEach((cell, i) => { record[`col_${i}`] = String(cell) })
+        return record
+      })
+    : rows as Record<string, ReactNode>[]
   return (
     <div className="rounded-lg border bg-card">
       <Table>
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            {columns.map((col) => (
+            {resolvedColumns.map((col) => (
               <TableHead
                 key={col.key}
-                className={cn('text-xs uppercase tracking-wider', col.className)}
+                className={cn('text-xs text-muted-foreground font-medium', col.className)}
               >
                 {col.label}
               </TableHead>
@@ -134,9 +145,9 @@ export function DataTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.map((row, i) => (
+          {resolvedRows.map((row, i) => (
             <TableRow key={i}>
-              {columns.map((col) => (
+              {resolvedColumns.map((col) => (
                 <TableCell key={col.key} className={col.className}>
                   {row[col.key]}
                 </TableCell>

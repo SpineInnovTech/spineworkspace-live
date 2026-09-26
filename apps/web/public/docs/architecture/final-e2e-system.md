@@ -51,7 +51,7 @@ The platform is **deliberately swappable at every infrastructure layer**. The on
 | **Capability Contract** | Identity, Discovery, Projections, Capabilities, Events                                      | This is the Bridge — the public API that all consumers speak |
 | **Governance Gate**     | 0.70 / 0.85 confidence thresholds, HITL, audit                                              | Safety and trust are invariant                               |
 | **Tenant Isolation**    | `WHERE tenant_id = ?` on every query, 403 fail-loud                                         | Security is non-negotiable                                   |
-| **MCP Protocol**        | `mcp.integratewise.ai/v1/mcp` as the primary ingress                                        | AI-first is the product thesis                               |
+| **MCP Protocol**        | `mcp.spineworkspace.com/v1/mcp` as the primary ingress                                        | AI-first is the product thesis                               |
 | **The Loop**            | Observe → Understand → Propose → Govern → Execute → Writeback → Remember → Organize → Learn | The operational lifecycle is the product                     |
 
 ---
@@ -113,13 +113,13 @@ MCP is not a single connection. It is a **multiplexed, bidirectional, tenant-sco
 
 ### 5.1 Inbound MCP Pool (North Plane)
 
-**Endpoint:** `mcp.integratewise.ai/v1/mcp` (SSE/stdio)  
+**Endpoint:** `mcp.spineworkspace.com/v1/mcp` (SSE/stdio)  
 **Role:** AI assistants (ChatGPT, Claude, Perplexity, Cursor) connect **to us** to read scoped Spine/Memory context.  
 **Primary ingress:** This is the **primary** front door — AI assistants are the lead ecosystem category, ahead of traditional SaaS/webhook connectors.
 
 ```
 Inbound MCP Pool
-├── mcp.integratewise.ai/v1/mcp (Cloudflare Worker — single deploy, multi-tenant)
+├── mcp.spineworkspace.com/v1/mcp (Cloudflare Worker — single deploy, multi-tenant)
 │   ├── POST /sessions          — SSE transport negotiation, session lifecycle
 │   ├── POST /tools             — Discovery-driven tool catalog (filtered per tenant)
 │   ├── POST /invoke            — Capability execution (read-only default)
@@ -147,7 +147,7 @@ Inbound MCP Pool
   "mcpServers": {
     "integratewise": {
       "type": "sse",
-      "url": "https://mcp.integratewise.ai/v1/mcp",
+      "url": "https://mcp.spineworkspace.com/v1/mcp",
       "headers": {
         "Authorization": "Bearer ${input:integratewise_jwt}"
       },
@@ -460,7 +460,7 @@ Memory Intake → Classification → Validation → Promotion → Memory Store �
 | `POST /api/v1/handoff/outcome`                                                            | Async external execution results | `x-approval-token`          |
 | `POST /api/v1/connector/nango/session`                                                    | Initiate OAuth connection        | Gateway JWT + `x-tenant-id` |
 | `GET /api/v1/{workspace,connector,intelligence,knowledge,cognitive,pipeline,admin,mcp}/*` | Tiered capability routing        | Gateway JWT                 |
-| `mcp.integratewise.ai/v1/mcp`                                                             | MCP SSE transport                | Bearer JWT                  |
+| `mcp.spineworkspace.com/v1/mcp`                                                             | MCP SSE transport                | Bearer JWT                  |
 
 **SDK:** `packages/api-client` (Gateway SDK, complete) + `packages/sdk` (consumer facade).
 
@@ -551,7 +551,7 @@ The RAG layer feeding the Twin:
 | --- | ------------------------------- | ------------------------------------------------ | ----------------- |
 | 1   | Billing still on Supabase       | Migrate to D1 + Workers billing                  | `billing`         |
 | 2   | Gateway rate-limiter fails open | Add Cloudflare Rate Limiting; fail-closed        | `gateway`         |
-| 3   | CORS reflects arbitrary origins | Whitelist `app.integratewise.ai` + Pages domains | `gateway`         |
+| 3   | CORS reflects arbitrary origins | Whitelist `app.spineworkspace.com` + Pages domains | `gateway`         |
 | 4   | MCP JWT bypass                  | Close P0 #9 first                                | `mcp-connector`   |
 | 5   | Unsigned-webhook auto-approve   | Verify Nango webhook signatures; reject unsigned | `loader`          |
 | 6   | Webhook replay/timing leaks     | Add idempotency keys; deduplicate                | `webhook-ingress` |
@@ -576,7 +576,7 @@ This split is possible because consumers reach context **through capabilities**,
 **What a consumer (human, AI assistant, app) needs to connect:**
 
 1. **One JWT** — issued by the Gateway, bound to a tenant.
-2. **One SSE endpoint** — `mcp.integratewise.ai/v1/mcp` (for AI assistants) or `https://api.integratewise.ai` (for apps).
+2. **One SSE endpoint** — `mcp.spineworkspace.com/v1/mcp` (for AI assistants) or `https://api.spineworkspace.com` (for apps).
 3. **One Discovery call** — `GET /api/v1/discovery` to learn what exists and what they can do.
 
 **What they do NOT need:**
@@ -598,7 +598,7 @@ This split is possible because consumers reach context **through capabilities**,
 | §14.4 Product framing ("not a platform")          | DECISION 23 **superseded**. Product = "IW Continuity Bridge"; Category = "The Operational Continuity Platform".                                       | **Locked** |
 | §14.5 Layer model (4-layer vs 10-layer vs L0-L3)  | **4-layer = conceptual law** (§2); **0-16 = physical topology** (§8); 10-layer and L0-L3 **retired**.                                                 | **Locked** |
 | §14.6 Capability-first APIs                       | Named endpoints: `entity/:type/:id`, `memory/query`, `twin/propose`, `signals`, `insights`, `predictions`, `handoff`, `stream` (WS), `mcp`, `health`. | **Locked** |
-| §14.7 Domains                                     | `integratewise.ai` (canonical). `integrate-voice.ai` (GTM landing) is a redirect to main.                                                             | **Locked** |
+| §14.7 Domains                                     | `spineworkspace.com` (canonical). `integrate-voice.ai` (GTM landing) is a redirect to main.                                                             | **Locked** |
 | §14.8 Twin model provider                         | **gpt-5-mini via OpenRouter** (default). Grok available as config option. DECISION 30 superseded.                                                     | **Locked** |
 | §18.2 "Platform" branding vs DECISION 23          | Platform = category; Bridge = product name. Both coexist.                                                                                             | **Locked** |
 | §18.3 Integration Manager vs existing services    | Folded into §5 Continuity Bridge (Connector Pool + MCP Pool + Discovery Catalog + Normalization + Schema AI). Not a separate 4th service.             | **Locked** |
@@ -632,7 +632,7 @@ flowchart TB
   subgraph ING["Ingress — NORTH plane"]
     GW["API Gateway<br/>JWT + API keys — tenant routing — rate-limit"]
     WH["webhook-ingress"]
-    MCP["Inbound MCP Pool<br/>mcp.integratewise.ai/v1/mcp<br/>read-only default — scoped — audited"]
+    MCP["Inbound MCP Pool<br/>mcp.spineworkspace.com/v1/mcp<br/>read-only default — scoped — audited"]
   end
 
   REG["Common Discovery + Capability Registry<br/>one shared contract everyone speaks<br/>capabilities gated by tier/role/level"]

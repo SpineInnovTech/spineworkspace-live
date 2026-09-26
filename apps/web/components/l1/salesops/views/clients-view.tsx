@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import useSWR from "swr"
@@ -15,18 +17,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Building2, Search, Plus, TrendingUp, IndianRupee, Activity, ChevronRight } from "lucide-react"
 
 const statusColors: Record<string, string> = {
-  active: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
-  onboarding: "bg-blue-500/10 text-blue-500 border-blue-500/20",
-  prospect: "bg-amber-500/10 text-amber-500 border-amber-500/20",
-  churned: "bg-red-500/10 text-red-500 border-red-500/20",
+  active: "bg-success/10 text-success border-emerald-500/20",
+  onboarding: "bg-primary/10 text-primary border-primary/20",
+  prospect: "bg-warning/10 text-warning border-warning/20",
+  churned: "bg-danger/10 text-danger border-danger/20",
   paused: "bg-slate-500/10 text-slate-500 border-slate-500/20",
 }
 
 const tierColors: Record<string, string> = {
   enterprise: "bg-purple-500/10 text-purple-400 border-purple-500/20",
   advisory: "bg-teal-500/10 text-teal-400 border-teal-500/20",
-  growth: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-  foundation: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+  growth: "bg-primary/10 text-blue-400 border-primary/20",
+  foundation: "bg-warning/10 text-amber-400 border-warning/20",
   essentials: "bg-slate-500/10 text-slate-400 border-slate-500/20",
 }
 
@@ -251,8 +253,8 @@ export function ClientsView() {
         </Card>
         <Card className="bg-card">
           <CardContent className="p-4 flex items-center gap-4">
-            <div className="h-12 w-12 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-              <TrendingUp className="h-6 w-6 text-emerald-500" />
+            <div className="h-12 w-12 rounded-xl bg-success/10 flex items-center justify-center">
+              <TrendingUp className="h-6 w-6 text-success" />
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Active</p>
@@ -273,8 +275,8 @@ export function ClientsView() {
         </Card>
         <Card className="bg-card">
           <CardContent className="p-4 flex items-center gap-4">
-            <div className="h-12 w-12 rounded-xl bg-blue-500/10 flex items-center justify-center">
-              <Activity className="h-6 w-6 text-blue-500" />
+            <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
+              <Activity className="h-6 w-6 text-primary" />
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Avg Health</p>
@@ -393,7 +395,7 @@ export function ClientsView() {
                           </div>
                           <div className="h-1.5 bg-muted rounded-full">
                             <div
-                              className={`h-1.5 rounded-full ${client.health_score >= 80 ? "bg-emerald-500" : client.health_score >= 60 ? "bg-amber-500" : "bg-red-500"}`}
+                              className={`h-1.5 rounded-full ${client.health_score >= 80 ? "bg-success" : client.health_score >= 60 ? "bg-warning" : "bg-danger"}`}
                               style={{ width: `${client.health_score}%` }}
                             />
                           </div>

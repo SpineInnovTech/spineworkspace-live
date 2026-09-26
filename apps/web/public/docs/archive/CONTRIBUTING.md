@@ -286,7 +286,7 @@ if (plan === "free") {
 
 ### Security Vulnerabilities
 
-**Do NOT file a public issue.** Email security@integratewise.ai with:
+**Do NOT file a public issue.** Email security@spineworkspace.com with:
 
 - Description of the vulnerability
 - Steps to reproduce
@@ -307,7 +307,7 @@ Use GitHub issues with:
 
 - Be respectful and inclusive
 - No harassment, discrimination, or hostility
-- Report violations to founders@integratewise.ai
+- Report violations to founders@spineworkspace.com
 
 ---
 

@@ -3,12 +3,12 @@ import { parseEntryHostname } from "./entry-context";
 
 describe("parseEntryHostname", () => {
   it("treats the canonical hosts as non-projection entry points", () => {
-    expect(parseEntryHostname("integratewise.ai").kind).toBe("canonical");
-    expect(parseEntryHostname("app.integratewise.ai").projectionHint).toBeNull();
+    expect(parseEntryHostname("spineworkspace.com").kind).toBe("canonical");
+    expect(parseEntryHostname("app.spineworkspace.com").projectionHint).toBeNull();
   });
 
   it("resolves a department without granting authority", () => {
-    expect(parseEntryHostname("sales.integratewise.ai")).toMatchObject({
+    expect(parseEntryHostname("sales.spineworkspace.com")).toMatchObject({
       kind: "projection",
       projectionHint: "sales",
       tenantSlugHint: null,
@@ -16,7 +16,7 @@ describe("parseEntryHostname", () => {
   });
 
   it("supports tenant-department landing hints", () => {
-    expect(parseEntryHostname("acme--sales.integratewise.ai")).toMatchObject({
+    expect(parseEntryHostname("acme--sales.spineworkspace.com")).toMatchObject({
       kind: "tenant-projection",
       projectionHint: "sales",
       tenantSlugHint: "acme",
@@ -25,7 +25,7 @@ describe("parseEntryHostname", () => {
 
   it("rejects foreign and nested hosts", () => {
     expect(parseEntryHostname("sales.example.com").kind).toBe("invalid");
-    expect(parseEntryHostname("sales.acme.integratewise.ai").kind).toBe("invalid");
-    expect(parseEntryHostname("anything.integratewise.ai").kind).toBe("invalid");
+    expect(parseEntryHostname("sales.acme.spineworkspace.com").kind).toBe("invalid");
+    expect(parseEntryHostname("anything.spineworkspace.com").kind).toBe("invalid");
   });
 });

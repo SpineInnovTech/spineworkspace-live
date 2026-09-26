@@ -656,15 +656,15 @@ Recommended split:
 
 | Capability              | User-facing location                               | Deployment                               |
 | ----------------------- | -------------------------------------------------- | ---------------------------------------- |
-| Modern AI Chatbot       | `integratewise.ai/ai`                              | Inside platform UI                       |
-| Image Generation Studio | `integratewise.ai/studio`                          | Inside platform UI                       |
-| Docs + RAG              | `integratewise.ai/docs` or `docs.integratewise.ai` | Separate deployment, visually integrated |
+| Modern AI Chatbot       | `spineworkspace.com/ai`                              | Inside platform UI                       |
+| Image Generation Studio | `spineworkspace.com/studio`                          | Inside platform UI                       |
+| Docs + RAG              | `spineworkspace.com/docs` or `docs.spineworkspace.com` | Separate deployment, visually integrated |
 | AI Gateway              | No normal user-facing page                         | Separate backend service                 |
 
 ## Best architecture
 
 ```text
-integratewise.ai
+spineworkspace.com
 ├── /ai
 ├── /studio
 ├── /knowledge
@@ -673,10 +673,10 @@ integratewise.ai
 ├── /settings
 └── /admin
 
-docs.integratewise.ai
+docs.spineworkspace.com
 └── Public documentation and developer reference
 
-gateway.integratewise.ai
+gateway.spineworkspace.com
 └── Internal AI routing API
 ```
 
@@ -687,7 +687,7 @@ The AI chatbot is a core workspace surface. Users should not feel that they are 
 Use:
 
 ```text
-integratewise.ai/ai
+spineworkspace.com/ai
 ```
 
 It should inherit the platform shell:
@@ -708,13 +708,13 @@ The image playground should become a platform tool rather than a separate produc
 Use:
 
 ```text
-integratewise.ai/studio
+spineworkspace.com/studio
 ```
 
 or:
 
 ```text
-integratewise.ai/ai/studio
+spineworkspace.com/ai/studio
 ```
 
 It needs access to platform data such as connector metadata, brand assets, tenant media, generated documentation, campaigns, and marketplace listings. Keeping it inside the platform avoids duplicate authentication and fragmented asset management.
@@ -726,7 +726,7 @@ This one should have two surfaces.
 #### Public docs
 
 ```text
-docs.integratewise.ai
+docs.spineworkspace.com
 ```
 
 Use this for:
@@ -742,7 +742,7 @@ Use this for:
 #### Private knowledge assistant
 
 ```text
-integratewise.ai/knowledge
+spineworkspace.com/knowledge
 ```
 
 Use this for:
@@ -764,13 +764,13 @@ The AI Gateway should not primarily be a UI template inside the platform. It is 
 Recommended service endpoint:
 
 ```text
-gateway.integratewise.ai
+gateway.spineworkspace.com
 ```
 
 or, preferably for internal use:
 
 ```text
-api.integratewise.ai/v1/ai
+api.spineworkspace.com/v1/ai
 ```
 
 Its responsibilities include:
@@ -788,7 +788,7 @@ Its responsibilities include:
 Expose its administration UI inside the platform:
 
 ```text
-integratewise.ai/admin/ai-gateway
+spineworkspace.com/admin/ai-gateway
 ```
 
 But keep the gateway runtime independently deployed.
@@ -800,10 +800,10 @@ But keep the gateway runtime independently deployed.
 For example:
 
 ```text
-integratewise.ai/ai/*
+spineworkspace.com/ai/*
     → rewritten internally to ai-workspace.vercel.app
 
-integratewise.ai/studio/*
+spineworkspace.com/studio/*
     → rewritten internally to creative-studio.vercel.app
 ```
 
@@ -812,7 +812,7 @@ Users see one coherent product, while engineering teams retain independent deplo
 ## Recommended final structure
 
 ```text
-integratewise.ai
+spineworkspace.com
 ├── /ai                    AI Workspace
 ├── /studio                Creative Studio
 ├── /knowledge             Private RAG and knowledge
@@ -823,12 +823,12 @@ integratewise.ai
 └── /admin
     └── /ai-gateway
 
-docs.integratewise.ai       Public documentation
+docs.spineworkspace.com       Public documentation
 
-api.integratewise.ai
+api.spineworkspace.com
 └── /v1/ai                 AI Gateway API
 
-assets.integratewise.ai     Generated media, optional
+assets.spineworkspace.com     Generated media, optional
 ```
 
 ## Decision rule
@@ -1248,7 +1248,7 @@ Retain your existing session issuer and tenant contract.
 ## Target platform structure
 
 ```text
-integratewise.ai
+spineworkspace.com
 ├── /                         Overview
 ├── /ai                       AI Workspace
 ├── /network                  Connector catalog and MCP network
@@ -3125,7 +3125,7 @@ apps/
 The control plane can still appear under the same product origin:
 
 ```text
-integratewise.ai/admin/*
+spineworkspace.com/admin/*
 ```
 
 It may be independently deployed behind rewrites without exposing a visibly separate product.
@@ -4480,7 +4480,7 @@ This becomes the single authenticated experience.
 Your earlier architecture of independently deployed applications still makes sense.
 
 ```text
-integratewise.ai/app/platform/*
+spineworkspace.com/app/platform/*
                 │
                 ├── Integration Manager UI
                 ├── Marketplace UI
@@ -4836,7 +4836,7 @@ Permissions
 ### Public documentation
 
 ```text
-docs.integratewise.ai
+docs.spineworkspace.com
 ```
 
 Do not mix public documentation with private tenant knowledge.
@@ -5152,7 +5152,7 @@ Decision history
 A public version can exist at:
 
 ```text
-integratewise.ai/roadmap
+spineworkspace.com/roadmap
 ```
 
 ---
@@ -5527,7 +5527,7 @@ Core operational interface
 ### Routes
 
 ```text
-integratewise.ai/ecosystem
+spineworkspace.com/ecosystem
 /app/platform/operations/regions
 ```
 
@@ -9635,7 +9635,7 @@ One more thing is Auth and Integration Connector catalog should be built as a se
 
 Yes. **One Auth and the Integration Connector Catalog should be separate repositories and separate deployments.** They are different bounded contexts with different security requirements, data models, release cadences, and scaling characteristics.
 
-The user experience can still remain unified under `integratewise.ai`.
+The user experience can still remain unified under `spineworkspace.com`.
 
 # Recommended repository split
 
@@ -9720,7 +9720,7 @@ Auth may authorize these operations, but it should not implement or store their 
 ## Recommended routes
 
 ```text
-auth.integratewise.ai
+auth.spineworkspace.com
 ├── /sign-in
 ├── /sign-up
 ├── /verify
@@ -9735,7 +9735,7 @@ auth.integratewise.ai
 Internal APIs:
 
 ```text
-auth.integratewise.ai/api
+auth.spineworkspace.com/api
 ├── /session
 ├── /authorize
 ├── /consent
@@ -9813,7 +9813,7 @@ Network
 User-facing routes can appear under the unified platform origin:
 
 ```text
-integratewise.ai/network
+spineworkspace.com/network
 ├── /connectors
 ├── /connectors/[slug]
 ├── /capabilities
@@ -9832,7 +9832,7 @@ iw-spine-network-mcp.vercel.app/network/*
 Machine-facing API:
 
 ```text
-network.integratewise.ai/api
+network.spineworkspace.com/api
 ├── /catalog
 ├── /connectors
 ├── /capabilities
@@ -10076,7 +10076,7 @@ It consumes those domains through typed APIs.
 # 7. Final deployment architecture
 
 ```text
-integratewise.ai
+spineworkspace.com
 │
 ├── /app/*
 │      → integratewise-live
@@ -10097,11 +10097,11 @@ integratewise.ai
 Public or machine-facing subdomains:
 
 ```text
-auth.integratewise.ai
-network.integratewise.ai
-plugins.integratewise.ai
-agents.integratewise.ai
-api.integratewise.ai
+auth.spineworkspace.com
+network.spineworkspace.com
+plugins.spineworkspace.com
+agents.spineworkspace.com
+api.spineworkspace.com
 ```
 
 The important principle is:
@@ -10383,13 +10383,13 @@ But it does not own those product experiences.
 Recommended route:
 
 ```text
-auth.integratewise.ai
+auth.spineworkspace.com
 ```
 
 or unified-origin routing:
 
 ```text
-integratewise.ai/auth/*
+spineworkspace.com/auth/*
     → iw-one-auth deployment
 ```
 
@@ -10444,7 +10444,7 @@ It does not own:
 Recommended route:
 
 ```text
-integratewise.ai/connectors/*
+spineworkspace.com/connectors/*
 ```
 
 Internally:
@@ -11000,7 +11000,7 @@ Not "Auth" or "Connections" (which could confuse with identity auth).
 ├─────────────────────────────────────────────────────────────┤
 │ PLATFORM LAYER (Configuration-based)                        │
 │   PLATFORM_MODE=mock|remote                                 │
-│   VITE_IW_API_URL=https://gateway.integratewise.ai          │
+│   VITE_IW_API_URL=https://gateway.spineworkspace.com          │
 │   Clerk/Descope config                                      │
 ├─────────────────────────────────────────────────────────────┤
 │ CONNECTOR LAYER (Configuration-based)                       │
@@ -12716,7 +12716,7 @@ This is the product users experience as IntegrateWise.
 The transition is:
 
 ```text
-integratewise.ai
+spineworkspace.com
         ↓
 Marketing website
         ↓
@@ -12833,7 +12833,7 @@ Customer Zero becomes a tenant/configuration of apps/web
 Eventually Customer Zero should be opened through:
 
 ```text
-integratewise.ai/app
+spineworkspace.com/app
 ```
 
 with an internal Customer Zero tenant selected.
@@ -13057,10 +13057,10 @@ This gives the best visual consistency.
 ## For independently deployed modules: route composition
 
 ```text
-integratewise.ai/app/marketplace/plugins/*
+spineworkspace.com/app/marketplace/plugins/*
     → Plugin Marketplace deployment
 
-integratewise.ai/app/marketplace/mcp/*
+spineworkspace.com/app/marketplace/mcp/*
     → MCP Marketplace deployment
 ```
 
@@ -13086,7 +13086,7 @@ It should not be the first solution.
 # Recommended routing
 
 ```text
-integratewise.ai
+spineworkspace.com
 ├── /
 │   → apps/web public marketing
 │
@@ -14590,7 +14590,7 @@ Prefer:
 
 ```json
 {
-  "iss": "https://auth.integratewise.ai",
+  "iss": "https://auth.spineworkspace.com",
   "sub": "user_123",
   "aud": "client_abc",
   "tenant_id": "tenant_xyz",
@@ -32338,7 +32338,7 @@ Open control board → Platform
 Use one public origin with path-based microfrontend routing.
 
 ```text
-integratewise.ai
+spineworkspace.com
 │
 ├── /auth/*                         → Auth + Connectors
 ├── /marketplace/app/*              → Auth + Connectors
@@ -32381,7 +32381,7 @@ in Auth + Connectors.
 # Deployment model
 
 ```text
-integratewise.ai
+spineworkspace.com
 │
 ├── Marketing deployment
 ├── Auth + Connectors deployment
@@ -33320,7 +33320,7 @@ Microfrontend count and deployment count do not need to be identical.
 # Recommended same-origin routing
 
 ```text
-integratewise.ai
+spineworkspace.com
 │
 ├── /auth/*                    → one-access deployment
 ├── /connectors/*              → one-access deployment
@@ -33771,7 +33771,7 @@ This is already a proper documentation deployment, with:
 - Brand documentation
 - Firebase deployment targets
 - Sync and capture scripts
-- A configured production homepage at `docs.integratewise.ai`
+- A configured production homepage at `docs.spineworkspace.com`
 
 **Assessment:** this is the clear existing Documentation product. The empty `integratewise-docs` and `documentations` repos should not replace it without a specific reason.
 
@@ -34362,7 +34362,7 @@ Public traffic enters through the IntegrateWise origin router.
 ```text
 User or external client
         ↓
-integratewise.ai edge ingress
+spineworkspace.com edge ingress
         ↓
 Route resolution
         ├── /*                  → Marketing
@@ -41172,7 +41172,7 @@ Architecture Layers
 ├─────────────────────────────────────────────────────────────┤
 │ PLATFORM LAYER (Configuration-based) │
 │ PLATFORM_MODE=mock|remote │
-│ VITE_IW_API_URL=https://gateway.integratewise.ai │
+│ VITE_IW_API_URL=https://gateway.spineworkspace.com │
 │ Clerk/Descope config │
 ├─────────────────────────────────────────────────────────────┤
 │ CONNECTOR LAYER (Configuration-based) │

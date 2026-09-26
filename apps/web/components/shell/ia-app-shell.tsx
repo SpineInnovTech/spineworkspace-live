@@ -16,7 +16,7 @@ import { IASidebar } from "./ia-sidebar";
 import { TwinProvider } from "@/lib/twin-context";
 import { useDepartment } from "@/components/providers/department-provider";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Compass, ChevronRight, User, Circle } from "lucide-react";
+import { Menu, X, Search, ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TeleportSwitcher } from "./teleport-switcher";
 import { openAIWorkbench } from "@/lib/twin-handoff";
@@ -59,13 +59,14 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
       controls={controls}
       onOpen={handleTwinOpen}
     >
-      <div className="flex h-screen bg-background">
+      <div className="flex h-dvh overflow-hidden bg-card">
+        <a href="#workspace-content" className="sr-only z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to work</a>
         {/* Desktop Sidebar */}
         <nav
           aria-label="Workspace"
           className={cn(
-            "hidden md:flex flex-col transition duration-300",
-            isCollapsed ? "w-16" : "w-64"
+            "hidden shrink-0 md:flex flex-col transition-[width] duration-200 motion-reduce:transition-none",
+            isCollapsed ? "w-16" : "w-60"
           )}
         >
           <IASidebar compact={isCollapsed} />
@@ -81,16 +82,16 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
           <div className="absolute inset-0 bg-black/50" onClick={() => setIsMobileOpen(false)} />
           <nav
             aria-label="Workspace mobile"
-            className="absolute left-0 top-0 bottom-0 w-64 bg-background"
+            className="absolute left-0 top-0 bottom-0 w-60 bg-background"
           >
             <IASidebar />
           </nav>
         </div>
 
-        {/* Main Content + OODA bar */}
-        <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Shared work canvas */}
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           {/* Top Bar */}
-          <header className="border-b border-border bg-card h-14 flex items-center px-4 gap-3">
+          <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-card px-4 md:px-6">
             <Button
               variant="ghost"
               size="icon"
@@ -110,45 +111,18 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
               aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
               title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
-              {isCollapsed ? "→" : "←"}
+              {isCollapsed ? <PanelLeftOpen aria-hidden="true" className="size-4" /> : <PanelLeftClose aria-hidden="true" className="size-4" />}
             </Button>
 
-            {department && (
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="flex items-center gap-2">
-                  <div
-                    className="w-2 h-2 rounded-full"
-                    style={{ backgroundColor: department.color }}
-                  />
-                  <span className="text-sm font-medium text-foreground">{department.name}</span>
-                </div>
-                {profile?.selectedView && (
-                  <>
-                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60" />
-                    <span className="text-sm text-muted-foreground truncate hidden sm:inline">
-                      {profile.selectedView.label ?? profile.selectedView.path}
-                    </span>
-                  </>
-                )}
-                {profile?.dimensions?.activeEntityId && (
-                  <>
-                    <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60" />
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground hidden md:inline">
-                      <Circle className="h-2 w-2 fill-primary text-primary" />
-                      {profile.dimensions.activeEntityId}
-                    </span>
-                  </>
-                )}
-              </div>
-            )}
-
-            {/* Role badge — from profile dimensions */}
-            {profile?.dimensions?.roleIds && profile.dimensions.roleIds.length > 0 && (
-              <span className="flex items-center gap-1 rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[10px] text-muted-foreground hidden lg:inline">
-                <User className="h-3 w-3" />
-                {profile.dimensions.roleIds[0]}
-              </span>
-            )}
+            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 text-sm">
+              <span className="text-muted-foreground">{pathname.startsWith("/workspace/work/") ? "Work" : "Workspace"}</span>
+              {profile && <>
+                <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+                <span aria-current="page" className="truncate font-medium">
+                  {profile.navigation.common.find((item) => item.href === pathname)?.label ?? profile.selectedView?.label ?? department?.name}
+                </span>
+              </>}
+            </nav>
 
             <div className="flex-1" />
 
@@ -156,47 +130,24 @@ export function IAAppShell({ children, collapsedByDefault = false }: IAAppShellP
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                aria-label="Find a work view"
                 onClick={() => setIsTeleportOpen(true)}
-                className="flex items-center gap-2 rounded-lg border border-border/80 bg-secondary/50 px-3 py-1.5 text-xs text-muted-foreground hover:border-primary/50 hover:bg-secondary hover:text-foreground transition shadow-xs"
-                title="Teleport across all 18 domain workbenches (⌘K)"
+                className="flex min-h-10 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm text-muted-foreground hover:border-primary/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:w-72"
+                title="Find a work view (⌘K)"
               >
-                <Compass className="size-3.5 text-primary animate-spin-slow" />
-                <span className="font-medium hidden sm:inline">Teleport</span>
-                <kbd className="rounded bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground border">
+                <Search aria-hidden="true" className="size-4 shrink-0" />
+                <span className="hidden text-left sm:inline lg:flex-1">Find a work view…</span>
+                <kbd aria-hidden="true" className="hidden rounded border bg-card px-1.5 py-0.5 text-xs text-muted-foreground sm:inline">
                   ⌘K
                 </kbd>
               </button>
             </div>
           </header>
 
-          {/* Content Area + OODA Bar */}
+          {/* Content Area */}
           <div className="flex-1 flex flex-col overflow-hidden">
-            <main className="flex-1 overflow-auto">{children}</main>
+            <main id="workspace-content" tabIndex={-1} className="min-w-0 flex-1 overflow-auto outline-none">{children}</main>
           </div>
-
-          {/* Status Bar — Canonical System Health (User Path surface) */}
-          <footer className="border-t border-border bg-card/80 backdrop-blur-sm px-4 py-1.5 flex items-center gap-4 text-[11px] text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              Spine Fabric: Synced
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              Canonical DB: Fortress Locked
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              Operational DB: 12ms Latency
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              MCP Pool: 18 Connected
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              Auth: Verified
-            </span>
-          </footer>
         </div>
 
         {/* Teleport HUD Modal */}

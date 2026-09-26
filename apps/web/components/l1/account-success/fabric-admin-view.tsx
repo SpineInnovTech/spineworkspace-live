@@ -144,20 +144,23 @@ export default function FabricAdminView() {
             </p>
           ) : (
             <div className="space-y-3">
-              {Object.entries(health).map(([providerName, providerHealth]) => (
+              {Object.entries(health).map(([providerName, rawHealth]) => {
+                const providerHealth = typeof rawHealth === 'object' ? rawHealth : null;
+                const isHealthy = providerHealth ? providerHealth.healthy : rawHealth === 'healthy';
+                return (
                 <div
                   key={providerName}
                   className="flex items-center justify-between rounded-lg border p-3"
                 >
                   <div className="flex items-center gap-3">
                     <div
-                      className={`w-2.5 h-2.5 rounded-full ${providerHealth.healthy ? "bg-iw-forest-bright" : "bg-iw-red"}`}
+                      className={`w-2.5 h-2.5 rounded-full ${isHealthy ? "bg-iw-forest-bright" : "bg-iw-red"}`}
                     />
                     <div>
                       <div className="text-sm font-medium capitalize">
-                        {providerHealth.provider || providerName}
+                        {providerHealth?.provider || providerName}
                       </div>
-                      {providerHealth.errorMessage && (
+                      {providerHealth?.errorMessage && (
                         <div className="text-xs text-muted-foreground mt-0.5">
                           {providerHealth.errorMessage}
                         </div>
@@ -166,16 +169,17 @@ export default function FabricAdminView() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-xs text-muted-foreground">
-                      {providerHealth.latencyMs != null
+                      {providerHealth?.latencyMs != null
                         ? `${providerHealth.latencyMs.toFixed(0)}ms`
                         : "—"}
                     </span>
-                    <Badge variant={providerHealth.healthy ? "secondary" : "destructive"}>
-                      {providerHealth.healthy ? "Healthy" : "Degraded"}
+                    <Badge variant={isHealthy ? "secondary" : "destructive"}>
+                      {isHealthy ? "Healthy" : "Degraded"}
                     </Badge>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </CardContent>

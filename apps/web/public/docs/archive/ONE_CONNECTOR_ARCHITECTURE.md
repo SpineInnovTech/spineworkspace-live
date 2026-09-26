@@ -111,8 +111,8 @@ const connector = getConnector({
   tenantId: "integratewise",
   clientId: "app-frontend",
   environment: "production",
-  spineUrl: "https://spine.integratewise.ai",
-  mcpUrl: "https://mcp.integratewise.ai",
+  spineUrl: "https://spine.spineworkspace.com",
+  mcpUrl: "https://mcp.spineworkspace.com",
 });
 
 // Connect to Spine and MCP ecosystem
@@ -316,8 +316,8 @@ All MCP servers are configured in `mcp-pool.json`:
 # Connector Configuration
 INTEGRATEWISE_TENANT_ID=integratewise
 INTEGRATEWISE_CLIENT_ID=app-frontend
-SPINE_URL=https://spine.integratewise.ai
-MCP_URL=https://mcp.integratewise.ai
+SPINE_URL=https://spine.spineworkspace.com
+MCP_URL=https://mcp.spineworkspace.com
 SPINE_API_KEY=...
 MCP_TOKEN=...
 

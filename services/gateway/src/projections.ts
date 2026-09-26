@@ -25,6 +25,7 @@ import {
   type ProjectionManifest,
 } from "../../../apps/web/lib/projection-registry/registry";
 import type { Env } from "./index";
+import { createHyperdriveSpineEntityReader } from "./spine-postgres";
 import {
   EXPLICIT_VIEW_POLICY_REFERENCES,
   type ExplicitViewPolicyReference,
@@ -335,7 +336,7 @@ const EXPLICIT_PROJECTION_ROLE_RULES = {
 const projectionManifestSource: ProjectionManifestSource = {
   resolveProjectionId(hostname, explicitProjectionId?: string) {
     // 1. Explicit projection ID (highest priority)
-    if (explicitProjectionId && PROJECTION_REGISTRY[explicitProjectionId]) {
+    if (explicitProjectionId && (PROJECTION_REGISTRY as Record<string, unknown>)[explicitProjectionId]) {
       return explicitProjectionId;
     }
     // 2. Hostname-based resolution (spineworkspace.com subdomains)
@@ -414,7 +415,12 @@ function isDeclaredPolicyConsistent(
 }
 
 function getEngine(env: Env): ProjectionEngine {
-  return new ProjectionEngine(env, projectionManifestSource);
+  // Inject the pooled Spine reader (Hyperdrive → Neon over TCP) so the shared
+  // projection-engine package stays free of any DB driver dependency.
+  const engineEnv = env.HYPERDRIVE
+    ? { ...env, SPINE_ENTITY_READER: createHyperdriveSpineEntityReader(env.HYPERDRIVE) }
+    : env;
+  return new ProjectionEngine(engineEnv, projectionManifestSource);
 }
 
 /** Route /api/v1/projections/* after Gateway authentication has completed. */

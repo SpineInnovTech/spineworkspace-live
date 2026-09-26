@@ -21,6 +21,9 @@ import type { CanonicalEntityEnvelope } from "@integratewise/types";
  * 5. External HTTP (browser/SaaS boundary only)
  */
 export class EntityAssembler {
+  /** Which substrate served the most recent assemble() call (observability). */
+  public lastReadPath: "pipeline" | "hyperdrive" | "neon-http" | "d1" | "none" = "none";
+
   constructor(private env: any = {}) {}
 
   private static readonly DEPARTMENT_SLUG_MAP: Record<string, string> = {
@@ -91,6 +94,7 @@ export class EntityAssembler {
               body.data ||
               (body.results ? Object.values(body.results).flat() : []);
           if (list.length > 0) {
+            this.lastReadPath = "pipeline";
             // Check if response contains canonical Spine Fabric entities
             const firstItem = list[0];
             if (firstItem.canonical_id && firstItem.entity_type && firstItem.payload) {
@@ -148,7 +152,88 @@ export class EntityAssembler {
       }
     }
 
-    // Secondary read path: Direct D1 spine_entities query fallback
+    // Secondary read path: Neon Business Context Spine.
+    //   (a) SPINE_ENTITY_READER — injected by the host Worker (Gateway wires it
+    //       to Hyperdrive → Neon over TCP, pooled). Preferred.
+    //   (b) DATABASE_URL — direct Neon HTTP driver, used when no pooled reader
+    //       is injected (local dev, other hosts).
+    const spineReader =
+      typeof this.env?.SPINE_ENTITY_READER === "function"
+        ? (this.env.SPINE_ENTITY_READER as (req: {
+            tenantId: string;
+            entityTypes: readonly string[];
+            limit: number;
+          }) => Promise<any[]>)
+        : null;
+    if (spineReader || this.env?.DATABASE_URL) {
+      try {
+        let rows: any[];
+        if (spineReader) {
+          rows = await spineReader({ tenantId: tenant_id, entityTypes, limit });
+        } else {
+          const { neon } = await import("@neondatabase/serverless");
+          const sql = neon(this.env.DATABASE_URL);
+          const lowerTypes = [...new Set(entityTypes.map((t) => t.toLowerCase()))];
+          rows = (await sql`
+            SELECT id, tenant_id, entity_type, canonical_id, version, name, status,
+                   payload, source_connector, source_record_id, evidence_refs,
+                   created_at, updated_at, canonical_fields, confidence, maturity_level
+            FROM spine_entities
+            WHERE tenant_id = ${tenant_id} AND lower(entity_type) = ANY(${lowerTypes}::text[])
+            ORDER BY updated_at DESC
+            LIMIT ${limit}
+          `) as any[];
+        }
+        this.lastReadPath = spineReader ? "hyperdrive" : "neon-http";
+        if (rows.length > 0) {
+          // Neon stores created_at/updated_at as bigint epochs (pg returns
+          // int8 as a digit string); other writers use ISO strings. Normalise
+          // both to epoch seconds instead of producing NaN.
+          const toEpochSeconds = (value: unknown): number => {
+            if (value === null || value === undefined || value === "") return 0;
+            if (value instanceof Date) return Math.floor(value.getTime() / 1000);
+            const numeric = typeof value === "number" ? value : Number(value);
+            if (Number.isFinite(numeric)) {
+              return Math.floor(numeric > 1e12 ? numeric / 1000 : numeric);
+            }
+            const parsed = Date.parse(String(value));
+            return Number.isFinite(parsed) ? Math.floor(parsed / 1000) : 0;
+          };
+          const canonicalEntities = rows.map((row: any) => ({
+            canonical_id: row.canonical_id || row.id,
+            entity_type: row.entity_type,
+            tenant_id: row.tenant_id,
+            version: row.version || 1,
+            valid_from: toEpochSeconds(row.created_at),
+            valid_until: null,
+            payload: {
+              ...(typeof row.canonical_fields === "string" ? JSON.parse(row.canonical_fields) : row.canonical_fields || {}),
+              ...(typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload || {}),
+              name: row.name,
+              status: row.status,
+              source_tool: row.source_connector,
+              source_id: row.source_record_id,
+            },
+            evidence_refs: typeof row.evidence_refs === "string" ? JSON.parse(row.evidence_refs) : row.evidence_refs || [],
+            permissions: { readers: [] as string[], writers: [] as string[], deleters: [] as string[], capabilities: [] as string[] },
+            metadata: {
+              tags: [] as string[],
+              labels: {} as Record<string, string>,
+              custom: {} as Record<string, unknown>,
+              created_at: toEpochSeconds(row.created_at),
+              updated_at: toEpochSeconds(row.updated_at),
+              created_by: "system",
+              updated_by: "system",
+            },
+          }));
+          return mapSpineEntitiesToView(canonicalEntities as unknown as CanonicalEntityEnvelope[]);
+        }
+      } catch (neonErr) {
+        console.warn("[EntityAssembler] Neon read failed, falling back to D1:", neonErr);
+      }
+    }
+
+    // Tertiary read path: Direct D1 spine_entities query fallback
     if (!this.env.DB) {
       console.warn(
         "[EntityAssembler] Neither Pipeline service binding nor D1 DB binding is available"
@@ -238,6 +323,7 @@ export class EntityAssembler {
       );
 
       // Use mapping functions to convert to view models
+      this.lastReadPath = "d1";
       return mapSpineEntitiesToView(canonicalEntities);
     } catch (error) {
       console.error("[EntityAssembler] Failed to assemble entities from D1:", error);

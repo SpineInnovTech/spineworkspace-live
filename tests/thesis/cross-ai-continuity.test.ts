@@ -20,7 +20,7 @@ import { describe, it, expect } from "vitest";
 describe("Thesis 1: Cross-AI Continuity", () => {
   describe("Memory is model-independent", () => {
     it("MCP layer exposes memory via standard OAuth2 — no model-specific auth", () => {
-      // Verification: mcp.integratewise.ai uses OAuth 2.0 RS256 JWT
+      // Verification: mcp.spineworkspace.com uses OAuth 2.0 RS256 JWT
       // Any AI client that supports OAuth can authenticate
       // Claude, ChatGPT, Gemini, or a custom agent — all use the same token flow
       // The MCP spec is vendor-neutral by design

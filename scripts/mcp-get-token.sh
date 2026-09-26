@@ -7,7 +7,7 @@
 
 set -euo pipefail
 
-MCP_URL="${INTEGRATEWISE_MCP_URL:-https://mcp.integratewise.ai}"
+MCP_URL="${INTEGRATEWISE_MCP_URL:-https://mcp.spineworkspace.com}"
 TENANT_ID="${INTEGRATEWISE_TENANT_ID:-integratewise}"
 MODE="${1:-}"
 

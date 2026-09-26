@@ -327,11 +327,11 @@ Connection context stored in:
 
 ```bash
 # Required for Spine integration
-SPINE_URL=https://spine.integratewise.ai
+SPINE_URL=https://spine.spineworkspace.com
 SPINE_API_KEY=...
 
 # Required for MCP pool
-MCP_URL=https://mcp.integratewise.ai
+MCP_URL=https://mcp.spineworkspace.com
 MCP_TOKEN=...
 
 # Tenant info

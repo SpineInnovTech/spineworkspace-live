@@ -26,8 +26,8 @@ The IntegrateWise codebase is split across two repositories:
 
 **Deployment Targets:**
 
-- Marketing: Cloudflare Pages (integratewise.ai)
-- Services: Cloudflare Workers (gateway.dev.integratewise.ai)
+- Marketing: Cloudflare Pages (spineworkspace.com)
+- Services: Cloudflare Workers (gateway.dev.spineworkspace.com)
 - Packages: Published to npm registry
 
 ---
@@ -60,8 +60,8 @@ The IntegrateWise codebase is split across two repositories:
 
 **Deployment Targets:**
 
-- Product: Vercel (app.integratewise.ai)
-- Customer Zero: Vercel (customer-zero.integratewise.ai)
+- Product: Vercel (app.spineworkspace.com)
+- Customer Zero: Vercel (customer-zero.spineworkspace.com)
 
 ---
 

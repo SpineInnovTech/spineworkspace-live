@@ -130,13 +130,13 @@
   ],
   "resources": [
     {
-      "uri": "https://integratewise.ai/llm.txt",
+      "uri": "https://spineworkspace.com/llm.txt",
       "name": "llm_context",
       "description": "Primary AI context document — No-Hallucination Library",
       "mimeType": "text/plain"
     },
     {
-      "uri": "https://integratewise.ai/context.json",
+      "uri": "https://spineworkspace.com/context.json",
       "name": "structured_context",
       "description": "Machine-readable Spine architecture context",
       "mimeType": "application/json"

@@ -74,14 +74,14 @@ workspace, and approved actions and events go back to the tools and return as re
 
 | Level                                 | Meaning                                                                     |
 | ------------------------------------- | --------------------------------------------------------------------------- |
-| **IntegrateWise**                     | Company and infrastructure platform (`integratewise.ai`).                   |
+| **IntegrateWise**                     | Company and infrastructure platform (`spineworkspace.com`).                   |
 | **SpineWorkspace**                    | The product and daily working experience (`spineworkspace.com`).            |
 | **Spine Context & Continuity System** | Business Context Spine + Personal Contextual Memory + AI Continuity Memory. |
 | **Human Workbench**                   | Primary user-facing operating surface.                                      |
 | **AI Workbench**                      | AI-side operating environment hosting Twin and Spine Agents.                |
 
 Never call IntegrateWise the product; never call SpineWorkspace the company. The dual-domain rule
-(`integratewise.ai` company/platform · `spineworkspace.com` product) is frozen.
+(`spineworkspace.com` company/platform · `spineworkspace.com` product) is frozen.
 
 ## 3. ONEAUTH — host-controlled entry and trust boundary
 

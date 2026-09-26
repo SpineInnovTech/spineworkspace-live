@@ -39,7 +39,7 @@ describe("@integratewise/sdk public capability client", () => {
         })
       );
     const client = createPlatformClient({
-      baseUrl: "https://gateway.integratewise.ai/",
+      baseUrl: "https://gateway.spineworkspace.com/",
       getAccessToken: () => "session-token",
       fetch,
     });
@@ -49,9 +49,9 @@ describe("@integratewise/sdk public capability client", () => {
     await client.capability.approve("wcp_1");
 
     expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-      "https://gateway.integratewise.ai/api/v1/workbench/capabilities/resolve",
-      "https://gateway.integratewise.ai/api/v1/workbench/capabilities/slack.message.send/invoke",
-      "https://gateway.integratewise.ai/api/v1/workbench/capability-plans/wcp_1/approve",
+      "https://gateway.spineworkspace.com/api/v1/workbench/capabilities/resolve",
+      "https://gateway.spineworkspace.com/api/v1/workbench/capabilities/slack.message.send/invoke",
+      "https://gateway.spineworkspace.com/api/v1/workbench/capability-plans/wcp_1/approve",
     ]);
     expect(fetch.mock.calls[2]?.[1]).toMatchObject({ body: '{"confirmation":"approve"}' });
     expect(new Headers(fetch.mock.calls[0]?.[1]?.headers).get("authorization")).toBe(
@@ -62,7 +62,7 @@ describe("@integratewise/sdk public capability client", () => {
   it("fails before a request when no authenticated session is available", async () => {
     const fetch = vi.fn<typeof globalThis.fetch>();
     const client = createPlatformClient({
-      baseUrl: "https://gateway.integratewise.ai",
+      baseUrl: "https://gateway.spineworkspace.com",
       getAccessToken: () => null,
       fetch,
     });
@@ -86,7 +86,7 @@ describe("@integratewise/sdk public capability client", () => {
       )
     );
     const client = createPlatformClient({
-      baseUrl: "https://gateway.integratewise.ai",
+      baseUrl: "https://gateway.spineworkspace.com",
       fetch,
     });
 
@@ -94,7 +94,7 @@ describe("@integratewise/sdk public capability client", () => {
 
     expect(catalogue.packages[0]?.name).toBe("@integratewise/sdk");
     expect(fetch).toHaveBeenCalledWith(
-      "https://gateway.integratewise.ai/api/v1/platform/packages",
+      "https://gateway.spineworkspace.com/api/v1/platform/packages",
       {
         method: "GET",
         headers: { Accept: "application/json" },

@@ -124,7 +124,7 @@ Edit `infra/cloudflare/wrangler-optimized.toml`:
 # Update these values:
 [env.production.bindings]
 # Replace with your actual Zone ID
-# routes = [{ pattern = "api.integratewise.ai/*", zone_id = "YOUR_ZONE_ID" }]
+# routes = [{ pattern = "api.spineworkspace.com/*", zone_id = "YOUR_ZONE_ID" }]
 
 # Replace KV IDs
 [[env.production.bindings.kv]]
@@ -158,7 +158,7 @@ wrangler publish --config infra/cloudflare/wrangler-optimized.toml --env staging
 wrangler tail --env production
 
 # Test health endpoint
-curl https://api.integratewise.ai/health
+curl https://api.spineworkspace.com/health
 
 # Check Durable Object status
 wrangler tail GATEWAY_STATE --env production
@@ -428,7 +428,7 @@ git revert HEAD
 wrangler publish --env production --message "Rollback"
 
 # Verify health
-curl https://api.integratewise.ai/health
+curl https://api.spineworkspace.com/health
 ```
 
 ---

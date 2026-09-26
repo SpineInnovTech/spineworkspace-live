@@ -15,7 +15,7 @@ integratewise-docs-wiki (Production)
     ↓
 Mintlify Deployment
     ↓
-docs.integratewise.ai
+docs.spineworkspace.com
 ```
 
 ## Architecture

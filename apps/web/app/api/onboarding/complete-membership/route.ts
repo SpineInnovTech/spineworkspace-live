@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
       process.env.IW_GATEWAY_URL ??
       process.env.GATEWAY_URL ??
       process.env.NEXT_PUBLIC_IW_API_URL ??
-      "https://gateway.dev.integratewise.ai";
+      "https://gateway.spineworkspace.com";
 
     // Call the gateway's tenant membership endpoint
     // This creates the tenant_users record that AuthorityResolver needs

@@ -2,7 +2,7 @@
 # Test IntegrateWise MCP OAuth flow (client_credentials + protected endpoints)
 set -euo pipefail
 
-MCP_URL="${INTEGRATEWISE_MCP_URL:-https://mcp.integratewise.ai}"
+MCP_URL="${INTEGRATEWISE_MCP_URL:-https://mcp.spineworkspace.com}"
 TENANT_ID="${INTEGRATEWISE_TENANT_ID:-integratewise}"
 
 echo "🔐 Testing IntegrateWise MCP OAuth"

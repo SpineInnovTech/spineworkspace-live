@@ -381,7 +381,7 @@ export function SettingsView() {
                 ].map((approval) => (
                   <div key={approval.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
                     <div className="flex items-center gap-3">
-                      <Clock className="h-5 w-5 text-yellow-500" />
+                      <Clock className="h-5 w-5 text-warning" />
                       <div>
                         <p className="font-medium">{approval.desc}</p>
                         <p className="text-sm text-muted-foreground">
@@ -390,11 +390,11 @@ export function SettingsView() {
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm" className="text-red-500 bg-transparent">
+                      <Button variant="outline" size="sm" className="text-danger bg-transparent">
                         <XCircle className="h-4 w-4 mr-1" />
                         Reject
                       </Button>
-                      <Button size="sm" className="bg-green-600 hover:bg-green-700">
+                      <Button size="sm" className="bg-success hover:bg-green-700">
                         <CheckCircle className="h-4 w-4 mr-1" />
                         Approve
                       </Button>
@@ -434,9 +434,9 @@ export function SettingsView() {
                   <div key={log.id} className="flex items-center justify-between p-2 rounded bg-muted/30">
                     <div className="flex items-center gap-2">
                       {log.success ? (
-                        <CheckCircle className="h-4 w-4 text-green-500" />
+                        <CheckCircle className="h-4 w-4 text-success" />
                       ) : (
-                        <AlertTriangle className="h-4 w-4 text-red-500" />
+                        <AlertTriangle className="h-4 w-4 text-danger" />
                       )}
                       <span className="text-sm">{log.action}</span>
                       <Badge variant="outline" className="text-xs">

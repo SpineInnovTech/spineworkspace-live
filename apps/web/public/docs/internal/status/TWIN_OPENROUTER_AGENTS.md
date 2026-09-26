@@ -60,7 +60,7 @@ if (url.pathname === "/v1/ai/agent" && request.method === "POST") {
     headers: {
       Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
       "Content-Type": "application/json",
-      "HTTP-Referer": "https://integratewise.ai",
+      "HTTP-Referer": "https://spineworkspace.com",
       "X-Title": "IntegrateWise Twin Orchestrator",
     },
     body: JSON.stringify({
@@ -219,7 +219,7 @@ wrangler deploy --config services/twin-orchestrator/wrangler.toml --env=""
 
 ```bash
 # Test Intelligence worker agent endpoint
-curl -X POST https://intelligence.dev.integratewise.ai/v1/ai/agent \
+curl -X POST https://intelligence.dev.spineworkspace.com/v1/ai/agent \
   -H "Content-Type: application/json" \
   -H "x-tenant-id: iw-customer-zero" \
   -d '{
@@ -251,7 +251,7 @@ curl -X POST https://intelligence.dev.integratewise.ai/v1/ai/agent \
 
 ```bash
 # Trigger manual observe (uses OpenRouter agent internally)
-curl -X POST https://twin.dev.integratewise.ai/v1/twin/observe \
+curl -X POST https://twin.dev.spineworkspace.com/v1/twin/observe \
   -H "x-tenant-id: iw-customer-zero"
 ```
 

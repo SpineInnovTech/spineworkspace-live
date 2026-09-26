@@ -330,7 +330,7 @@ export function ProductClientView() {
 
       {/* ─── Growth Signals Strip ────────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-xl border border-green-500/20 bg-iw-forest-bright/5 p-4 flex items-center gap-4">
+        <div className="rounded-xl border border-success/20 bg-iw-forest-bright/5 p-4 flex items-center gap-4">
           <div className="w-10 h-10 rounded-full bg-iw-forest-bright/10 flex items-center justify-center">
             <ArrowUpRight className="w-5 h-5 text-iw-forest-bright" />
           </div>

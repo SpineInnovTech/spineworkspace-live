@@ -368,7 +368,7 @@ Triage Bot → Record outcome
 ### MCP (Model Context Protocol)
 
 ```
-Server: https://mcp.integratewise.ai
+Server: https://mcp.spineworkspace.com
 OAuth 2.0: RS256 JWT, 1hr access, 30d refresh
 Tools: 20 canonical tools
 Scopes: mcp:tools, mcp:resources, tenant:read/write, memory:read/write
@@ -404,7 +404,7 @@ Scopes: mcp:tools, mcp:resources, tenant:read/write, memory:read/write
 **REST APIs:**
 
 ```
-Gateway: https://gateway.integratewise.ai
+Gateway: https://gateway.spineworkspace.com
 Auth: JWT (Firebase Auth or IntegrateWise OAuth)
 Endpoints: /api/v1/spine/*, /api/v1/memory/*, /api/v1/signals/*
 Rate Limits: 1000 req/min per tenant
@@ -460,7 +460,7 @@ function AccountView({ accountId }) {
 ### 1. OWUI (Chat)
 
 ```
-URL: https://twin.integratewise.ai
+URL: https://twin.spineworkspace.com
 Stack: Open WebUI + Agent Zero
 Voice: x.ai (Kokoro TTS + Whisper STT)
 Models: Grok-4.3 (primary), Hermes-internal (fallback)
@@ -479,7 +479,7 @@ Mode: Hands-free, brief responses
 ### 3. API (Programmatic)
 
 ```
-Endpoint: https://twin.dev.integratewise.ai/v1/chat/completions
+Endpoint: https://twin.dev.spineworkspace.com/v1/chat/completions
 Auth: Bearer token (IntegrateWise OAuth)
 Format: OpenAI-compatible
 Use Case: Custom integrations, automation
@@ -497,7 +497,7 @@ Use Case: Scripts, automation, power users
 ### 5. Email (Async)
 
 ```
-Address: twin@integratewise.ai
+Address: twin@spineworkspace.com
 Processing: Email → Twin Runtime → Response email
 Mode: Async, threaded conversations
 Use Case: Daily briefs, status updates
@@ -764,7 +764,7 @@ Infinite Capabilities = Observe + Reason + Execute + Learn = Business Value
 
 - Spine (entity resolution, relationships, signals)
 - Pipeline (sole Spine writer)
-- MCP OAuth 2.0 (20 tools, mcp.integratewise.ai)
+- MCP OAuth 2.0 (20 tools, mcp.spineworkspace.com)
 - Governance (proposals, HITL, audit)
 - Act (execution coordination)
 - Memory tables (org, conversational, personal)

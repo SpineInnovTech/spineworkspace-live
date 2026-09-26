@@ -444,7 +444,7 @@ function ExtendedCard({
 
 function PublishPanel({ onClose }: { onClose: () => void }) {
   const [copied, setCopied] = useState(false);
-  const mcpUrl = "https://mcp.integratewise.ai/pool";
+  const mcpUrl = "https://mcp.spineworkspace.com/pool";
   const managedCount = extendedCatalog.filter((c) => c.managed).length;
   const mcpCount = extendedCatalog.filter((c) => c.spineNative).length;
 

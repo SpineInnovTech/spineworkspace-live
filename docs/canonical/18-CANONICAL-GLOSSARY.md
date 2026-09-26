@@ -21,7 +21,7 @@ for the integrated model.
 
 | Term                 | Frozen meaning                                                                                                                           |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **IntegrateWise**    | The company and infrastructure platform (`integratewise.ai`). Not the product.                                                           |
+| **IntegrateWise**    | The company and infrastructure platform (`spineworkspace.com`). Not the product.                                                           |
 | **SpineWorkspace**   | The product and shared work environment (`spineworkspace.com`). Not the company.                                                         |
 | **Human Workbench**  | Primary user-facing operating surface inside SpineWorkspace; role-projected, stable shell, adaptive work.                                |
 | **AI Workbench**     | AI-side operating environment hosting Twin and Spine Agents. The label "Twin Workbench" is retired.                                      |

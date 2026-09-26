@@ -117,7 +117,7 @@ Implemented in D1 (`services/govern/src/proposal.ts` + `services/govern/src/audi
 ### 1.7 Auth (Real)
 
 - **Spine DB JWT is canonical** across all three workspaces
-- One identity: `app.integratewise.ai`, `ops.integratewise.ai`, `knowledge.integratewise.ai`
+- One identity: `app.spineworkspace.com`, `ops.spineworkspace.com`, `knowledge.spineworkspace.com`
 - Gateway validates JWT, routes to appropriate worker
 - Known issue: Gateway returns 500/1101 with fake/test tokens (pre-existing, not a blocker)
 
@@ -149,7 +149,7 @@ Implemented in D1 (`services/govern/src/proposal.ts` + `services/govern/src/audi
 | **Use Python anywhere**                            | Architecture lock (TypeScript/Node only) | Zero Python in production.                                                                |
 | **Use Firestore as canonical state**               | Firestore is v0/GCP ops monitoring only  | All canonical state in Spine DB (memory) + D1 (governance cache).                         |
 | **Store credentials, tokens, or API keys in code** | Hard security rule                       | Secrets in Worker env bindings, Doppler, or KV — never in repo.                           |
-| **Deploy to production automatically**             | Explicit human gate                      | `wrangler deploy` only on instruction. OAuth session (connect@integratewise.ai) required. |
+| **Deploy to production automatically**             | Explicit human gate                      | `wrangler deploy` only on instruction. OAuth session (connect@spineworkspace.com) required. |
 | **Delete archived repos**                          | Never delete                             | ARCHIVE = no new development. Repos persist for history.                                  |
 
 ### 2.3 The Handoff Model (Boundary in Practice)
@@ -192,9 +192,9 @@ The product is delivered through **three workspaces**. Today they are at differe
 
 | Workspace        | URL                          | Role                                                                           | Status                                                    |
 | ---------------- | ---------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------- |
-| **Intelligence** | `app.integratewise.ai`       | Read + Decide. At-risk briefs, entity 360, signal detection, Twin reasoning.   | ✅ **Live and working**                                   |
-| **Execution**    | `ops.integratewise.ai`       | Act + Log. Governance queue, department playbooks, KPIs, action logs.          | ⚠️ **Rebuilding — Firestore → MCP migration in progress** |
-| **Knowledge**    | `knowledge.integratewise.ai` | Remember + Govern. Org memory search, semantic discovery, doctrine management. | ⚠️ **Partial — org_memory works, surface incomplete**     |
+| **Intelligence** | `app.spineworkspace.com`       | Read + Decide. At-risk briefs, entity 360, signal detection, Twin reasoning.   | ✅ **Live and working**                                   |
+| **Execution**    | `ops.spineworkspace.com`       | Act + Log. Governance queue, department playbooks, KPIs, action logs.          | ⚠️ **Rebuilding — Firestore → MCP migration in progress** |
+| **Knowledge**    | `knowledge.spineworkspace.com` | Remember + Govern. Org memory search, semantic discovery, doctrine management. | ⚠️ **Partial — org_memory works, surface incomplete**     |
 
 ### 3.2 Intelligence Surface (Live)
 
@@ -210,7 +210,7 @@ The product is delivered through **three workspaces**. Today they are at differe
 **Data flow:**
 
 ```
-app.integratewise.ai
+app.spineworkspace.com
     → Gateway (/api/v1/intelligence/*)
     → Intelligence Worker (/v1/proposals, /v1/signals)
     → D1 (proposals, signals) + Spine DB (entities, memory)
@@ -279,7 +279,7 @@ app.integratewise.ai
 
 ## 4. User Views — What the User Actually Sees
 
-### 4.1 Authenticated Shell (`app.integratewise.ai/app`)
+### 4.1 Authenticated Shell (`app.spineworkspace.com/app`)
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -307,7 +307,7 @@ app.integratewise.ai
 
 **Reality:** This is **one shell**, not three surfaces. The Twin is a sidebar. Memory is embedded modules. There is no separate "Twin Workbench" route or "Memory View Layer" route.
 
-### 4.2 Execution Shell (`ops.integratewise.ai/execution/:dept` — Target)
+### 4.2 Execution Shell (`ops.spineworkspace.com/execution/:dept` — Target)
 
 ```
 ┌─────────────────────────────────────────────────────────────┐

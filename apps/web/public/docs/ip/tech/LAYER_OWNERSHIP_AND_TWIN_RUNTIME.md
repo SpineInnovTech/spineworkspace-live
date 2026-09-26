@@ -79,7 +79,7 @@ The overlay drawer ALSO exists for urgent signals that interrupt work.
 Purpose:    THINK
 Owner:      Open WebUI (DEPLOYED INSTANCE — we don't build it)
 Nav:        Section in the left nav (Twin) — links/embeds to OWUI
-Status:     LIVE at twin.integratewise.ai (Hostinger)
+Status:     LIVE at twin.spineworkspace.com (Hostinger)
 Contains:   Conversation · Voice · Planning · Reasoning · Research
             Execution · Playbooks · Tool Usage · Briefings
 
@@ -88,7 +88,7 @@ OWUI is a deployed instance we USE. Not code we maintain.
 ```
 
 **Runtime:** Open WebUI instance (deployed, Hostinger)
-**URL:** twin.integratewise.ai
+**URL:** twin.spineworkspace.com
 **Integration:** iframe embed in apps/web OR external link from nav
 **Bridge:** continuity-tool-server → pipeline → Spine
 

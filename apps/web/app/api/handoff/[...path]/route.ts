@@ -25,7 +25,7 @@ const GATEWAY_URL =
   process.env.IW_GATEWAY_URL ||
   process.env.GATEWAY_URL ||
   process.env.NEXT_PUBLIC_IW_API_URL ||
-  "https://gateway.dev.integratewise.ai";
+  "https://gateway.spineworkspace.com";
 
 const UUID_SEGMENT = /^[0-9a-f-]{36}$/;
 

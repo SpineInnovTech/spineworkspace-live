@@ -3,7 +3,7 @@
 Generated: 2026-05-09
 
 Account: a1bbbb12a32cdbb68dd170b09fe8b5f3
-Email: connect@integratewise.ai
+Email: connect@spineworkspace.com
 Wrangler: 4.90.0
 
 ---
@@ -44,9 +44,9 @@ All workers tested via HTTPS /health endpoint against connect-a1b.workers.dev su
 
 ### Custom Domain
 
-- https://gateway.integratewise.ai/health — DNS RESOLUTION FAILED (exit_code 6: Could not resolve host)
-  ACTION: Verify DNS CNAME for gateway.integratewise.ai points to integratewise-gateway.connect-a1b.workers.dev
-  or check Cloudflare DNS dashboard for the zone integratewise.ai
+- https://gateway.spineworkspace.com/health — DNS RESOLUTION FAILED (exit_code 6: Could not resolve host)
+  ACTION: Verify DNS CNAME for gateway.spineworkspace.com points to integratewise-gateway.connect-a1b.workers.dev
+  or check Cloudflare DNS dashboard for the zone spineworkspace.com
 
 ### MCP Connector Full Health Response
 
@@ -241,10 +241,10 @@ META*_, LINKEDIN\__, TWITTER*\*, CALENDLY*_, N8N\_\_, SENTRY_DSN
   Template: "Edit Cloudflare Workers" (includes Workers Scripts:Edit, Workers KV:Edit, Account Settings:Read)
   Then: echo 'CLOUDFLARE_API_TOKEN="cfat_YOURTOKEN"' >> ~/.iw/secrets.env
 
-### WARN: gateway.integratewise.ai DNS not resolving
+### WARN: gateway.spineworkspace.com DNS not resolving
 
 - Custom domain returns DNS resolution failure
-- Check: Cloudflare DNS zone for integratewise.ai → should have CNAME or Workers Route pointing to integratewise-gateway
+- Check: Cloudflare DNS zone for spineworkspace.com → should have CNAME or Workers Route pointing to integratewise-gateway
 
 ### WARN: loader /health returns 404
 

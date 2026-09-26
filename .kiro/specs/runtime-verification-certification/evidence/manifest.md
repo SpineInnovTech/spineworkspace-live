@@ -20,7 +20,7 @@
 ## Live Test Infrastructure
 
 - Service mesh: scripts/local-dev-mesh.sh — 9 services shared state
-- Tenant C0: tenant-iw-customer-zero / test+c0@integratewise.ai / TestPass123!
+- Tenant C0: tenant-iw-customer-zero / test+c0@spineworkspace.com / TestPass123!
 - Tenant Acme: tenant-acme-corp / bob@acme-corp.example / BobPass456!
 - Gateway secret: local-dev-gateway-assertion-2026
 - Service secret: local-dev-service-secret-2026

@@ -61,7 +61,7 @@ export class CapabilityResolver {
         resolved: false,
         error: "PLAN_INSUFFICIENT",
         message: `Upgrade to ${cap.min_tier} plan to access ${capability}.`,
-        upgrade_url: `https://app.integratewise.ai/billing/upgrade?tier=${cap.min_tier}`,
+        upgrade_url: `https://app.spineworkspace.com/billing/upgrade?tier=${cap.min_tier}`,
       };
     }
 
@@ -75,7 +75,7 @@ export class CapabilityResolver {
           resolved: false,
           error: "CONNECTOR_NOT_AVAILABLE",
           message: `"${source}" is not connected. Connect it at /connectors.`,
-          connect_url: `https://app.integratewise.ai/connectors/${source}/oauth`,
+          connect_url: `https://app.spineworkspace.com/connectors/${source}/oauth`,
         };
       }
     }

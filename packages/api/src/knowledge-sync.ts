@@ -11,7 +11,7 @@ import * as https from "https";
 import * as http from "http";
 
 const WEBUI_LOCAL = process.env.WEBUI_URL || "http://localhost:3000";
-const WEBUI_EMAIL = "connect@integratewise.ai";
+const WEBUI_EMAIL = "connect@spineworkspace.com";
 const WEBUI_PASS = process.env.WEBUI_PASS;
 if (!WEBUI_PASS) {
   throw new Error("CRITICAL: WEBUI_PASS environment variable is not set.");

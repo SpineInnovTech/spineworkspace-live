@@ -129,7 +129,7 @@ External Systems → Workspace Activation → Connector Runtime → Loader Runti
 ### Changed
 
 - Environment config and dependency versions updated
-- CF deploy workflows pointed to root domain `integratewise.ai`
+- CF deploy workflows pointed to root domain `spineworkspace.com`
 
 ---
 

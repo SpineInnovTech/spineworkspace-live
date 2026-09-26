@@ -306,9 +306,9 @@ function ConnectionStatus() {
 
 ```bash
 # Spine/Connector Config
-SPINE_URL=https://spine.integratewise.ai
+SPINE_URL=https://spine.spineworkspace.com
 SPINE_API_KEY=...
-MCP_URL=https://mcp.integratewise.ai
+MCP_URL=https://mcp.spineworkspace.com
 MCP_TOKEN=...
 
 # Tenant Info

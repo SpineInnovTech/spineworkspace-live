@@ -77,7 +77,7 @@ Enhanced error state with:
 wrangler deployments list --name integratewise-bff
 
 # Test BFF endpoint directly
-curl https://gateway.integratewise.ai/api/v1/workspace/connectors \
+curl https://gateway.spineworkspace.com/api/v1/workspace/connectors \
   -H "Authorization: Bearer <JWT>" \
   -H "x-tenant-id: <tenant-id>"
 ```
@@ -98,7 +98,7 @@ grep -A 2 "binding = \"BFF\"" services/gateway/wrangler.toml
 
 ```bash
 # Test fallback endpoint
-curl https://gateway.integratewise.ai/api/v1/connectors/catalog \
+curl https://gateway.spineworkspace.com/api/v1/connectors/catalog \
   -H "Authorization: Bearer <JWT>" \
   -H "x-tenant-id: <tenant-id>"
 ```

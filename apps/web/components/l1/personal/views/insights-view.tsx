@@ -73,13 +73,13 @@ export function InsightsView() {
   const getIcon = (type: string) => {
     switch (type) {
       case "trend":
-        return <TrendingUp className="h-5 w-5 text-blue-500" />
+        return <TrendingUp className="h-5 w-5 text-primary" />
       case "risk":
-        return <AlertTriangle className="h-5 w-5 text-red-500" />
+        return <AlertTriangle className="h-5 w-5 text-danger" />
       case "opportunity":
-        return <Lightbulb className="h-5 w-5 text-yellow-500" />
+        return <Lightbulb className="h-5 w-5 text-warning" />
       case "metric":
-        return <Activity className="h-5 w-5 text-green-500" />
+        return <Activity className="h-5 w-5 text-success" />
       default:
         return <Activity className="h-5 w-5" />
     }
@@ -104,10 +104,10 @@ export function InsightsView() {
                 <p className="text-2xl font-bold">$124,500</p>
               </div>
               <div className="p-2 bg-green-100 rounded-lg">
-                <DollarSign className="h-5 w-5 text-green-600" />
+                <DollarSign className="h-5 w-5 text-success" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-green-600">
+            <div className="flex items-center gap-1 mt-2 text-sm text-success">
               <ArrowUpRight className="h-4 w-4" />
               <span>+12.5%</span>
               <span className="text-muted-foreground">vs last month</span>
@@ -123,10 +123,10 @@ export function InsightsView() {
                 <p className="text-2xl font-bold">48</p>
               </div>
               <div className="p-2 bg-blue-100 rounded-lg">
-                <Users className="h-5 w-5 text-blue-600" />
+                <Users className="h-5 w-5 text-primary" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-green-600">
+            <div className="flex items-center gap-1 mt-2 text-sm text-success">
               <ArrowUpRight className="h-4 w-4" />
               <span>+3</span>
               <span className="text-muted-foreground">this month</span>
@@ -142,10 +142,10 @@ export function InsightsView() {
                 <p className="text-2xl font-bold">156</p>
               </div>
               <div className="p-2 bg-purple-100 rounded-lg">
-                <Target className="h-5 w-5 text-purple-600" />
+                <Target className="h-5 w-5 text-primary" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-green-600">
+            <div className="flex items-center gap-1 mt-2 text-sm text-success">
               <ArrowUpRight className="h-4 w-4" />
               <span>+28%</span>
               <span className="text-muted-foreground">productivity</span>
@@ -161,10 +161,10 @@ export function InsightsView() {
                 <p className="text-2xl font-bold">87%</p>
               </div>
               <div className="p-2 bg-yellow-100 rounded-lg">
-                <Activity className="h-5 w-5 text-yellow-600" />
+                <Activity className="h-5 w-5 text-warning" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-red-600">
+            <div className="flex items-center gap-1 mt-2 text-sm text-danger">
               <ArrowDownRight className="h-4 w-4" />
               <span>-2%</span>
               <span className="text-muted-foreground">vs last week</span>
@@ -217,7 +217,7 @@ export function InsightsView() {
                       {insight.change !== undefined && (
                         <span
                           className={`flex items-center text-sm ${
-                            insight.change > 0 ? "text-green-600" : "text-red-600"
+                            insight.change > 0 ? "text-success" : "text-danger"
                           }`}
                         >
                           {insight.change > 0 ? (

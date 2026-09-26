@@ -114,7 +114,7 @@ Status: "Connect"
 ```
 User clicks "Connect"
   ↓
-Claude redirects to: https://integratewise.ai/auth
+Claude redirects to: https://spineworkspace.com/auth
   ↓
 User sees: "Claude is requesting access to your business data
            (Salesforce, HubSpot, Stripe, NetSuite, etc.)"

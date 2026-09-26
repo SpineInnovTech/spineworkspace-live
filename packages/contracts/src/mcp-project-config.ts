@@ -229,7 +229,7 @@ export const PROJECT_CONFIGS: Record<string, TenantMCPConfig> = {
     },
 
     gateway: {
-      GATEWAY_URL: "https://gateway-dev.integratewise.ai",
+      GATEWAY_URL: "https://gateway-dev.spineworkspace.com",
       GATEWAY_SECRET: "${GATEWAY_SECRET_DEV}",
       SYNC_SECRET: "${SYNC_SECRET_DEV}",
       SERVICE_SECRET: "${SERVICE_SECRET_DEV}",
@@ -314,7 +314,7 @@ export const PROJECT_CONFIGS: Record<string, TenantMCPConfig> = {
     },
 
     gateway: {
-      GATEWAY_URL: "https://gateway.integratewise.ai",
+      GATEWAY_URL: "https://gateway.spineworkspace.com",
       GATEWAY_SECRET: "${GATEWAY_SECRET_CZ}",
       SYNC_SECRET: "${SYNC_SECRET_CZ}",
       SERVICE_SECRET: "${SERVICE_SECRET_CZ}",

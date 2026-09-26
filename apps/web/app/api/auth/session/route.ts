@@ -70,12 +70,10 @@ async function validateCredential(
     }
   }
 
-  // No identity authority configured — accept structurally valid JWTs only.
-  // The Gateway still rejects invalid credentials on every call.
-  return {
-    userId: (payload.sub as string) ?? null,
-    expiresAt: typeof payload.exp === "number" ? payload.exp : null,
-  };
+  // No identity authority configured — reject.
+  // Production certification requires Descope configuration.
+  // A structural-only JWT acceptance path is forbidden.
+  return null;
 }
 
 export async function POST(request: NextRequest) {

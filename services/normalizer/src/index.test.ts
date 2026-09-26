@@ -36,7 +36,7 @@ describe("Normalizer Service", () => {
           subject: "Contract Agreement Q3",
           sender_name: "Alice Smith",
           sender_email: "alice@acme.com",
-          recipient_emails: ["bob@integratewise.ai"],
+          recipient_emails: ["bob@spineworkspace.com"],
           body: "Please find attached the signed contract.",
           has_attachments: true,
         },

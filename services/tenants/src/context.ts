@@ -60,7 +60,7 @@ export function extractTenantId(request: Request): string | null {
     return headerTenantId;
   }
 
-  // 2. Check subdomain (tenant.integratewise.ai)
+  // 2. Check subdomain (tenant.spineworkspace.com)
   const url = new URL(request.url);
   const hostname = url.hostname;
   const subdomainMatch = hostname.match(/^([^.]+)\.integratewise\.ai$/);

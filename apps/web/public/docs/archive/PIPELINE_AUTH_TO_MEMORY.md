@@ -101,7 +101,7 @@ Redirect to /workspace/{domain}/{defaultView}
 **Action:**
 
 1. Register IW MCP server in ChatGPT's connector UI
-   - URL: `https://mcp.integratewise.ai/mcp`
+   - URL: `https://mcp.spineworkspace.com/mcp`
    - Auth: Bearer token from session
 2. ChatGPT can now call IW tools (spine.query, memory.search, etc.)
 3. IW can call ChatGPT's tools (Salesforce, Gmail, etc.) via ChatGPT's connector API
@@ -317,7 +317,7 @@ Dashboard renders
 
    export async function callSpineMcpTool(toolName: string, args: Record<string, any>) {
      const token = await getMcpToken(); // from session
-     const response = await fetch("https://mcp.integratewise.ai/call", {
+     const response = await fetch("https://mcp.spineworkspace.com/call", {
        method: "POST",
        headers: {
          Authorization: `Bearer ${token}`,

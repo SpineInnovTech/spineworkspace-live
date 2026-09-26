@@ -479,7 +479,7 @@ The universal architecture means one product serves multiple massive markets —
 │                                                                 │
 │   "Every AI remembers. Only IntegrateWise remembers the truth."│
 │                                                                 │
-│   Book a Demo → integratewise.ai                               │
+│   Book a Demo → spineworkspace.com                               │
 │                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```

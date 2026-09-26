@@ -92,15 +92,15 @@ CONTINUITY
 ## The User View (No Layer Labels)
 
 ```
-MY WORKSPACE  (app.integratewise.ai)
+MY WORKSPACE  (app.spineworkspace.com)
   Everything the system knows. My domain. My accounts. My signals.
   Twin embedded inline. Governance overlay. ⌘K / ⌘J.
 
-MY OPS  (ops.integratewise.ai — User's own AI)
+MY OPS  (ops.spineworkspace.com — User's own AI)
   Where I act. My tools. My playbook. My automations.
   IntegrateWise hands off here. User owns this surface.
 
-MY KNOWLEDGE  (knowledge.integratewise.ai)
+MY KNOWLEDGE  (knowledge.spineworkspace.com)
   What my org remembers. 5 boards. 3 memory layers. Triage Bot.
 ```
 

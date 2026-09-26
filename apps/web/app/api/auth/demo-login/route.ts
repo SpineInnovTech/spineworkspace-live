@@ -14,10 +14,12 @@
  * The Gateway still validates or rejects the JWT on every downstream call.
  */
 
+import { createHmac } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { PLATFORM_SESSION_COOKIE } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 function isDevEnvironment(request: NextRequest): boolean {
   const hostname = request.nextUrl.hostname;
@@ -27,32 +29,36 @@ function isDevEnvironment(request: NextRequest): boolean {
   return isLocalhost && isNotProduction && isExplicitlyEnabled;
 }
 
-function createDemoJwt(): string {
-  const base64Url = (str: string) =>
-    Buffer.from(str).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const base64Url = (input: string | Buffer) =>
+  Buffer.from(input).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
+/**
+ * HS256-signed with DEMO_AUTH_SECRET — the same secret the Gateway holds.
+ * The Gateway rejects the token if the signature does not verify, so the
+ * cookie cannot be forged by anyone without the secret.
+ */
+function createDemoJwt(secret: string): string {
   const header = base64Url(JSON.stringify({ alg: "HS256", typ: "JWT", kid: "demo-dev-only" }));
   const now = Math.floor(Date.now() / 1000);
   const payload = base64Url(JSON.stringify({
     iss: "demo-dev-only",
     aud: "gateway",
     sub: "demo-user-001",
-    email: "demo@integratewise.ai",
+    email: "demo@spineworkspace.com",
     name: "Demo User",
-    tenant_id: "demo-tenant-001",
-    workspace_id: "demo-workspace-001",
     role: "admin",
     authMethod: "demo-dev-only",
     iat: now,
     exp: now + 3600,
   }));
-  const signature = base64Url("demo-dev-only-not-cryptographic");
+  const signature = base64Url(createHmac("sha256", secret).update(`${header}.${payload}`).digest());
 
   return `${header}.${payload}.${signature}`;
 }
 
 export async function POST(request: NextRequest) {
-  if (!isDevEnvironment(request)) {
+  const secret = process.env.DEMO_AUTH_SECRET;
+  if (!isDevEnvironment(request) || !secret || secret.length < 32) {
     return NextResponse.json(
       { error: "Demo login is not available" },
       { status: 403 }
@@ -64,15 +70,15 @@ export async function POST(request: NextRequest) {
     body = (await request.json()) as typeof body;
   } catch { /* no body is fine */ }
 
-  const credential = createDemoJwt();
+  const credential = createDemoJwt(secret);
   const returnTo = body.returnTo
     ?? (body.entryDomain ? `/workspace/work/${body.entryDomain}/dashboard` : "/workspace/home");
 
   const response = NextResponse.json({
     authenticated: true,
     userId: "demo-user-001",
-    tenantId: "demo-tenant-001",
-    workspaceId: "demo-workspace-001",
+    // Tenant/workspace are NOT asserted here — the Gateway resolves them
+    // server-side from the verified principal (One Access).
     entryDomain: body.entryDomain ?? null,
     returnTo,
     note: "Development harness only — Gateway validates on every request",

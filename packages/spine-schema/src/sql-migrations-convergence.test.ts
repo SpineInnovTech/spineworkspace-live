@@ -50,7 +50,7 @@ describe("SQL Migrations Convergence & Schema Validation", () => {
           {
             person_id: "usr_01",
             full_name: "Jane Doe",
-            email: "jane@integratewise.ai",
+            email: "jane@spineworkspace.com",
             role: "Enterprise AE",
             department: "Sales",
             is_active: true,

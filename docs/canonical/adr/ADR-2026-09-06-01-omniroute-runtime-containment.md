@@ -13,7 +13,7 @@
 
 A proposal was raised to make OmniRoute the single AI/agent runtime and the single MCP surface:
 load the IntegrateWise capability bundle (Spine tools, agents, skills, workflows, cognitive
-adapters, governance) into OmniRoute and repoint `mcp.integratewise.ai` at that runtime.
+adapters, governance) into OmniRoute and repoint `mcp.spineworkspace.com` at that runtime.
 
 Investigation of the installed OmniRoute (v3.8.49) established four facts:
 
@@ -39,7 +39,7 @@ Investigation of the installed OmniRoute (v3.8.49) established four facts:
 optional, replaceable model/runtime dependency accessed through an IntegrateWise-owned adapter.**
 
 ```
-mcp.integratewise.ai  →  IW-owned iw-mcp gateway  →  Spine APIs / governed capability layer
+mcp.spineworkspace.com  →  IW-owned iw-mcp gateway  →  Spine APIs / governed capability layer
 OmniRoute             →  internal AI interaction fabric, behind an adapter, not the perimeter
 ```
 
@@ -57,7 +57,7 @@ runtime traces, route telemetry, cost signals; derived summaries and compression
 Customer authentication or tenant isolation; public MCP discovery and authorization; IntegrateWise
 tool-registration contracts; canonical business memory or continuity; approval-gated writes;
 governance and audit records; durable workflow state; organizational entities, relationships,
-decisions or work history; the DNS/edge contract for `mcp.integratewise.ai`.
+decisions or work history; the DNS/edge contract for `mcp.spineworkspace.com`.
 
 ### Runtime state is derived, never authoritative
 
@@ -79,7 +79,7 @@ IntegrateWise Orchestrator → Model Runtime Interface
 
 ## Alternatives considered
 
-- **One runtime / one MCP (OmniRoute hosts the IW bundle; `mcp.integratewise.ai` → OmniRoute)** —
+- **One runtime / one MCP (OmniRoute hosts the IW bundle; `mcp.spineworkspace.com` → OmniRoute)** —
   **REJECTED pending a deliberate vendor/fork decision.** It conflates operational simplification
   with ownership and product-boundary simplification. Blocked by all four facts above.
 - **Fork/vendor OmniRoute as the IW product runtime** — deferred; legitimate but a platform
@@ -88,11 +88,11 @@ IntegrateWise Orchestrator → Model Runtime Interface
   and scoped authorization; separation of public customer tools from runtime/admin tools; audit,
   approval, observability, versioning; committed security patching and incident-response
   ownership. Only after those are funded and implemented could
-  `mcp.integratewise.ai → IW-owned OmniRoute fork` be sound.
+  `mcp.spineworkspace.com → IW-owned OmniRoute fork` be sound.
 
 ## Consequences
 
-- The public contract at `mcp.integratewise.ai` terminates at an IW-controlled service and retains
+- The public contract at `mcp.spineworkspace.com` terminates at an IW-controlled service and retains
   `INTEGRATEWISE_MCP_TOKEN` / OAuth / Cloudflare Access, tenant claims, policy evaluation and
   audit generation. OmniRoute administration/infrastructure tools are never exposed through it.
 - **Anti-duplication still binds.** No second model router, provider registry, generic MCP pool,
@@ -107,7 +107,7 @@ IntegrateWise Orchestrator → Model Runtime Interface
 
 ## Implementation priorities
 
-**P0 — preserve the public boundary.** Keep `mcp.integratewise.ai` terminating at IW-owned
+**P0 — preserve the public boundary.** Keep `mcp.spineworkspace.com` terminating at IW-owned
 `iw-mcp`; document OmniRoute as an internal dependency explicitly prohibited from becoming the
 canonical persistence, identity, policy or MCP product layer.
 

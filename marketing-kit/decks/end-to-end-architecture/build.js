@@ -2687,7 +2687,7 @@ function network(s, nodes, edges) {
     ],
     { x: 9.3, y: 3.3, w: 3.2, h: 1.6, paraSpaceAfter: 8 }
   );
-  mx(s, "spineworkspace.com \u00B7 integratewise.ai", {
+  mx(s, "spineworkspace.com \u00B7 spineworkspace.com", {
     x: 0.6,
     y: 6.95,
     w: 8,

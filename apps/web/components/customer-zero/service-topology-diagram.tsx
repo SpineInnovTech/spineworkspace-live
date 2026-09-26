@@ -7,7 +7,7 @@ import { Server, Database, Zap, Network } from "lucide-react";
 const SERVICES = [
   {
     name: "Gateway (BFF)",
-    url: "gateway.dev.integratewise.ai",
+    url: "gateway.spineworkspace.com",
     role: "Single entry point",
     features: ["JWT Validation", "Rate Limiting", "Request Routing", "CORS Policy"],
     icon: "🚪",
@@ -115,7 +115,7 @@ export function ServiceTopologyDiagram() {
 
           <div className="bg-primary/10 border border-primary/30 rounded-lg p-6 text-center space-y-2">
             <p className="text-sm text-muted-foreground">GATEWAY</p>
-            <p className="text-lg font-semibold">gateway.dev.integratewise.ai</p>
+            <p className="text-lg font-semibold">gateway.spineworkspace.com</p>
             <p className="text-xs text-muted-foreground">
               JWT Validation • Rate Limiting • Request Routing
             </p>

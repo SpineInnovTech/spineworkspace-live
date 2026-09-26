@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import useSWR from "swr"
@@ -62,7 +64,7 @@ const platformIcons: Record<string, any> = {
 const statusColors: Record<string, string> = {
   draft: "bg-gray-100 text-gray-700",
   scheduled: "bg-yellow-100 text-yellow-700",
-  published: "bg-green-100 text-green-700",
+  published: "bg-green-100 text-success",
   active: "bg-teal-100 text-teal-700",
 }
 
@@ -128,7 +130,7 @@ export function ContentLibraryView() {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-teal-100 rounded-lg">
-                <FileText className="h-5 w-5 text-teal-600" />
+                <FileText className="h-5 w-5 text-success" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-slate-800">{stats.total}</p>
@@ -141,7 +143,7 @@ export function ContentLibraryView() {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-green-100 rounded-lg">
-                <CheckSquare className="h-5 w-5 text-green-600" />
+                <CheckSquare className="h-5 w-5 text-success" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-slate-800">{stats.published}</p>
@@ -154,7 +156,7 @@ export function ContentLibraryView() {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-blue-100 rounded-lg">
-                <Eye className="h-5 w-5 text-blue-600" />
+                <Eye className="h-5 w-5 text-primary" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-slate-800">{stats.totalViews.toLocaleString()}</p>
@@ -167,7 +169,7 @@ export function ContentLibraryView() {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-purple-100 rounded-lg">
-                <Share2 className="h-5 w-5 text-purple-600" />
+                <Share2 className="h-5 w-5 text-primary" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-slate-800">{stats.totalShares.toLocaleString()}</p>
@@ -223,7 +225,7 @@ export function ContentLibraryView() {
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2">
                     <div className="p-2 bg-slate-100 rounded-lg group-hover:bg-teal-100 transition-colors">
-                      <TypeIcon className="h-4 w-4 text-slate-600 group-hover:text-teal-600" />
+                      <TypeIcon className="h-4 w-4 text-slate-600 group-hover:text-success" />
                     </div>
                     <Badge className={statusColors[item.status] || "bg-gray-100"}>{item.status}</Badge>
                   </div>
@@ -264,7 +266,7 @@ export function ContentLibraryView() {
                       {item.shares || 0}
                     </span>
                   </div>
-                  <Button variant="ghost" size="sm" className="text-teal-600 hover:text-teal-700">
+                  <Button variant="ghost" size="sm" className="text-success hover:text-teal-700">
                     <ExternalLink className="h-3.5 w-3.5" />
                   </Button>
                 </div>

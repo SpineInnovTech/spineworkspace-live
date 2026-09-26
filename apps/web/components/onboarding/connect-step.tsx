@@ -108,11 +108,11 @@ export function ConnectStep({ onComplete, onError }: ConnectStepProps) {
         setCatalog(payload);
       }
       if (discoveryRes.ok) {
-        const discovery: HostDiscoveryResult = await discoveryRes.json().catch(() => ({
+        const discovery = (await discoveryRes.json().catch(() => ({
           hosts: [],
           resources: [],
           externalAccounts: [],
-        }));
+        }))) as HostDiscoveryResult;
         setHostDiscovery(discovery);
       }
     } catch {

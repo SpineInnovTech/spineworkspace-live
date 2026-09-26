@@ -14,7 +14,7 @@ const GATEWAY_URL =
   process.env.GATEWAY_URL ||
   process.env.NEXT_PUBLIC_IW_API_URL ||
   process.env.NEXT_PUBLIC_GATEWAY_URL ||
-  "https://gateway.dev.integratewise.ai";
+  "https://gateway.spineworkspace.com";
 
 function gatewayUrl(request: NextRequest, path: string[] | undefined): string {
   const url = new URL("/" + (path || []).join("/"), GATEWAY_URL);

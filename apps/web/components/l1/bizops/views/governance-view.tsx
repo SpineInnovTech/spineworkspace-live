@@ -111,7 +111,7 @@ export function GovernanceView() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <MessageSquare className="h-5 w-5 text-blue-500" />
+              <MessageSquare className="h-5 w-5 text-primary" />
               Governor Slack
             </CardTitle>
           </CardHeader>
@@ -119,7 +119,7 @@ export function GovernanceView() {
             <div className="space-y-2">
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Status</span>
-                <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">Active</Badge>
+                <Badge className="bg-success/10 text-success dark:text-green-400 border-success/30">Active</Badge>
               </div>
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Pending</span>
@@ -144,7 +144,7 @@ export function GovernanceView() {
             <div className="space-y-2">
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Status</span>
-                <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">Online</Badge>
+                <Badge className="bg-success/10 text-success dark:text-green-400 border-success/30">Online</Badge>
               </div>
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Today</span>
@@ -161,7 +161,7 @@ export function GovernanceView() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <FileText className="h-5 w-5 text-amber-500" />
+              <FileText className="h-5 w-5 text-warning" />
               Audit Trail
             </CardTitle>
           </CardHeader>
@@ -186,7 +186,7 @@ export function GovernanceView() {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Lock className="h-5 w-5 text-red-500" />
+              <Lock className="h-5 w-5 text-danger" />
               Policy Gates
             </CardTitle>
           </CardHeader>
@@ -202,7 +202,7 @@ export function GovernanceView() {
               </div>
               <div className="flex justify-between">
                 <span className="text-sm text-muted-foreground">Enforced</span>
-                <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">100%</Badge>
+                <Badge className="bg-success/10 text-success dark:text-green-400 border-success/30">100%</Badge>
               </div>
             </div>
           </CardContent>
@@ -251,10 +251,10 @@ export function GovernanceView() {
                         className={cn(
                           "text-xs",
                           entry.status === "approved" || entry.status === "completed"
-                            ? "bg-green-100 text-green-800 border-green-500"
+                            ? "bg-green-100 text-green-800 border-success"
                             : entry.status === "pending"
-                            ? "bg-amber-100 text-amber-800 border-amber-500"
-                            : "bg-red-100 text-red-800 border-red-500",
+                            ? "bg-amber-100 text-amber-800 border-warning"
+                            : "bg-red-100 text-red-800 border-danger",
                         )}
                       >
                         {entry.status}
@@ -295,8 +295,8 @@ export function GovernanceView() {
                     className={cn(
                       "border-2",
                       policy.status === "enforced"
-                        ? "bg-green-100 text-green-800 border-green-500"
-                        : "bg-amber-100 text-amber-800 border-amber-500",
+                        ? "bg-green-100 text-green-800 border-success"
+                        : "bg-amber-100 text-amber-800 border-warning",
                     )}
                   >
                     {policy.status}
@@ -318,7 +318,7 @@ export function GovernanceView() {
           <div className="grid md:grid-cols-2 gap-4">
             <div className="p-4 border rounded-lg">
               <div className="flex items-center gap-2 mb-2">
-                <MessageSquare className="h-5 w-5 text-blue-500" />
+                <MessageSquare className="h-5 w-5 text-primary" />
                 <h3 className="font-semibold">Governor Slack</h3>
               </div>
               <p className="text-sm text-muted-foreground">
@@ -336,7 +336,7 @@ export function GovernanceView() {
             </div>
             <div className="p-4 border rounded-lg">
               <div className="flex items-center gap-2 mb-2">
-                <FileText className="h-5 w-5 text-amber-500" />
+                <FileText className="h-5 w-5 text-warning" />
                 <h3 className="font-semibold">Audit Trail (AuditLog)</h3>
               </div>
               <p className="text-sm text-muted-foreground">
@@ -345,7 +345,7 @@ export function GovernanceView() {
             </div>
             <div className="p-4 border rounded-lg">
               <div className="flex items-center gap-2 mb-2">
-                <Lock className="h-5 w-5 text-red-500" />
+                <Lock className="h-5 w-5 text-danger" />
                 <h3 className="font-semibold">Policy Gates</h3>
               </div>
               <p className="text-sm text-muted-foreground">

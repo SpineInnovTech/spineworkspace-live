@@ -10,7 +10,7 @@ import type { UserProfile } from "../env";
  *
  * One HMAC-SHA256-signed session token, issued once and honored by every
  * IntegrateWise app. The cookie is scoped to AUTH_COOKIE_DOMAIN
- * (e.g. `.integratewise.ai`) so platform, web, and marketing all read the
+ * (e.g. `.spineworkspace.com`) so platform, web, and marketing all read the
  * same session — sign in once, authenticated everywhere.
  *
  * Secrets: AUTH_SHARED_SECRET must be identical across all apps.

@@ -103,6 +103,6 @@ The founder spent 13 years as a MuleSoft Integration Architect wiring enterprise
 
 ---
 
-**Book a Demo** → connect@integratewise.ai · integratewise.ai
+**Book a Demo** → connect@spineworkspace.com · spineworkspace.com
 
 _Your data. Your conversations. Your knowledge. Connected, contextual, and governed._

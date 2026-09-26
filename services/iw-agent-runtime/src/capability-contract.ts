@@ -31,7 +31,7 @@ export const CAPABILITY_CONTRACT: CapabilityContract = {
     worker: "iw-agent-runtime",
     durable_objects:
       "TwinAgent (TWIN_AGENT) + TenantBrainDO (TENANT_BRAIN) — 100% Cloudflare-native stateful DOs",
-    url: "https://agent-runtime.integratewise.ai",
+    url: "https://agent-runtime.spineworkspace.com",
   },
   inference: {
     provider: "intelligence-worker-bindings",

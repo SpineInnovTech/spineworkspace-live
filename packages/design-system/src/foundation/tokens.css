@@ -1,4 +1,5 @@
-/* SpineWorkspace Design Language v1 — Foundation tokens
+/* SpineWorkspace Design Language v2 — Foundation tokens
+   Based on verified design image (2026-09-26).
    Enterprise-standard semantic system. Light-first, full dark mode.
    Canonical namespace: --iw-*. shadcn-compatible aliases included so
    Tailwind utilities (bg-background, text-muted-foreground, ...) resolve. */
@@ -12,49 +13,65 @@
   color-scheme: light;
 
   /* ===== Surfaces ===== */
-  --iw-bg-primary: #ffffff;
-  --iw-bg-secondary: #f7f8fa;
-  --iw-bg-card: #ffffff;
-  --iw-bg-elevated: #ffffff;
-  --iw-bg-sunken: #f1f3f6;
-  --iw-bg-hover: #f4f6f8;
+  --iw-bg-primary: #F9FAFB;        /* Page background — off-white */
+  --iw-bg-secondary: #F3F4F6;      /* Slightly deeper sunken areas */
+  --iw-bg-card: #FFFFFF;            /* Card and panel surfaces */
+  --iw-bg-elevated: #FFFFFF;        /* Popovers, dropdowns */
+  --iw-bg-sunken: #F3F4F6;          /* Table backgrounds, disabled areas */
+  --iw-bg-hover: #F3F4F6;           /* Hover states */
 
   /* ===== Borders ===== */
-  --iw-border: #e4e7ec;
-  --iw-border-strong: #cdd2da;
-  --iw-border-accent: rgba(1, 118, 211, 0.35);
+  --iw-border: #E5E7EB;             /* Card borders, table lines, dividers */
+  --iw-border-strong: #D1D5DB;      /* Emphasized borders */
+  --iw-border-accent: rgba(37, 99, 235, 0.2); /* Blue accent border */
 
   /* ===== Text ===== */
-  --iw-text-primary: #111827;
-  --iw-text-secondary: #4b5563;
-  --iw-text-muted: #6b7280;
-  --iw-text-inverse: #ffffff;
+  --iw-text-primary: #111827;       /* Headings, primary content */
+  --iw-text-secondary: #4B5563;     /* Body text, descriptions */
+  --iw-text-muted: #6B7280;         /* Metadata, timestamps, labels */
+  --iw-text-inverse: #FFFFFF;       /* Text on dark/colored backgrounds */
 
   /* ===== Brand / primary action ===== */
-  --iw-primary: #0176d3; /* Salesforce blue (Lightning 50) */
-  --iw-primary-hover: #014486; /* Salesforce blue 30 */
-  --iw-primary-soft: rgba(1, 118, 211, 0.1);
-  --iw-primary-foreground: #ffffff;
+  --iw-primary: #2563EB;            /* Deep blue — primary actions, links, accents */
+  --iw-primary-hover: #1D4ED8;      /* Darker blue for hover */
+  --iw-primary-soft: #EFF6FF;       /* Light blue tint — active sidebar, highlight boxes */
+  --iw-primary-foreground: #FFFFFF; /* Text on primary backgrounds */
 
-  /* ===== Semantics ===== */
-  --iw-success: #16a34a;
-  --iw-success-soft: rgba(22, 163, 74, 0.1);
-  --iw-warning: #d97706;
-  --iw-warning-soft: rgba(217, 119, 6, 0.1);
-  --iw-danger: #dc2626;
+  /* ===== Status badges (exact from design image) ===== */
+  /* "Needs review" — amber fill + dark amber text */
+  --iw-warning: #F97316;            /* Warning icon, alert accent */
+  --iw-warning-fill: #FEF3C7;       /* Badge background */
+  --iw-warning-text: #92400E;       /* Badge text */
+  --iw-warning-soft: rgba(249, 115, 22, 0.1);
+
+  /* "In progress" — blue fill + dark blue text */
+  --iw-info: #2563EB;               /* Info accent */
+  --iw-info-fill: #DBEAFE;          /* Badge background */
+  --iw-info-text: #1E40AF;          /* Badge text */
+  --iw-info-soft: rgba(37, 99, 235, 0.08);
+
+  /* "Not started" — gray fill + dark gray text */
+  --iw-neutral-fill: #F3F4F6;      /* Badge background */
+  --iw-neutral-text: #374151;       /* Badge text */
+
+  /* Success / verified — teal/green */
+  --iw-success: #0D9488;            /* Teal — success, on-target metrics */
+  --iw-success-fill: #CCFBF1;       /* Badge background */
+  --iw-success-text: #115E59;       /* Badge text */
+  --iw-success-soft: rgba(13, 148, 136, 0.1);
+
+  /* Danger / blocked */
+  --iw-danger: #DC2626;
+  --iw-danger-fill: #FEE2E2;
+  --iw-danger-text: #991B1B;
   --iw-danger-soft: rgba(220, 38, 38, 0.1);
-  /* Foreground variants — AA contrast (≥4.5:1) for status text on card bg. */
-  --iw-success-fg: #15803d;
-  --iw-warning-fg: #b45309;
-  --iw-danger-fg: #b91c1c;
-  --iw-info: #0284c7;
-  --iw-info-soft: rgba(2, 132, 199, 0.1);
 
-  /* ===== Domain color aliases (from donor workbench) ===== */
-  /* These map the donor's extended palette to the production semantic system.
-     The donor used --iw-forest-*, --iw-gold, --iw-purple, etc. for domain-
-     specific coloring. Map them to the closest production token so ported
-     views render correctly without rewriting every color reference. */
+  /* Foreground variants — AA contrast */
+  --iw-success-fg: #0F766E;
+  --iw-warning-fg: #9A3412;
+  --iw-danger-fg: #991B1B;
+
+  /* ===== Domain color aliases ===== */
   --iw-forest-mid: var(--iw-success);
   --iw-forest-bright: var(--iw-success);
   --iw-forest: var(--iw-success);
@@ -67,31 +84,47 @@
   --iw-signal-critical: var(--iw-danger);
   --iw-pink: var(--iw-danger-soft);
   --iw-purple: var(--iw-info);
-  --iw-teal: var(--iw-info);
+  --iw-teal: var(--iw-success);
   --iw-blue: var(--iw-primary);
   --iw-text-tertiary: var(--iw-text-muted);
 
   /* ===== Focus ===== */
-  --iw-ring: #0176d3;
+  --iw-ring: #2563EB;
 
   /* ===== Typography ===== */
   --iw-font-sans:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --iw-font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* ===== Radius ===== */
-  --iw-radius: 8px;
-  --iw-radius-sm: 6px;
-  --iw-radius-lg: 12px;
+  /* ===== Radius (from design image) ===== */
+  --iw-radius: 8px;                 /* Cards, containers */
+  --iw-radius-sm: 6px;              /* Buttons, sidebar items */
+  --iw-radius-lg: 12px;             /* Large panels */
+  --iw-radius-badge: 4px;           /* Status badges */
+  --iw-radius-full: 9999px;         /* Avatars, pills */
 
-  /* ===== Elevation ===== */
-  --iw-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
-  --iw-shadow-md: 0 2px 8px rgba(16, 24, 40, 0.08);
-  --iw-shadow-lg: 0 8px 24px rgba(16, 24, 40, 0.12);
+  /* ===== Elevation (from design image) ===== */
+  --iw-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --iw-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --iw-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
 
   /* ===== Motion ===== */
   --iw-duration: 140ms;
   --iw-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ===== Spacing scale (from design image) ===== */
+  --iw-space-xs: 4px;
+  --iw-space-sm: 8px;
+  --iw-space-md: 12px;
+  --iw-space-lg: 16px;
+  --iw-space-xl: 24px;
+  --iw-space-2xl: 32px;
+
+  /* ===== Layout dimensions ===== */
+  --iw-sidebar-width: 240px;
+  --iw-right-panel-width: 320px;
+  --iw-header-height: 56px;
+  --iw-table-row-height: 48px;
 
   /* ===== shadcn-compatible aliases ===== */
   --background: var(--iw-bg-primary);
@@ -106,10 +139,10 @@
   --secondary-foreground: var(--iw-text-primary);
   --muted: var(--iw-bg-sunken);
   --muted-foreground: var(--iw-text-muted);
-  --accent: var(--iw-bg-hover);
-  --accent-foreground: var(--iw-text-primary);
+  --accent: var(--iw-primary-soft);
+  --accent-foreground: var(--iw-primary);
   --destructive: var(--iw-danger);
-  --destructive-foreground: var(--iw-text-inverse);
+  --destructive-foreground: var(--iw-danger-text);
   --success: var(--iw-success);
   --warning: var(--iw-warning);
   --info: var(--iw-info);
@@ -122,44 +155,52 @@
 .dark {
   color-scheme: dark;
 
-  --iw-bg-primary: #0f1115;
+  --iw-bg-primary: #0F1115;
   --iw-bg-secondary: #131720;
-  --iw-bg-card: #161a22;
-  --iw-bg-elevated: #1c212b;
-  --iw-bg-sunken: #10141b;
-  --iw-bg-hover: #1d2330;
+  --iw-bg-card: #161A22;
+  --iw-bg-elevated: #1C212B;
+  --iw-bg-sunken: #10141B;
+  --iw-bg-hover: #1D2330;
 
-  --iw-border: #262b35;
-  --iw-border-strong: #343b47;
-  --iw-border-accent: rgba(0, 161, 224, 0.4);
+  --iw-border: #262B35;
+  --iw-border-strong: #343B47;
+  --iw-border-accent: rgba(37, 99, 235, 0.3);
 
-  --iw-text-primary: #e6e8ec;
-  --iw-text-secondary: #9aa3b2;
-  --iw-text-muted: #6e7686;
-  --iw-text-inverse: #0f1115;
+  --iw-text-primary: #E6E8EC;
+  --iw-text-secondary: #9AA3B2;
+  --iw-text-muted: #6E7686;
+  --iw-text-inverse: #0F1115;
 
-  --iw-primary: #00a1e0; /* Salesforce blue, lightened for dark */
-  --iw-primary-hover: #4db8ec;
-  --iw-primary-soft: rgba(0, 161, 224, 0.14);
-  --iw-primary-foreground: #0f1115;
+  --iw-primary: #3B82F6;
+  --iw-primary-hover: #60A5FA;
+  --iw-primary-soft: rgba(59, 130, 246, 0.12);
+  --iw-primary-foreground: #FFFFFF;
 
-  --iw-success: #22c55e;
-  --iw-success-soft: rgba(34, 197, 94, 0.14);
-  --iw-warning: #f59e0b;
-  --iw-warning-soft: rgba(245, 158, 11, 0.14);
-  --iw-danger: #ef4444;
-  --iw-danger-soft: rgba(239, 68, 68, 0.14);
-  --iw-success-fg: #4ade80;
-  --iw-warning-fg: #fbbf24;
-  --iw-danger-fg: #f87171;
-  --iw-info: #38bdf8;
-  --iw-info-soft: rgba(56, 189, 248, 0.14);
+  --iw-warning: #FB923C;
+  --iw-warning-fill: rgba(251, 146, 60, 0.15);
+  --iw-warning-text: #FDBA74;
+  --iw-info: #60A5FA;
+  --iw-info-fill: rgba(96, 165, 250, 0.15);
+  --iw-info-text: #93C5FD;
+  --iw-neutral-fill: rgba(255, 255, 255, 0.06);
+  --iw-neutral-text: #9CA3AF;
+  --iw-success: #2DD4BF;
+  --iw-success-fill: rgba(45, 212, 191, 0.15);
+  --iw-success-text: #5EEAD4;
+  --iw-danger: #F87171;
+  --iw-danger-fill: rgba(248, 113, 113, 0.15);
+  --iw-danger-text: #FCA5A5;
+  --iw-success-fg: #5EEAD4;
+  --iw-warning-fg: #FDBA74;
+  --iw-danger-fg: #FCA5A5;
+  --iw-info: #60A5FA;
+  --iw-info-soft: rgba(96, 165, 250, 0.12);
 
-  --iw-ring: #00a1e0;
+  --iw-ring: #3B82F6;
 
   --iw-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --iw-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45);
-  --iw-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --iw-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.4);
+  --iw-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
 }
 
 @theme inline {

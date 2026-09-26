@@ -13,10 +13,10 @@ export function CEOView() {
     "okr",
     "generated_insight",
   ]);
-  const accounts = batch.account ?? [];
-  const opportunities = batch.opportunity ?? [];
-  const okrs = batch.okr ?? [];
-  const insights = batch.generated_insight ?? [];
+  const accounts = (batch.account ?? []) as any[];
+  const opportunities = (batch.opportunity ?? []) as any[];
+  const okrs = (batch.okr ?? []) as any[];
+  const insights = (batch.generated_insight ?? []) as any[];
 
   const totalArr = accounts.reduce((s: number, a: any) => s + (a.arr || a.mrr * 12 || 0), 0);
   const pipeline = opportunities.reduce((s: number, o: any) => s + (o.amount || 0), 0);

@@ -224,9 +224,13 @@ function resolveInteractionPolicy(authority: ProjectionProfileAuthority) {
   };
 }
 
+const ADMIN_ROLES = new Set(["admin", "owner", "founder"]);
+
 function matchesDimension(values: readonly string[], rules: readonly string[]): boolean {
   if (rules.length === 0) return true;
   const normalizedValues = new Set(values.map(normalizeDimension));
+  // Admin/owner/founder roles bypass dimension checks
+  if (values.some((v) => ADMIN_ROLES.has(normalizeDimension(v)))) return true;
   return rules.some((rule) => normalizedValues.has(normalizeDimension(rule)));
 }
 

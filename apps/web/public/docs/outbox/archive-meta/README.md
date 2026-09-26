@@ -58,9 +58,9 @@ Cloudflare-native (`services/iw-agent-runtime`).
 
 | Surface   | URL                                      |
 | --------- | ---------------------------------------- |
-| App       | https://app.integratewise.ai             |
-| Gateway   | https://gateway.integratewise.ai         |
-| Marketing | https://integratewise.ai (external repo) |
+| App       | https://app.spineworkspace.com             |
+| Gateway   | https://gateway.spineworkspace.com         |
+| Marketing | https://spineworkspace.com (external repo) |
 
 For boundary rules and migration state, see the sections above and [`MIGRATION-STATE.md`](MIGRATION-STATE.md).
 

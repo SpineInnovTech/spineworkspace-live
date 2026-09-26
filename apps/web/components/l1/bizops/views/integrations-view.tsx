@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -48,7 +50,7 @@ const PROVIDERS = [
     name: "Razorpay",
     description: "Payment webhooks for orders, payments, refunds",
     icon: CreditCard,
-    color: "bg-blue-500",
+    color: "bg-primary",
     signature: "HMAC-SHA256",
     events: ["payment.authorized", "payment.captured", "order.paid", "refund.created"],
   },
@@ -84,7 +86,7 @@ const PROVIDERS = [
     name: "Todoist",
     description: "Task and project updates",
     icon: CheckSquare,
-    color: "bg-red-500",
+    color: "bg-danger",
     signature: "None",
     events: ["item:added", "item:completed", "item:updated"],
   },

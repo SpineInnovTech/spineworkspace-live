@@ -20,11 +20,11 @@ export const revalidate = 300;
 
 const GATEWAY_ORIGIN = process.env.NEXT_PUBLIC_GATEWAY_ENDPOINT
   ? new URL(process.env.NEXT_PUBLIC_GATEWAY_ENDPOINT).origin
-  : "https://gateway.integratewise.ai";
+  : "https://gateway.spineworkspace.com";
 
 const PLATFORM_ORIGIN = process.env.NEXT_PUBLIC_SPINE_ENDPOINT
   ? new URL(process.env.NEXT_PUBLIC_SPINE_ENDPOINT).origin
-  : "https://platform.integratewise.ai";
+  : "https://platform.spineworkspace.com";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -53,7 +53,7 @@ export async function GET() {
       authorization_servers: [GATEWAY_ORIGIN],
       bearer_methods_supported: ["header"],
       scopes_supported: ["read", "write", "admin", "webhook", "mcp"],
-      resource_documentation: "https://docs.integratewise.ai/api/mcp",
+      resource_documentation: "https://docs.spineworkspace.com/api/mcp",
     },
     { headers: CORS_HEADERS }
   );

@@ -10,9 +10,9 @@ The **No-Hallucination Library** is the set of static, versioned files that AI a
 
 | File                              | Purpose                                                                                                                                 | URL (production)                                           |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| **`llm.txt`**                     | Human- and AI-readable grounding: identity, product definition, data flows, governance, connectors, data commitments, forbidden claims. | `https://app.integratewise.ai/llm.txt`                     |
-| **`context.json`**                | Machine-readable structured data: identity, Spine definition, product layers, data flows, connectors, differentiation, grounding rules. | `https://app.integratewise.ai/context.json`                |
-| **`.well-known/ai-context.json`** | AI agent discovery: schema version, product identity, MCP server, grounding file URLs, memory reference instructions.                   | `https://app.integratewise.ai/.well-known/ai-context.json` |
+| **`llm.txt`**                     | Human- and AI-readable grounding: identity, product definition, data flows, governance, connectors, data commitments, forbidden claims. | `https://app.spineworkspace.com/llm.txt`                     |
+| **`context.json`**                | Machine-readable structured data: identity, Spine definition, product layers, data flows, connectors, differentiation, grounding rules. | `https://app.spineworkspace.com/context.json`                |
+| **`.well-known/ai-context.json`** | AI agent discovery: schema version, product identity, MCP server, grounding file URLs, memory reference instructions.                   | `https://app.spineworkspace.com/.well-known/ai-context.json` |
 
 All three live under **`public/`** at repo root. **Copies** must also exist in **`apps/web/public/`** (and `apps/web/public/.well-known/ai-context.json`) so the Cloudflare Pages build serves them at `/llm.txt`, `/context.json`, `/.well-known/ai-context.json`.
 

@@ -60,7 +60,7 @@ Next Work
 **Status: DONE**
 
 - [x] Separate IntegrateWise (company/platform builder) from SpineWorkspace (product).
-- [x] Lock `integratewise.ai` as the company/platform domain.
+- [x] Lock `spineworkspace.com` as the company/platform domain.
 - [x] Lock `spineworkspace.com` as the product domain.
 - [x] Establish Business Context as the top-level product concept.
 - [x] Establish Spine Fabric as contextual business memory + operational continuity substrate.

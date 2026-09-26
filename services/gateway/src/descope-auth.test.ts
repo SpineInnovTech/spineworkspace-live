@@ -6,7 +6,7 @@ describe("Descope auth adapter", () => {
     const principal = mapDescopePrincipal(
       {
         userId: "user-nirmal-cz",
-        email: "nirmal@integratewise.ai",
+        email: "nirmal@spineworkspace.com",
         name: "Nirmal",
         roles: ["founder"],
       },
@@ -15,7 +15,7 @@ describe("Descope auth adapter", () => {
 
     expect(principal).toEqual({
       userId: "user-nirmal-cz",
-      email: "nirmal@integratewise.ai",
+      email: "nirmal@spineworkspace.com",
       name: "Nirmal",
       roles: ["founder"],
       tenantId: "iw-customer-zero",
@@ -26,7 +26,7 @@ describe("Descope auth adapter", () => {
     });
   });
 
-  it("maps external email to tenant id derived from local part", () => {
+  it("does not fabricate a tenant from an external email (deny-by-default)", () => {
     const principal = mapDescopePrincipal(
       {
         userId: "user-123",
@@ -36,7 +36,9 @@ describe("Descope auth adapter", () => {
       { surface: "integratewise-web" }
     );
 
-    expect(principal.tenantId).toBe("tenant-operator");
+    // Authentication is not tenant membership: without a trusted Descope
+    // tenant binding the tenant stays empty and the AuthorityResolver denies.
+    expect(principal.tenantId).toBe("");
     expect(principal.organizationId).toBeUndefined();
     expect(principal.roles).toEqual([]);
   });
@@ -54,11 +56,12 @@ describe("Descope auth adapter", () => {
     expect(principal.tenantId).toBe("tenant-abc");
   });
 
-  it("classifies Customer Zero tenant from email", () => {
-    expect(classifyTenantFromDescope("nirmal@integratewise.ai")).toEqual({
+  it("classifies Customer Zero tenant from email without granting a role", () => {
+    // Email domain identifies the tenant; it never grants privileges.
+    expect(classifyTenantFromDescope("nirmal@spineworkspace.com")).toEqual({
       tenantId: "iw-customer-zero",
       organizationId: "integratewise",
-      roles: ["owner"],
+      roles: [],
     });
   });
 

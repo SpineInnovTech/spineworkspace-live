@@ -94,7 +94,7 @@ Close within **30 days** of first production tenant onboarding.
 | ---- | ------------------------------- | --------------------------------------------------------------------------------------- | ----------------- | --- |
 | P1-1 | Billing on Supabase             | Migrate billing to D1. Usage aggregation in `billing` service.                          | `billing`         | 30d |
 | P1-2 | Rate-limiter fails open         | CF Rate Limiting: 100/min per JWT, 1000/min per tenant. Fail-closed → 429.              | `gateway`         | 14d |
-| P1-3 | CORS reflects arbitrary origins | Whitelist: `app.integratewise.ai`, `*.integratewise.pages.dev`, `localhost:5173` (dev). | `gateway`         | 14d |
+| P1-3 | CORS reflects arbitrary origins | Whitelist: `app.spineworkspace.com`, `*.integratewise.pages.dev`, `localhost:5173` (dev). | `gateway`         | 14d |
 | P1-4 | MCP JWT bypass (residual)       | Close P0-9 + scope verification on every invocation (`scope: read` vs `write`).         | `mcp-connector`   | 7d  |
 | P1-5 | Unsigned webhook auto-approve   | `loader` verifies Nango `X-Nango-Signature`. Unsigned → 401.                            | `loader`          | 14d |
 | P1-6 | Webhook replay/timing           | `webhook-ingress` idempotency keys. KV dedup: 24h window.                               | `webhook-ingress` | 14d |
@@ -184,7 +184,7 @@ export interface GatewayJwtClaims {
   sub: string; // "user_id:tenant_id"
   tenant_id: string; // Extracted from sub, NEVER from client input
   user_id: string;
-  iss: "https://gateway.integratewise.ai";
+  iss: "https://gateway.spineworkspace.com";
   aud: string; // Target service binding name
   iat: number;
   exp: number; // Max 24h session, 1y API key
@@ -239,7 +239,7 @@ Request ──▶ G1.1 Extract Auth header ──▶ Missing → 401
 ```typescript
 // services/gateway/src/auth.ts
 
-const GATEWAY_ISSUER = "https://gateway.integratewise.ai";
+const GATEWAY_ISSUER = "https://gateway.spineworkspace.com";
 const CLOCK_SKEW_MS = 60000;
 
 export async function validateJwt(

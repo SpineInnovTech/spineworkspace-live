@@ -1222,7 +1222,7 @@ app.get("/v1/connectors/stats", async (c) => {
  */
 app.get("/v1/connectors/:provider/authorize", async (c) => {
   const provider = c.req.param("provider");
-  const origin = c.req.query("origin") || c.req.header("X-Origin") || "https://integratewise.ai";
+  const origin = c.req.query("origin") || c.req.header("X-Origin") || "https://spineworkspace.com";
   const userId = c.req.header("x-user-id") || c.req.header("x-spine-context-user-id");
   const tenantId = c.req.header("x-tenant-id") || c.req.header("x-spine-context-tenant-id");
 
@@ -1275,7 +1275,7 @@ app.get("/v1/connectors/:provider/callback", async (c) => {
   const code = c.req.query("code");
   const state = c.req.query("state");
   const error = c.req.query("error");
-  const origin = c.req.header("X-Origin") || "https://integratewise.ai";
+  const origin = c.req.header("X-Origin") || "https://spineworkspace.com";
 
   if (error) {
     return c.json(

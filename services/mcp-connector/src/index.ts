@@ -1298,7 +1298,7 @@ async function handleMcpEndpoint(c: any): Promise<Response> {
   return handleMcpRequest(c.req.raw, server);
 }
 
-// Mount MCP at root (POST /) — clients use https://mcp.integratewise.ai (OAuth issuer: https://auth.integratewise.ai)
+// Mount MCP at root (POST /) — clients use https://mcp.spineworkspace.com (OAuth issuer: https://auth.spineworkspace.com)
 app.post("/", handleMcpEndpoint);
 
 // SSE Transport — for clients that don't support HTTP Streamable (e.g., Notion)

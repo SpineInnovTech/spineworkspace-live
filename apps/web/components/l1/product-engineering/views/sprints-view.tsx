@@ -54,7 +54,7 @@ export function ProductSprintsView() {
             <span>•</span>
             <span className="flex items-center gap-1"><Calendar className="h-3 w-3"/> {activeSprint.startDate} - {activeSprint.endDate}</span>
             <span>•</span>
-            <Badge variant="outline" className="text-emerald-600 bg-emerald-50 border-emerald-200">On Track</Badge>
+            <Badge variant="outline" className="text-success bg-emerald-50 border-emerald-200">On Track</Badge>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -115,7 +115,7 @@ export function ProductSprintsView() {
                       <div className="flex items-center gap-2 text-xs">
                         <span className="font-mono text-muted-foreground">{task.id}</span>
                         {task.type === 'bug' && <Badge variant="destructive" className="h-4 px-1 text-[9px]">BUG</Badge>}
-                        {task.priority === 'critical' && <Flame className="h-3 w-3 text-red-500" />}
+                        {task.priority === 'critical' && <Flame className="h-3 w-3 text-danger" />}
                       </div>
 
                       <div className="flex items-center justify-between pt-2 border-t border-border/50">

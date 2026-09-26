@@ -70,9 +70,9 @@ Most Supabase usage in this codebase is **data access**, not auth. The actual au
 External Request
     │
     ▼
-Cloudflare Access (auth.integratewise.ai)
+Cloudflare Access (auth.spineworkspace.com)
     │  Verifies caller identity
-    │  Issues JWT with aud: https://mcp.integratewise.ai
+    │  Issues JWT with aud: https://mcp.spineworkspace.com
     ▼
 Gateway (services/gateway)
     │  Validates JWT (issuer, audience, expiry)
@@ -90,19 +90,19 @@ Supabase (data access only)
 ### Auth Flow: External MCP Client
 
 ```
-1. Client hits mcp.integratewise.ai
+1. Client hits mcp.spineworkspace.com
 2. Server returns 401 + WWW-Authenticate: Bearer resource_metadata=...
 3. Client fetches /.well-known/oauth-protected-resource
-4. Client redirected to auth.integratewise.ai for OAuth
-5. Client receives JWT (aud: mcp.integratewise.ai, sub: client_id, scopes: [...])
-6. Client calls mcp.integratewise.ai with Authorization: Bearer <token>
+4. Client redirected to auth.spineworkspace.com for OAuth
+5. Client receives JWT (aud: mcp.spineworkspace.com, sub: client_id, scopes: [...])
+6. Client calls mcp.spineworkspace.com with Authorization: Bearer <token>
 7. Gateway validates JWT, resolves tenant, serves MCP tools
 ```
 
 ### Auth Flow: Frontend (apps/web)
 
 ```
-1. User opens app.integratewise.ai
+1. User opens app.spineworkspace.com
 2. Cloudflare Access intercepts, handles login
 3. CF Access issues JWT
 4. Frontend receives JWT (via CF Access cookie or header)
@@ -125,11 +125,11 @@ Supabase (data access only)
 
 ### Phase 1: Gateway OAuth Authorization Server (DONE)
 
-The gateway already has OAuth authorization server routes at `auth.integratewise.ai`:
+The gateway already has OAuth authorization server routes at `auth.spineworkspace.com`:
 
 - `services/gateway/src/index.ts` — OAuth metadata, authorize, token endpoints
 - `services/gateway/src/lib/jwt.ts` — JWT signing/verification
-- `services/gateway/wrangler.toml` — Routes for `auth.integratewise.ai` and `mcp.integratewise.ai`
+- `services/gateway/wrangler.toml` — Routes for `auth.spineworkspace.com` and `mcp.spineworkspace.com`
 
 Status: **Implemented, needs testing and deployment.**
 

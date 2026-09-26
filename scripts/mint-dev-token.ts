@@ -13,7 +13,7 @@
 
 async function main() {
   const gatewayBase = process.env.GATEWAY_BASE || "http://localhost:8787"; // or your dev gateway
-  const email = process.env.DEV_EMAIL || "test+c0@integratewise.ai";
+  const email = process.env.DEV_EMAIL || "test+c0@spineworkspace.com";
   const password = process.env.DEV_PASSWORD || "TestPass123!";
 
   console.log("Minting dev token against", gatewayBase);

@@ -40,7 +40,7 @@ MCP is an externally authenticated protocol surface connecting AI assistants and
 
 Current wrangler manifests show:
 
-- services/mcp-connector exposes route `mcp.integratewise.ai`
+- services/mcp-connector exposes route `mcp.spineworkspace.com`
 
 Current repo must not assume other MCP pools or secondary MCP home names unless explicitly documented in tenant/runtime evidence.
 

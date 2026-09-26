@@ -39,10 +39,10 @@ export interface SubdomainResolution {
  * resolution.
  *
  * Recognized shapes (from `parseEntryHostname`):
- *   integratewise.ai                    → canonical
- *   app.integratewise.ai                → canonical (reserved label)
- *   sales.integratewise.ai              → projection
- *   acme--sales.integratewise.ai        → tenant-projection
+ *   spineworkspace.com                    → canonical
+ *   app.spineworkspace.com                → canonical (reserved label)
+ *   sales.spineworkspace.com              → projection
+ *   acme--sales.spineworkspace.com        → tenant-projection
  *   localhost:3000 / *.vercel.app       → preview
  *
  * In preview/localhost mode the resolution returns null hints — the

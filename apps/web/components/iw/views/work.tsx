@@ -78,15 +78,13 @@ function RoleSwitcher() {
   const { role, allRoles, dispatch } = useWorkspace()
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
+      <DropdownMenuTrigger asChild>
           <Button variant="outline" className="gap-2">
             <Bot className="size-4 text-primary" aria-hidden="true" />
             <span className="max-w-40 truncate">{role}</span>
             <ChevronsUpDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
           </Button>
-        }
-      />
+      </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-96 w-64 overflow-y-auto">
         <DropdownMenuLabel>Switch role projection</DropdownMenuLabel>
         <DropdownMenuSeparator />
@@ -815,9 +813,9 @@ export function ProjectedWorkbench({
                         </td>
                         <td className="px-4 py-3">
                           <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                            r.priority === 'Critical' ? 'bg-red-100 text-red-700' :
-                            r.priority === 'High' ? 'bg-amber-100 text-amber-700' :
-                            'bg-blue-100 text-blue-700'
+                            r.priority === 'Critical' ? 'bg-red-100 text-danger' :
+                            r.priority === 'High' ? 'bg-amber-100 text-warning' :
+                            'bg-blue-100 text-primary'
                           }`}>
                             {r.priority}
                           </span>
@@ -921,7 +919,7 @@ export function ProjectedWorkbench({
                       className="w-full justify-start text-xs h-8 bg-background border-primary/20 hover:border-primary/50"
                       onClick={() => executeCommand({ action: "flag_risk", entityId: selectedRow })}
                     >
-                      <Icons.AlertTriangle className="mr-2 h-3 w-3 text-amber-500" />
+                      <Icons.AlertTriangle className="mr-2 h-3 w-3 text-warning" />
                       Flag potential timeline risk
                     </Button>
                     <div className="relative mt-2">
@@ -969,8 +967,8 @@ export function ProjectedWorkbench({
               <Card key={i} className="hover:border-primary/50 transition-colors cursor-pointer group" onClick={() => handleRowClick({ id: `PAGE-${i}`, title: `Project Specification ${i}` })}>
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between mb-4">
-                    <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                      <Icons.FileText className="w-5 h-5 text-blue-500" />
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                      <Icons.FileText className="w-5 h-5 text-primary" />
                     </div>
                     <Button variant="ghost" size="icon" className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"><Icons.MoreHorizontal className="w-4 h-4"/></Button>
                   </div>

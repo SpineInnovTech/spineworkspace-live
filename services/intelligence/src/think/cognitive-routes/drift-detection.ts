@@ -446,7 +446,7 @@ driftDetectionRoutes.post("/auto-adjust/:entity_type", async (c) => {
 
       // Get rule effectiveness from Supabase (via cognitive-brain endpoint pattern)
       fetch(
-        `${c.env.ENVIRONMENT === "production" ? "https://gateway.integratewise.ai" : "http://gateway"}/v1/outcome/effectiveness?min_effectiveness=0`,
+        `${c.env.ENVIRONMENT === "production" ? "https://gateway.spineworkspace.com" : "http://gateway"}/v1/outcome/effectiveness?min_effectiveness=0`,
         {
           headers: {
             "x-tenant-id": tenantId,

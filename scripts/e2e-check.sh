@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-BASE="https://mcp.integratewise.ai"
+BASE="https://mcp.spineworkspace.com"
 TENANT="iw-customer-zero"
 
 echo "=== IntegrateWise E2E Pipeline Check ==="
@@ -58,7 +58,7 @@ SRCH=$(curl -s -X POST "$BASE/" -H "Authorization: Bearer $TOKEN" -H "Content-Ty
 echo "8. Search:    ✅ $SRCH"
 
 # Pipeline
-PIPE=$(curl -s -o /dev/null -w "%{http_code}" https://pipeline.dev.integratewise.ai/health)
+PIPE=$(curl -s -o /dev/null -w "%{http_code}" https://pipeline.dev.spineworkspace.com/health)
 echo "9. Pipeline:  ✅ HTTP $PIPE"
 
 # Kiro Bridge

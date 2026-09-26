@@ -116,7 +116,7 @@ export function DepartmentProvider({
       // No projection hint available (preview/dev mode or common workspace):
       // provide a default profile with the canonical sidebar structure.
       if (current) {
-        const common = [
+        const common: any[] = [
           { id: "home", label: "Home", href: "/workspace/home", group: "home" },
           { id: "my-work", label: "My Work", href: "/workspace/my-work", group: "my-work" },
           { id: "inbox", label: "Inbox", href: "/workspace/inbox", group: "my-work" },
@@ -138,7 +138,7 @@ export function DepartmentProvider({
           { id: "brainstorming", label: "Brainstorming", href: "/workspace/personal/brainstorming", group: "personal" },
           { id: "activity", label: "Activity", href: "/workspace/personal/activity", group: "personal" },
         ];
-        const platform = [
+        const platform: any[] = [
           { id: "connected-ecosystem", label: "Connected Ecosystem", href: "/platform/connectors", group: "platform" },
           { id: "integration-manager", label: "Integration Manager", href: "/platform/connectors", group: "platform" },
           { id: "connector-marketplace", label: "Connector Marketplace", href: "/platform/marketplace", group: "platform" },
@@ -194,7 +194,7 @@ export function DepartmentProvider({
         // Gateway unavailable (preview/dev mode): provide a default profile
         // with the canonical sidebar structure so the sidebar renders.
         if (current) {
-          const common = [
+          const common: any[] = [
             { id: "home", label: "Home", href: "/workspace/home", group: "home" },
             { id: "my-work", label: "My Work", href: "/workspace/my-work", group: "my-work" },
             { id: "inbox", label: "Inbox", href: "/workspace/inbox", group: "my-work" },
@@ -216,7 +216,7 @@ export function DepartmentProvider({
             { id: "brainstorming", label: "Brainstorming", href: "/workspace/personal/brainstorming", group: "personal" },
             { id: "activity", label: "Activity", href: "/workspace/personal/activity", group: "personal" },
           ];
-          const platform = [
+          const platform: any[] = [
             { id: "connected-ecosystem", label: "Connected Ecosystem", href: "/platform/connectors", group: "platform" },
             { id: "integration-manager", label: "Integration Manager", href: "/platform/connectors", group: "platform" },
             { id: "connector-marketplace", label: "Connector Marketplace", href: "/platform/marketplace", group: "platform" },

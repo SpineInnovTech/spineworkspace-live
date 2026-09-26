@@ -116,23 +116,23 @@
 
 | Worker               | Display Name          | Status    | Critical | URL                                             |
 | -------------------- | --------------------- | --------- | -------- | ----------------------------------------------- |
-| ✅ gateway           | CF Gateway            | Monitored | YES      | gateway.dev.integratewise.ai                    |
+| ✅ gateway           | CF Gateway            | Monitored | YES      | gateway.dev.spineworkspace.com                    |
 | ✅ pipeline          | Pipeline (Normalizer) | Monitored | YES      | integratewise-pipeline.connect-a1b.workers.dev  |
 | ✅ connector         | Connector (Intake)    | Monitored | YES      | integratewise-connector.connect-a1b.workers.dev |
-| ✅ intelligence      | Intelligence (Mind)   | Monitored | YES      | intelligence.dev.integratewise.ai               |
+| ✅ intelligence      | Intelligence (Mind)   | Monitored | YES      | intelligence.dev.spineworkspace.com               |
 | ✅ knowledge         | Knowledge             | Monitored | NO       | integratewise-knowledge.connect-a1b.workers.dev |
-| ✅ mcp-connector     | MCP Connector         | Monitored | YES      | mcp.integratewise.ai                            |
-| ✅ continuity        | Continuity            | Monitored | NO       | continuity.dev.integratewise.ai                 |
-| ✅ admin             | Admin                 | Monitored | NO       | admin.dev.integratewise.ai                      |
-| ✅ billing           | Billing               | Monitored | YES      | billing.dev.integratewise.ai                    |
-| ✅ tenants           | Tenants               | Monitored | YES      | tenants.dev.integratewise.ai                    |
-| ✅ connector-sync    | Connector Sync        | Monitored | NO       | connector-sync.dev.integratewise.ai             |
-| ✅ webhook-ingress   | Webhook Ingress       | Monitored | NO       | webhook-ingress.dev.integratewise.ai            |
-| ✅ folder-watcher    | Folder Watcher        | Monitored | NO       | folder-watcher.dev.integratewise.ai             |
-| ✅ workflow          | Workflow              | Monitored | NO       | workflow.dev.integratewise.ai                   |
-| ✅ twin-orchestrator | Twin Orchestrator     | Monitored | YES      | twin.dev.integratewise.ai                       |
-| ✅ l2                | L2 (Awareness)        | Monitored | NO       | l2.dev.integratewise.ai                         |
-| ✅ hermes            | Hermes                | Monitored | NO       | hermes.dev.integratewise.ai                     |
+| ✅ mcp-connector     | MCP Connector         | Monitored | YES      | mcp.spineworkspace.com                            |
+| ✅ continuity        | Continuity            | Monitored | NO       | continuity.dev.spineworkspace.com                 |
+| ✅ admin             | Admin                 | Monitored | NO       | admin.dev.spineworkspace.com                      |
+| ✅ billing           | Billing               | Monitored | YES      | billing.dev.spineworkspace.com                    |
+| ✅ tenants           | Tenants               | Monitored | YES      | tenants.dev.spineworkspace.com                    |
+| ✅ connector-sync    | Connector Sync        | Monitored | NO       | connector-sync.dev.spineworkspace.com             |
+| ✅ webhook-ingress   | Webhook Ingress       | Monitored | NO       | webhook-ingress.dev.spineworkspace.com            |
+| ✅ folder-watcher    | Folder Watcher        | Monitored | NO       | folder-watcher.dev.spineworkspace.com             |
+| ✅ workflow          | Workflow              | Monitored | NO       | workflow.dev.spineworkspace.com                   |
+| ✅ twin-orchestrator | Twin Orchestrator     | Monitored | YES      | twin.dev.spineworkspace.com                       |
+| ✅ l2                | L2 (Awareness)        | Monitored | NO       | l2.dev.spineworkspace.com                         |
+| ✅ hermes            | Hermes                | Monitored | NO       | hermes.dev.spineworkspace.com                     |
 
 ---
 

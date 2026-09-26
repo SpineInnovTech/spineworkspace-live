@@ -20,7 +20,7 @@ export interface SpineState {
 
 export function useSpine(): SpineState {
   let name = "Arya Kapoor";
-  let email = "arya@integratewise.ai";
+  let email = "arya@spineworkspace.com";
   try {
     // eslint-disable-next-line react-hooks/rules-of-hooks
     const auth = useAuth();
@@ -48,7 +48,7 @@ export function useSpineProjection<T = unknown>(
 }
 
 export function useSpineMetadata(): {
-  data: { totalEntities: number; totalEvents: number; syncedAt: string; connectorCount: number };
+  data: { totalEntities: number; totalEvents: number; syncedAt: string; connectorCount: number; entityCounts: Record<string, number>; totalRelationships: number };
   refetch: () => void;
 } {
   return {
@@ -57,6 +57,8 @@ export function useSpineMetadata(): {
       totalEvents: 245,
       syncedAt: new Date().toISOString(),
       connectorCount: 4,
+      entityCounts: { account: 120, contact: 450, deal: 89, opportunity: 67 },
+      totalRelationships: 1520,
     },
     refetch: () => {},
   };

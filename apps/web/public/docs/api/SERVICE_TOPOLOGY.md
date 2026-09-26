@@ -15,7 +15,7 @@ The Gateway is the single entry point. It routes requests to downstream services
                               ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │                      GATEWAY (BFF)                              │
-│              gateway.dev.integratewise.ai                       │
+│              gateway.dev.spineworkspace.com                       │
 ├─────────────────────────────────────────────────────────────────┤
 │  • JWT Validation        • Tenant Resolution                    │
 │  • Rate Limiting         • CORS Policy                          │
@@ -179,7 +179,7 @@ Triggers pipeline for data sync
 Check all services via readiness probe:
 
 ```bash
-curl https://gateway.dev.integratewise.ai/health/ready
+curl https://gateway.dev.spineworkspace.com/health/ready
 ```
 
 **Response:**
@@ -264,5 +264,5 @@ export interface Env {
 
 ---
 
-**Gateway:** `https://gateway.dev.integratewise.ai`  
+**Gateway:** `https://gateway.dev.spineworkspace.com`  
 **All requests go through Gateway** — no direct service access.

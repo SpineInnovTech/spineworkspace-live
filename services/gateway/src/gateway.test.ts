@@ -50,8 +50,8 @@ beforeAll(async () => {
 
   validToken = await signJWT(
     {
-      iss: "https://auth.integratewise.ai",
-      aud: "https://app.integratewise.ai",
+      iss: "https://auth.spineworkspace.com",
+      aud: "https://app.spineworkspace.com",
       sub: "user-1",
       email: "user@test.com",
       tenant_id: "t1",
@@ -64,8 +64,8 @@ beforeAll(async () => {
 
   tokenNoTenant = await signJWT(
     {
-      iss: "https://auth.integratewise.ai",
-      aud: "https://app.integratewise.ai",
+      iss: "https://auth.spineworkspace.com",
+      aud: "https://app.spineworkspace.com",
       sub: "user-1",
       email: "user@test.com",
       role: "member",
@@ -77,8 +77,8 @@ beforeAll(async () => {
 
   tokenTenantA = await signJWT(
     {
-      iss: "https://auth.integratewise.ai",
-      aud: "https://app.integratewise.ai",
+      iss: "https://auth.spineworkspace.com",
+      aud: "https://app.spineworkspace.com",
       sub: "user-1",
       email: "user@test.com",
       tenant_id: "tenant-A",
@@ -93,6 +93,15 @@ beforeAll(async () => {
 // =============================================================================
 // HELPERS
 // =============================================================================
+
+function testPublicJwk(): string | undefined {
+  // Tokens in this suite are signed with the test RSA key above; the Gateway
+  // verifies legacy JWTs against OAUTH_PUBLIC_JWK when provided (tests/dev).
+  const raw = process.env.OAUTH_PRIVATE_KEY;
+  if (!raw) return undefined;
+  const { kty, n, e, kid, alg, use } = JSON.parse(raw);
+  return JSON.stringify({ kty, n, e, kid, alg, use });
+}
 
 function createMockEnv(overrides: Record<string, unknown> = {}) {
   return {
@@ -117,8 +126,9 @@ function createMockEnv(overrides: Record<string, unknown> = {}) {
     },
     SUPABASE_URL: "https://test.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: "test-role-key",
-    ALLOWED_ORIGINS: "https://integratewise.ai,http://localhost:5173",
+    ALLOWED_ORIGINS: "https://spineworkspace.com,http://localhost:5173",
     OAUTH_PRIVATE_KEY: process.env.OAUTH_PRIVATE_KEY,
+    OAUTH_PUBLIC_JWK: testPublicJwk(),
     ...overrides,
   } as any;
 }
@@ -270,7 +280,7 @@ describe("Gateway", () => {
 
     async function outerRequest(path: string, hostname: string, env: any) {
       return gateway.fetch(
-        new Request(`https://gateway.integratewise.ai${path}`, {
+        new Request(`https://gateway.spineworkspace.com${path}`, {
           headers: { Authorization: `Bearer ${validToken}`, Origin: `https://${hostname}` },
         }),
         env,
@@ -363,15 +373,15 @@ describe("Gateway", () => {
   describe("CORS preflight", () => {
     it("should return correct headers on OPTIONS", async () => {
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/connector/list", {
         method: "OPTIONS",
-        headers: { Origin: "https://integratewise.ai" },
+        headers: { Origin: "https://spineworkspace.com" },
       });
 
       const res = await gateway.fetch(req, env, createMockCtx());
 
       expect(res.status).toBe(200);
-      expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://integratewise.ai");
+      expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://spineworkspace.com");
       expect(res.headers.get("Access-Control-Allow-Methods")).toContain("POST");
       expect(res.headers.get("Access-Control-Allow-Headers")).toContain("Authorization");
     });
@@ -387,14 +397,14 @@ describe("Gateway", () => {
       // surfacing to users as "Unable to load connectors" in onboarding.
       const db = { prepare: vi.fn(() => ({ bind: () => ({ first: async () => null }) })) } as any;
       const env = createMockEnv({ DB: db });
-      const req = new Request("https://gateway.integratewise.ai/api/v1/connectors/catalog", {
-        headers: { Origin: "https://integratewise.ai" },
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/connectors/catalog", {
+        headers: { Origin: "https://spineworkspace.com" },
       });
 
       const res = await gateway.fetch(req, env, createMockCtx());
 
       expect(res.status).toBe(200);
-      expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://integratewise.ai");
+      expect(res.headers.get("Access-Control-Allow-Origin")).toBe("https://spineworkspace.com");
       expect(res.headers.get("Access-Control-Allow-Credentials")).toBe("true");
     });
 
@@ -413,8 +423,8 @@ describe("Gateway", () => {
         .spyOn(globalThis, "fetch")
         .mockResolvedValue(new Response("{}", { status: 200 }));
       try {
-        const req = new Request("https://gateway.integratewise.ai/api/v1/connectors/catalog", {
-          headers: { Origin: "https://integratewise.ai" },
+        const req = new Request("https://gateway.spineworkspace.com/api/v1/connectors/catalog", {
+          headers: { Origin: "https://spineworkspace.com" },
         });
 
         const res = await gateway.fetch(req, env, createMockCtx());
@@ -461,8 +471,8 @@ describe("Gateway", () => {
         )
       );
       try {
-        const req = new Request("https://gateway.integratewise.ai/api/v1/connectors/catalog", {
-          headers: { Origin: "https://integratewise.ai" },
+        const req = new Request("https://gateway.spineworkspace.com/api/v1/connectors/catalog", {
+          headers: { Origin: "https://spineworkspace.com" },
         });
         const res = await gateway.fetch(req, env, createMockCtx());
         const body = (await res.json()) as any;
@@ -481,7 +491,7 @@ describe("Gateway", () => {
   describe("Public Platform API catalogue", () => {
     it("exposes public packages and Gateway service contracts without internal Worker details", async () => {
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/api/v1/platform/services", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/platform/services", {
         headers: { Origin: "https://another-frontend.example" },
       });
 
@@ -502,7 +512,7 @@ describe("Gateway", () => {
     it("publishes an OpenAPI description and permits cross-origin discovery preflight", async () => {
       const env = createMockEnv();
       const options = await gateway.fetch(
-        new Request("https://gateway.integratewise.ai/api/v1/platform/openapi.json", {
+        new Request("https://gateway.spineworkspace.com/api/v1/platform/openapi.json", {
           method: "OPTIONS",
           headers: { Origin: "https://another-frontend.example" },
         }),
@@ -510,7 +520,7 @@ describe("Gateway", () => {
         createMockCtx()
       );
       const response = await gateway.fetch(
-        new Request("https://gateway.integratewise.ai/api/v1/platform/openapi.json"),
+        new Request("https://gateway.spineworkspace.com/api/v1/platform/openapi.json"),
         env,
         createMockCtx()
       );
@@ -524,7 +534,7 @@ describe("Gateway", () => {
         spec.paths["/api/v1/workbench/capability-plans/{planId}/approve"].post.parameters
       ).toEqual([expect.objectContaining({ name: "planId", in: "path", required: true })]);
       expect(spec.paths["/api/v1/platform/packages"].get.security).toEqual([]);
-      expect(spec.servers).toEqual([{ url: "https://gateway.integratewise.ai" }]);
+      expect(spec.servers).toEqual([{ url: "https://gateway.spineworkspace.com" }]);
     });
   });
 
@@ -532,7 +542,7 @@ describe("Gateway", () => {
   describe("Health check", () => {
     it("should return ok on /health", async () => {
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/health");
+      const req = new Request("https://gateway.spineworkspace.com/health");
 
       const res = await gateway.fetch(req, env, createMockCtx());
       const body = (await res.json()) as any;
@@ -547,7 +557,7 @@ describe("Gateway", () => {
   describe("Authentication", () => {
     it("should reject requests without Authorization header", async () => {
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list");
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/connector/list");
 
       const res = await gateway.fetch(req, env, createMockCtx());
 
@@ -556,7 +566,7 @@ describe("Gateway", () => {
 
     it("should reject MCP tool discovery (/tools) without JWT on main domain", async () => {
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/tools");
+      const req = new Request("https://gateway.spineworkspace.com/tools");
 
       const res = await gateway.fetch(req, env, createMockCtx());
 
@@ -565,7 +575,7 @@ describe("Gateway", () => {
 
     it("rejects forged identity headers on a main-domain IW-Spine-Network request", async () => {
       const env = createMockEnv({ GATEWAY_CONNECTOR_AUTH_SECRET: "test-bridge-secret" });
-      const req = new Request("https://gateway.integratewise.ai/api/v1/spine-network/resolve", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/spine-network/resolve", {
         method: "POST",
         headers: {
           Authorization: "Bearer not-a-valid-token",
@@ -585,7 +595,7 @@ describe("Gateway", () => {
 
     it("derives IW-Spine-Network identity from the verified application JWT", async () => {
       const env = createMockEnv({ GATEWAY_CONNECTOR_AUTH_SECRET: "test-bridge-secret" });
-      const req = new Request("https://gateway.integratewise.ai/api/v1/spine-network/resolve", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/spine-network/resolve", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${validToken}`,
@@ -610,7 +620,7 @@ describe("Gateway", () => {
 
     it("keeps the raw main-domain invoke seam unavailable to browsers", async () => {
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/invoke", {
+      const req = new Request("https://gateway.spineworkspace.com/invoke", {
         method: "POST",
         headers: { Authorization: `Bearer ${validToken}` },
       });
@@ -624,7 +634,7 @@ describe("Gateway", () => {
     it("should reject invalid JWT tokens", async () => {
       mockSupabaseAuth(null);
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/connector/list", {
         headers: { Authorization: "Bearer invalid-token" },
       });
 
@@ -635,7 +645,7 @@ describe("Gateway", () => {
 
     it("should allow public contact submissions without JWT", async () => {
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/api/v1/public/contact", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/public/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -656,7 +666,7 @@ describe("Gateway", () => {
     it("should reject users without tenant context", async () => {
       mockSupabaseAuth({ id: "user-1" }, { role: "member" } as any);
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/connector/list", {
         headers: { Authorization: `Bearer ${tokenNoTenant}` },
       });
 
@@ -670,7 +680,7 @@ describe("Gateway", () => {
     it("should accept valid JWT with tenant_id", async () => {
       mockSupabaseAuth({ id: "user-1" }, { tenant_id: "tenant-1", role: "member" });
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/connector/list", {
         headers: { Authorization: `Bearer ${validToken}` },
       });
 
@@ -722,7 +732,7 @@ describe("Gateway", () => {
       } as any;
       const env = createMockEnv({ DB: db, NANGO_SECRET_KEY: "nango-secret" });
       const req = new Request(
-        "https://gateway.integratewise.ai/api/v1/workbench/capabilities/resolve",
+        "https://gateway.spineworkspace.com/api/v1/workbench/capabilities/resolve",
         {
           method: "POST",
           headers: { Authorization: `Bearer ${validToken}` },
@@ -743,7 +753,7 @@ describe("Gateway", () => {
       const db = { prepare: vi.fn() } as any;
       const env = createMockEnv({ DB: db });
       const req = new Request(
-        "https://gateway.integratewise.ai/api/v1/workbench/connected-ecosystem"
+        "https://gateway.spineworkspace.com/api/v1/workbench/connected-ecosystem"
       );
 
       const res = await gateway.fetch(req, env, createMockCtx());
@@ -791,7 +801,7 @@ describe("Gateway", () => {
       } as any;
       const env = createMockEnv({ DB: db });
       const req = new Request(
-        "https://gateway.integratewise.ai/api/v1/workbench/connected-ecosystem",
+        "https://gateway.spineworkspace.com/api/v1/workbench/connected-ecosystem",
         {
           headers: { Authorization: `Bearer ${validToken}` },
         }
@@ -817,7 +827,7 @@ describe("Gateway", () => {
     it("should reject mismatched tenant headers", async () => {
       mockSupabaseAuth({ id: "user-1" }, { tenant_id: "tenant-A", role: "member" });
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/connector/list", {
         headers: {
           Authorization: `Bearer ${tokenTenantA}`,
           "x-tenant-id": "tenant-B",
@@ -834,7 +844,7 @@ describe("Gateway", () => {
     it("should reject header-only tenant without JWT claim", async () => {
       mockSupabaseAuth({ id: "user-1" }, { role: "member" } as any);
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/connector/list", {
         headers: {
           Authorization: `Bearer ${tokenNoTenant}`,
           "x-tenant-id": "tenant-fake",
@@ -853,7 +863,7 @@ describe("Gateway", () => {
       const env = createMockEnv();
       (env.RATE_LIMITS.get as any).mockResolvedValue("101");
 
-      const req = new Request("https://gateway.integratewise.ai/api/v1/connector/list", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/connector/list", {
         headers: {
           Authorization: `Bearer ${validToken}`,
           "cf-connecting-ip": "1.2.3.4",
@@ -871,7 +881,7 @@ describe("Gateway", () => {
     const testRoute = async (path: string, expectedBinding: string) => {
       mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
       const env = createMockEnv();
-      const req = new Request(`https://gateway.integratewise.ai${path}`, {
+      const req = new Request(`https://gateway.spineworkspace.com${path}`, {
         headers: { Authorization: `Bearer ${validToken}` },
       });
 
@@ -902,8 +912,8 @@ describe("Gateway", () => {
       const env = createMockEnv();
       const supportToken = await signJWT(
         {
-          iss: "https://auth.integratewise.ai",
-          aud: "https://app.integratewise.ai",
+          iss: "https://auth.spineworkspace.com",
+          aud: "https://app.spineworkspace.com",
           sub: "user-1",
           email: "customer@test.com",
           tenant_id: "t1",
@@ -913,7 +923,7 @@ describe("Gateway", () => {
         },
         process.env.OAUTH_PRIVATE_KEY
       );
-      const req = new Request("https://gateway.integratewise.ai/api/v1/support/tickets", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/support/tickets", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${supportToken}`,
@@ -950,7 +960,7 @@ describe("Gateway", () => {
       };
       const env = createMockEnv({ CONNECTOR_SYNC: connectorSync });
       const req = new Request(
-        "https://gateway.integratewise.ai/api/v1/connectors/zendesk/sync-status",
+        "https://gateway.spineworkspace.com/api/v1/connectors/zendesk/sync-status",
         {
           headers: { Authorization: `Bearer ${validToken}` },
         }
@@ -982,7 +992,7 @@ describe("Gateway", () => {
         }),
       });
       const req = new Request(
-        "https://gateway.integratewise.ai/api/v1/connectors/zendesk/sync-status",
+        "https://gateway.spineworkspace.com/api/v1/connectors/zendesk/sync-status",
         {
           headers: { Authorization: `Bearer ${validToken}` },
         }
@@ -1006,7 +1016,7 @@ describe("Gateway", () => {
           "sync:t1:hubspot": JSON.stringify({ provider: "hubspot", status: "syncing" }),
         }),
       });
-      const req = new Request("https://gateway.integratewise.ai/api/v1/connectors/sync-status", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/connectors/sync-status", {
         headers: { Authorization: `Bearer ${validToken}` },
       });
 
@@ -1022,7 +1032,7 @@ describe("Gateway", () => {
     it("forwards unmatched /api/* routes to Hub Controller", async () => {
       mockSupabaseAuth({ id: "user-1" }, { tenant_id: "t1", role: "member" });
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/api/v1/nonexistent", {
+      const req = new Request("https://gateway.spineworkspace.com/api/v1/nonexistent", {
         headers: { Authorization: `Bearer ${validToken}` },
       });
 
@@ -1037,7 +1047,7 @@ describe("Gateway", () => {
   describe("Webhook handling", () => {
     it("should deny webhooks from unknown providers", async () => {
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/webhooks/unknown", {
+      const req = new Request("https://gateway.spineworkspace.com/webhooks/unknown", {
         method: "POST",
         body: "{}",
       });
@@ -1049,7 +1059,7 @@ describe("Gateway", () => {
 
     it("should deny HubSpot webhooks with invalid signature", async () => {
       const env = createMockEnv({ HUBSPOT_WEBHOOK_SECRET: "test-secret" });
-      const req = new Request("https://gateway.integratewise.ai/webhooks/hubspot", {
+      const req = new Request("https://gateway.spineworkspace.com/webhooks/hubspot", {
         method: "POST",
         headers: {
           "x-hubspot-signature-v3": "invalid-sig",
@@ -1066,7 +1076,7 @@ describe("Gateway", () => {
     it("should deny HubSpot webhooks with stale timestamps (>300s)", async () => {
       const env = createMockEnv({ HUBSPOT_WEBHOOK_SECRET: "test-secret" });
       const staleTimestamp = String(Math.floor(Date.now() / 1000) - 600);
-      const req = new Request("https://gateway.integratewise.ai/webhooks/hubspot", {
+      const req = new Request("https://gateway.spineworkspace.com/webhooks/hubspot", {
         method: "POST",
         headers: {
           "x-hubspot-signature-v3": "some-sig",
@@ -1082,7 +1092,7 @@ describe("Gateway", () => {
 
     it("should route billing webhooks to billing service (no external signature check)", async () => {
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/webhooks/billing/stripe", {
+      const req = new Request("https://gateway.spineworkspace.com/webhooks/billing/stripe", {
         method: "POST",
         body: '{"type":"invoice.paid"}',
       });
@@ -1130,7 +1140,7 @@ describe("Gateway", () => {
       };
 
       const res1 = await gateway.fetch(
-        new Request("https://gateway.integratewise.ai/webhooks/github", {
+        new Request("https://gateway.spineworkspace.com/webhooks/github", {
           method: "POST",
           headers,
           body: payload,
@@ -1145,7 +1155,7 @@ describe("Gateway", () => {
       expect(pipelineQueue.send).toHaveBeenCalledTimes(1);
 
       const res2 = await gateway.fetch(
-        new Request("https://gateway.integratewise.ai/webhooks/github", {
+        new Request("https://gateway.spineworkspace.com/webhooks/github", {
           method: "POST",
           headers,
           body: payload,
@@ -1197,7 +1207,7 @@ describe("Gateway", () => {
       });
 
       const res = await gateway.fetch(
-        new Request("https://gateway.integratewise.ai/webhooks/salesforce", {
+        new Request("https://gateway.spineworkspace.com/webhooks/salesforce", {
           method: "POST",
           headers: {
             "x-salesforce-signature": signWebhook("salesforce-secret", payload),
@@ -1217,7 +1227,7 @@ describe("Gateway", () => {
 
     it("should route custom connector webhook providers to CONNECTOR", async () => {
       const env = createMockEnv();
-      const req = new Request("https://gateway.integratewise.ai/webhooks/whatsapp", {
+      const req = new Request("https://gateway.spineworkspace.com/webhooks/whatsapp", {
         method: "POST",
         body: '{"message":"hi"}',
       });

@@ -113,7 +113,7 @@ export function ConnectorsStep({ department, onComplete, onBack }: ConnectorsSte
         {Object.entries(groupedConnectors).map(([category, categoryConnectors]) => (
           <div key={category} className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <Zap className="size-4 text-amber-600" />
+              <Zap className="size-4 text-warning" />
               <span className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                 {category}
               </span>
@@ -141,8 +141,8 @@ export function ConnectorsStep({ department, onComplete, onBack }: ConnectorsSte
                           connector.status === 'active'
                             ? 'bg-primary/15 text-primary'
                             : connector.status === 'connected'
-                              ? 'bg-emerald-500/15 text-emerald-400'
-                              : 'bg-amber-500/15 text-amber-400'
+                              ? 'bg-success/15 text-emerald-400'
+                              : 'bg-warning/15 text-amber-400'
                         }`}
                       >
                         {connector.status}
@@ -170,12 +170,12 @@ export function ConnectorsStep({ department, onComplete, onBack }: ConnectorsSte
         <Card className="border-blue-200/50 bg-blue-50/50">
           <CardContent className="pt-6">
             <div className="flex items-start gap-2">
-              <Plug className="mt-0.5 size-4 text-blue-600" />
+              <Plug className="mt-0.5 size-4 text-primary" />
               <div className="flex flex-col gap-1">
                 <span className="text-sm font-medium text-blue-900">
                   {selected.size} connector{selected.size !== 1 ? 's' : ''} selected
                 </span>
-                <span className="text-xs text-blue-700">
+                <span className="text-xs text-primary">
                   You can add more sources later from the Marketplace without changing the
                   projection model.
                 </span>

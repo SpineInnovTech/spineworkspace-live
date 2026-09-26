@@ -23,7 +23,7 @@
 - **Production Database:** Supabase PostgreSQL (with Cloudflare D1 support)
 - **Auth:** Clerk (primary) with Supabase fallback
 - **Observability:** Full logging pipeline configured
-- **API Gateway:** Cloudflare Workers (mcp.integratewise.ai)
+- **API Gateway:** Cloudflare Workers (mcp.spineworkspace.com)
 
 ---
 
@@ -198,7 +198,7 @@ NEXT_PUBLIC_AI_PROVIDER=claude|gpt|groq
 NEXT_PUBLIC_AGENT_PROVIDER=vercel-ai|langchain
 
 # MCP Configuration
-INTEGRATEWISE_MCP_URL=https://mcp.integratewise.ai
+INTEGRATEWISE_MCP_URL=https://mcp.spineworkspace.com
 INTEGRATEWISE_MCP_TOKEN=<jwt_or_bearer>
 INTEGRATEWISE_TENANT_ID=integratewise
 ```
@@ -336,8 +336,8 @@ vercel list
 ### Services
 
 - **Deployment:** https://v0-integrate-wise-operating-system-9gg7ctap4-integratewize.vercel.app/
-- **MCP Gateway:** https://mcp.integratewise.ai
-- **API Gateway:** https://gateway.integratewise.ai/api/v1
+- **MCP Gateway:** https://mcp.spineworkspace.com
+- **API Gateway:** https://gateway.spineworkspace.com/api/v1
 - **Vercel:** https://vercel.com/integratewises-projects
 
 ---

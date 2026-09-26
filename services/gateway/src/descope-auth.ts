@@ -1,8 +1,12 @@
 /**
  * Descope auth adapter — Gateway backend validation only.
  *
- * Frontend/vis-ui ownership: browser session acquisition is handled elsewhere.
- * This module owns server-side session validation and principal mapping only.
+ * Deny-by-default: authentication does NOT manufacture tenant membership,
+ * workspace authority, or role. A valid token without a trusted tenant
+ * binding returns empty tenantId — never a fabricated tenant from email.
+ *
+ * Customer Zero gets tenantId = "iw-customer-zero" but role is only
+ * assigned when the Descope principal carries explicit roles.
  */
 
 import { isCustomerZeroEmail } from "@integratewise/types";
@@ -36,7 +40,7 @@ export interface MapDescopePrincipalOptions {
   surface: Surface;
   now?: number;
   /** Deployment's Customer Zero domain — defaults to the canonical
-   *  integratewise.ai; other deployments pass their own (env-driven). */
+   *  spineworkspace.com; other deployments pass their own (env-driven). */
   customerZeroDomain?: string;
 }
 
@@ -60,7 +64,8 @@ export function mapDescopePrincipal(
   if (isCustomerZero) {
     tenantId = "iw-customer-zero";
     organizationId = "integratewise";
-    if (!roles.length) roles = ["owner"];
+    // Do NOT auto-assign owner — only use roles the principal actually carries.
+    // If Descope provides no roles, the principal gets no privileges.
   } else if (domain && input.tenants?.length) {
     const matched = input.tenants.find((rawTenant) => {
       if (!rawTenant) return false;
@@ -73,12 +78,11 @@ export function mapDescopePrincipal(
         : matched?.id && matched.id.length > 0
           ? matched.id
           : "";
-    if (!tenantId && email) {
-      tenantId = `tenant-${email.split("@")[0]}`;
-    }
-  } else if (email) {
-    tenantId = `tenant-${email.split("@")[0]}`;
+    // No email-based tenant fabrication. If no trusted tenant binding exists,
+    // tenantId stays empty — the AuthorityResolver will deny.
   }
+  // Non-Customer Zero without tenant bindings: tenantId stays "".
+  // Authentication != tenant membership.
 
   return {
     userId: input.userId || `user-${email?.split("@")[0] ?? "unknown"}`,
@@ -100,7 +104,10 @@ export function classifyTenantFromDescope(email?: string, customerZeroDomain?: s
 } {
   if (!email) return { tenantId: "", roles: [] };
   if (isCustomerZeroEmail(email, { domain: customerZeroDomain })) {
-    return { tenantId: "iw-customer-zero", organizationId: "integratewise", roles: ["owner"] };
+    // Customer Zero: known tenant, but no auto-role from email alone.
+    return { tenantId: "iw-customer-zero", organizationId: "integratewise", roles: [] };
   }
-  return { tenantId: `tenant-${email.split("@")[0]}`, roles: ["member"] };
+  // Non-Customer Zero: no email-based tenant fabrication.
+  // Tenant must come from a trusted Descope tenant binding, not from email.
+  return { tenantId: "", roles: [] };
 }

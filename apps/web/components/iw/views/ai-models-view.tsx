@@ -150,10 +150,10 @@ export function RealAiModelsView() {
                   </div>
                   <div className="flex items-start justify-between">
                     <div>
-                      <div className="text-sm font-medium text-amber-600">Action Execution (Proposals)</div>
+                      <div className="text-sm font-medium text-warning">Action Execution (Proposals)</div>
                       <div className="text-xs text-muted-foreground mt-0.5">Config patches, state mutations</div>
                     </div>
-                    <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/20">Frontier Only</Badge>
+                    <Badge variant="outline" className="bg-warning/10 text-warning border-warning/20">Frontier Only</Badge>
                   </div>
                 </div>
               </CardContent>
@@ -217,9 +217,9 @@ function ModelCard({
           <Badge 
             variant="outline" 
             className={`uppercase tracking-wider text-[10px] font-bold ${
-              status === 'active' ? 'bg-green-500/10 text-green-600 border-green-500/20' : 
-              status === 'standby' ? 'bg-amber-500/10 text-amber-600 border-amber-500/20' : 
-              'bg-blue-500/10 text-blue-600 border-blue-500/20'
+              status === 'active' ? 'bg-success/10 text-success border-success/20' : 
+              status === 'standby' ? 'bg-warning/10 text-warning border-warning/20' : 
+              'bg-primary/10 text-primary border-primary/20'
             }`}
           >
             {status}

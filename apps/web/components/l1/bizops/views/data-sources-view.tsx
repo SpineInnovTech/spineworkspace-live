@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import useSWR from "swr"
@@ -24,37 +26,37 @@ const dataSourcesConfig: Record<string, { name: string; icon: string; color: str
   hubspot: {
     name: "HubSpot CRM",
     icon: "https://www.hubspot.com/favicon.ico",
-    color: "bg-orange-500",
+    color: "bg-warning",
     description: "Sync contacts, companies, and deals",
   },
   pipedrive: {
     name: "Pipedrive",
     icon: "https://www.pipedrive.com/favicon.ico",
-    color: "bg-green-500",
+    color: "bg-success",
     description: "Sync deals and pipeline data",
   },
   razorpay: {
     name: "Razorpay",
     icon: "https://razorpay.com/favicon.ico",
-    color: "bg-blue-500",
+    color: "bg-primary",
     description: "Sync Indian payments data",
   },
   google_sheets: {
     name: "Google Sheets",
     icon: "https://ssl.gstatic.com/docs/spreadsheets/favicon3.ico",
-    color: "bg-green-600",
+    color: "bg-success",
     description: "Import data from spreadsheets",
   },
   google_analytics: {
     name: "Google Analytics",
     icon: "https://www.google.com/analytics/favicon.ico",
-    color: "bg-yellow-500",
+    color: "bg-warning",
     description: "Sync website analytics",
   },
   asana: {
     name: "Asana",
     icon: "https://asana.com/favicon.ico",
-    color: "bg-red-500",
+    color: "bg-danger",
     description: "Sync tasks and projects",
   },
   linkedin: {
@@ -101,13 +103,13 @@ export function DataSourcesView() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "completed":
-        return <CheckCircle2 className="h-4 w-4 text-green-500" />
+        return <CheckCircle2 className="h-4 w-4 text-success" />
       case "failed":
-        return <XCircle className="h-4 w-4 text-red-500" />
+        return <XCircle className="h-4 w-4 text-danger" />
       case "running":
-        return <Loader2 className="h-4 w-4 text-blue-500 animate-spin" />
+        return <Loader2 className="h-4 w-4 text-primary animate-spin" />
       default:
-        return <Clock className="h-4 w-4 text-yellow-500" />
+        return <Clock className="h-4 w-4 text-warning" />
     }
   }
 
@@ -251,7 +253,7 @@ export function DataSourcesView() {
                         })}
                       </p>
                       {log.status === "failed" && log.error_message && (
-                        <p className="text-xs text-red-500 max-w-[200px] truncate">{log.error_message}</p>
+                        <p className="text-xs text-danger max-w-[200px] truncate">{log.error_message}</p>
                       )}
                     </div>
                   </div>

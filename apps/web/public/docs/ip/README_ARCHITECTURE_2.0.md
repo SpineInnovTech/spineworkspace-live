@@ -107,7 +107,7 @@ The Twin **IS:**
 
 **Location:**
 
-- VPS (dev): `twin-runtime.operations.integratewise.ai`
+- VPS (dev): `twin-runtime.operations.spineworkspace.com`
 - CF Worker (prod): `services/twin-orchestrator/`
 
 ---
@@ -205,11 +205,11 @@ Triage Bot → Record outcome
 
 - 20 canonical tools
 - OAuth 2.0 (RS256 JWT)
-- Server: https://mcp.integratewise.ai
+- Server: https://mcp.spineworkspace.com
 
 **ADK (Application Development Kit):**
 
-- REST APIs (gateway.integratewise.ai)
+- REST APIs (gateway.spineworkspace.com)
 - TypeScript SDK (@integratewise/sdk)
 - React hooks (@integratewise/react)
 - Webhooks (webhook-ingress)
@@ -220,11 +220,11 @@ Triage Bot → Record outcome
 
 All interfaces reach the **same Twin Runtime:**
 
-1. **OWUI (Chat)** — twin.integratewise.ai
+1. **OWUI (Chat)** — twin.spineworkspace.com
 2. **Voice (Speak)** — x.ai STT + TTS
-3. **API (Programmatic)** — twin.dev.integratewise.ai/v1/chat/completions
+3. **API (Programmatic)** — twin.dev.spineworkspace.com/v1/chat/completions
 4. **CLI (Terminal)** — iw twin ask "..." (planned)
-5. **Email (Async)** — twin@integratewise.ai (planned)
+5. **Email (Async)** — twin@spineworkspace.com (planned)
 6. **Mobile (App)** — iOS + Android (planned)
 
 ---
@@ -302,7 +302,7 @@ Twin proposes, Governance approves, Act dispatches:
 ### **For AI Agents Connecting via MCP**
 
 1. Read: `MCP_ADK_ROUTING_SPINE_MEMORY_ARCHITECTURE.md`
-2. OAuth: Connect to mcp.integratewise.ai
+2. OAuth: Connect to mcp.spineworkspace.com
 3. Discover: 20 canonical tools
 4. Use: SPINE._, MEMORY._, PROPOSAL._, KB._ tools
 5. Respect: Governance (propose, don't execute)
@@ -358,10 +358,10 @@ Twin proposes, Governance approves, Act dispatches:
 
 ## 🔗 External Resources
 
-- **Live System:** https://twin.operations.integratewise.ai
-- **MCP Server:** https://mcp.integratewise.ai
-- **API Gateway:** https://gateway.integratewise.ai
-- **Docs:** https://docs.integratewise.ai
+- **Live System:** https://twin.operations.spineworkspace.com
+- **MCP Server:** https://mcp.spineworkspace.com
+- **API Gateway:** https://gateway.spineworkspace.com
+- **Docs:** https://docs.spineworkspace.com
 
 ---
 

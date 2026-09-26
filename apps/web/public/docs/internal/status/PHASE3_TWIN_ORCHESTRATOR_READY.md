@@ -167,7 +167,7 @@ wrangler deploy --config services/twin-orchestrator/wrangler.toml --env=""
 ### Step 2: Test Manual Trigger
 
 ```bash
-curl -X POST https://twin.dev.integratewise.ai/v1/twin/observe \
+curl -X POST https://twin.dev.spineworkspace.com/v1/twin/observe \
   -H "x-tenant-id: iw-customer-zero"
 ```
 
@@ -316,7 +316,7 @@ Twin monitors outcomes
 2. **Test Manual Trigger:**
 
    ```bash
-   curl -X POST https://twin.dev.integratewise.ai/v1/twin/observe \
+   curl -X POST https://twin.dev.spineworkspace.com/v1/twin/observe \
      -H "x-tenant-id: iw-customer-zero"
    ```
 

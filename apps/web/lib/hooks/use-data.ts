@@ -11,7 +11,7 @@ import useSWR from "swr";
  * has direct access to the Neon canonical database").
  *
  * Now all hooks go through Next.js API routes which proxy to the
- * Gateway Worker (gateway.dev.integratewise.ai) → D1 Spine cache.
+ * Gateway Worker (gateway.spineworkspace.com) → D1 Spine cache.
  *
  * Entity-typed data (tasks, events, emails, etc.) is fetched via
  * /api/spine/entities?type=<entityType> which returns canonical

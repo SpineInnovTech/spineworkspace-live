@@ -7,7 +7,7 @@
         "scripts/integratewise-mcp-bridge.mjs"
       ],
       "env": {
-        "INTEGRATEWISE_MCP_URL": "https://mcp.integratewise.ai",
+        "INTEGRATEWISE_MCP_URL": "https://mcp.spineworkspace.com",
         "INTEGRATEWISE_TENANT_ID": "integratewise",
         "INTEGRATEWISE_CLIENT_ID": "cursor-iw"
       }
@@ -19,7 +19,7 @@
         "scripts/integratewise-mcp-bridge.mjs"
       ],
       "env": {
-        "INTEGRATEWISE_MCP_URL": "https://mcp.integratewise.ai",
+        "INTEGRATEWISE_MCP_URL": "https://mcp.spineworkspace.com",
         "INTEGRATEWISE_TENANT_ID": "integratewise",
         "INTEGRATEWISE_CLIENT_ID": "cursor-iw"
       }
@@ -38,15 +38,15 @@
     },
     "integratewise-docs": {
       "type": "http",
-      "url": "https://docs.integratewise.ai/mcp"
+      "url": "https://docs.spineworkspace.com/mcp"
     }
   },
   "inputs": [
     {
       "id": "integratewise_mcp_url",
       "type": "promptString",
-      "description": "Optional override for IntegrateWise MCP (leave to use project default https://mcp.integratewise.ai)",
-      "default": "https://mcp.integratewise.ai"
+      "description": "Optional override for IntegrateWise MCP (leave to use project default https://mcp.spineworkspace.com)",
+      "default": "https://mcp.spineworkspace.com"
     },
     {
       "id": "integratewise_tenant_id",

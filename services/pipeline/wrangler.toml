@@ -9,7 +9,7 @@ compatibility_flags = ["nodejs_compat_v2"]
 find_additional_modules = true
 
 # Custom domain for dev
-routes = [{ pattern = "pipeline.dev.integratewise.ai", custom_domain = true }]
+routes = [{ pattern = "pipeline.dev.spineworkspace.com", custom_domain = true }]
 
 # Resolve cross-service imports (normalizer uses hono/zod from outside pipeline dir)
 [alias]
@@ -169,7 +169,7 @@ port = 8794
 
 [env.test]
 name = "pipeline-test"
-routes = [{ pattern = "pipeline.test.integratewise.ai", custom_domain = true }]
+routes = [{ pattern = "pipeline.test.spineworkspace.com", custom_domain = true }]
 
 # [[env.test.secrets_store_secrets]]
 # binding = "FORTRESS_DATABASE_URL"
@@ -293,7 +293,7 @@ id = "18f20cce477a4e92a6be398074d21449"
 
 [env.prod]
 name = "pipeline-prod"
-routes = [{ pattern = "pipeline.integratewise.ai", custom_domain = true }]
+routes = [{ pattern = "pipeline.spineworkspace.com", custom_domain = true }]
 
 # [[env.prod.secrets_store_secrets]]
 # binding = "FORTRESS_DATABASE_URL"

@@ -421,7 +421,7 @@ USER (L1)                  AI (L3)                  SYSTEM
 DEV (Localhost)                TEST (Staging)              PROD (Live)
 ──────────────               ──────────────                ──────────
 pnpm dev                     staging.                      app.
-localhost:3333               integratewise.ai              integratewise.ai
+localhost:3333               spineworkspace.com              spineworkspace.com
 │                            │                            │
 ├─ Local D1 mock             ├─ Cloudflare D1              ├─ Cloudflare D1
 ├─ Local Supabase            ├─ Supabase                   ├─ Supabase

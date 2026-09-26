@@ -9,11 +9,11 @@ export const CUSTOMER_ZERO_TENANT_ID = "iw-customer-zero";
 /** Legacy alias — gateway/frontend previously used this id. */
 export const CUSTOMER_ZERO_LEGACY_TENANT_ID = "tenant-iw-101";
 
-export const CUSTOMER_ZERO_DOMAIN = "integratewise.ai";
+export const CUSTOMER_ZERO_DOMAIN = "spineworkspace.com";
 
 export const CUSTOMER_ZERO_FOUNDER_EMAILS = [
-  "nirmal@integratewise.ai",
-  "connect@integratewise.ai",
+  "nirmal@spineworkspace.com",
+  "connect@spineworkspace.com",
   "founder@spineworkspace.com",
 ] as const;
 

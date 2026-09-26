@@ -23,7 +23,7 @@
 - `UnifiedShell` → `useRBAC` hook → Supabase `profiles` table lookup → Domain shell injection
 - `TenantProvider` → fetches `/api/tenant/context`
 - `middleware.ts` → catches ALL non-public routes, requires Supabase auth session
-- Auth login at `/auth/login` using `auth-client.ts` → Cloudflare Auth Worker at `auth.integratewise.ai`
+- Auth login at `/auth/login` using `auth-client.ts` → Cloudflare Auth Worker at `auth.spineworkspace.com`
 
 **V2** (Kimi's commit `bffe6a2`) added 16 standalone pages using a simple `DashboardLayout`. These pages:
 
@@ -41,7 +41,7 @@ The `middleware.ts` from V1 intercepts ALL routes and redirects unauthenticated 
 - **No SQL schema** in Supabase — `profiles`, `tenants`, `roles`, `health_check` tables don't exist
 - **No `/api/tenant/context`** route returning tenant data
 - **No `exec_sql` RPC** stored procedure in Supabase
-- **Auth worker** at `auth.integratewise.ai` is not deployed (V1's auth-client.ts points there)
+- **Auth worker** at `auth.spineworkspace.com` is not deployed (V1's auth-client.ts points there)
 - **27 Cloudflare Workers** referenced in docs — none deployed
 
 ---

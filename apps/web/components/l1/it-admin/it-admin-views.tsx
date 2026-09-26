@@ -58,8 +58,8 @@ export function SystemsView() {
                 <div className="font-semibold text-sm mb-2">{fleet.type}</div>
                 <div className="text-2xl font-bold">{fleet.count}</div>
                 <div className="mt-2 flex items-center gap-4 text-xs">
-                  <div className="flex items-center text-emerald-600"><CheckCircle2 className="h-3 w-3 mr-1"/> {fleet.compliant}</div>
-                  {fleet.vulnerable > 0 && <div className="flex items-center text-red-600"><ShieldAlert className="h-3 w-3 mr-1"/> {fleet.vulnerable}</div>}
+                  <div className="flex items-center text-success"><CheckCircle2 className="h-3 w-3 mr-1"/> {fleet.compliant}</div>
+                  {fleet.vulnerable > 0 && <div className="flex items-center text-danger"><ShieldAlert className="h-3 w-3 mr-1"/> {fleet.vulnerable}</div>}
                 </div>
               </CardContent>
             </Card>
@@ -107,9 +107,9 @@ export function SystemsView() {
                         </td>
                         <td className="px-6 py-4">
                           {dev.status === 'compliant' ? (
-                            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200">Compliant</Badge>
+                            <Badge variant="outline" className="bg-emerald-50 text-success border-emerald-200">Compliant</Badge>
                           ) : (
-                            <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">Vulnerable</Badge>
+                            <Badge variant="outline" className="bg-red-50 text-danger border-red-200">Vulnerable</Badge>
                           )}
                         </td>
                       </tr>

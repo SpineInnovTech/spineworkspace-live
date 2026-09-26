@@ -1,1 +1,1 @@
-export { FeaturesView } from "@/components/l1/product-engineering/views/features-view";
+export { ProductsView as FeaturesView } from "@/components/l1/product-engineering/views/features-view";

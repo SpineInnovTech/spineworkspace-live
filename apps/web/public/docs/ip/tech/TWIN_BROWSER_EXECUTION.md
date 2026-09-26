@@ -178,7 +178,7 @@ VPS (187.127.166.105)
 ├─ Docker: Open WebUI (Twin UI)
 ├─ Docker: LiteLLM
 ├─ Docker: Playwright/Puppeteer Agent  ← NEW
-└─ Cloudflare Tunnel → browser-agent.operations.integratewise.ai
+└─ Cloudflare Tunnel → browser-agent.operations.spineworkspace.com
 ```
 
 **Implementation:**
@@ -411,7 +411,7 @@ async function coordinateApprovedActions(env: Env, tenantId: string) {
       // Route to browser agent based on method
       const agentUrl =
         proposal.target.method === "vps_playwright"
-          ? "https://browser-agent.operations.integratewise.ai/v1/execute"
+          ? "https://browser-agent.operations.spineworkspace.com/v1/execute"
           : "https://browser-agent.connect-a1b.workers.dev/v1/execute";
 
       const response = await fetch(agentUrl, {
@@ -479,7 +479,7 @@ async function monitorOutcomes(env: Env, tenantId: string) {
 2. Dockerfile with Playwright + dependencies
 3. Express API: POST `/v1/execute` (steps, session management)
 4. Docker Compose: Add browser-agent service
-5. Cloudflare Tunnel: Expose as `browser-agent.operations.integratewise.ai`
+5. Cloudflare Tunnel: Expose as `browser-agent.operations.spineworkspace.com`
 6. Session store: Redis/SQLite for browser contexts
 7. Screenshot storage: Local filesystem or R2
 
@@ -506,7 +506,7 @@ async function monitorOutcomes(env: Env, tenantId: string) {
 
 **Deliverables:**
 
-- `browser-agent.dev.integratewise.ai`
+- `browser-agent.dev.spineworkspace.com`
 - POST `/v1/execute` (simpler than VPS agent)
 - Max 10s execution time
 - No session persistence

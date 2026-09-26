@@ -87,9 +87,9 @@ const KIND_META: Record<
   TwinObservation["kind"],
   { icon: typeof Activity; label: string; color: string }
 > = {
-  signal: { icon: AlertTriangle, label: "Signal", color: "text-amber-400" },
+  signal: { icon: AlertTriangle, label: "Signal", color: "text-warning" },
   recommendation: { icon: Lightbulb, label: "Recommendation", color: "text-primary" },
-  evidence: { icon: Activity, label: "Evidence", color: "text-blue-400" },
+  evidence: { icon: Activity, label: "Evidence", color: "text-primary" },
 };
 
 export function WorkspaceTwinPanel({ className }: { className?: string }) {

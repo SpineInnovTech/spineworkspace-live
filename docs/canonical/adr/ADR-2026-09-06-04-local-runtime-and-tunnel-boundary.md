@@ -38,7 +38,7 @@ OmniRoute Local (127.0.0.1:20128)                     remote agent runners
 local MCP clients · dev agents                        cloud workflows · CI
       └──────────── secure tunnel / private link ───────────┘
                                  ▼
-                   mcp.integratewise.ai / API gateway
+                   mcp.spineworkspace.com / API gateway
 ```
 
 ## Local runtime responsibilities
@@ -58,7 +58,7 @@ private deployed runtime with no public inbound port.
 
 **Not appropriate:** permanently exposing a developer laptop as production infrastructure;
 publishing the local dashboard; exposing generic runtime administration tools to customers; using an
-ephemeral `trycloudflare.com` URL as the durable endpoint for `mcp.integratewise.ai`; treating tunnel
+ephemeral `trycloudflare.com` URL as the durable endpoint for `mcp.spineworkspace.com`; treating tunnel
 access as a substitute for tenant authorization, business policy, or governed action controls.
 
 ## Production cloud pattern
@@ -70,7 +70,7 @@ Stable owned edge endpoint; runtime origin stays private. Use a **named** remote
 Cloud agent / client
    │ HTTPS + identity token
    ▼
-mcp.integratewise.ai        ← Cloudflare Access / WAF / rate limits
+mcp.spineworkspace.com        ← Cloudflare Access / WAF / rate limits
    │ named Cloudflare Tunnel or private network
    ▼
 IntegrateWise-owned runtime service

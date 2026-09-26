@@ -992,7 +992,7 @@ Now I have all the data needed to compile a comprehensive structured summary. He
 | Service | `BFF` -> `integratewise-bff` | |
 | Service | `CONNECTOR` -> `integratewise-connector` | |
 | Service | `FOLDER_WATCHER` -> `integratewise-folder-watcher` | |
-| Custom Domain | `ingress.integratewise.ai` | |
+| Custom Domain | `ingress.spineworkspace.com` | |
 
 ---
 
@@ -1509,7 +1509,7 @@ Now I have enough information to provide a comprehensive structured report. Here
 
 The Gateway is the **sole entry point** for all external requests. It operates across three hostname patterns:
 
-#### Hostname: `auth.integratewise.ai` (Authorization Server)
+#### Hostname: `auth.spineworkspace.com` (Authorization Server)
 | Path | Method | Purpose |
 |------|--------|---------|
 | `/.well-known/oauth-authorization-server` | GET | OAuth metadata discovery |
@@ -1519,7 +1519,7 @@ The Gateway is the **sole entry point** for all external requests. It operates a
 | `/oauth/authorize/confirm` | POST | Handle consent form submission |
 | `/oauth/token` | POST | Token exchange (authorization_code or client_credentials) |
 
-#### Hostname: `mcp.integratewise.ai` (Protected Resource Server)
+#### Hostname: `mcp.spineworkspace.com` (Protected Resource Server)
 | Path | Method | Purpose |
 |------|--------|---------|
 | `/.well-known/oauth-protected-resource` | GET | Resource metadata |
@@ -1635,7 +1635,7 @@ Extract email from JWT payload
 ↓
 Domain matching:
 
-- integratewise.ai domain → auto-assign tenant (tenant-iw-101)
+- spineworkspace.com domain → auto-assign tenant (tenant-iw-101)
 - External domain → query Supabase profiles table
   ↓
   Inject headers: x-tenant-id, x-user-id, x-user-role, x-org-id, x-team-id, x-user-email
@@ -1647,7 +1647,7 @@ Domain matching:
 ### 2.2 IntegrateWise OAuth 2.0 (MCP Clients)
 ```
 
-Client → auth.integratewise.ai/.well-known/oauth-authorization-server
+Client → auth.spineworkspace.com/.well-known/oauth-authorization-server
 ↓
 Authorization Code Flow:
 
@@ -1662,7 +1662,7 @@ Client Credentials Flow:
    ↓
    JWT contains: iss, aud, sub, tenant_id, role, scope, exp
    ↓
-   Client uses JWT → mcp.integratewise.ai (Bearer token)
+   Client uses JWT → mcp.spineworkspace.com (Bearer token)
    ↓
    Gateway validates JWT signature and audience
    ↓
@@ -1935,8 +1935,8 @@ Based on thorough analysis of the actual codebase, here is the **real system con
 ```
                         ┌─────────────────────────────────────┐
                         │         GATEWAY (auth+api+admin)      │
-                        │  • auth.integratewise.ai (OAuth2)     │
-                        │  • mcp.integratewise.ai (MCP+JWT)     │
+                        │  • auth.spineworkspace.com (OAuth2)     │
+                        │  • mcp.spineworkspace.com (MCP+JWT)     │
                         │  • Main domain (REST API)             │
                         │  • JWT validation, tenant isolation    │
                         │  • Rate limiting (KV-based)           │
@@ -2127,7 +2127,7 @@ Gateway verifies JWT against Cloudflare JWKS certs
 Extract email from JWT payload
     ↓
 Domain matching:
-    - integratewise.ai domain → auto-assign tenant (tenant-iw-101)
+    - spineworkspace.com domain → auto-assign tenant (tenant-iw-101)
     - External domain → query Supabase profiles table
     ↓
 Inject headers: x-tenant-id, x-user-id, x-user-role, x-org-id, x-team-id, x-user-email
@@ -2138,7 +2138,7 @@ Route to downstream service
 ### 2. IntegrateWise OAuth 2.0 (MCP Clients)
 
 ```
-Client → auth.integratewise.ai/.well-known/oauth-authorization-server
+Client → auth.spineworkspace.com/.well-known/oauth-authorization-server
     ↓
 Authorization Code Flow:
     1. Client → /oauth/authorize (consent form)
@@ -2151,7 +2151,7 @@ Client Credentials Flow:
     ↓
 JWT contains: iss, aud, sub, tenant_id, role, scope, exp
     ↓
-Client uses JWT → mcp.integratewise.ai (Bearer token)
+Client uses JWT → mcp.spineworkspace.com (Bearer token)
     ↓
 Gateway validates JWT signature and audience
     ↓

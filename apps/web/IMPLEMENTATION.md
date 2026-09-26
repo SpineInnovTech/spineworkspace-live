@@ -177,7 +177,7 @@ Memory promotion (Platform)
 For local development, create `.env.local`:
 
 ```env
-NEXT_PUBLIC_MCP_POOL_URL=https://mcp.integratewise.ai
+NEXT_PUBLIC_MCP_POOL_URL=https://mcp.spineworkspace.com
 NEXT_PUBLIC_TENANT_ID=iw-customer-zero
 NEXT_PUBLIC_USER_ID=user-123
 

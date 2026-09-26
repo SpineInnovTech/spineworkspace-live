@@ -304,7 +304,7 @@ PREREQUISITE: NANGO_SECRET_KEY added to Cloudflare Secrets Store
 
 NANGO DASHBOARD:
   Configure integrations: hubspot, jira (minimum for demo)
-  Set webhook URL: https://gateway.integratewise.ai/nango/webhook
+  Set webhook URL: https://gateway.spineworkspace.com/nango/webhook
   Connection ID pattern: tenant_id
 
 VERIFICATION:
@@ -401,7 +401,7 @@ STEP 8: R2 backup
 ✗ Frontend development (separate PRD: IW_FRONTEND_ARCHITECTURE.md)
 ✗ External LLM MCP access (Phase 2)
 ✗ Subscription/payment wiring (Phase 2)
-✗ mcp.integratewise.ai DNS setup (after memory loop verified)
+✗ mcp.spineworkspace.com DNS setup (after memory loop verified)
 ✗ Agent token issuance for Gemini/Claude/ChatGPT (after MCP DNS)
 ✗ Advanced chunking strategy (DOC-09 §5.1 — can iterate after basic works)
 ✗ Docs publication pipeline (Connection 5 — after memory loop)

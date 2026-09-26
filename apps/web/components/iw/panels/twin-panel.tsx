@@ -1,5 +1,7 @@
 'use client'
 
+
+import { ShieldAlert } from 'lucide-react';
 import * as React from 'react'
 import {
   AlertTriangle,
@@ -57,8 +59,8 @@ const TONE_STYLES = {
   },
   insight: {
     icon: Lightbulb,
-    className: 'border-amber-500/30 bg-amber-500/5 text-amber-600',
-    badge: 'border-amber-500/40 text-amber-600 bg-amber-500/10',
+    className: 'border-warning/30 bg-warning/5 text-warning',
+    badge: 'border-warning/40 text-warning bg-warning/10',
   },
 } as const
 
@@ -82,17 +84,17 @@ function SuggestionCard({
           <Icon className="size-4 shrink-0" aria-hidden="true" />
           <span className="text-sm font-semibold tracking-tight leading-none text-foreground">{suggestion.title}</span>
         </div>
-        <Badge variant="outline" className={cn('text-[9px] uppercase tracking-widest px-1.5 py-0.5 font-bold', styles.badge)}>
+        <Badge variant="outline" className={cn('text-[10px] px-2 py-0.5 font-medium', styles.badge)}>
           {suggestion.tone}
         </Badge>
       </div>
       <p className="text-xs text-muted-foreground leading-relaxed">{suggestion.detail}</p>
       <div className="flex items-center justify-between gap-2 mt-1">
-        <span className="text-[10px] text-muted-foreground truncate uppercase tracking-wide font-medium">
+        <span className="text-xs text-muted-foreground truncate">
           {suggestion.entityName} · {suggestion.source}
         </span>
         {suggestion.capability ? (
-          <Button size="sm" className="h-7 px-3 text-[10px] gap-1.5 uppercase font-bold tracking-wider rounded-full" onClick={onApply}>
+          <Button size="sm" className="h-7 px-3 text-xs gap-1.5 font-medium rounded-md" onClick={onApply}>
             Approve
             <ChevronRight className="size-3" aria-hidden="true" />
           </Button>
@@ -137,7 +139,7 @@ function ChatMessage({ message }: { message: TwinMessage }) {
           </div>
           <div className="text-[11px] text-muted-foreground leading-relaxed">{message.action.description}</div>
           <div className="mt-1 pt-2 border-t border-primary/10 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider">
-            <span className="text-amber-600 flex items-center gap-1.5">
+            <span className="text-warning flex items-center gap-1.5">
               <Workflow className="h-3 w-3" />
               {message.action.status}
             </span>

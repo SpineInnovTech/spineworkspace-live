@@ -9,8 +9,8 @@
 - `pnpm-workspace.yaml` scope: `services/*`, `packages/*`, `packages/connectors/*`, `apps/*`
 - Root `package.json` scripts: `turbo build/test/dev/typecheck/lint`, plus deploy scripts for Cloudflare Workers
 - Deploy target split:
-  - Marketing site → `integratewise.ai` via Cloudflare Pages from `apps/web/dist`
-  - App platform → `app.integratewise.ai` on Vercel project `wise-e0bb3bfe`
+  - Marketing site → `spineworkspace.com` via Cloudflare Pages from `apps/web/dist`
+  - App platform → `app.spineworkspace.com` on Vercel project `wise-e0bb3bfe`
   - Worker services → Cloudflare Workers via wrangler
 
 ## 2. Workspace Packages

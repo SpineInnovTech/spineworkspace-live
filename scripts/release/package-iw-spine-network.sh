@@ -50,7 +50,7 @@ cat > "$RELEASE_DIR/MANIFEST.json" <<EOF
     "mcp-server": {
       "path": "mcp-server",
       "files": ["mcp-manifest.json"],
-      "endpoint": "https://mcp.integratewise.ai/mcp/v1"
+      "endpoint": "https://mcp.spineworkspace.com/mcp/v1"
     },
     "js-sdk": {
       "path": "js-sdk",
@@ -67,8 +67,8 @@ cat > "$RELEASE_DIR/MANIFEST.json" <<EOF
   },
   "authentication": {
     "method": "oauth2",
-    "authorization_url": "https://auth.integratewise.ai/oauth/authorize",
-    "token_url": "https://auth.integratewise.ai/oauth/token",
+    "authorization_url": "https://auth.spineworkspace.com/oauth/authorize",
+    "token_url": "https://auth.spineworkspace.com/oauth/token",
     "scopes": [
       "spine:read",
       "spine:write",
@@ -81,10 +81,10 @@ cat > "$RELEASE_DIR/MANIFEST.json" <<EOF
     ]
   },
   "endpoints": {
-    "api_base": "https://api.integratewise.ai",
-    "mcp_endpoint": "https://mcp.integratewise.ai/mcp/v1",
-    "ai_gateway": "https://gateway.integratewise.ai",
-    "docs": "https://docs.integratewise.ai/sdk"
+    "api_base": "https://api.spineworkspace.com",
+    "mcp_endpoint": "https://mcp.spineworkspace.com/mcp/v1",
+    "ai_gateway": "https://gateway.spineworkspace.com",
+    "docs": "https://docs.spineworkspace.com/sdk"
   }
 }
 EOF

@@ -145,7 +145,7 @@ Every entity preserves its origin:
 
 ### MCP Endpoint in IntegrateWise
 
-**Deployed endpoint:** `https://mcp.integratewise.ai` (live June 9, 2026)
+**Deployed endpoint:** `https://mcp.spineworkspace.com` (live June 9, 2026)
 
 **Authentication:** OAuth 2.0 RS256 JWT (scope-bound)
 
@@ -165,7 +165,7 @@ Every entity preserves its origin:
 ```
 AI Client (Notion / Claude)
     │
-    ├─ Discover MCP tools at mcp.integratewise.ai
+    ├─ Discover MCP tools at mcp.spineworkspace.com
     ├─ Authenticate with OAuth JWT
     └─ Call tool (e.g., kb.search)
          │
@@ -306,7 +306,7 @@ Agent A receives result from Spine Cache
   agent_name: "Cloudflare Intelligence Agent",
   runtime: "cloudflare_do",
   capabilities: ["coda_write", "hubspot_update", "memory_propose"],
-  endpoint: "https://cf-agent.integratewise.ai/invoke",
+  endpoint: "https://cf-agent.spineworkspace.com/invoke",
   status: "active",
   tenant_id: "tenant_acme",
   updated_at: "2026-06-19T14:35:00Z",
@@ -410,7 +410,7 @@ Each agent: Process independently, write result to own state
 ```
 External AI Client (Claude, ChatGPT, Notion)
     │
-    └─ Connect to mcp.integratewise.ai
+    └─ Connect to mcp.spineworkspace.com
          │
          ├─ WebSocket (real-time streaming) OR
          └─ HTTP/SSE (request-response)
@@ -640,7 +640,7 @@ WHERE tenant_id = ? AND org_id = ? -- RLS enforces
 Token payload:
 {
   "sub": "user_abc123",
-  "aud": "mcp.integratewise.ai",
+  "aud": "mcp.spineworkspace.com",
   "scope": ["kb:read", "memory:propose"],
   "tenant_id": "tenant_acme",
   "iat": 1718819400,
@@ -676,8 +676,8 @@ Token payload:
 | Environment | Agents             | Spine      | MCP                       | Governance     |
 | ----------- | ------------------ | ---------- | ------------------------- | -------------- |
 | **dev**     | Local + Cloudflare | D1 dev DB  | localhost MCP             | Auto-approve   |
-| **test**    | Cloudflare staging | D1 test DB | test.mcp.integratewise.ai | HITL simulated |
-| **prod**    | Cloudflare prod    | D1 prod DB | mcp.integratewise.ai      | HITL real      |
+| **test**    | Cloudflare staging | D1 test DB | test.mcp.spineworkspace.com | HITL simulated |
+| **prod**    | Cloudflare prod    | D1 prod DB | mcp.spineworkspace.com      | HITL real      |
 
 ### Monitoring & Observability
 

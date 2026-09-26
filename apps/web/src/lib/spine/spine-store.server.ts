@@ -3,7 +3,7 @@ import "server-only";
 /**
  * SpineStore — provider-agnostic platform contract for the canonical Spine.
  *
- * ALL requests route through the Gateway (gateway.integratewise.ai).
+ * ALL requests route through the Gateway (gateway.spineworkspace.com).
  * NEVER direct database access — that's the platform boundary.
  *
  * Frozen laws honored here:
@@ -12,7 +12,7 @@ import "server-only";
  * - Every meaningful mutation records provenance via spine_events.
  */
 
-const GATEWAY_URL = process.env.NEXT_PUBLIC_IW_API_URL || "https://gateway.integratewise.ai";
+const GATEWAY_URL = process.env.NEXT_PUBLIC_IW_API_URL || "https://gateway.spineworkspace.com";
 
 async function gatewayFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const url = `${GATEWAY_URL}${path}`;

@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import { Badge } from "@/components/ui/badge"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Button } from "@/components/ui/button"
@@ -153,8 +155,8 @@ export function BrainstormingView() {
       <div className="grid grid-cols-3 gap-4">
         <Card className="hover:border-violet-500/50 transition-colors cursor-pointer">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
-              <CheckCircle2 className="h-5 w-5 text-blue-500" />
+            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <CheckCircle2 className="h-5 w-5 text-primary" />
             </div>
             <div>
               <div className="font-medium">Tasks</div>
@@ -164,8 +166,8 @@ export function BrainstormingView() {
         </Card>
         <Card className="hover:border-violet-500/50 transition-colors cursor-pointer">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-              <BookOpen className="h-5 w-5 text-amber-500" />
+            <div className="h-10 w-10 rounded-lg bg-warning/10 flex items-center justify-center">
+              <BookOpen className="h-5 w-5 text-warning" />
             </div>
             <div>
               <div className="font-medium">Knowledge Hub</div>
@@ -175,8 +177,8 @@ export function BrainstormingView() {
         </Card>
         <Card className="hover:border-violet-500/50 transition-colors cursor-pointer">
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-              <Plug className="h-5 w-5 text-emerald-500" />
+            <div className="h-10 w-10 rounded-lg bg-success/10 flex items-center justify-center">
+              <Plug className="h-5 w-5 text-success" />
             </div>
             <div>
               <div className="font-medium">Connected Apps</div>
@@ -192,7 +194,7 @@ export function BrainstormingView() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Zap className="h-5 w-5 text-yellow-500" />
+                <Zap className="h-5 w-5 text-warning" />
                 <CardTitle>Today's AI Insights</CardTitle>
               </div>
               <Badge variant="outline">{dailyInsights.insight_date}</Badge>
@@ -226,7 +228,7 @@ export function BrainstormingView() {
                 <ul className="space-y-1">
                   {dailyInsights.key_actions.map((action: string, i: number) => (
                     <li key={i} className="flex items-start gap-2 text-sm">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-yellow-500" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-warning" />
                       <span>{action}</span>
                     </li>
                   ))}
@@ -272,7 +274,7 @@ export function BrainstormingView() {
                         <CardTitle className="text-base">{session.title}</CardTitle>
                         <CardDescription className="mt-1">{session.description}</CardDescription>
                       </div>
-                      <Lightbulb className="h-5 w-5 text-yellow-500" />
+                      <Lightbulb className="h-5 w-5 text-warning" />
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-3">
@@ -412,7 +414,7 @@ export function BrainstormingView() {
                   <ul className="space-y-1">
                     {selectedSession.key_insights.map((insight: string, i: number) => (
                       <li key={i} className="flex items-start gap-2 text-sm">
-                        <Lightbulb className="mt-0.5 h-4 w-4 flex-shrink-0 text-yellow-500" />
+                        <Lightbulb className="mt-0.5 h-4 w-4 flex-shrink-0 text-warning" />
                         <span>{insight}</span>
                       </li>
                     ))}
@@ -426,7 +428,7 @@ export function BrainstormingView() {
                   <ul className="space-y-1">
                     {selectedSession.action_items.map((action: string, i: number) => (
                       <li key={i} className="flex items-start gap-2 text-sm">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-500" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-success" />
                         <span>{action}</span>
                       </li>
                     ))}

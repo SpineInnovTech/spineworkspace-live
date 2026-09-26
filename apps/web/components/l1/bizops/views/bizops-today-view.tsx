@@ -145,7 +145,7 @@ export function BizOpsTodayView() {
     day: "numeric",
   });
 
-  const metricsData = [
+  const metricsData: { icon: any; value: number | string; label: string; color: string }[] = [
     {
       icon: Briefcase,
       value: activeProjects.length || counts.project || 0,

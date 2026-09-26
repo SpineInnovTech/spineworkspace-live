@@ -5,7 +5,7 @@
  *
  * Usage:
  *   npx iw-spine-network
- *   iw-spine-mcp --gateway-url https://gateway.integratewise.ai --api-key YOUR_KEY
+ *   iw-spine-mcp --gateway-url https://gateway.spineworkspace.com --api-key YOUR_KEY
  */
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -17,7 +17,7 @@ async function main() {
   const gatewayUrl =
     args.find((_, i, a) => a[i - 1] === "--gateway-url") ||
     process.env.IW_GATEWAY_URL ||
-    "https://gateway.integratewise.ai";
+    "https://gateway.spineworkspace.com";
 
   const apiKey = args.find((_, i, a) => a[i - 1] === "--api-key") || process.env.IW_API_KEY;
 

@@ -41,11 +41,11 @@ export function PartnershipsView() {
     limit: 200,
   });
 
-  const partners = batch.partner ?? [];
-  const coSellOpps = batch.co_sell_opportunity ?? [];
-  const ecosystemMaps = batch.ecosystem_map ?? [];
-  const partnerMetrics = batch.partner_metric ?? [];
-  const alliances = batch.alliance ?? [];
+  const partners = (batch.partner ?? []) as any[];
+  const coSellOpps = (batch.co_sell_opportunity ?? []) as any[];
+  const ecosystemMaps = (batch.ecosystem_map ?? []) as any[];
+  const partnerMetrics = (batch.partner_metric ?? []) as any[];
+  const alliances = (batch.alliance ?? []) as any[];
 
   const activePartners = partners.filter(
     (p: any) => p.status === "active" || p.status === "engaged"
@@ -55,7 +55,7 @@ export function PartnershipsView() {
   );
   const wonCoSell = coSellOpps.filter((o: any) => o.status === "won" || o.status === "closed_won");
 
-  const totalPartnerRevenue = coSellOpps.reduce(
+  const totalPartnerRevenue: number = coSellOpps.reduce(
     (s: number, o: any) => s + (o.value || o.amount || 0),
     0
   );

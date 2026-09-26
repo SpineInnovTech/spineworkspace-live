@@ -192,14 +192,14 @@ export function PlatformExplorer() {
               <h3 className="font-semibold">Gateway Base URL</h3>
               <div className="flex items-center gap-2">
                 <code className="flex-1 bg-background p-3 rounded border text-sm">
-                  https://gateway.dev.integratewise.ai
+                  https://gateway.spineworkspace.com
                 </code>
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => copyToClipboard("https://gateway.dev.integratewise.ai")}
+                  onClick={() => copyToClipboard("https://gateway.spineworkspace.com")}
                 >
-                  {copied === "https://gateway.dev.integratewise.ai" ? (
+                  {copied === "https://gateway.spineworkspace.com" ? (
                     <CheckCircle2 className="w-4 h-4" />
                   ) : (
                     <Copy className="w-4 h-4" />

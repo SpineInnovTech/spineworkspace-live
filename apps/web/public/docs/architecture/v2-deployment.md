@@ -1170,8 +1170,8 @@ jobs:
 
       - name: Verify health
         run: |
-          curl -sf https://${{ matrix.service }}.integratewise.ai/health || \
-          curl -sf https://${{ matrix.service }}-staging.integratewise.ai/health || \
+          curl -sf https://${{ matrix.service }}.spineworkspace.com/health || \
+          curl -sf https://${{ matrix.service }}-staging.spineworkspace.com/health || \
           echo "Health check endpoint not yet exposed"
 
   # ── Stage 3: Post-Deploy E2E ──

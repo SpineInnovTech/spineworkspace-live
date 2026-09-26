@@ -302,7 +302,7 @@ Revalidate on focus + reconnect. Dedupe within 2s. Retry failed requests 3×. Te
 
 ```typescript
 // lib/websocket.ts — connect to the tenant Durable Object; invalidate SWR caches on push
-this.ws = new WebSocket(`wss://gateway.integratewise.ai/ws/${tenantId}?token=${token}`);
+this.ws = new WebSocket(`wss://gateway.spineworkspace.com/ws/${tenantId}?token=${token}`);
 // signal:new → mutate('/api/v1/signals') + toast
 // proposal:created → mutate('/api/v1/proposals') + toast
 // execution:completed → mutate('/api/v1/executions') + toast.success
@@ -355,8 +355,8 @@ Developer Push → GitHub Actions
 
 ```bash
 # .env.local (development)
-NEXT_PUBLIC_GATEWAY_URL=https://gateway.integratewise.ai
-NEXT_PUBLIC_WS_URL=wss://gateway.integratewise.ai/ws
+NEXT_PUBLIC_GATEWAY_URL=https://gateway.spineworkspace.com
+NEXT_PUBLIC_WS_URL=wss://gateway.spineworkspace.com/ws
 NEXT_PUBLIC_APP_VERSION=3.7.0
 ```
 
@@ -463,6 +463,6 @@ _This document is the canonical frontend architecture of IntegrateWise v3.7. It 
 - **Auth token transport:** the running app stores the gateway RS256 JWT in `localStorage` (`iw_at`)
   and sends it as a `Bearer` header (see `apps/web/src/lib/auth-manager.ts`); this doc's httpOnly-cookie
   model is the target.
-- **Gateway base URL:** dev points at `gateway.dev.integratewise.ai` via `apps/web/.env.local`.
+- **Gateway base URL:** dev points at `gateway.dev.spineworkspace.com` via `apps/web/.env.local`.
 - **Onboarding flow** matches `OnboardingFlow.tsx` (Welcome → Profile → Goals → Connectors → AILoader →
   WorkplaceLoading → workspace).

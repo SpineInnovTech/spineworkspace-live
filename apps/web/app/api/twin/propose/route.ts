@@ -21,7 +21,7 @@ const GATEWAY_URL =
   process.env.IW_GATEWAY_URL ||
   process.env.GATEWAY_URL ||
   process.env.NEXT_PUBLIC_IW_API_URL ||
-  "https://gateway.dev.integratewise.ai";
+  "https://gateway.spineworkspace.com";
 
 export async function POST(request: NextRequest) {
   const bearer = bearerFromRequestHeaders(request.headers);

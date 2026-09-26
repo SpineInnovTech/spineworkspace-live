@@ -24,7 +24,7 @@
   - MCP is the interface.
   - Continuity Bridge is the composed product.
   - Internal access via `continuity-tool-server`.
-  - External access via `mcp.integratewise.ai`.
+  - External access via `mcp.spineworkspace.com`.
 - Clarified ADK placement above Gateway:
   - Stateless capability resolution only.
   - No tenant access. No data access. No I/O before Gateway authorization.
@@ -112,7 +112,7 @@ different directions of the same pipe.
 > `services/pipeline` and the Spine Cache. So "the LLM reads via MCP" (this doc)
 > and "the Twin reads via the IW Continuity Bridge" (`ARCHITECTURE_AND_DATA_FLOW.md`)
 > are the same statement at two levels of zoom: MCP is the _interface_, the
-> Continuity Bridge is the _composed product_. The public `mcp.integratewise.ai`
+> Continuity Bridge is the _composed product_. The public `mcp.spineworkspace.com`
 > endpoint is the same interface exposed to **external** agents (Claude, ChatGPT)
 > that live outside the Bridge.
 
@@ -128,9 +128,9 @@ The product is the IW Continuity Bridge. MCP is the _internal interface_ the
 Bridge exposes; it is not a separate product. The Twin reaches this interface
 through its `continuity-tool-server`, which is the Twin's MCP/Session client into
 the Bridge (`continuity-tool-server → pipeline → Spine Cache`). The public
-endpoint `mcp.integratewise.ai` is the _same interface_ exposed to EXTERNAL
+endpoint `mcp.spineworkspace.com` is the _same interface_ exposed to EXTERNAL
 agents (Claude, ChatGPT). So: Twin → Continuity Bridge (internal MCP/Session
-channel); external agents → `mcp.integratewise.ai` (public MCP). One interface,
+channel); external agents → `mcp.spineworkspace.com` (public MCP). One interface,
 two doors. No contradiction.
 
 ---
@@ -206,13 +206,13 @@ TOOL MCP          Executes capabilities. Governed.
 ### MCP access (live) — Native OAuth 2.0 (deployed June 9, 2026)
 
 ```
-Endpoint:       https://mcp.integratewise.ai
+Endpoint:       https://mcp.spineworkspace.com
 Protocol:       POST /  = MCP JSON-RPC protocol (no /mcp suffix needed)
                 GET /   = server info
 
-OAuth Discovery: https://mcp.integratewise.ai/.well-known/oauth-authorization-server
-Token Endpoint:  https://mcp.integratewise.ai/oauth/token
-JWKS:            https://mcp.integratewise.ai/.well-known/jwks.json
+OAuth Discovery: https://mcp.spineworkspace.com/.well-known/oauth-authorization-server
+Token Endpoint:  https://mcp.spineworkspace.com/oauth/token
+JWKS:            https://mcp.spineworkspace.com/.well-known/jwks.json
 
 Grant Types:    authorization_code, client_credentials, refresh_token
 Token Format:   RS256 JWT (1hr access, 30d refresh)
@@ -233,7 +233,7 @@ MCP server now implements native OAuth endpoints directly.
 
 ### Token exchange gate
 
-The Gateway validates RS256 JWT tokens at the edge for `mcp.integratewise.ai`
+The Gateway validates RS256 JWT tokens at the edge for `mcp.spineworkspace.com`
 traffic, enriches headers (tenant, scopes), and forwards to the MCP connector via
 service binding. This enforces the capability contract at the protocol boundary —
 preventing an agent from bypassing the ADK and hitting a service directly.
@@ -244,7 +244,7 @@ preventing an agent from bypassing the ADK and hitting a service directly.
 
 ```
 GATEWAY DOES:
-  • Auth: validate RS256 JWT (OAuth 2.0 tokens from mcp.integratewise.ai)
+  • Auth: validate RS256 JWT (OAuth 2.0 tokens from mcp.spineworkspace.com)
   • Tenant resolution: inject x-tenant-id on every downstream call
   • Policy enforcement: is THIS agent authorized to see THIS data? (plan tier)
   • Routing: bind to downstream workers (pipeline, intelligence, knowledge, connector)
@@ -689,12 +689,12 @@ The architecture is fully implemented across the following codebase locations:
 | **Session Logs & Events**     | [services/continuity](file:///Users/nirmal/Github/integratewise-live/services/continuity)       | Fully Active  | [`src/index.ts`](file:///Users/nirmal/Github/integratewise-live/services/continuity/src/index.ts), `memory.session_events` in Supabase/D1                                                                        |
 | **LLM Communication**         | [packages/lib](file:///Users/nirmal/Github/integratewise-live/packages/lib)                     | Fully Active  | Universal provider wrapper [`src/ai-provider.ts`](file:///Users/nirmal/Github/integratewise-live/packages/lib/src/ai-provider.ts)                                                                                |
 | **A2A Communication**         | [services/intelligence](file:///Users/nirmal/Github/integratewise-live/services/intelligence)   | Fully Active  | Sync delegate [`agents/index.ts`](file:///Users/nirmal/Github/integratewise-live/services/intelligence/src/agents/index.ts), work-flows, and `http/mcp` client invocations                                       |
-| **Voice Interface**           | External (twin.integratewise.ai)                                                                | Fully Active  | Managed via L3 Open WebUI + Grok-4.3 + Kokoro TTS / Whisper STT                                                                                                                                                  |
+| **Voice Interface**           | External (twin.spineworkspace.com)                                                                | Fully Active  | Managed via L3 Open WebUI + Grok-4.3 + Kokoro TTS / Whisper STT                                                                                                                                                  |
 
 ### 11.2 Verification Details
 
-- **mcp.integratewise.ai:** Native OAuth 2.0 (RS256 JWT). POST / = MCP JSON-RPC protocol. OAuth discovery at `/.well-known/oauth-authorization-server`. Any MCP-compatible AI client connects via standard OAuth.
-- **gateway.dev.integratewise.ai:** Active, routing all downstream services using D1/KV context enrichment.
+- **mcp.spineworkspace.com:** Native OAuth 2.0 (RS256 JWT). POST / = MCP JSON-RPC protocol. OAuth discovery at `/.well-known/oauth-authorization-server`. Any MCP-compatible AI client connects via standard OAuth.
+- **gateway.dev.spineworkspace.com:** Active, routing all downstream services using D1/KV context enrichment.
 - **packages/adk:** Unit tests and schema validator (`SchemaAccessor` with DOMAIN_SPINE_CONFIG) check out cleanly.
 - **memory.read_conversational & search_org:** Integrated with Supabase/D1 and Vectorize semantic index.
 
@@ -702,7 +702,7 @@ WATCH ITEMS:
 • OAuth client secrets: rotate via D1 oauth_clients table; RS256 signing key via CF Secrets Store.
 • AI_SEARCH binding on pipeline: confirm full org-memory embed (paginate the
 bulk reindex; partial index is worse than none).
-• Frontend VITE_API_BASE_URL = https://gateway.dev.integratewise.ai (real Spine, no seed).
+• Frontend VITE_API_BASE_URL = https://gateway.dev.spineworkspace.com (real Spine, no seed).
 • R2 backup retention policy + reindex job owner/cron — pin before GA.
 
 ---

@@ -10,7 +10,7 @@
 └─────────────────────────────────────────────────────────────────────────────┘
 
 1. OAuth Callback (Gateway)
-   ├─ User → app.integratewise.ai
+   ├─ User → app.spineworkspace.com
    ├─ Clicks "Sign in with Google"
    ├─ OAuth callback → gateway/auth.ts
    ├─ Call: getOrCreateUser(email, name, tenantId)
@@ -410,7 +410,7 @@ T=0 seconds
 │  └─ sessionStorage.setItem('mcp_token', token)
 │
 ├─ Token Used (anytime T < 15 min)
-│  └─ fetch('https://mcp.integratewise.ai/call', {
+│  └─ fetch('https://mcp.spineworkspace.com/call', {
 │     headers: { Authorization: `Bearer ${token}` }
 │     })
 │

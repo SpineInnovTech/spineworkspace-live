@@ -21,7 +21,7 @@
 ```
 External System (HubSpot/GitHub/Stripe/etc.)
             ↓
-    Webhook POST → https://ingress.dev.integratewise.ai/webhooks/{provider}
+    Webhook POST → https://ingress.dev.spineworkspace.com/webhooks/{provider}
             ↓
     Webhook Ingress Worker (signature verification + tenant resolution)
             ↓
@@ -38,7 +38,7 @@ External System (HubSpot/GitHub/Stripe/etc.)
 
 ### 1. Webhook Ingress Health Check
 
-**Endpoint:** `https://ingress.dev.integratewise.ai/health`
+**Endpoint:** `https://ingress.dev.spineworkspace.com/health`
 
 ```json
 {
@@ -63,7 +63,7 @@ External System (HubSpot/GitHub/Stripe/etc.)
 **Request:**
 
 ```bash
-curl -X POST 'https://ingress.dev.integratewise.ai/webhooks/hubspot?tenantId=iw-customer-zero' \
+curl -X POST 'https://ingress.dev.spineworkspace.com/webhooks/hubspot?tenantId=iw-customer-zero' \
   -H 'Content-Type: application/json' \
   -d '[{
     "objectId": "test-contact-12345",
@@ -242,10 +242,10 @@ The pipeline worker receives queue messages and processes through 8 stages:
 
 | Service         | URL                                     | Status                 |
 | --------------- | --------------------------------------- | ---------------------- |
-| Webhook Ingress | `https://ingress.dev.integratewise.ai`  | ✅ LIVE                |
-| Gateway         | `https://gateway.dev.integratewise.ai`  | ✅ LIVE                |
-| MCP Connector   | `https://mcp.integratewise.ai`          | ✅ LIVE                |
-| Pipeline        | `https://pipeline.dev.integratewise.ai` | ✅ LIVE (queue-driven) |
+| Webhook Ingress | `https://ingress.dev.spineworkspace.com`  | ✅ LIVE                |
+| Gateway         | `https://gateway.dev.spineworkspace.com`  | ✅ LIVE                |
+| MCP Connector   | `https://mcp.spineworkspace.com`          | ✅ LIVE                |
+| Pipeline        | `https://pipeline.dev.spineworkspace.com` | ✅ LIVE (queue-driven) |
 
 ### Webhook Registration URLs
 
@@ -254,19 +254,19 @@ To configure external systems to send webhooks to IntegrateWise:
 **HubSpot:**
 
 ```
-https://ingress.dev.integratewise.ai/webhooks/hubspot?tenantId=iw-customer-zero
+https://ingress.dev.spineworkspace.com/webhooks/hubspot?tenantId=iw-customer-zero
 ```
 
 **GitHub:**
 
 ```
-https://ingress.dev.integratewise.ai/webhooks/github?tenantId=iw-customer-zero
+https://ingress.dev.spineworkspace.com/webhooks/github?tenantId=iw-customer-zero
 ```
 
 **Stripe:**
 
 ```
-https://ingress.dev.integratewise.ai/webhooks/stripe
+https://ingress.dev.spineworkspace.com/webhooks/stripe
 ```
 
 (Tenant resolved via customer ID mapping in KV)
@@ -274,7 +274,7 @@ https://ingress.dev.integratewise.ai/webhooks/stripe
 **Salesforce:**
 
 ```
-https://ingress.dev.integratewise.ai/webhooks/salesforce
+https://ingress.dev.spineworkspace.com/webhooks/salesforce
 ```
 
 (Tenant resolved via organization ID in event payload)
@@ -282,19 +282,19 @@ https://ingress.dev.integratewise.ai/webhooks/salesforce
 **Slack (Workflow Builder):**
 
 ```
-https://ingress.dev.integratewise.ai/webhooks/slack-workflow?tenantId=iw-customer-zero
+https://ingress.dev.spineworkspace.com/webhooks/slack-workflow?tenantId=iw-customer-zero
 ```
 
 **Slack (Interactivity):**
 
 ```
-https://ingress.dev.integratewise.ai/webhooks/slack/interactivity?tenantId=iw-customer-zero
+https://ingress.dev.spineworkspace.com/webhooks/slack/interactivity?tenantId=iw-customer-zero
 ```
 
 **Nango (Universal):**
 
 ```
-https://ingress.dev.integratewise.ai/webhooks/nango
+https://ingress.dev.spineworkspace.com/webhooks/nango
 ```
 
 (Connection ID = tenant ID)
@@ -315,7 +315,7 @@ https://ingress.dev.integratewise.ai/webhooks/nango
 
 **Impact:** ❌ NONE - Custom domains are working correctly
 
-**Workaround:** All production traffic uses custom domains (`*.integratewise.ai`), which are fully operational.
+**Workaround:** All production traffic uses custom domains (`*.spineworkspace.com`), which are fully operational.
 
 **Resolution:** Cloudflare subdomain routing issue. Does not affect production webhook delivery.
 
@@ -364,7 +364,7 @@ https://ingress.dev.integratewise.ai/webhooks/nango
 ### Test HubSpot Webhook
 
 ```bash
-curl -X POST 'https://ingress.dev.integratewise.ai/webhooks/hubspot?tenantId=iw-customer-zero' \
+curl -X POST 'https://ingress.dev.spineworkspace.com/webhooks/hubspot?tenantId=iw-customer-zero' \
   -H 'Content-Type: application/json' \
   -d '[{"objectId":"test-123","eventType":"contact.creation","portalId":12345678,"objectType":"contact","occurredAt":"2026-06-09T12:00:00Z"}]'
 ```
@@ -372,7 +372,7 @@ curl -X POST 'https://ingress.dev.integratewise.ai/webhooks/hubspot?tenantId=iw-
 ### Test GitHub Webhook
 
 ```bash
-curl -X POST 'https://ingress.dev.integratewise.ai/webhooks/github?tenantId=iw-customer-zero' \
+curl -X POST 'https://ingress.dev.spineworkspace.com/webhooks/github?tenantId=iw-customer-zero' \
   -H 'Content-Type: application/json' \
   -H 'X-GitHub-Event: push' \
   -d '{"ref":"refs/heads/main","repository":{"name":"test"}}'
@@ -381,13 +381,13 @@ curl -X POST 'https://ingress.dev.integratewise.ai/webhooks/github?tenantId=iw-c
 ### Check Webhook Health
 
 ```bash
-curl https://ingress.dev.integratewise.ai/health | jq .
+curl https://ingress.dev.spineworkspace.com/health | jq .
 ```
 
 ### Get HubSpot Webhook Config
 
 ```bash
-curl 'https://ingress.dev.integratewise.ai/config/hubspot?tenantId=iw-customer-zero' | jq .
+curl 'https://ingress.dev.spineworkspace.com/config/hubspot?tenantId=iw-customer-zero' | jq .
 ```
 
 ---

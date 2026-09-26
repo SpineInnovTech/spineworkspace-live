@@ -137,4 +137,4 @@ Powered by:
 4. **Week 4** — Review metrics, expand
 5. **Month 2** — Full rollout
 
-**Contact:** connect@integratewise.ai | **Website:** integratewise.ai
+**Contact:** connect@spineworkspace.com | **Website:** spineworkspace.com

@@ -98,7 +98,7 @@ export interface AIResponse {
 
 ```json
 {
-  "question": "What integrations does integratewise.ai support?",
+  "question": "What integrations does spineworkspace.com support?",
   "tier": "fast"
 }
 ```
@@ -117,7 +117,7 @@ export interface AIResponse {
     "sources": [
       {
         "title": "Supported Integrations",
-        "url": "https://integratewise.ai/integrations",
+        "url": "https://spineworkspace.com/integrations",
         "score": 0.92
       }
     ]
@@ -150,7 +150,7 @@ wrangler deploy --config services/intelligence/wrangler.toml --env=""
 
 ```bash
 # Test RAG-enabled query (fast tier)
-curl -X POST https://intelligence.dev.integratewise.ai/v1/test/rag \
+curl -X POST https://intelligence.dev.spineworkspace.com/v1/test/rag \
   -H "Content-Type: application/json" \
   -d '{
     "question": "What is IntegrateWise and what does it do?",
@@ -158,7 +158,7 @@ curl -X POST https://intelligence.dev.integratewise.ai/v1/test/rag \
   }'
 
 # Test with balanced tier (OpenRouter free)
-curl -X POST https://intelligence.dev.integratewise.ai/v1/test/rag \
+curl -X POST https://intelligence.dev.spineworkspace.com/v1/test/rag \
   -H "Content-Type: application/json" \
   -d '{
     "question": "How does IntegrateWise handle entity resolution?",
@@ -166,7 +166,7 @@ curl -X POST https://intelligence.dev.integratewise.ai/v1/test/rag \
   }'
 
 # Test with critical tier (OpenRouter fusion)
-curl -X POST https://intelligence.dev.integratewise.ai/v1/test/rag \
+curl -X POST https://intelligence.dev.spineworkspace.com/v1/test/rag \
   -H "Content-Type: application/json" \
   -d '{
     "question": "Compare IntegrateWise to other integration platforms",
@@ -177,7 +177,7 @@ curl -X POST https://intelligence.dev.integratewise.ai/v1/test/rag \
 **Expected Behavior:**
 
 - Query hits AI Search namespace
-- Retrieves relevant docs from integratewise.ai
+- Retrieves relevant docs from spineworkspace.com
 - Augments prompt with context
 - Returns answer + sources
 
@@ -210,7 +210,7 @@ curl -X POST https://intelligence.dev.integratewise.ai/v1/test/rag \
 ```bash
 # Enable Cloudflare AI Search crawler
 # 1. Go to Cloudflare Dashboard → AI → AI Crawl Control
-# 2. Allow "Cloudflare-AI-Search" bot for integratewise.ai domain
+# 2. Allow "Cloudflare-AI-Search" bot for spineworkspace.com domain
 # 3. Trigger initial crawl:
 
 curl -X POST \
@@ -412,7 +412,7 @@ async function criticalDecision(env: Env, context: unknown) {
 2. **Test RAG endpoint:**
 
    ```bash
-   curl -X POST https://intelligence.dev.integratewise.ai/v1/test/rag \
+   curl -X POST https://intelligence.dev.spineworkspace.com/v1/test/rag \
      -H "Content-Type: application/json" \
      -d '{"question":"What is IntegrateWise?","tier":"fast"}'
    ```
@@ -424,7 +424,7 @@ async function criticalDecision(env: Env, context: unknown) {
 ### Phase 3: Content Upload
 
 1. **Option A: Website crawl** (simplest)
-   - Enable AI Search crawler for integratewise.ai
+   - Enable AI Search crawler for spineworkspace.com
    - Trigger initial crawl
    - Wait ~1 hour for indexing
 
