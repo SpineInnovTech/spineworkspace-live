@@ -60,7 +60,7 @@ function createDb() {
                 const [id, _t, _w, _c, _ct, provider] = binds as string[];
                 tenantConnections.push({ id, provider });
               } else if (sql.startsWith("INSERT INTO tenant_fabric_objects")) {
-                const [id, tenant, type, key, , status, bindings, meta] = binds as string[];
+                const [id, tenant, type, key, , _status, bindings, meta] = binds as string[];
                 objects.set(`${tenant}|${key}`, {
                   id,
                   tenant_id: tenant,
