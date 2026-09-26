@@ -5,3 +5,7 @@
 ## 2026-03-31 - Shell Component Icon Buttons
 **Learning:** High-level app shell trigger components (sidebar toggles, user avatars, drawer submit buttons, banner dismiss triggers) frequently lack explicit `aria-label` attributes even when underlying primitives (e.g. DialogClose) provide screen reader text.
 **Action:** Always verify icon-only buttons in wrapper shell components (`app-shell`, `user-menu`, `ai-assistant`, `demo-banner`) have accessible labels.
+
+## 2026-04-10 - Collapsible Navigation Accordion Disclosures
+**Learning:** Collapsible sidebar sections (CRM, Marketing, Clients, Knowledge Hub) that expand and collapse submenus often omit WAI-ARIA disclosure attributes (`aria-expanded`, `aria-controls`), leaving screen readers unable to announce whether sub-navigation items are currently expanded or collapsed.
+**Action:** Always include `aria-expanded={isOpen}`, `aria-controls={id}`, and explicit `aria-label` descriptions alongside keyboard focus visible rings on collapsible navigation toggles.
