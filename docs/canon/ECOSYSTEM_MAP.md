@@ -116,7 +116,12 @@ detail. Agents must treat it as load-bearing:
 - **Continuity infrastructure** → memory, Work handoffs, trace/evidence links,
   agent checkpoints.
 - **Runtime infrastructure** → Workers, Vercel, Postgres (Neon/DO), D1/KV/R2,
-  queues, outbox, workflow engine.
+  queues, outbox, DLQ, workflow engine. D1 is the V0 operational Spine
+  substrate — never a disposable cache. Governed memory lives
+  promotion-gated across D1/KV (+Neon refs); evidence/audit (Fortress)
+  is append-oriented across R2 (+Neon refs).
+- **Retrieval infrastructure** → Vectorize (semantic), AI Search
+  (full-text), per-tenant search indexes on the agent plane.
 - **Governance infrastructure** → policy, approval, reconciliation, audit,
   observability.
 - **Delivery infrastructure** → repositories, CI/CD, migrations, release
