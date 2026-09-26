@@ -28,7 +28,7 @@ node scripts/project-profiles.mjs --check
    honest accounting, not invented mappings.
 7. Parallel public surfaces: only `mcp.spineworkspace.com/mcp` is
    agent-facing; flags for retirement: `spine.spineworkspace.com/mcp`,
-   `mcp.integratewise.ai`, local bridge scripts, `api.integratewise.ai` as
+   `mcp.spineworkspace.com`, local bridge scripts, `api.spineworkspace.com` as
    an agent surface.
 
 Capabilities: `connector.discover`, `capability.discover`, `secrets.metadata.read`.

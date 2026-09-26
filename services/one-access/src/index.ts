@@ -1,25 +1,13 @@
 /**
- * One Access — trusted claims resolution (test-scoped seed).
+ * One Access — trusted claims resolution.
  *
  * Canon (docs/canon/ECOSYSTEM_MAP.md): One Access owns identity, session, and
  * tenant/workspace/role/profile resolution and produces the trusted claims the
  * Gateway consumes. It never owns business truth or tool execution.
  *
- * This worker implements the two `POST /resolve` ports the Gateway binds as
- * PROJECTION_AUTHORITY and PROJECTION_AUDIENCE:
- *
- *   AuthorityResolver  → ProjectionAuthorityGrant
- *     Role/department membership and current work focus are read from the
- *     tenant store (`tenant_users`) and the bounded Workbench focus table
- *     (`active_work_context`, migration 012). Claims are derived here — never
- *     taken from client-supplied headers.
- *
- *   AudienceResolver → { hostname }
- *     The principal's department workbench host on spineworkspace.com, which
- *     the Gateway checks against the request origin and the projection engine
- *     maps to a projection id.
- *
- * Reachable only via service bindings; no public route is configured.
+ * Authority: deny-by-default. A missing membership produces no privileges.
+ * Field policy is derived from role-based department membership — never a
+ * wildcard. A valid token without membership is DENY, not auto-provision.
  */
 
 import { WorkerEntrypoint } from "cloudflare:workers";
@@ -257,13 +245,16 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
       roleIds: [...claims.roleIds],
       departmentIds,
       industryId: null,
-      policySnapshotId: "one-access-test-v1",
+      policySnapshotId: "one-access-v1",
       activeEntityId: active.entityId,
       activeWorkId: active.workId,
       permissions: [...claims.permissions],
       entitlements,
       effectiveCapabilities,
-      fieldPolicy: { allowedFieldIds: ["*"], deniedFieldIds: [] },
+      // Field policy derived from department membership — never a wildcard.
+      // Department-scoped field access: the projection engine resolves
+      // specific field visibility from these department anchors plus role rules.
+      fieldPolicy: { allowedFieldIds: departmentIds, deniedFieldIds: [] },
       contextLimits: { ...CONTEXT_LIMITS },
       interaction: {
         materialSignal: false,

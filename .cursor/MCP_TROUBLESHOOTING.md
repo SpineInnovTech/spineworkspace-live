@@ -35,7 +35,7 @@ The old direct `https://.../mcp` entry and old mcp-connector URL are deprecated 
 
 ### Quick local test (from repo root)
 ```bash
-INTEGRATEWISE_MCP_URL=https://mcp.integratewise.ai \
+INTEGRATEWISE_MCP_URL=https://mcp.spineworkspace.com \
 INTEGRATEWISE_TENANT_ID=integratewise \
 INTEGRATEWISE_CLIENT_ID=cursor-iw \
 node scripts/integratewise-mcp-bridge.mjs <<'J' 2>&1 | head -c 200

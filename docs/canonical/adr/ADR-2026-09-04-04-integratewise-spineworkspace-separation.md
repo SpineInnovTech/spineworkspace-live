@@ -11,7 +11,7 @@ used the company name as the product name, corrupting positioning and vocabulary
 ## Decision
 
 - **SpineWorkspace** is the product and the daily working experience (`spineworkspace.com`).
-- **IntegrateWise** is the company and the infrastructure platform (`integratewise.ai`) that
+- **IntegrateWise** is the company and the infrastructure platform (`spineworkspace.com`) that
   connects the organization's software ecosystem, preserves governed business context and
   continuity, composes SpineWorkspace for humans and AI, and coordinates authorized execution.
 - IntegrateWise is not the daily destination for most users; it is the substrate that makes the
@@ -29,4 +29,4 @@ used the company name as the product name, corrupting positioning and vocabulary
 
 All user-facing language, decks, docs and UI use SpineWorkspace; all platform/infrastructure
 language uses IntegrateWise. The canonical glossary (`18-CANONICAL-GLOSSARY.md`) enforces the
-dual-domain rule (`integratewise.ai` / `spineworkspace.com`).
+dual-domain rule (`spineworkspace.com` / `spineworkspace.com`).

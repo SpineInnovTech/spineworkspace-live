@@ -221,8 +221,8 @@ These are non-negotiable principles embedded in the system:
 **Environments:**
 
 - `dev` → localhost:3333 (pnpm dev)
-- `test` → staging.integratewise.ai
-- `prod` → app.integratewise.ai
+- `test` → staging.spineworkspace.com
+- `prod` → app.spineworkspace.com
 
 **Deploy Commands:**
 

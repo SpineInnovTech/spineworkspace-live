@@ -31,11 +31,11 @@ Routing
 
 Domain
 
-- `integratewise.ai`
+- `spineworkspace.com`
 
 Deployment Flow
 
-- `GitHub (main)` → `Cloudflare Pages` → `integratewise.ai`
+- `GitHub (main)` → `Cloudflare Pages` → `spineworkspace.com`
 
 Repository Topology
 

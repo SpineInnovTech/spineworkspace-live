@@ -3,7 +3,7 @@
 # Available to ChatGPT, Claude, Cursor, and other MCP-compatible clients
 
 version: "1.0.0"
-mcp_endpoint: https://mcp.integratewise.ai
+mcp_endpoint: https://mcp.spineworkspace.com
 last_updated: "2026-07-25"
 
 tools:
@@ -75,7 +75,7 @@ tools:
         history: { type: array }
         connections: { type: array }
         last_updated: { type: string }
-    documentation_url: https://docs.integratewise.ai/mcp/entity-360
+    documentation_url: https://docs.spineworkspace.com/mcp/entity-360
 
   traverse_relationships:
     name: traverse-relationships
@@ -465,9 +465,9 @@ tool_groups:
 
 authentication:
   method: oauth2
-  issuer: https://auth.integratewise.ai
+  issuer: https://auth.spineworkspace.com
   scope_required:
     - spine:read
     - workspace:resolve
   token_validation: jwt_rs256
-  service_token_endpoint: https://auth.integratewise.ai/oauth/token
+  service_token_endpoint: https://auth.spineworkspace.com/oauth/token

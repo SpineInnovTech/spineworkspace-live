@@ -30,7 +30,7 @@
 | Term                   | Canonical meaning                                                 |
 | ---------------------- | ----------------------------------------------------------------- |
 | **IntegrateWise**      | The company and platform builder.                                 |
-| **integratewise.ai**   | IntegrateWise company/platform domain.                            |
+| **spineworkspace.com**   | IntegrateWise company/platform domain.                            |
 | **SpineWorkspace**     | The customer product and work environment built by IntegrateWise. |
 | **spineworkspace.com** | SpineWorkspace product domain.                                    |
 

@@ -3,8 +3,8 @@
 > **Version:** 2.0 | **Date:** June 9, 2026 | **Status:** FINAL
 > **Repo:** integratewise-live/apps/web/
 > **Design:** Forest + Paper tokens (--iw-forest, --iw-paper, --iw-gold)
-> **Data Layer:** CF Gateway (`gateway.dev.integratewise.ai`) — zero Supabase frontend dependency
-> **Auth:** OAuth 2.0 via `auth.integratewise.ai` (RS256 JWT, 1hr access, 30d refresh)
+> **Data Layer:** CF Gateway (`gateway.dev.spineworkspace.com`) — zero Supabase frontend dependency
+> **Auth:** OAuth 2.0 via `auth.spineworkspace.com` (RS256 JWT, 1hr access, 30d refresh)
 > **Provider:** `VITE_SPINE_PROVIDER=gateway-proxy` (live), `local-mock` (dev), `spine-db` (legacy)
 
 ---
@@ -53,7 +53,7 @@ All data flows through CF Workers. Zero direct Supabase from the browser.
 ### Auth Flow
 
 ```
-User → auth.integratewise.ai/oauth/authorize (PKCE + state)
+User → auth.spineworkspace.com/oauth/authorize (PKCE + state)
      → OAuth consent
      → /auth/callback?code=...&state=...
      → AuthManager.handleCallback() → token pair
@@ -243,7 +243,7 @@ All domains follow: `GET /api/v1/pipeline/entities?type={entity_type}` for entit
 ## L3 — OWUI (Twin Full Surface)
 
 **Purpose:** Where you THINK. Full reasoning. Voice. Agent execution.re
-**URL:** `twin.integratewise.ai` (Hostinger)
+**URL:** `twin.spineworkspace.com` (Hostinger)
 **Code:** `integratewise-ops/vps-operations-stack/openwebui/`
 **Embed:** `apps/web/src/components/l1/twin/twin-workbench.tsx` (iframe)
 
@@ -252,13 +252,13 @@ All domains follow: `GET /api/v1/pipeline/entities?type={entity_type}` for entit
 | Open WebUI             | Chat surface, model switching   | ghcr.io/open-webui/open-webui:ollama   |
 | Agent Zero             | Reasoning, tool use, delegation | frdel/agent-zero:latest                |
 | x.ai Audio Proxy       | Voice (TTS + STT)               | Custom proxy → x.ai API                |
-| Continuity Tool Server | Spine reads/writes              | Custom → pipeline.dev.integratewise.ai |
+| Continuity Tool Server | Spine reads/writes              | Custom → pipeline.dev.spineworkspace.com |
 | Agent Zero Tool Server | A0 integration                  | Custom bridge                          |
 | iw-l1-handoff-inlet.py | Reads L1→L3 context             | OWUI filter                            |
 
 **MCP Connection:**
 
-- URL: `https://mcp.integratewise.ai/invoke`
+- URL: `https://mcp.spineworkspace.com/invoke`
 - Auth: `Bearer iw-mcp-spine-key-2026`
 - Tools: 18 (memory._, spine._, book._, kb._)
 
@@ -290,9 +290,9 @@ All domains follow: `GET /api/v1/pipeline/entities?type={entity_type}` for entit
 
 ## API Contract Summary
 
-All frontend calls go through `gateway.dev.integratewise.ai`:
+All frontend calls go through `gateway.dev.spineworkspace.com`:
 
-### Auth Endpoints (auth.integratewise.ai)
+### Auth Endpoints (auth.spineworkspace.com)
 
 | Pattern                | Purpose                       | Used By                                      |
 | ---------------------- | ----------------------------- | -------------------------------------------- |

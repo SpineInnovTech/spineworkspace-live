@@ -397,6 +397,66 @@ function renderReady(
 describe("DomainViewShell", () => {
   afterEach(cleanup);
 
+  it("shows authorized Founder Business Context before Work without relabeling other records", () => {
+    const founderView: ResolvedWorkView = {
+      id: "strategic-hub",
+      label: "Strategic Hub",
+      path: "strategic-hub",
+      kind: "canvas",
+      entity: "strategic_objective",
+      description: "Strategic planning and initiatives",
+    };
+    const founderProfile = profile({
+      projectionId: "founder",
+      dimensions: { ...profile().dimensions, hostname: "founder.spineworkspace.com" },
+      selectedView: founderView,
+      navigation: { common: [], work: [founderView], ecosystem: [], platform: [] },
+    });
+    const founderEntity = { ...entity, entity_type: "strategic_objective", name: "Expand retained revenue", status: "in_progress" };
+    const authorized = payload({ profile: founderProfile, entities: { strategic_objective: [founderEntity] } });
+    authorized.workbench.projection_id = "founder";
+    authorized.workbench.twinContext.entities = [founderEntity];
+    authorized.workbench.signals = [{
+      ...authorized.workbench.signals[0], entity_id: founderEntity.id,
+      entity_type: founderEntity.entity_type, title: "Retention below target",
+    }];
+    const context = activeContext({
+      projection: { ...activeContext().projection, projectionId: "founder", viewId: founderView.id },
+      businessContext: {
+        goalLabel: "Keep existing customers growing",
+        objectiveLabel: "Improve account retention",
+        chainComplete: true,
+        source: "projection_engine",
+        kpis: [{ dimension: "retention", label: "Retention", currentValue: 82, targetValue: 90, unit: "%" }],
+      },
+    });
+    render(<DomainViewShell status="ready" requestedViewPath={founderView.path} view={founderView}
+      authorizedPayload={authorized} activeContext={context} now={now} />);
+    const brief = screen.getByRole("region", { name: "Business context" });
+    expect(within(brief).getByRole("heading", { name: "Keep existing customers growing" })).toBeTruthy();
+    expect(within(brief).getByText("82% of 90% target")).toBeTruthy();
+    expect(within(brief).getByText("Retention below target")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Strategic Hub records" })).toBeTruthy();
+    expect(screen.queryByText("18 Connected")).toBeNull();
+  });
+
+  it("fails closed on an unbound Founder company overview instead of displaying unrelated records", () => {
+    const overview: ResolvedWorkView = {
+      id: "company-overview", label: "Company Overview", path: "company-overview",
+      kind: "dashboard", entity: "workspace", description: "Metrics, KPIs, company health",
+    };
+    const founderProfile = profile({
+      projectionId: "founder", selectedView: overview,
+      navigation: { common: [], work: [overview], ecosystem: [], platform: [] },
+    });
+    const authorized = payload({ profile: founderProfile, entities: { workspace: [entity] } });
+    authorized.workbench.projection_id = "founder";
+    render(<DomainViewShell status="ready" requestedViewPath={overview.path} view={overview}
+      authorizedPayload={authorized} activeContext={null} now={now} />);
+    expect(screen.getByRole("status", { name: "Founder overview unavailable" })).toBeTruthy();
+    expect(screen.queryByText("Acme renewal")).toBeNull();
+  });
+
   it("renders truthful view, canvas, and execution adapters from the authorized compose payload", async () => {
     const user = userEvent.setup();
     renderReady();

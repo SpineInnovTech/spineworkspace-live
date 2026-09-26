@@ -21,7 +21,7 @@ import { z } from "zod";
 
 const ConfigSchema = z.object({
   /** Gateway base URL — all Spine operations route through here */
-  gatewayUrl: z.string().default("https://gateway.integratewise.ai"),
+  gatewayUrl: z.string().default("https://gateway.spineworkspace.com"),
   /** API key for authenticated requests */
   apiKey: z.string().optional(),
   /** Tenant ID for multi-tenant isolation */

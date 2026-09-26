@@ -172,10 +172,10 @@
 
 ```bash
 # Verify Twin Agent registered
-curl https://api.integratewise.ai/v1/agents/lee-twin-1
+curl https://api.spineworkspace.com/v1/agents/lee-twin-1
 
 # List all agents
-curl https://api.integratewise.ai/v1/agents/registry
+curl https://api.spineworkspace.com/v1/agents/registry
 
 # Expected: lee-twin-1, csm-agent-1, lead-qual-1, analytics-1, etc.
 ```
@@ -184,11 +184,11 @@ curl https://api.integratewise.ai/v1/agents/registry
 
 ```bash
 # Send test message Twin → CSM
-curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
+curl -X POST https://api.spineworkspace.com/v1/agents/lee-twin-1/send \
   -d '{"receiver_agent_id": "csm-agent-1", "message_type": "request"}'
 
 # Retrieve CSM inbox
-curl https://api.integratewise.ai/v1/agents/csm-agent-1/inbox
+curl https://api.spineworkspace.com/v1/agents/csm-agent-1/inbox
 
 # Expected: Message delivered, marked for processing
 ```
@@ -197,11 +197,11 @@ curl https://api.integratewise.ai/v1/agents/csm-agent-1/inbox
 
 ```bash
 # Save memory
-curl -X POST https://api.integratewise.ai/v1/memory/save \
+curl -X POST https://api.spineworkspace.com/v1/memory/save \
   -d '{"content": "...", "scope": "global", "tags": [...]}'
 
 # Query memory
-curl https://api.integratewise.ai/v1/memory?scope=global
+curl https://api.spineworkspace.com/v1/memory?scope=global
 
 # Expected: Entries with decay scores, accessible by all agents
 ```
@@ -210,7 +210,7 @@ curl https://api.integratewise.ai/v1/memory?scope=global
 
 ```bash
 # Submit task
-curl -X POST https://api.integratewise.ai/v1/pipelines/execute \
+curl -X POST https://api.spineworkspace.com/v1/pipelines/execute \
   -d '{"task_type": "lead_score", "params": {...}}'
 
 # Get result
@@ -223,7 +223,7 @@ curl https://api.integratewise.api/v1/pipelines/{task_id}
 
 ```bash
 # List tools
-curl -X POST https://mcp.integratewise.ai/v1/messages \
+curl -X POST https://mcp.spineworkspace.com/v1/messages \
   -d '{"jsonrpc": "2.0", "method": "tools/list"}'
 
 # Expected: 18+ tools available
@@ -233,7 +233,7 @@ curl -X POST https://mcp.integratewise.ai/v1/messages \
 
 ```bash
 # Query decision events
-curl https://api.integratewise.ai/v1/spine/events?type=decision
+curl https://api.spineworkspace.com/v1/spine/events?type=decision
 
 # Expected: Events from Twin Agent proposals recorded
 ```
@@ -289,7 +289,7 @@ curl https://api.integratewise.ai/v1/spine/events?type=decision
 
 ```bash
 # Twin Agent
-curl -X POST https://api.integratewise.ai/v1/agents/register \
+curl -X POST https://api.spineworkspace.com/v1/agents/register \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "agent_id": "lee-twin-1",
@@ -300,7 +300,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/register \
   }'
 
 # CSM Agent
-curl -X POST https://api.integratewise.ai/v1/agents/register \
+curl -X POST https://api.spineworkspace.com/v1/agents/register \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "agent_id": "csm-agent-1",
@@ -317,7 +317,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/register \
 
 ```bash
 # E2E test from Twin observing through proposal
-curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/chat \
+curl -X POST https://api.spineworkspace.com/v1/agents/lee-twin-1/chat \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "user_message": "Should we pursue lead test-123?",
@@ -337,13 +337,13 @@ curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/chat \
 
 ```bash
 # Watch agent health
-watch curl -s https://api.integratewise.ai/v1/agents/registry | jq '.[] | {id, status, updated_at}'
+watch curl -s https://api.spineworkspace.com/v1/agents/registry | jq '.[] | {id, status, updated_at}'
 
 # Track latencies
 ./scripts/verify-multi-agent-deployment.sh --verbose | grep "latency"
 
 # Review events
-curl https://api.integratewise.ai/v1/spine/events | jq '.[-10:]'
+curl https://api.spineworkspace.com/v1/spine/events | jq '.[-10:]'
 ```
 
 ---
@@ -399,8 +399,8 @@ curl https://api.integratewise.ai/v1/spine/events | jq '.[-10:]'
 
 ### Endpoints
 
-- API: https://api.integratewise.ai
-- MCP: https://mcp.integratewise.ai
+- API: https://api.spineworkspace.com
+- MCP: https://mcp.spineworkspace.com
 - D1: Connected via service binding
 
 ---

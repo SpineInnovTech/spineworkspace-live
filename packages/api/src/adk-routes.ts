@@ -521,7 +521,7 @@ async function initSchema(db: D1Database): Promise<void> {
       {
         name: "IW Twin",
         description: "The only agent. Model-agnostic. Reads Spine + Memory. Proposes actions.",
-        endpoint: "https://twin.integratewise.ai",
+        endpoint: "https://twin.spineworkspace.com",
         auth: "cf_access",
         status: "active",
         last_seen: now,
@@ -692,7 +692,7 @@ async function resolveCapability(
       resolved: false,
       error: "PLAN_INSUFFICIENT",
       message: `Upgrade to ${cap.min_tier} plan to access ${capabilityName}.`,
-      upgrade_url: `https://app.integratewise.ai/billing/upgrade?tier=${cap.min_tier}`,
+      upgrade_url: `https://app.spineworkspace.com/billing/upgrade?tier=${cap.min_tier}`,
     };
   }
 

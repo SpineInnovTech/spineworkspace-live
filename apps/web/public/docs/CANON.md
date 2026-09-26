@@ -54,7 +54,7 @@ This file exists to end documentation sprawl: it tells you which docs to trust.
 - **Twin:** Cloudflare-native (`services/iw-agent-runtime`). No OpenWebUI, no Agent Zero.
 - **Workflows:** Cloudflare Workflows/Queues. No n8n as IW infra (n8n only as a customer-owned tool).
 - **No** Supabase / dual-write / CouchDB / VPS in the product. Hostinger = IW ops only (Customer Zero).
-- **Connectors / Outbound Authorization:** Descope is the canonical authorization authority for outbound connections (Customer Zero connectors: GitHub, Linear, Gmail, Google Drive, Cloudflare, Vercel). Nango is a DORMANT COMPATIBILITY adapter only — used solely for providers Descope outbound does not support. **MCP:** first-class public surface (`mcp.integratewise.ai`).
+- **Connectors / Outbound Authorization:** Descope is the canonical authorization authority for outbound connections (Customer Zero connectors: GitHub, Linear, Gmail, Google Drive, Cloudflare, Vercel). Nango is a DORMANT COMPATIBILITY adapter only — used solely for providers Descope outbound does not support. **MCP:** first-class public surface (`mcp.spineworkspace.com`).
 
 ## Tier B — Derived (must reference Canon)
 

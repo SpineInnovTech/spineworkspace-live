@@ -488,7 +488,7 @@ Content-Type: application/json
   "adapted_payload": { ... adapter-specific format ... },
   "governance_token": "iw-gov-uuid",
   "expires_at": "2026-06-18T15:58:00Z",
-  "download_url": "https://api.integratewise.ai/v1/handoff/download/handoff-uuid"
+  "download_url": "https://api.spineworkspace.com/v1/handoff/download/handoff-uuid"
 }
 ```
 

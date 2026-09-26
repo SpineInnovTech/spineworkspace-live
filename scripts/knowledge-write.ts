@@ -13,7 +13,7 @@ import * as http from "http";
 
 // ── Config ──────────────────────────────────────────────────────────────────
 const WEBUI_LOCAL = "http://localhost:3000";
-const WEBUI_EMAIL = "connect@integratewise.ai";
+const WEBUI_EMAIL = "connect@spineworkspace.com";
 const WEBUI_PASS = process.env.WEBUI_PASS;
 if (!WEBUI_PASS) {
   console.error("CRITICAL: WEBUI_PASS environment variable is not set. Exiting.");

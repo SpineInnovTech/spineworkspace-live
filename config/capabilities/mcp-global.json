@@ -1116,7 +1116,7 @@
       ],
       "env": {
         "INTEGRATEWISE_CLIENT_ID": "iw-customer-zero",
-        "INTEGRATEWISE_MCP_URL": "https://mcp.integratewise.ai",
+        "INTEGRATEWISE_MCP_URL": "https://mcp.spineworkspace.com",
         "INTEGRATEWISE_ORGANIZATION_ID": "integratewise",
         "INTEGRATEWISE_TENANT_ID": "iw-customer-zero"
       },
@@ -1416,17 +1416,17 @@
         "awslabs.openapi-mcp-server@latest"
       ],
       "env": {
-        "API_BASE_URL": "https://api.integratewise.ai",
+        "API_BASE_URL": "https://api.spineworkspace.com",
         "CUS0_ORGANIZATION_ID": "integratewise",
         "CUS0_TENANT_ID": "iw-customer-zero",
-        "OPENAPI_SPEC_URL": "https://api.integratewise.ai/openapi.json"
+        "OPENAPI_SPEC_URL": "https://api.spineworkspace.com/openapi.json"
       },
       "state": "deprecated",
       "activation": "dormant",
       "exposed_globally": false,
       "discoverable": false,
       "owner_plane": "spine-capability",
-      "state_reason": "duplicates canonical gateway \u2014 api.integratewise.ai remains the platform API, not an MCP surface",
+      "state_reason": "duplicates canonical gateway \u2014 api.spineworkspace.com remains the platform API, not an MCP surface",
       "capabilities": [],
       "binding_key": "integratewise",
       "connected_hosts": [
@@ -1806,7 +1806,7 @@
       "id": "integratewise-docs",
       "type": "mcp",
       "transport": "http",
-      "endpoint": "https://docs.integratewise.ai/mcp",
+      "endpoint": "https://docs.spineworkspace.com/mcp",
       "state": "configured",
       "activation": "on_demand",
       "exposed_globally": false,

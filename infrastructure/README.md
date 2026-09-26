@@ -64,7 +64,7 @@ cp infrastructure/config/.env.template .env.local
 **Distribution Map:**
 
 - Cloudflare Workers → Secrets Store (wrangler.toml)
-- External Tools → Secrets API (secrets.infra.integratewise.ai)
+- External Tools → Secrets API (secrets.infra.spineworkspace.com)
 - Local Dev → .env.local (secrets-manager.sh sync)
 
 **Example:**
@@ -97,7 +97,7 @@ secrets:
 
 **Used By:**
 
-- Marketplace UI (marketplace.integratewise.ai)
+- Marketplace UI (marketplace.spineworkspace.com)
 - ADK discovery
 - Connector activation pipeline
 - Connector health monitoring
@@ -279,7 +279,7 @@ Centralized distribution tool: `./scripts/secrets-manager.sh`
 
 ### Secrets API
 
-**Endpoint:** `secrets.infra.integratewise.ai`
+**Endpoint:** `secrets.infra.spineworkspace.com`
 
 ```bash
 # Get shared secrets (service-to-service auth required)
@@ -293,7 +293,7 @@ Authorization: Bearer SERVICE_TOKEN
 
 ### Registry API
 
-**Endpoint:** `registry.integratewise.ai`
+**Endpoint:** `registry.spineworkspace.com`
 
 ```bash
 # Get all connectors (public, no auth)
@@ -343,7 +343,7 @@ const redisUrl = process.env.REDIS_URL
 ```bash
 # Call Secrets API with service token
 curl -H "Authorization: Bearer SERVICE_TOKEN" \
-  https://secrets.infra.integratewise.ai/api/v1/secrets?scope=shared
+  https://secrets.infra.spineworkspace.com/api/v1/secrets?scope=shared
 ```
 
 ## Adding a New Connector
@@ -362,8 +362,8 @@ connectors:
     status: beta
     supported_entities: [Entity1, Entity2]
     capabilities: [read_entities, write_entities]
-    oauth_callback_url: https://api.integratewise.ai/oauth/callback/new_provider
-    webhook_endpoint: https://api.integratewise.ai/webhooks/new_provider
+    oauth_callback_url: https://api.spineworkspace.com/oauth/callback/new_provider
+    webhook_endpoint: https://api.spineworkspace.com/webhooks/new_provider
 ```
 
 2. **Add webhook secret (if applicable):**
@@ -408,9 +408,9 @@ Shows all secret access, rotations, and changes in last 30 days:
 ```json
 {
   "timestamp": "2026-07-25T10:30:00Z",
-  "user": "alice@integratewise.ai",
+  "user": "alice@spineworkspace.com",
   "action": "rotate_secret",
-  "details": "secret=DESCOPE_PROJECT_ID rotated_by=alice@integratewise.ai"
+  "details": "secret=DESCOPE_PROJECT_ID rotated_by=alice@spineworkspace.com"
 }
 ```
 

@@ -248,7 +248,7 @@ The AI Workbench contains:
 # VI. THE GATEWAY (Entry Point)
 
 **Service**: `services/gateway/` (46 files)
-**Domain**: `gateway.dev.integratewise.ai`
+**Domain**: `gateway.dev.spineworkspace.com`
 **D1**: `integratewise-spine-cache`
 
 ### Env Bindings (Frozen)

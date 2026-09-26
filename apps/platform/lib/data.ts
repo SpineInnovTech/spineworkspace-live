@@ -1434,7 +1434,7 @@ export const connectCategoryCounts: Record<Exclude<ExtendedCategory, "All">, num
   Other: 24,
 };
 
-/** IW Spine tool manifest — the 19 verbs published at mcp.integratewise.ai */
+/** IW Spine tool manifest — the 19 verbs published at mcp.spineworkspace.com */
 export interface SpineTool {
   name: string;
   badge: "read" | "write";

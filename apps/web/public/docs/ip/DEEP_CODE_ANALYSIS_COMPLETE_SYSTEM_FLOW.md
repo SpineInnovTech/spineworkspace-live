@@ -4,7 +4,7 @@
 
 > **Analysis Date**: 2026-05-29  
 > **Analysis Type**: Deep implementation code review (not documentation)  
-> **Scope**: Complete data flow from `app.integratewise.ai` through Gateway, Services, 8-Stage Normalizer, to Spine
+> **Scope**: Complete data flow from `app.spineworkspace.com` through Gateway, Services, 8-Stage Normalizer, to Spine
 
 ---
 
@@ -22,7 +22,7 @@ This document traces the **actual implementation** of the complete data flow in 
 
 ---
 
-## 1. Frontend Layer: React SPA at `app.integratewise.ai`
+## 1. Frontend Layer: React SPA at `app.spineworkspace.com`
 
 ### 1.1 Authentication Flow (AppShell.tsx)
 
@@ -186,7 +186,7 @@ export async function apiFetch<T = any>(
   options: ApiRequestOptions = {},
   label = "API"
 ): Promise<T> {
-  const url = `${API_BASE}${path}`; // API_BASE = gateway.integratewise.ai
+  const url = `${API_BASE}${path}`; // API_BASE = gateway.spineworkspace.com
 
   // Build headers per v3.5 Section 22.3
   const headers: Record<string, string> = { ...options.headers };
@@ -1532,7 +1532,7 @@ async function fetchTypedSpineRows(
 
 **1. Gateway is the ONLY Entry Point**
 
-- ✅ All frontend requests go through `gateway.integratewise.ai`
+- ✅ All frontend requests go through `gateway.spineworkspace.com`
 - ✅ No service can be reached directly (service bindings are internal)
 - ✅ JWT validation + tenant injection happens at Gateway only
 
@@ -1668,25 +1668,25 @@ https://integratewise-mcp-connector.connect-a1b.workers.dev (MCP protocol server
 **Public Domains** (Approved Production Set):
 
 ```
-integratewise.ai                — Marketing site
-www.integratewise.ai            — Marketing site (www)
-app.integratewise.ai            — React SPA (Cloudflare Pages)
-admin.integratewise.ai          — Admin utilities
-gateway.integratewise.ai        — API Gateway (ONLY entry point)
-mcp.integratewise.ai            — MCP server
-think.integratewise.ai          — Think service
-knowledge.integratewise.ai      — Knowledge service
-hooks.integratewise.ai          — Webhook ingress
-files.integratewise.ai          — File storage
-spine.integratewise.ai          — Spine API
-continuity.integratewise.ai     — Session continuity
+spineworkspace.com                — Marketing site
+www.spineworkspace.com            — Marketing site (www)
+app.spineworkspace.com            — React SPA (Cloudflare Pages)
+admin.spineworkspace.com          — Admin utilities
+gateway.spineworkspace.com        — API Gateway (ONLY entry point)
+mcp.spineworkspace.com            — MCP server
+think.spineworkspace.com          — Think service
+knowledge.spineworkspace.com      — Knowledge service
+hooks.spineworkspace.com          — Webhook ingress
+files.spineworkspace.com          — File storage
+spine.spineworkspace.com          — Spine API
+continuity.spineworkspace.com     — Session continuity
 ```
 
 **Frontend Always Calls Gateway**:
 
 ```typescript
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
-// Production: https://gateway.integratewise.ai
+// Production: https://gateway.spineworkspace.com
 ```
 
 ---
@@ -1910,13 +1910,13 @@ await env.RATE_LIMITS.put(aiRateKey, String(currentAiCount + 1), { expirationTtl
 - All automated deployments go to preview URLs only
 - Preview URLs: https://<hash>.integratewise.pages.dev
 - Production promotion: Manual by Nirmal via Cloudflare dashboard
-- Production URL: https://app.integratewise.ai
+- Production URL: https://app.spineworkspace.com
 ```
 
 **Environment Variables**:
 
 ```bash
-VITE_API_BASE_URL=https://gateway.integratewise.ai
+VITE_API_BASE_URL=https://gateway.spineworkspace.com
 VITE_SPINE_URL=https://<project>.spineDb.co
 VITE_SPINE_ANON_KEY=<anon_key>
 ```
@@ -1931,7 +1931,7 @@ VITE_SPINE_ANON_KEY=<anon_key>
 - Allowed from CI only for services listed in deploy-workers.yml
 - Never deploy workers without explicit instruction from Nirmal
 - Always run: unset CLOUDFLARE_API_TOKEN before wrangler commands
-- OAuth session (connect@integratewise.ai) is the correct auth
+- OAuth session (connect@spineworkspace.com) is the correct auth
 ```
 
 **Service Bindings** (wrangler.toml):

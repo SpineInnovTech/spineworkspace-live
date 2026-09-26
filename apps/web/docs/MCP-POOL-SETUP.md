@@ -9,7 +9,7 @@ Workbenches (Inbox, Email, Approvals, etc.)
     ↓
 MCPPoolClient / useInboxList / useMemoryRead / useMemoryPropose
     ↓ (HTTP POST /tool/{toolName})
-MCP Pool Server (mcp.integratewise.ai)
+MCP Pool Server (mcp.spineworkspace.com)
     ↓
 Gateway (auth, tenant routing)
     ↓
@@ -24,7 +24,7 @@ Set these in your `.env.local` or Vercel project settings:
 
 ```env
 # MCP Pool endpoint
-NEXT_PUBLIC_MCP_POOL_URL=https://mcp.integratewise.ai
+NEXT_PUBLIC_MCP_POOL_URL=https://mcp.spineworkspace.com
 
 # Tenant and user context
 NEXT_PUBLIC_TENANT_ID=iw-customer-zero
@@ -302,7 +302,7 @@ If the MCP Pool is unavailable or returns errors, workbenches fall back to mock 
 ### Test with curl
 
 ```bash
-curl -X POST https://mcp.integratewise.ai/tool/spine.query \
+curl -X POST https://mcp.spineworkspace.com/tool/spine.query \
   -H "Content-Type: application/json" \
   -H "x-tenant-id: iw-customer-zero" \
   -H "Authorization: Bearer $SESSION_TOKEN" \

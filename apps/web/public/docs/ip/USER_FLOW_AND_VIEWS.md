@@ -10,7 +10,7 @@ _From Login → Workspace → Entity 360 → AI Actions_
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │ STAGE 0: AUTHENTICATION                                             │
-│ Entry: app.integratewise.ai                                         │
+│ Entry: app.spineworkspace.com                                         │
 └─────────────────────────────────────────────────────────────────────┘
                               ↓
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -565,7 +565,7 @@ PATCH /api/v1/knowledge/triage/:id
    ↓
 
 6. GATEWAY ROUTING
-   gateway.integratewise.ai receives request
+   gateway.spineworkspace.com receives request
    ↓
    Validates JWT → extracts tenant_id
    ↓
@@ -655,7 +655,7 @@ PATCH /api/v1/knowledge/triage/:id
 ### **Flow 1: New User Onboarding**
 
 ```
-1. Visit app.integratewise.ai
+1. Visit app.spineworkspace.com
 2. Click "Sign Up"
 3. Enter email/password OR Google/GitHub SSO
 4. Onboarding Step 1: Choose use case (Personal/Work/Business)
@@ -799,14 +799,14 @@ PATCH /api/v1/knowledge/triage/:id
 
 - **Platform**: Cloudflare Pages
 - **Preview**: `https://fa598630.integratewise.pages.dev`
-- **Production**: `app.integratewise.ai` (manual promotion)
+- **Production**: `app.spineworkspace.com` (manual promotion)
 - **Build**: Vite + React + TypeScript
 - **Deploy**: GitHub Actions → Cloudflare Pages
 
 **Backend**:
 
 - **Platform**: Cloudflare Workers (22 services)
-- **Gateway**: `gateway.integratewise.ai`
+- **Gateway**: `gateway.spineworkspace.com`
 - **Services**: Connector, Pipeline, Intelligence, Knowledge, BFF, L2
 - **Database**: Spine DB (Neon Postgres)
 - **Cache**: Cloudflare KV + D1

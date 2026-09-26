@@ -581,8 +581,8 @@ FINANCE: invoice, expense, budget, forecast
 
 ```
 dev  → localhost (pnpm dev)
-test → staging.integratewise.ai (pre-production)
-prod → app.integratewise.ai (live)
+test → staging.spineworkspace.com (pre-production)
+prod → app.spineworkspace.com (live)
 ```
 
 ### 7.2 Deployment Targets
@@ -597,7 +597,7 @@ prod → app.integratewise.ai (live)
 
 - Deployed to Vercel (automatic on Git push to main)
 - Environment variables via Vercel dashboard
-- Staging branch → staging-web.integratewise.ai
+- Staging branch → staging-web.spineworkspace.com
 
 **Database:**
 
@@ -708,7 +708,7 @@ prod → app.integratewise.ai (live)
 
 - [ ] Deploy Cloudflare Workers: `pnpm deploy:prod`
 - [ ] Deploy Next.js frontend: Git push to main (Vercel auto-deploys)
-- [ ] Verify health endpoints: `curl https://gateway.integratewise.ai/health`
+- [ ] Verify health endpoints: `curl https://gateway.spineworkspace.com/health`
 - [ ] Run smoke tests: `scripts/e2e-check.sh`
 
 ### Post-Launch

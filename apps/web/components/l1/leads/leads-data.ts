@@ -184,7 +184,7 @@ export function useLeads(): UseLeadsResult {
     });
   }, [remote, overrides]);
 
-  return { leads, isLoading, error, pendingSync, updateLead, logActivity, refetch };
+  return { leads, isLoading, error: error ? String(error) : null, pendingSync, updateLead, logActivity, refetch };
 }
 
 // ─── Stage helpers ──────────────────────────────────────────────────────────

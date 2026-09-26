@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import { useState, useEffect } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -122,10 +124,10 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
-      active: "bg-emerald-500/20 text-emerald-400",
-      completed: "bg-blue-500/20 text-blue-400",
-      scheduled: "bg-amber-500/20 text-amber-400",
-      cancelled: "bg-red-500/20 text-red-400",
+      active: "bg-success/20 text-emerald-400",
+      completed: "bg-primary/20 text-blue-400",
+      scheduled: "bg-warning/20 text-amber-400",
+      cancelled: "bg-danger/20 text-red-400",
       in_progress: "bg-teal-500/20 text-teal-400",
       planning: "bg-purple-500/20 text-purple-400",
       pending: "bg-slate-500/20 text-slate-400",
@@ -196,7 +198,7 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
         <Card className="bg-slate-800/50 border-slate-700">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-success/20 flex items-center justify-center">
                 <IndianRupee className="h-5 w-5 text-emerald-400" />
               </div>
               <div>
@@ -222,7 +224,7 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
         <Card className="bg-slate-800/50 border-slate-700">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
                 <FileText className="h-5 w-5 text-blue-400" />
               </div>
               <div>
@@ -417,7 +419,7 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                   .filter((p) => p.status !== "completed")
                   .map((project) => (
                     <div key={project.id} className="flex items-center gap-4 p-3 rounded-lg bg-slate-900/50">
-                      <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
                         <GitBranch className="h-5 w-5 text-blue-400" />
                       </div>
                       <div className="flex-1">
@@ -534,7 +536,7 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                         )}
 
                         {session.feedback_text && (
-                          <div className="mt-3 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                          <div className="mt-3 p-3 rounded-lg bg-warning/10 border border-warning/20">
                             <p className="text-xs font-medium text-amber-400 mb-1">Client Feedback</p>
                             <p className="text-sm text-slate-300">{session.feedback_text}</p>
                           </div>
@@ -546,7 +548,7 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                           <>
                             <Button
                               size="sm"
-                              className="bg-emerald-600 hover:bg-emerald-700"
+                              className="bg-success hover:bg-emerald-700"
                               onClick={() => updateSessionStatus(session.id, "completed")}
                             >
                               <CheckCircle2 className="h-4 w-4 mr-1" /> Complete
@@ -694,8 +696,8 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
                           <Badge
                             className={
                               deploy.status === "success"
-                                ? "bg-emerald-500/20 text-emerald-400"
-                                : "bg-red-500/20 text-red-400"
+                                ? "bg-success/20 text-emerald-400"
+                                : "bg-danger/20 text-red-400"
                             }
                           >
                             {deploy.status}
@@ -724,7 +726,7 @@ export function ClientDetailView({ clientId }: ClientDetailViewProps) {
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-xl bg-success/20 flex items-center justify-center">
                       <FileText className="h-6 w-6 text-emerald-400" />
                     </div>
                     <div>

@@ -284,7 +284,7 @@ export class SpineNetworkClient {
     userId?: string;
     sessionToken?: string;
   }) {
-    this.mpcUrl = config.mpcUrl || "https://mcp.integratewise.ai";
+    this.mpcUrl = config.mpcUrl || "https://mcp.spineworkspace.com";
     this.tenantId = config.tenantId;
     this.userId = config.userId;
     this.sessionToken = config.sessionToken;

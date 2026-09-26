@@ -2,7 +2,7 @@ import type { ProjectionId } from "./types";
 
 /**
  * Dual-Domain Strategy:
- * 1. integratewise.ai — The Company, Platform Vision & Enterprise Trust
+ * 1. spineworkspace.com — The Company, Platform Vision & Enterprise Trust
  * 2. spineworkspace.com — The Product, User Runtime & Workbenches
  */
 
@@ -50,7 +50,7 @@ function hostParts(hostname: string): string[] {
 
 export function isCorporateHost(hostname: string): boolean {
   const clean = hostname.split(":")[0].toLowerCase();
-  return clean === "integratewise.ai" || clean.endsWith(".integratewise.ai");
+  return clean === "spineworkspace.com" || clean.endsWith(".spineworkspace.com");
 }
 
 export function isProductHost(hostname: string): boolean {

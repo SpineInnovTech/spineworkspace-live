@@ -83,7 +83,7 @@ metadata:
 
 ## MCP endpoint
 
-`https://mcp.integratewise.ai`, tenant `integratewise`
+`https://mcp.spineworkspace.com`, tenant `integratewise`
 
 ## Open cleanup items (low priority)
 

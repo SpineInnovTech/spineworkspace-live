@@ -7,7 +7,7 @@ set -e
 PROVIDER=${1:-zendesk}
 TENANT_ID=${2:-test_tenant}
 JWT_TOKEN=${JWT_TOKEN:-"test_jwt"}
-API_BASE=${API_BASE:-"https://gateway.integratewise.ai"}
+API_BASE=${API_BASE:-"https://gateway.spineworkspace.com"}
 
 echo "🧪 Testing Real OAuth Flow for: $PROVIDER"
 echo "=========================================="
@@ -183,7 +183,7 @@ echo -e "${GREEN}✓ Creamy Sync Triggered${NC}"
 echo -e "${GREEN}✓ Data in Spine${NC}"
 echo ""
 echo "Next steps:"
-echo "1. Verify data in UI at https://app.integratewise.ai"
+echo "1. Verify data in UI at https://app.spineworkspace.com"
 echo "2. Click on an account to see Entity 360"
 echo "3. Wait for AI insights (Think service)"
 echo "4. Test approving an action"

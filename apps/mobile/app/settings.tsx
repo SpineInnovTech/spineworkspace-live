@@ -22,7 +22,7 @@ const SECTIONS: Section[] = [
     title: "Account",
     items: [
       { icon: "person-outline", label: "Name", value: "Nirmal" },
-      { icon: "mail-outline", label: "Email", value: "nirmal@integratewise.ai" },
+      { icon: "mail-outline", label: "Email", value: "nirmal@spineworkspace.com" },
       { icon: "briefcase-outline", label: "Role", value: "Founder" },
       { icon: "business-outline", label: "Domain", value: "Customer Success" },
     ],
@@ -81,7 +81,7 @@ export default function SettingsScreen() {
         <View style={styles.profileInfo}>
           <Text style={styles.profileName}>Nirmal</Text>
           <Text style={styles.profileRole}>Founder · Customer Success</Text>
-          <Text style={styles.profileEmail}>nirmal@integratewise.ai</Text>
+          <Text style={styles.profileEmail}>nirmal@spineworkspace.com</Text>
         </View>
       </View>
 

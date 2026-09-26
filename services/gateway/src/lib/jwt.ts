@@ -156,8 +156,8 @@ export async function signJWT(
  */
 export async function verifyJWT(
   token: string,
-  expectedIssuer: string = "https://auth.integratewise.ai",
-  expectedAudience: string = "https://mcp.integratewise.ai",
+  expectedIssuer: string = "https://auth.spineworkspace.com",
+  expectedAudience: string = "https://mcp.spineworkspace.com",
   publicJwkOverride?: JsonWebKey
 ): Promise<{ valid: boolean; payload?: JWTPayload; error?: string }> {
   try {

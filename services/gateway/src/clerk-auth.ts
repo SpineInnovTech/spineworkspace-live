@@ -5,7 +5,7 @@
  * This module owns server-side session validation and principal mapping only.
  *
  * Clerk JWT verification uses the JWKS endpoint:
- * https://integratewise.ai/clerk/.well-known/jwks.json
+ * https://spineworkspace.com/clerk/.well-known/jwks.json
  */
 
 import { CUSTOMER_ZERO_DOMAIN, isCustomerZeroEmail } from "@integratewise/types";
@@ -40,7 +40,7 @@ export interface ClerkPrincipal {
 export interface MapClerkPrincipalOptions {
   surface: Surface;
   now?: number;
-  /** Deployment's Customer Zero domain — defaults to integratewise.ai. */
+  /** Deployment's Customer Zero domain — defaults to spineworkspace.com. */
   customerZeroDomain?: string;
 }
 
@@ -116,7 +116,7 @@ export function classifyTenantFromClerk(email?: string, customerZeroDomain?: str
  * Verify a Clerk JWT token.
  *
  * Clerk uses RS256 JWTs signed with keys from:
- * https://integratewise.ai/clerk/.well-known/jwks.json
+ * https://spineworkspace.com/clerk/.well-known/jwks.json
  *
  * This function fetches the JWKS, finds the matching key, and verifies the JWT.
  */

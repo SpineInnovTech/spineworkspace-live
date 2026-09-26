@@ -143,10 +143,10 @@ wrangler deployments view --name integratewise-pipeline
 
 ```bash
 # Test OpenRouter via intelligence
-curl https://intelligence.dev.integratewise.ai/health
+curl https://intelligence.dev.spineworkspace.com/health
 
 # Test MCP connector
-curl https://mcp.integratewise.ai/health
+curl https://mcp.spineworkspace.com/health
 ```
 
 ---
@@ -165,7 +165,7 @@ curl https://mcp.integratewise.ai/health
 2. **Test MCP connector (requires Supabase):**
 
    ```bash
-   curl https://mcp.integratewise.ai/health
+   curl https://mcp.spineworkspace.com/health
    ```
 
    Expected response:

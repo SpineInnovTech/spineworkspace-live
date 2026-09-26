@@ -202,27 +202,27 @@ External MCP Client (Cursor, Claude, Agent Runtime)
         │
         │ 1. Discovery
         ▼
-mcp.integratewise.ai/.well-known/oauth-protected-resource
+mcp.spineworkspace.com/.well-known/oauth-protected-resource
         │
         │ 2. Redirect to Authorization Server
         ▼
-auth.integratewise.ai/.well-known/oauth-authorization-server
+auth.spineworkspace.com/.well-known/oauth-authorization-server
         │
         │ 3. Authorization Code Flow → Token
         ▼
-Client receives Bearer token (aud: https://mcp.integratewise.ai)
+Client receives Bearer token (aud: https://mcp.spineworkspace.com)
         │
         │ 4. Authenticated MCP Call
         ▼
-mcp.integratewise.ai (Gateway validates token → tenant scope → MCP tools)
+mcp.spineworkspace.com (Gateway validates token → tenant scope → MCP tools)
 ```
 
 Four components make this work:
 
 | Component                                      | Role                                                                                                 |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| MCP Resource Server (`mcp.integratewise.ai`)   | Serves MCP endpoints + Protected Resource Metadata                                                   |
-| Authorization Server (`auth.integratewise.ai`) | OAuth discovery, authorize, token, dynamic client registration                                       |
+| MCP Resource Server (`mcp.spineworkspace.com`)   | Serves MCP endpoints + Protected Resource Metadata                                                   |
+| Authorization Server (`auth.spineworkspace.com`) | OAuth discovery, authorize, token, dynamic client registration                                       |
 | Protected Resource Metadata                    | `/.well-known/oauth-protected-resource` with `resource`, `authorization_servers`, `scopes_supported` |
 | Bearer Token Validation                        | Gateway validates issuer, audience, expiry, scopes before exposing tenant-scoped tools               |
 
@@ -230,12 +230,12 @@ Four components make this work:
 
 - `/.well-known/oauth-protected-resource` returning JSON with `resource`, `authorization_servers`, and `scopes_supported`.
 - A `401 Unauthorized` response on unauthenticated MCP calls with `WWW-Authenticate: Bearer ... resource_metadata=...` pointing to the protected-resource metadata URL.
-- Bearer-token validation inside the gateway for every call, including **audience restriction** so tokens are explicitly meant for `https://mcp.integratewise.ai`.
+- Bearer-token validation inside the gateway for every call, including **audience restriction** so tokens are explicitly meant for `https://mcp.spineworkspace.com`.
 - Tenant authorization enforced after token validation — `x-tenant-id` header checked against token claims or server-side entitlement map, never trusted alone.
 
 ### Token Model Rules
 
-- `aud` must equal `https://mcp.integratewise.ai`.
+- `aud` must equal `https://mcp.spineworkspace.com`.
 - Scopes are narrow and purpose-specific: `mcp:tools`, `mcp:resources`, `tenant:read`, `tenant:write`, `memory:read`, `memory:write`.
 - `x-tenant-id` is validated against token claims or entitlement map, not trusted as a standalone header.
 - Internal Worker-to-Worker traffic continues through Service Bindings, never through OAuth over the public hostname.
@@ -253,11 +253,11 @@ The most practical production path for IntegrateWise:
 ### Build Checklist
 
 - [ ] Create an OAuth issuer for IntegrateWise.
-- [ ] Publish auth metadata at `auth.integratewise.ai/.well-known/oauth-authorization-server` or OIDC discovery.
-- [ ] Add `/.well-known/oauth-protected-resource` to `mcp.integratewise.ai`.
+- [ ] Publish auth metadata at `auth.spineworkspace.com/.well-known/oauth-authorization-server` or OIDC discovery.
+- [ ] Add `/.well-known/oauth-protected-resource` to `mcp.spineworkspace.com`.
 - [ ] Make unauthenticated MCP requests return `401` with `WWW-Authenticate` and `resource_metadata`.
 - [ ] Validate bearer tokens in the gateway using issuer JWKS or introspection.
-- [ ] Enforce audience = `https://mcp.integratewise.ai`.
+- [ ] Enforce audience = `https://mcp.spineworkspace.com`.
 - [ ] Enforce tenant authorization after token validation.
 - [ ] Keep internal services on Service Bindings.
 

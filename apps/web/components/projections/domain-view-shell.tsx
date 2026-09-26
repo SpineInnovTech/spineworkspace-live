@@ -34,6 +34,7 @@ import { ProposalApprovalCard } from "@/components/context-actions/proposal-appr
 import { assembleContextActionDecision } from "@/components/context-actions/use-context-actions";
 import { ProjectionTwinPane } from "@/components/projections/projection-twin-pane";
 import { WorkEntityDetail } from "@/components/projections/work-entity-detail";
+import { FounderContextBrief } from "@/components/projections/founder-context-brief";
 import {
   InteractiveCanvasSurface,
   type CanvasNode,
@@ -546,6 +547,20 @@ export function DomainViewShell({
     (runtimeBinding?.viewEntity === view.entity ||
       runtimeBinding?.entityKinds.includes(view.entity));
 
+  // Founder overview and Founder Ops still have no accepted workspace adapter.
+  // Do not relabel arbitrary domain records as a company summary.
+  if (
+    profile.projectionId === "founder" &&
+    (view.id === "company-overview" || view.id === "founder-ops") &&
+    !hasExactDonorBinding
+  ) {
+    return (
+      <HonestState name="Founder overview unavailable">
+        This view needs an authorized company overview contract before it can show Business Context and Work. Choose an available Work view from the navigation.
+      </HonestState>
+    );
+  }
+
   if (!hasExactDonorBinding && view.description === "Not yet accepted") {
     return (
       <HonestState name="Authorized donor adapter unavailable">
@@ -627,6 +642,15 @@ export function DomainViewShell({
     if (mode === "view") {
       return (
         <div className="space-y-4">
+          {profile.projectionId === "founder" && hasExactDonorBinding && (
+            <FounderContextBrief
+              profile={profile}
+              view={view}
+              entities={entities}
+              signals={payload.workbench.signals}
+              context={activeContext}
+            />
+          )}
           <section aria-label={`${view.label} records`} className="space-y-3">
             <ContextActionSlot
               owner={sectionOwner}
@@ -636,7 +660,7 @@ export function DomainViewShell({
             />
             {entities.length === 0 ? (
               <HonestState name="Empty projection">
-                No authorized records were returned for this view.
+                No authorized records were returned for this view. Check another Work view, or ask your workspace administrator whether this source has been connected.
               </HonestState>
             ) : hasExactDonorBinding && runtimeBinding ? (
               <DomainViewAdapter
@@ -1426,33 +1450,10 @@ export function DomainViewShell({
   return (
     <ProjectionDataProvider payload={payload} projectionId={profile.projectionId}>
       <div className="flex min-h-full">
-        <main className="min-w-0 flex-1 space-y-4 p-6">
+        <div className="min-w-0 flex-1 space-y-4 p-4 sm:p-6 lg:p-8">
           <header className="space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-primary/80">
-                    The Self-Organizing Workspace
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">•</span>
-                  <span className="text-[10px] text-muted-foreground font-mono">
-                    {profile.projectionId
-                      ? `${profile.projectionId}.spineworkspace.com`
-                      : "Adaptive Spine"}
-                  </span>
-                </div>
-                <h1 className="text-2xl font-bold text-foreground">{view.label}</h1>
-              </div>
-              <div className="flex items-center gap-2 rounded-full border border-border/80 bg-muted/40 px-3 py-1 text-[11px] text-muted-foreground shadow-xs">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-medium text-foreground">Adaptive Spine</span>
-                <span className="text-border">|</span>
-                <span>One Auth</span>
-                <span className="text-border">|</span>
-                <span>Capability Fabric</span>
-                <span className="text-border">|</span>
-                <span>Loop Continuity</span>
-              </div>
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">{view.label}</h1>
             </div>
             <p className="text-xs text-muted-foreground max-w-3xl">{view.description}</p>
           </header>
@@ -1525,7 +1526,7 @@ export function DomainViewShell({
           >
             {content}
           </section>
-        </main>
+        </div>
         {twinInvocation && <ProjectionTwinPane invocation={twinInvocation} onClose={closeTwin} />}
         {assignedInvocation && (
           <aside

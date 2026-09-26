@@ -135,7 +135,7 @@ Use **one identity authority** at `auth.spineworkspace.com`, with all public, ma
 
 | Entry source | Example URL | Required post-auth behavior |
 |---|---|---|
-| Self-exploration website | `spineworkspace.com/explore` or `integratewise.ai` | Explore public capabilities, start a workspace, then continue to setup or workspace |
+| Self-exploration website | `spineworkspace.com/explore` or `spineworkspace.com` | Explore public capabilities, start a workspace, then continue to setup or workspace |
 | Direct workspace visit | `acme.spineworkspace.com` | Resolve tenant from hostname, authenticate, resume the user's last valid work context |
 | Plugin marketplace install | Marketplace OAuth/install callback | Bind provider installation to tenant, verify scopes, then open the connector activation journey |
 | MCP marketplace install | MCP registry/install callback | Register tool/server grant, validate policy and capability contract, then open the relevant platform/workspace context |
@@ -170,7 +170,7 @@ Recommended hosts:
 - `{tenant}.spineworkspace.com` — the user's live Workbench, served by the canonical product frontend.
 - `platform.spineworkspace.com` — connector, MCP server, capability, governance, and tenant-control-plane operations.
 - `admin.spineworkspace.com` — internal IntegrateWise operator access only, if retained separately.
-- `integratewise.ai` — company/platform narrative, developer ecosystem, and marketplace discovery; it should link into the same One Access intent flow rather than own user sessions. The roadmap already separates IntegrateWise as the company/platform builder from SpineWorkspace as the product.
+- `spineworkspace.com` — company/platform narrative, developer ecosystem, and marketplace discovery; it should link into the same One Access intent flow rather than own user sessions. The roadmap already separates IntegrateWise as the company/platform builder from SpineWorkspace as the product.
 
 A direct tenant URL must never depend on a client-side `localStorage` tenant ID. The current One Access sign-in screen stores a mock token and tenant identifier locally before navigating to `/work`; this is suitable only for a prototype, not cross-subdomain identity or marketplace callbacks.
 

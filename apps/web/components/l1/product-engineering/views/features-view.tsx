@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import type React from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 
@@ -53,21 +55,21 @@ const tierConfig = [
   {
     id: 1,
     name: "Professional Services",
-    color: "bg-blue-500",
-    lightColor: "bg-blue-50 text-blue-700 border-blue-200",
+    color: "bg-primary",
+    lightColor: "bg-blue-50 text-primary border-blue-200",
   },
   {
     id: 2,
     name: "Recurring Revenue",
-    color: "bg-amber-500",
-    lightColor: "bg-amber-50 text-amber-700 border-amber-200",
+    color: "bg-warning",
+    lightColor: "bg-amber-50 text-warning border-amber-200",
   },
   { id: 3, name: "Scalable", color: "bg-teal-500", lightColor: "bg-teal-50 text-teal-700 border-teal-200" },
   {
     id: 4,
     name: "Digital + SaaS",
-    color: "bg-emerald-500",
-    lightColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    color: "bg-success",
+    lightColor: "bg-emerald-50 text-success border-emerald-200",
   },
   { id: 5, name: "Community", color: "bg-rose-500", lightColor: "bg-rose-50 text-rose-700 border-rose-200" },
 ]
@@ -218,7 +220,7 @@ export function ProductsView() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <h3 className="font-semibold text-foreground truncate">{product.name}</h3>
-                      {product.is_featured && <Star className="h-3.5 w-3.5 text-amber-500 fill-amber-500 shrink-0" />}
+                      {product.is_featured && <Star className="h-3.5 w-3.5 text-warning fill-amber-500 shrink-0" />}
                     </div>
                     <Badge variant="outline" className={`text-xs mt-1 ${tier?.lightColor}`}>
                       {product.tier_name || tier?.name}

@@ -77,11 +77,11 @@
 
 ```bash
 # Check Twin Agent
-curl -X GET https://api.integratewise.ai/v1/agents/lee-twin-1 \
+curl -X GET https://api.spineworkspace.com/v1/agents/lee-twin-1 \
   -H "Authorization: Bearer $TOKEN"
 
 # Send test message
-curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
+curl -X POST https://api.spineworkspace.com/v1/agents/lee-twin-1/send \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "receiver_agent_id": "csm-agent-1",
@@ -94,7 +94,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
 
 ```bash
 # Get a proposal from Agent Lee
-curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/chat \
+curl -X POST https://api.spineworkspace.com/v1/agents/lee-twin-1/chat \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "user_message": "Should we pursue lead test-123?",
@@ -189,7 +189,7 @@ User (RECEIVES)
 
 ```bash
 # 1. Register agent
-curl -X POST https://api.integratewise.ai/v1/agents/register \
+curl -X POST https://api.spineworkspace.com/v1/agents/register \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "agent_id": "analytics-2",
@@ -224,7 +224,7 @@ curl -X POST https://api.integratewise.api/v1/agents/lee-twin-1/send \
 
 ```bash
 # Save memory
-curl -X POST https://api.integratewise.ai/v1/memory/save \
+curl -X POST https://api.spineworkspace.com/v1/memory/save \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "content": "Best practice: High-value accounts convert at 2x rate",
@@ -234,7 +234,7 @@ curl -X POST https://api.integratewise.ai/v1/memory/save \
   }'
 
 # Query memory
-curl -X GET "https://api.integratewise.ai/v1/memory?scope=global&tags=lead_qualification" \
+curl -X GET "https://api.spineworkspace.com/v1/memory?scope=global&tags=lead_qualification" \
   -H "Authorization: Bearer $TOKEN"
 
 # Memory entries include:

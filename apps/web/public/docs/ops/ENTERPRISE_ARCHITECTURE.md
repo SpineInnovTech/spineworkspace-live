@@ -885,8 +885,8 @@ Billing Service:
 ```
 Environments:
 ├── dev → localhost (pnpm dev)
-├── test → staging.integratewise.ai (pre-production)
-└── prod → app.integratewise.ai (live)
+├── test → staging.spineworkspace.com (pre-production)
+└── prod → app.spineworkspace.com (live)
 
 Deployment Targets (100% Cloudflare):
 ├── Workers: All 26 services. Auto-scales horizontally. No cold starts.
@@ -922,7 +922,7 @@ Security Posture (P0 — Must Close Before Production):
 Hardening (Post-Production):
 ├── Billing migration to D1 + Workers billing
 ├── Gateway rate-limiter fail-closed (Cloudflare Rate Limiting)
-├── CORS whitelist: app.integratewise.ai + Pages domains
+├── CORS whitelist: app.spineworkspace.com + Pages domains
 ├── Unsigned webhook verification
 ├── Webhook replay protection (idempotency keys)
 ├── Weak password hashing → Argon2id via Cloudflare Workers
@@ -964,7 +964,7 @@ Public API Surface:
 ├── POST /api/v1/handoff/outcome: Async external execution results
 ├── POST /api/v1/connector/nango/session: Initiate OAuth connection
 ├── GET /api/v1/{workspace,connector,intelligence,knowledge,cognitive,pipeline,admin,mcp}/*: Tiered capability routing
-├── mcp.integratewise.ai/v1/mcp: MCP SSE transport
+├── mcp.spineworkspace.com/v1/mcp: MCP SSE transport
 └── WebSocket /live: Real-time event stream
 ```
 
@@ -1280,7 +1280,7 @@ This is the complete user journey, traced through all 9 layers. Follow Maya (Sal
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │  STAGE 1: IDENTITY (Layer 1 + Layer 6)                              │
-│  Maya clicks "Sign in with Google" on integratewise.ai              │
+│  Maya clicks "Sign in with Google" on spineworkspace.com              │
 ├─────────────────────────────────────────────────────────────────────┤
 │  1. OAuth provider authenticates Maya                               │
 │  2. Gateway issues JWT with tenant_id claim                         │

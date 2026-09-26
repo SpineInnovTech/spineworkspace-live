@@ -117,7 +117,7 @@ describe("Workbench Capability Fabric", () => {
     });
 
     const response = await routeWorkbenchCapabilityRequest(
-      new Request("https://app.integratewise.ai/api/v1/workbench/capabilities/resolve", {
+      new Request("https://app.spineworkspace.com/api/v1/workbench/capabilities/resolve", {
         method: "POST",
       }),
       { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
@@ -153,7 +153,7 @@ describe("Workbench Capability Fabric", () => {
     });
 
     const resolved = await routeWorkbenchCapabilityRequest(
-      new Request("https://app.integratewise.ai/api/v1/workbench/capabilities/resolve", {
+      new Request("https://app.spineworkspace.com/api/v1/workbench/capabilities/resolve", {
         method: "POST",
       }),
       { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },
@@ -167,7 +167,7 @@ describe("Workbench Capability Fabric", () => {
 
     const prepared = await routeWorkbenchCapabilityRequest(
       new Request(
-        "https://app.integratewise.ai/api/v1/workbench/capabilities/salesforce.account.update/invoke",
+        "https://app.spineworkspace.com/api/v1/workbench/capabilities/salesforce.account.update/invoke",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -191,7 +191,7 @@ describe("Workbench Capability Fabric", () => {
 
     const response = await routeWorkbenchCapabilityRequest(
       new Request(
-        "https://app.integratewise.ai/api/v1/workbench/capabilities/salesforce.account.update/invoke",
+        "https://app.spineworkspace.com/api/v1/workbench/capabilities/salesforce.account.update/invoke",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -232,7 +232,7 @@ describe("Workbench Capability Fabric", () => {
 
     const response = await routeWorkbenchCapabilityRequest(
       new Request(
-        "https://app.integratewise.ai/api/v1/workbench/capabilities/salesforce.account.update/invoke",
+        "https://app.spineworkspace.com/api/v1/workbench/capabilities/salesforce.account.update/invoke",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -295,7 +295,7 @@ describe("Workbench Capability Fabric", () => {
     proxy.mockResolvedValue({ channel: "C123", ts: "1710000000.0001" });
 
     const response = await routeWorkbenchCapabilityRequest(
-      new Request("https://app.integratewise.ai/api/v1/workbench/capability-plans/wcp-1/approve", {
+      new Request("https://app.spineworkspace.com/api/v1/workbench/capability-plans/wcp-1/approve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ confirmation: "approve" }),
@@ -361,7 +361,7 @@ describe("Workbench Capability Fabric", () => {
 
     const response = await routeWorkbenchCapabilityRequest(
       new Request(
-        "https://app.integratewise.ai/api/v1/workbench/capability-plans/wcp-revoked/approve",
+        "https://app.spineworkspace.com/api/v1/workbench/capability-plans/wcp-revoked/approve",
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -412,7 +412,7 @@ describe("Workbench Capability Fabric", () => {
     const { db } = createDb({ proposal, integrations: integrations() });
 
     const response = await routeWorkbenchCapabilityRequest(
-      new Request("https://app.integratewise.ai/api/v1/workbench/capability-plans/wcp-2/approve", {
+      new Request("https://app.spineworkspace.com/api/v1/workbench/capability-plans/wcp-2/approve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ confirmation: "approve" }),
@@ -464,7 +464,7 @@ describe("Workbench Capability Fabric", () => {
     const { db } = createDb({ proposal, integrations: integrations() });
 
     const response = await routeWorkbenchCapabilityRequest(
-      new Request("https://app.integratewise.ai/api/v1/workbench/capability-plans/wcp-3/approve", {
+      new Request("https://app.spineworkspace.com/api/v1/workbench/capability-plans/wcp-3/approve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ confirmation: "approve" }),
@@ -483,7 +483,7 @@ describe("Workbench Capability Fabric", () => {
     const { db } = createDb();
 
     const response = await routeWorkbenchCapabilityRequest(
-      new Request("https://app.integratewise.ai/api/v1/workbench/capability-plans/wcp-4/approve", {
+      new Request("https://app.spineworkspace.com/api/v1/workbench/capability-plans/wcp-4/approve", {
         method: "POST",
       }),
       { DB: db as any, NANGO_SECRET_KEY: "nango-secret" },

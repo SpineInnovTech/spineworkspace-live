@@ -12,7 +12,7 @@ name: CI — Build & Validate
 #     promotion, connector, projection engine, public MCP) is a BLOCKING gate in
 #     the `governed-chain` job below, along with the architecture boundaries.
 #     Those are the platform's safety invariants, not a health signal.
-#   - @integratewise/marketing is the canonical marketing site for integratewise.ai
+#   - @integratewise/marketing is the canonical marketing site for spineworkspace.com
 #     (deployed to Firebase Hosting via deploy-marketing.yml) and is included in the
 #     blocking gate below.
 #   - @integratewise/portfolio was deprecated and absorbed into apps/platform.

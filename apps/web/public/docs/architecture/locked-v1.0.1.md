@@ -372,7 +372,7 @@ The 4-layer law is conceptual (trust boundaries). The 0–16 stack is physical (
 
 ### 8.1 Inbound MCP Pool (North Plane)
 
-**Endpoint:** `mcp.integratewise.ai/v1/mcp` (SSE/stdio)  
+**Endpoint:** `mcp.spineworkspace.com/v1/mcp` (SSE/stdio)  
 **Role:** AI assistants (ChatGPT, Claude, Perplexity, Cursor) connect to us to read scoped Spine/Memory context.  
 **Primary ingress:** This is the primary front door. Traditional SaaS webhooks are secondary.
 
@@ -392,7 +392,7 @@ The 4-layer law is conceptual (trust boundaries). The 0–16 stack is physical (
   "mcpServers": {
     "integratewise": {
       "type": "sse",
-      "url": "https://mcp.integratewise.ai/v1/mcp",
+      "url": "https://mcp.spineworkspace.com/v1/mcp",
       "headers": { "Authorization": "Bearer ${input:integratewise_jwt}" }
     }
   }
@@ -474,7 +474,7 @@ The swappability is achieved through **adapter modules**, not a separate Integra
 | --- | ------------------------------- | ------------------------------------------------ | ----------------- |
 | 1   | Billing still on Supabase       | Migrate to D1 + Workers billing                  | `billing`         |
 | 2   | Gateway rate-limiter fails open | Add Cloudflare Rate Limiting; fail-closed        | `gateway`         |
-| 3   | CORS reflects arbitrary origins | Whitelist `app.integratewise.ai` + Pages domains | `gateway`         |
+| 3   | CORS reflects arbitrary origins | Whitelist `app.spineworkspace.com` + Pages domains | `gateway`         |
 | 4   | MCP JWT bypass                  | Close P0 #9 first                                | `mcp-connector`   |
 | 5   | Unsigned-webhook auto-approve   | Verify Nango webhook signatures; reject unsigned | `loader`          |
 | 6   | Webhook replay/timing leaks     | Add idempotency keys; deduplicate                | `webhook-ingress` |

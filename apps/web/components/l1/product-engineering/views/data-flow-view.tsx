@@ -37,21 +37,21 @@ const dataSources = [
     id: "website",
     name: "Website Visitors",
     icon: Globe,
-    color: "bg-blue-500",
+    color: "bg-primary",
     items: ["Form Submissions", "Page Views", "Click Events"],
   },
   {
     id: "hubspot",
     name: "HubSpot CRM",
     icon: Users,
-    color: "bg-orange-500",
+    color: "bg-warning",
     items: ["Leads", "Contacts", "Deals", "Companies"],
   },
   {
     id: "manual",
     name: "Manual Entry",
     icon: PenTool,
-    color: "bg-green-500",
+    color: "bg-success",
     items: ["Client Data", "Session Notes", "Documents"],
   },
   {
@@ -100,15 +100,15 @@ const storageTargets = [
     id: "supabase",
     name: "Supabase DB",
     icon: Database,
-    color: "bg-emerald-500",
+    color: "bg-success",
     description: "Primary data store with RLS",
   },
-  { id: "redis", name: "Redis Cache", icon: HardDrive, color: "bg-red-500", description: "Session & real-time cache" },
+  { id: "redis", name: "Redis Cache", icon: HardDrive, color: "bg-danger", description: "Session & real-time cache" },
   {
     id: "search",
     name: "Search Index",
     icon: Search,
-    color: "bg-amber-500",
+    color: "bg-warning",
     description: "Full-text search with vectors",
   },
   {
@@ -152,8 +152,8 @@ export function DataFlowView() {
             {/* Data Sources */}
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center">
-                  <span className="text-blue-500 font-bold text-sm">1</span>
+                <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                  <span className="text-primary font-bold text-sm">1</span>
                 </div>
                 <h2 className="text-lg font-semibold">Data Sources</h2>
                 <Badge variant="outline" className="ml-2">
@@ -177,7 +177,7 @@ export function DataFlowView() {
                       <div className="space-y-1">
                         {source.items.map((item) => (
                           <div key={item} className="text-xs text-muted-foreground flex items-center gap-1">
-                            <CheckCircle2 className="w-3 h-3 text-green-500" />
+                            <CheckCircle2 className="w-3 h-3 text-success" />
                             {item}
                           </div>
                         ))}
@@ -199,8 +199,8 @@ export function DataFlowView() {
             {/* Ingestion Pipeline */}
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center">
-                  <span className="text-amber-500 font-bold text-sm">2</span>
+                <div className="w-8 h-8 rounded-full bg-warning/20 flex items-center justify-center">
+                  <span className="text-warning font-bold text-sm">2</span>
                 </div>
                 <h2 className="text-lg font-semibold">Ingestion Pipeline</h2>
                 <Badge variant="outline" className="ml-2">
@@ -251,8 +251,8 @@ export function DataFlowView() {
             {/* Storage Layer */}
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                  <span className="text-emerald-500 font-bold text-sm">3</span>
+                <div className="w-8 h-8 rounded-full bg-success/20 flex items-center justify-center">
+                  <span className="text-success font-bold text-sm">3</span>
                 </div>
                 <h2 className="text-lg font-semibold">Storage Layer</h2>
                 <Badge variant="outline" className="ml-2">
@@ -330,7 +330,7 @@ export function DataFlowView() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between p-3 bg-accent rounded-lg">
                   <span className="font-medium">Total Pipeline Time (Real-time)</span>
-                  <Badge className="bg-green-500">~2.5s</Badge>
+                  <Badge className="bg-success">~2.5s</Badge>
                 </div>
                 <div className="space-y-2">
                   {ingestionSteps.map((step, index) => (
@@ -381,7 +381,7 @@ export function DataFlowView() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Zap className="w-5 h-5 text-amber-500" />
+                  <Zap className="w-5 h-5 text-warning" />
                   Real-time Processing
                 </CardTitle>
               </CardHeader>
@@ -398,13 +398,13 @@ export function DataFlowView() {
                     "Payment events",
                   ].map((item) => (
                     <div key={item} className="flex items-center gap-2 text-sm">
-                      <Activity className="w-4 h-4 text-green-500" />
+                      <Activity className="w-4 h-4 text-success" />
                       {item}
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 p-3 bg-green-500/10 rounded-lg">
-                  <span className="text-sm font-medium text-green-600">SLA: &lt; 5 seconds</span>
+                <div className="mt-4 p-3 bg-success/10 rounded-lg">
+                  <span className="text-sm font-medium text-success">SLA: &lt; 5 seconds</span>
                 </div>
               </CardContent>
             </Card>
@@ -412,7 +412,7 @@ export function DataFlowView() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Timer className="w-5 h-5 text-blue-500" />
+                  <Timer className="w-5 h-5 text-primary" />
                   Batch Processing
                 </CardTitle>
               </CardHeader>
@@ -427,13 +427,13 @@ export function DataFlowView() {
                     "Search index updates",
                   ].map((item) => (
                     <div key={item} className="flex items-center gap-2 text-sm">
-                      <Clock className="w-4 h-4 text-blue-500" />
+                      <Clock className="w-4 h-4 text-primary" />
                       {item}
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 p-3 bg-blue-500/10 rounded-lg">
-                  <span className="text-sm font-medium text-blue-600">Schedule: Every hour at :00</span>
+                <div className="mt-4 p-3 bg-primary/10 rounded-lg">
+                  <span className="text-sm font-medium text-primary">Schedule: Every hour at :00</span>
                 </div>
               </CardContent>
             </Card>

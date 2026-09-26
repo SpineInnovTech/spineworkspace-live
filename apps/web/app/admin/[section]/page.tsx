@@ -77,7 +77,7 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
       {
         id: "org-3",
         title: "IntegrateWise AI Public Surface",
-        description: "Corporate brand, trust center, and developer docs on integratewise.ai.",
+        description: "Corporate brand, trust center, and developer docs on spineworkspace.com.",
         status: "active",
         meta: "Vercel / Cloudflare Edge",
         tags: ["Marketing"],
@@ -102,7 +102,7 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
         title: "Nirmal Prince (Founder & Admin)",
         description: "Root tenant administrator with full capability and policy bypass authority.",
         status: "active",
-        meta: "nirmal@integratewise.ai",
+        meta: "nirmal@spineworkspace.com",
         tags: ["Founder", "Admin"],
       },
       {
@@ -110,7 +110,7 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
         title: "Customer Success Lead",
         description: "Account management, renewal governance, and QBR preparation workflows.",
         status: "active",
-        meta: "cs@integratewise.ai",
+        meta: "cs@spineworkspace.com",
         tags: ["CS"],
       },
       {
@@ -118,7 +118,7 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
         title: "RevOps Administrator",
         description: "Pipeline forecasting, territory planning, and CRM sync governance.",
         status: "active",
-        meta: "revops@integratewise.ai",
+        meta: "revops@spineworkspace.com",
         tags: ["RevOps"],
       },
       {
@@ -126,7 +126,7 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
         title: "Lead Systems Engineer",
         description: "Pipeline maintenance, MCP network topology, and database telemetry.",
         status: "active",
-        meta: "eng@integratewise.ai",
+        meta: "eng@spineworkspace.com",
         tags: ["Engineering"],
       },
     ],
@@ -316,14 +316,14 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
         id: "dep-1",
         title: "apps/web (Next.js 15 UI)",
         description:
-          "Self-organizing workspace runtime powering spineworkspace.com and integratewise.ai.",
+          "Self-organizing workspace runtime powering spineworkspace.com and spineworkspace.com.",
         status: "active",
         meta: "Commit: 2bfd8e905",
         tags: ["Frontend", "UI"],
       },
       {
         id: "dep-2",
-        title: "gateway.integratewise.ai",
+        title: "gateway.spineworkspace.com",
         description: "Cloudflare Gateway Worker routing host headers and validating sessions.",
         status: "healthy",
         meta: "Workers v2.8",
@@ -540,8 +540,8 @@ export default function AdminDynamicPage() {
               variant="outline"
               className={`text-[10px] px-1.5 py-0 ${
                 isGatewayOnline
-                  ? "text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
-                  : "text-amber-600 dark:text-amber-400 border-amber-500/30"
+                  ? "text-success dark:text-success border-success/30"
+                  : "text-warning dark:text-warning border-warning/30"
               }`}
             >
               {healthLoading
@@ -598,7 +598,7 @@ export default function AdminDynamicPage() {
             <p className="text-xs text-muted-foreground">{kpi.label}</p>
             <p className="text-2xl font-bold text-foreground mt-1">{kpi.value}</p>
             {kpi.delta && (
-              <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">
+              <p className="text-[11px] font-medium text-success dark:text-success mt-0.5">
                 {kpi.delta}
               </p>
             )}
@@ -638,7 +638,7 @@ export default function AdminDynamicPage() {
                   </h3>
                   <Badge
                     variant="outline"
-                    className="text-[10px] px-1.5 py-0 capitalize text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                    className="text-[10px] px-1.5 py-0 capitalize text-success dark:text-success border-success/30"
                   >
                     {item.status}
                   </Badge>

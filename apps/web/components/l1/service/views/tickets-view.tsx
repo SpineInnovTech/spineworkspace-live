@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import useSWR from "swr"
@@ -27,28 +29,28 @@ const tierConfig = [
     id: 1,
     name: "Professional",
     icon: Briefcase,
-    color: "bg-blue-500",
-    lightColor: "bg-blue-50 text-blue-700 border-blue-200",
+    color: "bg-primary",
+    lightColor: "bg-blue-50 text-primary border-blue-200",
   },
   {
     id: 2,
     name: "Recurring",
     icon: TrendingUp,
-    color: "bg-green-500",
-    lightColor: "bg-green-50 text-green-700 border-green-200",
+    color: "bg-success",
+    lightColor: "bg-green-50 text-success border-green-200",
   },
   {
     id: 3,
     name: "Scalable",
     icon: GraduationCap,
-    color: "bg-amber-500",
-    lightColor: "bg-amber-50 text-amber-700 border-amber-200",
+    color: "bg-warning",
+    lightColor: "bg-amber-50 text-warning border-amber-200",
   },
   {
     id: 4,
     name: "SaaS",
     icon: Cloud,
-    color: "bg-orange-500",
+    color: "bg-warning",
     lightColor: "bg-orange-50 text-orange-700 border-orange-200",
   },
   {

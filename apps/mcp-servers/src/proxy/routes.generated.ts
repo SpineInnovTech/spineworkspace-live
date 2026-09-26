@@ -179,7 +179,7 @@ export const UPSTREAM_ROUTES: Record<string, UpstreamRoute> = {
     }
   },
   "integratewise-docs": {
-    "endpoint": "https://docs.integratewise.ai/mcp",
+    "endpoint": "https://docs.spineworkspace.com/mcp",
     "headers": {}
   }
 };

@@ -332,7 +332,7 @@ function ToolRow({ tool }: { tool: (typeof spineTools)[number] }) {
 export function McpHub() {
   const [apiKey, setApiKey] = useState("iw_YOUR_TENANT_ID_YOUR_SECRET");
   const serverUrl =
-    typeof window !== "undefined" ? window.location.origin : "https://integratewise.ai";
+    typeof window !== "undefined" ? window.location.origin : "https://spineworkspace.com";
   const mcpEndpoint = `${serverUrl}/api/mcp`;
 
   return (
@@ -454,7 +454,7 @@ export function McpHub() {
         <div className="mt-4 space-y-1 font-mono text-[11px] text-muted-foreground">
           <div>Claude / ChatGPT / Cursor</div>
           <div className="pl-4 text-primary/60">↓ MCP protocol</div>
-          <div className="pl-4">mcp.integratewise.ai (one connection)</div>
+          <div className="pl-4">mcp.spineworkspace.com (one connection)</div>
           <div className="pl-8 text-primary/60">↓ Gateway + Integration Manager</div>
           <div className="pl-8">Fortress Spine (canonical truth)</div>
           <div className="pl-12 text-primary/60">

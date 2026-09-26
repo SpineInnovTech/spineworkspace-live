@@ -119,7 +119,7 @@ Description: Returns complete entity view across all sources
 
 - Three connectivity paths:
   1. **Connector Path** — External tools (26+ Nango providers)
-  2. **MCP-to-MCP Path** — Direct protocol (mcp.integratewise.ai endpoint)
+  2. **MCP-to-MCP Path** — Direct protocol (mcp.spineworkspace.com endpoint)
   3. **ADK Agent Path** — Spine-based coordination (Registry + Cache + Log)
 
 - Detailed breakdowns of each path with flow diagrams

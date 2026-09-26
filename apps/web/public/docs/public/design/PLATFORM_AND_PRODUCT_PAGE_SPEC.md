@@ -21,7 +21,7 @@
 
 # PLATFORM PAGE
 
-**URL:** `integratewise.ai/platform`
+**URL:** `spineworkspace.com/platform`
 **Audience:** CTOs, solution architects, technical buyers, engineering leaders
 **Language:** Technical — this is the one page where architecture language is allowed
 **Tone:** Confident, precise, credible. Show the depth.
@@ -261,7 +261,7 @@ AI conversation or Twin reasoning
 
 # PRODUCT PAGE
 
-**URL:** `integratewise.ai/product`
+**URL:** `spineworkspace.com/product`
 **Audience:** Buyers, users, decision makers — anyone evaluating the product
 **Language:** Feature language — what you see, what you get, how it helps you
 **Tone:** Clear, confident, visual. Show the workspace.

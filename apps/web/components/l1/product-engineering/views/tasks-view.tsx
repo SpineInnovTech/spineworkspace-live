@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent } from "@/components/ui/card"
@@ -20,7 +22,7 @@ import { cn } from "@/lib/utils"
 
 const priorityColors = {
   low: "bg-slate-500/10 text-slate-500",
-  medium: "bg-amber-500/10 text-amber-500",
+  medium: "bg-warning/10 text-warning",
   high: "bg-rose-500/10 text-rose-500",
 }
 

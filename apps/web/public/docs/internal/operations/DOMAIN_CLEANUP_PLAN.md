@@ -10,7 +10,7 @@
 
 ## Executive Summary
 
-Based on the deep code analysis, we need to clean up Worker domains to enforce the **Gateway-Only Entry Point** architecture. This plan retires duplicate endpoints, removes staging route overlaps, and establishes `platform.integratewise.ai` as the internal ops console.
+Based on the deep code analysis, we need to clean up Worker domains to enforce the **Gateway-Only Entry Point** architecture. This plan retires duplicate endpoints, removes staging route overlaps, and establishes `platform.spineworkspace.com` as the internal ops console.
 
 ---
 
@@ -41,7 +41,7 @@ chmod +x cleanup-api-online-domain.sh
 ### Steps
 
 1. ✅ Remove custom domain from `hub-api-prod` Worker
-2. ✅ Set up 301 redirect: `api.integratewise.online` → `gateway.integratewise.ai`
+2. ✅ Set up 301 redirect: `api.integratewise.online` → `gateway.spineworkspace.com`
 3. ✅ Update any hardcoded references in:
    - Frontend code (check for `VITE_API_BASE_URL` overrides)
    - Documentation
@@ -54,7 +54,7 @@ chmod +x cleanup-api-online-domain.sh
 # Test redirect
 curl -I https://api.integratewise.online/health
 # Should return: 301 Moved Permanently
-# Location: https://gateway.integratewise.ai/health
+# Location: https://gateway.spineworkspace.com/health
 ```
 
 ---
@@ -65,8 +65,8 @@ curl -I https://api.integratewise.online/health
 
 Staging Workers accessible via **both**:
 
-- Custom domain: `staging-hooks.integratewise.ai`
-- Route pattern: `loader-staging.integratewise.ai/*`
+- Custom domain: `staging-hooks.spineworkspace.com`
+- Route pattern: `loader-staging.spineworkspace.com/*`
 
 ### Problem
 
@@ -87,26 +87,26 @@ chmod +x cleanup-staging-route-overlaps.sh
 
 | Worker                          | Keep (Custom Domain)               | Remove (Route Pattern)               |
 | ------------------------------- | ---------------------------------- | ------------------------------------ |
-| `integratewise-loader-staging`  | `staging-loader.integratewise.ai`  | `loader-staging.integratewise.ai/*`  |
-| `integratewise-hooks-staging`   | `staging-hooks.integratewise.ai`   | `hooks-staging.integratewise.ai/*`   |
-| `integratewise-gateway-staging` | `staging-gateway.integratewise.ai` | `gateway-staging.integratewise.ai/*` |
+| `integratewise-loader-staging`  | `staging-loader.spineworkspace.com`  | `loader-staging.spineworkspace.com/*`  |
+| `integratewise-hooks-staging`   | `staging-hooks.spineworkspace.com`   | `hooks-staging.spineworkspace.com/*`   |
+| `integratewise-gateway-staging` | `staging-gateway.spineworkspace.com` | `gateway-staging.spineworkspace.com/*` |
 
 ### Verification
 
 ```bash
 # Test staging services via custom domains only
-curl https://staging-gateway.integratewise.ai/health
-curl https://staging-hooks.integratewise.ai/health
-curl https://staging-loader.integratewise.ai/health
+curl https://staging-gateway.spineworkspace.com/health
+curl https://staging-hooks.spineworkspace.com/health
+curl https://staging-loader.spineworkspace.com/health
 
 # Verify route patterns are removed (should 404)
-curl https://gateway-staging.integratewise.ai/health
+curl https://gateway-staging.spineworkspace.com/health
 # Expected: 404 or no route found
 ```
 
 ---
 
-## 3. Create `platform.integratewise.ai`
+## 3. Create `platform.spineworkspace.com`
 
 ### Purpose
 
@@ -131,7 +131,7 @@ chmod +x setup-platform-domain.sh
 
 ### Steps
 
-1. ✅ Attach custom domain `platform.integratewise.ai` to `integratewise-admin` Worker
+1. ✅ Attach custom domain `platform.spineworkspace.com` to `integratewise-admin` Worker
 2. ✅ Configure Cloudflare Access (email allowlist)
 3. ✅ Verify Worker has all necessary bindings:
    - `SPINE_URL`
@@ -145,14 +145,14 @@ chmod +x setup-platform-domain.sh
 ```yaml
 Application Name: IntegrateWise Platform (Internal Ops)
 Subdomain: platform
-Domain: integratewise.ai
+Domain: spineworkspace.com
 Session Duration: 24 hours
 
 Policy:
   Name: Email Allowlist
   Action: Allow
   Include:
-    - Emails: nirmal@integratewise.ai
+    - Emails: nirmal@spineworkspace.com
     - Emails: (add other team members)
 ```
 
@@ -160,16 +160,16 @@ Policy:
 
 ```bash
 # Test access (should redirect to Cloudflare Access login)
-curl -I https://platform.integratewise.ai
+curl -I https://platform.spineworkspace.com
 
 # After login, test admin endpoints
-curl https://platform.integratewise.ai/admin/tenants
-curl https://platform.integratewise.ai/admin/health
+curl https://platform.spineworkspace.com/admin/tenants
+curl https://platform.spineworkspace.com/admin/health
 ```
 
 ---
 
-## 4. Set Up `docs.integratewise.ai`
+## 4. Set Up `docs.spineworkspace.com`
 
 ### Current State
 
@@ -187,9 +187,9 @@ curl https://platform.integratewise.ai/admin/health
 ```bash
 # In integratewise-docs repo
 # 1. Enable GitHub Pages in repo settings
-# 2. Set custom domain: docs.integratewise.ai
+# 2. Set custom domain: docs.spineworkspace.com
 # 3. Add CNAME record in Cloudflare DNS:
-#    docs.integratewise.ai → integratewise.github.io
+#    docs.spineworkspace.com → integratewise.github.io
 ```
 
 #### Option B: Cloudflare Pages (Recommended)
@@ -198,14 +198,14 @@ curl https://platform.integratewise.ai/admin/health
 # 1. Connect integratewise-docs repo to Cloudflare Pages
 # 2. Build command: (depends on static site generator)
 # 3. Output directory: (depends on static site generator)
-# 4. Custom domain: docs.integratewise.ai
+# 4. Custom domain: docs.spineworkspace.com
 ```
 
 ### Verification
 
 ```bash
 # Test docs site
-curl https://docs.integratewise.ai
+curl https://docs.spineworkspace.com
 # Should return HTML (not JSON)
 ```
 
@@ -216,36 +216,36 @@ curl https://docs.integratewise.ai
 ### Production (Public)
 
 ```
-app.integratewise.ai              → React SPA (Cloudflare Pages)
-gateway.integratewise.ai          → Gateway Worker (ONLY API entry)
-mcp.integratewise.ai              → MCP Connector Worker
-hooks.integratewise.ai            → Webhook Ingress Worker
-docs.integratewise.ai             → Static site (GitHub Pages / Cloudflare Pages)
+app.spineworkspace.com              → React SPA (Cloudflare Pages)
+gateway.spineworkspace.com          → Gateway Worker (ONLY API entry)
+mcp.spineworkspace.com              → MCP Connector Worker
+hooks.spineworkspace.com            → Webhook Ingress Worker
+docs.spineworkspace.com             → Static site (GitHub Pages / Cloudflare Pages)
 ```
 
 ### Production (Internal)
 
 ```
-platform.integratewise.ai         → Admin Worker (Cloudflare Access gated)
-think.integratewise.ai            → Intelligence Worker
-knowledge.integratewise.ai        → Knowledge Worker
-spine.integratewise.ai            → Pipeline Worker (read-only API)
-continuity.integratewise.ai       → Continuity Worker
+platform.spineworkspace.com         → Admin Worker (Cloudflare Access gated)
+think.spineworkspace.com            → Intelligence Worker
+knowledge.spineworkspace.com        → Knowledge Worker
+spine.spineworkspace.com            → Pipeline Worker (read-only API)
+continuity.spineworkspace.com       → Continuity Worker
 ```
 
 ### Staging
 
 ```
-staging-gateway.integratewise.ai  → Gateway Worker (staging)
-staging-hooks.integratewise.ai    → Webhook Ingress Worker (staging)
-staging-loader.integratewise.ai   → Loader Worker (staging)
+staging-gateway.spineworkspace.com  → Gateway Worker (staging)
+staging-hooks.spineworkspace.com    → Webhook Ingress Worker (staging)
+staging-loader.spineworkspace.com   → Loader Worker (staging)
 (All route patterns removed)
 ```
 
 ### Retired
 
 ```
-❌ api.integratewise.online       → 301 redirect to gateway.integratewise.ai
+❌ api.integratewise.online       → 301 redirect to gateway.spineworkspace.com
 ```
 
 ---
@@ -255,7 +255,7 @@ staging-loader.integratewise.ai   → Loader Worker (staging)
 ### Phase 1: Immediate (Today)
 
 - [ ] Run `cleanup-api-online-domain.sh`
-- [ ] Verify redirect: `api.integratewise.online` → `gateway.integratewise.ai`
+- [ ] Verify redirect: `api.integratewise.online` → `gateway.spineworkspace.com`
 - [ ] Update hardcoded references in codebase
 - [ ] Run `cleanup-staging-route-overlaps.sh`
 - [ ] Test staging services via custom domains only
@@ -263,10 +263,10 @@ staging-loader.integratewise.ai   → Loader Worker (staging)
 ### Phase 2: This Week
 
 - [ ] Run `setup-platform-domain.sh`
-- [ ] Configure Cloudflare Access for `platform.integratewise.ai`
+- [ ] Configure Cloudflare Access for `platform.spineworkspace.com`
 - [ ] Verify admin Worker bindings
 - [ ] Test platform dashboard access
-- [ ] Set up `docs.integratewise.ai` (GitHub Pages or Cloudflare Pages)
+- [ ] Set up `docs.spineworkspace.com` (GitHub Pages or Cloudflare Pages)
 
 ### Phase 3: Verification
 
@@ -274,7 +274,7 @@ staging-loader.integratewise.ai   → Loader Worker (staging)
 - [ ] No duplicate route patterns in staging
 - [ ] Gateway is the ONLY public API entry point
 - [ ] Platform dashboard accessible with email auth
-- [ ] Documentation site live at `docs.integratewise.ai`
+- [ ] Documentation site live at `docs.spineworkspace.com`
 
 ---
 
@@ -295,15 +295,15 @@ wrangler deployments domain add api.integratewise.online --name hub-api-prod
 
 ```bash
 # Re-add route patterns
-wrangler routes add "loader-staging.integratewise.ai/*" --name integratewise-loader-staging --env staging
-wrangler routes add "hooks-staging.integratewise.ai/*" --name integratewise-hooks-staging --env staging
+wrangler routes add "loader-staging.spineworkspace.com/*" --name integratewise-loader-staging --env staging
+wrangler routes add "hooks-staging.spineworkspace.com/*" --name integratewise-hooks-staging --env staging
 ```
 
 ### Rollback Platform Domain
 
 ```bash
 # Remove custom domain
-wrangler deployments domain remove platform.integratewise.ai --name integratewise-admin
+wrangler deployments domain remove platform.spineworkspace.com --name integratewise-admin
 
 # Delete Cloudflare Access application
 ```
@@ -314,7 +314,7 @@ wrangler deployments domain remove platform.integratewise.ai --name integratewis
 
 ✅ **Gateway-Only Architecture Enforced**
 
-- All API traffic goes through `gateway.integratewise.ai`
+- All API traffic goes through `gateway.spineworkspace.com`
 - No duplicate API endpoints
 
 ✅ **Staging Mirrors Production**
@@ -324,12 +324,12 @@ wrangler deployments domain remove platform.integratewise.ai --name integratewis
 
 ✅ **Internal Ops Console Established**
 
-- `platform.integratewise.ai` accessible with email auth
+- `platform.spineworkspace.com` accessible with email auth
 - Admin features available for tenant/worker management
 
 ✅ **Documentation Site Live**
 
-- `docs.integratewise.ai` serves public documentation
+- `docs.spineworkspace.com` serves public documentation
 - Static site deployment (not Worker)
 
 ---

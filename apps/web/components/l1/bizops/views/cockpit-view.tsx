@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import Link from "next/link"
@@ -107,7 +109,7 @@ function LiveKPI({
                 <span
                   className={cn(
                     "text-xs font-medium flex items-center",
-                    trend === "up" ? "text-green-600" : trend === "down" ? "text-red-500" : "text-muted-foreground",
+                    trend === "up" ? "text-success" : trend === "down" ? "text-danger" : "text-muted-foreground",
                   )}
                 >
                   {trend === "up" ? (
@@ -129,10 +131,10 @@ function LiveKPI({
 // Activity Feed Item
 function ActivityItem({ icon: Icon, title, time, type }: { icon: any; title: string; time: string; type: string }) {
   const colors: Record<string, string> = {
-    task: "text-blue-500 bg-blue-500/10",
-    deal: "text-green-500 bg-green-500/10",
+    task: "text-primary bg-primary/10",
+    deal: "text-success bg-success/10",
     client: "text-purple-500 bg-purple-500/10",
-    alert: "text-amber-500 bg-amber-500/10",
+    alert: "text-warning bg-warning/10",
     insight: "text-primary bg-primary/10",
   }
 
@@ -168,9 +170,9 @@ function SystemStatus({
   lastSync,
 }: { name: string; status: "connected" | "syncing" | "error"; lastSync: string }) {
   const statusColors = {
-    connected: "bg-green-500",
-    syncing: "bg-amber-500 animate-pulse",
-    error: "bg-red-500",
+    connected: "bg-success",
+    syncing: "bg-warning animate-pulse",
+    error: "bg-danger",
   }
 
   return (
@@ -231,7 +233,7 @@ export function CockpitView() {
           </div>
           <div className="flex items-center gap-3">
             <Badge variant="outline" className="gap-1.5 py-1">
-              <Activity className="h-3 w-3 text-green-600 dark:text-green-400" />
+              <Activity className="h-3 w-3 text-success dark:text-green-400" />
               All Systems Live
             </Badge>
             <Link href="/admin">
@@ -361,8 +363,8 @@ export function CockpitView() {
                 )) || (
                   <>
                     <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
-                      <div className="p-2 rounded-lg bg-green-500/10 shrink-0">
-                        <Target className="h-4 w-4 text-green-500" />
+                      <div className="p-2 rounded-lg bg-success/10 shrink-0">
+                        <Target className="h-4 w-4 text-success" />
                       </div>
                       <div className="flex-1">
                         <p className="text-sm font-medium">Follow up with TechCorp India</p>
@@ -373,8 +375,8 @@ export function CockpitView() {
                       </Button>
                     </div>
                     <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
-                      <div className="p-2 rounded-lg bg-amber-500/10 shrink-0">
-                        <AlertTriangle className="h-4 w-4 text-amber-500" />
+                      <div className="p-2 rounded-lg bg-warning/10 shrink-0">
+                        <AlertTriangle className="h-4 w-4 text-warning" />
                       </div>
                       <div className="flex-1">
                         <p className="text-sm font-medium">Review MuleSoft project milestone</p>
@@ -385,8 +387,8 @@ export function CockpitView() {
                       </Button>
                     </div>
                     <div className="flex items-start gap-3 p-3 rounded-lg bg-muted/50">
-                      <div className="p-2 rounded-lg bg-blue-500/10 shrink-0">
-                        <Users className="h-4 w-4 text-blue-500" />
+                      <div className="p-2 rounded-lg bg-primary/10 shrink-0">
+                        <Users className="h-4 w-4 text-primary" />
                       </div>
                       <div className="flex-1">
                         <p className="text-sm font-medium">Onboard EduTech Ventures</p>
@@ -457,7 +459,7 @@ export function CockpitView() {
                         <div
                           className={cn(
                             "h-full rounded-full",
-                            item.value > 80 ? "bg-green-500/80" : item.value > 60 ? "bg-amber-500/80" : "bg-red-500/80",
+                            item.value > 80 ? "bg-success/80" : item.value > 60 ? "bg-warning/80" : "bg-danger/80",
                           )}
                           style={{ width: `${item.value}%` }}
                         />
@@ -533,7 +535,7 @@ export function CockpitView() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-green-500" />
+                  <Zap className="h-4 w-4 text-success" />
                   Connected Systems
                 </CardTitle>
               </CardHeader>

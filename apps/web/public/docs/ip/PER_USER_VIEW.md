@@ -17,7 +17,7 @@
 Every user interacts with IntegrateWise across four layers. Each layer has a distinct role.
 
 ```
-L1 — PROJECTION LAYER     (Intelligence Workspace — app.integratewise.ai)
+L1 — PROJECTION LAYER     (Intelligence Workspace — app.spineworkspace.com)
      What the system knows. Read-only projection of the Spine.
      The user reads, decides, approves.
 
@@ -25,11 +25,11 @@ L2 — COGNITIVE LAYER      (Inside Intelligence Workspace — ⌘K / ⌘J)
      The Twin. AI reasoning over full Spine context.
      Surfaces insights, proposes actions, answers questions.
 
-L3 — EXECUTION LAYER      (Execution Workspace — ops.integratewise.ai)
+L3 — EXECUTION LAYER      (Execution Workspace — ops.spineworkspace.com)
      Where the user acts. Connected to their tools.
      Playbook, KPIs, workflows, execution log.
 
-L4 — KNOWLEDGE LAYER      (Knowledge Workspace — knowledge.integratewise.ai)
+L4 — KNOWLEDGE LAYER      (Knowledge Workspace — knowledge.spineworkspace.com)
      Where the org remembers. Governed institutional knowledge.
      Personal + Org + Conversational memory. Triage Bot.
 ```

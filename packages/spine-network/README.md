@@ -45,14 +45,14 @@ npx iw-spine-network
 
 ```bash
 # With environment variables
-export IW_GATEWAY_URL=https://gateway.integratewise.ai
+export IW_GATEWAY_URL=https://gateway.spineworkspace.com
 export IW_API_KEY=your-api-key
 export IW_TENANT_ID=your-tenant-id
 
 iw-spine-network
 
 # Or with command-line args
-iw-spine-network --gateway-url https://gateway.integratewise.ai --api-key YOUR_KEY
+iw-spine-network --gateway-url https://gateway.spineworkspace.com --api-key YOUR_KEY
 ```
 
 ### In your MCP config (e.g., Cursor, Windsurf)
@@ -64,7 +64,7 @@ iw-spine-network --gateway-url https://gateway.integratewise.ai --api-key YOUR_K
       "command": "npx",
       "args": ["-y", "iw-spine-network"],
       "env": {
-        "IW_GATEWAY_URL": "https://gateway.integratewise.ai",
+        "IW_GATEWAY_URL": "https://gateway.spineworkspace.com",
         "IW_API_KEY": "your-api-key"
       }
     }
@@ -108,7 +108,7 @@ AI Tool (Cursor/Windsurf/Claude)
 IW-Spine-Network (this package)
   │
   ▼
-Gateway (gateway.integratewise.ai)
+Gateway (gateway.spineworkspace.com)
   │
   ├── Spine Service (entity queries)
   ├── Intelligence (account insights)

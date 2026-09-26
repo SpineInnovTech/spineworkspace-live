@@ -1374,8 +1374,8 @@ export async function verifyAuth(
       }
       const result = await verifyJWT(
         token,
-        env.OAUTH_ISSUER?.trim() || "https://auth.integratewise.ai",
-        env.OAUTH_RESOURCE?.trim() || "https://mcp.integratewise.ai",
+        env.OAUTH_ISSUER?.trim() || "https://auth.spineworkspace.com",
+        env.OAUTH_RESOURCE?.trim() || "https://mcp.spineworkspace.com",
         verifyKey
       );
       if (result.valid && result.payload) {

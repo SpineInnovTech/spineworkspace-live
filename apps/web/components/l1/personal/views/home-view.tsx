@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import { useState, useMemo } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -87,7 +89,8 @@ export function HomeView() {
   const { data: emails } = useEmails("inbox")
   const { data: driveFiles } = useDriveFiles()
   const { data: activities } = useActivities(5)
-  const { data: metrics } = useMetrics()
+  const { data: metricsRaw } = useMetrics()
+  const metrics = Array.isArray(metricsRaw) ? metricsRaw : []
 
   const [selectedDate, setSelectedDate] = useState(new Date())
   const [emailTab, setEmailTab] = useState<"inbox" | "sent" | "archive">("inbox")
@@ -258,8 +261,8 @@ export function HomeView() {
                           className={cn(
                             "text-xs",
                             task.priority === "high" && "bg-rose-500/10 text-rose-500",
-                            task.priority === "medium" && "bg-amber-500/10 text-amber-500",
-                            task.priority === "low" && "bg-emerald-500/10 text-emerald-500",
+                            task.priority === "medium" && "bg-warning/10 text-warning",
+                            task.priority === "low" && "bg-success/10 text-success",
                           )}
                         >
                           {task.priority}
@@ -335,9 +338,9 @@ export function HomeView() {
                         className={cn(
                           "w-1 h-8 rounded-full",
                           event.event_type === "meeting" && "bg-primary",
-                          event.event_type === "call" && "bg-amber-500",
+                          event.event_type === "call" && "bg-warning",
                           event.event_type === "break" && "bg-muted-foreground",
-                          event.event_type === "focus" && "bg-emerald-500",
+                          event.event_type === "focus" && "bg-success",
                         )}
                       />
                       <div className="flex-1">
@@ -395,7 +398,7 @@ export function HomeView() {
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
-                          {email.is_starred && <Star className="h-3 w-3 text-amber-500 fill-amber-500" />}
+                          {email.is_starred && <Star className="h-3 w-3 text-warning fill-amber-500" />}
                           <span className={cn("text-sm", !email.is_read && "font-semibold")}>{email.sender_name}</span>
                         </div>
                         <p className={cn("text-sm truncate", !email.is_read ? "font-medium" : "text-muted-foreground")}>
@@ -436,9 +439,9 @@ export function HomeView() {
                     <div
                       className={cn(
                         "h-8 w-8 rounded-full flex items-center justify-center",
-                        activity.activity_type === "task" && "bg-emerald-500/10 text-emerald-500",
-                        activity.activity_type === "email" && "bg-blue-500/10 text-blue-500",
-                        activity.activity_type === "document" && "bg-amber-500/10 text-amber-500",
+                        activity.activity_type === "task" && "bg-success/10 text-success",
+                        activity.activity_type === "email" && "bg-primary/10 text-primary",
+                        activity.activity_type === "document" && "bg-warning/10 text-warning",
                         activity.activity_type === "calendar" && "bg-primary/10 text-primary",
                         activity.activity_type === "drive" && "bg-violet-500/10 text-violet-500",
                       )}

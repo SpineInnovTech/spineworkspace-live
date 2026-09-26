@@ -3,11 +3,11 @@ import * as sdk from "@codahq/packs-sdk";
 export const pack = sdk.newPack();
 
 // ─── GATEWAY ENVIRONMENT & AUTH CONFIGURATION ────────────────────────────────
-pack.addNetworkDomain("gateway.integratewise.ai");
+pack.addNetworkDomain("gateway.spineworkspace.com");
 
 pack.setUserAuthentication({
   type: sdk.AuthenticationType.HeaderBearerToken,
-  instructionsUrl: "https://docs.integratewise.ai/sso/cloudflare-zero-trust",
+  instructionsUrl: "https://docs.spineworkspace.com/sso/cloudflare-zero-trust",
 });
 
 // ─── SCHEMAS ─────────────────────────────────────────────────────────────────
@@ -102,7 +102,7 @@ pack.addSyncTable({
       }),
     ],
     execute: async function ([category, governanceState], context) {
-      let url = "https://gateway.integratewise.ai/api/v1/cognitive/memory/org";
+      let url = "https://gateway.spineworkspace.com/api/v1/cognitive/memory/org";
       const params = new URLSearchParams();
       if (category) params.append("category", category);
       if (governanceState) params.append("governance_state", governanceState);
@@ -149,7 +149,7 @@ pack.addSyncTable({
       }),
     ],
     execute: async function ([memoryType], context) {
-      let url = "https://gateway.integratewise.ai/api/v1/cognitive/memory/personal";
+      let url = "https://gateway.spineworkspace.com/api/v1/cognitive/memory/personal";
       if (memoryType) url += `?memory_type=${memoryType}`;
 
       const response = await context.fetcher.fetch({ method: "GET", url });
@@ -195,7 +195,7 @@ pack.addSyncTable({
       }),
     ],
     execute: async function ([promotionState], context) {
-      let url = "https://gateway.integratewise.ai/api/v1/cognitive/memory/triage";
+      let url = "https://gateway.spineworkspace.com/api/v1/cognitive/memory/triage";
       if (promotionState) url += `?promotion_state=${promotionState}`;
 
       const response = await context.fetcher.fetch({ method: "GET", url });
@@ -239,7 +239,7 @@ pack.addSyncTable({
       }),
     ],
     execute: async function ([status], context) {
-      let url = "https://gateway.integratewise.ai/api/v1/cognitive/projects";
+      let url = "https://gateway.spineworkspace.com/api/v1/cognitive/projects";
       if (status) url += `?status=${status}`;
 
       const response = await context.fetcher.fetch({ method: "GET", url });
@@ -305,7 +305,7 @@ pack.addFormula({
 
     const response = await context.fetcher.fetch({
       method: "POST",
-      url: "https://gateway.integratewise.ai/api/v1/cognitive/truth/commit",
+      url: "https://gateway.spineworkspace.com/api/v1/cognitive/truth/commit",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
@@ -343,7 +343,7 @@ pack.addFormula({
 
     const response = await context.fetcher.fetch({
       method: "POST",
-      url: "https://gateway.integratewise.ai/api/v1/cognitive/memory/approve",
+      url: "https://gateway.spineworkspace.com/api/v1/cognitive/memory/approve",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
@@ -381,7 +381,7 @@ pack.addFormula({
 
     const response = await context.fetcher.fetch({
       method: "POST",
-      url: "https://gateway.integratewise.ai/api/v1/cognitive/memory/archive",
+      url: "https://gateway.spineworkspace.com/api/v1/cognitive/memory/archive",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
@@ -435,7 +435,7 @@ pack.addFormula({
 
     const response = await context.fetcher.fetch({
       method: "POST",
-      url: "https://gateway.integratewise.ai/api/v1/cognitive/memory/personal",
+      url: "https://gateway.spineworkspace.com/api/v1/cognitive/memory/personal",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
@@ -484,7 +484,7 @@ pack.addFormula({
 
     const response = await context.fetcher.fetch({
       method: "POST",
-      url: "https://gateway.integratewise.ai/api/v1/cognitive/memory/triage/review",
+      url: "https://gateway.spineworkspace.com/api/v1/cognitive/memory/triage/review",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
@@ -517,7 +517,7 @@ pack.addFormula({
   execute: async function ([category], context) {
     const response = await context.fetcher.fetch({
       method: "GET",
-      url: `https://gateway.integratewise.ai/api/v1/cognitive/memory/org?category=${encodeURIComponent(category)}`,
+      url: `https://gateway.spineworkspace.com/api/v1/cognitive/memory/org?category=${encodeURIComponent(category)}`,
     });
 
     if (response.status !== 200) {
@@ -548,7 +548,7 @@ pack.addFormula({
   execute: async function ([], context) {
     const response = await context.fetcher.fetch({
       method: "GET",
-      url: "https://gateway.integratewise.ai/api/v1/cognitive/memory/triage",
+      url: "https://gateway.spineworkspace.com/api/v1/cognitive/memory/triage",
     });
 
     if (response.status !== 200) {
@@ -584,7 +584,7 @@ pack.addFormula({
   resultType: sdk.ValueType.Array,
   schema: PersonalMemorySchema,
   execute: async function ([memoryType], context) {
-    let url = "https://gateway.integratewise.ai/api/v1/cognitive/memory/personal";
+    let url = "https://gateway.spineworkspace.com/api/v1/cognitive/memory/personal";
     if (memoryType) url += `?memory_type=${memoryType}`;
 
     const response = await context.fetcher.fetch({ method: "GET", url });
@@ -618,7 +618,7 @@ pack.addFormula({
   execute: async function ([], context) {
     const response = await context.fetcher.fetch({
       method: "GET",
-      url: "https://gateway.integratewise.ai/api/v1/cognitive/status",
+      url: "https://gateway.spineworkspace.com/api/v1/cognitive/status",
     });
 
     if (response.status !== 200) {

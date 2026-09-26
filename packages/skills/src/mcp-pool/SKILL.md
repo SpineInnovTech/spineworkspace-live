@@ -32,7 +32,7 @@ Reference this skill when:
 External AI (Claude/ChatGPT)
     |
     v
-MCP Connector (mcp.integratewise.ai) — 19 public tools
+MCP Connector (mcp.spineworkspace.com) — 19 public tools
     |
     v
 MCP Pool (internal, service bindings) — capability routing

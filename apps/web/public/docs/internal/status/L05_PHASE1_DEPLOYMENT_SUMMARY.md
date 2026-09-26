@@ -28,7 +28,7 @@
 ### ✅ intelligence Worker
 
 - **Status:** DEPLOYED
-- **URL:** https://intelligence.dev.integratewise.ai
+- **URL:** https://intelligence.dev.spineworkspace.com
 - **Code:** ✅ Scheduled handler implemented (2 crons)
 - **Bindings:** ✅ All verified (OpenRouter API key added to Secrets Store)
 - **Cron Schedule:** ❌ Failed to deploy (Cloudflare API error 400)
@@ -194,7 +194,7 @@ wrangler tail continuity
 wrangler tail intelligence
 
 # Check service health
-curl https://intelligence.dev.integratewise.ai/health
+curl https://intelligence.dev.spineworkspace.com/health
 curl https://continuity.connect-a1b.workers.dev/health
 curl https://integratewise-connector-sync.connect-a1b.workers.dev/health
 ```

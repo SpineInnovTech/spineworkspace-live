@@ -325,7 +325,7 @@ If we hit our Series B metrics ($5M ARR, 100 customers):
 
 **Team:** Founder with deep continuity systems expertise. Technical co-founder search active.
 
-**Contact:** [Nirmal] — nirmal@integratewise.ai
+**Contact:** [Nirmal] — nirmal@spineworkspace.com
 
 ---
 

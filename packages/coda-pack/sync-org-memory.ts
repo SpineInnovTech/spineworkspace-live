@@ -6,7 +6,7 @@
  * - Data available in:
  *   - User Workbench (L1/L2 surfaces in main app)
  *   - L2 cognitive layer (insights, spine panels, Twin proposals)
- *   - L3 OWUI Twin (full deep reasoning at twin.operations.integratewise.ai)
+ *   - L3 OWUI Twin (full deep reasoning at twin.operations.spineworkspace.com)
  *   - Coda (L4 projection — this sync)
  *
  * This script syncs both:
@@ -29,12 +29,12 @@
  *   → surfaced in:
  *     - User Workbench (L1/L2 in main app)
  *     - L2 cognitive layer (Spine/Context/Twin insights panels)
- *     - L3 OWUI Twin (twin.operations.integratewise.ai with personal handoff)
+ *     - L3 OWUI Twin (twin.operations.spineworkspace.com with personal handoff)
  *     - Coda (this sync — L4 living document)
  */
 
 const CODA_BASE = "https://coda.io/apis/v1";
-const MCP_URL = "https://mcp.integratewise.ai/invoke";
+const MCP_URL = "https://mcp.spineworkspace.com/invoke";
 
 // Category → Functional quadrant mapping
 const CATEGORY_TO_FUNCTION: Record<string, string> = {

@@ -394,7 +394,7 @@ function WorkspaceShellContent() {
   }
 
   const displayName = user?.name ?? 'Arya Kapoor'
-  const displayEmail = user?.email ?? 'arya@integratewise.ai'
+  const displayEmail = user?.email ?? 'arya@spineworkspace.com'
   const displayAvatar = user?.avatar ?? 'AK'
 
   return (
@@ -452,8 +452,7 @@ function WorkspaceShellContent() {
 
         <SidebarFooter>
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
+            <DropdownMenuTrigger asChild>
                 <SidebarMenuButton size="lg" className="w-full">
                   <Avatar className="size-7">
                     <AvatarFallback className="text-xs">{displayAvatar}</AvatarFallback>
@@ -466,8 +465,7 @@ function WorkspaceShellContent() {
                   </div>
                   <ChevronsUpDown className="text-muted-foreground" aria-hidden="true" />
                 </SidebarMenuButton>
-              }
-            />
+            </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="start" className="w-56">
               <DropdownMenuLabel>Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
@@ -547,8 +545,7 @@ function WorkspaceShellContent() {
             </div>
             <Separator orientation="vertical" className="hidden h-4 md:block" />
             <Tooltip>
-              <TooltipTrigger
-                render={
+              <TooltipTrigger asChild>
                   <Button
                     variant={twinOpen ? 'secondary' : 'ghost'}
                     size="sm"
@@ -568,8 +565,7 @@ function WorkspaceShellContent() {
                       </Badge>
                     ) : null}
                   </Button>
-                }
-              />
+              </TooltipTrigger>
               <TooltipContent>{twinOpen ? 'Close Twin' : 'Open Twin Co-worker'}</TooltipContent>
             </Tooltip>
           </div>

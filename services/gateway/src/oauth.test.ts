@@ -76,8 +76,8 @@ function createMockEnv(overrides: Record<string, any> = {}) {
 
           const accessToken = await signJWT(
             {
-              iss: "https://auth.integratewise.ai",
-              aud: "https://mcp.integratewise.ai",
+              iss: "https://auth.spineworkspace.com",
+              aud: "https://mcp.spineworkspace.com",
               sub: "mcp-client",
               tenant_id,
               role: "Member",
@@ -113,7 +113,7 @@ function createMockEnv(overrides: Record<string, any> = {}) {
     SESSIONS: activeSessions,
     SUPABASE_URL: "https://test.supabase.co",
     SUPABASE_SERVICE_ROLE_KEY: "test-role-key",
-    ALLOWED_ORIGINS: "https://integratewise.ai",
+    ALLOWED_ORIGINS: "https://spineworkspace.com",
     OAUTH_PRIVATE_KEY: process.env.OAUTH_PRIVATE_KEY,
     OAUTH_PUBLIC_JWK: JSON.stringify({
       kty: "RSA",
@@ -161,7 +161,7 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
     it("should return correct OAuth metadata", async () => {
       const env = createMockEnv();
       const req = new Request(
-        "https://auth.integratewise.ai/.well-known/oauth-authorization-server"
+        "https://auth.spineworkspace.com/.well-known/oauth-authorization-server"
       );
 
       const res = await gateway.fetch(req, env, createMockCtx());
@@ -169,14 +169,14 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
       expect(res.headers.get("Content-Type")).toBe("application/json");
 
       const body = (await res.json()) as any;
-      expect(body.issuer).toBe("https://auth.integratewise.ai");
-      expect(body.token_endpoint).toBe("https://auth.integratewise.ai/oauth/token");
-      expect(body.jwks_uri).toBe("https://auth.integratewise.ai/.well-known/jwks.json");
+      expect(body.issuer).toBe("https://auth.spineworkspace.com");
+      expect(body.token_endpoint).toBe("https://auth.spineworkspace.com/oauth/token");
+      expect(body.jwks_uri).toBe("https://auth.spineworkspace.com/.well-known/jwks.json");
     });
 
     it("should return JWKS containing the public key", async () => {
       const env = createMockEnv();
-      const req = new Request("https://auth.integratewise.ai/.well-known/jwks.json");
+      const req = new Request("https://auth.spineworkspace.com/.well-known/jwks.json");
 
       const res = await gateway.fetch(req, env, createMockCtx());
       expect(res.status).toBe(200);
@@ -190,14 +190,14 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
     it("should expose the same single-node contract on the isolated test host", async () => {
       const env = createMockEnv();
       const req = new Request(
-        "https://auth.test.integratewise.ai/.well-known/oauth-authorization-server"
+        "https://auth.test.spineworkspace.com/.well-known/oauth-authorization-server"
       );
 
       const res = await gateway.fetch(req, env, createMockCtx());
       expect(res.status).toBe(200);
       const body = (await res.json()) as any;
-      expect(body.issuer).toBe("https://auth.test.integratewise.ai");
-      expect(body.token_endpoint).toBe("https://auth.test.integratewise.ai/oauth/token");
+      expect(body.issuer).toBe("https://auth.test.spineworkspace.com");
+      expect(body.token_endpoint).toBe("https://auth.test.spineworkspace.com/oauth/token");
     });
   });
 
@@ -206,7 +206,7 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
     it("should render authorize consent page", async () => {
       const env = createMockEnv();
       const req = new Request(
-        "https://auth.integratewise.ai/oauth/authorize?response_type=code&client_id=test-client&redirect_uri=https://client.com/callback&scope=mcp:tools&state=abc"
+        "https://auth.spineworkspace.com/oauth/authorize?response_type=code&client_id=test-client&redirect_uri=https://client.com/callback&scope=mcp:tools&state=abc"
       );
 
       const res = await gateway.fetch(req, env, createMockCtx());
@@ -229,7 +229,7 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
       formData.append("tenant_id", "tenant-test-999");
       formData.append("scope", "mcp:tools mcp:resources");
 
-      const req = new Request("https://auth.integratewise.ai/oauth/authorize/confirm", {
+      const req = new Request("https://auth.spineworkspace.com/oauth/authorize/confirm", {
         method: "POST",
         body: formData,
       });
@@ -269,7 +269,7 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
         })
       );
 
-      const req = new Request("https://auth.integratewise.ai/oauth/token", {
+      const req = new Request("https://auth.spineworkspace.com/oauth/token", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: `grant_type=authorization_code&code=${code}&redirect_uri=https://client.com/callback`,
@@ -286,14 +286,14 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
       // Verify token is a valid signed JWT with our expected payload
       const verifyResult = await verifyJWT(
         body.access_token,
-        "https://auth.integratewise.ai",
-        "https://mcp.integratewise.ai",
+        "https://auth.spineworkspace.com",
+        "https://mcp.spineworkspace.com",
         JSON.parse(env.OAUTH_PUBLIC_JWK || "{}")
       );
       expect(verifyResult.valid).toBe(true);
       expect(verifyResult.payload?.tenant_id).toBe("tenant-test-999");
-      expect(verifyResult.payload?.iss).toBe("https://auth.integratewise.ai");
-      expect(verifyResult.payload?.aud).toBe("https://mcp.integratewise.ai");
+      expect(verifyResult.payload?.iss).toBe("https://auth.spineworkspace.com");
+      expect(verifyResult.payload?.aud).toBe("https://mcp.spineworkspace.com");
     });
   });
 
@@ -301,14 +301,14 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
   describe("MCP Protected Resource Metadata", () => {
     it("should return protected resource metadata", async () => {
       const env = createMockEnv();
-      const req = new Request("https://mcp.integratewise.ai/.well-known/oauth-protected-resource");
+      const req = new Request("https://mcp.spineworkspace.com/.well-known/oauth-protected-resource");
 
       const res = await gateway.fetch(req, env, createMockCtx());
       expect(res.status).toBe(200);
 
       const body = (await res.json()) as any;
-      expect(body.resource).toBe("https://mcp.integratewise.ai");
-      expect(body.authorization_servers[0]).toBe("https://auth.integratewise.ai");
+      expect(body.resource).toBe("https://mcp.spineworkspace.com");
+      expect(body.authorization_servers[0]).toBe("https://auth.spineworkspace.com");
     });
   });
 
@@ -316,18 +316,18 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
   describe("Protected MCP Endpoints Access Control", () => {
     it("should return 401 challenge when token is missing", async () => {
       const env = createMockEnv();
-      const req = new Request("https://mcp.integratewise.ai/tools");
+      const req = new Request("https://mcp.spineworkspace.com/tools");
 
       const res = await gateway.fetch(req, env, createMockCtx());
       expect(res.status).toBe(401);
       expect(res.headers.get("WWW-Authenticate")).toBe(
-        'Bearer resource_metadata="https://mcp.integratewise.ai/.well-known/oauth-protected-resource"'
+        'Bearer resource_metadata="https://mcp.spineworkspace.com/.well-known/oauth-protected-resource"'
       );
     });
 
     it("should return 401 challenge when token is invalid", async () => {
       const env = createMockEnv();
-      const req = new Request("https://mcp.integratewise.ai/tools", {
+      const req = new Request("https://mcp.spineworkspace.com/tools", {
         headers: { Authorization: "Bearer invalid-token-str" },
       });
 
@@ -342,8 +342,8 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
       // Generate a valid signed token
       const token = await signJWT(
         {
-          iss: "https://auth.integratewise.ai",
-          aud: "https://mcp.integratewise.ai",
+          iss: "https://auth.spineworkspace.com",
+          aud: "https://mcp.spineworkspace.com",
           sub: "mcp-client",
           tenant_id: "tenant-test-101",
           role: "Member",
@@ -353,7 +353,7 @@ describe("Gateway - OAuth & MCP Resource Server", () => {
         process.env.OAUTH_PRIVATE_KEY
       );
 
-      const req = new Request("https://mcp.integratewise.ai/tools", {
+      const req = new Request("https://mcp.spineworkspace.com/tools", {
         headers: { Authorization: `Bearer ${token}` },
       });
 

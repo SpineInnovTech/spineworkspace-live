@@ -13,7 +13,7 @@
 ```
 User (speaking)
     ↓
-Open WebUI (twin.integratewise.ai)
+Open WebUI (twin.spineworkspace.com)
     ├─ STT: x.ai Whisper (speech → text)
     ├─ Chat: Grok-4.3 (text → reasoning)
     └─ TTS: x.ai Kokoro "eve" (text → speech)
@@ -206,7 +206,7 @@ app.post("/v1/chat/completions", async (c) => {
 
 ```env
 # In integratewise-ops/vps-operations-stack/openwebui/.env
-OPENAI_API_BASE_URL=https://twin.dev.integratewise.ai/v1
+OPENAI_API_BASE_URL=https://twin.dev.spineworkspace.com/v1
 OPENAI_API_KEY=<twin-runtime-api-key>
 ```
 

@@ -7,7 +7,7 @@ import * as dotenv from "dotenv";
 dotenv.config({ path: path.join(__dirname, "../../../.env") });
 
 const VAULT_PATH = process.env.VAULT_PATH || "/Users/nirmal/.iw-memory";
-const PIPELINE_URL = process.env.PIPELINE_URL || "https://pipeline.integratewise.ai";
+const PIPELINE_URL = process.env.PIPELINE_URL || "https://pipeline.spineworkspace.com";
 const TENANT_ID = process.env.TENANT_ID || "11111111-1111-1111-1111-111111111111";
 const API_KEY = process.env.PIPELINE_API_KEY || "";
 
@@ -80,7 +80,7 @@ function scanVault(vaultPath: string): MemoryDocument[] {
 
           const topic = path.basename(entry.name, ".md");
           const version = parseMetadata(content, "version") || "1.0.0";
-          const author = parseMetadata(content, "author") || "nirmal@integratewise.ai";
+          const author = parseMetadata(content, "author") || "nirmal@spineworkspace.com";
           const governanceState = parseMetadata(content, "status") || "approved";
 
           const docId = generateUUID(relativePath);

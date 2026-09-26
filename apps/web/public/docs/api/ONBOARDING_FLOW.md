@@ -295,5 +295,5 @@ window.location.href = redirectUrl;
 
 ---
 
-**Base URL:** `https://gateway.dev.integratewise.ai`  
+**Base URL:** `https://gateway.dev.spineworkspace.com`  
 **Auth:** `Authorization: Bearer $INTEGRATEWISE_API_TOKEN` + `x-tenant-id: $INTEGRATEWISE_TENANT_ID`

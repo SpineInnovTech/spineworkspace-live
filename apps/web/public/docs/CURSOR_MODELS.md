@@ -147,7 +147,7 @@ Use the stdio bridge for "integratewise":
 - Command: `node`
 - Args: `/Users/nirmal/Github/integratewise-live/scripts/integratewise-mcp-bridge.mjs`
 - Env:
-  - INTEGRATEWISE_MCP_URL=https://mcp.integratewise.ai
+  - INTEGRATEWISE_MCP_URL=https://mcp.spineworkspace.com
   - INTEGRATEWISE_TENANT_ID=integratewise
   - INTEGRATEWISE_CLIENT_ID=cursor-iw
 

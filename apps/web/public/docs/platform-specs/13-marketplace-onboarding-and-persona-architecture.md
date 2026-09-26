@@ -84,7 +84,7 @@ This row is the **single artifact that makes the rest of the platform persona-sh
 Per the doctrine ("Distribution is ingress"): the onboarding interstitial **runs inside the marketplace trial**, not after the user bounces to a separate web app. Two viable implementations:
 
 - **(A) MCP tool-based onboarding** — `iw.onboard` tool with structured input schema (input rendered by ChatGPT), simple/cross-assistant but constrained by ChatGPT's form affordances.
-- **(B) Webview interstitial** — short redirect to `app.integratewise.ai/onboard?jwt=…`, full 4-step wizard reused from the web app, post-completion the webview posts back and the Marketplace MCP reconnects with `onboarding_complete=true`.
+- **(B) Webview interstitial** — short redirect to `app.spineworkspace.com/onboard?jwt=…`, full 4-step wizard reused from the web app, post-completion the webview posts back and the Marketplace MCP reconnects with `onboarding_complete=true`.
 
 Recommended: **Option B** — reusable, full UI depth, single component (`apps/web/src/components/activation/onboarding/`), no ChatGPT-form dependency.
 
@@ -854,7 +854,7 @@ This row drives: L1 workbench surface, L2 Intelligence Overlay signals, L3 Twin 
 | Option                            | UX                                                                                                                                  | Trade-off                                                                                    |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | **(A) MCP tool-based onboarding** | `iw.onboard` tool with structured input schema → ChatGPT renders the form itself                                                    | Stays fully inside ChatGPT but constrained by ChatGPT's form schema                          |
-| **(B) Webview interstitial**      | Short redirect to `app.integratewise.ai/onboard?jwt=…` → reuses the existing 4-step wizard → posts completion back → MCP reconnects | Full UI depth, reusable, single component (`apps/web/src/components/activation/onboarding/`) |
+| **(B) Webview interstitial**      | Short redirect to `app.spineworkspace.com/onboard?jwt=…` → reuses the existing 4-step wizard → posts completion back → MCP reconnects | Full UI depth, reusable, single component (`apps/web/src/components/activation/onboarding/`) |
 
 **Recommended: B.** One component, full UI depth, no ChatGPT-form dependency.
 

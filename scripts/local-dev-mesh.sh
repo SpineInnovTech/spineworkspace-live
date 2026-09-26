@@ -159,7 +159,7 @@ EOF
       INSERT OR IGNORE INTO tenants (id, name, slug, plan, status, settings, metadata)
         VALUES ('tenant-iw-customer-zero','IntegrateWise (Customer Zero)','iw-customer-zero','enterprise','active','{}','{}');
       INSERT OR IGNORE INTO tenant_users (id, tenant_id, email, name, role, status, department, plan, metadata)
-        VALUES ('user-cz-test-c0','tenant-iw-customer-zero','test+c0@integratewise.ai','test-c0','admin','active','platform','enterprise',
+        VALUES ('user-cz-test-c0','tenant-iw-customer-zero','test+c0@spineworkspace.com','test-c0','admin','active','platform','enterprise',
           '{\"password_hash\":\"03c20cd61727d4b3b904ebe3c69cf18f13017df72523653901cfa6d67fde0b39\"}');
       SELECT 'seeded' AS s;" 2>&1 | grep -q '"s"' && echo "  ok seed customer-zero"
     echo "done."

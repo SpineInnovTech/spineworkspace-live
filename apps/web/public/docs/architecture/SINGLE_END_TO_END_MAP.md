@@ -60,7 +60,7 @@ All services run on every deployment and serve **all tenants**. Customer-Zero is
 | **gateway**         | Single entry point; JWT validation; tenant routing                  |
 | **webhook-ingress** | Receives external webhooks (Salesforce, HubSpot, Stripe, GitHub, …) |
 
-> **Ingress clarification (owner):** **AI connectors are the _primary_ ingress class — specifically the AI assistants themselves: Claude, ChatGPT, Perplexity, and similar.** They connect _to_ IntegrateWise over **MCP** (`mcp.integratewise.ai`; the inbound direction in §19.4) and are the lead front-door clients — the primary way people and context reach the Spine. Traditional SaaS/webhook connectors (Salesforce, Slack, Stripe, GitHub, …) feed the _same_ normalization pipeline but are the **secondary/complementary** feed. The ingress layer is designed **AI-assistant-first**.
+> **Ingress clarification (owner):** **AI connectors are the _primary_ ingress class — specifically the AI assistants themselves: Claude, ChatGPT, Perplexity, and similar.** They connect _to_ IntegrateWise over **MCP** (`mcp.spineworkspace.com`; the inbound direction in §19.4) and are the lead front-door clients — the primary way people and context reach the Spine. Traditional SaaS/webhook connectors (Salesforce, Slack, Stripe, GitHub, …) feed the _same_ normalization pipeline but are the **secondary/complementary** feed. The ingress layer is designed **AI-assistant-first**.
 
 > ⚠️ **Two different "AI" things — don't conflate:** the _ingress connectors_ are AI **assistant clients** (Claude, ChatGPT, Perplexity) talking _to_ us via MCP; the internal LLM **API providers** (OpenAI / Anthropic / Google / OpenRouter) that power the Twin's reasoning are _model providers_, not ingress connectors. Reflect the ordering in §20.1 (make AI assistants the lead ecosystem category, ahead of SaaS) and in the connector/registry taxonomy (§13). This also raises the stakes on the §15 **MCP-JWT P0**: if AI assistants are the primary front door, that door must be locked first.
 
@@ -139,7 +139,7 @@ All 26 are wired into the gateway as service bindings.
 - **Twin** = persistent per-user reasoning engine (twin-orchestrator DO), grounded in Spine, default model gpt-5-mini via OpenRouter.
 - **Frontend AI** (AI_INTEGRATION): React hooks (`useWorkbenchAI`, `useAIInsights`, `useAIAgent`) + `/api/ai/*` endpoints for insights, streaming analysis, predictions, recommendations, agent chat.
 - **Agent tools:** analyze_metric, get_metric_data, get_recommendations, generate_forecast, compare_metrics, create_action_plan, get_department_health.
-- **MCP** is a first-class surface (`mcp.integratewise.ai`) exposing read-only scoped Spine/Memory to external agents (ChatGPT, Claude, etc.).
+- **MCP** is a first-class surface (`mcp.spineworkspace.com`) exposing read-only scoped Spine/Memory to external agents (ChatGPT, Claude, etc.).
 
 ---
 
@@ -197,7 +197,7 @@ Immutable audit tables: `audit_logs` (generic), `governance_audit_log` (approval
 ## 13. Deployment, CI/CD & agent continuity
 
 - **Runtime (canon):** 100% Cloudflare — D1 / KV / R2 / Vectorize / AI Search / Durable Objects / Workflows / Queues.
-- **Connectors:** Descope is the canonical external authorization authority for outbound connections (Nango retained as dormant compatibility). **MCP:** `mcp.integratewise.ai` (IW-Continuity-Bridge public semantic surface; Descope MCP Adapter is the internal execution surface, commit `5c15413e`).
+- **Connectors:** Descope is the canonical external authorization authority for outbound connections (Nango retained as dormant compatibility). **MCP:** `mcp.spineworkspace.com` (IW-Continuity-Bridge public semantic surface; Descope MCP Adapter is the internal execution surface, commit `5c15413e`).
 - **CI/CD gap:** no GitHub Actions gate today; manual `wrangler deploy` per env caused runaway version bloat (pipeline ~1.18M, workflow ~1.9M versions). Needed: unified pipeline, pre-deploy test/typecheck gate, semantic versioning, rollback.
 - **Folder Monitor bridge:** macOS chokidar watcher → Cloudflare Folder Watcher DO → `spine_audit_log` + AI Search; powers the Agent Continuity Protocol (session handoffs → triage → org memory).
 
@@ -216,11 +216,11 @@ These are places where the docs actively contradict each other. Freezing anythin
    → Four different backends. De-Supabase migration is incomplete and the deploy guide describes a non-canonical stack.
 
 2. **Auth model.** Internal: gateway-issued JWT + per-request Spine authorization. External identity + outbound connection authorization: **Descope is the canonical authority** (Clerk not used; Nango retained as dormant compatibility). Pick one identity/authz root.
-3. **Frontend host.** README = **Replit** (iwa-customer-zero monorepo); canonical-architecture = `apps/web` (**Vite**); DEPLOYMENT_SETUP = **Vercel/Next.js** at `app.integratewise.ai`; AI_INTEGRATION assumes Next.js. Three+ frontends.
+3. **Frontend host.** README = **Replit** (iwa-customer-zero monorepo); canonical-architecture = `apps/web` (**Vite**); DEPLOYMENT_SETUP = **Vercel/Next.js** at `app.spineworkspace.com`; AI_INTEGRATION assumes Next.js. Three+ frontends.
 4. **Product framing.** DECISION 23 says "not a platform"; the Platform Activation plan reframes everything as "Platform-first" with a `Platform` layer. Reconcile the naming before freezing contracts.
 5. **Layer model.** Canon = 4 layers (Bridge/Kernel/Fabric); the frozen plan = 10-layer named stack. Treat the 10-layer as an internal decomposition of the Kernel, or issue a superseding DECISION.
 6. **Capability-first APIs.** Plan mandates "no endpoint unless it's a capability"; reality is conventional REST with capabilities only listed inside the Discovery response. Capability endpoints + `iw.*` SDK facade are greenfield.
-7. **Domains.** `integratewise.ai` (canon) vs `integrate-voice.ai` (GTM landing). Confirm the canonical domain.
+7. **Domains.** `spineworkspace.com` (canon) vs `integrate-voice.ai` (GTM landing). Confirm the canonical domain.
 
 ---
 
@@ -323,7 +323,7 @@ Identity (who) → Auth (trust) → Discovery (what can I do) → Connections (r
 
 ### 19.4 MCP — two directions
 
-- **Inbound — external agents read us.** `mcp-connector` at `mcp.integratewise.ai` exposes **read-only, scoped** Spine/Memory to outside AIs.
+- **Inbound — external agents read us.** `mcp-connector` at `mcp.spineworkspace.com` exposes **read-only, scoped** Spine/Memory to outside AIs.
 - **Outbound — we call tools.** Integration Manager's MCP adapter connects to provider MCP servers. Outbound MCP calls are enriched with Spine Entity360 context.
 
 ### 19.5 ADK / Twin + agent memory

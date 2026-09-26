@@ -7,8 +7,8 @@ function createOAuthEnv(overrides: Record<string, unknown> = {}) {
   return {
     ENVIRONMENT: "test",
     MCP_OAUTH_REQUIRED: "true",
-    OAUTH_ISSUER: "https://auth.integratewise.ai",
-    OAUTH_RESOURCE: "https://mcp.integratewise.ai",
+    OAUTH_ISSUER: "https://auth.spineworkspace.com",
+    OAUTH_RESOURCE: "https://mcp.spineworkspace.com",
     MCP_CONNECTOR_API_KEY: "test-mcp-key",
     OAUTH_PRIVATE_KEY: process.env.OAUTH_PRIVATE_KEY,
     OAUTH_PUBLIC_JWK: JSON.stringify({
@@ -79,39 +79,39 @@ describe("MCP Connector - OAuth Resource Server", () => {
 
   it("returns protected resource metadata", async () => {
     const res = await app.request(
-      "https://mcp.integratewise.ai/.well-known/oauth-protected-resource",
+      "https://mcp.spineworkspace.com/.well-known/oauth-protected-resource",
       { method: "GET" },
       createOAuthEnv()
     );
 
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
-    expect(body.resource).toBe("https://mcp.integratewise.ai");
-    expect(body.authorization_servers[0]).toBe("https://auth.integratewise.ai");
+    expect(body.resource).toBe("https://mcp.spineworkspace.com");
+    expect(body.authorization_servers[0]).toBe("https://auth.spineworkspace.com");
     expect(body.scopes_supported).toContain("mcp:tools");
   });
 
   it("returns authorization server metadata", async () => {
     const res = await app.request(
-      "https://auth.integratewise.ai/.well-known/oauth-authorization-server",
+      "https://auth.spineworkspace.com/.well-known/oauth-authorization-server",
       { method: "GET" },
       createOAuthEnv()
     );
 
     expect(res.status).toBe(200);
     const body = (await res.json()) as any;
-    expect(body.issuer).toBe("https://auth.integratewise.ai");
-    expect(body.token_endpoint).toBe("https://auth.integratewise.ai/oauth/token");
+    expect(body.issuer).toBe("https://auth.spineworkspace.com");
+    expect(body.token_endpoint).toBe("https://auth.spineworkspace.com/oauth/token");
   });
 
   it("does not expose a second authorization server on the MCP resource host", async () => {
     const metadata = await app.request(
-      "https://mcp.integratewise.ai/.well-known/oauth-authorization-server",
+      "https://mcp.spineworkspace.com/.well-known/oauth-authorization-server",
       { method: "GET" },
       createOAuthEnv()
     );
     const token = await app.request(
-      "https://mcp.integratewise.ai/oauth/token",
+      "https://mcp.spineworkspace.com/oauth/token",
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -126,7 +126,7 @@ describe("MCP Connector - OAuth Resource Server", () => {
 
   it("returns 401 with WWW-Authenticate when /tools has no token", async () => {
     const res = await app.request(
-      "https://mcp.integratewise.ai/tools",
+      "https://mcp.spineworkspace.com/tools",
       { method: "GET" },
       createOAuthEnv()
     );
@@ -139,8 +139,8 @@ describe("MCP Connector - OAuth Resource Server", () => {
   it("retires the raw /tools catalog even with a valid OAuth JWT", async () => {
     const token = await signJWT(
       {
-        iss: "https://auth.integratewise.ai",
-        aud: "https://mcp.integratewise.ai",
+        iss: "https://auth.spineworkspace.com",
+        aud: "https://mcp.spineworkspace.com",
         sub: "cursor-mcp",
         tenant_id: "integratewise",
         role: "Member",
@@ -151,7 +151,7 @@ describe("MCP Connector - OAuth Resource Server", () => {
     );
 
     const res = await app.request(
-      "https://mcp.integratewise.ai/tools",
+      "https://mcp.spineworkspace.com/tools",
       {
         method: "GET",
         headers: { Authorization: `Bearer ${token}` },
@@ -177,7 +177,7 @@ describe("MCP Connector - OAuth Resource Server", () => {
     );
 
     const res = await app.request(
-      "https://auth.integratewise.ai/oauth/token",
+      "https://auth.spineworkspace.com/oauth/token",
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -193,7 +193,7 @@ describe("MCP Connector - OAuth Resource Server", () => {
 
   it("keeps public client credentials disabled in private alpha", async () => {
     const res = await app.request(
-      "https://auth.integratewise.ai/oauth/token",
+      "https://auth.spineworkspace.com/oauth/token",
       {
         method: "POST",
         headers: {
@@ -231,7 +231,7 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
 
   it("renders authorize consent page when public OAuth is enabled", async () => {
     const res = await app.request(
-      "https://auth.integratewise.ai/oauth/authorize?response_type=code&client_id=test-client&redirect_uri=https://client.example.com/callback&scope=mcp:tools&state=abc",
+      "https://auth.spineworkspace.com/oauth/authorize?response_type=code&client_id=test-client&redirect_uri=https://client.example.com/callback&scope=mcp:tools&state=abc",
       { method: "GET" },
       createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true" })
     );
@@ -244,7 +244,7 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
 
   it("validates redirect_uri parameter in consent form", async () => {
     const res = await app.request(
-      "https://auth.integratewise.ai/oauth/authorize/confirm",
+      "https://auth.spineworkspace.com/oauth/authorize/confirm",
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -260,7 +260,7 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
 
   it("requires user tenant binding for public OAuth consent", async () => {
     const res = await app.request(
-      "https://auth.integratewise.ai/oauth/authorize/confirm",
+      "https://auth.spineworkspace.com/oauth/authorize/confirm",
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -279,7 +279,7 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
 
   it("rejects tenant mismatch between user and client", async () => {
     const res = await app.request(
-      "https://auth.integratewise.ai/oauth/authorize/confirm",
+      "https://auth.spineworkspace.com/oauth/authorize/confirm",
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -298,7 +298,7 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
 
   it("availability metadata reports 'enabled' when public OAuth is active", async () => {
     const res = await app.request(
-      "https://auth.integratewise.ai/.well-known/oauth-authorization-server",
+      "https://auth.spineworkspace.com/.well-known/oauth-authorization-server",
       { method: "GET" },
       createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true" })
     );
@@ -310,7 +310,7 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
 
   it("availability metadata reports 'private_alpha' when public OAuth is disabled", async () => {
     const res = await app.request(
-      "https://auth.integratewise.ai/.well-known/oauth-authorization-server",
+      "https://auth.spineworkspace.com/.well-known/oauth-authorization-server",
       { method: "GET" },
       createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "false" })
     );

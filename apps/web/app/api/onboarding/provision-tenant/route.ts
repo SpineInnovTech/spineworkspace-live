@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
       process.env.IW_GATEWAY_URL ??
       process.env.GATEWAY_URL ??
       process.env.NEXT_PUBLIC_IW_API_URL ??
-      "https://gateway.dev.integratewise.ai";
+      "https://gateway.spineworkspace.com";
 
     // Call the gateway's tenant provisioning endpoint
     // The gateway's /api/v1/tenants/provision creates tenant_spine_config

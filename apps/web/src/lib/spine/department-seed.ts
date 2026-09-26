@@ -977,7 +977,7 @@ const itVulns = [
 const itCerts = [
   {
     certificate_id: "cert1",
-    domain: "app.integratewise.ai",
+    domain: "app.spineworkspace.com",
     issuer: "Let's Encrypt",
     key_algorithm: "ECDSA",
     days_to_expiry: 18,
@@ -987,7 +987,7 @@ const itCerts = [
   },
   {
     certificate_id: "cert2",
-    domain: "gateway.integratewise.ai",
+    domain: "gateway.spineworkspace.com",
     issuer: "DigiCert",
     key_algorithm: "RSA",
     days_to_expiry: 4,

@@ -608,7 +608,7 @@ Later:
 
 ```env
 PLATFORM_MODE=remote
-PLATFORM_API_URL=https://platform.integratewise.ai/api/v1
+PLATFORM_API_URL=https://platform.spineworkspace.com/api/v1
 ```
 
 **No UI changes.**

@@ -31,7 +31,7 @@ function body(overrides: Record<string, unknown> = {}) {
 }
 
 function request(payload = body()) {
-  return new Request("https://gateway.integratewise.ai/api/v1/context:fetch", {
+  return new Request("https://gateway.spineworkspace.com/api/v1/context:fetch", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(payload),

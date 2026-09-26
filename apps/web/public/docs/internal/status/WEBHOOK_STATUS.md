@@ -5,7 +5,7 @@
 
 ## Quick Status
 
-✅ **Webhook Ingress:** LIVE at `https://ingress.dev.integratewise.ai`  
+✅ **Webhook Ingress:** LIVE at `https://ingress.dev.spineworkspace.com`  
 ✅ **Customer Zero Tenant:** `iw-customer-zero` fully wired  
 ✅ **Data Flow:** Webhook → Loader → Normalizer → Spine → Workspace  
 ✅ **Providers:** 5 active (HubSpot, GitHub, Stripe, Salesforce, Slack/Nango)
@@ -14,9 +14,9 @@
 
 | Service         | URL                                    | Purpose                        |
 | --------------- | -------------------------------------- | ------------------------------ |
-| Webhook Ingress | `https://ingress.dev.integratewise.ai` | Receives all external webhooks |
-| Gateway         | `https://gateway.dev.integratewise.ai` | API gateway & auth             |
-| MCP Server      | `https://mcp.integratewise.ai`         | MCP tool server (OAuth 2.0)    |
+| Webhook Ingress | `https://ingress.dev.spineworkspace.com` | Receives all external webhooks |
+| Gateway         | `https://gateway.dev.spineworkspace.com` | API gateway & auth             |
+| MCP Server      | `https://mcp.spineworkspace.com`         | MCP tool server (OAuth 2.0)    |
 
 ## Webhook URLs (Customer Zero)
 
@@ -24,25 +24,25 @@ Configure these URLs in external systems:
 
 ```bash
 # HubSpot
-https://ingress.dev.integratewise.ai/webhooks/hubspot?tenantId=iw-customer-zero
+https://ingress.dev.spineworkspace.com/webhooks/hubspot?tenantId=iw-customer-zero
 
 # GitHub
-https://ingress.dev.integratewise.ai/webhooks/github?tenantId=iw-customer-zero
+https://ingress.dev.spineworkspace.com/webhooks/github?tenantId=iw-customer-zero
 
 # Stripe
-https://ingress.dev.integratewise.ai/webhooks/stripe
+https://ingress.dev.spineworkspace.com/webhooks/stripe
 
 # Salesforce
-https://ingress.dev.integratewise.ai/webhooks/salesforce
+https://ingress.dev.spineworkspace.com/webhooks/salesforce
 
 # Slack Workflow
-https://ingress.dev.integratewise.ai/webhooks/slack-workflow?tenantId=iw-customer-zero
+https://ingress.dev.spineworkspace.com/webhooks/slack-workflow?tenantId=iw-customer-zero
 
 # Slack Interactivity
-https://ingress.dev.integratewise.ai/webhooks/slack/interactivity?tenantId=iw-customer-zero
+https://ingress.dev.spineworkspace.com/webhooks/slack/interactivity?tenantId=iw-customer-zero
 
 # Nango (Universal)
-https://ingress.dev.integratewise.ai/webhooks/nango
+https://ingress.dev.spineworkspace.com/webhooks/nango
 ```
 
 ## Test Results
@@ -111,8 +111,8 @@ All webhook endpoints tested and confirmed operational:
 
 **Working URLs:**
 
-- ✅ `https://ingress.dev.integratewise.ai/*`
-- ✅ `https://gateway.dev.integratewise.ai/*`
+- ✅ `https://ingress.dev.spineworkspace.com/*`
+- ✅ `https://gateway.dev.spineworkspace.com/*`
 
 ### Issue #2: FOLDER_WATCHER Binding
 
@@ -170,13 +170,13 @@ All webhook endpoints tested and confirmed operational:
 ### Health Check
 
 ```bash
-curl https://ingress.dev.integratewise.ai/health | jq .
+curl https://ingress.dev.spineworkspace.com/health | jq .
 ```
 
 ### Test HubSpot Webhook
 
 ```bash
-curl -X POST 'https://ingress.dev.integratewise.ai/webhooks/hubspot?tenantId=iw-customer-zero' \
+curl -X POST 'https://ingress.dev.spineworkspace.com/webhooks/hubspot?tenantId=iw-customer-zero' \
   -H 'Content-Type: application/json' \
   -d '[{"objectId":"test","eventType":"contact.creation","portalId":123,"objectType":"contact"}]'
 ```
@@ -184,7 +184,7 @@ curl -X POST 'https://ingress.dev.integratewise.ai/webhooks/hubspot?tenantId=iw-
 ### Test GitHub Webhook
 
 ```bash
-curl -X POST 'https://ingress.dev.integratewise.ai/webhooks/github?tenantId=iw-customer-zero' \
+curl -X POST 'https://ingress.dev.spineworkspace.com/webhooks/github?tenantId=iw-customer-zero' \
   -H 'X-GitHub-Event: push' \
   -d '{"ref":"refs/heads/main","repository":{"name":"test"}}'
 ```
@@ -210,7 +210,7 @@ curl -X POST 'https://ingress.dev.integratewise.ai/webhooks/github?tenantId=iw-c
 
 - Cloudflare Dashboard: Workers > integratewise-webhook-ingress
 - Logs: `wrangler tail integratewise-webhook-ingress`
-- Health: https://ingress.dev.integratewise.ai/health
+- Health: https://ingress.dev.spineworkspace.com/health
 
 ---
 

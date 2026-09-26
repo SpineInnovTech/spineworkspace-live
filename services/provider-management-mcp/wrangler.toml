@@ -11,7 +11,7 @@ name = "integratewise-provider-management-mcp"
 main = "src/index.ts"
 compatibility_date = "2026-04-01"
 
-routes = [{ pattern = "provider-mgmt.integratewise.ai", custom_domain = false }]
+routes = [{ pattern = "provider-mgmt.spineworkspace.com", custom_domain = false }]
 
 # Descope — management bound for the first provider adapter.
 # Project ID is a public identifier (browser-shipped); management key bound below.

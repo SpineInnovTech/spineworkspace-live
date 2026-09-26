@@ -10,7 +10,7 @@
 ## 1. Principle — ALL docs are a governed projection of org_memory
 
 Both **internal** docs (engineering / product / ops reference) and **public** docs
-(`docs.integratewise.ai`) are projections of org_memory, rendered by the
+(`docs.spineworkspace.com`) are projections of org_memory, rendered by the
 docs-publish flow. Neither doc track is hand-published. The only difference between
 them is **classification** → which decides the access gate and the sanitization
 level. The path is identical:
@@ -39,7 +39,7 @@ The docs repos are **outputs**, not inputs. Edits happen at the source
 classification = internal                  classification = public
   ─────────────────────────                  ─────────────────────────
   Audience: team / operators / agents        Audience: anyone
-  Surface:  internal docs portal             Surface: docs.integratewise.ai
+  Surface:  internal docs portal             Surface: docs.spineworkspace.com
             (CF Access gated)                           (public, no auth)
   Repo:     integratewise-docs/docs/internal integratewise-docs/docs/ (public)
   Sanitize: strip secrets + raw credentials  strip secrets + PII + internal IDs
@@ -92,8 +92,8 @@ PUBLISH (GitHub API → integratewise-docs)
         │
         ▼
 BUILD & SERVE
-  PUBLIC   → docs.integratewise.ai            (Cloudflare, public)
-  INTERNAL → docs.integratewise.ai/internal   (Cloudflare + CF Access team gate)
+  PUBLIC   → docs.spineworkspace.com            (Cloudflare, public)
+  INTERNAL → docs.spineworkspace.com/internal   (Cloudflare + CF Access team gate)
         │
         ▼
 INDEX (AI Search — derived retrieval, not a source)
@@ -160,7 +160,7 @@ explicit governed takedown decision (logged with reason).
 1. Edit happens at the SOURCE (org_memory), never in integratewise-docs.
 2. Re-propose → Triage → approve.
 3. docs-publish service re-projects the page (new version; old version linked as lineage).
-4. Manifest updated. Site rebuilds. docs.integratewise.ai reflects the change.
+4. Manifest updated. Site rebuilds. docs.spineworkspace.com reflects the change.
 
 To align existing drifted public docs (v1.1 facts), use the promotion package:
   docs/promotions/ARCHITECTURE_ALIGNMENT_v1.1.md  → submit through Triage.
@@ -197,7 +197,7 @@ PENDING (Phase 4 — Docs):
   □ classification routing (internal → /docs/internal gated; public → /docs)
   □ GitHub API publish step (commit to integratewise-docs + Manifest update)
   □ sanitization gate (per-track scrub: internal vs public) in transform
-  □ CF Access gate on the internal docs surface (docs.integratewise.ai/internal)
+  □ CF Access gate on the internal docs surface (docs.spineworkspace.com/internal)
   □ governance_state lifecycle: approved → published flip on publish
   □ AI Search indexing of published pages (namespaces: docs-public / docs-internal;
     access-scoped retrieval; re-embed on re-projection; drop on supersede)

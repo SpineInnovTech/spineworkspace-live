@@ -150,7 +150,7 @@ export function ConnectedEcosystemView() {
     let cancelled = false;
     fetch("/api/onboarding/host-discovery")
       .then((r) => r.json())
-      .then((data) => {
+      .then((data: any) => {
         if (!cancelled) setDiscovery(data);
       })
       .catch(() => {})

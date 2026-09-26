@@ -1,5 +1,5 @@
 #!/bin/bash
-# Set up platform.integratewise.ai → integratewise-admin Worker
+# Set up platform.spineworkspace.com → integratewise-admin Worker
 # This becomes the internal operations dashboard
 
 set -e
@@ -7,12 +7,12 @@ set -e
 ZONE_ID="your-zone-id-for-integratewise-ai"
 ACCOUNT_ID="a1bbbb12a32cdbb68dd170b09fe8b5f3"
 WORKER_NAME="integratewise-admin"
-CUSTOM_DOMAIN="platform.integratewise.ai"
+CUSTOM_DOMAIN="platform.spineworkspace.com"
 
-echo "🚀 Setting up platform.integratewise.ai..."
+echo "🚀 Setting up platform.spineworkspace.com..."
 echo ""
 echo "This will:"
-echo "  1. Attach custom domain platform.integratewise.ai to integratewise-admin Worker"
+echo "  1. Attach custom domain platform.spineworkspace.com to integratewise-admin Worker"
 echo "  2. Configure Cloudflare Access for email-based authentication"
 echo "  3. Set up as internal operations dashboard"
 echo ""
@@ -54,14 +54,14 @@ echo "3. Select 'Self-hosted'"
 echo "4. Configure:"
 echo "   Name: IntegrateWise Platform (Internal Ops)"
 echo "   Subdomain: platform"
-echo "   Domain: integratewise.ai"
+echo "   Domain: spineworkspace.com"
 echo "   Session Duration: 24 hours"
 echo ""
 echo "5. Add Policy:"
 echo "   Name: Email Allowlist"
 echo "   Action: Allow"
 echo "   Include:"
-echo "     - Emails: nirmal@integratewise.ai"
+echo "     - Emails: nirmal@spineworkspace.com"
 echo "     - Emails: (add other team members)"
 echo ""
 echo "6. Save and deploy"
@@ -78,7 +78,7 @@ echo "   - Merge candidate approval (HITL)"
 echo "   - Connector status overview"
 echo "   - System metrics and logs"
 echo ""
-echo "🔗 Access at: https://platform.integratewise.ai"
+echo "🔗 Access at: https://platform.spineworkspace.com"
 echo ""
 echo "⚠️  IMPORTANT: Ensure integratewise-admin Worker has all necessary bindings:"
 echo "   - SUPABASE_URL"

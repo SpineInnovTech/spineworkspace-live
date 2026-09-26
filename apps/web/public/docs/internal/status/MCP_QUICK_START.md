@@ -64,7 +64,7 @@ See `docs/MCP_SETUP_COMPLETE.md` for detailed information.
 ---
 
 **Status**: ✅ Ready to use
-**Endpoint**: `https://gateway.integratewise.ai/api/v1/connector`
+**Endpoint**: `https://gateway.spineworkspace.com/api/v1/connector`
 **Auto-approved tools**: 6 read-only tools
 **Approval required**: 6 write tools
 **Total**: 12 tools (Figma excluded - it's a connector, not an MCP tool)

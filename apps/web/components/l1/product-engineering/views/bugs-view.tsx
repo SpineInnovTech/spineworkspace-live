@@ -32,9 +32,9 @@ export function ProductBugsView() {
       <div className="flex-1 overflow-auto p-6 space-y-6">
         <div className="grid gap-4 md:grid-cols-4">
           <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground">Open Bugs</div><div className="text-3xl font-bold mt-2">142</div></CardContent></Card>
-          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground flex items-center justify-between">Critical <AlertCircle className="h-4 w-4 text-red-500"/></div><div className="text-3xl font-bold mt-2 text-red-600">3</div></CardContent></Card>
-          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground flex items-center justify-between">High <AlertTriangle className="h-4 w-4 text-amber-500"/></div><div className="text-3xl font-bold mt-2 text-amber-600">18</div></CardContent></Card>
-          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground flex items-center justify-between">Resolved (7d) <CheckCircle2 className="h-4 w-4 text-emerald-500"/></div><div className="text-3xl font-bold mt-2 text-emerald-600">45</div></CardContent></Card>
+          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground flex items-center justify-between">Critical <AlertCircle className="h-4 w-4 text-danger"/></div><div className="text-3xl font-bold mt-2 text-danger">3</div></CardContent></Card>
+          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground flex items-center justify-between">High <AlertTriangle className="h-4 w-4 text-warning"/></div><div className="text-3xl font-bold mt-2 text-warning">18</div></CardContent></Card>
+          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground flex items-center justify-between">Resolved (7d) <CheckCircle2 className="h-4 w-4 text-success"/></div><div className="text-3xl font-bold mt-2 text-success">45</div></CardContent></Card>
         </div>
 
         <Card className="flex-1">
@@ -65,9 +65,9 @@ export function ProductBugsView() {
                     </td>
                     <td className="px-6 py-4">
                       <Badge variant="outline" className={
-                        bug.severity === 'Critical' ? 'bg-red-100 text-red-700 border-red-200' :
-                        bug.severity === 'High' ? 'bg-amber-100 text-amber-700 border-amber-200' :
-                        bug.severity === 'Medium' ? 'bg-blue-100 text-blue-700 border-blue-200' :
+                        bug.severity === 'Critical' ? 'bg-red-100 text-danger border-red-200' :
+                        bug.severity === 'High' ? 'bg-amber-100 text-warning border-amber-200' :
+                        bug.severity === 'Medium' ? 'bg-blue-100 text-primary border-blue-200' :
                         'bg-gray-100 text-gray-700 border-gray-200'
                       }>
                         {bug.severity}

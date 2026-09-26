@@ -1,5 +1,7 @@
 'use client'
 
+
+import { Bot, User } from 'lucide-react';
 import {
   Brain,
   Check,
@@ -48,7 +50,7 @@ export function RealGovernanceView() {
         <TabsContent value="memory" className="space-y-6">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-medium">Pending Promotion to Fortress Spine</h3>
-            <Badge variant="outline" className="px-3 py-1 font-normal bg-amber-500/10 text-amber-600 border-amber-500/20">
+            <Badge variant="outline" className="px-3 py-1 font-normal bg-warning/10 text-warning border-warning/20">
               <ShieldAlert className="h-4 w-4 mr-2" />
               2 Pending Review
             </Badge>
@@ -192,7 +194,7 @@ function PromotionCard({
   status?: 'pending' | 'approved'
 }) {
   return (
-    <Card className={`overflow-hidden ${status === 'approved' ? 'border-green-500/20' : 'border-muted-foreground/20'}`}>
+    <Card className={`overflow-hidden ${status === 'approved' ? 'border-success/20' : 'border-muted-foreground/20'}`}>
       <div className="flex flex-col sm:flex-row border-b border-muted-foreground/10">
         <div className="flex-1 p-5">
           <div className="flex items-center justify-between mb-2">
@@ -205,11 +207,11 @@ function PromotionCard({
               <span>{time}</span>
             </div>
             {status === 'pending' ? (
-              <Badge variant="outline" className="font-medium border-amber-500/50 text-amber-600 bg-amber-500/10">
+              <Badge variant="outline" className="font-medium border-warning/50 text-warning bg-warning/10">
                 PENDING REVIEW
               </Badge>
             ) : (
-              <Badge variant="outline" className="font-medium border-green-500/50 text-green-600 bg-green-500/10">
+              <Badge variant="outline" className="font-medium border-success/50 text-success bg-success/10">
                 PROMOTED
               </Badge>
             )}
@@ -245,11 +247,11 @@ function PromotionCard({
           
           {status === 'pending' && (
             <div className="space-y-2 mt-6">
-              <Button className="w-full justify-start bg-green-600 hover:bg-green-700 text-white border-transparent">
+              <Button className="w-full justify-start bg-success hover:bg-green-700 text-white border-transparent">
                 <Check className="h-4 w-4 mr-2" />
                 Approve Promotion
               </Button>
-              <Button variant="outline" className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200">
+              <Button variant="outline" className="w-full justify-start text-danger hover:text-danger hover:bg-red-50 border-red-200">
                 <X className="h-4 w-4 mr-2" />
                 Reject
               </Button>

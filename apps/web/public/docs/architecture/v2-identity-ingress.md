@@ -1003,11 +1003,11 @@ export const WebhookPayload = z.object({
 
 | Transport     | Protocol           | Use Case                       | Endpoint                                         | Auth                   |
 | ------------- | ------------------ | ------------------------------ | ------------------------------------------------ | ---------------------- |
-| **HTTP/REST** | HTTP/1.1, HTTP/2   | Primary API for SDKs, webhooks | `api.integratewise.ai/api/v1/*`                  | JWT or API Key         |
-| **SSE**       | Server-Sent Events | MCP streams, real-time signals | `mcp.integratewise.ai/v1/mcp`                    | JWT                    |
-| **WebSocket** | WS over TLS        | Real-time workbench (future)   | `ws.integratewise.ai/v1/stream`                  | JWT                    |
-| **MCP**       | stdio / SSE        | AI assistant integration       | `mcp.integratewise.ai/v1/mcp`                    | JWT                    |
-| **Webhooks**  | HTTP POST          | Provider callbacks             | `api.integratewise.ai/api/v1/webhooks/:provider` | Signature verification |
+| **HTTP/REST** | HTTP/1.1, HTTP/2   | Primary API for SDKs, webhooks | `api.spineworkspace.com/api/v1/*`                  | JWT or API Key         |
+| **SSE**       | Server-Sent Events | MCP streams, real-time signals | `mcp.spineworkspace.com/v1/mcp`                    | JWT                    |
+| **WebSocket** | WS over TLS        | Real-time workbench (future)   | `ws.spineworkspace.com/v1/stream`                  | JWT                    |
+| **MCP**       | stdio / SSE        | AI assistant integration       | `mcp.spineworkspace.com/v1/mcp`                    | JWT                    |
+| **Webhooks**  | HTTP POST          | Provider callbacks             | `api.spineworkspace.com/api/v1/webhooks/:provider` | Signature verification |
 
 ### 10.2 SSE / MCP Transport Specification
 
@@ -1304,9 +1304,9 @@ export interface PlanLimits {
 
 | #   | Control                    | Implementation                                                   | Verification                              |
 | --- | -------------------------- | ---------------------------------------------------------------- | ----------------------------------------- |
-| 1   | TLS 1.3 only               | Cloudflare edge certificate                                      | `curl -I -v https://api.integratewise.ai` |
+| 1   | TLS 1.3 only               | Cloudflare edge certificate                                      | `curl -I -v https://api.spineworkspace.com` |
 | 2   | HSTS header                | `Strict-Transport-Security: max-age=31536000; includeSubDomains` | Response headers                          |
-| 3   | CORS whitelist             | `app.integratewise.ai`, `*.pages.dev`                            | Preflight response                        |
+| 3   | CORS whitelist             | `app.spineworkspace.com`, `*.pages.dev`                            | Preflight response                        |
 | 4   | Content Security Policy    | `default-src 'self'` on web assets                               | Response headers                          |
 | 5   | JWT signature verification | RS256 with Cloudflare Secrets                                    | Unit test: tampered JWT → 403             |
 | 6   | API key hashing            | Argon2id, never store plaintext                                  | DB inspection                             |

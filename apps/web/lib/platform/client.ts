@@ -1,11 +1,11 @@
 /**
  * IntegrateWise Platform Client
  *
- * Typed client for the IntegrateWise Gateway at gateway.dev.integratewise.ai
+ * Typed client for the IntegrateWise Gateway at gateway.spineworkspace.com
  * This routes through the local /api/platform proxy which injects auth headers.
  *
  * Source repo: github.com/nirmalprice-netizen/integratewise-live
- * Gateway:     https://gateway.dev.integratewise.ai
+ * Gateway:     https://gateway.spineworkspace.com
  * Proxy:       /api/platform/[...path]
  */
 

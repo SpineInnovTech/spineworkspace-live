@@ -16,7 +16,7 @@ Guide for external frontend apps consuming the platform.
                             ▼
 ┌─────────────────────────────────────────────────────────────┐
 │              IntegrateWise Gateway                          │
-│         https://gateway.dev.integratewise.ai                │
+│         https://gateway.dev.spineworkspace.com                │
 ├─────────────────────────────────────────────────────────────┤
 │  Auth (JWT) → Tenant Resolution → Rate Limiting → Routing  │
 └─────────────────────────────────────────────────────────────┘
@@ -43,7 +43,7 @@ Guide for external frontend apps consuming the platform.
 
 ```bash
 # Sign in via OAuth
-open "https://gateway.dev.integratewise.ai/api/v1/auth/descope?provider=google"
+open "https://gateway.dev.spineworkspace.com/api/v1/auth/descope?provider=google"
 
 # After login, you get:
 export INTEGRATEWISE_API_TOKEN="eyJhbGci..."
@@ -55,7 +55,7 @@ export INTEGRATEWISE_TENANT_ID="tenant_abc123"
 ```bash
 curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
      -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
-     https://gateway.dev.integratewise.ai/health
+     https://gateway.dev.spineworkspace.com/health
 
 # → {"status":"ok","service":"gateway","ts":...}
 ```
@@ -66,7 +66,7 @@ curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
 # Get your workspace data
 curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
      -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
-     https://gateway.dev.integratewise.ai/api/v1/workspace/projection/SALES
+     https://gateway.dev.spineworkspace.com/api/v1/workspace/projection/SALES
 
 # → Full workbench with accounts, contacts, deals, tasks
 ```
@@ -82,7 +82,7 @@ Build a sales dashboard showing accounts, deals, and pipeline.
 ```typescript
 // Fetch sales workbench
 const workbench = await fetch(
-  "https://gateway.dev.integratewise.ai/api/v1/workspace/projection/SALES",
+  "https://gateway.dev.spineworkspace.com/api/v1/workspace/projection/SALES",
   {
     headers: {
       "Authorization": `Bearer ${token}`,
@@ -115,7 +115,7 @@ Let users connect data sources (Salesforce, HubSpot, etc.).
 ```typescript
 // Get available connectors
 const catalog = await fetch(
-  "https://gateway.dev.integratewise.ai/api/v1/workspace/connectors/catalog",
+  "https://gateway.dev.spineworkspace.com/api/v1/workspace/connectors/catalog",
   {
     headers: {
       "Authorization": `Bearer ${token}`,
@@ -143,7 +143,7 @@ return (
 async function connectConnector(connectorId: string) {
   // 1. Start OAuth flow
   const { auth_url } = await fetch(
-    `https://gateway.dev.integratewise.ai/api/v1/integrations/${connectorId}/authorize`,
+    `https://gateway.dev.spineworkspace.com/api/v1/integrations/${connectorId}/authorize`,
     {
       method: "POST",
       headers: {
@@ -166,7 +166,7 @@ Build an AI assistant that can query workspace data.
 
 ```typescript
 // Ask AI to analyze data
-const response = await fetch("https://gateway.dev.integratewise.ai/api/v1/brainstorm", {
+const response = await fetch("https://gateway.dev.spineworkspace.com/api/v1/brainstorm", {
   method: "POST",
   headers: {
     Authorization: `Bearer ${token}`,
@@ -193,7 +193,7 @@ Execute capabilities programmatically.
 
 ```typescript
 // Read data from Salesforce
-const accounts = await fetch("https://gateway.dev.integratewise.ai/api/v1/capabilities/resolve", {
+const accounts = await fetch("https://gateway.dev.spineworkspace.com/api/v1/capabilities/resolve", {
   method: "POST",
   headers: {
     Authorization: `Bearer ${token}`,
@@ -208,7 +208,7 @@ const accounts = await fetch("https://gateway.dev.integratewise.ai/api/v1/capabi
 
 // Process and write back
 for (const account of accounts.result.accounts) {
-  await fetch("https://gateway.dev.integratewise.ai/api/v1/capabilities/resolve", {
+  await fetch("https://gateway.dev.spineworkspace.com/api/v1/capabilities/resolve", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -237,7 +237,7 @@ import { IntegrateWise } from "@integratewise/sdk";
 
 // Initialize client
 const client = new IntegrateWise({
-  baseUrl: "https://gateway.dev.integratewise.ai",
+  baseUrl: "https://gateway.dev.spineworkspace.com",
   token: await AsyncStorage.getItem("token"),
   context: {
     identity: {
@@ -286,7 +286,7 @@ function useWorkbench(token: string, tenantId: string, department: string) {
   useEffect(() => {
     setLoading(true);
     fetch(
-      `https://gateway.dev.integratewise.ai/api/v1/workspace/projection/${department}`,
+      `https://gateway.dev.spineworkspace.com/api/v1/workspace/projection/${department}`,
       {
         headers: {
           "Authorization": `Bearer ${token}`,
@@ -327,7 +327,7 @@ function useConnectors(token: string, tenantId: string) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("https://gateway.dev.integratewise.ai/api/v1/workspace/connectors/catalog", {
+    fetch("https://gateway.dev.spineworkspace.com/api/v1/workspace/connectors/catalog", {
       headers: {
         Authorization: `Bearer ${token}`,
         "x-tenant-id": tenantId,
@@ -340,7 +340,7 @@ function useConnectors(token: string, tenantId: string) {
 
   const connect = async (connectorId: string) => {
     const { auth_url } = await fetch(
-      `https://gateway.dev.integratewise.ai/api/v1/integrations/${connectorId}/authorize`,
+      `https://gateway.dev.spineworkspace.com/api/v1/integrations/${connectorId}/authorize`,
       {
         method: "POST",
         headers: {
@@ -364,7 +364,7 @@ function useCapabilities(token: string, tenantId: string) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("https://gateway.dev.integratewise.ai/api/v1/workbench/capabilities", {
+    fetch("https://gateway.dev.spineworkspace.com/api/v1/workbench/capabilities", {
       headers: {
         Authorization: `Bearer ${token}`,
         "x-tenant-id": tenantId,
@@ -376,7 +376,7 @@ function useCapabilities(token: string, tenantId: string) {
   }, [token, tenantId]);
 
   const execute = async (capabilityId: string, params: any) => {
-    const res = await fetch("https://gateway.dev.integratewise.ai/api/v1/capabilities/resolve", {
+    const res = await fetch("https://gateway.dev.spineworkspace.com/api/v1/capabilities/resolve", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -475,7 +475,7 @@ INTEGRATEWISE_API_TOKEN=eyJhbG...      # JWT from OAuth
 INTEGRATEWISE_TENANT_ID=tenant_abc123   # Your workspace tenant ID
 
 # Optional
-INTEGRATEWISE_BASE_URL=https://gateway.dev.integratewise.ai
+INTEGRATEWISE_BASE_URL=https://gateway.dev.spineworkspace.com
 INTEGRATEWISE_USER_ID=user-123
 INTEGRATEWISE_ORG_ID=org-789
 ```
@@ -522,4 +522,4 @@ async function safeFetch<T>(fn: () => Promise<T>): Promise<T | null> {
 - **API Reference:** [docs/api/PLATFORM_API.md](./PLATFORM_API.md)
 - **SDK:** `npm install @integratewise/sdk`
 - **GitHub:** https://github.com/NirmalPrinceJ/integratewise-live
-- **Gateway:** `https://gateway.dev.integratewise.ai`
+- **Gateway:** `https://gateway.dev.spineworkspace.com`

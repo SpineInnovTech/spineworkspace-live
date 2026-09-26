@@ -25,7 +25,9 @@
       "@integratewise/types": ["../../packages/types/src/index.ts"],
       "@integratewise/types/*": ["../../packages/types/src/*"],
       "@integratewise/model-gateway": ["../../packages/model-gateway/src/index.ts"],
-      "@integratewise/model-gateway/*": ["../../packages/model-gateway/src/*"]
+      "@integratewise/model-gateway/*": ["../../packages/model-gateway/src/*"],
+      "@integratewise/contracts": ["../../packages/contracts/src/index.ts"],
+      "@integratewise/contracts/*": ["../../packages/contracts/src/*"]
     }
   },
   "include": [

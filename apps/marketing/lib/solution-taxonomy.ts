@@ -39,7 +39,7 @@ export interface PublicSolution {
  * hosts are acquisition pages served by `apps/marketing`.
  */
 export interface MarketingLandingHost {
-  hostname: `${string}.integratewise.ai`;
+  hostname: `${string}.spineworkspace.com`;
   destination: `/solutions/${string}`;
 }
 
@@ -218,27 +218,27 @@ export const LEGACY_MARKETING_REDIRECTS = {
  * `brandstore`, `book-of-records`, and `orgmemory` remain internal-only.
  */
 export const MARKETING_LANDING_HOSTS = [
-  { hostname: "customer-success.integratewise.ai", destination: "/solutions/customer-success" },
-  { hostname: "finance.integratewise.ai", destination: "/solutions/finance" },
+  { hostname: "customer-success.spineworkspace.com", destination: "/solutions/customer-success" },
+  { hostname: "finance.spineworkspace.com", destination: "/solutions/finance" },
   {
-    hostname: "product-engineering.integratewise.ai",
+    hostname: "product-engineering.spineworkspace.com",
     destination: "/solutions/product-engineering",
   },
-  { hostname: "memoryandknowledge.integratewise.ai", destination: "/solutions/memoryandknowledge" },
-  { hostname: "customer-support.integratewise.ai", destination: "/solutions/customer-support" },
-  { hostname: "individual.integratewise.ai", destination: "/solutions/individual" },
-  { hostname: "saas.integratewise.ai", destination: "/solutions/saas" },
-  { hostname: "services.integratewise.ai", destination: "/solutions/services" },
-  { hostname: "manufacturing.integratewise.ai", destination: "/solutions/manufacturing" },
-  { hostname: "retail.integratewise.ai", destination: "/solutions/retail" },
+  { hostname: "memoryandknowledge.spineworkspace.com", destination: "/solutions/memoryandknowledge" },
+  { hostname: "customer-support.spineworkspace.com", destination: "/solutions/customer-support" },
+  { hostname: "individual.spineworkspace.com", destination: "/solutions/individual" },
+  { hostname: "saas.spineworkspace.com", destination: "/solutions/saas" },
+  { hostname: "services.spineworkspace.com", destination: "/solutions/services" },
+  { hostname: "manufacturing.spineworkspace.com", destination: "/solutions/manufacturing" },
+  { hostname: "retail.spineworkspace.com", destination: "/solutions/retail" },
   {
-    hostname: "professional-services.integratewise.ai",
+    hostname: "professional-services.spineworkspace.com",
     destination: "/solutions/professional-services",
   },
-  { hostname: "founders.integratewise.ai", destination: "/solutions/founders" },
-  { hostname: "revops.integratewise.ai", destination: "/solutions/revops" },
-  { hostname: "operations.integratewise.ai", destination: "/solutions/operations" },
-  { hostname: "finance-leaders.integratewise.ai", destination: "/solutions/finance-leaders" },
+  { hostname: "founders.spineworkspace.com", destination: "/solutions/founders" },
+  { hostname: "revops.spineworkspace.com", destination: "/solutions/revops" },
+  { hostname: "operations.spineworkspace.com", destination: "/solutions/operations" },
+  { hostname: "finance-leaders.spineworkspace.com", destination: "/solutions/finance-leaders" },
 ] as const satisfies readonly MarketingLandingHost[];
 
 /**

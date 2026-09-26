@@ -85,7 +85,7 @@ export function FinanceDashboardView() {
               </div>
               <div className="flex items-baseline gap-2">
                 <div className="text-2xl font-bold">{stat.value}</div>
-                <span className={`text-xs font-medium ${stat.trend === 'up' ? 'text-emerald-500' : 'text-red-500'}`}>
+                <span className={`text-xs font-medium ${stat.trend === 'up' ? 'text-success' : 'text-danger'}`}>
                   {stat.change}
                 </span>
               </div>
@@ -141,8 +141,8 @@ export function FinanceDashboardView() {
                     </div>
                   </div>
                   <div className="flex gap-4">
-                    <div className="mt-1 bg-amber-500/10 p-2 rounded-full h-8 w-8 flex items-center justify-center">
-                      <Clock className="h-4 w-4 text-amber-500" />
+                    <div className="mt-1 bg-warning/10 p-2 rounded-full h-8 w-8 flex items-center justify-center">
+                      <Clock className="h-4 w-4 text-warning" />
                     </div>
                     <div className="space-y-1">
                       <p className="text-sm font-medium leading-none">Review Requested</p>
@@ -151,8 +151,8 @@ export function FinanceDashboardView() {
                     </div>
                   </div>
                   <div className="flex gap-4">
-                    <div className="mt-1 bg-red-500/10 p-2 rounded-full h-8 w-8 flex items-center justify-center">
-                      <AlertCircle className="h-4 w-4 text-red-500" />
+                    <div className="mt-1 bg-danger/10 p-2 rounded-full h-8 w-8 flex items-center justify-center">
+                      <AlertCircle className="h-4 w-4 text-danger" />
                     </div>
                     <div className="space-y-1">
                       <p className="text-sm font-medium leading-none">Alert Triggered</p>

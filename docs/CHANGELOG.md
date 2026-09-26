@@ -29,7 +29,7 @@ architecture decisions
   failed at step 1 with "No test files found". Remaining paths verified
   present (`tests/thesis/` plus three service test files). DNS/deploy
   anomalies recorded as tooling gap 6 in `docs/TRACEABILITY.md`: the
-  nested `omniroute.integratewise.ai.spineworkspace.com` zone record
+  nested `omniroute.spineworkspace.com.spineworkspace.com` zone record
   (Cloudflare-side cleanup), unprovisioned platform labels falling through
   the Vercel wildcard, and stale D1-migration steps in `deploy-rc1.sh`
   flagged for re-validation.
@@ -115,8 +115,8 @@ architecture decisions
   records that `auth`/`connector`/`mcp`/`marketplace`/`admin` and internal
   labels have no explicit record and fall through to the web app, while
   `platform`, `aigateway`, `omniroute` have distinct deploys;
-  `integratewise.ai` carries the tunnel-fronted ops plane and VPS
-  A-records. Flags `omniroute.integratewise.ai.spineworkspace.com` as a
+  `spineworkspace.com` carries the tunnel-fronted ops plane and VPS
+  A-records. Flags `omniroute.spineworkspace.com.spineworkspace.com` as a
   probable zone error.
   - Proof: docs-only change; inventory cites the zone exports and IA doc
     §8 now reflects observed state.

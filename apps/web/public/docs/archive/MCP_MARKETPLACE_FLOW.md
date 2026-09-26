@@ -177,7 +177,7 @@ services/continuity-bridge/
 │    (Claude Desktop starts up)                              │
 │                                                             │
 │    Claude MCP Handler                                       │
-│      ├─ Connects to: https://api.integratewise.ai/mcp     │
+│      ├─ Connects to: https://api.spineworkspace.com/mcp     │
 │      └─ Receives MCP tools list                            │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
@@ -194,7 +194,7 @@ services/continuity-bridge/
 │         ↓                                                   │
 │         Returns: {                                          │
 │           error: "unauthorized",                           │
-│           auth_url: "https://integratewise.ai/auth/init",  │
+│           auth_url: "https://spineworkspace.com/auth/init",  │
 │           state: "xyz123"                                  │
 │         }                                                   │
 │                                                             │
@@ -275,7 +275,7 @@ services/continuity-bridge/
 │    (Claude saves token in local config)                    │
 │                                                             │
 │    ~/.config/Claude/integratewise.json                     │
-│      ├─ mcp_server_url: https://api.integratewise.ai/mcp  │
+│      ├─ mcp_server_url: https://api.spineworkspace.com/mcp  │
 │      ├─ access_token: JWT_TOKEN                            │
 │      ├─ tenant_id: tenant_abc                              │
 │      ├─ user_id: user_123                                  │
@@ -341,7 +341,7 @@ router.get("/auth/init", async (req: Request, env: Env) => {
   await env.KV.put(`oauth_state:${state}`, codeVerifier, { expirationTtl: 600 });
 
   return json({
-    oauth_url: `https://integratewise.ai/auth/authorize?state=${state}&code_challenge=${codeChallenge}`,
+    oauth_url: `https://spineworkspace.com/auth/authorize?state=${state}&code_challenge=${codeChallenge}`,
     state,
   });
 });
@@ -391,7 +391,7 @@ router.post("/auth/authorize", async (req: Request, env: Env) => {
   return json({
     code: authCode,
     state,
-    redirect_uri: `https://claude-desktop.integratewise.ai/callback?code=${authCode}&state=${state}`,
+    redirect_uri: `https://claude-desktop.spineworkspace.com/callback?code=${authCode}&state=${state}`,
   });
 });
 
@@ -651,9 +651,9 @@ async function updateMemoryFromDecision(
       "command": "node",
       "args": ["./dist/mcp-server.js"],
       "env": {
-        "MCP_SERVER_URL": "https://api.integratewise.ai/mcp",
+        "MCP_SERVER_URL": "https://api.spineworkspace.com/mcp",
         "CLIENT_ID": "claude_desktop",
-        "AUTH_CALLBACK": "https://claude-desktop.integratewise.ai/callback"
+        "AUTH_CALLBACK": "https://claude-desktop.spineworkspace.com/callback"
       }
     }
   }
@@ -674,7 +674,7 @@ async function updateMemoryFromDecision(
   },
   "servers": [
     {
-      "url": "https://api.integratewise.ai",
+      "url": "https://api.spineworkspace.com",
       "description": "IntegrateWise API"
     }
   ],
@@ -717,7 +717,7 @@ async function updateMemoryFromDecision(
 
 **Integration Point:** Shared MCP endpoint
 
-All clients connect to: `https://api.integratewise.ai/mcp` with OAuth token
+All clients connect to: `https://api.spineworkspace.com/mcp` with OAuth token
 
 ---
 

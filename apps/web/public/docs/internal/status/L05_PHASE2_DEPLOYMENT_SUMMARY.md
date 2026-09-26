@@ -64,7 +64,7 @@ Cloudflare Dashboard → Queues → continuity-triage → Add Consumer → conti
 
 ### ✅ intelligence Worker
 
-**URL:** https://intelligence.dev.integratewise.ai
+**URL:** https://intelligence.dev.spineworkspace.com
 
 **Status:** DEPLOYED
 
@@ -420,7 +420,7 @@ wrangler queues create execution-outcomes
 **Workers Live:**
 
 - continuity: https://continuity.connect-a1b.workers.dev
-- intelligence: https://intelligence.dev.integratewise.ai
+- intelligence: https://intelligence.dev.spineworkspace.com
 
 **Code Changes:** All deployed and operational
 

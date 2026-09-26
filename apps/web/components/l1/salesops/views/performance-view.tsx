@@ -85,7 +85,7 @@ export function SalesopsPerformanceView() {
               </div>
               <div className="flex items-baseline gap-2">
                 <div className="text-2xl font-bold">{stat.value}</div>
-                <span className={`text-xs font-medium ${stat.trend === 'up' ? 'text-emerald-500' : 'text-red-500'}`}>
+                <span className={`text-xs font-medium ${stat.trend === 'up' ? 'text-success' : 'text-danger'}`}>
                   {stat.change}
                 </span>
               </div>
@@ -138,9 +138,9 @@ export function SalesopsPerformanceView() {
                           <td className="p-4 align-middle">{row.name}</td>
                           <td className="p-4 align-middle">
                             <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors ${
-                              row.status === 'Active' || row.status === 'Completed' ? 'bg-emerald-500/15 text-emerald-700' :
-                              row.status === 'Pending' ? 'bg-amber-500/15 text-amber-700' :
-                              'bg-red-500/15 text-red-700'
+                              row.status === 'Active' || row.status === 'Completed' ? 'bg-success/15 text-success' :
+                              row.status === 'Pending' ? 'bg-warning/15 text-warning' :
+                              'bg-danger/15 text-danger'
                             }`}>
                               {row.status}
                             </span>
@@ -181,8 +181,8 @@ export function SalesopsPerformanceView() {
                     </div>
                   </div>
                   <div className="flex gap-4">
-                    <div className="mt-1 bg-amber-500/10 p-2 rounded-full h-8 w-8 flex items-center justify-center">
-                      <Clock className="h-4 w-4 text-amber-500" />
+                    <div className="mt-1 bg-warning/10 p-2 rounded-full h-8 w-8 flex items-center justify-center">
+                      <Clock className="h-4 w-4 text-warning" />
                     </div>
                     <div className="space-y-1">
                       <p className="text-sm font-medium leading-none">Review Requested</p>
@@ -191,8 +191,8 @@ export function SalesopsPerformanceView() {
                     </div>
                   </div>
                   <div className="flex gap-4">
-                    <div className="mt-1 bg-red-500/10 p-2 rounded-full h-8 w-8 flex items-center justify-center">
-                      <AlertCircle className="h-4 w-4 text-red-500" />
+                    <div className="mt-1 bg-danger/10 p-2 rounded-full h-8 w-8 flex items-center justify-center">
+                      <AlertCircle className="h-4 w-4 text-danger" />
                     </div>
                     <div className="space-y-1">
                       <p className="text-sm font-medium leading-none">Alert Triggered</p>

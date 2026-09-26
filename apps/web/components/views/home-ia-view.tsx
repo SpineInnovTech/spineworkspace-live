@@ -217,7 +217,7 @@ export function HomeIAView() {
     let cancelled = false;
     fetch("/api/spine/business-context")
       .then((r) => r.json())
-      .then((data) => {
+      .then((data: any) => {
         if (cancelled) return;
         const bc = data.businessContext;
         if (bc && data.source === "spine") {

@@ -130,14 +130,14 @@ export async function serviceConnectivityHandler(c: Context) {
   const serviceUrls: Record<string, string> = {
     normalizer: c.env.NORMALIZER_URL,
     store: c.env.STORE_URL,
-    spine: "https://spine.integratewise.ai",
-    gateway: "https://gateway.integratewise.ai",
-    knowledge: "https://knowledge.integratewise.ai",
-    think: "https://think.integratewise.ai",
-    iqhub: "https://iq-hub.integratewise.ai",
-    govern: "https://govern.integratewise.ai",
-    admin: "https://admin.integratewise.ai",
-    act: "https://act.integratewise.ai",
+    spine: "https://spine.spineworkspace.com",
+    gateway: "https://gateway.spineworkspace.com",
+    knowledge: "https://knowledge.spineworkspace.com",
+    think: "https://think.spineworkspace.com",
+    iqhub: "https://iq-hub.spineworkspace.com",
+    govern: "https://govern.spineworkspace.com",
+    admin: "https://admin.spineworkspace.com",
+    act: "https://act.spineworkspace.com",
   };
 
   const targetUrl = serviceUrls[service.toLowerCase()];
@@ -204,7 +204,7 @@ export async function networkDiagnosticsHandler(c: Context) {
       services.map(async (service) => {
         try {
           const response = await fetch(
-            `${c.env[`${service.toUpperCase()}_URL`] || `https://${service}.integratewise.ai`}/health`,
+            `${c.env[`${service.toUpperCase()}_URL`] || `https://${service}.spineworkspace.com`}/health`,
             {
               method: "GET",
               signal: AbortSignal.timeout(3000),

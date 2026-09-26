@@ -4,7 +4,7 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 BRIDGE="$REPO/scripts/integratewise-mcp-bridge.mjs"
-MCP_URL="https://mcp.integratewise.ai"
+MCP_URL="https://mcp.spineworkspace.com"
 TENANT_ID="${INTEGRATEWISE_TENANT_ID:-integratewise}"
 
 echo "🔗 IntegrateWise MCP — AI client setup"

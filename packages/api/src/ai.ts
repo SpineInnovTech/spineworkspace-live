@@ -225,7 +225,7 @@ Respond with a JSON object:
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
-        "HTTP-Referer": "https://integratewise.ai",
+        "HTTP-Referer": "https://spineworkspace.com",
         "X-Title": "IntegrateWise",
       },
       body: JSON.stringify({

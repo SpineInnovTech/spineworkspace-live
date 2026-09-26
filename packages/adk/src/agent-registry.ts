@@ -127,7 +127,7 @@ export const DEFAULT_AGENTS: AgentEntry[] = [
       "memory.propose",
       "assembly.entity360",
     ],
-    endpoint: "https://twin.integratewise.ai",
+    endpoint: "https://twin.spineworkspace.com",
     auth: "cf_access",
     status: "active",
   },

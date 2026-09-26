@@ -7,7 +7,7 @@
 import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
-  const host = request.headers.get("host") || "integratewise.ai";
+  const host = request.headers.get("host") || "spineworkspace.com";
   const protocol = host.includes("localhost") ? "http" : "https";
   const baseUrl = `${protocol}://${host}`;
 
@@ -88,7 +88,7 @@ export async function GET(request: Request) {
           type: "http",
           scheme: "bearer",
           description:
-            "IntegrateWise API key. Format: iw_<tenantId>_<secret>. Get yours at integratewise.ai/settings/api-keys.",
+            "IntegrateWise API key. Format: iw_<tenantId>_<secret>. Get yours at spineworkspace.com/settings/api-keys.",
         },
       },
       schemas: {

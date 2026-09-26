@@ -8,7 +8,9 @@
     "moduleResolution": "bundler",
     "paths": {
       "@integratewise/context-contracts": ["../../packages/context-contracts/index.ts"],
-      "@integratewise/types": ["../../packages/types/src/index.ts"]
+      "@integratewise/types": ["../../packages/types/src/index.ts"],
+      "@integratewise/contracts": ["../../packages/contracts/src/index.ts"],
+      "@integratewise/sdk/contracts": ["../../packages/sdk/src/contracts.ts"]
     },
     "types": ["@cloudflare/workers-types"],
     "strict": true,

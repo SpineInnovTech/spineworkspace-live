@@ -239,7 +239,7 @@ health_check() {
     sleep 5
     
     local ENDPOINTS=(
-        "https://gateway.integratewise.ai/health"
+        "https://gateway.spineworkspace.com/health"
     )
     
     for url in "${ENDPOINTS[@]}"; do
@@ -304,12 +304,12 @@ echo ""
 if [ "$TARGET" == "frontend" ] || [ "$TARGET" == "all" ]; then
     echo -e "${GREEN}Frontend:${NC} https://$CF_BRANCH.$CF_PAGES_PROJECT.pages.dev"
     if [ "$ENV_SHORT" == "prd" ]; then
-        echo -e "${GREEN}Production:${NC} https://integratewise.ai"
+        echo -e "${GREEN}Production:${NC} https://spineworkspace.com"
     fi
 fi
 
 if [ "$TARGET" == "workers" ] || [ "$TARGET" == "all" ]; then
-    echo -e "${GREEN}Gateway:${NC} https://gateway.integratewise.ai"
+    echo -e "${GREEN}Gateway:${NC} https://gateway.spineworkspace.com"
 fi
 
 echo ""

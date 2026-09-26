@@ -61,7 +61,7 @@ IntegrateWise is built as four layers:
    - Manages read/write routing: which actions are safe to auto-execute, which require approval, and which are advisory-only. [itbrief.com](https://itbrief.com.au/story/stack-overflow-launches-stack-internal-to-unify-workplace-knowledge)
 
 4. **Workspace (app) layer**
-   - The app served at integratewise.ai/app, where users actually see Entity 360, Signals, Playbooks, and Approvals. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
+   - The app served at spineworkspace.com/app, where users actually see Entity 360, Signals, Playbooks, and Approvals. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
    - Uses the Spine API as its only data source, so every view is consistent with the governed truth. [pretius](https://pretius.com/blog/ai-knowledge-base-how-to-unify-company-information)
 
 You can think of the Spine as your **AI-ready RevOps data plane**, and the Workspace as your **operator console** built on top of it. [pretius](https://pretius.com/blog/ai-knowledge-base-how-to-unify-company-information)
@@ -156,8 +156,8 @@ This is the “can we actually run this in our environment?” section. [upfront
 
 **Runtime and routing**
 
-- Public marketing routes (integratewise.ai, /product, /contact) are separate from the authenticated Workspace at integratewise.ai/app/\*, routed through Cloudflare and a gateway/worker layer. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
-- OAuth callbacks terminate at integratewise.ai/oauth/callback/:provider, so SSO and tool auth are centralized and governed. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
+- Public marketing routes (spineworkspace.com, /product, /contact) are separate from the authenticated Workspace at spineworkspace.com/app/\*, routed through Cloudflare and a gateway/worker layer. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
+- OAuth callbacks terminate at spineworkspace.com/oauth/callback/:provider, so SSO and tool auth are centralized and governed. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
 
 **Stack philosophy**
 
@@ -166,7 +166,7 @@ This is the “can we actually run this in our environment?” section. [upfront
 
 **Customer onboarding**
 
-1. **Access:** Your team signs in via SSO or email-based auth and lands in the app at integratewise.ai/app. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
+1. **Access:** Your team signs in via SSO or email-based auth and lands in the app at spineworkspace.com/app. [perplexity](https://www.perplexity.ai/search/a0ba9266-9e95-4ccf-885c-1a0ed24a5ed9)
 2. **L0 onboarding:** A guided setup collects your GTM model, key entities, and which systems you use (Salesforce vs HubSpot, which CS tool, which billing system, etc.). [perplexity](https://www.perplexity.ai/search/7af1135a-92e7-4a40-9e5e-26b73f6eab24)
 3. **First connectors:** You connect CRM, support, and billing. The Spine builds the initial graph and populates default health baselines and a starter set of signals. [linkedin](https://www.linkedin.com/pulse/ai-knowledgebase-architecture-design-center-assem-hijazi-naxaf)
 4. **Workspace go-live:** CSMs and RevOps get a populated Workspace with Entity 360, Signals, and Playbooks configured for your schema. [growfusely](https://growfusely.com/blog/b2b-saas-landing-page-guide/)

@@ -189,7 +189,7 @@ capabilities:
       - discover-capabilities
     available_connectors: 65
     connected_connectors: null  # Filled at connection time
-    marketplace_url: https://marketplace.integratewise.ai
+    marketplace_url: https://marketplace.spineworkspace.com
 
   continuity_bridge:
     name: "Continuity Bridge"

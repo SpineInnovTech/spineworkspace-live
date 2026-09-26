@@ -12,10 +12,10 @@ import { Filter, Target } from "lucide-react"
 // ─── Mock data (dev/preview only) ───────────────────────────────────────────
 
 const MOCK_STAGES = [
-  { name: "Discovery", amount: "$1.2M", count: 24, color: "border-blue-500" },
+  { name: "Discovery", amount: "$1.2M", count: 24, color: "border-primary" },
   { name: "Qualified", amount: "$3.4M", count: 18, color: "border-indigo-500" },
   { name: "Proposal", amount: "$5.1M", count: 12, color: "border-purple-500" },
-  { name: "Negotiation", amount: "$2.8M", count: 5, color: "border-amber-500" },
+  { name: "Negotiation", amount: "$2.8M", count: 5, color: "border-warning" },
   { name: "Closed Won", amount: "$8.5M", count: 42, color: "border-emerald-500" }
 ]
 
@@ -26,10 +26,10 @@ const MOCK_DEALS = [
 ]
 
 const STAGE_COLORS: Record<string, string> = {
-  discovery: "border-blue-500",
+  discovery: "border-primary",
   qualified: "border-indigo-500",
   proposal: "border-purple-500",
-  negotiation: "border-amber-500",
+  negotiation: "border-warning",
   "closed won": "border-emerald-500",
   "closed-won": "border-emerald-500",
 }
@@ -93,8 +93,8 @@ export function PipelineView() {
           <h1 className="text-2xl font-semibold tracking-tight">Sales Pipeline</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Track deal stages, forecast revenue, and manage sales capacity.
-            {isPreview && <span className="ml-2 text-xs text-amber-500">(preview data)</span>}
-            {status.state === "stale" && <span className="ml-2 text-xs text-amber-500">({status.message})</span>}
+            {isPreview && <span className="ml-2 text-xs text-warning">(preview data)</span>}
+            {status.state === "stale" && <span className="ml-2 text-xs text-warning">({status.message})</span>}
           </p>
         </div>
         <div className="flex items-center gap-2">

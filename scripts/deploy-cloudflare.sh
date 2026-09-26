@@ -30,4 +30,4 @@ for service in "${SERVICES[@]}"; do
 done
 
 echo "[Deploy] All services deployed successfully to $ENV"
-echo "[Deploy] Gateway available at: https://gateway.${ENV}.integratewise.ai/"
+echo "[Deploy] Gateway available at: https://gateway.${ENV}.spineworkspace.com/"

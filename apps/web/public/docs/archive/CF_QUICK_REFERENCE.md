@@ -228,7 +228,7 @@ git revert HEAD
 wrangler publish --env production
 
 # Verify health
-curl https://api.integratewise.ai/health
+curl https://api.spineworkspace.com/health
 ```
 
 **Expected downtime:** <1 minute

@@ -1,5 +1,7 @@
 "use client"
 
+import { createBrowserClient } from '@/lib/supabase/client';
+
 import type React from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 
@@ -268,10 +270,10 @@ export function WebsiteManagerView() {
                 <p className="text-2xl font-bold">{totalViews.toLocaleString()}</p>
               </div>
               <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center">
-                <Eye className="h-5 w-5 text-blue-600" />
+                <Eye className="h-5 w-5 text-primary" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-green-600">
+            <div className="flex items-center gap-1 mt-2 text-sm text-success">
               <ArrowUpRight className="h-4 w-4" />
               <span>12% vs last month</span>
             </div>
@@ -285,10 +287,10 @@ export function WebsiteManagerView() {
                 <p className="text-2xl font-bold">{totalVisitors.toLocaleString()}</p>
               </div>
               <div className="h-10 w-10 rounded-full bg-purple-100 flex items-center justify-center">
-                <Users className="h-5 w-5 text-purple-600" />
+                <Users className="h-5 w-5 text-primary" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-green-600">
+            <div className="flex items-center gap-1 mt-2 text-sm text-success">
               <ArrowUpRight className="h-4 w-4" />
               <span>8% vs last month</span>
             </div>
@@ -302,10 +304,10 @@ export function WebsiteManagerView() {
                 <p className="text-2xl font-bold">{totalConversions.toLocaleString()}</p>
               </div>
               <div className="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
-                <MousePointerClick className="h-5 w-5 text-green-600" />
+                <MousePointerClick className="h-5 w-5 text-success" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-green-600">
+            <div className="flex items-center gap-1 mt-2 text-sm text-success">
               <ArrowUpRight className="h-4 w-4" />
               <span>15% vs last month</span>
             </div>
@@ -319,10 +321,10 @@ export function WebsiteManagerView() {
                 <p className="text-2xl font-bold">{avgBounceRate.toFixed(1)}%</p>
               </div>
               <div className="h-10 w-10 rounded-full bg-orange-100 flex items-center justify-center">
-                <TrendingUp className="h-5 w-5 text-orange-600" />
+                <TrendingUp className="h-5 w-5 text-warning" />
               </div>
             </div>
-            <div className="flex items-center gap-1 mt-2 text-sm text-red-600">
+            <div className="flex items-center gap-1 mt-2 text-sm text-danger">
               <ArrowDownRight className="h-4 w-4" />
               <span>3% vs last month</span>
             </div>
@@ -409,7 +411,7 @@ export function WebsiteManagerView() {
                           <div className="flex items-center justify-end gap-2">
                             <div className="w-12 h-2 bg-muted rounded-full overflow-hidden">
                               <div
-                                className={`h-full ${page.seo_score >= 80 ? "bg-green-500" : page.seo_score >= 60 ? "bg-yellow-500" : "bg-red-500"}`}
+                                className={`h-full ${page.seo_score >= 80 ? "bg-success" : page.seo_score >= 60 ? "bg-warning" : "bg-danger"}`}
                                 style={{ width: `${page.seo_score}%` }}
                               />
                             </div>
@@ -534,9 +536,9 @@ export function WebsiteManagerView() {
                         <div className="flex items-center justify-between mb-2">
                           <span className="font-medium">{type}</span>
                           {lastSync?.status === "completed" ? (
-                            <CheckCircle2 className="h-4 w-4 text-green-500" />
+                            <CheckCircle2 className="h-4 w-4 text-success" />
                           ) : (
-                            <AlertCircle className="h-4 w-4 text-yellow-500" />
+                            <AlertCircle className="h-4 w-4 text-warning" />
                           )}
                         </div>
                         <p className="text-sm text-muted-foreground">

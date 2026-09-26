@@ -74,7 +74,7 @@ function PlatformProviderWithClerk({
 
 export function PlatformProvider({
   children,
-  gatewayUrl = "https://gateway.dev.integratewise.ai/api/v1",
+  gatewayUrl = "https://gateway.spineworkspace.com/api/v1",
 }: PlatformProviderProps) {
   const hasClerk = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
 

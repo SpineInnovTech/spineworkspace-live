@@ -20,7 +20,7 @@ Everything exists to make **business context continuously available, projectable
 ```text
 INTEGRATEWISE
 │
-│  COMPANY — integratewise.ai
+│  COMPANY — spineworkspace.com
 │
 └── SPINEWORKSPACE — spineworkspace.com (PRODUCT)
     ├── BUSINESS CONTEXT
@@ -84,7 +84,7 @@ INTEGRATEWISE
 ### Domain 1 — IntegrateWise
 
 ```text
-integratewise.ai
+spineworkspace.com
 ```
 
 > **IntegrateWise, the company, platform builder, technology provider and corporate authority.**
@@ -112,7 +112,7 @@ SpineWorkspace
 So:
 
 ```text
-INTEGRATEWISE (integratewise.ai)
+INTEGRATEWISE (spineworkspace.com)
        │ builds / operates
        ▼
 SPINEWORKSPACE (spineworkspace.com)

@@ -128,17 +128,17 @@ export function CSAccountsView() {
   }
 
   const getHealthColor = (health: number) => {
-    if (health >= 8) return "text-green-600"
-    if (health >= 6) return "text-amber-600"
-    return "text-red-600"
+    if (health >= 8) return "text-success"
+    if (health >= 6) return "text-warning"
+    return "text-danger"
   }
 
   const getStatusBadge = (status: string) => {
     const classes = {
-      healthy: "bg-green-100 text-green-800 border-green-500",
-      "at-risk": "bg-amber-100 text-amber-800 border-amber-500",
-      active: "bg-blue-100 text-blue-800 border-blue-500",
-      churned: "bg-red-100 text-red-800 border-red-500",
+      healthy: "bg-green-100 text-green-800 border-success",
+      "at-risk": "bg-amber-100 text-amber-800 border-warning",
+      active: "bg-blue-100 text-blue-800 border-primary",
+      churned: "bg-red-100 text-red-800 border-danger",
     }
     return classes[status as keyof typeof classes] || "bg-muted text-muted-foreground border-border"
   }
@@ -168,7 +168,7 @@ export function CSAccountsView() {
                 Total Accounts
               </div>
               <div className="text-3xl font-bold text-foreground mb-2">{kpis.totalAccounts}</div>
-              <div className="text-sm font-semibold text-green-600 dark:text-green-400">+2 This Quarter</div>
+              <div className="text-sm font-semibold text-success dark:text-green-400">+2 This Quarter</div>
             </CardContent>
           </Card>
 
@@ -176,7 +176,7 @@ export function CSAccountsView() {
             <CardContent className="p-6">
               <div className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">Total ARR</div>
               <div className="text-3xl font-bold text-foreground mb-2">{formatCurrency(kpis.totalARR)}</div>
-              <div className="text-sm font-semibold text-green-600 dark:text-green-400">+15% YoY</div>
+              <div className="text-sm font-semibold text-success dark:text-green-400">+15% YoY</div>
             </CardContent>
           </Card>
 
@@ -184,7 +184,7 @@ export function CSAccountsView() {
             <CardContent className="p-6">
               <div className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">Avg Health</div>
               <div className="text-3xl font-bold text-foreground mb-2">{kpis.avgHealth}</div>
-              <div className="text-sm font-semibold text-green-600 dark:text-green-400">+0.3 This Month</div>
+              <div className="text-sm font-semibold text-success dark:text-green-400">+0.3 This Month</div>
             </CardContent>
           </Card>
 
@@ -192,7 +192,7 @@ export function CSAccountsView() {
             <CardContent className="p-6">
               <div className="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3">At Risk</div>
               <div className="text-3xl font-bold text-foreground mb-2">{kpis.atRisk}</div>
-              <div className="text-sm font-semibold text-red-600 dark:text-red-400">+1 This Week</div>
+              <div className="text-sm font-semibold text-danger dark:text-red-400">+1 This Week</div>
             </CardContent>
           </Card>
 
@@ -202,7 +202,7 @@ export function CSAccountsView() {
                 Renewals (90d)
               </div>
               <div className="text-3xl font-bold text-foreground mb-2">{kpis.renewals90d}</div>
-              <div className="text-sm font-semibold text-green-600 dark:text-green-400">
+              <div className="text-sm font-semibold text-success dark:text-green-400">
                 {formatCurrency(kpis.renewalValue)} Value
               </div>
             </CardContent>

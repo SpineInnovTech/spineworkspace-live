@@ -222,10 +222,10 @@ Twin Runtime = Cognitive orchestrator using Continuity Bridge tools
 
 **Verification:**
 
-- ✅ All frontend data flows through `gateway.dev.integratewise.ai`
+- ✅ All frontend data flows through `gateway.dev.spineworkspace.com`
 - ✅ Zero direct Supabase from `apps/web/` (when `VITE_SPINE_PROVIDER=gateway-proxy`)
-- ✅ All auth via `auth.integratewise.ai` (OAuth 2.0 RS256)
-- ✅ All MCP tools via `mcp.integratewise.ai`
+- ✅ All auth via `auth.spineworkspace.com` (OAuth 2.0 RS256)
+- ✅ All MCP tools via `mcp.spineworkspace.com`
 
 **Spec Status:**
 
@@ -333,7 +333,7 @@ L1 View (React component)
  ↓
 spineClient.from("entities").select() (SpineGatewayAdapter)
  ↓
-GatewayHttpClient → gateway.dev.integratewise.ai
+GatewayHttpClient → gateway.dev.spineworkspace.com
  ↓
 CF Gateway (auth + tenant + rate limit)
  ↓

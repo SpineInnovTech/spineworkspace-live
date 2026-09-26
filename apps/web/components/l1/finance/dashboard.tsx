@@ -54,9 +54,9 @@ export function FinanceDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <Card>
             <CardContent className="p-6">
-              <div className="text-sm font-medium text-muted-foreground flex justify-between">Annual Recurring Rev <TrendingUp className="h-4 w-4 text-emerald-500"/></div>
+              <div className="text-sm font-medium text-muted-foreground flex justify-between">Annual Recurring Rev <TrendingUp className="h-4 w-4 text-success"/></div>
               <div className="text-3xl font-bold mt-2">$4.8M</div>
-              <div className="text-xs font-medium text-emerald-500 mt-1">+14.2% vs target</div>
+              <div className="text-xs font-medium text-success mt-1">+14.2% vs target</div>
             </CardContent>
           </Card>
           <Card>
@@ -68,9 +68,9 @@ export function FinanceDashboard() {
           </Card>
           <Card>
             <CardContent className="p-6">
-              <div className="text-sm font-medium text-muted-foreground flex justify-between">Monthly Burn Rate <TrendingDown className="h-4 w-4 text-amber-500"/></div>
+              <div className="text-sm font-medium text-muted-foreground flex justify-between">Monthly Burn Rate <TrendingDown className="h-4 w-4 text-warning"/></div>
               <div className="text-3xl font-bold mt-2">$675k</div>
-              <div className="text-xs font-medium text-red-500 mt-1">+5.4% vs budget</div>
+              <div className="text-xs font-medium text-danger mt-1">+5.4% vs budget</div>
             </CardContent>
           </Card>
           <Card className="bg-primary border-primary text-primary-foreground">
@@ -122,7 +122,7 @@ export function FinanceDashboard() {
                         <span>•</span>
                         <span>{inv.category}</span>
                       </div>
-                      <div className={`font-medium ${inv.status === 'Critical' ? 'text-red-600' : inv.status === 'High' ? 'text-amber-600' : 'text-muted-foreground'}`}>
+                      <div className={`font-medium ${inv.status === 'Critical' ? 'text-danger' : inv.status === 'High' ? 'text-warning' : 'text-muted-foreground'}`}>
                         {inv.due}
                       </div>
                     </div>

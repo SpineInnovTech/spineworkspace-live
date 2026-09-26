@@ -5,13 +5,19 @@ compatibility_date = "2026-07-14"
 compatibility_flags = ["nodejs_compat"]
 
 # Custom domain for dev
-route = { pattern = "gateway.dev.integratewise.ai", custom_domain = true }
+route = { pattern = "gateway.spineworkspace.com", custom_domain = true }
 
 # ─── D1 Database (auth reads tenant/user records) ───
 [[d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
+
+# ─── Hyperdrive — pooled TCP to the Neon Business Context Spine ───
+# Config: integratewise-neon. Credentials live in the Hyperdrive config, not here.
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "61b606441e3946b59c8861154a315573"
 
 
 # Observability — traces and logs
@@ -84,7 +90,7 @@ AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 # (dev) AI Gateway — was integratewise-ai-dev (non-existent); corrected to real gateway
 LOG_LEVEL = "debug"
 ENABLE_SIGNALS = "true"
-ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:8786,https://app.integratewise.ai,https://preview.integratewise.ai"
+ALLOWED_ORIGINS = "http://localhost:3099,http://localhost:5173,http://localhost:8786,https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com"
 
 # Descope — canonical identity authority. The project ID is a public identifier
 # (also shipped to browsers as NEXT_PUBLIC_DESCOPE_PROJECT_ID); the management
@@ -282,8 +288,8 @@ port = 8786
 [env.test]
 name = "gateway-test"
 routes = [
-  { pattern = "gateway.test.integratewise.ai", custom_domain = true },
-  { pattern = "auth.test.integratewise.ai", custom_domain = true },
+  { pattern = "gateway.test.spineworkspace.com", custom_domain = true },
+  { pattern = "auth.test.spineworkspace.com", custom_domain = true },
 ]
 
 [env.test.vars]
@@ -293,7 +299,7 @@ AI_GATEWAY_ID = "iw-cognition"
 AI_GATEWAY_ACCOUNT_ID = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 LOG_LEVEL = "info"
 ENABLE_SIGNALS = "true"
-ALLOWED_ORIGINS = "https://app.integratewise.ai,https://preview.integratewise.ai,https://gateway.integratewise.ai,http://localhost:5173,http://localhost:8786"
+ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786"
 DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 
 # --- Descope (session validation) ---
@@ -477,8 +483,8 @@ database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 [env.prod]
 name = "gateway-prod"
 routes = [
-  { pattern = "gateway.integratewise.ai", custom_domain = true },
-  { pattern = "auth.integratewise.ai", custom_domain = true },
+  { pattern = "gateway.spineworkspace.com", custom_domain = true },
+  { pattern = "auth.spineworkspace.com", custom_domain = true },
 ]
 
 [env.prod.vars]
@@ -492,7 +498,7 @@ ENABLE_SIGNALS = "true"
 # CORS allowlist — frontend origins that may call the gateway cross-origin.
 # Without this, the gateway sends no Access-Control-Allow-Origin, so the
 # browser blocks even 401 responses as a NetworkError (e.g. "Unable to Load Connectors").
-ALLOWED_ORIGINS = "https://app.integratewise.ai,https://preview.integratewise.ai,https://gateway.integratewise.ai,http://localhost:5173,http://localhost:8786"
+ALLOWED_ORIGINS = "https://app.spineworkspace.com,https://app.spineworkspace.com,https://preview.spineworkspace.com,https://gateway.spineworkspace.com,http://localhost:3099,http://localhost:5173,http://localhost:8786"
 
 # Descope — canonical identity authority. Public project identifier;
 # management key bound from the Secrets Store below.

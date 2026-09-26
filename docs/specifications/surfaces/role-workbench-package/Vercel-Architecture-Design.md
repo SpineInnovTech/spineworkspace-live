@@ -6,7 +6,7 @@ message time: 2026-08-01 20:29:55
 
 Architecture
 Three independently deployed Vercel zones behind one origin:
-integratewise.ai (this repo — platform shell)
+spineworkspace.com (this repo — platform shell)
 ├── /network/_ → iw-spine-network-mcp.vercel.app
 ├── /auth/_ → iw-one-auth-ecosystem.vercel.app
 └── /\* → platform (this repo)
@@ -14,10 +14,10 @@ integratewise.ai (this repo — platform shell)
 What each repo owns
 RepoRouteRoleintegratewise-live (this)/*Platform shell, canonical truth, session issueriw-spine-network-mcp/network/*MCP channel frontend — connector catalog, MCP hub, network surfacesiw-one-auth-ecosystem/auth/\*Identity UI — login, signup, session issuance
 Shared session contract
-The platform already issues an HMAC-SHA256-signed iw_session cookie scoped to .integratewise.ai. Both microfrontends read this cookie — no local auth state.
+The platform already issues an HMAC-SHA256-signed iw_session cookie scoped to .spineworkspace.com. Both microfrontends read this cookie — no local auth state.
 Session payload (already implemented in apps/platform/lib/server/session.ts):
 { userId, tenantId, profile, exp }
-Cookie: iw_session, httpOnly, sameSite: lax, domain: .integratewise.ai
+Cookie: iw_session, httpOnly, sameSite: lax, domain: .spineworkspace.com
 Changes per repo
 
 1. integratewise-live (this repo) — platform shell
@@ -45,12 +45,12 @@ app/auth/login/page.tsx — replace Supabase/mock auth with platform session iss
 
 On submit: POST /api/v1/auth/session with { userId, profile }
 On success: redirect to returnTo param or /
-The platform's session route sets the iw_session cookie on .integratewise.ai
+The platform's session route sets the iw_session cookie on .spineworkspace.com
 
 next.config.mjs — add basePath: '/auth'.
 app/auth/sign-up/page.tsx — same pattern: call platform session endpoint after signup.
 Environment variables needed
-VarWherePurposeAUTH_SHARED_SECRETall three Vercel projectsHMAC key for session signing — must be identicalAUTH_COOKIE_DOMAINall three.integratewise.aiNEXT_PUBLIC_PLATFORM_ORIGINspine-network-mcp, one-authhttps://integratewise.ai — for API calls back to platform
+VarWherePurposeAUTH_SHARED_SECRETall three Vercel projectsHMAC key for session signing — must be identicalAUTH_COOKIE_DOMAINall three.spineworkspace.comNEXT_PUBLIC_PLATFORM_ORIGINspine-network-mcp, one-authhttps://spineworkspace.com — for API calls back to platform
 Implementation sequence
 
 Add rewrites to apps/platform/next.config.mjs
@@ -76,7 +76,7 @@ This architecture is directionally correct, but there are several **critical Nex
 ## Recommended architecture
 
 ```text
-integratewise.ai
+spineworkspace.com
 ├── /network/*  → iw-spine-network-mcp.vercel.app
 ├── /auth/*     → iw-one-auth-ecosystem.vercel.app
 ├── /api/*      → platform
@@ -185,13 +185,13 @@ This statement needs qualification:
 That is true only when the browser is currently on:
 
 ```text
-https://integratewise.ai/network
+https://spineworkspace.com/network
 ```
 
 Because the browser resolves the relative URL against the visible origin:
 
 ```text
-https://integratewise.ai/api/v1/auth/session
+https://spineworkspace.com/api/v1/auth/session
 ```
 
 That is desirable.
@@ -214,7 +214,7 @@ A robust helper should distinguish production-origin access from direct deployme
 
 ```ts
 export function getPlatformApiUrl(path: string): string {
-  if (typeof window !== "undefined" && window.location.hostname.endsWith("integratewise.ai")) {
+  if (typeof window !== "undefined" && window.location.hostname.endsWith("spineworkspace.com")) {
     return path;
   }
 
@@ -237,11 +237,11 @@ fetch(getPlatformApiUrl("/api/v1/auth/session"), {
 });
 ```
 
-Be aware that cross-origin preview requests require CORS and will not receive the `.integratewise.ai` cookie when running under `*.vercel.app`.
+Be aware that cross-origin preview requests require CORS and will not receive the `.spineworkspace.com` cookie when running under `*.vercel.app`.
 
 Therefore:
 
-- production testing should occur through `integratewise.ai`
+- production testing should occur through `spineworkspace.com`
 - direct Vercel-zone URLs should not be considered equivalent authenticated environments
 
 ---
@@ -549,7 +549,7 @@ Cookie deletion must match:
 {
   name: 'iw_session',
   value: '',
-  domain: '.integratewise.ai',
+  domain: '.spineworkspace.com',
   path: '/',
   maxAge: 0,
   httpOnly: true,
@@ -661,13 +661,13 @@ Platform only:
 
 ```text
 AUTH_SHARED_SECRET
-AUTH_COOKIE_DOMAIN=.integratewise.ai
+AUTH_COOKIE_DOMAIN=.spineworkspace.com
 ```
 
 Channel projects:
 
 ```text
-NEXT_PUBLIC_PLATFORM_ORIGIN=https://integratewise.ai
+NEXT_PUBLIC_PLATFORM_ORIGIN=https://spineworkspace.com
 ```
 
 Avoid exposing HMAC material to channel projects.
@@ -677,7 +677,7 @@ Avoid exposing HMAC material to channel projects.
 Test through the production-style origin:
 
 ```text
-https://integratewise.ai/auth/login
+https://spineworkspace.com/auth/login
 ```
 
 Then verify:
@@ -685,7 +685,7 @@ Then verify:
 1. credentials are authenticated
 2. platform creates the session
 3. `iw_session` is set with:
-   - `Domain=.integratewise.ai`
+   - `Domain=.spineworkspace.com`
    - `Path=/`
    - `HttpOnly`
    - `Secure`
@@ -748,7 +748,7 @@ window.location.assign(returnTo && returnTo.startsWith("/") ? returnTo : DEFAULT
 For stronger security, allow only approved destinations:
 
 ```ts
-const ALLOWED_ORIGINS = new Set(["https://integratewise.ai", "https://spineworkspace.com"]);
+const ALLOWED_ORIGINS = new Set(["https://spineworkspace.com", "https://spineworkspace.com"]);
 
 function getSafeReturnTo(value: string | null): string {
   const fallback = "https://spineworkspace.com";
@@ -778,7 +778,7 @@ window.location.assign(getSafeReturnTo(searchParams.get("returnTo")));
 The intended flow becomes:
 
 ```text
-integratewise.ai/auth/login
+spineworkspace.com/auth/login
         ↓
 platform issues iw_session
         ↓
@@ -788,15 +788,15 @@ https://spineworkspace.com
 However, the existing cookie configured for:
 
 ```text
-Domain=.integratewise.ai
+Domain=.spineworkspace.com
 ```
 
 **will not be sent to `spineworkspace.com`** because it is a different registrable domain. You therefore need a cross-domain handoff, such as a short-lived, single-use authorization code:
 
 ```text
-integratewise.ai/auth/login
+spineworkspace.com/auth/login
     ↓ authentication succeeds
-integratewise.ai creates one-time code
+spineworkspace.com creates one-time code
     ↓
 spineworkspace.com/auth/callback?code=...
     ↓

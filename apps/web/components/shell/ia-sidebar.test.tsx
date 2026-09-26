@@ -1,0 +1,55 @@
+// @vitest-environment jsdom
+
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { IASidebar } from "./ia-sidebar";
+
+const state = vi.hoisted(() => ({
+  pathname: "/workspace/work/founder/dashboard",
+  resolved: true,
+}));
+vi.mock("next/navigation", () => ({ usePathname: () => state.pathname }));
+vi.mock("@/components/providers/department-provider", () => ({
+  useDepartment: () => ({
+    department: { slug: "founder", name: "Founder", color: "#0176d3" },
+    isDepartmentResolved: state.resolved,
+    profile: state.resolved ? {
+      projectionId: "founder",
+      navigation: {
+        common: [
+          { id: "home", label: "Home", href: "/workspace/home", group: "home" },
+          { id: "inbox", label: "Inbox", href: "/workspace/inbox", group: "my-work" },
+          { id: "approvals", label: "Approvals", href: "/workspace/approvals", group: "my-work" },
+        ],
+        work: [{ id: "overview", label: "Founder overview", path: "dashboard" }],
+        ecosystem: [],
+        platform: [],
+      },
+    } : null,
+  }),
+}));
+
+afterEach(() => { cleanup(); state.resolved = true; });
+
+describe("option-1 navigation", () => {
+  it("keeps authorized destinations named and the current page identifiable when compact", () => {
+    render(<IASidebar compact />);
+    expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe("/workspace/home");
+    expect(screen.getByRole("link", { name: "Inbox" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Founder overview" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.queryByRole("link", { name: "Administration" })).toBeNull();
+  });
+
+  it("lets users quiet a navigation group without losing its destinations", () => {
+    render(<IASidebar />);
+    expect(screen.getByText("SpineWorkspace")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Collapse My Work" }));
+    expect(screen.queryByRole("link", { name: "Inbox" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Expand My Work" }));
+    expect(screen.getByRole("link", { name: "Inbox" })).toBeTruthy();
+    const icons = ["Home", "Inbox", "Approvals", "Founder overview"].map((name) =>
+      screen.getByRole("link", { name }).querySelector("svg")?.getAttribute("class")
+    );
+    expect(new Set(icons).size).toBe(4);
+  });
+});

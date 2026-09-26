@@ -93,17 +93,17 @@ export function AdminView() {
   const getRoleBadge = (role: string) => {
     const variants: Record<string, string> = {
       Owner: "bg-primary/10 text-primary border-primary/30",
-      Admin: "bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30",
-      Manager: "bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30",
+      Admin: "bg-primary/10 text-primary dark:text-blue-400 border-primary/30",
+      Manager: "bg-success/10 text-success dark:text-green-400 border-success/30",
       Member: "bg-muted text-muted-foreground border-border",
-      Viewer: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30",
+      Viewer: "bg-warning/10 text-warning dark:text-amber-400 border-warning/30",
     }
     return variants[role] || variants.Member
   }
 
   const getStatusIcon = (status: string) => {
     return status === "active" ? (
-      <CheckCircle className="h-4 w-4 text-green-500" />
+      <CheckCircle className="h-4 w-4 text-success" />
     ) : (
       <XCircle className="h-4 w-4 text-muted-foreground" />
     )
@@ -283,8 +283,8 @@ export function AdminView() {
                         className={cn(
                           "border-2",
                           setting.status === "configured" || setting.status === "healthy" || setting.status === "active"
-                            ? "bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30"
-                            : "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30",
+                            ? "bg-success/10 text-success dark:text-green-400 border-success/30"
+                            : "bg-warning/10 text-warning dark:text-amber-400 border-warning/30",
                         )}
                       >
                         {setting.status}
@@ -314,7 +314,7 @@ export function AdminView() {
                   <div className="space-y-3">
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">Status</span>
-                      <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">Healthy</Badge>
+                      <Badge className="bg-success/10 text-success dark:text-green-400 border-success/30">Healthy</Badge>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">Connections</span>
@@ -339,7 +339,7 @@ export function AdminView() {
                   <div className="space-y-3">
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">Status</span>
-                      <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">Online</Badge>
+                      <Badge className="bg-success/10 text-success dark:text-green-400 border-success/30">Online</Badge>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">Uptime</span>
@@ -364,11 +364,11 @@ export function AdminView() {
                   <div className="space-y-3">
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">SSL</span>
-                      <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">Valid</Badge>
+                      <Badge className="bg-success/10 text-success dark:text-green-400 border-success/30">Valid</Badge>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">2FA</span>
-                      <Badge className="bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30">Enabled</Badge>
+                      <Badge className="bg-success/10 text-success dark:text-green-400 border-success/30">Enabled</Badge>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-sm text-muted-foreground">Last Audit</span>

@@ -421,7 +421,7 @@ const PLATFORM_CONFIGS: Record<string, PlatformModuleConfig> = {
         id: "mem-3",
         title: "Dual-Domain Routing Policy",
         description:
-          "Boundary definitions for integratewise.ai corporate brand vs spineworkspace.com runtime.",
+          "Boundary definitions for spineworkspace.com corporate brand vs spineworkspace.com runtime.",
         status: "healthy",
         meta: "Architectural Rule",
         tags: ["Canon"],
@@ -690,8 +690,8 @@ export default function PlatformDynamicPage() {
               variant="outline"
               className={`text-[10px] px-1.5 py-0 ${
                 isGatewayOnline
-                  ? "text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
-                  : "text-amber-600 dark:text-amber-400 border-amber-500/30"
+                  ? "text-success dark:text-success border-success/30"
+                  : "text-warning dark:text-warning border-warning/30"
               }`}
             >
               {healthLoading
@@ -749,7 +749,7 @@ export default function PlatformDynamicPage() {
             <p className="text-xs text-muted-foreground">{kpi.label}</p>
             <p className="text-2xl font-bold text-foreground mt-1">{kpi.value}</p>
             {kpi.delta && (
-              <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">
+              <p className="text-[11px] font-medium text-success dark:text-success mt-0.5">
                 {kpi.delta}
               </p>
             )}
@@ -789,7 +789,7 @@ export default function PlatformDynamicPage() {
                   </h3>
                   <Badge
                     variant="outline"
-                    className="text-[10px] px-1.5 py-0 capitalize text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                    className="text-[10px] px-1.5 py-0 capitalize text-success dark:text-success border-success/30"
                   >
                     {item.status}
                   </Badge>

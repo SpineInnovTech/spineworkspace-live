@@ -116,11 +116,11 @@ export function ReleaseControlView() {
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, { color: string; icon: any }> = {
-      deployed: { color: "bg-green-100 text-green-800 border-green-500", icon: CheckCircle },
-      pending: { color: "bg-amber-100 text-amber-800 border-amber-500", icon: Clock },
-      failed: { color: "bg-red-100 text-red-800 border-red-500", icon: XCircle },
-      "in-progress": { color: "bg-blue-100 text-blue-800 border-blue-500", icon: Clock },
-      success: { color: "bg-green-100 text-green-800 border-green-500", icon: CheckCircle },
+      deployed: { color: "bg-green-100 text-green-800 border-success", icon: CheckCircle },
+      pending: { color: "bg-amber-100 text-amber-800 border-warning", icon: Clock },
+      failed: { color: "bg-red-100 text-red-800 border-danger", icon: XCircle },
+      "in-progress": { color: "bg-blue-100 text-blue-800 border-primary", icon: Clock },
+      success: { color: "bg-green-100 text-green-800 border-success", icon: CheckCircle },
     }
     const variant = variants[status] || variants.pending
     const Icon = variant.icon
@@ -200,7 +200,7 @@ export function ReleaseControlView() {
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
                   <span>Current Production Release</span>
-                  <Badge variant="outline" className="bg-green-100 text-green-800 border-green-500">
+                  <Badge variant="outline" className="bg-green-100 text-green-800 border-success">
                     Live
                   </Badge>
                 </CardTitle>
@@ -255,7 +255,7 @@ export function ReleaseControlView() {
                             <Tag className="h-4 w-4 text-muted-foreground" />
                             <span className="font-mono font-medium">{release.version}</span>
                             {release.rollback && (
-                              <Badge variant="outline" className="text-xs bg-red-50 text-red-800 border-red-500">
+                              <Badge variant="outline" className="text-xs bg-red-50 text-red-800 border-danger">
                                 Rollback
                               </Badge>
                             )}
@@ -294,7 +294,7 @@ export function ReleaseControlView() {
                               </Button>
                             )}
                             {release.status === "deployed" && (
-                              <Button size="sm" variant="outline" className="text-red-600 hover:text-red-700">
+                              <Button size="sm" variant="outline" className="text-danger hover:text-danger">
                                 Rollback
                               </Button>
                             )}
@@ -409,8 +409,8 @@ export function ReleaseControlView() {
                         className={cn(
                           "border-2",
                           env.health === "healthy"
-                            ? "bg-green-100 text-green-800 border-green-500"
-                            : "bg-red-100 text-red-800 border-red-500",
+                            ? "bg-green-100 text-green-800 border-success"
+                            : "bg-red-100 text-red-800 border-danger",
                         )}
                       >
                         {env.health}

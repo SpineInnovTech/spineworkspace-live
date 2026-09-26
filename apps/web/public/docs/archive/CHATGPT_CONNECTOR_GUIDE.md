@@ -42,11 +42,11 @@ Description: Unified operational truth — query sales data, accounts, memories
 Category: Data Integration
 Authentication: OAuth 2.0
 
-API Endpoint: https://mcp.integratewise.ai
-Auth Endpoint: https://mcp.integratewise.ai/oauth/authorize
-Token Endpoint: https://mcp.integratewise.ai/oauth/token
+API Endpoint: https://mcp.spineworkspace.com
+Auth Endpoint: https://mcp.spineworkspace.com/oauth/authorize
+Token Endpoint: https://mcp.spineworkspace.com/oauth/token
 
-Schema Endpoint: https://mcp.integratewise.ai/schema.json
+Schema Endpoint: https://mcp.spineworkspace.com/schema.json
 ```
 
 ### 2. Configure OAuth (if using token-based auth)
@@ -76,7 +76,7 @@ POST /oauth/token (code) → MCP token
 
 ### 3. Register Tools
 
-ChatGPT will query `https://mcp.integratewise.ai/schema.json` to discover tools.
+ChatGPT will query `https://mcp.spineworkspace.com/schema.json` to discover tools.
 
 Create endpoint:
 
@@ -110,7 +110,7 @@ Deploy to CF Workers:
 ```bash
 cd services/mcp-connector
 npm run deploy
-# → https://mcp.integratewise.ai
+# → https://mcp.spineworkspace.com
 ```
 
 Ensure bindings:

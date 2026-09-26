@@ -64,7 +64,7 @@ export DESCOPE_HOST_KEY_CLAUDE_CODE=<key-from-infisical>
 ### 4. Verify
 
 ```bash
-curl -H "Authorization: Bearer $DESCOPE_HOST_KEY_CLAUDE_CODE" https://gateway.dev.integratewise.ai/health
+curl -H "Authorization: Bearer $DESCOPE_HOST_KEY_CLAUDE_CODE" https://gateway.dev.spineworkspace.com/health
 ```
 
 ## Token Lifecycle

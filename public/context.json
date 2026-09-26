@@ -1,5 +1,5 @@
 {
-  "$schema": "https://integratewise.ai/schemas/context-v4.0.json",
+  "$schema": "https://spineworkspace.com/schemas/context-v4.0.json",
   "version": "4.0",
   "updated": "2026-04-09",
   "identity": {
@@ -21,9 +21,9 @@
     "location": "Bengaluru, India",
     "founder": "Nirmal Prince J",
     "role": "CEO & Founder",
-    "website": "https://integratewise.ai",
-    "app": "https://app.integratewise.ai",
-    "docs": "https://docs.integratewise.ai"
+    "website": "https://spineworkspace.com",
+    "app": "https://app.spineworkspace.com",
+    "docs": "https://docs.spineworkspace.com"
   },
   "the_spine": {
     "definition": "The adaptive intelligence layer at the heart of IntegrateWise. Single source of truth.",
