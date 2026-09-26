@@ -13,8 +13,8 @@ import { signJWT, verifyJWT } from "./lib/jwt";
 
 // Auth issuer/audience — canonical defaults for the IntegrateWise deployment;
 // every deployment supplies its own via env (AUTH_ISSUER / AUTH_AUDIENCE).
-const DEFAULT_AUTH_ISSUER = "https://auth.integratewise.ai";
-const DEFAULT_AUTH_AUDIENCE = "https://app.integratewise.ai";
+const DEFAULT_AUTH_ISSUER = "https://auth.spineworkspace.com";
+const DEFAULT_AUTH_AUDIENCE = "https://app.spineworkspace.com";
 const authIssuer = (env: { AUTH_ISSUER?: string }) => env?.AUTH_ISSUER || DEFAULT_AUTH_ISSUER;
 const authAudience = (env: { AUTH_AUDIENCE?: string }) => env?.AUTH_AUDIENCE || DEFAULT_AUTH_AUDIENCE;
 import { auditLog, extractClientIp } from "./lib/audit";

@@ -226,7 +226,7 @@ export default {
           headers: {
             Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
             "Content-Type": "application/json",
-            "HTTP-Referer": "https://integratewise.ai",
+            "HTTP-Referer": "https://spineworkspace.com",
             "X-Title": "IntegrateWise Twin Orchestrator",
           },
           body: JSON.stringify({

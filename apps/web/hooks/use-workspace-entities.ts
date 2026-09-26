@@ -8,13 +8,15 @@
  */
 
 export function useWorkspaceEntities<T = unknown>(
-  _entityType: string
-): { data: T[]; isLoading: boolean; error: null } {
-  return { data: [], isLoading: false, error: null }
+  _entityType: string,
+  _filter?: any
+): { data: T[]; isLoading: boolean; error: null; refetch: () => void } {
+  return { data: [], isLoading: false, error: null, refetch: () => {} }
 }
 
 export function useWorkspaceEntitiesBatch(
-  _entityTypes: string[]
-): { data: Record<string, unknown[]>; isLoading: boolean; error: null } {
-  return { data: {}, isLoading: false, error: null }
+  _entityTypes: string[],
+  _filter?: any
+): { data: Record<string, unknown[]>; isLoading: boolean; error: null; refetch: () => void } {
+  return { data: {}, isLoading: false, error: null, refetch: () => {} }
 }

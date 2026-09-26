@@ -69,8 +69,8 @@ User Workbench
 
 | Surface | Environment alias     | Worker name suffix | Route pattern                                        |
 | ------- | --------------------- | ------------------ | ---------------------------------------------------- |
-| Live    | `prod` / `production` | `-prod`            | `*.integratewise.ai`                                 |
-| Demo    | `test`                | `-test`            | `*.test.integratewise.ai` / `*.dev.integratewise.ai` |
+| Live    | `prod` / `production` | `-prod`            | `*.spineworkspace.com`                                 |
+| Demo    | `test`                | `-test`            | `*.test.spineworkspace.com` / `*.dev.spineworkspace.com` |
 | Local   | default / `dev`       | none               | `localhost`                                          |
 
 **Invariant**

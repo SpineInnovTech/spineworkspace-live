@@ -35,9 +35,9 @@ export function LeadsView() {
       <div className="flex-1 overflow-auto p-6 space-y-6">
         <div className="grid gap-4 md:grid-cols-4">
           <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground">Total Leads</div><div className="text-3xl font-bold mt-2">14,230</div></CardContent></Card>
-          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground">New This Week</div><div className="text-3xl font-bold mt-2 text-emerald-600">+842</div></CardContent></Card>
-          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground">MQLs</div><div className="text-3xl font-bold mt-2 text-blue-600">3,105</div></CardContent></Card>
-          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground">SQLs</div><div className="text-3xl font-bold mt-2 text-purple-600">890</div></CardContent></Card>
+          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground">New This Week</div><div className="text-3xl font-bold mt-2 text-success">+842</div></CardContent></Card>
+          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground">MQLs</div><div className="text-3xl font-bold mt-2 text-primary">3,105</div></CardContent></Card>
+          <Card><CardContent className="p-6"><div className="text-sm font-medium text-muted-foreground">SQLs</div><div className="text-3xl font-bold mt-2 text-primary">890</div></CardContent></Card>
         </div>
 
         <Card className="flex-1">
@@ -69,15 +69,15 @@ export function LeadsView() {
                       <div className="text-xs text-muted-foreground">{lead.title} at {lead.company}</div>
                     </td>
                     <td className="px-6 py-3">
-                      <div className={`font-bold ${lead.score >= 90 ? 'text-emerald-600' : lead.score >= 70 ? 'text-blue-600' : 'text-amber-600'}`}>
+                      <div className={`font-bold ${lead.score >= 90 ? 'text-success' : lead.score >= 70 ? 'text-primary' : 'text-warning'}`}>
                         {lead.score}
                       </div>
                     </td>
                     <td className="px-6 py-3">
                       <Badge variant="outline" className={
-                        lead.status === 'SAL' ? 'bg-purple-100 text-purple-700 border-purple-200' :
-                        lead.status === 'SQL' ? 'bg-blue-100 text-blue-700 border-blue-200' :
-                        lead.status === 'MQL' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' :
+                        lead.status === 'SAL' ? 'bg-purple-100 text-primary border-purple-200' :
+                        lead.status === 'SQL' ? 'bg-blue-100 text-primary border-blue-200' :
+                        lead.status === 'MQL' ? 'bg-emerald-100 text-success border-emerald-200' :
                         'bg-gray-100 text-gray-700 border-gray-200'
                       }>
                         {lead.status}

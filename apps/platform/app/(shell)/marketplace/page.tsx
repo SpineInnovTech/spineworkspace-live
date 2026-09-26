@@ -205,12 +205,12 @@ export default function MarketplacePage() {
             </h2>
           </div>
           <a
-            href="https://mcp.integratewise.ai"
+            href="https://mcp.spineworkspace.com"
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-1 text-xs text-primary hover:underline"
           >
-            mcp.integratewise.ai
+            mcp.spineworkspace.com
             <ArrowUpRight className="size-3" />
           </a>
         </div>

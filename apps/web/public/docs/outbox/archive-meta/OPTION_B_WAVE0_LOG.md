@@ -36,7 +36,7 @@ The pre-existing local restructure has been committed. Key contents:
 
 **Evidence:**
 
-- `services/mcp-connector/wrangler.toml` declares custom domain `mcp.integratewise.ai`.
+- `services/mcp-connector/wrangler.toml` declares custom domain `mcp.spineworkspace.com`.
 - `services/mcp-connector/src/index.ts` exposes:
   - OAuth discovery endpoints (`/.well-known/oauth-*`, `/.well-known/openid-configuration`, `/.well-known/jwks.json`)
   - Dynamic client registration (`POST /oauth/register`)

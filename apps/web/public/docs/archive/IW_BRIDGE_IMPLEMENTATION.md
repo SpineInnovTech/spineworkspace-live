@@ -297,7 +297,7 @@ const data = response.json()
 sessionStorage.setItem('mcp_token', data.mcpToken)
 
 // Use in MCP calls
-fetch('https://mcp.integratewise.ai/call', {
+fetch('https://mcp.spineworkspace.com/call', {
   method: 'POST',
   headers: {
     'Authorization': `Bearer ${sessionStorage.getItem('mcp_token')}`

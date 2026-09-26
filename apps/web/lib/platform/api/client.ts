@@ -1,7 +1,7 @@
 /**
  * IntegrateWise Platform API Client
  * Single entry point for all platform API calls
- * Gateway: https://gateway.dev.integratewise.ai/api/v1
+ * Gateway: https://gateway.spineworkspace.com/api/v1
  */
 
 export interface PlatformConfig {
@@ -18,7 +18,7 @@ export class PlatformClient {
 
   constructor(config: PlatformConfig) {
     this.config = config;
-    this.baseUrl = config.baseUrl || "https://gateway.dev.integratewise.ai/api/v1";
+    this.baseUrl = config.baseUrl || "https://gateway.spineworkspace.com/api/v1";
   }
 
   private getHeaders(): Record<string, string> {
@@ -246,11 +246,11 @@ export class PlatformClient {
   // === Health ===
 
   async getHealth() {
-    return fetch(`https://gateway.dev.integratewise.ai/health`).then((r) => r.json());
+    return fetch(`https://gateway.spineworkspace.com/health`).then((r) => r.json());
   }
 
   async getReadiness() {
-    return fetch(`https://gateway.dev.integratewise.ai/health/ready`).then((r) => r.json());
+    return fetch(`https://gateway.spineworkspace.com/health/ready`).then((r) => r.json());
   }
 }
 

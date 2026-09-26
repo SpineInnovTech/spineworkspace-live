@@ -1,16 +1,17 @@
 "use client";
 
 /**
- * @deprecated Dead code — only consumed by the dead domain-view-registry.
- * Use the canonical projection pipeline (loadProjectionRoute →
- * ProjectionRouteRuntime → DomainViewShell) instead. Do not extend.
- * Actual deletion is a future tranche.
+ * DomainRouteShell — domain workspace shell for authenticated use.
  *
- * DomainRouteShell — route-based domain workspace shell.
+ * Renders the domain sidebar + active view. Used by the projection
+ * pipeline (/workspace/work/[...view]) as a presentation layer.
  *
- * Renders the domain sidebar + active view for /domains/[domain]/[view].
- * Navigation happens via the URL (router.push), replacing the old
- * component-switching pattern in the deprecated domain shells.
+ * NOT a public route. NOT an unauthenticated access path.
+ * Authorization is resolved upstream by the gateway before this
+ * component renders.
+ *
+ * Public domain experience lives at /domains/[domain] (landing pages).
+ * Operational views live at /workspace/work/[domain]/[view] (behind auth).
  */
 
 import { useMemo, useState } from "react";

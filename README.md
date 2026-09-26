@@ -3,7 +3,7 @@
 > **IntegrateWise is the infrastructure platform that makes SpineWorkspace possible. SpineWorkspace is the workspace where humans and AI work on the same business context, with separate continuity, governed execution, and one continuous work loop.**
 
 **Company:** IntegrateWise  
-**Company / platform domain:** `integratewise.ai`  
+**Company / platform domain:** `spineworkspace.com`  
 **Product:** SpineWorkspace  
 **Product domain:** `spineworkspace.com`
 

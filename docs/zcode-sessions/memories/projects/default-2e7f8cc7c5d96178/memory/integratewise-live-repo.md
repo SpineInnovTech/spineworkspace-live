@@ -47,7 +47,7 @@ metadata:
 
 Separate repo: `/Users/nirmal/Github/Integratewise-docs-wiki.zip` → extracted at `/tmp/iw-docs-wiki/Integratewise-docs-wiki/`
 
-- Mintlify-based, deploys to `docs.integratewise.ai`
+- Mintlify-based, deploys to `docs.spineworkspace.com`
 - `docs.json` sidebar config with tabs: Home, Get Started, The Problem, The Solution, Product, Agents & AI, Integrations, Resources, Security & Governance, Company
 - **Three-View Abstraction Model**: Level 1 (ONE VIEW - public), Level 2 (OPERATOR VIEWS - partial), Level 3 (HIDDEN SYSTEM - never exposed)
 - Internal agents docs: `internal/agents/{spine-agent-network,core-agents,domain-agents}.mdx`

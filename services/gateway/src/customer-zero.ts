@@ -1,5 +1,5 @@
 /**
- * Customer Zero provisioning — JIT membership for @integratewise.ai users.
+ * Customer Zero provisioning — JIT membership for @spineworkspace.com users.
  */
 
 import {

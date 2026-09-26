@@ -418,7 +418,7 @@ If all three answers reveal pain → IntegrateWise is the solution.
 **Demo 1: The Switch**
 
 - Start conversation in Claude Twin
-- Mid-conversation, switch to ChatGPT (via mcp.integratewise.ai)
+- Mid-conversation, switch to ChatGPT (via mcp.spineworkspace.com)
 - ChatGPT picks up exactly where Claude left off — same memory, same context, same entities
 - Tagline: "This is what AI vendor-neutrality looks like."
 

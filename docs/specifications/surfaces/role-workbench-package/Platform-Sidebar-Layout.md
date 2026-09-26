@@ -3877,7 +3877,7 @@ It must not publish a tenant-specific fork of the public MCP contract.
 ```text
 integratewise-live/apps/workspace
         ↓ deploy once
-workspace.integratewise.ai
+workspace.spineworkspace.com
         ↓ tenant resolution
 iw-customer-zero
 ```
@@ -3885,7 +3885,7 @@ iw-customer-zero
 Customer Zero may have a dedicated hostname:
 
 ```text
-customer-zero.integratewise.ai
+customer-zero.spineworkspace.com
 ```
 
 But that hostname should point to the canonical Workspace deployment or the same immutable Workspace build—not to a separate source repository.
@@ -3893,7 +3893,7 @@ But that hostname should point to the canonical Workspace deployment or the same
 Similarly:
 
 ```text
-platform.integratewise.ai
+platform.spineworkspace.com
 ```
 
 should point to the canonical Platform Console, with Customer Zero selected as the tenant context when authorized.
@@ -4006,7 +4006,7 @@ Connect pages to the canonical Gateway for:
 
 ```text
 DATA_MODE=live
-PLATFORM_API_URL=https://gateway.dev.integratewise.ai
+PLATFORM_API_URL=https://gateway.dev.spineworkspace.com
 ```
 
 ### 3. Governed action mode

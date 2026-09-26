@@ -235,7 +235,7 @@ Nothing runs without approval.
 
 ## THE INFRASTRUCTURE
 
-**VPS Stack — Hostinger (internal ops-plane only — Customer Zero; NOT product infrastructure):** Five directories. Four healthy containers. Three Docker networks (iw-public, iw-cognition, iw-spine). Single .env source of truth. Domain: operations.integratewise.ai.
+**VPS Stack — Hostinger (internal ops-plane only — Customer Zero; NOT product infrastructure):** Five directories. Four healthy containers. Three Docker networks (iw-public, iw-cognition, iw-spine). Single .env source of truth. Domain: operations.spineworkspace.com.
 
 **Cloudflare — 11 Workers:** integratewise-mcp-connector (v2.0.0-semantic, 12 tools), act, connector, gateway, think, knowledge, normalizer, billing, bff, govern, pipeline.
 

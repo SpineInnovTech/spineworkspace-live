@@ -807,7 +807,7 @@ import { IWBridge, WorkbenchUI, TwinPanel } from "@iw/sdk-full";
 
 export interface SDKFullConfig {
   /** Bridge endpoint */
-  baseUrl: string; // default: "https://api.integratewise.ai"
+  baseUrl: string; // default: "https://api.spineworkspace.com"
 
   /** Authentication */
   jwt: string;
@@ -816,7 +816,7 @@ export interface SDKFullConfig {
   tenantId?: string;
 
   /** MCP endpoint for AI assistant integration */
-  mcpEndpoint?: string; // default: "https://mcp.integratewise.ai/v1/mcp"
+  mcpEndpoint?: string; // default: "https://mcp.spineworkspace.com/v1/mcp"
 
   /** Enable React UI components */
   enableUI: boolean;
@@ -1143,7 +1143,7 @@ export interface SDKAuth {
 import { IWContentSDK } from "@iw/sdk-content";
 
 const sdk = new IWContentSDK({
-  baseUrl: "https://api.integratewise.ai",
+  baseUrl: "https://api.spineworkspace.com",
   jwt: getTenantJWT(), // From host app auth
 });
 
@@ -1168,7 +1168,7 @@ const projection = await sdk.getProjection("cs-health", {
 import { IWBridgeLite } from "@iw/sdk-lite";
 
 const bridge = new IWBridgeLite({
-  baseUrl: "https://api.integratewise.ai",
+  baseUrl: "https://api.spineworkspace.com",
   jwt: await chrome.storage.local.get("iw_jwt"),
   realtimeTransport: "sse",
   cacheEnabled: true,
@@ -1186,7 +1186,7 @@ bridge.invoke("salesforce.opportunity.update", {
 });
 ```
 
-**Security:** Extension manifest declares `api.integratewise.ai` as allowed host. CORS preflight validated by Gateway.
+**Security:** Extension manifest declares `api.spineworkspace.com` as allowed host. CORS preflight validated by Gateway.
 
 #### Pattern 3: Workbench Pattern (full app)
 
@@ -1195,7 +1195,7 @@ bridge.invoke("salesforce.opportunity.update", {
 import { IWBridgeFull } from '@iw/sdk-full';
 
 const bridge = new IWBridgeFull({
-  baseUrl: 'https://api.integratewise.ai',
+  baseUrl: 'https://api.spineworkspace.com',
   jwt: auth.jwt,
   enableUI: true,
   theme: customTheme,
@@ -1224,7 +1224,7 @@ function App() {
 import { IWHeadlessSDK } from "@iw/sdk-headless";
 
 const bridge = new IWHeadlessSDK({
-  baseUrl: "https://api.integratewise.ai",
+  baseUrl: "https://api.spineworkspace.com",
   apiKey: process.env.IW_API_KEY,
   tenantId: process.env.IW_TENANT_ID,
 });
@@ -1263,7 +1263,7 @@ app.post("/webhooks/iw", async (req, res) => {
   "mcpServers": {
     "integratewise": {
       "type": "sse",
-      "url": "https://mcp.integratewise.ai/v1/mcp",
+      "url": "https://mcp.spineworkspace.com/v1/mcp",
       "headers": {
         "Authorization": "Bearer ${IW_JWT}"
       }
@@ -1428,7 +1428,7 @@ import { IWContentSDK } from "@iw/sdk-content";
  */
 export function createBridge() {
   return new IWContentSDK({
-    baseUrl: import.meta.env.VITE_BRIDGE_URL || "https://api.integratewise.ai",
+    baseUrl: import.meta.env.VITE_BRIDGE_URL || "https://api.spineworkspace.com",
     jwt: extractJWTFromParent(),
   });
 }
@@ -1437,7 +1437,7 @@ function extractJWTFromParent(): string {
   // Host app sends JWT via postMessage
   return new Promise((resolve) => {
     window.addEventListener("message", (e) => {
-      if (e.origin !== "https://app.integratewise.ai") return;
+      if (e.origin !== "https://app.spineworkspace.com") return;
       if (e.data.type === "IW_JWT") resolve(e.data.jwt);
     });
   });

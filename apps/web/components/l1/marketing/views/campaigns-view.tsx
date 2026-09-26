@@ -1,5 +1,8 @@
 "use client"
 
+import { Linkedin } from 'lucide-react';
+import { createClient } from "@/lib/supabase/client";
+
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import useSWR from "swr"
@@ -26,11 +29,11 @@ import {
 } from "lucide-react"
 
 const typeConfig: Record<string, { label: string; icon: any; color: string }> = {
-  email: { label: "Email", icon: Mail, color: "bg-blue-500" },
+  email: { label: "Email", icon: Mail, color: "bg-primary" },
   linkedin: { label: "LinkedIn", icon: Linkedin, color: "bg-sky-500" },
   ads: { label: "Ads", icon: Target, color: "bg-purple-500" },
-  content: { label: "Content", icon: Globe, color: "bg-green-500" },
-  webinar: { label: "Webinar", icon: Users, color: "bg-orange-500" },
+  content: { label: "Content", icon: Globe, color: "bg-success" },
+  webinar: { label: "Webinar", icon: Users, color: "bg-warning" },
   event: { label: "Event", icon: Calendar, color: "bg-pink-500" },
   referral: { label: "Referral", icon: Users, color: "bg-teal-500" },
   cold_outreach: { label: "Outreach", icon: Mail, color: "bg-gray-500" },
@@ -38,9 +41,9 @@ const typeConfig: Record<string, { label: string; icon: any; color: string }> = 
 
 const statusConfig: Record<string, { label: string; color: string }> = {
   draft: { label: "Draft", color: "bg-gray-500" },
-  scheduled: { label: "Scheduled", color: "bg-blue-500" },
-  active: { label: "Active", color: "bg-green-500" },
-  paused: { label: "Paused", color: "bg-yellow-500" },
+  scheduled: { label: "Scheduled", color: "bg-primary" },
+  active: { label: "Active", color: "bg-success" },
+  paused: { label: "Paused", color: "bg-warning" },
   completed: { label: "Completed", color: "bg-primary" },
   archived: { label: "Archived", color: "bg-gray-400" },
 }
@@ -122,10 +125,10 @@ export function CampaignsView() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Total Leads</p>
-                <p className="text-2xl font-bold text-green-500">{stats.totalLeads}</p>
+                <p className="text-2xl font-bold text-success">{stats.totalLeads}</p>
               </div>
-              <div className="h-10 w-10 rounded-lg bg-green-500/10 flex items-center justify-center">
-                <Users className="h-5 w-5 text-green-500" />
+              <div className="h-10 w-10 rounded-lg bg-success/10 flex items-center justify-center">
+                <Users className="h-5 w-5 text-success" />
               </div>
             </div>
           </CardContent>
@@ -135,10 +138,10 @@ export function CampaignsView() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Active</p>
-                <p className="text-2xl font-bold text-blue-500">{stats.activeCampaigns}</p>
+                <p className="text-2xl font-bold text-primary">{stats.activeCampaigns}</p>
               </div>
-              <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                <Megaphone className="h-5 w-5 text-blue-500" />
+              <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Megaphone className="h-5 w-5 text-primary" />
               </div>
             </div>
           </CardContent>
@@ -290,7 +293,7 @@ export function CampaignsView() {
                         <Users className="h-3.5 w-3.5" />
                         <span className="text-xs">Leads</span>
                       </div>
-                      <p className="text-lg font-bold text-green-500">{campaign.total_leads}</p>
+                      <p className="text-lg font-bold text-success">{campaign.total_leads}</p>
                     </div>
                     <div className="text-center">
                       <div className="flex items-center justify-center gap-1 text-muted-foreground mb-1">

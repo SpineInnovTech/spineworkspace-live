@@ -18,7 +18,7 @@ function isProfile(value: unknown): value is ResolvedProjectionProfile {
 }
 
 export function createProjectionProfileClient(
-  gatewayUrl = process.env.NEXT_PUBLIC_GATEWAY_URL ?? "https://gateway.dev.integratewise.ai",
+  gatewayUrl = process.env.NEXT_PUBLIC_GATEWAY_URL ?? "https://gateway.spineworkspace.com",
   fetcher: typeof fetch = fetch
 ): ProjectionProfileClient {
   return {

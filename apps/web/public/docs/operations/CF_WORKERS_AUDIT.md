@@ -61,7 +61,7 @@ domains in the dashboard before deciding:
 
 Old duplicates and dead ends. After a one-time glance for routes/DO data in
 the dashboard, delete with local wrangler (OAuth session — per AGENTS.md,
-`unset CLOUDFLARE_API_TOKEN` first so the connect@integratewise.ai session is
+`unset CLOUDFLARE_API_TOKEN` first so the connect@spineworkspace.com session is
 used):
 
 ```bash

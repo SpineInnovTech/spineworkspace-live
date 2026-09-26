@@ -558,7 +558,7 @@ The user does NOT:
 ### First Hydration (Onboarding)
 
 ```
-Stage 0   User visits integratewise.ai → books demo
+Stage 0   User visits spineworkspace.com → books demo
 Stage 1   Nirmal demos live system (real data, not slides)
 Stage 2   User signs up (Google OAuth or email)
 Stage 3   Context questions:
@@ -598,7 +598,7 @@ DAILY SYNC:
   → Signals generated if entity state changed
 
 WEBHOOK SYNC:
-  Tool fires webhook → ingress.integratewise.ai (signature verified)
+  Tool fires webhook → ingress.spineworkspace.com (signature verified)
   → Normalizer → Spine updated (near real-time)
 
 MANUAL ENTRY:
@@ -848,10 +848,10 @@ REPO                            ROLE                    STACK           DEPLOY
 integratewise-live              Engine. All backend.    TS/CF Workers   Workers
                                 packages/ + services/
 
-Business Intelligence           BI Hub frontend.        TanStack/React  app.integratewise.ai
-Account Success & TAM           CS Hub frontend.        TanStack/React  accounts.integratewise.ai
-integratewise-ops               Ops surface.            Vue3/Nuxt       ops.integratewise.ai (internal)
-integratewise-docs              Public docs.            Static          docs.integratewise.ai
+Business Intelligence           BI Hub frontend.        TanStack/React  app.spineworkspace.com
+Account Success & TAM           CS Hub frontend.        TanStack/React  accounts.spineworkspace.com
+integratewise-ops               Ops surface.            Vue3/Nuxt       ops.spineworkspace.com (internal)
+integratewise-docs              Public docs.            Static          docs.spineworkspace.com
 ```
 
 ### Shared Packages (from integratewise-live/packages/)
@@ -1490,7 +1490,7 @@ CHANNEL 3 — VIA MCP (protocol-native, two sub-paths)
     Example: a custom integration that speaks MCP but pushes CRM records.
 
   3B — NATIVE MCP (true protocol-native speakers)
-    Claude / ChatGPT / Perplexity / Agent frameworks → mcp.integratewise.ai
+    Claude / ChatGPT / Perplexity / Agent frameworks → mcp.spineworkspace.com
     Auth: CF Zero Trust Service Token + Bearer JWT
     These are READERS + GOVERNED WRITERS:
       Read: D1 Spine + Vectorize Memory (via spine.*, memory.* MCP tools)
@@ -1536,7 +1536,7 @@ Document upload           Gateway JWT         —           Knowledge svc    R2�
 ### What This Means for the ADK + MCP Gateway
 
 ```
-MCP GATEWAY (mcp.integratewise.ai)
+MCP GATEWAY (mcp.spineworkspace.com)
   │
   ├── READS (anyone with valid auth):
   │     spine.entity.get    → D1

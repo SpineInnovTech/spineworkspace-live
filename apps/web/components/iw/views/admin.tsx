@@ -148,35 +148,35 @@ function UsersView() {
         ]}
         rows={[
           {
-            user: <UserCell name="Sam Iyer" email="sam@integratewise.ai" />,
+            user: <UserCell name="Sam Iyer" email="sam@spineworkspace.com" />,
             role: <Badge>Owner</Badge>,
             dept: 'Leadership',
             lastActive: '2 min ago',
             status: <StatusBadge tone="positive">Active</StatusBadge>,
           },
           {
-            user: <UserCell name="Priya Nair" email="priya@integratewise.ai" />,
+            user: <UserCell name="Priya Nair" email="priya@spineworkspace.com" />,
             role: <Badge variant="outline">Admin</Badge>,
             dept: 'Engineering',
             lastActive: '14 min ago',
             status: <StatusBadge tone="positive">Active</StatusBadge>,
           },
           {
-            user: <UserCell name="Marcus Chen" email="marcus@integratewise.ai" />,
+            user: <UserCell name="Marcus Chen" email="marcus@spineworkspace.com" />,
             role: <Badge variant="outline">Member</Badge>,
             dept: 'Product',
             lastActive: '1 hr ago',
             status: <StatusBadge tone="positive">Active</StatusBadge>,
           },
           {
-            user: <UserCell name="Elena Rodriguez" email="elena@integratewise.ai" />,
+            user: <UserCell name="Elena Rodriguez" email="elena@spineworkspace.com" />,
             role: <Badge variant="outline">Member</Badge>,
             dept: 'Finance',
             lastActive: '—',
             status: <StatusBadge tone="warning">Invited</StatusBadge>,
           },
           {
-            user: <UserCell name="David Okafor" email="david@integratewise.ai" />,
+            user: <UserCell name="David Okafor" email="david@spineworkspace.com" />,
             role: <Badge variant="outline">Viewer</Badge>,
             dept: 'Sales',
             lastActive: '3 days ago',
@@ -332,7 +332,7 @@ function AuditView() {
         rows={[
           {
             time: '14:32:08',
-            actor: 'sam@integratewise.ai',
+            actor: 'sam@spineworkspace.com',
             action: <Badge variant="outline" className="font-mono text-xs">INTEGRATION_CONNECT</Badge>,
             target: 'github-primary',
             result: <StatusBadge tone="positive">Allowed</StatusBadge>,
@@ -346,9 +346,9 @@ function AuditView() {
           },
           {
             time: '13:55:12',
-            actor: 'priya@integratewise.ai',
+            actor: 'priya@spineworkspace.com',
             action: <Badge variant="outline" className="font-mono text-xs">ROLE_UPDATE</Badge>,
-            target: 'marcus@integratewise.ai → Member',
+            target: 'marcus@spineworkspace.com → Member',
             result: <StatusBadge tone="positive">Allowed</StatusBadge>,
           },
           {

@@ -24,18 +24,18 @@ describe("Nango callback activation", () => {
     const db = createDb();
     const response = await handleNangoCallback(
       new Request(
-        "https://gateway.integratewise.ai/api/v1/integrations/callback?connectionId=tenant-a%3Aslack&providerConfigKey=slack"
+        "https://gateway.spineworkspace.com/api/v1/integrations/callback?connectionId=tenant-a%3Aslack&providerConfigKey=slack"
       ),
       {
         DB: db,
-        APP_URL: "https://app.integratewise.ai",
+        APP_URL: "https://app.spineworkspace.com",
       } as any
     );
 
     expect(response.status).toBe(302);
     expect(db.updates).toEqual(["pending"]);
     expect(response.headers.get("location")).toBe(
-      "https://app.integratewise.ai/integrations?pending=slack"
+      "https://app.spineworkspace.com/integrations?pending=slack"
     );
   });
 });

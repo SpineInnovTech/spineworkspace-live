@@ -14,7 +14,7 @@
 ```toml
 name = "intelligence"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"  ✅
-route = { pattern = "intelligence.dev.integratewise.ai", custom_domain = true }  ✅
+route = { pattern = "intelligence.dev.spineworkspace.com", custom_domain = true }  ✅
 
 [[secrets_store_secrets]]
 binding = "OPENROUTER_API_KEY"  ✅
@@ -35,7 +35,7 @@ secret_name = "OPENROUTER_API_KEY"
 ```toml
 name = "twin-orchestrator"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"  ✅ (just added)
-route = { pattern = "twin.dev.integratewise.ai", custom_domain = true }  ✅
+route = { pattern = "twin.dev.spineworkspace.com", custom_domain = true }  ✅
 
 [triggers]
 crons = ["*/5 * * * *"]  ✅ Every 5 minutes
@@ -85,7 +85,7 @@ wrangler deploy --env dev
 
 ```bash
 # Health check
-curl https://intelligence.dev.integratewise.ai/health
+curl https://intelligence.dev.spineworkspace.com/health
 
 # Expected response:
 {
@@ -104,7 +104,7 @@ curl https://intelligence.dev.integratewise.ai/health
 
 ```bash
 # Health check
-curl https://twin.dev.integratewise.ai/health
+curl https://twin.dev.spineworkspace.com/health
 
 # Expected response:
 {
@@ -126,7 +126,7 @@ curl https://twin.dev.integratewise.ai/health
 
 ```bash
 # Manual trigger (don't wait for cron)
-curl -X POST https://twin.dev.integratewise.ai/v1/twin/observe \
+curl -X POST https://twin.dev.spineworkspace.com/v1/twin/observe \
   -H "x-tenant-id: iw-customer-zero" \
   -H "Content-Type: application/json"
 
@@ -186,11 +186,11 @@ OpenRouter agent response: { model: "...", provider: "openrouter-agent", usage: 
 ```
 User/System
     │
-    ├─→ https://twin.dev.integratewise.ai
+    ├─→ https://twin.dev.spineworkspace.com
     │   ├─ GET  /health
     │   └─ POST /v1/twin/observe
     │
-    └─→ https://intelligence.dev.integratewise.ai
+    └─→ https://intelligence.dev.spineworkspace.com
         ├─ GET  /health
         └─ POST /v1/ai/agent  ← OpenRouter Agents endpoint
 ```
@@ -213,19 +213,19 @@ Multiple Models (coordinated)
 
 All custom domains configured:
 
-- ✅ `intelligence.dev.integratewise.ai` → intelligence worker
-- ✅ `twin.dev.integratewise.ai` → twin-orchestrator worker
-- ✅ `gateway.dev.integratewise.ai` → gateway worker
+- ✅ `intelligence.dev.spineworkspace.com` → intelligence worker
+- ✅ `twin.dev.spineworkspace.com` → twin-orchestrator worker
+- ✅ `gateway.dev.spineworkspace.com` → gateway worker
 
 **Test environments:**
 
-- `intelligence.test.integratewise.ai`
-- `twin.test.integratewise.ai`
+- `intelligence.test.spineworkspace.com`
+- `twin.test.spineworkspace.com`
 
 **Production:**
 
-- `intelligence.integratewise.ai`
-- `twin.integratewise.ai`
+- `intelligence.spineworkspace.com`
+- `twin.spineworkspace.com`
 
 ---
 
@@ -240,7 +240,7 @@ main = "src/index.ts"
 compatibility_date = "2026-06-09"
 compatibility_flags = ["nodejs_compat"]
 
-route = { pattern = "subdomain.dev.integratewise.ai", custom_domain = true }
+route = { pattern = "subdomain.dev.spineworkspace.com", custom_domain = true }
 ```
 
 Both intelligence and twin-orchestrator now match this pattern ✅

@@ -221,7 +221,7 @@ Exposed tools for external consumption:
 
 ```bash
 # Check Twin Agent is registered
-curl -X GET https://api.integratewise.ai/v1/agents/lee-twin-1 \
+curl -X GET https://api.spineworkspace.com/v1/agents/lee-twin-1 \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected response:
@@ -234,7 +234,7 @@ curl -X GET https://api.integratewise.ai/v1/agents/lee-twin-1 \
 }
 
 # Verify all agents active
-curl -X GET https://api.integratewise.ai/v1/agents/registry \
+curl -X GET https://api.spineworkspace.com/v1/agents/registry \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -242,7 +242,7 @@ curl -X GET https://api.integratewise.ai/v1/agents/registry \
 
 ```bash
 # Twin sends message to CSM Agent
-curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
+curl -X POST https://api.spineworkspace.com/v1/agents/lee-twin-1/send \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "receiver_agent_id": "csm-agent-1",
@@ -256,7 +256,7 @@ curl -X POST https://api.integratewise.ai/v1/agents/lee-twin-1/send \
 # Expected: message_id, correlation_id, status=sent
 
 # CSM Agent retrieves inbox
-curl -X GET https://api.integratewise.ai/v1/agents/csm-agent-1/inbox \
+curl -X GET https://api.spineworkspace.com/v1/agents/csm-agent-1/inbox \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected: Pending message from Lee Twin
@@ -266,7 +266,7 @@ curl -X GET https://api.integratewise.ai/v1/agents/csm-agent-1/inbox \
 
 ```bash
 # Save memory (global scope)
-curl -X POST https://api.integratewise.ai/v1/memory/save \
+curl -X POST https://api.spineworkspace.com/v1/memory/save \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "content": "Test learning from Twin Agent",
@@ -276,7 +276,7 @@ curl -X POST https://api.integratewise.ai/v1/memory/save \
   }'
 
 # Query memory (any agent can access)
-curl -X GET https://api.integratewise.ai/v1/memory?scope=global&tags=verification \
+curl -X GET https://api.spineworkspace.com/v1/memory?scope=global&tags=verification \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected: Memory entry with decay/promotion scores
@@ -286,7 +286,7 @@ curl -X GET https://api.integratewise.ai/v1/memory?scope=global&tags=verificatio
 
 ```bash
 # Submit pipeline task
-curl -X POST https://api.integratewise.ai/v1/pipelines/execute \
+curl -X POST https://api.spineworkspace.com/v1/pipelines/execute \
   -H "Authorization: Bearer $TOKEN" \
   -d '{
     "task_type": "lead_score",
@@ -297,7 +297,7 @@ curl -X POST https://api.integratewise.ai/v1/pipelines/execute \
 # Expected: { task_id, status: "queued", agent_id: "csm-agent-1" }
 
 # Poll for result
-curl -X GET https://api.integratewise.ai/v1/pipelines/test-task-id \
+curl -X GET https://api.spineworkspace.com/v1/pipelines/test-task-id \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected: { status: "complete", result: { score: 0.92, reason: "..." } }
@@ -307,7 +307,7 @@ curl -X GET https://api.integratewise.ai/v1/pipelines/test-task-id \
 
 ```bash
 # List all MCP tools
-curl -X POST https://mcp.integratewise.ai/v1/messages \
+curl -X POST https://mcp.spineworkspace.com/v1/messages \
   -H "Content-Type: application/json" \
   -d '{
     "jsonrpc": "2.0",
@@ -322,7 +322,7 @@ curl -X POST https://mcp.integratewise.ai/v1/messages \
 
 ```bash
 # Query decision events
-curl -X GET https://api.integratewise.ai/v1/spine/events?type=decision \
+curl -X GET https://api.spineworkspace.com/v1/spine/events?type=decision \
   -H "Authorization: Bearer $TOKEN"
 
 # Expected: Events from Twin Agent proposals
@@ -539,7 +539,7 @@ if (undelivered.count > 10) {
 SELECT * FROM agent_registry WHERE agent_id = 'lea-twin-1';
 
 # If missing, re-register:
-curl -X POST https://api.integratewise.ai/v1/agents/register ...
+curl -X POST https://api.spineworkspace.com/v1/agents/register ...
 ```
 
 ### Message Not Delivered
@@ -551,7 +551,7 @@ WHERE correlation_id = 'corr-123'
 ORDER BY created_at DESC;
 
 # Check KV cache
-curl -X GET https://cache.integratewise.ai/agent_msg:tenant:agent_id:msg_id
+curl -X GET https://cache.spineworkspace.com/agent_msg:tenant:agent_id:msg_id
 
 # Check if receiver agent is polling
 SELECT last_inbox_check FROM agent_registry WHERE agent_id = 'csm-agent-1';
@@ -572,13 +572,13 @@ console.log(`Age: ${age_days} days, Decay factor: ${decay_factor}`);
 
 ```bash
 # Check task status
-curl -X GET https://api.integratewise.ai/v1/pipelines/task-id
+curl -X GET https://api.spineworkspace.com/v1/pipelines/task-id
 
 # Check queue
 SELECT COUNT(*) FROM pipeline_queue WHERE task_id = 'task-123';
 
 # Check assigned agent's inbox
-curl -X GET https://api.integratewise.ai/v1/agents/agent-id/inbox
+curl -X GET https://api.spineworkspace.com/v1/agents/agent-id/inbox
 ```
 
 ---

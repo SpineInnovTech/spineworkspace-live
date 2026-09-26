@@ -2,108 +2,106 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Cooler neutral theme with light sidebar; brand blue comes from the
-   design-language foundation (Salesforce blue on white) — see
-   packages/design-system/src/foundation/tokens.css */
+/* SpineWorkspace v2 — exact values from verified design image (2026-09-26).
+   All colors reference --iw-* tokens from the design system foundation.
+   See: packages/design-system/src/foundation/tokens.css */
 :root {
-  /* Main background - soft off-white */
-  --background: oklch(0.985 0.002 250);
-  --foreground: oklch(0.2 0.02 250);
+  /* Surfaces — from design image */
+  --background: var(--iw-bg-primary);          /* #F9FAFB — off-white page */
+  --foreground: var(--iw-text-primary);         /* #111827 — dark headings */
 
-  /* Cards - clean white */
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 250);
+  --card: var(--iw-bg-card);                    /* #FFFFFF — card surfaces */
+  --card-foreground: var(--iw-text-primary);
 
-  /* Popovers */
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 250);
+  --popover: var(--iw-bg-elevated);
+  --popover-foreground: var(--iw-text-primary);
 
-  /* Primary — Salesforce blue (foundation token) */
-  --primary: var(--iw-primary);
+  /* Primary — deep blue from design image */
+  --primary: var(--iw-primary);                 /* #2563EB */
   --primary-foreground: var(--iw-primary-foreground);
 
-  /* Secondary - soft gray */
-  --secondary: oklch(0.96 0.005 250);
-  --secondary-foreground: oklch(0.3 0.02 250);
+  /* Secondary — subtle gray */
+  --secondary: var(--iw-bg-sunken);             /* #F3F4F6 */
+  --secondary-foreground: var(--iw-text-primary);
 
-  /* Muted - light gray */
-  --muted: oklch(0.96 0.005 250);
-  --muted-foreground: oklch(0.5 0.02 250);
+  /* Muted */
+  --muted: var(--iw-bg-sunken);
+  --muted-foreground: var(--iw-text-muted);     /* #6B7280 */
 
-  /* Accent — soft brand-blue tint */
-  --accent: var(--iw-primary-soft);
-  --accent-foreground: var(--iw-primary);
+  /* Accent — light blue tint */
+  --accent: var(--iw-primary-soft);             /* #EFF6FF */
+  --accent-foreground: var(--iw-primary);       /* #2563EB */
 
   /* Destructive */
-  --destructive: oklch(0.55 0.2 25);
-  --destructive-foreground: oklch(1 0 0);
+  --destructive: var(--iw-danger);              /* #DC2626 */
+  --destructive-foreground: var(--iw-danger-text);
 
-  /* Borders - subtle gray */
-  --border: oklch(0.92 0.005 250);
-  --input: oklch(0.92 0.005 250);
-  --ring: var(--iw-ring);
+  /* Borders — subtle gray from design image */
+  --border: var(--iw-border);                   /* #E5E7EB */
+  --input: var(--iw-border);
+  --ring: var(--iw-ring);                       /* #2563EB */
 
-  /* Charts — cool blue palette */
+  /* Charts */
   --chart-1: var(--iw-primary);
   --chart-2: var(--iw-info);
-  --chart-3: oklch(0.5 0.2 200);
-  --chart-4: oklch(0.6 0.15 280);
-  --chart-5: oklch(0.45 0.1 250);
+  --chart-3: var(--iw-success);
+  --chart-4: var(--iw-warning);
+  --chart-5: var(--iw-danger);
 
-  --radius: 0.5rem;
+  --radius: 8px;
 
-  /* Sidebar - light with subtle gray, Webflow-style */
-  --sidebar: oklch(0.99 0.002 250);
-  --sidebar-foreground: oklch(0.35 0.02 250);
+  /* Sidebar — white with blue active state from design image */
+  --sidebar: var(--iw-bg-card);                 /* #FFFFFF */
+  --sidebar-foreground: var(--iw-text-secondary);
   --sidebar-primary: var(--iw-primary);
   --sidebar-primary-foreground: var(--iw-primary-foreground);
-  --sidebar-accent: var(--iw-primary-soft);
-  --sidebar-accent-foreground: var(--iw-primary);
-  --sidebar-border: oklch(0.94 0.005 250);
+  --sidebar-accent: var(--iw-primary-soft);     /* #EFF6FF */
+  --sidebar-accent-foreground: var(--iw-info-text); /* #1E40AF */
+  --sidebar-border: var(--iw-border);
   --sidebar-ring: var(--iw-ring);
-  --sidebar-muted: oklch(0.96 0.005 250);
+  --sidebar-muted: var(--iw-bg-sunken);
 }
 
-/* Dark mode - cooler slate tones */
+/* Dark mode — references design system dark tokens */
 .dark {
-  --background: oklch(0.14 0.015 260);
-  --foreground: oklch(0.95 0 0);
-  --card: oklch(0.18 0.015 260);
-  --card-foreground: oklch(0.95 0 0);
-  --popover: oklch(0.18 0.015 260);
-  --popover-foreground: oklch(0.95 0 0);
+  --background: var(--iw-bg-primary);
+  --foreground: var(--iw-text-primary);
+  --card: var(--iw-bg-card);
+  --card-foreground: var(--iw-text-primary);
+  --popover: var(--iw-bg-elevated);
+  --popover-foreground: var(--iw-text-primary);
   --primary: var(--iw-primary);
   --primary-foreground: var(--iw-primary-foreground);
-  --secondary: oklch(0.25 0.015 260);
-  --secondary-foreground: oklch(0.95 0 0);
-  --muted: oklch(0.22 0.015 260);
-  --muted-foreground: oklch(0.65 0 0);
+  --secondary: var(--iw-bg-sunken);
+  --secondary-foreground: var(--iw-text-primary);
+  --muted: var(--iw-bg-sunken);
+  --muted-foreground: var(--iw-text-muted);
   --accent: var(--iw-primary-soft);
   --accent-foreground: var(--iw-primary);
-  --destructive: oklch(0.55 0.2 25);
-  --destructive-foreground: oklch(1 0 0);
-  --border: oklch(0.28 0.015 260);
-  --input: oklch(0.28 0.015 260);
+  --destructive: var(--iw-danger);
+  --destructive-foreground: var(--iw-danger-text);
+  --border: var(--iw-border);
+  --input: var(--iw-border);
   --ring: var(--iw-ring);
   --chart-1: var(--iw-primary);
   --chart-2: var(--iw-info);
-  --chart-3: oklch(0.6 0.18 200);
-  --chart-4: oklch(0.55 0.15 280);
-  --chart-5: oklch(0.5 0.1 250);
-  --sidebar: oklch(0.12 0.015 260);
-  --sidebar-foreground: oklch(0.95 0 0);
+  --chart-3: var(--iw-success);
+  --chart-4: var(--iw-warning);
+  --chart-5: var(--iw-danger);
+  --sidebar: var(--iw-bg-card);
+  --sidebar-foreground: var(--iw-text-secondary);
   --sidebar-primary: var(--iw-primary);
   --sidebar-primary-foreground: var(--iw-primary-foreground);
   --sidebar-accent: var(--iw-primary-soft);
-  --sidebar-accent-foreground: var(--iw-primary);
-  --sidebar-border: oklch(0.22 0.015 260);
+  --sidebar-accent-foreground: var(--iw-info-text);
+  --sidebar-border: var(--iw-border);
   --sidebar-ring: var(--iw-ring);
-  --sidebar-muted: oklch(0.22 0.015 260);
+  --sidebar-muted: var(--iw-bg-sunken);
 }
 
 @theme inline {
-  --font-sans: "Inter", "Inter Fallback", system-ui, sans-serif;
-  --font-mono: "Geist Mono", "Geist Mono Fallback";
+  --font-sans: var(--iw-font-sans);
+  --font-mono: var(--iw-font-mono);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -128,10 +126,10 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 8px);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -155,132 +153,59 @@
 /* ── Landing page animation keyframes ── */
 
 @keyframes marquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
-
 @keyframes fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-
 @keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-
 @keyframes slide-up-sm {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
-
 @keyframes scale-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
 }
-
 @keyframes bar-grow {
-  from {
-    width: 0;
-  }
-  to {
-    width: var(--bar-w, 60%);
-  }
+  from { width: 0; }
+  to { width: var(--bar-w, 60%); }
 }
-
 @keyframes pulse-dot {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.4;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
-
 @keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
 }
 
 /* Utility classes */
-.animate-marquee {
-  animation: marquee 32s linear infinite;
-}
-.animate-fade-up {
-  animation: fade-up 0.6s ease both;
-}
-.animate-fade-in {
-  animation: fade-in 0.5s ease both;
-}
-.animate-scale-in {
-  animation: scale-in 0.5s ease both;
-}
-.animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-.animate-pulse-dot {
-  animation: pulse-dot 2s ease-in-out infinite;
-}
+.animate-marquee { animation: marquee 32s linear infinite; }
+.animate-fade-up { animation: fade-up 0.6s ease both; }
+.animate-fade-in { animation: fade-in 0.5s ease both; }
+.animate-scale-in { animation: scale-in 0.5s ease both; }
+.animate-float { animation: float 4s ease-in-out infinite; }
+.animate-pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
 
 /* Stagger helpers */
-.stagger-1 {
-  animation-delay: 0.1s;
-}
-.stagger-2 {
-  animation-delay: 0.2s;
-}
-.stagger-3 {
-  animation-delay: 0.3s;
-}
-.stagger-4 {
-  animation-delay: 0.4s;
-}
-.stagger-5 {
-  animation-delay: 0.5s;
-}
-.stagger-6 {
-  animation-delay: 0.6s;
-}
+.stagger-1 { animation-delay: 0.1s; }
+.stagger-2 { animation-delay: 0.2s; }
+.stagger-3 { animation-delay: 0.3s; }
+.stagger-4 { animation-delay: 0.4s; }
+.stagger-5 { animation-delay: 0.5s; }
+.stagger-6 { animation-delay: 0.6s; }
 
-/* Scroll-reveal — start hidden, JS adds .revealed */
+/* Scroll-reveal */
 .reveal {
   opacity: 0;
   transform: translateY(20px);
-  transition:
-    opacity 0.6s ease,
-    transform 0.6s ease;
+  transition: opacity 0.6s ease, transform 0.6s ease;
 }
 .reveal.revealed {
   opacity: 1;
@@ -289,13 +214,8 @@
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
-  .animate-fade-up,
-  .animate-fade-in,
-  .animate-scale-in,
-  .animate-float,
-  .animate-pulse-dot,
-  .reveal {
+  .animate-marquee, .animate-fade-up, .animate-fade-in,
+  .animate-scale-in, .animate-float, .animate-pulse-dot, .reveal {
     animation: none !important;
     transition: none !important;
     opacity: 1 !important;

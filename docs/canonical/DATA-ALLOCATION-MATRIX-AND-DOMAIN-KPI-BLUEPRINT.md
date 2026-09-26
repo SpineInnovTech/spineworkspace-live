@@ -80,7 +80,7 @@ Every operational record must contain both its **governance wrapper** and its **
   "operational_business_payload": {
     "sender_name": "Sarah Chen",
     "sender_email": "sarah.chen@acme.com",
-    "recipient_emails": ["nirmal@integratewise.ai"],
+    "recipient_emails": ["nirmal@spineworkspace.com"],
     "cc_emails": ["procurement@acme.com"],
     "subject": "Urgent: Renewal Timeline & Pricing Discussion for Q3",
     "preview": "We reviewed the proposal for our $240,000 ARR enterprise renewal...",

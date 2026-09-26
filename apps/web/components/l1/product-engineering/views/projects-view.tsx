@@ -1,5 +1,8 @@
 "use client"
 
+import { Github } from 'lucide-react';
+import { createClient } from "@/lib/supabase/client";
+
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import useSWR from "swr"
@@ -26,19 +29,19 @@ import { AddProjectDialog } from "@/components/dialogs/add-project-dialog"
 
 const statusColors: Record<string, string> = {
   planning: "bg-purple-500/10 text-purple-400 border-purple-500/20",
-  in_progress: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-  review: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  deployed: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+  in_progress: "bg-primary/10 text-blue-400 border-primary/20",
+  review: "bg-warning/10 text-amber-400 border-warning/20",
+  deployed: "bg-success/10 text-emerald-400 border-emerald-500/20",
   on_hold: "bg-slate-500/10 text-slate-400 border-slate-500/20",
   completed: "bg-teal-500/10 text-teal-400 border-teal-500/20",
 }
 
 const typeColors: Record<string, string> = {
-  mulesoft: "bg-blue-500/10 text-blue-400",
+  mulesoft: "bg-primary/10 text-blue-400",
   integration: "bg-teal-500/10 text-teal-400",
   saas: "bg-purple-500/10 text-purple-400",
-  automation: "bg-amber-500/10 text-amber-400",
-  training: "bg-emerald-500/10 text-emerald-400",
+  automation: "bg-warning/10 text-amber-400",
+  training: "bg-success/10 text-emerald-400",
 }
 
 const fetcher = async () => {
@@ -110,8 +113,8 @@ export function ProjectsView() {
         </Card>
         <Card className="bg-card">
           <CardContent className="p-4 flex items-center gap-4">
-            <div className="h-12 w-12 rounded-xl bg-blue-500/10 flex items-center justify-center">
-              <Activity className="h-6 w-6 text-blue-500" />
+            <div className="h-12 w-12 rounded-xl bg-primary/10 flex items-center justify-center">
+              <Activity className="h-6 w-6 text-primary" />
             </div>
             <div>
               <p className="text-sm text-muted-foreground">In Progress</p>
@@ -121,8 +124,8 @@ export function ProjectsView() {
         </Card>
         <Card className="bg-card">
           <CardContent className="p-4 flex items-center gap-4">
-            <div className="h-12 w-12 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-              <Rocket className="h-6 w-6 text-emerald-500" />
+            <div className="h-12 w-12 rounded-xl bg-success/10 flex items-center justify-center">
+              <Rocket className="h-6 w-6 text-success" />
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Deployed</p>
@@ -263,7 +266,7 @@ export function ProjectsView() {
 
                         {/* Milestones */}
                         {pendingMilestones > 0 && (
-                          <div className="flex items-center gap-1 text-amber-500">
+                          <div className="flex items-center gap-1 text-warning">
                             <AlertCircle className="h-4 w-4" />
                             <span className="text-sm">{pendingMilestones} milestones</span>
                           </div>
@@ -303,7 +306,7 @@ export function ProjectsView() {
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
                             >
-                              <Button size="sm" className="gap-1 bg-emerald-600 hover:bg-emerald-700">
+                              <Button size="sm" className="gap-1 bg-success hover:bg-emerald-700">
                                 <Rocket className="h-3.5 w-3.5" />
                                 Live
                               </Button>
@@ -326,8 +329,8 @@ export function ProjectsView() {
                           variant="outline"
                           className={
                             latestDeployment.status === "success"
-                              ? "bg-emerald-500/10 text-emerald-400"
-                              : "bg-red-500/10 text-red-400"
+                              ? "bg-success/10 text-emerald-400"
+                              : "bg-danger/10 text-red-400"
                           }
                         >
                           {latestDeployment.status}

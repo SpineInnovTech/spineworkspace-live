@@ -200,7 +200,7 @@ Provide your output as a clean, structured JSON object with two top-level keys:
                 },
               };
               try {
-                const mcpRes = await fetch("https://mcp.integratewise.ai/invoke", {
+                const mcpRes = await fetch("https://mcp.spineworkspace.com/invoke", {
                   method: "POST",
                   headers: {
                     "Content-Type": "application/json",

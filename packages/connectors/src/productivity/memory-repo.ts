@@ -96,7 +96,7 @@ export class MemoryRepoConnector extends BaseConnector {
             // Extract metadata from content or set defaults
             const topic = path.basename(entry.name, ".md");
             const version = this.parseMetadata(content, "version") || "1.0.0";
-            const author = this.parseMetadata(content, "author") || "nirmal@integratewise.ai";
+            const author = this.parseMetadata(content, "author") || "nirmal@spineworkspace.com";
             const governanceState = this.parseMetadata(content, "governance_state") || "approved";
 
             documents.push({

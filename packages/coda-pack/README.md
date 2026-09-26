@@ -169,7 +169,7 @@ npm run template
 
 ## Gateway API Endpoints
 
-The pack communicates with the IntegrateWise Gateway at `gateway.integratewise.ai`:
+The pack communicates with the IntegrateWise Gateway at `gateway.spineworkspace.com`:
 
 | Endpoint                                 | Method | Description           |
 | ---------------------------------------- | ------ | --------------------- |

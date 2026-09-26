@@ -202,8 +202,35 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
     assignments: load(() => import("./student-teacher/student-teacher-views"), "AssignmentsView"),
     gradebook: load(() => import("./student-teacher/student-teacher-views"), "GradebookView"),
   },
+  leads: {
+    dashboard: load(() => import("./leads/leads-workbench"), "LeadsWorkbench"),
+  },
+};
+
+/**
+ * Projection ID → internal domain ID aliases.
+ * Maps projection IDs (used in /workspace/work/{projectionId}/{view})
+ * to internal domain IDs (used in runtimeDomainViewMap).
+ */
+const PROJECTION_TO_DOMAIN: Record<string, string> = {
+  sales: "salesops",
+  cs: "account-success",
+  "account-success": "account-success",
+  operations: "bizops",
+  productengineering: "product-engineering",
+  support: "service",
 };
 
 export function getRuntimeDomainView(domainId: string, viewId: string): ComponentType | undefined {
-  return runtimeDomainViewMap[domainId]?.[viewId];
+  // Direct lookup
+  const direct = runtimeDomainViewMap[domainId]?.[viewId];
+  if (direct) return direct;
+
+  // Projection alias lookup
+  const aliasedDomain = PROJECTION_TO_DOMAIN[domainId];
+  if (aliasedDomain) {
+    return runtimeDomainViewMap[aliasedDomain]?.[viewId];
+  }
+
+  return undefined;
 }

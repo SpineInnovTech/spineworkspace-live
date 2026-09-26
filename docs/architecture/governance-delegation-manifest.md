@@ -56,7 +56,7 @@ Boundary evidence: `services/govern/wrangler.toml:10` `name = "integratewise-gov
 - **U1** Whether `/v1/proposals/:id/approve` and the action-loop decision handling can ever process the same proposal (two D1 stores: `action_proposals` vs `governance_data`) — no cross-reference found.
 - **U2** `hono` not linked in root `node_modules` (pnpm virtual store only) — `act.test.ts`/`intelligence.test.ts` fail to _load_ (env issue, not code); `govern/policies.test.ts`, `proposal.test.ts` untested.
 - **U3** Live `/v1/twin/act` behaviour (403 vs internal approval) — requires network; not probed this cycle.
-- **U4** Which worker `intelligence.dev.integratewise.ai` routes to at Cloudflare (4 candidate names).
+- **U4** Which worker `intelligence.dev.spineworkspace.com` routes to at Cloudflare (4 candidate names).
 
 ## 7. Re-prove
 

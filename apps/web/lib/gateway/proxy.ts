@@ -40,7 +40,7 @@ const GATEWAY_URL =
   resolveGatewayOrigin(process.env) ||
   process.env.GATEWAY_URL ||
   process.env.NEXT_PUBLIC_GATEWAY_URL ||
-  "https://gateway.dev.integratewise.ai";
+  "https://gateway.spineworkspace.com";
 
 /**
  * Get the user's auth token from Clerk (when available) or fail closed.

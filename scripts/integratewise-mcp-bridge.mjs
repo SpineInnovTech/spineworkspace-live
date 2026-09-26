@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * IntegrateWise MCP stdio bridge — translates MCP JSON-RPC (stdio) to the
- * cloud MCP server at https://mcp.integratewise.ai via native MCP protocol.
+ * cloud MCP server at https://mcp.spineworkspace.com via native MCP protocol.
  *
  * Features:
  *   - Auto-acquires OAuth token via client_credentials grant
@@ -9,7 +9,7 @@
  *   - Passes all MCP JSON-RPC methods through to the cloud server
  *
  * Env:
- *   INTEGRATEWISE_MCP_URL    Base URL (default: https://mcp.integratewise.ai)
+ *   INTEGRATEWISE_MCP_URL    Base URL (default: https://mcp.spineworkspace.com)
  *   INTEGRATEWISE_MCP_TOKEN  Static Bearer token (optional, skips OAuth if set)
  *   INTEGRATEWISE_TENANT_ID  Tenant ID for client_credentials grant
  *   INTEGRATEWISE_CLIENT_ID  OAuth client_id (default: kiro-iw)
@@ -18,7 +18,7 @@
 
 import { createInterface } from "readline";
 
-const BASE = (process.env.INTEGRATEWISE_MCP_URL || "https://mcp.integratewise.ai").replace(
+const BASE = (process.env.INTEGRATEWISE_MCP_URL || "https://mcp.spineworkspace.com").replace(
   /\/$/,
   ""
 );

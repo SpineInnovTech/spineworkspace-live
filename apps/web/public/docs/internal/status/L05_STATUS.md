@@ -21,7 +21,7 @@
 ✅ **3 Workers Deployed:**
 
 - continuity (https://continuity.connect-a1b.workers.dev)
-- intelligence (https://intelligence.dev.integratewise.ai)
+- intelligence (https://intelligence.dev.spineworkspace.com)
 - connector-sync (https://integratewise-connector-sync.connect-a1b.workers.dev)
 
 ✅ **Queue Producers:**

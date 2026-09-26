@@ -79,7 +79,7 @@ describe("real projection transport", () => {
   it("renders a real Spine entity after Engine compose and Gateway JSON serialization", async () => {
     const gatewayResponse = await routeProjectionRequest(
       new Request(
-        "https://gateway.integratewise.ai/api/v1/projections/compose/support?view=tickets"
+        "https://gateway.spineworkspace.com/api/v1/projections/compose/support?view=tickets"
       ),
       {
         DB: database([spineRecord]),
@@ -151,7 +151,7 @@ describe("real projection transport", () => {
   ])("rejects a malformed %s from real Gateway JSON", async (_label, mutate) => {
     const response = await routeProjectionRequest(
       new Request(
-        "https://gateway.integratewise.ai/api/v1/projections/compose/support?view=tickets"
+        "https://gateway.spineworkspace.com/api/v1/projections/compose/support?view=tickets"
       ),
       {
         DB: database([spineRecord]),

@@ -1127,7 +1127,7 @@ app.get("/config/:provider", async (c) => {
     return c.json({ error: "Missing tenantId" }, 400);
   }
 
-  const baseUrl = "https://gateway.integratewise.ai";
+  const baseUrl = "https://gateway.spineworkspace.com";
 
   const configs: Record<string, any> = {
     hubspot: {

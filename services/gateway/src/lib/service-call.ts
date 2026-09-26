@@ -17,8 +17,8 @@ export async function mintServiceToken(
   const now = Math.floor(Date.now() / 1000);
   return signJWT(
     {
-      iss: "https://auth.integratewise.ai",
-      aud: "https://internal.integratewise.ai",
+      iss: "https://auth.spineworkspace.com",
+      aud: "https://internal.spineworkspace.com",
       sub: "gateway",
       tenant_id: tenantId,
       role: "service",
@@ -34,8 +34,8 @@ export async function verifyServiceToken(
 ): Promise<{ valid: boolean; payload?: JWTPayload; error?: string }> {
   const result = await verifyJWT(
     token,
-    "https://auth.integratewise.ai",
-    "https://internal.integratewise.ai"
+    "https://auth.spineworkspace.com",
+    "https://internal.spineworkspace.com"
   );
   if (result.valid && result.payload?.scope !== "service") {
     return { valid: false, error: "Not a service token" };

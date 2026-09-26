@@ -15,7 +15,7 @@
 
 ```
 Phase 1: AGENT CREATION (CF Worker)
-    Deploy twin-orchestrator.dev.integratewise.ai
+    Deploy twin-orchestrator.dev.spineworkspace.com
     ↓
 Phase 2: AGENT RUNTIME (OWUI Integration)
     Wire OWUI to Twin Runtime endpoint
@@ -46,13 +46,13 @@ wrangler deploy --env dev
 
 ```
 ✨ Successfully deployed intelligence (dev)
-🌍 https://intelligence.dev.integratewise.ai
+🌍 https://intelligence.dev.spineworkspace.com
 ```
 
 **Verify:**
 
 ```bash
-curl https://intelligence.dev.integratewise.ai/health
+curl https://intelligence.dev.spineworkspace.com/health
 ```
 
 **Expected Response:**
@@ -87,14 +87,14 @@ wrangler deploy --env dev
 
 ```
 ✨ Successfully deployed twin-orchestrator (dev)
-🌍 https://twin.dev.integratewise.ai
+🌍 https://twin.dev.spineworkspace.com
 📅 Cron trigger: */5 * * * * (every 5 minutes)
 ```
 
 **Verify:**
 
 ```bash
-curl https://twin.dev.integratewise.ai/health
+curl https://twin.dev.spineworkspace.com/health
 ```
 
 **Expected Response:**
@@ -120,7 +120,7 @@ curl https://twin.dev.integratewise.ai/health
 ### Step 1.3: Test Twin Observe Loop (Manual Trigger)
 
 ```bash
-curl -X POST https://twin.dev.integratewise.ai/v1/twin/observe \
+curl -X POST https://twin.dev.spineworkspace.com/v1/twin/observe \
   -H "x-tenant-id: iw-customer-zero" \
   -H "Content-Type: application/json"
 ```
@@ -323,7 +323,7 @@ wrangler deploy --env dev
 **Test the Chat Endpoint:**
 
 ```bash
-curl -X POST https://twin.dev.integratewise.ai/v1/chat/completions \
+curl -X POST https://twin.dev.spineworkspace.com/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "x-tenant-id: iw-customer-zero" \
   -d '{
@@ -377,7 +377,7 @@ nano .env
 
 ```env
 # Twin Runtime API (Cloudflare Worker)
-TWIN_RUNTIME_URL=https://twin.dev.integratewise.ai
+TWIN_RUNTIME_URL=https://twin.dev.spineworkspace.com
 ```
 
 **Edit `docker-compose.yml`:**
@@ -396,7 +396,7 @@ services:
       # ... existing vars ...
 
       # CHANGE THIS: Point to Twin Runtime instead of LiteLLM
-      OPENAI_API_BASE_URL: https://twin.dev.integratewise.ai
+      OPENAI_API_BASE_URL: https://twin.dev.spineworkspace.com
 
       # Keep LiteLLM key for auth (or use a Twin-specific key)
       OPENAI_API_KEY: ${LITELLM_MASTER_KEY}
@@ -415,7 +415,7 @@ docker-compose up -d
 
 ### Step 2.4: Test OWUI → Twin Runtime
 
-1. Open https://twin.operations.integratewise.ai
+1. Open https://twin.operations.spineworkspace.com
 2. Start a new chat
 3. Select model: "twin-orchestrator" (should appear in model list)
 4. Send message: "What is the current system state?"
@@ -453,23 +453,23 @@ Now that Twin Runtime is deployed and OWUI is wired, load Customer Zero data.
  */
 
 const TENANT_ID = "iw-customer-zero";
-const PIPELINE_URL = "https://pipeline.dev.integratewise.ai";
-const MCP_URL = "https://mcp.dev.integratewise.ai";
-const GATEWAY_URL = "https://gateway.dev.integratewise.ai";
+const PIPELINE_URL = "https://pipeline.dev.spineworkspace.com";
+const MCP_URL = "https://mcp.dev.spineworkspace.com";
+const GATEWAY_URL = "https://gateway.dev.spineworkspace.com";
 
 // Customer Zero Entities
 const entities = [
   {
     type: "Person",
     name: "Nirmal Patel",
-    email: "nirmal@integratewise.ai",
+    email: "nirmal@spineworkspace.com",
     role: "Founder",
     traits: ["decision_maker", "technical_user"],
   },
   {
     type: "Account",
     name: "IntegrateWise",
-    domain: "integratewise.ai",
+    domain: "spineworkspace.com",
     industry: "SaaS",
     employees: 1,
     traits: ["b2b", "technical"],
@@ -619,7 +619,7 @@ async function loadCustomerZero() {
   console.log("\n✅ Customer Zero data loaded!\n");
   console.log("🔍 Verify:");
   console.log(
-    "   curl https://twin.dev.integratewise.ai/v1/twin/observe -H 'x-tenant-id: iw-customer-zero' -X POST"
+    "   curl https://twin.dev.spineworkspace.com/v1/twin/observe -H 'x-tenant-id: iw-customer-zero' -X POST"
   );
 }
 
@@ -660,7 +660,7 @@ node load-customer-zero-cf.mjs
 ✅ Customer Zero data loaded!
 
 🔍 Verify:
-   curl https://twin.dev.integratewise.ai/v1/twin/observe -H 'x-tenant-id: iw-customer-zero' -X POST
+   curl https://twin.dev.spineworkspace.com/v1/twin/observe -H 'x-tenant-id: iw-customer-zero' -X POST
 ```
 
 ---
@@ -668,7 +668,7 @@ node load-customer-zero-cf.mjs
 ### Step 3.3: Verify Twin Sees Customer Zero Data
 
 ```bash
-curl -X POST https://twin.dev.integratewise.ai/v1/twin/observe \
+curl -X POST https://twin.dev.spineworkspace.com/v1/twin/observe \
   -H "x-tenant-id: iw-customer-zero" \
   -H "Content-Type: application/json" | jq
 ```
@@ -726,7 +726,7 @@ curl -X POST https://twin.dev.integratewise.ai/v1/twin/observe \
 
 ### Step 3.4: Test OWUI with Customer Zero Context
 
-1. Open https://twin.operations.integratewise.ai
+1. Open https://twin.operations.spineworkspace.com
 2. Start new chat with Twin
 3. Ask: "What needs my attention today?"
 4. Verify Twin response includes:
@@ -760,8 +760,8 @@ Would you like me to propose any actions?
 
 ### ✅ Phase 1 Complete When:
 
-- [ ] Intelligence worker deployed (`intelligence.dev.integratewise.ai`)
-- [ ] Twin Orchestrator deployed (`twin.dev.integratewise.ai`)
+- [ ] Intelligence worker deployed (`intelligence.dev.spineworkspace.com`)
+- [ ] Twin Orchestrator deployed (`twin.dev.spineworkspace.com`)
 - [ ] Health checks return 200 OK
 - [ ] Cron triggers fire every 5 minutes
 - [ ] Manual `/v1/twin/observe` works
@@ -809,7 +809,7 @@ wrangler deploy --env dev
 # Phase 2: Update OWUI
 ssh root@187.127.166.105
 cd /root/vps-operations-stack/openwebui
-# Edit docker-compose.yml → OPENAI_API_BASE_URL=https://twin.dev.integratewise.ai
+# Edit docker-compose.yml → OPENAI_API_BASE_URL=https://twin.dev.spineworkspace.com
 docker-compose down && docker-compose up -d
 
 # Phase 3: Load Customer Zero

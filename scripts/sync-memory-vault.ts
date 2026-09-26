@@ -29,7 +29,7 @@ const SPECS_PATH = join(MEMORY_ROOT, "specs");
 const STEERING_PATH = join(MEMORY_ROOT, "steering");
 const INDEX_JSON_PATH = join(MEMORY_ROOT, "memory", "index.json");
 
-const MCP_URL = "https://mcp.integratewise.ai/invoke";
+const MCP_URL = "https://mcp.spineworkspace.com/invoke";
 const MCP_API_KEY = process.env.MCP_API_KEY;
 if (!MCP_API_KEY) {
   console.error(

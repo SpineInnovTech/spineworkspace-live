@@ -47,7 +47,7 @@ function createDb() {
 describe("Workspace Discovery connected tools", () => {
   it("exposes only tools backed by currently activated connection routes", async () => {
     const response = await handleWorkspaceDiscovery(
-      new Request("https://gateway.integratewise.ai/api/v1/workspace/discovery", {
+      new Request("https://gateway.spineworkspace.com/api/v1/workspace/discovery", {
         headers: { "x-tenant-id": "tenant-a", "x-user-id": "user-a" },
       }),
       {
@@ -93,7 +93,7 @@ describe("Workspace Discovery connected tools", () => {
 
   it("reports the catalog count as unresolved when the registry is unavailable", async () => {
     const response = await handleWorkspaceDiscovery(
-      new Request("https://gateway.integratewise.ai/api/v1/workspace/discovery", {
+      new Request("https://gateway.spineworkspace.com/api/v1/workspace/discovery", {
         headers: { "x-tenant-id": "tenant-a", "x-user-id": "user-a" },
       }),
       {

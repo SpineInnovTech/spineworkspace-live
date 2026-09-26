@@ -83,24 +83,24 @@ export function FounderOpsView() {
   const { data: l2Insights = [] } = useL2Insights(l2Ctx);
 
   // Entity arrays
-  const accounts = batch.account ?? [];
-  const contacts = batch.contact ?? [];
-  const opportunities = batch.opportunity ?? [];
-  const tasks = batch.task ?? [];
-  const campaigns = batch.campaign ?? [];
-  const activities = batch.activity ?? [];
-  const projects = batch.project ?? [];
-  const workflows = batch.workflow ?? [];
-  const kpis = batch.kpi ?? [];
-  const okrs = batch.okr ?? [];
-  const initiatives = batch.cross_dept_initiative ?? [];
-  const resources = batch.resource_allocation ?? [];
-  const opsMetrics = batch.ops_metric ?? [];
-  const insights = batch.generated_insight ?? [];
+  const accounts = (batch.account ?? []) as any[];
+  const contacts = (batch.contact ?? []) as any[];
+  const opportunities = (batch.opportunity ?? []) as any[];
+  const tasks = (batch.task ?? []) as any[];
+  const campaigns = (batch.campaign ?? []) as any[];
+  const activities = (batch.activity ?? []) as any[];
+  const projects = (batch.project ?? []) as any[];
+  const workflows = (batch.workflow ?? []) as any[];
+  const kpis = (batch.kpi ?? []) as any[];
+  const okrs = (batch.okr ?? []) as any[];
+  const initiatives = (batch.cross_dept_initiative ?? []) as any[];
+  const resources = (batch.resource_allocation ?? []) as any[];
+  const opsMetrics = (batch.ops_metric ?? []) as any[];
+  const insights = (batch.generated_insight ?? []) as any[];
 
   // Computed KPIs
-  const mrr = accounts.reduce((s: number, a: any) => s + (a.mrr || a.arr / 12 || 0), 0);
-  const pipeline = opportunities.reduce((s: number, o: any) => s + (o.amount || o.value || 0), 0);
+  const mrr: number = accounts.reduce((s: number, a: any) => s + (a.mrr || a.arr / 12 || 0), 0);
+  const pipeline: number = opportunities.reduce((s: number, o: any) => s + (o.amount || o.value || 0), 0);
   const openDeals = opportunities.filter(
     (o: any) => o.status !== "closed" && o.status !== "won" && o.status !== "lost"
   );
@@ -116,7 +116,7 @@ export function FounderOpsView() {
   );
   const avgOkrProgress = okrs.length
     ? Math.round(
-        okrs.reduce((s: number, o: any) => s + (o.progress || o.progress_percent || 0), 0) /
+        okrs.reduce((s: number, o: any) => s + (o.progress || o.progress_percent || 0), 0) as number /
           okrs.length
       )
     : 0;

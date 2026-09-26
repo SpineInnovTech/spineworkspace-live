@@ -18,7 +18,7 @@
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Title tag        | The Eight-Tab Morning, Itemized — IntegrateWise                                                                                          |
 | Meta description | We counted every click of a CSM's morning. 8 tools. 47 minutes. Before the first customer call. Here's the tax and the alternative.      |
-| Canonical URL    | https://integratewise.ai/blog/the-eight-tab-morning-itemized                                                                             |
+| Canonical URL    | https://spineworkspace.com/blog/the-eight-tab-morning-itemized                                                                             |
 | Target keywords  | too many tools customer success, CSM morning routine, reduce QBR prep time, customer success workflow, integration platform for CS teams |
 | Reading time     | 5 min read                                                                                                                               |
 | Internal links   | /customer-success (CS wedge), /platform/how-it-works (product), /product/how-it-works (product), /manifesto (category)                   |
@@ -174,7 +174,7 @@ _Carousel footnote:_ This is a real design-partner observation. The 47-minute nu
   name="description"
   content="We counted every click of a CSM's morning. 8 tools. 47 minutes. Before the first customer call. Here's the tax and what we built against it."
 />
-<link rel="canonical" href="https://integratewise.ai/blog/the-eight-tab-morning-itemized" />
+<link rel="canonical" href="https://spineworkspace.com/blog/the-eight-tab-morning-itemized" />
 <meta
   name="keywords"
   content="too many tools, customer success, CSM morning routine, reduce QBR prep time, integration platform"

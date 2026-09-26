@@ -4,7 +4,7 @@
 set -e
 
 ACCOUNT_ID="a1bbbb12a32cdbb68dd170b09fe8b5f3"
-GATEWAY_URL="https://gateway.integratewise.ai"
+GATEWAY_URL="https://gateway.spineworkspace.com"
 
 echo "🔍 Diagnosing Onboarding Connectors Error..."
 echo ""

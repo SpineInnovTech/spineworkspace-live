@@ -4,7 +4,8 @@
  * Login page — Descope is the sole identity authority.
  *
  * Every subdomain (sales, finance, account-success, etc.) uses this same
- * login page. The entry domain context is preserved via the ?next= parameter.
+ * login page. The entry domain context is preserved via the ?entry_domain=
+ * and ?next= parameters.
  *
  * Flow:
  *   Descope configured → Descope widget → /api/auth/session → onboarding → workspace
@@ -14,26 +15,125 @@
  * resolved server-side from the verified credential.
  */
 
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Card } from "@/components/ui/card";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, FlaskConical } from "lucide-react";
 import Link from "next/link";
 import { DescopeSignIn } from "@/components/auth/descope-flow";
+
+/* ─── Domain label map ──────────────────────────────────────────── */
+
+const DOMAIN_LABELS: Record<string, string> = {
+  founder: "Founder",
+  founderops: "Founder Ops",
+  sales: "Sales",
+  cs: "Customer Success",
+  marketing: "Marketing",
+  content: "Content",
+  finance: "Finance",
+  revops: "Revenue Operations",
+  operations: "Operations",
+  ops: "Operations",
+  businessops: "Business Operations",
+  product: "Product",
+  engineering: "Engineering",
+  productengineering: "Product & Engineering",
+  "account-success": "Account Success",
+  "technical-account-success": "Technical Account Success",
+  "business-intelligence": "Business Intelligence",
+  campaigns: "Campaigns",
+  "knowledge-management": "Knowledge Management",
+  support: "Support",
+  service: "Service & Support",
+  personal: "Personal",
+  humanresources: "People / HR",
+  legal: "Legal",
+  "book-of-records": "Book of Records",
+};
+
+/* ─── Demo Login Button (dev only) ──────────────────────────────── */
+
+function DemoLoginButton({
+  entryDomain,
+  resolvedNext,
+}: {
+  entryDomain: string | null;
+  resolvedNext?: string;
+}) {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+
+  const handleDemoLogin = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/demo-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ entryDomain, returnTo: resolvedNext }),
+      });
+      const data = (await res.json()) as {
+        authenticated?: boolean;
+        returnTo?: string;
+      };
+      if (data.authenticated) {
+        router.replace(data.returnTo || "/workspace/home");
+      }
+    } catch (err) {
+      console.error("Demo login failed:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-warning font-medium">Development mode</p>
+      <button
+        onClick={handleDemoLogin}
+        disabled={loading}
+        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border border-warning/50 bg-warning/10 text-sm font-medium text-warning hover:bg-warning/20 transition disabled:opacity-50"
+      >
+        {loading ? (
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        ) : (
+          <FlaskConical className="w-3.5 h-3.5" />
+        )}
+        Demo Login{entryDomain ? ` (${entryDomain})` : ""}
+      </button>
+      <p className="text-[10px] text-muted-foreground">
+        Gateway validates on every request — this only sets a local session
+        cookie
+      </p>
+    </div>
+  );
+}
+
+/* ─── Login content ─────────────────────────────────────────────── */
 
 function LoginContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const next = searchParams.get("next") || searchParams.get("returnTo") || undefined;
+  const next =
+    searchParams.get("next") || searchParams.get("returnTo") || undefined;
+  const entryDomain = searchParams.get("entry_domain");
+
+  const resolvedNext =
+    next ??
+    (entryDomain ? `/workspace/work/${entryDomain}/dashboard` : undefined);
   const projectId = process.env.NEXT_PUBLIC_DESCOPE_PROJECT_ID;
+  const domainLabel = entryDomain
+    ? DOMAIN_LABELS[entryDomain] ?? entryDomain
+    : null;
 
   // Preview mode: skip Descope, go directly to onboarding
   useEffect(() => {
     if (!projectId) {
-      const target = next ? `/onboarding?next=${encodeURIComponent(next)}` : "/onboarding";
+      const target = resolvedNext
+        ? `/onboarding?next=${encodeURIComponent(resolvedNext)}`
+        : "/onboarding";
       router.replace(target);
     }
-  }, [projectId, next, router]);
+  }, [projectId, resolvedNext, router]);
 
   if (!projectId) {
     return (
@@ -48,30 +148,59 @@ function LoginContent() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6">
-      <div className="w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
-          <Link href="/" className="inline-block">
-            <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center mx-auto mb-4">
-              <span className="text-xl font-bold text-primary-foreground">S</span>
-            </div>
+      <div className="w-full max-w-sm space-y-6">
+        {/* Header */}
+        <div className="space-y-2">
+          <Link href="/" className="flex items-center gap-2 shrink-0">
+            <img
+              src="/integratewise-logomark-woven.svg"
+              alt="SpineWorkspace"
+              className="w-7 h-7 rounded"
+            />
+            <span className="font-semibold text-foreground tracking-tight text-sm">
+              SpineWorkspace
+            </span>
           </Link>
-          <h1 className="text-2xl font-bold text-foreground">SpineWorkspace</h1>
-          <p className="text-sm text-muted-foreground">Sign in to your workspace</p>
+          <h1 className="text-xl font-bold text-foreground">
+            {domainLabel
+              ? `Sign in to ${domainLabel}`
+              : "Sign in to your workspace"}
+          </h1>
+          {domainLabel && (
+            <p className="text-xs text-muted-foreground">
+              Your workspace context will be{" "}
+              {entryDomain === "personal"
+                ? "your personal space"
+                : `the ${domainLabel} domain`}
+            </p>
+          )}
         </div>
 
-        <Card className="p-6">
-          <DescopeSignIn next={next} />
-        </Card>
+        {/* Descope widget */}
+        <div className="rounded-lg border border-border bg-card p-5">
+          <DescopeSignIn next={resolvedNext} />
+        </div>
 
-        <div className="text-center text-sm text-muted-foreground space-y-2">
+        {/* Demo login — dev harness only */}
+        {process.env.NODE_ENV !== "production" &&
+          process.env.NEXT_PUBLIC_DEMO_AUTH_ENABLED === "true" && (
+            <div className="rounded-lg border border-dashed border-warning/50 p-4">
+              <DemoLoginButton
+                entryDomain={entryDomain}
+                resolvedNext={resolvedNext}
+              />
+            </div>
+          )}
+
+        {/* Footer links */}
+        <div className="text-xs text-muted-foreground space-y-1.5">
           <p>
             Don&apos;t have an account?{" "}
             <Link
-              href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`}
+              href={`/signup${resolvedNext ? `?next=${encodeURIComponent(resolvedNext)}` : ""}`}
               className="text-primary hover:underline"
             >
               Sign up
-              <ArrowRight className="w-3 h-3 inline ml-1" />
             </Link>
           </p>
           <p>
@@ -84,6 +213,8 @@ function LoginContent() {
     </div>
   );
 }
+
+/* ─── Page export ───────────────────────────────────────────────── */
 
 export default function LoginPage() {
   return (

@@ -281,8 +281,8 @@ Gateway should create a signed one-time Twin launch JWT.
 
 ```typescript
 export interface TwinLaunchJwtClaims {
-  iss: "gateway.dev.integratewise.ai";
-  aud: "twin.integratewise.ai";
+  iss: "gateway.dev.spineworkspace.com";
+  aud: "twin.spineworkspace.com";
 
   sub: string; // IW user id
   email: string;
@@ -418,7 +418,7 @@ admin managed separately
 Canonical headers to OpenWebUI:
 
 ```
-X-User-Email: nirmal@integratewise.ai
+X-User-Email: nirmal@spineworkspace.com
 X-User-Name: Nirmal
 X-IW-User-ID: usr_xxx
 X-IW-Tenant-ID: iw-customer-zero
@@ -489,7 +489,7 @@ Response:
 ```json
 {
   "success": true,
-  "twinUrl": "https://twin.integratewise.ai/launch?token=...",
+  "twinUrl": "https://twin.spineworkspace.com/launch?token=...",
   "sessionId": "tws_123",
   "contextKey": "ctx_123",
   "expiresAt": "2026-06-09T12:00:00.000Z"
@@ -732,7 +732,7 @@ continuity-tool-server → pipeline → Spine
 External agents should use:
 
 ```
-mcp.integratewise.ai
+mcp.spineworkspace.com
 ```
 
 MCP is the external door.
@@ -997,7 +997,7 @@ This section maps the **canonical target** (sections 1–25) to what is **live i
 L1/L2 click "Open Twin"
   → writeTwinHandoffContext() (sessionStorage)
   → buildTwinOwuiUrl() with iw_context, iw_prompt, iw_domain, iw_source
-  → window.open("https://twin.integratewise.ai?...")
+  → window.open("https://twin.spineworkspace.com?...")
   → OWUI inlet filter parses IW_HANDOFF: from first user message
   → continuity-tool-server reads Spine/Memory via pipeline
 ```
@@ -1017,8 +1017,8 @@ L1/L2 POST /v1/twin/handoff { entityId, domain, source }  (hints only)
 
 | Component                          | Target                        | Live today                                                   | Gap                                        |
 | ---------------------------------- | ----------------------------- | ------------------------------------------------------------ | ------------------------------------------ |
-| `twin.integratewise.ai`            | Primary L3 surface            | ✅ Traefik + OWUI (`integratewise-ops/vps-operations-stack`) | —                                          |
-| `twin.operations.integratewise.ai` | Ops-branded first-win Twin    | ❌ DNS/route not provisioned                                 | See CONTINUITY_BRIDGE_DEPLOYMENT_STATUS §8 |
+| `twin.spineworkspace.com`            | Primary L3 surface            | ✅ Traefik + OWUI (`integratewise-ops/vps-operations-stack`) | —                                          |
+| `twin.operations.spineworkspace.com` | Ops-branded first-win Twin    | ❌ DNS/route not provisioned                                 | See CONTINUITY_BRIDGE_DEPLOYMENT_STATUS §8 |
 | `continuity-tool-server`           | Bridge read path to pipeline  | ✅ Container in openwebui compose                            | Extend for `session/resolve`               |
 | `agentzero-tool-server`            | Multi-step execution          | ✅ Container live                                            | —                                          |
 | LiteLLM + Ollama fallback          | Local models when cloud fails | ✅ `iw-ollama` + LiteLLM                                     | —                                          |
@@ -1067,5 +1067,5 @@ P1 (continuity hardening)
 
 P2 (enterprise)
   9. SCIM for Okta/Azure AD lifecycle (§21)
-  10. twin.operations.integratewise.ai branded route
+  10. twin.operations.spineworkspace.com branded route
 ```

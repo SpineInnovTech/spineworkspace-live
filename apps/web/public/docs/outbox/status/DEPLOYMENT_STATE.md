@@ -34,11 +34,11 @@ From wrangler manifests across services/ and packages/:
 
 | Worker Name / Route    | Service                                   | Route                             | Observations                            |
 | ---------------------- | ----------------------------------------- | --------------------------------- | --------------------------------------- |
-| gateway                | services/gateway                          | gateway.dev.integratewise.ai      | production route documented             |
-| pipeline               | services/pipeline                         | pipeline.dev.integratewise.ai     | production route documented             |
-| intelligence           | services/intelligence                     | intelligence.dev.integratewise.ai | production route documented             |
-| twin-orchestrator      | services/twin-orchestrator                | twin.dev.integratewise.ai         | cron trigger + custom domain documented |
-| mcp-connector          | services/mcp-connector                    | mcp.integratewise.ai              | MCP route documented                    |
+| gateway                | services/gateway                          | gateway.dev.spineworkspace.com      | production route documented             |
+| pipeline               | services/pipeline                         | pipeline.dev.spineworkspace.com     | production route documented             |
+| intelligence           | services/intelligence                     | intelligence.dev.spineworkspace.com | production route documented             |
+| twin-orchestrator      | services/twin-orchestrator                | twin.dev.spineworkspace.com         | cron trigger + custom domain documented |
+| mcp-connector          | services/mcp-connector                    | mcp.spineworkspace.com              | MCP route documented                    |
 | hub-controller-api     | packages/api                              | no explicit custom domain         | deployable package worker               |
 | iw-mcp-tool-connector  | packages/integratewise-mcp-tool-connector | no explicit custom domain         | deployable package worker               |
 | integratewise-webhooks | packages/webhooks                         | webhook route in manifest         | package worker                          |

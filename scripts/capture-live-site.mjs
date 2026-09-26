@@ -11,18 +11,18 @@ mkdirSync(OUT, { recursive: true });
 mkdirSync(VIDEO_DIR, { recursive: true });
 
 const PAGES = [
-  ["01-home", "https://integratewise.ai/"],
-  ["02-workspace", "https://integratewise.ai/product/the-adaptive-workspace"],
-  ["03-spine", "https://integratewise.ai/platform/the-adaptive-spine"],
-  ["04-cognitive-layer", "https://integratewise.ai/product/how-it-works"],
-  ["05-twin", "https://integratewise.ai/ai"],
-  ["06-approval-gate", "https://integratewise.ai/product/approval-gate-twin"],
-  ["07-account-success", "https://integratewise.ai/account-success"],
-  ["08-business-ops", "https://integratewise.ai/business-ops"],
-  ["09-personal-ops", "https://integratewise.ai/personal-ops"],
-  ["10-how-it-works", "https://integratewise.ai/platform/how-it-works"],
-  ["11-integrations", "https://integratewise.ai/platform/integrations"],
-  ["12-pricing", "https://integratewise.ai/pricing"],
+  ["01-home", "https://spineworkspace.com/"],
+  ["02-workspace", "https://spineworkspace.com/product/the-adaptive-workspace"],
+  ["03-spine", "https://spineworkspace.com/platform/the-adaptive-spine"],
+  ["04-cognitive-layer", "https://spineworkspace.com/product/how-it-works"],
+  ["05-twin", "https://spineworkspace.com/ai"],
+  ["06-approval-gate", "https://spineworkspace.com/product/approval-gate-twin"],
+  ["07-account-success", "https://spineworkspace.com/account-success"],
+  ["08-business-ops", "https://spineworkspace.com/business-ops"],
+  ["09-personal-ops", "https://spineworkspace.com/personal-ops"],
+  ["10-how-it-works", "https://spineworkspace.com/platform/how-it-works"],
+  ["11-integrations", "https://spineworkspace.com/platform/integrations"],
+  ["12-pricing", "https://spineworkspace.com/pricing"],
 ];
 
 (async () => {
@@ -67,7 +67,7 @@ const PAGES = [
   });
   const vpage = await vctx.newPage();
   try {
-    await vpage.goto("https://integratewise.ai/", { waitUntil: "networkidle", timeout: 45000 });
+    await vpage.goto("https://spineworkspace.com/", { waitUntil: "networkidle", timeout: 45000 });
     await vpage.waitForTimeout(4000); // hero anim
     await vpage.evaluate(async () => {
       const h = document.body.scrollHeight;

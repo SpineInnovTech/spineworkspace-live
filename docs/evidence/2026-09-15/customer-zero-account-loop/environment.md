@@ -13,15 +13,15 @@ certification set it to the real endpoint).
 
 | Endpoint                             | State                                                            | Evidence      |
 | ------------------------------------ | ---------------------------------------------------------------- | ------------- |
-| `gateway.dev.integratewise.ai`       | Live — `/health` 200, protected routes 401                       | curl probe    |
-| `gateway.test.integratewise.ai`      | Live — `/health` 200, protected routes 401                       | curl probe    |
-| `gateway.integratewise.ai` (prod)    | **Not deployed** — DNS/connectivity failure (HTTP 000)           | curl probe    |
-| `pipeline.test.integratewise.ai`     | Live — `/health` 200, `/v1/spine/kpi` 401 without service secret | curl probe    |
-| `pipeline.integratewise.ai` (prod)   | Live — same as test                                              | curl probe    |
-| `pipeline.dev.integratewise.ai`      | **Not deployed** (HTTP 000)                                      | curl probe    |
+| `gateway.dev.spineworkspace.com`       | Live — `/health` 200, protected routes 401                       | curl probe    |
+| `gateway.test.spineworkspace.com`      | Live — `/health` 200, protected routes 401                       | curl probe    |
+| `gateway.spineworkspace.com` (prod)    | **Not deployed** — DNS/connectivity failure (HTTP 000)           | curl probe    |
+| `pipeline.test.spineworkspace.com`     | Live — `/health` 200, `/v1/spine/kpi` 401 without service secret | curl probe    |
+| `pipeline.spineworkspace.com` (prod)   | Live — same as test                                              | curl probe    |
+| `pipeline.dev.spineworkspace.com`      | **Not deployed** (HTTP 000)                                      | curl probe    |
 | spine / govern / hermes / continuity | No public routes — service-bound behind gateway                  | wrangler.toml |
 | `signals.integratewise.com`          | Route defined in wrangler.toml                                   | config        |
-| `twin.{dev,test}.integratewise.ai`   | Routes defined in wrangler.toml                                  | config        |
+| `twin.{dev,test}.spineworkspace.com`   | Routes defined in wrangler.toml                                  | config        |
 
 ## Binding graph (from `wrangler.toml`)
 

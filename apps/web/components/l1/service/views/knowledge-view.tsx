@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import { useState, useMemo } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Card, CardContent } from "@/components/ui/card"
@@ -93,7 +95,7 @@ const iconOptions = [
   { value: "DollarSign", label: "Finance", icon: DollarSign },
   { value: "Award", label: "Award", icon: Award },
   { value: "Megaphone", label: "Marketing", icon: Megaphone },
-  { value: "Linkedin", label: "LinkedIn", icon: LinkedinIcon },
+  { value: "Linkedin", label: "LinkedIn", icon: Linkedin },
   { value: "Rocket", label: "Rocket", icon: Rocket },
   { value: "Workflow", label: "Workflow", icon: Workflow },
   { value: "Briefcase", label: "Business", icon: Briefcase },
@@ -475,7 +477,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
       {starredDocs.length > 0 && (
         <>
           <div className="flex items-center gap-2">
-            <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+            <Star className="h-4 w-4 text-warning fill-yellow-500" />
             <h2 className="text-lg font-semibold text-foreground">Starred</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -563,7 +565,7 @@ export function KnowledgeView({ category }: KnowledgeViewProps) {
                   <div className="flex items-center gap-1">
                     <Button variant="ghost" size="icon" onClick={() => handleToggleStar(selectedDoc)}>
                       {selectedDoc.is_starred ? (
-                        <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                        <Star className="h-4 w-4 text-warning fill-yellow-500" />
                       ) : (
                         <StarOff className="h-4 w-4" />
                       )}

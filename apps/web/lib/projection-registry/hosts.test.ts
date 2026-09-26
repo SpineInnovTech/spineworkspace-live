@@ -8,11 +8,11 @@ import {
 } from "./hosts";
 
 describe("Dual-Domain identification", () => {
-  it("correctly identifies corporate hosts under integratewise.ai", () => {
-    expect(isCorporateHost("integratewise.ai")).toBe(true);
-    expect(isCorporateHost("www.integratewise.ai")).toBe(true);
-    expect(isCorporateHost("security.integratewise.ai")).toBe(true);
-    expect(isCorporateHost("developers.integratewise.ai:443")).toBe(true);
+  it("correctly identifies corporate hosts under spineworkspace.com", () => {
+    expect(isCorporateHost("spineworkspace.com")).toBe(true);
+    expect(isCorporateHost("www.spineworkspace.com")).toBe(true);
+    expect(isCorporateHost("security.spineworkspace.com")).toBe(true);
+    expect(isCorporateHost("developers.spineworkspace.com:443")).toBe(true);
     expect(isCorporateHost("spineworkspace.com")).toBe(false);
   });
 
@@ -21,7 +21,7 @@ describe("Dual-Domain identification", () => {
     expect(isProductHost("auth.spineworkspace.com")).toBe(true);
     expect(isProductHost("sales.spineworkspace.com")).toBe(true);
     expect(isProductHost("console.spineworkspace.com")).toBe(true);
-    expect(isProductHost("integratewise.ai")).toBe(false);
+    expect(isProductHost("spineworkspace.com")).toBe(false);
   });
 });
 
@@ -97,7 +97,7 @@ describe("resolveProjectionFromHost (canonical subdomain = projectionId)", () =>
     expect(resolveProjectionFromHost("auth.spineworkspace.com")).toBeNull();
     expect(resolveProjectionFromHost("activation.spineworkspace.com")).toBeNull();
     expect(resolveProjectionFromHost("console.spineworkspace.com")).toBeNull();
-    expect(resolveProjectionFromHost("security.integratewise.ai")).toBeNull();
+    expect(resolveProjectionFromHost("security.spineworkspace.com")).toBeNull();
     expect(resolveProjectionFromHost("localhost:3000")).toBeNull();
   });
 
@@ -109,12 +109,12 @@ describe("resolveProjectionFromHost (canonical subdomain = projectionId)", () =>
 describe("getUnknownWorkspaceSubdomain", () => {
   it("identifies unregistered workspace subdomains", () => {
     expect(getUnknownWorkspaceSubdomain("unknown.spineworkspace.com")).toBe("unknown");
-    expect(getUnknownWorkspaceSubdomain("hacker.integratewise.ai")).toBe("hacker");
+    expect(getUnknownWorkspaceSubdomain("hacker.spineworkspace.com")).toBe("hacker");
   });
 
   it("ignores apex, reserved, known, and local hosts", () => {
     expect(getUnknownWorkspaceSubdomain("spineworkspace.com")).toBeNull();
-    expect(getUnknownWorkspaceSubdomain("integratewise.ai")).toBeNull();
+    expect(getUnknownWorkspaceSubdomain("spineworkspace.com")).toBeNull();
     expect(getUnknownWorkspaceSubdomain("console.spineworkspace.com")).toBeNull();
     expect(getUnknownWorkspaceSubdomain("activation.spineworkspace.com")).toBeNull();
     expect(getUnknownWorkspaceSubdomain("sales.spineworkspace.com")).toBeNull();

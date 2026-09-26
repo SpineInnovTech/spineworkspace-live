@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import useSWR from "swr"
@@ -37,19 +39,19 @@ const typeIcons: Record<string, any> = {
 }
 
 const statusColors: Record<string, string> = {
-  scheduled: "bg-amber-500/10 text-amber-500 border-amber-500/20",
-  completed: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
-  cancelled: "bg-red-500/10 text-red-500 border-red-500/20",
+  scheduled: "bg-warning/10 text-warning border-warning/20",
+  completed: "bg-success/10 text-success border-emerald-500/20",
+  cancelled: "bg-danger/10 text-danger border-danger/20",
   "no-show": "bg-slate-500/10 text-slate-500 border-slate-500/20",
 }
 
 const typeColors: Record<string, string> = {
   discovery: "bg-purple-500/10 text-purple-400",
-  training: "bg-blue-500/10 text-blue-400",
+  training: "bg-primary/10 text-blue-400",
   advisory: "bg-teal-500/10 text-teal-400",
-  coaching: "bg-amber-500/10 text-amber-400",
+  coaching: "bg-warning/10 text-amber-400",
   review: "bg-slate-500/10 text-slate-400",
-  kickoff: "bg-emerald-500/10 text-emerald-400",
+  kickoff: "bg-success/10 text-emerald-400",
 }
 
 const fetcher = async () => {
@@ -127,8 +129,8 @@ export function SessionsView() {
         </Card>
         <Card className="bg-card">
           <CardContent className="p-4 flex items-center gap-4">
-            <div className="h-12 w-12 rounded-xl bg-amber-500/10 flex items-center justify-center">
-              <Clock className="h-6 w-6 text-amber-500" />
+            <div className="h-12 w-12 rounded-xl bg-warning/10 flex items-center justify-center">
+              <Clock className="h-6 w-6 text-warning" />
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Upcoming</p>
@@ -138,8 +140,8 @@ export function SessionsView() {
         </Card>
         <Card className="bg-card">
           <CardContent className="p-4 flex items-center gap-4">
-            <div className="h-12 w-12 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-              <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+            <div className="h-12 w-12 rounded-xl bg-success/10 flex items-center justify-center">
+              <CheckCircle2 className="h-6 w-6 text-success" />
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Completed</p>
@@ -203,7 +205,7 @@ export function SessionsView() {
           {upcomingSessions && upcomingSessions.length > 0 && (
             <div>
               <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                <Clock className="h-5 w-5 text-amber-500" />
+                <Clock className="h-5 w-5 text-warning" />
                 Upcoming Sessions
               </h3>
               <div className="space-y-3">
@@ -282,7 +284,7 @@ export function SessionsView() {
           {pastSessions && pastSessions.length > 0 && (
             <div>
               <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                <CheckCircle2 className="h-5 w-5 text-success" />
                 Past Sessions
               </h3>
               <div className="space-y-3">
@@ -336,7 +338,7 @@ export function SessionsView() {
                                 </div>
                               )}
                               {pendingActions > 0 && (
-                                <div className="flex items-center gap-1 text-amber-500">
+                                <div className="flex items-center gap-1 text-warning">
                                   <AlertCircle className="h-4 w-4" />
                                   <span className="text-sm">{pendingActions} pending</span>
                                 </div>

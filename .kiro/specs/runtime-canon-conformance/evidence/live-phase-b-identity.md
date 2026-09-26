@@ -15,7 +15,7 @@
 
 | # | Check | Request | Result | Class |
 |---|---|---|---|---|
-| B-1 | Identity resolves deterministically | `POST /api/v1/auth/login` (test+c0@integratewise.ai) | `200` + JWT (381 chars, iss `auth.integratewise.ai`, aud `app.integratewise.ai`, sub `user-cz-test-c0`, tenant `tenant-iw-customer-zero`, role `admin`) | E4 |
+| B-1 | Identity resolves deterministically | `POST /api/v1/auth/login` (test+c0@spineworkspace.com) | `200` + JWT (381 chars, iss `auth.spineworkspace.com`, aud `app.spineworkspace.com`, sub `user-cz-test-c0`, tenant `tenant-iw-customer-zero`, role `admin`) | E4 |
 | B-2 | Tenant/role/grants available | `GET /api/v1/auth/me` + Bearer | `200` → `{user:{id,email,role:admin}, tenant:{id:tenant-iw-customer-zero, plan:enterprise}}` — derived from JWT sub+tenant_id, DB-confirmed | E4 |
 | B-3 | **Header override fails closed (AC3)** | `GET /api/v1/spine/entities` + valid Bearer + `x-tenant-id: tenant-EVIL` | **`403 {"error":"Tenant mismatch"}`** — gateway compares header tenant to JWT tenant and rejects mismatch (index.ts:2141-2148) | E6+E7 |
 | B-4 | Unauthenticated request rejected | `GET /api/v1/connectors/list`, no token | `401 {"error":"Unauthorized: Missing JWT…"}` | E7 |

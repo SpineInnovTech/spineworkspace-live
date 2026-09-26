@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import { useState } from "react"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import useSWR from "swr"
@@ -99,17 +101,17 @@ const fetchLeads = async () => {
 
 const stages = [
   { id: "discovery", label: "Discovery", color: "bg-slate-500", textColor: "text-slate-700", bgLight: "bg-slate-50" },
-  { id: "qualified", label: "Qualified", color: "bg-blue-500", textColor: "text-blue-700", bgLight: "bg-blue-50" },
-  { id: "proposal", label: "Proposal", color: "bg-amber-500", textColor: "text-amber-700", bgLight: "bg-amber-50" },
+  { id: "qualified", label: "Qualified", color: "bg-primary", textColor: "text-primary", bgLight: "bg-blue-50" },
+  { id: "proposal", label: "Proposal", color: "bg-warning", textColor: "text-warning", bgLight: "bg-amber-50" },
   {
     id: "negotiation",
     label: "Negotiation",
-    color: "bg-orange-500",
+    color: "bg-warning",
     textColor: "text-orange-700",
     bgLight: "bg-orange-50",
   },
-  { id: "closed_won", label: "Won", color: "bg-green-500", textColor: "text-green-700", bgLight: "bg-green-50" },
-  { id: "closed_lost", label: "Lost", color: "bg-red-500", textColor: "text-red-700", bgLight: "bg-red-50" },
+  { id: "closed_won", label: "Won", color: "bg-success", textColor: "text-success", bgLight: "bg-green-50" },
+  { id: "closed_lost", label: "Lost", color: "bg-danger", textColor: "text-danger", bgLight: "bg-red-50" },
 ]
 
 const formatCurrency = (value: number, currency = "INR") => {
@@ -393,7 +395,7 @@ export function SalesHubView() {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-blue-50 rounded-lg">
-                <Target className="h-5 w-5 text-blue-600" />
+                <Target className="h-5 w-5 text-primary" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-foreground">{formatCurrency(stats.totalPipeline)}</p>
@@ -406,7 +408,7 @@ export function SalesHubView() {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-green-50 rounded-lg">
-                <CheckCircle2 className="h-5 w-5 text-green-600" />
+                <CheckCircle2 className="h-5 w-5 text-success" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-foreground">{formatCurrency(stats.wonDeals)}</p>
@@ -419,7 +421,7 @@ export function SalesHubView() {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-amber-50 rounded-lg">
-                <Clock className="h-5 w-5 text-amber-600" />
+                <Clock className="h-5 w-5 text-warning" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-foreground">{stats.activeDeals}</p>
@@ -432,7 +434,7 @@ export function SalesHubView() {
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-emerald-50 rounded-lg">
-                <TrendingUp className="h-5 w-5 text-emerald-600" />
+                <TrendingUp className="h-5 w-5 text-success" />
               </div>
               <div>
                 <p className="text-2xl font-bold text-foreground">{winRate}%</p>

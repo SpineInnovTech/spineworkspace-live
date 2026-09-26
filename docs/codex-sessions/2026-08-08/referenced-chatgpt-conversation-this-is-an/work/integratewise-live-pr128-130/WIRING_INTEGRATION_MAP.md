@@ -153,7 +153,7 @@ backend over HTTP using `VITE_API_BASE_URL`.
 | `\|\| ""` (same-origin)                                | 6           | calls `/(path)` on the static-asset origin — no backend there |
 | `\|\| "http://localhost:8786"`                         | 5           | hardcoded to a local dev worker — dead in prod                |
 | `\|\| "/api/v1"`                                       | 1           | same-origin relative                                          |
-| `\|\| "https://gateway.integratewise.ai"`              | 2           | the only prod-correct fallback                                |
+| `\|\| "https://gateway.spineworkspace.com"`              | 2           | the only prod-correct fallback                                |
 | bare `import.meta.env.VITE_API_BASE_URL` (no fallback) | several     | `undefined` → `undefined/path`                                |
 
 A canonical helper exists (`apps/web/src/lib/api.ts`,
@@ -161,7 +161,7 @@ A canonical helper exists (`apps/web/src/lib/api.ts`,
 is **not** the single source most components use. Examples of the drift:
 
 - `src/api/workspace-api.ts:112` → `|| "/api/v1"`
-- `src/components/core/auth/auth-provider.tsx:69,198` → `|| ""` then `API_BASE || "https://gateway.integratewise.ai"`
+- `src/components/core/auth/auth-provider.tsx:69,198` → `|| ""` then `API_BASE || "https://gateway.spineworkspace.com"`
 - `src/hooks/use-twin-chat.ts:23` and `src/components/l1/twin/twin-workbench.tsx:79` → `|| "http://localhost:8786"`
 - `src/hooks/useSchemaDashboard.ts:83` → bare `${VITE_API_BASE_URL}/bff/v1/dashboard` (breaks if unset)
 

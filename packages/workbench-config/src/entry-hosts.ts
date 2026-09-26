@@ -10,10 +10,10 @@
 
 import type { ProjectionId } from "./types";
 
-/** Primary product root domain. */
-export const ENTRY_ROOT_DOMAIN = "integratewise.ai";
+/** Primary product domain. */
+export const ENTRY_ROOT_DOMAIN = "spineworkspace.com";
 
-/** Legacy operational root domain, still referenced by projection tooling. */
+/** Company presence domain — not a product entry surface. */
 export const LEGACY_ENTRY_ROOT_DOMAIN = "spineworkspace.com";
 
 export const ENTRY_ROOT_DOMAINS = [ENTRY_ROOT_DOMAIN, LEGACY_ENTRY_ROOT_DOMAIN] as const;
@@ -167,12 +167,12 @@ export function isValidTenantSlugHint(value: string): boolean {
  * Parse a browser entry hostname into a non-authoritative landing hint.
  *
  * Recognized shapes:
- *   integratewise.ai                    → canonical
- *   app.integratewise.ai                → canonical (reserved label)
- *   sales.integratewise.ai              → projection
- *   acme--sales.integratewise.ai        → tenant-projection
+ *   spineworkspace.com                    → canonical
+ *   app.spineworkspace.com                → canonical (reserved label)
+ *   sales.spineworkspace.com              → projection
+ *   acme--sales.spineworkspace.com        → tenant-projection
  *   localhost:3000 / *.vercel.app       → preview
- *   sales.acme.integratewise.ai         → invalid (deep host)
+ *   sales.acme.spineworkspace.com         → invalid (deep host)
  *   sales.evil.example                  → invalid (foreign root)
  */
 export function parseEntryHostname(input: string): EntryHost {

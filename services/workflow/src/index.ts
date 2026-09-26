@@ -1879,7 +1879,7 @@ async function getGoalsAndMetrics(env: Env, tenantId: string): Promise<Response>
   }
 }
 
-const DEFAULT_LIBRARY_BASE = "https://integratewise.ai";
+const DEFAULT_LIBRARY_BASE = "https://spineworkspace.com";
 
 /** No-Hallucination Library: return discovery and grounding file URLs for AI context. */
 function getAIContextUrls(env: Env): Response {

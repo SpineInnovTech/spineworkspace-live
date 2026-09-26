@@ -76,7 +76,7 @@ unset CLOUDFLARE_API_TOKEN
 
 # Verify OAuth session is active
 wrangler whoami
-# Should show: connect@integratewise.ai (Account: IntegrateWise)
+# Should show: connect@spineworkspace.com (Account: IntegrateWise)
 
 # Deploy Phase 1 changes (dev environment = no --env flag)
 wrangler deploy services/connector-sync

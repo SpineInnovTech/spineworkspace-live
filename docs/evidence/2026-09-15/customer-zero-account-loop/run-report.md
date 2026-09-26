@@ -8,7 +8,7 @@ on live test infrastructure.
 ## Trigger path exercised
 
 ```
-POST gateway.test.integratewise.ai/webhooks/salesforce?tenantId=iw-customer-zero
+POST gateway.test.spineworkspace.com/webhooks/salesforce?tenantId=iw-customer-zero
   → webhook-ingress-test (HMAC verified; enqueues {stage:"analyze"})
   → pipeline-process-test queue → pipeline-test normalizer S1–S8
   → sectorize: D1 grow_data upsert (acct_demo_001)

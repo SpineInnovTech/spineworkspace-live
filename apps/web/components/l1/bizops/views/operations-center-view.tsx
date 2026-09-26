@@ -42,13 +42,13 @@ export function OperationsCenterView() {
     limit: 200,
   });
 
-  const workflows = batch.workflow ?? [];
-  const processes = batch.process ?? [];
-  const resources = batch.resource_allocation ?? [];
-  const opsMetrics = batch.ops_metric ?? [];
-  const vendors = batch.vendor ?? [];
-  const initiatives = batch.cross_dept_initiative ?? [];
-  const projects = batch.project ?? [];
+  const workflows = (batch.workflow ?? []) as any[];
+  const processes = (batch.process ?? []) as any[];
+  const resources = (batch.resource_allocation ?? []) as any[];
+  const opsMetrics = (batch.ops_metric ?? []) as any[];
+  const vendors = (batch.vendor ?? []) as any[];
+  const initiatives = (batch.cross_dept_initiative ?? []) as any[];
+  const projects = (batch.project ?? []) as any[];
 
   const runningWorkflows = workflows.filter(
     (w: any) => w.status === "active" || w.status === "running" || w.status === "enabled"
@@ -60,7 +60,7 @@ export function OperationsCenterView() {
     (p: any) => p.status === "active" || p.status === "in_progress" || p.status === "on_track"
   );
 
-  const avgUtilization = resources.length
+  const avgUtilization: number = resources.length
     ? Math.round(
         resources.reduce(
           (s: number, r: any) => s + (r.utilization || r.allocation_percent || 0),

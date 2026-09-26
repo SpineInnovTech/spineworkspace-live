@@ -149,4 +149,4 @@ Revenue target: $13.5K MRR by week 16
 - "Stop being the Human API."
 - "Enter the workspace to break your chaos."
 - [Book a Demo] — founder-led onboarding in the current phase
-- Contact: integratewise.ai
+- Contact: spineworkspace.com

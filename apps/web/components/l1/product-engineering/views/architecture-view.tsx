@@ -42,14 +42,14 @@ export function ArchitectureView() {
       <div className="space-y-6">
         {/* Layer 1: Frontend */}
         <Card
-          className={`border-2 transition-all cursor-pointer ${activeLayer === "frontend" ? "border-blue-500 bg-blue-500/5" : "border-blue-500/30 hover:border-blue-500/60"}`}
+          className={`border-2 transition-all cursor-pointer ${activeLayer === "frontend" ? "border-primary bg-primary/5" : "border-primary/30 hover:border-primary/60"}`}
           onClick={() => setActiveLayer(activeLayer === "frontend" ? null : "frontend")}
         >
           <CardHeader className="pb-2">
             <div className="flex items-center gap-2">
-              <Monitor className="h-5 w-5 text-blue-500" />
+              <Monitor className="h-5 w-5 text-primary" />
               <CardTitle className="text-lg">Frontend Layer</CardTitle>
-              <Badge variant="outline" className="ml-auto bg-blue-500/10 text-blue-600 border-blue-500/30">
+              <Badge variant="outline" className="ml-auto bg-primary/10 text-primary border-primary/30">
                 Next.js App Router
               </Badge>
             </div>
@@ -65,9 +65,9 @@ export function ArchitectureView() {
               ].map((item, i) => (
                 <div
                   key={i}
-                  className="flex items-center gap-2 p-3 rounded-lg bg-blue-500/10 border border-blue-500/20"
+                  className="flex items-center gap-2 p-3 rounded-lg bg-primary/10 border border-primary/20"
                 >
-                  <item.icon className="h-4 w-4 text-blue-600" />
+                  <item.icon className="h-4 w-4 text-primary" />
                   <div>
                     <p className="text-sm font-medium">{item.name}</p>
                     <p className="text-xs text-muted-foreground">{item.path}</p>
@@ -94,14 +94,14 @@ export function ArchitectureView() {
 
         {/* Layer 2: Backend APIs */}
         <Card
-          className={`border-2 transition-all cursor-pointer ${activeLayer === "backend" ? "border-green-500 bg-green-500/5" : "border-green-500/30 hover:border-green-500/60"}`}
+          className={`border-2 transition-all cursor-pointer ${activeLayer === "backend" ? "border-success bg-success/5" : "border-success/30 hover:border-success/60"}`}
           onClick={() => setActiveLayer(activeLayer === "backend" ? null : "backend")}
         >
           <CardHeader className="pb-2">
             <div className="flex items-center gap-2">
-              <Server className="h-5 w-5 text-green-500" />
+              <Server className="h-5 w-5 text-success" />
               <CardTitle className="text-lg">Backend API Layer</CardTitle>
-              <Badge variant="outline" className="ml-auto bg-green-500/10 text-green-600 border-green-500/30">
+              <Badge variant="outline" className="ml-auto bg-success/10 text-success border-success/30">
                 Route Handlers
               </Badge>
             </div>
@@ -110,7 +110,7 @@ export function ArchitectureView() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Cron Jobs */}
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm font-medium text-green-600">
+                <div className="flex items-center gap-2 text-sm font-medium text-success">
                   <Clock className="h-4 w-4" />
                   Scheduled Jobs
                 </div>
@@ -119,8 +119,8 @@ export function ArchitectureView() {
                     { path: "/api/cron/hourly-insights", desc: "AI Webhook Reports" },
                     { path: "/api/cron/daily-insights", desc: "Daily Summaries" },
                   ].map((item, i) => (
-                    <div key={i} className="p-2 rounded bg-green-500/10 border border-green-500/20 text-xs">
-                      <code className="text-green-700">{item.path}</code>
+                    <div key={i} className="p-2 rounded bg-success/10 border border-success/20 text-xs">
+                      <code className="text-success">{item.path}</code>
                       <p className="text-muted-foreground mt-0.5">{item.desc}</p>
                     </div>
                   ))}
@@ -129,7 +129,7 @@ export function ArchitectureView() {
 
               {/* Webhooks */}
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm font-medium text-green-600">
+                <div className="flex items-center gap-2 text-sm font-medium text-success">
                   <Webhook className="h-4 w-4" />
                   Webhook Handlers
                 </div>
@@ -140,8 +140,8 @@ export function ArchitectureView() {
                     { path: "/api/webhooks/hubspot", desc: "HubSpot CRM" },
                     { path: "/api/webhooks/brainstorm", desc: "Brainstorm Sync" },
                   ].map((item, i) => (
-                    <div key={i} className="p-2 rounded bg-green-500/10 border border-green-500/20 text-xs">
-                      <code className="text-green-700">{item.path}</code>
+                    <div key={i} className="p-2 rounded bg-success/10 border border-success/20 text-xs">
+                      <code className="text-success">{item.path}</code>
                       <p className="text-muted-foreground mt-0.5">{item.desc}</p>
                     </div>
                   ))}
@@ -150,7 +150,7 @@ export function ArchitectureView() {
 
               {/* Sync APIs */}
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm font-medium text-green-600">
+                <div className="flex items-center gap-2 text-sm font-medium text-success">
                   <RefreshCw className="h-4 w-4" />
                   Sync & Analysis
                 </div>
@@ -161,8 +161,8 @@ export function ArchitectureView() {
                     { path: "/api/brainstorm/execute", desc: "Action Execution" },
                     { path: "/api/website/track", desc: "Visitor Tracking" },
                   ].map((item, i) => (
-                    <div key={i} className="p-2 rounded bg-green-500/10 border border-green-500/20 text-xs">
-                      <code className="text-green-700">{item.path}</code>
+                    <div key={i} className="p-2 rounded bg-success/10 border border-success/20 text-xs">
+                      <code className="text-success">{item.path}</code>
                       <p className="text-muted-foreground mt-0.5">{item.desc}</p>
                     </div>
                   ))}
@@ -202,7 +202,7 @@ export function ArchitectureView() {
               {/* AI */}
               <div className="p-3 rounded-lg bg-purple-500/10 border border-purple-500/20">
                 <div className="flex items-center gap-2 mb-2">
-                  <Brain className="h-4 w-4 text-purple-600" />
+                  <Brain className="h-4 w-4 text-primary" />
                   <span className="text-sm font-medium">AI Intelligence</span>
                 </div>
                 <div className="flex gap-2">
@@ -218,7 +218,7 @@ export function ArchitectureView() {
               {/* CRM */}
               <div className="p-3 rounded-lg bg-purple-500/10 border border-purple-500/20">
                 <div className="flex items-center gap-2 mb-2">
-                  <Users className="h-4 w-4 text-purple-600" />
+                  <Users className="h-4 w-4 text-primary" />
                   <span className="text-sm font-medium">CRM & Marketing</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -237,7 +237,7 @@ export function ArchitectureView() {
               {/* Communication */}
               <div className="p-3 rounded-lg bg-purple-500/10 border border-purple-500/20">
                 <div className="flex items-center gap-2 mb-2">
-                  <MessageSquare className="h-4 w-4 text-purple-600" />
+                  <MessageSquare className="h-4 w-4 text-primary" />
                   <span className="text-sm font-medium">Communication</span>
                 </div>
                 <div className="flex gap-2">
@@ -253,7 +253,7 @@ export function ArchitectureView() {
               {/* Productivity */}
               <div className="p-3 rounded-lg bg-purple-500/10 border border-purple-500/20">
                 <div className="flex items-center gap-2 mb-2">
-                  <Zap className="h-4 w-4 text-purple-600" />
+                  <Zap className="h-4 w-4 text-primary" />
                   <span className="text-sm font-medium">Productivity</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -273,23 +273,23 @@ export function ArchitectureView() {
 
           {/* Database */}
           <Card
-            className={`border-2 transition-all cursor-pointer ${activeLayer === "database" ? "border-amber-500 bg-amber-500/5" : "border-amber-500/30 hover:border-amber-500/60"}`}
+            className={`border-2 transition-all cursor-pointer ${activeLayer === "database" ? "border-warning bg-warning/5" : "border-warning/30 hover:border-warning/60"}`}
             onClick={() => setActiveLayer(activeLayer === "database" ? null : "database")}
           >
             <CardHeader className="pb-2">
               <div className="flex items-center gap-2">
-                <Database className="h-5 w-5 text-amber-500" />
+                <Database className="h-5 w-5 text-warning" />
                 <CardTitle className="text-lg">Database Layer</CardTitle>
-                <Badge variant="outline" className="ml-auto bg-amber-500/10 text-amber-600 border-amber-500/30">
+                <Badge variant="outline" className="ml-auto bg-warning/10 text-warning border-warning/30">
                   Supabase PostgreSQL
                 </Badge>
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
               {/* Strategic */}
-              <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+              <div className="p-3 rounded-lg bg-warning/10 border border-warning/20">
                 <div className="flex items-center gap-2 mb-2">
-                  <Target className="h-4 w-4 text-amber-600" />
+                  <Target className="h-4 w-4 text-warning" />
                   <span className="text-sm font-medium">Strategic</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
@@ -301,9 +301,9 @@ export function ArchitectureView() {
               </div>
 
               {/* CRM & Sales */}
-              <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+              <div className="p-3 rounded-lg bg-warning/10 border border-warning/20">
                 <div className="flex items-center gap-2 mb-2">
-                  <Users className="h-4 w-4 text-amber-600" />
+                  <Users className="h-4 w-4 text-warning" />
                   <span className="text-sm font-medium">CRM & Sales</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
@@ -315,9 +315,9 @@ export function ArchitectureView() {
               </div>
 
               {/* Content & Knowledge */}
-              <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+              <div className="p-3 rounded-lg bg-warning/10 border border-warning/20">
                 <div className="flex items-center gap-2 mb-2">
-                  <FileText className="h-4 w-4 text-amber-600" />
+                  <FileText className="h-4 w-4 text-warning" />
                   <span className="text-sm font-medium">Content & Knowledge</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
@@ -329,9 +329,9 @@ export function ArchitectureView() {
               </div>
 
               {/* Website */}
-              <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+              <div className="p-3 rounded-lg bg-warning/10 border border-warning/20">
                 <div className="flex items-center gap-2 mb-2">
-                  <Globe className="h-4 w-4 text-amber-600" />
+                  <Globe className="h-4 w-4 text-warning" />
                   <span className="text-sm font-medium">Website & Analytics</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 text-xs text-muted-foreground">
@@ -358,10 +358,10 @@ export function ArchitectureView() {
               {/* Main Flow */}
               <div className="flex flex-col md:flex-row items-center justify-between gap-4">
                 {[
-                  { icon: Globe, label: "Website Visitors", color: "bg-blue-500" },
+                  { icon: Globe, label: "Website Visitors", color: "bg-primary" },
                   { icon: Brain, label: "AI Analysis", color: "bg-purple-500" },
-                  { icon: Users, label: "CRM/Leads", color: "bg-green-500" },
-                  { icon: TrendingUp, label: "Sales Pipeline", color: "bg-amber-500" },
+                  { icon: Users, label: "CRM/Leads", color: "bg-success" },
+                  { icon: TrendingUp, label: "Sales Pipeline", color: "bg-warning" },
                   { icon: BarChart3, label: "ROI Tracking", color: "bg-cyan-500" },
                 ].map((item, i, arr) => (
                   <div key={i} className="flex items-center gap-3">
@@ -397,11 +397,11 @@ export function ArchitectureView() {
         {/* Legend */}
         <div className="flex flex-wrap justify-center gap-4 text-sm">
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded bg-blue-500"></div>
+            <div className="w-3 h-3 rounded bg-primary"></div>
             <span>Frontend</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded bg-green-500"></div>
+            <div className="w-3 h-3 rounded bg-success"></div>
             <span>Backend APIs</span>
           </div>
           <div className="flex items-center gap-2">
@@ -409,7 +409,7 @@ export function ArchitectureView() {
             <span>External Services</span>
           </div>
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded bg-amber-500"></div>
+            <div className="w-3 h-3 rounded bg-warning"></div>
             <span>Database</span>
           </div>
           <div className="flex items-center gap-2">

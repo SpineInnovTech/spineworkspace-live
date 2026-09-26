@@ -73,7 +73,7 @@ inputs → `approved`; raw sessions → `staging`.
 - **Remote D1/API inspection** — `CLOUDFLARE_API_TOKEN` lacks D1-read and
   some deploy scopes; wrangler OAuth fallback works for deploys.
 - **`workers.dev` parity** disabled — tokens lack subdomain permission;
-  custom domain `pipeline.test.integratewise.ai` covers verification.
+  custom domain `pipeline.test.spineworkspace.com` covers verification.
 - Deployed-worker exercise of `/v1/memory/promotion/*` pending the real
   `SERVICE_SECRET` (repo values are placeholders; callers use service
   bindings). Local dev + real-SQL tests exercised identical paths.

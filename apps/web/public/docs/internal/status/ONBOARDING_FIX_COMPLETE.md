@@ -68,7 +68,7 @@ All systems operational:
 ### 1. Normal Flow (Happy Path)
 
 ```bash
-# Navigate to: https://app.integratewise.ai
+# Navigate to: https://app.spineworkspace.com
 # Sign up or log in
 # Complete onboarding steps 1-3
 # At Step 4 (Connectors), verify:
@@ -131,7 +131,7 @@ wrangler deploy --env production
 ./scripts/diagnose-onboarding-connectors.sh
 
 # Manual test with curl (requires JWT)
-curl https://gateway.integratewise.ai/api/v1/workspace/connectors \
+curl https://gateway.spineworkspace.com/api/v1/workspace/connectors \
   -H "Authorization: Bearer <JWT>" \
   -H "x-tenant-id: <TENANT_ID>"
 ```
@@ -192,12 +192,12 @@ curl https://gateway.integratewise.ai/api/v1/workspace/connectors \
 
    ```bash
    # Primary endpoint
-   curl https://gateway.integratewise.ai/api/v1/workspace/connectors \
+   curl https://gateway.spineworkspace.com/api/v1/workspace/connectors \
      -H "Authorization: Bearer <JWT>" \
      -H "x-tenant-id: <TENANT_ID>"
 
    # Fallback endpoint
-   curl https://gateway.integratewise.ai/api/v1/connectors/catalog \
+   curl https://gateway.spineworkspace.com/api/v1/connectors/catalog \
      -H "Authorization: Bearer <JWT>" \
      -H "x-tenant-id: <TENANT_ID>"
    ```

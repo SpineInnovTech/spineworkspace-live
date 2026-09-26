@@ -165,13 +165,13 @@ dedicated pass, not opportunistic. **Status: Pending.**
    dedicated TS-upgrade workstream. **Status: Pending.**
 
 5. **DNS/deploy-surface anomalies (zone exports 2026-09-17)** —
-   `omniroute.integratewise.ai.spineworkspace.com` is a nested record inside
+   `omniroute.spineworkspace.com.spineworkspace.com` is a nested record inside
    the `spineworkspace.com` zone pointing at the OmniRoute tunnel —
    probable zone error requiring Cloudflare-side cleanup (outside this
    repo). `auth`, `connector`, `mcp`, `marketplace`, `admin`, and internal
    labels have no explicit `spineworkspace.com` record and fall through to
    the Vercel wildcard → web app; `auth` is provisioned on
-   `integratewise.ai`, the rest are unprovisioned at DNS level. Deploy
+   `spineworkspace.com`, the rest are unprovisioned at DNS level. Deploy
    scripts `deploy-rc1.sh` / `pre-deploy-verify.sh` referenced a
    nonexistent `tests/doctrine/` directory (removed 2026-09-18); all other
    referenced paths verified present (2026-09-18 static check: three

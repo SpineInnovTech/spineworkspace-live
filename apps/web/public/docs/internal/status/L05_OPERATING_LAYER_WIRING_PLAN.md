@@ -457,7 +457,7 @@ wrangler queues consumer list intelligence-act
 ### Test Webhook Flow
 
 ```bash
-curl -X POST 'https://ingress.dev.integratewise.ai/webhooks/nango' \
+curl -X POST 'https://ingress.dev.spineworkspace.com/webhooks/nango' \
   -H 'Content-Type: application/json' \
   -d '{"type":"sync.success","connectionId":"iw-customer-zero","provider":"hubspot"}'
 ```

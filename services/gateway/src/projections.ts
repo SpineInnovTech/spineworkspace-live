@@ -25,6 +25,7 @@ import {
   type ProjectionManifest,
 } from "../../../apps/web/lib/projection-registry/registry";
 import type { Env } from "./index";
+import { createHyperdriveSpineEntityReader } from "./spine-postgres";
 import {
   EXPLICIT_VIEW_POLICY_REFERENCES,
   type ExplicitViewPolicyReference,
@@ -333,11 +334,21 @@ const EXPLICIT_PROJECTION_ROLE_RULES = {
  * second host or view catalogue.
  */
 const projectionManifestSource: ProjectionManifestSource = {
-  resolveProjectionId(hostname) {
-    if (!hostname.endsWith(".spineworkspace.com")) return null;
-    const subdomain = hostname.slice(0, -".spineworkspace.com".length);
-    if (!subdomain || subdomain.includes(".")) return null;
-    return HOST_TO_PROJECTION[subdomain] ?? null;
+  resolveProjectionId(hostname, explicitProjectionId?: string) {
+    // 1. Explicit projection ID (highest priority)
+    if (explicitProjectionId && (PROJECTION_REGISTRY as Record<string, unknown>)[explicitProjectionId]) {
+      return explicitProjectionId;
+    }
+    // 2. Hostname-based resolution (spineworkspace.com subdomains)
+    if (hostname && hostname.endsWith(".spineworkspace.com")) {
+      const subdomain = hostname.slice(0, -".spineworkspace.com".length);
+      if (subdomain && !subdomain.includes(".")) {
+        const fromHost = HOST_TO_PROJECTION[subdomain];
+        if (fromHost) return fromHost;
+      }
+    }
+    // 3. No match
+    return null;
   },
   getProjection(projectionId) {
     return adaptRegistryProjection(
@@ -404,7 +415,12 @@ function isDeclaredPolicyConsistent(
 }
 
 function getEngine(env: Env): ProjectionEngine {
-  return new ProjectionEngine(env, projectionManifestSource);
+  // Inject the pooled Spine reader (Hyperdrive → Neon over TCP) so the shared
+  // projection-engine package stays free of any DB driver dependency.
+  const engineEnv = env.HYPERDRIVE
+    ? { ...env, SPINE_ENTITY_READER: createHyperdriveSpineEntityReader(env.HYPERDRIVE) }
+    : env;
+  return new ProjectionEngine(engineEnv, projectionManifestSource);
 }
 
 /** Route /api/v1/projections/* after Gateway authentication has completed. */
@@ -420,7 +436,9 @@ export async function routeProjectionRequest(
   const url = new URL(request.url);
   const path = url.pathname.replace("/api/v1/projections", "");
   const requestedViewPath = url.searchParams.get("view") ?? "";
-  const projectionRequest = buildProjectionRequest(authenticated, requestedViewPath);
+  // Explicit projection ID from query parameter (passed by web app)
+  const explicitProjection = url.searchParams.get("projection") ?? undefined;
+  const projectionRequest = buildProjectionRequest(authenticated, requestedViewPath, explicitProjection);
   const authority = toProfileAuthority(authenticated);
   const engine = getEngine(env);
 
@@ -500,13 +518,22 @@ function projectionCompositionErrorResponse(error: ProjectionCompositionError): 
 
 function buildProjectionRequest(
   authenticated: AuthenticatedProjectionContext,
-  requestedViewPath: string
+  requestedViewPath: string,
+  explicitProjection?: string
 ): ProjectionRequest {
+  // When an explicit projection ID is provided (from /workspace/work/{projection}/{view}),
+  // synthesize a hostname that the resolver can map to the right projection.
+  // This allows local dev (localhost) to resolve projections that normally
+  // require *.spineworkspace.com hostnames.
+  const hostname = explicitProjection
+    ? `${explicitProjection}.spineworkspace.com`
+    : authenticated.hostname;
+
   return {
     tenantId: authenticated.tenantId,
     workspaceId: authenticated.workspaceId,
     principalId: authenticated.principalId,
-    hostname: authenticated.hostname,
+    hostname,
     roleIds: [...authenticated.roleIds],
     departmentIds: [...authenticated.departmentIds],
     industryId: authenticated.industryId,

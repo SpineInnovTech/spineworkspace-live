@@ -10,7 +10,7 @@ compatibility_flags = ["nodejs_compat"]
 [env.production]
 name = "integratewise-webhooks"
 routes = [
-  { pattern = "webhooks.integratewise.ai/*", zone_name = "integratewise.ai" }
+  { pattern = "webhooks.spineworkspace.com/*", zone_name = "spineworkspace.com" }
 ]
 
 [env.production.vars]
@@ -22,7 +22,7 @@ ENVIRONMENT = "production"
 [env.staging]
 name = "integratewise-webhooks-staging"
 routes = [
-  { pattern = "webhooks-staging.integratewise.ai/*", zone_name = "integratewise.ai" }
+  { pattern = "webhooks-staging.spineworkspace.com/*", zone_name = "spineworkspace.com" }
 ]
 
 [env.staging.vars]

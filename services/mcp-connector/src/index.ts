@@ -427,7 +427,7 @@ app.get("/health", (c) => {
     timestamp: new Date().toISOString(),
     features: ["active-work-context", "bounded-context-projection", "governed-spine-promotion"],
     tools: {
-      count: 19,
+      count: 24,
       names: [
         "get_my_continuity",
         "get_active_context",
@@ -448,6 +448,11 @@ app.get("/health", (c) => {
         "get_action_plan",
         "approve_action",
         "store_in_spine",
+        "get_goals",
+        "get_kpis",
+        "get_signals",
+        "get_work",
+        "get_evidence",
       ],
     },
   });
@@ -1293,7 +1298,7 @@ async function handleMcpEndpoint(c: any): Promise<Response> {
   return handleMcpRequest(c.req.raw, server);
 }
 
-// Mount MCP at root (POST /) — clients use https://mcp.integratewise.ai (OAuth issuer: https://auth.integratewise.ai)
+// Mount MCP at root (POST /) — clients use https://mcp.spineworkspace.com (OAuth issuer: https://auth.spineworkspace.com)
 app.post("/", handleMcpEndpoint);
 
 // SSE Transport — for clients that don't support HTTP Streamable (e.g., Notion)

@@ -76,14 +76,14 @@ function iwBridgeServer(bridgePath: string): McpServer {
     name: "IntegrateWise MCP Bridge",
     description:
       "stdio bridge to the IntegrateWise cloud MCP server. Handles OAuth client_credentials, " +
-      "token refresh, and transparent JSON-RPC forwarding to https://mcp.integratewise.ai.",
+      "token refresh, and transparent JSON-RPC forwarding to https://mcp.spineworkspace.com.",
     category: "integratewise",
     transport: {
       type: "stdio",
       command: "node",
       args: [bridgePath],
       env: {
-        INTEGRATEWISE_MCP_URL: "https://mcp.integratewise.ai",
+        INTEGRATEWISE_MCP_URL: "https://mcp.spineworkspace.com",
         INTEGRATEWISE_TENANT_ID: "iw-customer-zero",
         INTEGRATEWISE_ORGANIZATION_ID: "integratewise",
         INTEGRATEWISE_CLIENT_ID: "iw-customer-zero",
@@ -387,8 +387,8 @@ const POOL_SERVERS: Omit<McpServer, "profiles">[] = [
       command: "uvx",
       args: ["awslabs.openapi-mcp-server@latest"],
       env: {
-        OPENAPI_SPEC_URL: "https://api.integratewise.ai/openapi.json",
-        API_BASE_URL: "https://api.integratewise.ai",
+        OPENAPI_SPEC_URL: "https://api.spineworkspace.com/openapi.json",
+        API_BASE_URL: "https://api.spineworkspace.com",
         CUS0_TENANT_ID: "iw-customer-zero",
         CUS0_ORGANIZATION_ID: "integratewise",
       },

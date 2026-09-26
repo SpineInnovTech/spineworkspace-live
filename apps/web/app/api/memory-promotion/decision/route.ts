@@ -9,7 +9,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 
-const PIPELINE_URL = process.env.PIPELINE_URL || "https://pipeline.test.integratewise.ai";
+const PIPELINE_URL = process.env.PIPELINE_URL || "https://pipeline.test.spineworkspace.com";
 const DEFAULT_TENANT = process.env.NEXT_PUBLIC_TENANT_ID || "iw-customer-zero";
 
 async function getReviewerId(): Promise<string | null> {

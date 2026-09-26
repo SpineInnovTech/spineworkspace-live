@@ -52,7 +52,7 @@ export function StrategyLeadershipView() {
 
   const avgOkrProgress = okrs.length
     ? Math.round(
-        okrs.reduce((s: number, o: any) => s + (o.progress || o.progress_percent || 0), 0) /
+        okrs.reduce((s: number, o: any) => s + (o.progress || o.progress_percent || 0), 0) as number /
           okrs.length
       )
     : 0;

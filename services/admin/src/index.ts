@@ -961,7 +961,7 @@ app.get("/v1/workers/:workerName", async (c) => {
   const details = {
     name: workerName,
     status: "healthy",
-    url: `${workerName}.dev.integratewise.ai`,
+    url: `${workerName}.dev.spineworkspace.com`,
 
     // Metrics (last 24h)
     metrics: {
@@ -991,13 +991,13 @@ app.get("/v1/workers/:workerName", async (c) => {
     deployments: [
       {
         version: "2026-06-09T14:30:00Z",
-        deployed_by: "connect@integratewise.ai",
+        deployed_by: "connect@spineworkspace.com",
         status: "active",
         deployed_at: "2026-06-09T14:30:00Z",
       },
       {
         version: "2026-06-08T10:15:00Z",
-        deployed_by: "connect@integratewise.ai",
+        deployed_by: "connect@spineworkspace.com",
         status: "superseded",
         deployed_at: "2026-06-08T10:15:00Z",
       },

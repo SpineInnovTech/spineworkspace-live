@@ -14,6 +14,7 @@
 
 import { redirect } from "next/navigation";
 import { OnboardingContainer } from "@/components/onboarding/onboarding-container";
+import { DiscoverOnboarding } from "@/components/onboarding/discover-onboarding";
 import { onboardingStepForRoute } from "@/lib/onboarding/routes";
 import { ONBOARDING_ROUTE_SEGMENTS } from "@/lib/onboarding/routes";
 import { onboardingStepMeta } from "@/lib/onboarding/steps";
@@ -90,7 +91,12 @@ export default async function OnboardingStepPage({
     redirect("/onboarding/welcome");
   }
 
-  // In demo mode, use demo values. With Descope, use real identity.
+  // Welcome step: discovery-only onboarding (explore existing environment)
+  if (step === "welcome") {
+    return <DiscoverOnboarding nextPath={sanitizedNext(query.next)} />;
+  }
+
+  // Legacy multi-step onboarding for other steps
   const authUser = await getAuthenticatedUser();
 
   const container = (
@@ -107,7 +113,7 @@ export default async function OnboardingStepPage({
   if (isDemoMode) {
     return (
       <div>
-        <div className="fixed top-0 left-0 right-0 z-50 bg-amber-500/15 px-4 py-1.5 text-center text-xs text-amber-600 dark:text-amber-400">
+        <div className="fixed top-0 left-0 right-0 z-50 bg-warning/15 px-4 py-1.5 text-center text-xs text-warning dark:text-warning">
           Demo mode — progress is stored locally until identity integration lands.
         </div>
         <div className="pt-8">{container}</div>

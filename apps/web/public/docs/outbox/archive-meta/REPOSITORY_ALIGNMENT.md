@@ -49,7 +49,7 @@ Moved all phase completion docs, architecture variants, deployment guides, and s
 ### Desktop App (`apps/desktop` — `@integratewise/desktop`)
 
 - **Type:** Electron shell wrapping web app
-- **Renderer:** Loads web app from `http://localhost:3000` (dev) or `https://app.integratewise.ai` (prod)
+- **Renderer:** Loads web app from `http://localhost:3000` (dev) or `https://app.spineworkspace.com` (prod)
 - **Backend Contract:** Inherits web app's Gateway calls automatically
 - **Status:** ✅ Thin shell, automatically receives all web app functionality
 

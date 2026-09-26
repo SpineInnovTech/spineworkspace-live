@@ -259,7 +259,7 @@ function ChatMessage({
             </div>
             <div className="text-xs text-muted-foreground">{action.description}</div>
             <div className="mt-2 pt-2 border-t border-primary/10 flex items-center justify-between text-xs font-medium">
-              <span className="text-amber-600 flex items-center gap-1">
+              <span className="text-warning flex items-center gap-1">
                 <CornerDownLeft className="h-3 w-3" />
                 {action.status}
               </span>

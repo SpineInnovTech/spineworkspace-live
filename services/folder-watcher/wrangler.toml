@@ -38,7 +38,7 @@ name = "folder-watcher-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [[env.test.routes]]
-pattern = "watcher.test.integratewise.ai"
+pattern = "watcher.test.spineworkspace.com"
 custom_domain = true
 
 [env.prod]
@@ -46,11 +46,11 @@ name = "folder-watcher-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [[env.prod.routes]]
-pattern = "watcher.integratewise.ai"
+pattern = "watcher.spineworkspace.com"
 custom_domain = true
 
 [[routes]]
-pattern = "watcher.dev.integratewise.ai"
+pattern = "watcher.dev.spineworkspace.com"
 custom_domain = true
 
 

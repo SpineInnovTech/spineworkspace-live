@@ -1016,7 +1016,7 @@ app.post("/v1/summarize", async (c) => {
         headers: {
           Authorization: `Bearer ${openRouterKey}`,
           "Content-Type": "application/json",
-          "HTTP-Referer": "https://integratewise.ai",
+          "HTTP-Referer": "https://spineworkspace.com",
         },
         body: JSON.stringify({
           model: "anthropic/claude-sonnet-4-20250514",
@@ -1087,7 +1087,7 @@ app.post("/v1/extract-patterns", async (c) => {
         headers: {
           Authorization: `Bearer ${openRouterKey}`,
           "Content-Type": "application/json",
-          "HTTP-Referer": "https://integratewise.ai",
+          "HTTP-Referer": "https://spineworkspace.com",
         },
         body: JSON.stringify({
           model: "anthropic/claude-sonnet-4-20250514",

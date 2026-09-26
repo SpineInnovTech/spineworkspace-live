@@ -79,7 +79,7 @@ DNS_LIST=$(curl -s -X GET "https://api.cloudflare.com/client/v4/zones/${CLOUDFLA
      -H "Content-Type: application/json")
 
 for record in "${RECORDS[@]}"; do
-    fullname="${record}.integratewise.ai"
+    fullname="${record}.spineworkspace.com"
     echo -e "   Checking record: ${YELLOW}${fullname}${NC}"
     
     # Simple grep parsing to find ID, content and type of record
@@ -111,13 +111,13 @@ done
 echo ""
 
 # 4. Create Zero Trust Access Application & Service Auth Policy
-echo -e "${BLUE}▶ 4. Configuring Zero Trust Access Application for mcp.integratewise.ai...${NC}"
+echo -e "${BLUE}▶ 4. Configuring Zero Trust Access Application for mcp.spineworkspace.com...${NC}"
 ACCESS_APP_RES=$(curl -s -X POST "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/access/apps" \
      -H "$API_HEADER" \
      -H "Content-Type: application/json" \
      --data '{
        "name": "IntegrateWise MCP Access Application",
-       "domain": "mcp.integratewise.ai",
+       "domain": "mcp.spineworkspace.com",
        "type": "self_hosted",
        "session_duration": "24h"
      }')
@@ -153,7 +153,7 @@ if echo "$ACCESS_APP_RES" | grep -q '"success":true'; then
 else
     # Check if application already exists
     if echo "$ACCESS_APP_RES" | grep -q "already exists"; then
-        echo -e "  ${YELLOW}⚠ Access Application for mcp.integratewise.ai already exists${NC}"
+        echo -e "  ${YELLOW}⚠ Access Application for mcp.spineworkspace.com already exists${NC}"
     else
         echo -e "  ${RED}✗ Failed to create Access Application: $ACCESS_APP_RES${NC}"
     fi

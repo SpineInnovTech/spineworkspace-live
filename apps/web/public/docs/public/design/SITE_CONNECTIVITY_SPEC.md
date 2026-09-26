@@ -8,72 +8,72 @@
 
 | Surface        | URL                          | Repo               | Purpose                                                                 |
 | -------------- | ---------------------------- | ------------------ | ----------------------------------------------------------------------- |
-| Marketing Site | `integratewise.ai`           | integratewise-lg   | Public website — hero, solutions, pricing, CTAs                         |
-| Public Docs    | `docs.integratewise.ai`      | integratewise-docs | Product documentation — story, workspace, spine, connectors, reference  |
-| Internal Docs  | `int-docs.integratewise.ai`  | integratewise-docs | Team docs — product, GTM, architecture, operations, playbooks, runbooks |
-| Changelog      | `changelog.integratewise.ai` | integratewise-docs | Product updates, release notes, version history                         |
-| App            | `app.integratewise.ai`       | integratewise-live | The product — workspace, Twin, connectors, L2 overlay                   |
+| Marketing Site | `spineworkspace.com`           | integratewise-lg   | Public website — hero, solutions, pricing, CTAs                         |
+| Public Docs    | `docs.spineworkspace.com`      | integratewise-docs | Product documentation — story, workspace, spine, connectors, reference  |
+| Internal Docs  | `int-docs.spineworkspace.com`  | integratewise-docs | Team docs — product, GTM, architecture, operations, playbooks, runbooks |
+| Changelog      | `changelog.spineworkspace.com` | integratewise-docs | Product updates, release notes, version history                         |
+| App            | `app.spineworkspace.com`       | integratewise-live | The product — workspace, Twin, connectors, L2 overlay                   |
 
 ---
 
 ## Cross-Linking Map
 
-### From Marketing Site (integratewise.ai)
+### From Marketing Site (spineworkspace.com)
 
 | Link Location                             | Links To                | URL                                                                  |
 | ----------------------------------------- | ----------------------- | -------------------------------------------------------------------- |
-| Header nav → "Docs"                       | Public Docs home        | `docs.integratewise.ai`                                              |
-| Header nav → "Changelog"                  | Changelog home          | `changelog.integratewise.ai`                                         |
-| Header nav → "Book a Demo"                | Contact page            | `integratewise.ai/contact?intent=demo`                               |
-| Footer → Documentation                    | Public Docs home        | `docs.integratewise.ai`                                              |
-| Footer → API Reference                    | Docs reference section  | `docs.integratewise.ai/reference/depth-matrix`                       |
-| Footer → Changelog                        | Changelog home          | `changelog.integratewise.ai`                                         |
-| Footer → Blog                             | Blog page               | `integratewise.ai/blog`                                              |
-| Pricing → "Book a Demo"                   | Contact page            | `integratewise.ai/contact?intent=pricing`                            |
-| Any "Sign in" / "Go to app"               | App login               | `app.integratewise.ai`                                               |
-| Platform page → deep links                | Relevant docs pages     | `docs.integratewise.ai/spine/*`, `docs.integratewise.ai/workspace/*` |
-| Integrations page → "How connectors work" | Docs connectors section | `docs.integratewise.ai/connectors/how-connectors-work`               |
+| Header nav → "Docs"                       | Public Docs home        | `docs.spineworkspace.com`                                              |
+| Header nav → "Changelog"                  | Changelog home          | `changelog.spineworkspace.com`                                         |
+| Header nav → "Book a Demo"                | Contact page            | `spineworkspace.com/contact?intent=demo`                               |
+| Footer → Documentation                    | Public Docs home        | `docs.spineworkspace.com`                                              |
+| Footer → API Reference                    | Docs reference section  | `docs.spineworkspace.com/reference/depth-matrix`                       |
+| Footer → Changelog                        | Changelog home          | `changelog.spineworkspace.com`                                         |
+| Footer → Blog                             | Blog page               | `spineworkspace.com/blog`                                              |
+| Pricing → "Book a Demo"                   | Contact page            | `spineworkspace.com/contact?intent=pricing`                            |
+| Any "Sign in" / "Go to app"               | App login               | `app.spineworkspace.com`                                               |
+| Platform page → deep links                | Relevant docs pages     | `docs.spineworkspace.com/spine/*`, `docs.spineworkspace.com/workspace/*` |
+| Integrations page → "How connectors work" | Docs connectors section | `docs.spineworkspace.com/connectors/how-connectors-work`               |
 
-### From Public Docs (docs.integratewise.ai)
+### From Public Docs (docs.spineworkspace.com)
 
 | Link Location                      | Links To                    | URL                                    |
 | ---------------------------------- | --------------------------- | -------------------------------------- |
-| Top nav → "IntegrateWise"          | Marketing site home         | `integratewise.ai`                     |
-| Top nav → "What's New"             | Changelog home              | `changelog.integratewise.ai`           |
-| Any "Book a Demo" CTA              | Marketing contact page      | `integratewise.ai/contact?intent=demo` |
-| Any "Try it" / "Get started"       | Marketing contact page      | `integratewise.ai/contact`             |
-| Footer → main site link            | Marketing site home         | `integratewise.ai`                     |
-| Connectors overview → full catalog | Marketing integrations page | `integratewise.ai/integrations`        |
-| "Request a Connector"              | Marketing contact page      | `integratewise.ai/contact`             |
+| Top nav → "IntegrateWise"          | Marketing site home         | `spineworkspace.com`                     |
+| Top nav → "What's New"             | Changelog home              | `changelog.spineworkspace.com`           |
+| Any "Book a Demo" CTA              | Marketing contact page      | `spineworkspace.com/contact?intent=demo` |
+| Any "Try it" / "Get started"       | Marketing contact page      | `spineworkspace.com/contact`             |
+| Footer → main site link            | Marketing site home         | `spineworkspace.com`                     |
+| Connectors overview → full catalog | Marketing integrations page | `spineworkspace.com/integrations`        |
+| "Request a Connector"              | Marketing contact page      | `spineworkspace.com/contact`             |
 
-### From Internal Docs (int-docs.integratewise.ai)
+### From Internal Docs (int-docs.spineworkspace.com)
 
 | Link Location                            | Links To                  | URL                          |
 | ---------------------------------------- | ------------------------- | ---------------------------- |
-| Top nav → "Public Docs"                  | Public Docs home          | `docs.integratewise.ai`      |
-| Top nav → "Marketing Site"               | Marketing site home       | `integratewise.ai`           |
-| Top nav → "App"                          | App                       | `app.integratewise.ai`       |
-| Top nav → "Changelog"                    | Changelog home            | `changelog.integratewise.ai` |
-| Any architecture doc → public equivalent | Relevant public docs page | `docs.integratewise.ai/*`    |
+| Top nav → "Public Docs"                  | Public Docs home          | `docs.spineworkspace.com`      |
+| Top nav → "Marketing Site"               | Marketing site home       | `spineworkspace.com`           |
+| Top nav → "App"                          | App                       | `app.spineworkspace.com`       |
+| Top nav → "Changelog"                    | Changelog home            | `changelog.spineworkspace.com` |
+| Any architecture doc → public equivalent | Relevant public docs page | `docs.spineworkspace.com/*`    |
 
-### From Changelog (changelog.integratewise.ai)
+### From Changelog (changelog.spineworkspace.com)
 
 | Link Location              | Links To               | URL                        |
 | -------------------------- | ---------------------- | -------------------------- |
-| Top nav → "Docs"           | Public Docs home       | `docs.integratewise.ai`    |
-| Top nav → "IntegrateWise"  | Marketing site home    | `integratewise.ai`         |
-| Any feature mention → docs | Relevant docs page     | `docs.integratewise.ai/*`  |
-| Any "Try it" CTA           | Marketing contact page | `integratewise.ai/contact` |
+| Top nav → "Docs"           | Public Docs home       | `docs.spineworkspace.com`    |
+| Top nav → "IntegrateWise"  | Marketing site home    | `spineworkspace.com`         |
+| Any feature mention → docs | Relevant docs page     | `docs.spineworkspace.com/*`  |
+| Any "Try it" CTA           | Marketing contact page | `spineworkspace.com/contact` |
 
-### From App (app.integratewise.ai)
+### From App (app.spineworkspace.com)
 
 | Link Location               | Links To            | URL                                            |
 | --------------------------- | ------------------- | ---------------------------------------------- |
-| Help menu → "Documentation" | Public Docs home    | `docs.integratewise.ai`                        |
-| Help menu → "What's New"    | Changelog home      | `changelog.integratewise.ai`                   |
-| Footer → "Back to Site"     | Marketing site home | `integratewise.ai`                             |
-| Settings → "API Reference"  | Docs reference      | `docs.integratewise.ai/reference/depth-matrix` |
-| Onboarding → "Learn more"   | Relevant docs page  | `docs.integratewise.ai/workspace/how-it-works` |
+| Help menu → "Documentation" | Public Docs home    | `docs.spineworkspace.com`                        |
+| Help menu → "What's New"    | Changelog home      | `changelog.spineworkspace.com`                   |
+| Footer → "Back to Site"     | Marketing site home | `spineworkspace.com`                             |
+| Settings → "API Reference"  | Docs reference      | `docs.spineworkspace.com/reference/depth-matrix` |
+| Onboarding → "Learn more"   | Relevant docs page  | `docs.spineworkspace.com/workspace/how-it-works` |
 
 ---
 
@@ -93,7 +93,7 @@ Logo    Solutions    Platform    Pricing    Docs↗    Changelog↗    [Sign in]
 Logo    The Story    Workspace    Spine    Connectors    What's New↗    IntegrateWise↗
 ```
 
-Update "What's New" link from `integratewise-changelog.web.app` to `changelog.integratewise.ai`.
+Update "What's New" link from `integratewise-changelog.web.app` to `changelog.spineworkspace.com`.
 
 **Changelog header:**
 
@@ -122,14 +122,14 @@ In `docs/.vitepress/config.ts`, update:
 { text: "What's New", link: "/changelogs/" }
 
 // Change to (if changelog is a separate subdomain):
-{ text: "What's New", link: "https://changelog.integratewise.ai" }
+{ text: "What's New", link: "https://changelog.spineworkspace.com" }
 ```
 
 And in the nav:
 
 ```typescript
 // Current:
-{ text: "IntegrateWise", link: "https://integratewise.ai" }
+{ text: "IntegrateWise", link: "https://spineworkspace.com" }
 
 // Keep as-is — this is correct
 ```
@@ -139,16 +139,16 @@ And in the nav:
 In `components/header.tsx`, add:
 
 ```
-Docs → https://docs.integratewise.ai
-Changelog → https://changelog.integratewise.ai
+Docs → https://docs.spineworkspace.com
+Changelog → https://changelog.spineworkspace.com
 ```
 
 In `components/footer.tsx`, update:
 
 ```
-Documentation → https://docs.integratewise.ai
-Changelog → https://changelog.integratewise.ai
-API Reference → https://docs.integratewise.ai/reference/depth-matrix
+Documentation → https://docs.spineworkspace.com
+Changelog → https://changelog.spineworkspace.com
+API Reference → https://docs.spineworkspace.com/reference/depth-matrix
 ```
 
 ### integratewise-live repo (app)
@@ -156,8 +156,8 @@ API Reference → https://docs.integratewise.ai/reference/depth-matrix
 In the app's help menu or settings, add:
 
 ```
-Documentation → https://docs.integratewise.ai
-What's New → https://changelog.integratewise.ai
+Documentation → https://docs.spineworkspace.com
+What's New → https://changelog.spineworkspace.com
 ```
 
 ---
@@ -192,15 +192,15 @@ Each surface should have proper meta tags that reference the others:
 **Marketing site:**
 
 ```html
-<link rel="alternate" href="https://docs.integratewise.ai" title="Documentation" />
-<link rel="alternate" href="https://changelog.integratewise.ai" title="Changelog" />
+<link rel="alternate" href="https://docs.spineworkspace.com" title="Documentation" />
+<link rel="alternate" href="https://changelog.spineworkspace.com" title="Changelog" />
 ```
 
 **Docs site:**
 
 ```html
 <meta property="og:site_name" content="IntegrateWise Docs" />
-<link rel="canonical" href="https://docs.integratewise.ai/..." />
+<link rel="canonical" href="https://docs.spineworkspace.com/..." />
 ```
 
 **Changelog:**

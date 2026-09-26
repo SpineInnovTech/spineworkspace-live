@@ -124,7 +124,7 @@ For **promoted tenants**, Supabase (fortress) and the Filesystem Vault serve as 
 
 - **Channel 1 — Via Connector (Pull-Based)**: Source Tool (e.g. HubSpot) $\rightarrow$ Nango OAuth $\rightarrow$ Schema Ingress validation $\rightarrow$ Loader $\rightarrow$ Normalizer $\rightarrow$ D1 `spine_vault` (AES-256-GCM encrypted).
 - **Channel 2A — Via MCP (API Wrapper)**: Raw unstructured push data transits loader and normalizer before spine insertion.
-- **Channel 2B — Via MCP (Structured)**: EXTERNAL clients (Claude, ChatGPT, 3rd-party agents) query `mcp.integratewise.ai` directly to read D1 `spine_vault` and write via `memory.propose` (bypassing normalizers). The Twin/Agent Zero does NOT use this path — it reads via the IW Continuity Bridge (`continuity-tool-server → pipeline`); MCP is the external door.
+- **Channel 2B — Via MCP (Structured)**: EXTERNAL clients (Claude, ChatGPT, 3rd-party agents) query `mcp.spineworkspace.com` directly to read D1 `spine_vault` and write via `memory.propose` (bypassing normalizers). The Twin/Agent Zero does NOT use this path — it reads via the IW Continuity Bridge (`continuity-tool-server → pipeline`); MCP is the external door.
 - **Channel 3 — Knowledge Ingestion**: Document uploads/Slack threads run through the Knowledge service, creating `context_extractions` in R2 and AI Search. This enriches Entity 360 but does not write to Spine.
 
 ### Cloudflare Queues — Pipeline message processing

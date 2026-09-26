@@ -1915,9 +1915,9 @@ Deployment — Vercel Microfrontends
 
 Three repos, one domain, zero extra cost (Pro plan includes 2 child apps):
 
-- integratewise.ai → customerzero (default app, 48 routes, full operator shell)
-- integratewise.ai/ai/\* → ai-workspace (Twin interface)
-- integratewise.ai/bi/\* → Business_Intelligence (analytics surface)
+- spineworkspace.com → customerzero (default app, 48 routes, full operator shell)
+- spineworkspace.com/ai/\* → ai-workspace (Twin interface)
+- spineworkspace.com/bi/\* → Business_Intelligence (analytics surface)
 
 integratewise-live runs on Cloudflare Workers — not on Vercel. It is never in the microfrontends group. The Gateway is a backend API that the frontend apps call directly via fetch.
 
@@ -2089,7 +2089,7 @@ Phase 7: Infrastructure Lock and Freeze Point (Jul 2026)
 
 - 21 Cloudflare Workers deployed
 - Working Workbench navigation, Twin Board, multi-user admin
-- Live tool connections and MCP connector at [mcp.integratewise.ai](http://mcp.integratewise.ai)
+- Live tool connections and MCP connector at [mcp.spineworkspace.com](http://mcp.spineworkspace.com)
 - 14 frontend repos under nirmalprice-netizen GitHub org
 - Vercel Microfrontends: customerzero (default) + ai-workspace + Business_Intelligence
 - Platform Constitution v1.0 frozen Jun 27
@@ -4097,7 +4097,7 @@ The three pillars:
 Historical, unverified platform snapshot as of Jul 21 2026:
 
 - 21 Cloudflare Workers deployed
-- MCP connector live at [mcp.integratewise.ai](http://mcp.integratewise.ai)
+- MCP connector live at [mcp.spineworkspace.com](http://mcp.spineworkspace.com)
 - Workbench, Twin Board, multi-user admin live
 - 14 frontend repos under nirmalprice-netizen GitHub org
 - Vercel Microfrontends: customerzero · ai-workspace · Business_Intelligence
@@ -4131,7 +4131,7 @@ The three pillars:
 Historical, unverified platform snapshot as of Jul 21 2026:
 
 - 21 Cloudflare Workers deployed
-- MCP connector live at [mcp.integratewise.ai](http://mcp.integratewise.ai)
+- MCP connector live at [mcp.spineworkspace.com](http://mcp.spineworkspace.com)
 - Workbench, Twin Board, multi-user admin live
 - 14 frontend repos under nirmalprice-netizen GitHub org
 - Vercel Microfrontends: customerzero · ai-workspace · Business_Intelligence
@@ -5881,7 +5881,7 @@ The three pillars:
 Historical, unverified platform snapshot as of Jul 21 2026:
 
 - 21 Cloudflare Workers deployed
-- MCP connector live at [mcp.integratewise.ai](http://mcp.integratewise.ai)
+- MCP connector live at [mcp.spineworkspace.com](http://mcp.spineworkspace.com)
 - Workbench, Twin Board, multi-user admin live
 - 14 frontend repos under nirmalprice-netizen GitHub org
 - Vercel Microfrontends: customerzero · ai-workspace · Business_Intelligence
@@ -5915,7 +5915,7 @@ The three pillars:
 Historical, unverified platform snapshot as of Jul 21 2026:
 
 - 21 Cloudflare Workers deployed
-- MCP connector live at [mcp.integratewise.ai](http://mcp.integratewise.ai)
+- MCP connector live at [mcp.spineworkspace.com](http://mcp.spineworkspace.com)
 - Workbench, Twin Board, multi-user admin live
 - 14 frontend repos under nirmalprice-netizen GitHub org
 - Vercel Microfrontends: customerzero · ai-workspace · Business_Intelligence
@@ -16026,7 +16026,7 @@ Create a configuration equivalent to:
     "integratewise-marketing": {
       "packageName": "@integratewise/marketing",
       "development": {
-        "fallback": "https://integratewise.ai"
+        "fallback": "https://spineworkspace.com"
       }
     },
     "integratewise-workbench": {
@@ -16865,7 +16865,7 @@ This requires the least code change.
 The frontend calls one endpoint:
 
 ```text
-https://gateway.integratewise.ai/api/v1/*
+https://gateway.spineworkspace.com/api/v1/*
 ```
 
 The Gateway continues routing internally to Cloudflare services.

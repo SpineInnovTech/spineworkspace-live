@@ -18,7 +18,7 @@ cat > "$EXPORT_DIR/merged-mcp.json" << 'JSON_EOF'
         "${env:SPINE_WORKSPACE}/integratewise-live/scripts/integratewise-mcp-bridge.mjs"
       ],
       "env": {
-        "INTEGRATEWISE_MCP_URL": "https://mcp.integratewise.ai",
+        "INTEGRATEWISE_MCP_URL": "https://mcp.spineworkspace.com",
         "INTEGRATEWISE_TENANT_ID": "iw-customer-zero",
         "INTEGRATEWISE_ORGANIZATION_ID": "integratewise",
         "INTEGRATEWISE_CLIENT_ID": "iw-customer-zero"
@@ -218,8 +218,8 @@ cat > "$EXPORT_DIR/merged-mcp.json" << 'JSON_EOF'
         "awslabs.openapi-mcp-server@latest"
       ],
       "env": {
-        "OPENAPI_SPEC_URL": "https://api.integratewise.ai/openapi.json",
-        "API_BASE_URL": "https://api.integratewise.ai",
+        "OPENAPI_SPEC_URL": "https://api.spineworkspace.com/openapi.json",
+        "API_BASE_URL": "https://api.spineworkspace.com",
         "CUS0_TENANT_ID": "iw-customer-zero",
         "CUS0_ORGANIZATION_ID": "integratewise"
       }

@@ -165,7 +165,17 @@ export async function loadProjectionRoute({
   }
   const headers = gatewayHeaders(requestHeaders);
   const profileUrl = new URL("/api/v1/projections/profile", requestOrigin);
-  profileUrl.searchParams.set("view", viewPath);
+  // Pass projection ID so gateway can resolve it without hostname dependency.
+  // Auto-detect from view path when not explicitly provided (e.g., "sales/dashboard" → "sales")
+  const resolvedProjectionId = projectionId ?? (viewPath.includes("/") ? viewPath.split("/")[0] : undefined);
+  // Strip projection prefix from view path for the gateway (e.g., "sales/dashboard" → "dashboard")
+  const gatewayViewPath = resolvedProjectionId && viewPath.startsWith(resolvedProjectionId + "/")
+    ? viewPath.slice(resolvedProjectionId.length + 1)
+    : viewPath;
+  profileUrl.searchParams.set("view", gatewayViewPath);
+  if (resolvedProjectionId) {
+    profileUrl.searchParams.set("projection", resolvedProjectionId);
+  }
 
   let profileResponse: Response;
   try {
@@ -187,7 +197,7 @@ export async function loadProjectionRoute({
     profile.status !== "configured" ||
     !profile.projectionId ||
     !view ||
-    view.path !== viewPath
+    view.path !== gatewayViewPath
   ) {
     return { status: "not_found", message: "The selected server Work view was not found." };
   }
@@ -202,7 +212,10 @@ export async function loadProjectionRoute({
     `/api/v1/projections/compose/${encodeURIComponent(profile.projectionId)}`,
     requestOrigin
   );
-  composeUrl.searchParams.set("view", viewPath);
+  composeUrl.searchParams.set("view", gatewayViewPath);
+  if (resolvedProjectionId) {
+    composeUrl.searchParams.set("projection", resolvedProjectionId);
+  }
   let composeResponse: Response;
   try {
     composeResponse = await fetcher(composeUrl, { headers, cache: "no-store" });

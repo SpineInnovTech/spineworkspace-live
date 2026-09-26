@@ -36,19 +36,19 @@ export async function getPluginManifest(): Promise<Response> {
       "IntegrateWise connects your external apps and AI providers to a unified workspace. Use it to search across all connected data, create/update entities, trigger syncs, and reason over your entire knowledge graph.",
     auth: {
       type: "oauth",
-      client_url: "https://auth.integratewise.ai",
+      client_url: "https://auth.spineworkspace.com",
       scope: "iw:connect iw:search iw:act iw:reason iw:sync",
-      authorization_url: "https://auth.integratewise.ai/oauth/authorize",
-      token_url: "https://auth.integratewise.ai/oauth/token",
+      authorization_url: "https://auth.spineworkspace.com/oauth/authorize",
+      token_url: "https://auth.spineworkspace.com/oauth/token",
       pkce_required: true,
     },
     api: {
       type: "openapi",
-      url: "https://gateway.integratewise.ai/api/v1/openapi.json",
+      url: "https://gateway.spineworkspace.com/api/v1/openapi.json",
     },
-    logo_url: "https://cdn.integratewise.ai/logo.png",
-    contact_email: "support@integratewise.ai",
-    legal_info_url: "https://integratewise.ai/legal",
+    logo_url: "https://cdn.spineworkspace.com/logo.png",
+    contact_email: "support@spineworkspace.com",
+    legal_info_url: "https://spineworkspace.com/legal",
   };
 
   return new Response(JSON.stringify(manifest, null, 2), {
@@ -99,8 +99,8 @@ export async function handlePluginInstall(request: Request, env: Env): Promise<R
       success: true,
       iw_tenant_id: tenantId,
       iw_user_id: userId,
-      workspace_url: `https://app.integratewise.ai/app?tenant=${encodeURIComponent(tenantId)}&platform=${body.payload.platform}`,
-      marketplace_url: `https://app.integratewise.ai/marketplace`,
+      workspace_url: `https://app.spineworkspace.com/app?tenant=${encodeURIComponent(tenantId)}&platform=${body.payload.platform}`,
+      marketplace_url: `https://app.spineworkspace.com/marketplace`,
       capabilities_enabled: ["search", "reasoning", "spine.query", "sync", "act"],
       message:
         "Welcome to IntegrateWise! Your workspace is ready. Install connectors from the Marketplace.",

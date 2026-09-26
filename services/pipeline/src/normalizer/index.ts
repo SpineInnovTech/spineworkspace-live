@@ -1671,7 +1671,7 @@ Anomalies = list of short snake_case anomaly identifiers (e.g. "suspicious_amoun
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
-      "HTTP-Referer": "https://integratewise.ai",
+      "HTTP-Referer": "https://spineworkspace.com",
       "X-Title": "IntegrateWise Normalizer S7",
     },
     body: JSON.stringify({

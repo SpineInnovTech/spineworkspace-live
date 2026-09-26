@@ -129,12 +129,12 @@ The Cloudflare account API returned exactly 98 scripts. For every script, this a
 |   4 | connector-prod                        | HISTORICAL_ACTIVE  | Bound by `gateway-prod`; production resource bindings                    |
 |   5 | continuity                            | DUPLICATE_RUNTIME  | Bound by MCP/agent/twin; parallel to `integratewise-continuity`          |
 |   6 | continuity-prod                       | DUPLICATE_RUNTIME  | Production parallel; bound to `knowledge-prod`/`pipeline-prod`           |
-|   7 | continurityops                        | HISTORICAL_ACTIVE  | Custom domain `customerzero.integratewise.ai`                            |
+|   7 | continurityops                        | HISTORICAL_ACTIVE  | Custom domain `customerzero.spineworkspace.com`                            |
 |   8 | cus0                                  | UNKNOWN            | Customer-specific name; no bindings/domain evidence                      |
 |   9 | folder-watcher-prod                   | HISTORICAL_ACTIVE  | Custom domain; bound by `gateway-prod`                                   |
 |  10 | folder-watcher-test                   | HISTORICAL_DORMANT | Explicit test custom domain                                              |
-|  11 | gateway                               | HISTORICAL_ACTIVE  | `gateway.dev.integratewise.ai`; active service graph                     |
-|  12 | gateway-prod                          | HISTORICAL_ACTIVE  | `gateway.integratewise.ai`; production entry and bindings                |
+|  11 | gateway                               | HISTORICAL_ACTIVE  | `gateway.dev.spineworkspace.com`; active service graph                     |
+|  12 | gateway-prod                          | HISTORICAL_ACTIVE  | `gateway.spineworkspace.com`; production entry and bindings                |
 |  13 | glowing-pancake                       | UNKNOWN            | Generated name; no bindings/domain                                       |
 |  14 | hub-api-prod                          | HISTORICAL_ACTIVE  | Custom API domain and database/auth secrets                              |
 |  15 | hub-controller                        | HISTORICAL_DORMANT | No bindings/domain; superseded-looking API sibling                       |
@@ -171,7 +171,7 @@ The Cloudflare account API returned exactly 98 scripts. For every script, this a
 |  46 | integratewise-live-dev                | HISTORICAL_DORMANT | Explicit dev duplicate                                                   |
 |  47 | integratewise-live-prod               | DUPLICATE_RUNTIME  | Product production duplicate with no route evidence                      |
 |  48 | integratewise-live-production         | DUPLICATE_RUNTIME  | Second product production duplicate                                      |
-|  49 | integratewise-loader                  | TARGET_RUNTIME     | Target loader identity; `hooks.integratewise.ai`                         |
+|  49 | integratewise-loader                  | TARGET_RUNTIME     | Target loader identity; `hooks.spineworkspace.com`                         |
 |  50 | integratewise-loader-staging          | HISTORICAL_DORMANT | Explicit staging custom domain                                           |
 |  51 | integratewise-maketingsite            | HISTORICAL_DORMANT | Typo duplicate; no domain/bindings                                       |
 |  52 | integratewise-marketingsite           | HISTORICAL_ACTIVE  | Product marketing Worker, but no canonical service role                  |
@@ -183,7 +183,7 @@ The Cloudflare account API returned exactly 98 scripts. For every script, this a
 |  58 | integratewise-normalizer-staging      | HISTORICAL_DORMANT | Explicit staging custom domain                                           |
 |  59 | integratewise-pipeline                | HISTORICAL_ACTIVE  | Dev custom domain; central bindings/queues; current write-path candidate |
 |  60 | integratewise-pipeline-staging        | HISTORICAL_DORMANT | Explicit staging identity                                                |
-|  61 | integratewise-spine                   | HISTORICAL_ACTIVE  | Custom `spine.integratewise.ai`; separate D1/Neon lineage                |
+|  61 | integratewise-spine                   | HISTORICAL_ACTIVE  | Custom `spine.spineworkspace.com`; separate D1/Neon lineage                |
 |  62 | integratewise-spine-staging           | HISTORICAL_DORMANT | Explicit staging identity                                                |
 |  63 | integratewise-spine-v2                | DUPLICATE_RUNTIME  | Parallel Spine implementation on shared cache D1                         |
 |  64 | integratewise-spine-v2-production     | DUPLICATE_RUNTIME  | Production-named parallel Spine implementation                           |
@@ -233,7 +233,7 @@ The Cloudflare account API returned exactly 98 scripts. For every script, this a
 | UNKNOWN            |      9 |
 | **Total**          | **98** |
 
-The account evidence also proves that the active production graph remains historical: `gateway.integratewise.ai` is attached to `gateway-prod`, which binds `pipeline-prod`, `connector-prod`, `intelligence-prod`, `knowledge-prod`, and `workflow-prod`. This is incompatible with describing the 18-service target as restored.
+The account evidence also proves that the active production graph remains historical: `gateway.spineworkspace.com` is attached to `gateway-prod`, which binds `pipeline-prod`, `connector-prod`, `intelligence-prod`, `knowledge-prod`, and `workflow-prod`. This is incompatible with describing the 18-service target as restored.
 
 ## 6. Wrangler conflict reconstruction
 
@@ -250,7 +250,7 @@ The account evidence also proves that the active production graph remains histor
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `services/connector/wrangler.toml`        | Base/ours has queues `pipeline-process` and `knowledge-ingest`, D1 `integratewise-spine-cache`, KV, and R2, but no standalone Loader/Store production bindings | Adds `LOADER→integratewise-loader`, `MCP→integratewise-mcp-connector`, `STORE→integratewise-store`; test adds Loader/Store staging bindings | Both alternatives plus markers remain | Worker names unchanged; no route/custom-domain delta in block; queue/D1/KV/R2 unchanged; service-binding topology unresolved; no DO/cron delta                                                                                    |
 | `services/continuity/wrangler.toml`       | Base/ours has dev queue producer+consumer and cron; prod lacks queue producer/consumer                                                                         | Theirs clarifies queue handler comment and adds prod `TASKS_QUEUE` producer and consumer                                                    | Both alternatives plus markers remain | Names/routes/services/D1/cron unchanged; production queue semantics unresolved; no KV/R2/DO delta                                                                                                                                 |
-| `services/gateway/wrangler.toml`          | Base/ours has Gateway service graph without Hub Controller/Admin/Billing/Tenants additions                                                                     | Theirs adds those four service bindings in dev, test, and prod                                                                              | Both alternatives plus markers remain | Names and routes remain `gateway.dev.integratewise.ai`, test route, and prod `gateway.integratewise.ai`/auth route; service topology unresolved; D1/KV and other bindings unchanged in conflict blocks; no queue/R2/DO/cron delta |
+| `services/gateway/wrangler.toml`          | Base/ours has Gateway service graph without Hub Controller/Admin/Billing/Tenants additions                                                                     | Theirs adds those four service bindings in dev, test, and prod                                                                              | Both alternatives plus markers remain | Names and routes remain `gateway.dev.spineworkspace.com`, test route, and prod `gateway.spineworkspace.com`/auth route; service topology unresolved; D1/KV and other bindings unchanged in conflict blocks; no queue/R2/DO/cron delta |
 | `services/iw-agent-runtime/wrangler.toml` | Base/ours default model is `@cf/meta/llama-3.3-70b-instruct-fp8-fast`                                                                                          | Theirs default model is `openrouter/x-ai/grok-4.1-fast`                                                                                     | Both values plus markers remain       | Name/routes/service bindings/D1/KV/DO unchanged; model provider and required secret/runtime path unresolved; no queue/R2/cron delta                                                                                               |
 
 The prior statement “kept HEAD” is false as a repository-state claim. Current TOML includes literal `<<<<<<<`, `=======`, and `>>>>>>>` lines in all four files.

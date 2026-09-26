@@ -264,6 +264,7 @@ export class ProjectionEngine {
         compose_duration_ms: Date.now() - startTime,
         cache_hits: [],
         cache_misses: [],
+        spine_read_path: this.entityAssembler.lastReadPath,
       };
 
       // 11. COMPOSE — Build the Shared Workbench (the ONLY output)

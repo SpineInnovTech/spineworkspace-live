@@ -10,7 +10,7 @@
  * 6. Returns twinUrl + sessionId + contextKey + expiresAt
  * 7. Writes audit event
  *
- * DECISION 22: returns the in-app NATIVE Twin route (app.integratewise.ai/work/twin).
+ * DECISION 22: returns the in-app NATIVE Twin route (app.spineworkspace.com/work/twin).
  * OWUI-free — no external Twin host. The native surface authenticates via the user's
  * existing gateway session and resolves context by `ctx` key.
  */
@@ -66,7 +66,7 @@ interface HandoffResponse {
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 // Native in-app Twin surface (DECISION 22 — no external OWUI host).
-const TWIN_APP_URL = "https://app.integratewise.ai";
+const TWIN_APP_URL = "https://app.spineworkspace.com";
 const TWIN_ROUTE = "/work/twin";
 const LAUNCH_JWT_TTL_SECONDS = 120; // 2 minutes
 const SESSION_TTL_SECONDS = 8 * 60 * 60; // 8 hours
@@ -252,8 +252,8 @@ export async function handleTwinHandoff(request: Request, env: Env): Promise<Res
 
   const launchJwt = await signJWT(
     {
-      iss: "https://gateway.dev.integratewise.ai",
-      aud: "https://app.integratewise.ai",
+      iss: "https://gateway.spineworkspace.com",
+      aud: "https://app.spineworkspace.com",
       sub: userId,
       tenant_id: tenantId,
       role,

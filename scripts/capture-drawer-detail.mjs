@@ -11,7 +11,7 @@ mkdirSync(OUT, { recursive: true });
     viewport: { width: 1920, height: 1200, deviceScaleFactor: 3 },
   });
   const page = await ctx.newPage();
-  await page.goto("https://integratewise.ai/", { waitUntil: "networkidle", timeout: 45000 });
+  await page.goto("https://spineworkspace.com/", { waitUntil: "networkidle", timeout: 45000 });
 
   // Lazy load pass
   await page.evaluate(async () => {

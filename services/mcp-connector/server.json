@@ -7,19 +7,19 @@
     "type": "git",
     "url": "https://github.com/integratewise/integratewise-live"
   },
-  "website": "https://integratewise.ai",
+  "website": "https://spineworkspace.com",
   "support": {
-    "url": "https://integratewise.ai/support",
-    "email": "support@integratewise.ai"
+    "url": "https://spineworkspace.com/support",
+    "email": "support@spineworkspace.com"
   },
   "transport": {
     "type": "streamable-http",
-    "url": "https://mcp.integratewise.ai/mcp"
+    "url": "https://mcp.spineworkspace.com/mcp"
   },
   "authentication": {
     "type": "oauth",
-    "issuer": "https://auth.integratewise.ai",
-    "resource": "https://mcp.integratewise.ai"
+    "issuer": "https://auth.spineworkspace.com",
+    "resource": "https://mcp.spineworkspace.com"
   },
   "tools": [
     {

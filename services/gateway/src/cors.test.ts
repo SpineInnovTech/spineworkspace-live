@@ -2,37 +2,37 @@ import { describe, expect, it } from "vitest";
 
 import { applyCorsHeaders, configuredOrigins, corsHeadersFor, resolveAllowedOrigin } from "./cors";
 
-const env = { ALLOWED_ORIGINS: "https://app.integratewise.ai,https://admin.integratewise.ai" };
+const env = { ALLOWED_ORIGINS: "https://app.spineworkspace.com,https://admin.spineworkspace.com" };
 
 describe("configuredOrigins", () => {
   it("normalizes configured entries to exact origins", () => {
-    expect([...configuredOrigins("https://app.integratewise.ai/")]).toEqual([
-      "https://app.integratewise.ai",
+    expect([...configuredOrigins("https://app.spineworkspace.com/")]).toEqual([
+      "https://app.spineworkspace.com",
     ]);
   });
 
   it("ignores wildcards and malformed configuration rather than widening policy", () => {
     expect([...configuredOrigins("*")]).toEqual([]);
-    expect([...configuredOrigins("https://*.integratewise.ai")]).toEqual([]);
-    expect([...configuredOrigins("not-a-url, ,https://ok.integratewise.ai")]).toEqual([
-      "https://ok.integratewise.ai",
+    expect([...configuredOrigins("https://*.spineworkspace.com")]).toEqual([]);
+    expect([...configuredOrigins("not-a-url, ,https://ok.spineworkspace.com")]).toEqual([
+      "https://ok.spineworkspace.com",
     ]);
   });
 });
 
 describe("resolveAllowedOrigin", () => {
   it("admits explicitly configured origins", () => {
-    expect(resolveAllowedOrigin("https://app.integratewise.ai", env)).toBe(
-      "https://app.integratewise.ai"
+    expect(resolveAllowedOrigin("https://app.spineworkspace.com", env)).toBe(
+      "https://app.spineworkspace.com"
     );
   });
 
   it("admits https projection entry hosts by grammar", () => {
-    expect(resolveAllowedOrigin("https://sales.integratewise.ai", env)).toBe(
-      "https://sales.integratewise.ai"
+    expect(resolveAllowedOrigin("https://sales.spineworkspace.com", env)).toBe(
+      "https://sales.spineworkspace.com"
     );
-    expect(resolveAllowedOrigin("https://acme--sales.integratewise.ai", env)).toBe(
-      "https://acme--sales.integratewise.ai"
+    expect(resolveAllowedOrigin("https://acme--sales.spineworkspace.com", env)).toBe(
+      "https://acme--sales.spineworkspace.com"
     );
   });
 
@@ -44,13 +44,13 @@ describe("resolveAllowedOrigin", () => {
   });
 
   it("refuses non-https projection hosts and credentialed or path-bearing origins", () => {
-    expect(resolveAllowedOrigin("http://sales.integratewise.ai", env)).toBeNull();
-    expect(resolveAllowedOrigin("https://user:pass@app.integratewise.ai", env)).toBeNull();
-    expect(resolveAllowedOrigin("https://app.integratewise.ai/path", env)).toBeNull();
+    expect(resolveAllowedOrigin("http://sales.spineworkspace.com", env)).toBeNull();
+    expect(resolveAllowedOrigin("https://user:pass@app.spineworkspace.com", env)).toBeNull();
+    expect(resolveAllowedOrigin("https://app.spineworkspace.com/path", env)).toBeNull();
   });
 
   it("never echoes an origin other than the one requested", () => {
-    for (const candidate of ["https://evil.example", "https://app.integratewise.ai"]) {
+    for (const candidate of ["https://evil.example", "https://app.spineworkspace.com"]) {
       const resolved = resolveAllowedOrigin(candidate, env);
       expect(resolved === null || resolved === candidate).toBe(true);
     }
@@ -63,8 +63,8 @@ describe("cors headers", () => {
   });
 
   it("emits credentialed headers only for an admitted origin", () => {
-    expect(corsHeadersFor("https://app.integratewise.ai")).toEqual({
-      "Access-Control-Allow-Origin": "https://app.integratewise.ai",
+    expect(corsHeadersFor("https://app.spineworkspace.com")).toEqual({
+      "Access-Control-Allow-Origin": "https://app.spineworkspace.com",
       "Access-Control-Allow-Credentials": "true",
       Vary: "Origin",
     });
@@ -75,9 +75,9 @@ describe("cors headers", () => {
     expect(denied.headers.get("Access-Control-Allow-Origin")).toBeNull();
     expect(denied.headers.get("Vary")).toBe("Origin");
 
-    const allowed = applyCorsHeaders(new Response("{}"), "https://sales.integratewise.ai");
+    const allowed = applyCorsHeaders(new Response("{}"), "https://sales.spineworkspace.com");
     expect(allowed.headers.get("Access-Control-Allow-Origin")).toBe(
-      "https://sales.integratewise.ai"
+      "https://sales.spineworkspace.com"
     );
     expect(allowed.headers.get("Access-Control-Allow-Credentials")).toBe("true");
   });

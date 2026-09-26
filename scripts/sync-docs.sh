@@ -302,7 +302,7 @@ Step-by-step guides for common operations and incident response.
 
 ---
 
-*Need help? Email: connect@integratewise.ai*
+*Need help? Email: connect@spineworkspace.com*
 LANDING
 
 echo "   ✓ index.md generated"

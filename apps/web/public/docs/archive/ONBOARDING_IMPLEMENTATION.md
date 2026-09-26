@@ -94,7 +94,7 @@ Each of 10 roles has suggested connectors:
 ### New User (First Login)
 
 ```
-1. User visits app.integratewise.ai
+1. User visits app.spineworkspace.com
 2. Clicks "Sign in with Google"
 3. OAuth callback → gateway creates user in D1
 4. Redirect to /onboarding?isNew=true
@@ -110,7 +110,7 @@ Each of 10 roles has suggested connectors:
 ### Existing User (Login)
 
 ```
-1. User visits app.integratewise.ai
+1. User visits app.spineworkspace.com
 2. Clicks "Sign in with Google"
 3. OAuth callback → gateway finds user in D1
 4. Check: onboarding_completed_at is set?

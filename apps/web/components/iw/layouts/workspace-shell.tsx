@@ -394,7 +394,7 @@ function WorkspaceShellContent() {
   }
 
   const displayName = user?.name ?? 'Arya Kapoor'
-  const displayEmail = user?.email ?? 'arya@integratewise.ai'
+  const displayEmail = user?.email ?? 'arya@spineworkspace.com'
   const displayAvatar = user?.avatar ?? 'AK'
 
   return (
@@ -402,9 +402,11 @@ function WorkspaceShellContent() {
       <Sidebar collapsible="offcanvas">
         <SidebarHeader>
           <div className="flex items-center gap-2 px-2 py-1.5">
-            <div className="flex size-7 items-center justify-center rounded-md bg-primary font-mono text-xs font-bold text-primary-foreground">
-              IW
-            </div>
+            <img
+              src="/integratewise-logomark-woven.svg"
+              alt="IntegrateWise"
+              className="size-7 rounded-md"
+            />
             <div className="flex flex-col">
               <span className="text-sm font-semibold leading-none">IntegrateWise</span>
               <span className="mt-0.5 text-xs text-muted-foreground">Workspace One</span>
@@ -450,8 +452,7 @@ function WorkspaceShellContent() {
 
         <SidebarFooter>
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
+            <DropdownMenuTrigger asChild>
                 <SidebarMenuButton size="lg" className="w-full">
                   <Avatar className="size-7">
                     <AvatarFallback className="text-xs">{displayAvatar}</AvatarFallback>
@@ -464,8 +465,7 @@ function WorkspaceShellContent() {
                   </div>
                   <ChevronsUpDown className="text-muted-foreground" aria-hidden="true" />
                 </SidebarMenuButton>
-              }
-            />
+            </DropdownMenuTrigger>
             <DropdownMenuContent side="top" align="start" className="w-56">
               <DropdownMenuLabel>Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
@@ -485,6 +485,16 @@ function WorkspaceShellContent() {
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
+
+          {/* Brand footer */}
+          <div className="flex items-center gap-2 px-2 pt-2 border-t border-border/50">
+            <img
+              src="/integratewise-logomark-woven.svg"
+              alt="IntegrateWise"
+              className="w-4 h-4 rounded opacity-50"
+            />
+            <span className="text-[10px] text-muted-foreground/50">Powered by IntegrateWise</span>
+          </div>
         </SidebarFooter>
       </Sidebar>
 
@@ -535,8 +545,7 @@ function WorkspaceShellContent() {
             </div>
             <Separator orientation="vertical" className="hidden h-4 md:block" />
             <Tooltip>
-              <TooltipTrigger
-                render={
+              <TooltipTrigger asChild>
                   <Button
                     variant={twinOpen ? 'secondary' : 'ghost'}
                     size="sm"
@@ -556,8 +565,7 @@ function WorkspaceShellContent() {
                       </Badge>
                     ) : null}
                   </Button>
-                }
-              />
+              </TooltipTrigger>
               <TooltipContent>{twinOpen ? 'Close Twin' : 'Open Twin Co-worker'}</TooltipContent>
             </Tooltip>
           </div>

@@ -8,8 +8,8 @@ const validEnv = {
   AUTH_PROVIDER: "clerk",
   AUTH_PROVIDER_CLIENT_ID: "client-id",
   AUTH_PROVIDER_CLIENT_SECRET: "client-secret",
-  ALLOWED_ORIGINS: "https://integratewise.ai",
-  PLATFORM_API_BASE_URL: "https://gateway.integratewise.ai",
+  ALLOWED_ORIGINS: "https://spineworkspace.com",
+  PLATFORM_API_BASE_URL: "https://gateway.spineworkspace.com",
 } as const;
 
 describe("server environment validation", () => {

@@ -8,7 +8,7 @@ credentials, and tenant identity are never exposed to the caller.
 import { createPlatformClient } from "@integratewise/sdk";
 
 const platform = createPlatformClient({
-  baseUrl: "https://gateway.integratewise.ai",
+  baseUrl: "https://gateway.spineworkspace.com",
   getAccessToken: () => clerk.session?.getToken() ?? null,
 });
 

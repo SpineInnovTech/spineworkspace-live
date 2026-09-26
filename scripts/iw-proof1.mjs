@@ -1,5 +1,5 @@
 // Drives Proof 1 against the LIVE dev gateway: real signup → real initialize-spine.
-const GW = "https://gateway.dev.integratewise.ai";
+const GW = "https://gateway.dev.spineworkspace.com";
 
 function jwtTenant(token) {
   try {

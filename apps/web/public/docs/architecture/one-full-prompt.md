@@ -259,7 +259,7 @@ Consumers → [Gateway] → Spine → [Integration Router] → Provider Tools
 
 ### 7.1 Inbound MCP Pool (North Plane)
 
-**Endpoint:** `mcp.integratewise.ai/v1/mcp` (SSE/stdio)
+**Endpoint:** `mcp.spineworkspace.com/v1/mcp` (SSE/stdio)
 **Role:** AI assistants (ChatGPT, Claude, Cursor, Perplexity) connect **to us** to read scoped Spine/Memory.
 **Primary ingress:** This is the **primary** front door. Traditional SaaS webhooks are secondary.
 
@@ -310,7 +310,7 @@ app.post("/invoke", async (c) => {
   "mcpServers": {
     "integratewise": {
       "type": "sse",
-      "url": "https://mcp.integratewise.ai/v1/mcp",
+      "url": "https://mcp.spineworkspace.com/v1/mcp",
       "headers": {
         "Authorization": "Bearer ${input:integratewise_jwt}"
       },
@@ -463,13 +463,13 @@ Every infrastructure layer is swappable. The Integration Manager owns the adapte
 ### 12.1 Distribution
 
 - **Primary:** MCP app in ChatGPT Store, Claude connectors, Perplexity apps
-- **Secondary:** Web landing (Webflow, not in app) → `app.integratewise.ai`
+- **Secondary:** Web landing (Webflow, not in app) → `app.spineworkspace.com`
 - **Tertiary:** Direct API signup for enterprise
 
 ### 12.2 Signup Flow
 
 1. User clicks "Add IntegrateWise" in ChatGPT
-2. MCP connects to `mcp.integratewise.ai/v1/mcp`
+2. MCP connects to `mcp.spineworkspace.com/v1/mcp`
 3. User authenticates (Google/GitHub/email) → Gateway issues JWT
 4. Schema AI (gpt-5-mini) hydrates tenant: entity types, relationships, RBAC
 5. D1 partition created, `tenant_spine_config` row, memory tables
@@ -543,8 +543,8 @@ pnpm deploy:workbench
 pnpm deploy:workers  # all 26
 
 # Verify:
-curl https://mcp.integratewise.ai/v1/health
-curl https://api.integratewise.ai/api/v1/discovery -H "Authorization: Bearer $JWT"
+curl https://mcp.spineworkspace.com/v1/health
+curl https://api.spineworkspace.com/api/v1/discovery -H "Authorization: Bearer $JWT"
 ```
 
 ---
@@ -553,7 +553,7 @@ curl https://api.integratewise.ai/api/v1/discovery -H "Authorization: Bearer $JW
 
 | Do NOT Build                             | Why                                             | Where It Goes Instead                                                                                                          |
 | ---------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Marketing pages (landing, pricing, blog) | Bloats app, slows deploy                        | Webflow (`integratewise.ai`)                                                                                                   |
+| Marketing pages (landing, pricing, blog) | Bloats app, slows deploy                        | Webflow (`spineworkspace.com`)                                                                                                   |
 | Marketplace UI                           | We list in THEIR marketplaces (ChatGPT, Claude) | Not our app                                                                                                                    |
 | Partner portal                           | Not needed for CZ                               | Future, not now                                                                                                                |
 | Per-app OAuth flows                      | Nango handles this                              | `services/connector/`                                                                                                          |

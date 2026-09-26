@@ -1795,7 +1795,7 @@ Ingress is the **front door** of the platform. It covers every way a user or sys
 │                                                                             │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
 │  │  MCP Endpoint                                                        │    │
-│  │  https://mcp.integratewise.ai/v1/mcp                                 │    │
+│  │  https://mcp.spineworkspace.com/v1/mcp                                 │    │
 │  │  [Copy]                                                            │    │
 │  │                                                                    │    │
 │  │  Authentication: Bearer <your JWT>                                   │    │
@@ -1849,7 +1849,7 @@ Ingress is the **front door** of the platform. It covers every way a user or sys
 │  "Webhook Dashboard"  |  [+ Create Webhook]  |  [View Docs]                │
 │                                                                             │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
-│  │  Endpoint: https://api.integratewise.ai/api/v1/webhooks/...       │    │
+│  │  Endpoint: https://api.spineworkspace.com/api/v1/webhooks/...       │    │
 │  │  [Copy]  [Regenerate Secret]  [Test]                               │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                                                             │

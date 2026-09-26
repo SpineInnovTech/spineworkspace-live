@@ -8,7 +8,7 @@
 import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
-  const host = request.headers.get("host") || "integratewise.ai";
+  const host = request.headers.get("host") || "spineworkspace.com";
   const protocol = host.includes("localhost") ? "http" : "https";
   const baseUrl = `${protocol}://${host}`;
 
@@ -30,7 +30,7 @@ export async function GET(request: Request) {
         url: `${baseUrl}/api/mcp/openapi.json`,
       },
       logo_url: `${baseUrl}/logo.png`,
-      contact_email: "platform@integratewise.ai",
+      contact_email: "platform@spineworkspace.com",
       legal_info_url: `${baseUrl}/legal/terms`,
     },
     {

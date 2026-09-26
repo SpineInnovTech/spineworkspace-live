@@ -435,11 +435,11 @@ The Gateway (`integratewise-gateway`) is a single Cloudflare Worker. It is the o
 
 | Transport     | Protocol           | Use Case                       | Endpoint                                         | Auth                   |
 | ------------- | ------------------ | ------------------------------ | ------------------------------------------------ | ---------------------- |
-| **HTTP/REST** | HTTP/1.1, HTTP/2   | Primary API for SDKs, webhooks | `api.integratewise.ai/api/v1/*`                  | JWT or API Key         |
-| **SSE**       | Server-Sent Events | MCP streams, real-time signals | `mcp.integratewise.ai/v1/mcp`                    | JWT                    |
-| **WebSocket** | WS over TLS        | Real-time workbench (future)   | `ws.integratewise.ai/v1/stream`                  | JWT                    |
-| **MCP**       | stdio / SSE        | AI assistant integration       | `mcp.integratewise.ai/v1/mcp`                    | JWT                    |
-| **Webhooks**  | HTTP POST          | Provider callbacks             | `api.integratewise.ai/api/v1/webhooks/:provider` | Signature verification |
+| **HTTP/REST** | HTTP/1.1, HTTP/2   | Primary API for SDKs, webhooks | `api.spineworkspace.com/api/v1/*`                  | JWT or API Key         |
+| **SSE**       | Server-Sent Events | MCP streams, real-time signals | `mcp.spineworkspace.com/v1/mcp`                    | JWT                    |
+| **WebSocket** | WS over TLS        | Real-time workbench (future)   | `ws.spineworkspace.com/v1/stream`                  | JWT                    |
+| **MCP**       | stdio / SSE        | AI assistant integration       | `mcp.spineworkspace.com/v1/mcp`                    | JWT                    |
+| **Webhooks**  | HTTP POST          | Provider callbacks             | `api.spineworkspace.com/api/v1/webhooks/:provider` | Signature verification |
 
 **MCP SSE Transport:**
 

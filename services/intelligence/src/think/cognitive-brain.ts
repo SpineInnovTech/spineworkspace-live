@@ -496,7 +496,7 @@ app.post("/v1/brainstorm", async (c) => {
           });
 
           // No-Hallucination Library: base URL for AI grounding (env or default)
-          const libraryBase = (c.env as any).LIBRARY_BASE_URL || "https://integratewise.ai";
+          const libraryBase = (c.env as any).LIBRARY_BASE_URL || "https://spineworkspace.com";
 
           // Build system prompt with organizational context and Library grounding
           const systemPrompt = `You are the IntegrateWise Intelligence Engine — a cognitive assistant embedded in a B2B Knowledge Workspace. You help users make data-driven decisions by analyzing their organizational context, signals, and patterns.
@@ -530,7 +530,7 @@ Response Style:
               headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${apiKey}`,
-                "HTTP-Referer": "https://integratewise.ai",
+                "HTTP-Referer": "https://spineworkspace.com",
                 "X-Title": "IntegrateWise",
               },
               body: JSON.stringify({
@@ -818,7 +818,7 @@ Respond ONLY with valid JSON.`;
             headers: {
               "Content-Type": "application/json",
               Authorization: `Bearer ${apiKey}`,
-              "HTTP-Referer": "https://integratewise.ai",
+              "HTTP-Referer": "https://spineworkspace.com",
               "X-Title": "IntegrateWise",
             },
             body: JSON.stringify({
@@ -1603,7 +1603,7 @@ app.post("/v1/twin/chat", async (c) => {
             message: entity360 ? `Analyzing ${entity360.display_name} with AI...` : "Thinking...",
           });
 
-          const libraryBase = (c.env as any).LIBRARY_BASE_URL || "https://integratewise.ai";
+          const libraryBase = (c.env as any).LIBRARY_BASE_URL || "https://spineworkspace.com";
 
           // Build entity context section for the system prompt
           // Only Truth + Context + Knowledge + Goals — signals are OUTPUTS, not inputs
@@ -1700,7 +1700,7 @@ Response Guidelines:
               headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${apiKey}`,
-                "HTTP-Referer": "https://integratewise.ai",
+                "HTTP-Referer": "https://spineworkspace.com",
                 "X-Title": "IntegrateWise Twin",
               },
               body: JSON.stringify({

@@ -178,7 +178,7 @@ export function MyWorkWorkbench({ destination }: { destination: ProjectionDestin
     let cancelled = false;
     fetch("/api/spine/business-context")
       .then((r) => r.json())
-      .then((data) => {
+      .then((data: any) => {
         if (cancelled) return;
         const bc = data.businessContext;
         if (bc?.work?.length && data.source === "spine") {

@@ -15,7 +15,7 @@
 
 | Service       | Worker Name                 | Status   | Endpoint                                                             | Notes                                                                                                        |
 | ------------- | --------------------------- | -------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| gateway       | integratewise-gateway       | ✅ 200   | `https://gateway.integratewise.ai/`                                  | Custom domain WORKS. Documented as broken May 9. Fixed since.                                                |
+| gateway       | integratewise-gateway       | ✅ 200   | `https://gateway.spineworkspace.com/`                                  | Custom domain WORKS. Documented as broken May 9. Fixed since.                                                |
 | think         | integratewise-think         | ✅ 200   | `https://integratewise-think.connect-a1b.workers.dev/health`         |                                                                                                              |
 | govern        | integratewise-govern        | ✅ 200   | `https://integratewise-govern.connect-a1b.workers.dev/health`        | Code expects `governance_policies` table. Table DOES NOT EXIST in Spine DB.                                  |
 | knowledge     | integratewise-knowledge     | ✅ 200   | `https://integratewise-knowledge.connect-a1b.workers.dev/health`     |                                                                                                              |

@@ -377,5 +377,5 @@ With Tier 1 live, frontends can:
 ---
 
 **Owner:** Platform Architecture Team
-**Contact:** architecture@integratewise.ai
+**Contact:** architecture@spineworkspace.com
 **Status Page:** /admin/deployment-status

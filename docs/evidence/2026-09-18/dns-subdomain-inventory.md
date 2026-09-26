@@ -1,4 +1,4 @@
-# DNS Subdomain Inventory — integratewise.ai + spineworkspace.com
+# DNS Subdomain Inventory — spineworkspace.com + spineworkspace.com
 
 **Classification:** EVIDENCE — observed DNS state, not canon.
 **Zone exports dated:** 2026-09-17 (Cloudflare zone export, both zones on
@@ -44,12 +44,12 @@ resolve via wildcard; middleware maps them per `HOST_TO_PROJECTION`.
 
 ### Anomaly
 
-- `omniroute.integratewise.ai.spineworkspace.com` — a nested
-  `integratewise.ai` label inside the `spineworkspace.com` zone pointing at
+- `omniroute.spineworkspace.com.spineworkspace.com` — a nested
+  `spineworkspace.com` label inside the `spineworkspace.com` zone pointing at
   the OmniRoute tunnel. Almost certainly a mistaken record; flag for
   cleanup.
 
-## integratewise.ai (infrastructure/ops surface)
+## spineworkspace.com (infrastructure/ops surface)
 
 ### Public product edge
 
@@ -96,9 +96,9 @@ Figma, GitHub, Doppler, Vercel.
    `platform`, `aigateway`, `omniroute` have distinct records.
    `auth`/`connector`/`mcp`/`marketplace`/`admin`/internal labels currently
    fall through to the web app. Either those deploys live on
-   `integratewise.ai` instead (auth does: `auth.integratewise.ai` →
+   `spineworkspace.com` instead (auth does: `auth.spineworkspace.com` →
    gateway worker) or they are unprovisioned.
-3. **Gap:** `omniroute.integratewise.ai.spineworkspace.com` looks like a
+3. **Gap:** `omniroute.spineworkspace.com.spineworkspace.com` looks like a
    zone error.
 4. **Confirmed:** internal state plane (postgres, redis, couchdb,
    infisical) sits behind Cloudflare Tunnel — no direct internet exposure.

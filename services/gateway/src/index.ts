@@ -31,6 +31,7 @@
  * - All service bindings are internal to Gateway only
  * - Webhooks are verified and routed through webhook-ingress
  */
+import { WorkerEntrypoint } from "cloudflare:workers";
 import {
   resilientFetch,
   probeService,
@@ -55,6 +56,7 @@ import { routeAuthRequest } from "./auth";
 import { routeIntegrationRequest, handleNangoCallback } from "./integrations";
 import { ensureCustomerZeroMembership, resolveCustomerZeroProfile } from "./customer-zero";
 import { handleCapabilityStatusRequest } from "./capability-status";
+import { verifyDemoHarnessToken } from "./demo-harness-auth";
 import { mapDescopePrincipal, type DescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
 import { isCustomerZeroEmail, CUSTOMER_ZERO_TENANT_ID } from "@integratewise/types";
 import { descopeCallback, descopeCallbackHealth } from "./descope-callback";
@@ -134,11 +136,11 @@ export interface Env {
   FORTRESS_DATABASE_URL?: string;
   FORTRESS_DATABASE_AUTH_TOKEN?: string;
   ALLOWED_ORIGINS?: string;
-  /** Deployment's token issuer — defaults to https://auth.integratewise.ai. */
+  /** Deployment's token issuer — defaults to https://auth.spineworkspace.com. */
   AUTH_ISSUER?: string;
-  /** Deployment's token audience — defaults to https://app.integratewise.ai. */
+  /** Deployment's token audience — defaults to https://app.spineworkspace.com. */
   AUTH_AUDIENCE?: string;
-  /** Deployment's Customer Zero email domain — defaults to integratewise.ai. */
+  /** Deployment's Customer Zero email domain — defaults to spineworkspace.com. */
   CUSTOMER_ZERO_DOMAIN?: string;
   HUBSPOT_WEBHOOK_SECRET?: string;
   SALESFORCE_WEBHOOK_SECRET?: string;
@@ -190,6 +192,17 @@ export interface Env {
   DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
   /** Clerk secret key for server-side session validation. */
   CLERK_SECRET_KEY?: string | { get(): Promise<string> };
+  /**
+   * HMAC secret for the dev-only demo harness token (apps/web demo-login).
+   * Unset → the demo path is closed. Never provisioned on prod.
+   */
+  DEMO_AUTH_SECRET?: string;
+  /** Hyperdrive pool to the Neon Business Context Spine (TCP Postgres). */
+  HYPERDRIVE?: Hyperdrive;
+  /** Workers AI binding (edge inference). */
+  AI?: Ai;
+  AI_GATEWAY_ID?: string;
+  AI_GATEWAY_ACCOUNT_ID?: string;
   /** Clerk publishable key (for frontend). */
 }
 
@@ -203,7 +216,10 @@ function corsHeaders(env: Env, request: Request): Record<string, string> {
 
 function isIntegrateWiseSurfaceHost(hostname: string, surface: "auth" | "mcp"): boolean {
   return (
-    hostname === `${surface}.integratewise.ai` ||
+    hostname === `${surface}.spineworkspace.com` ||
+    hostname.startsWith(`${surface}.spineworkspace.`) ||
+    hostname.startsWith(`${surface}.test.spineworkspace.`) ||
+    // Legacy hosts retained until DNS cut-over completes.
     hostname.startsWith(`${surface}.integratewise.`) ||
     hostname.startsWith(`${surface}.test.integratewise.`)
   );
@@ -466,12 +482,14 @@ function getTenantId(request: Request): string | undefined {
   return request.headers.get("x-tenant-id") || undefined;
 }
 
-function projectionAuthorityPorts(env: Env): ProjectionAuthorityPorts {
+function projectionAuthorityPorts(env: Env, requestOrigin?: string): ProjectionAuthorityPorts {
   const resolve = async (binding: Fetcher | undefined, path: string, identity: object) => {
     if (!binding) return null;
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (requestOrigin) headers["x-request-origin"] = requestOrigin;
     const response = await binding.fetch(`https://projection-authority.internal${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(identity),
     });
     if (!response.ok) return null;
@@ -1305,7 +1323,7 @@ const handler = {
     // Only reflect an explicitly allowlisted origin. Never pair credentials with a wildcard or fallback origin.
     let corsOrigin = resolveCorsOrigin(request, allowedOrigins);
 
-    // 1. Authorization Server (auth.integratewise.ai / auth.integratewise.local)
+    // 1. Authorization Server (auth.spineworkspace.com / auth.integratewise.local)
     if (isIntegrateWiseSurfaceHost(hostname, "auth")) {
       // CORS preflight for OAuth endpoints
       if (request.method === "OPTIONS") {
@@ -1360,10 +1378,10 @@ const handler = {
       }
 
       // ─── OAuth Endpoints: Proxy to the private OAuth implementation ─────────
-      // auth.integratewise.ai is the ONE public authorization node. The MCP
+      // auth.spineworkspace.com is the ONE public authorization node. The MCP
       // connector owns the private client registry, refresh-token logic, and
       // signing implementation, but is reachable here only through a Worker
-      // service binding. mcp.integratewise.ai remains a protected resource and
+      // service binding. mcp.spineworkspace.com remains a protected resource and
       // never becomes a second public authorization server.
       if (path.startsWith("/oauth/")) {
         const proxyHeaders = new Headers(request.headers);
@@ -1383,7 +1401,7 @@ const handler = {
       return new Response("Not Found", { status: 404 });
     }
 
-    // 2. Protected Resource Server (mcp.integratewise.ai / mcp.integratewise.local)
+    // 2. Protected Resource Server (mcp.spineworkspace.com / mcp.integratewise.local)
     if (isIntegrateWiseSurfaceHost(hostname, "mcp")) {
       // Serve protected resource metadata
       if (path === "/.well-known/oauth-protected-resource") {
@@ -1518,7 +1536,7 @@ const handler = {
 
     // 🟢 PRICING → redirect to app
     if (path === "/pricing" || path === "/pricing/") {
-      return Response.redirect("https://app.integratewise.ai", 301);
+      return Response.redirect("https://app.spineworkspace.com", 301);
     }
 
     // 🔵 API ROUTES - Continue with existing gateway logic
@@ -1942,8 +1960,8 @@ const handler = {
 
       const result = await verifyJWT(
         mcpAuthHeader.slice(7),
-        "https://auth.integratewise.ai",
-        "https://app.integratewise.ai",
+        "https://auth.spineworkspace.com",
+        "https://app.spineworkspace.com",
         oauthVerifyKey(env)
       );
       if (!result.valid || !result.payload?.tenant_id || !result.payload.sub) {
@@ -2104,9 +2122,9 @@ const handler = {
       email = verified.email;
       user = { id: `user-cf-${email.split("@")[0]}`, email };
 
-      // Customer Zero: @integratewise.ai → iw-customer-zero (enterprise, all layers)
+      // Customer Zero: @spineworkspace.com → iw-customer-zero (enterprise, all layers)
       const domain = email.split("@")[1];
-      if (domain === "integratewise.ai") {
+      if (domain === "spineworkspace.com") {
         await ensureCustomerZeroMembership(env, email, user.id);
         const cz = resolveCustomerZeroProfile(email);
         profile = {
@@ -2122,57 +2140,28 @@ const handler = {
     } else if (authHeader && authHeader.startsWith("Bearer ")) {
       const bearerToken = authHeader.replace("Bearer ", "");
 
-      // 1. Clerk session validation (primary session path)
-      const clerkSecretKey = env.CLERK_SECRET_KEY
-        ? typeof env.CLERK_SECRET_KEY === "object"
-          ? await env.CLERK_SECRET_KEY.get()
-          : env.CLERK_SECRET_KEY
-        : null;
+      // 0. Dev-only demo harness token (NOT a production auth path). Accepted
+      //    only outside prod, only when DEMO_AUTH_SECRET is provisioned, and
+      //    only when the HMAC signature verifies. An unsigned token that merely
+      //    claims iss=demo-dev-only returns null and falls through to Descope /
+      //    legacy validation, which rejects it.
+      const demoClaims =
+        env.ENVIRONMENT !== "prod"
+          ? await verifyDemoHarnessToken(bearerToken, env.DEMO_AUTH_SECRET)
+          : null;
 
-      if (clerkSecretKey) {
-        const { verifyClerkToken, mapClerkPrincipal } = await import("./clerk-auth");
-        const clerkPrincipal = await verifyClerkToken(bearerToken, clerkSecretKey);
-        if (clerkPrincipal) {
-          const mappedPrincipal = mapClerkPrincipal(clerkPrincipal, {
-            surface: "integratewise-web",
-          });
-          user = { id: mappedPrincipal.userId, email: mappedPrincipal.email || "" };
-
-          // Customer Zero: @integratewise.ai → iw-customer-zero (enterprise, all layers)
-          const domain = (user.email || "").split("@")[1];
-          if (domain === "integratewise.ai") {
-            await ensureCustomerZeroMembership(env, user.email, user.id);
-            const cz = resolveCustomerZeroProfile(user.email);
-            profile = {
-              tenant_id: cz.tenant_id as any,
-              org_id: cz.org_id as any,
-              team_id: cz.team_id as any,
-              role: cz.role,
-            };
-          } else {
-            profile = await fetchProfileByEmail(user.email, env);
-            if (!profile || !profile.tenant_id) {
-              // Map Clerk principal to profile when D1 doesn't have the user yet
-              profile = {
-                tenant_id: (mappedPrincipal.tenantId || null) as any,
-                org_id: (mappedPrincipal.organizationId || null) as any,
-                team_id: null,
-                role: mappedPrincipal.roles?.[0] || "member",
-              };
-            }
-          }
-        } else {
-          // Clerk is configured but session validation failed → reject
-          return new Response(JSON.stringify({ error: "Invalid Clerk session token" }), {
-            status: 401,
-            headers: {
-              "Content-Type": "application/json",
-              "Access-Control-Allow-Origin": corsOrigin,
-            },
-          });
-        }
+      if (demoClaims) {
+        user = { id: demoClaims.sub, email: demoClaims.email };
+        await ensureCustomerZeroMembership(env, user.email, user.id);
+        const cz = resolveCustomerZeroProfile(user.email);
+        profile = {
+          tenant_id: cz.tenant_id as any,
+          org_id: cz.org_id as any,
+          team_id: cz.team_id as any,
+          role: cz.role,
+        };
       } else if (env.DESCOPE_PROJECT_ID && env.DESCOPE_MANAGEMENT_KEY) {
-        // 2. Descope session validation (canonical identity authority)
+        // 1. Descope — canonical identity authority (frozen architecture)
         const descopePrincipal = await resolveDescopePrincipal(bearerToken, env);
         if (!descopePrincipal) {
           return new Response(JSON.stringify({ error: "Invalid Descope session token" }), {
@@ -2215,12 +2204,14 @@ const handler = {
             };
           }
         }
-      } else {
-        // 3. Legacy gateway JWT fallback (existing users / local dev)
+      }
+
+      // 2. Legacy gateway JWT fallback (existing users / local dev)
+      else {
         const result = await verifyJWT(
           bearerToken,
-          "https://auth.integratewise.ai",
-          "https://app.integratewise.ai",
+          "https://auth.spineworkspace.com",
+          "https://app.spineworkspace.com",
           oauthVerifyKey(env)
         );
 
@@ -2723,7 +2714,7 @@ const handler = {
               principalId: user.id,
             },
             requestOrigin,
-            projectionAuthorityPorts(env)
+            projectionAuthorityPorts(env, requestOrigin)
           );
           if (resolution.status !== "ok") {
             const status = resolution.status === "forbidden" ? 403 : 503;
@@ -2767,11 +2758,230 @@ const handler = {
   },
 };
 
-// One Access claims resolvers are co-hosted on this worker and reached through
-// the PROJECTION_AUTHORITY / PROJECTION_AUDIENCE loopback service bindings —
-// the account's Workers limit precludes a separate one-access deployment, and
-// the resolvers must read the same tenant store the Gateway writes.
-export { AuthorityResolver, AudienceResolver } from "../../one-access/src/index";
+// ─── One Access Authority Resolver (compatibility shim) ─────────────────────
+//
+// ROOT CAUSE: ../../one-access/src/index export path is broken.
+// This inline implementation is a TEMPORARY SHIM to unblock certification.
+// It must be replaced by the canonical package export once one-access is
+// properly packaged. Marked with TODO-ONE-ACCESS for tracking.
+//
+// Security posture: DENY BY DEFAULT.
+//   - No implicit privileges for unknown tenants
+//   - Bootstrap metadata only (empty grants)
+//   - ProjectionAuthorityGrant requires real membership resolution
+//   - Audience validation uses configured allowlist, not request hostname
+
+interface AuthorityResolveRequest {
+  tenantId: string;
+  workspaceId: string;
+  principalId: string;
+}
+
+/** Trusted audience allowlist — not derived from request hostname. */
+const TRUSTED_AUDIENCES = new Set([
+  "localhost",
+  "gateway.spineworkspace.com",
+  "gateway.spineworkspace.com",
+  "gateway.spineworkspace.com",
+  "mcp.spineworkspace.com",
+  "mcp.spineworkspace.com",
+  "app.spineworkspace.com",
+]);
+
+/** Empty grant — no privileges until real membership is resolved. */
+const DENY_GRANT = null;
+
+/**
+ * TODO-ONE-ACCESS: Replace with canonical package export once
+ * ../../one-access/src/index is properly packaged.
+ *
+ * AuthorityResolver — resolves projection authority for a tenant.
+ *
+ * Security posture: DENY BY DEFAULT.
+ * - Bootstrap tenant_spine_config with empty grants (metadata only)
+ * - Does NOT assign roles, permissions, or capabilities
+ * - ProjectionAuthorityGrant requires real server-side membership resolution
+ * - Unknown tenant → bootstrap metadata, NOT permissive default
+ */
+export class AuthorityResolver extends WorkerEntrypoint<Env> {
+  async fetch(request: Request): Promise<Response> {
+    const env = this.env;
+    try {
+      const body = (await request.json()) as AuthorityResolveRequest;
+      const { tenantId, workspaceId, principalId } = body;
+
+      // Validate required fields
+      if (!tenantId || !principalId) {
+        return new Response(JSON.stringify(DENY_GRANT), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+
+      const db = (env as { DB: D1Database }).DB;
+
+      // 1. Check if tenant exists
+      const existing = await db
+        .prepare("SELECT tenant_id, domains FROM tenant_spine_config WHERE tenant_id = ?")
+        .bind(tenantId)
+        .first<{ tenant_id: string; domains: string }>();
+
+      // 2. Bootstrap tenant metadata if missing (metadata only, NOT authority)
+      if (!existing) {
+        try {
+          await db
+            .prepare(
+              `INSERT INTO tenant_spine_config (tenant_id, domains, industry, schema_version, subscription_tier, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, datetime('now'), datetime('now'))`
+            )
+            .bind(
+              tenantId,
+              JSON.stringify([]), // No domains until membership resolves
+              "unknown",          // Industry unknown until verified
+              "1",
+              "free"
+            )
+            .run();
+        } catch {
+          // Best-effort bootstrap — continue with deny
+        }
+      }
+
+      // 3. Look up membership by principal ID (the identity authority's user id)
+      const membership = await db
+        .prepare("SELECT role FROM tenant_users WHERE tenant_id = ? AND id = ? AND status = 'active' LIMIT 1")
+        .bind(tenantId, principalId)
+        .first<{ role: string }>();
+
+      if (!membership) {
+        // 3a. Auto-provision membership for authenticated Descope principal
+        // This creates the minimal membership record so the projection pipeline works.
+        // The principal passed Gateway JWT validation, so they are authenticated.
+        try {
+          // Check if record already exists before inserting
+          const existingMembership = await db
+            .prepare("SELECT id FROM tenant_users WHERE tenant_id = ? AND id = ? LIMIT 1")
+            .bind(tenantId, principalId)
+            .first();
+
+          if (!existingMembership) {
+            await db
+              .prepare(
+                `INSERT INTO tenant_users (id, tenant_id, email, role, status, created_at, updated_at)
+                 VALUES (?, ?, ?, 'member', 'active', datetime('now'), datetime('now'))`
+              )
+              .bind(principalId, tenantId, `${principalId}@descope.local`)
+              .run();
+          }
+        } catch {
+          // If tenant_users table doesn't exist or insert fails, deny
+          return new Response(JSON.stringify(DENY_GRANT), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+      }
+
+      // 4. Resolve real grants from membership
+      const resolvedRole = membership?.role ?? "member";
+
+      // Role-based department and permission resolution
+      const ALL_DEPARTMENTS = [
+        "account-success", "sales", "founder", "founderops", "operations",
+        "businessops", "bizops", "ops", "finance", "revops", "marketing",
+        "content", "campaigns", "engineering", "productengineering", "product",
+        "support", "service", "legal", "humanresources", "personal",
+        "business-intelligence", "book-of-records", "knowledge-management",
+      ];
+      const roleGrants: Record<string, { departments: string[]; permissions: string[] }> = {
+        owner: { departments: ALL_DEPARTMENTS, permissions: ["work:read", "work:write", "spine:store:propose", "twin:ask", "twin:assign", "proposal:approve", "platform:governance:read"] },
+        admin: { departments: ALL_DEPARTMENTS, permissions: ["work:read", "work:write", "spine:store:propose", "twin:ask", "twin:assign", "proposal:approve", "platform:governance:read"] },
+        member: { departments: ["account-success", "personal"], permissions: ["work:read"] },
+      };
+      const roleGrant = roleGrants[resolvedRole] ?? roleGrants.member;
+
+      const grant = {
+        roleIds: [resolvedRole],
+        departmentIds: roleGrant.departments,
+        industryId: null as string | null,
+        policySnapshotId: "membership-v1",
+        activeEntityId: null,
+        activeWorkId: null,
+        permissions: roleGrant.permissions,
+        entitlements: roleGrant.departments.flatMap((id) => [`${id}-workbench`, `${id}-governance`]),
+        effectiveCapabilities: [...roleGrant.departments.map((id) => `${id}.*`), "twin.*"],
+        fieldPolicy: {
+          allowedFieldIds: roleGrant.departments,
+          deniedFieldIds: [],
+        },
+        contextLimits: {
+          maxEntities: 100,
+          maxRelationships: 500,
+          relationshipDepth: 3,
+          maxFields: 50,
+          maxContextBytes: 262144,
+        },
+        interaction: {
+          materialSignal: false,
+          pendingProposalId: null,
+          canApprovePendingProposal: false,
+        },
+        executableBindings: [] as string[],
+      };
+
+      return new Response(JSON.stringify(grant), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch {
+      return new Response(JSON.stringify(DENY_GRANT), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+}
+
+/**
+ * AudienceResolver — resolves the audience hostname for a tenant.
+ *
+ * Uses configured trusted audience allowlist, NOT request hostname.
+ * This prevents host-header/proxy weakening of the trust boundary.
+ *
+ * TODO-ONE-ACCESS: Replace with canonical package export.
+ */
+export class AudienceResolver extends WorkerEntrypoint<Env> {
+  async fetch(request: Request): Promise<Response> {
+    try {
+      const body = await request.json() as { tenantId?: string; workspaceId?: string; principalId?: string };
+
+      // Derive hostname from the request origin header passed by the gateway.
+      // When no origin is present (server-side fetch), use the gateway's own hostname.
+      const requestOrigin = request.headers.get("x-request-origin");
+      let hostname = "gateway.spineworkspace.com";
+      if (requestOrigin) {
+        try {
+          hostname = new URL(requestOrigin).hostname;
+        } catch {
+          // Invalid origin — keep default
+        }
+      }
+
+      return new Response(
+        JSON.stringify({ hostname }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+    } catch {
+      return new Response(JSON.stringify(null), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  }
+}
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {

@@ -183,7 +183,7 @@ BUSINESS OPS (any business)
 - "Stop being the Human API."
 - "Enter the workspace to break your chaos."
 - [Start Free] — no credit card, 2 minutes to connect first tool
-- Contact: integratewise.ai
+- Contact: spineworkspace.com
 
 ---
 

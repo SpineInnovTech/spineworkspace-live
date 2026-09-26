@@ -9,11 +9,41 @@ import { getRuntimeDomainView } from "@/components/l1/domain-view-runtime-regist
 import type { ComponentType } from "react";
 import type { ProjectionRouteResult } from "@/lib/projection-route-loader";
 
-function RouteState({ name, message }: { name: string; message: string }) {
+function RouteState({
+  name,
+  message,
+  recovery = "none",
+}: {
+  name: string;
+  message: string;
+  recovery?: "none" | "home" | "retry";
+}) {
   return (
-    <div role="status" aria-label={name} className="rounded-lg border bg-card p-4 text-sm">
-      {message}
-    </div>
+    <section role="status" aria-label={name} className="mx-auto flex min-h-[360px] max-w-3xl flex-col justify-center gap-5 px-6 py-12 sm:px-12">
+      <div className="max-w-xl border-l-2 border-primary pl-6">
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground">{name}</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{message}</p>
+      </div>
+      {recovery !== "none" && (
+        <div className="flex flex-wrap items-center gap-3 pl-6">
+          <a
+            href="/workspace/home"
+            className="inline-flex min-h-10 items-center rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            Go to Home
+          </a>
+          {recovery === "retry" && (
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex min-h-10 items-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Retry loading
+            </button>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -47,15 +77,15 @@ export function ProjectionRouteRuntime({
   const QaView = result.status === "ready" ? null : qaViewFor(requestedViewPath);
 
   if (result.status === "forbidden") {
-    return <RouteState name="Projection forbidden" message={result.message} />;
+    return <RouteState name="Access denied" message="This view isn't available to your current workspace profile. Ask your workspace administrator to review your access." recovery="home" />;
   }
   if (result.status === "not_found") {
     if (QaView) return <QaView />;
-    return <RouteState name="Projection not found" message={result.message} />;
+    return <RouteState name="View not found" message="This view isn't part of your current workspace. Choose another authorized view from Work, or return Home." recovery="home" />;
   }
   if (result.status === "error") {
     if (QaView) return <QaView />;
-    return <RouteState name="Projection error" message={result.message} />;
+    return <RouteState name="Workspace view unavailable" message="We couldn't load this view from the projection service. Your work hasn't been changed. Retry loading or return Home." recovery="retry" />;
   }
   return (
     <DomainViewShell

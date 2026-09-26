@@ -95,8 +95,8 @@ describe("Functional: JWT Verification", () => {
     );
     const payload = btoa(
       JSON.stringify({
-        iss: "https://auth.integratewise.ai",
-        aud: "https://mcp.integratewise.ai",
+        iss: "https://auth.spineworkspace.com",
+        aud: "https://mcp.spineworkspace.com",
         exp: 9999999999,
       })
     ).replace(/=/g, "");
@@ -111,8 +111,8 @@ describe("Functional: JWT Verification", () => {
     ).replace(/=/g, "");
     const payload = btoa(
       JSON.stringify({
-        iss: "https://auth.integratewise.ai",
-        aud: "https://mcp.integratewise.ai",
+        iss: "https://auth.spineworkspace.com",
+        aud: "https://mcp.spineworkspace.com",
         exp: 1000000,
       })
     ).replace(/=/g, "");
@@ -128,7 +128,7 @@ describe("Functional: JWT Verification", () => {
     const payload = btoa(
       JSON.stringify({
         iss: "https://evil.com",
-        aud: "https://mcp.integratewise.ai",
+        aud: "https://mcp.spineworkspace.com",
         exp: 9999999999,
       })
     ).replace(/=/g, "");
@@ -143,7 +143,7 @@ describe("Functional: JWT Verification", () => {
     ).replace(/=/g, "");
     const payload = btoa(
       JSON.stringify({
-        iss: "https://auth.integratewise.ai",
+        iss: "https://auth.spineworkspace.com",
         aud: "https://wrong.audience.com",
         exp: 9999999999,
       })

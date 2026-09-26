@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Verify deployment health.
 # Usage: ./scripts/verify-deployment.sh [BASE_URL]
-# Default BASE_URL: https://gateway.integratewise.ai
+# Default BASE_URL: https://gateway.spineworkspace.com
 # When gateway is unreachable, non-strict runs report the failure without blocking local work.
 # Set STRICT=1 to exit 1 on health failure (e.g. in CI after deploy).
 
 set -e
-BASE_URL="${1:-https://gateway.integratewise.ai}"
+BASE_URL="${1:-https://gateway.spineworkspace.com}"
 STRICT="${STRICT:-0}"
 FAILED=0
 

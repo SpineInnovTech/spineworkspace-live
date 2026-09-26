@@ -1,48 +1,48 @@
-"use client";
+"use client"
 
-import { useEffect, useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { CheckCircle, XCircle, Loader2, RefreshCw, ExternalLink } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { CheckCircle, XCircle, Loader2, RefreshCw, ExternalLink } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 type Item = {
-  key: string;
-  value: string;
-  redact?: boolean;
-  required?: boolean;
-};
+  key: string
+  value: string
+  redact?: boolean
+  required?: boolean
+}
 
 type HealthStatus = {
-  ok: boolean;
-  supabaseUrl: string;
+  ok: boolean
+  supabaseUrl: string
   vector: {
-    model: string;
-    dim: number;
-    metric: string;
-  };
-  dbReachable: boolean;
-};
+    model: string
+    dim: number
+    metric: string
+  }
+  dbReachable: boolean
+}
 
 /**
  * Masks sensitive values for display
  */
 function mask(v: string): string {
-  if (!v) return "—";
-  if (v.length <= 8) return "••••";
-  return `${v.slice(0, 4)}••••${v.slice(-4)}`;
+  if (!v) return "—"
+  if (v.length <= 8) return "••••"
+  return `${v.slice(0, 4)}••••${v.slice(-4)}`
 }
 
 /**
  * Environment Preview Widget
- *
+ * 
  * Displays public environment variables and health status.
  * Server-only values are fetched via API (never inline).
  */
 export default function EnvironmentPreview() {
-  const [health, setHealth] = useState<HealthStatus | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [health, setHealth] = useState<HealthStatus | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   // Public environment variables (safe to display)
   const publicItems: Item[] = [
@@ -57,27 +57,27 @@ export default function EnvironmentPreview() {
       redact: true,
       required: true,
     },
-  ];
+  ]
 
   const fetchHealth = async () => {
-    setLoading(true);
-    setError(null);
+    setLoading(true)
+    setError(null)
     try {
-      const res = await fetch("/api/env/health");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as HealthStatus;
-      setHealth(data);
+      const res = await fetch("/api/env/health")
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const data = await res.json() as HealthStatus
+      setHealth(data)
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to fetch health");
-      setHealth(null);
+      setError(err instanceof Error ? err.message : "Failed to fetch health")
+      setHealth(null)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }
 
   useEffect(() => {
-    fetchHealth();
-  }, []);
+    fetchHealth()
+  }, [])
 
   return (
     <Card className="w-full">
@@ -226,8 +226,8 @@ export default function EnvironmentPreview() {
         </div>
       </CardContent>
     </Card>
-  );
+  )
 }
 
 // Also export individual components for flexibility
-export { mask };
+export { mask }

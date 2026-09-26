@@ -2,7 +2,7 @@
  * ReadinessBar stub — visual indicator of Spine readiness score.
  */
 
-export function ReadinessBar({ score = 87 }: { score?: number }) {
+export function ReadinessBar({ score = 87, department: _department }: { score?: number; department?: string }) {
   const pct = Math.max(0, Math.min(100, score))
   const color =
     pct >= 80 ? 'var(--color-primary)' : pct >= 60 ? 'var(--color-chart-2)' : 'var(--color-destructive)'

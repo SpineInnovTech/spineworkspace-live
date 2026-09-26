@@ -795,7 +795,7 @@ export function SpineSelfOrganizingLanding() {
               Pricing
             </Link>
             <Link
-              href="https://docs.integratewise.ai"
+              href="https://docs.spineworkspace.com"
               className="hover:text-[var(--iw-text-primary)] transition-colors"
             >
               Docs

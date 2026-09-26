@@ -495,9 +495,9 @@ TENANT_ID=acme-corp
 TENANT_NAME="ACME Corporation"
 
 # Bridge URLs
-BRIDGE_URL=https://bridge.integratewise.ai
-SPINE_URL=https://spine.integratewise.ai
-ADK_URL=https://adk.integratewise.ai
+BRIDGE_URL=https://bridge.spineworkspace.com
+SPINE_URL=https://spine.spineworkspace.com
+ADK_URL=https://adk.spineworkspace.com
 
 # Authentication
 OAUTH_ENCRYPTION_KEY=...

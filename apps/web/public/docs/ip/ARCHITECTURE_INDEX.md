@@ -64,7 +64,7 @@ DATA TIER (usage-gated, not chosen at signup)
 TWIN ACCESS
   Twin → continuity-tool-server → Continuity Bridge → Spine.
   Never Twin → direct Spine. The Bridge is the policy boundary.
-  mcp.integratewise.ai is the EXTERNAL door (Claude, ChatGPT, 3rd-party).
+  mcp.spineworkspace.com is the EXTERNAL door (Claude, ChatGPT, 3rd-party).
 
 TOOL SURFACE
   Canonical count: 20. (figma.* purged 2026-06-06.) Anything else is drift.
@@ -78,7 +78,7 @@ WRITE DISCIPLINE
   Agents propose; Triage Bot governs; Pipeline writes. No agent writes Spine.
 
 PUBLIC + INTERNAL DOCS (governed projections)
-  ALL docs — internal (engineering/product/ops) and public (docs.integratewise.ai)
+  ALL docs — internal (engineering/product/ops) and public (docs.spineworkspace.com)
   — are governed PROJECTIONS of org_memory via the docs-publish flow
   (propose → govern → promote → project → publish). integratewise-docs is an
   OUTPUT repo — never hand-edited. INITIAL LOAD ONLY runs on a separate bulk queue

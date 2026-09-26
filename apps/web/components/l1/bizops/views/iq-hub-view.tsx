@@ -1,5 +1,7 @@
 "use client"
 
+import { createClient } from "@/lib/supabase/client";
+
 import { Badge } from "@/components/ui/badge"
 import { useHydrateProjection } from "@/components/core/hydration/use-hydrate-projection";
 import { Button } from "@/components/ui/button"
@@ -83,7 +85,7 @@ export function IQHubView() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Zap className="h-5 w-5 text-yellow-500" />
+                <Zap className="h-5 w-5 text-warning" />
                 <CardTitle>Today's AI Insights</CardTitle>
               </div>
               <Badge variant="outline">{dailyInsights.insight_date}</Badge>
@@ -117,7 +119,7 @@ export function IQHubView() {
                 <ul className="space-y-1">
                   {dailyInsights.key_actions.map((action: string, i: number) => (
                     <li key={i} className="flex items-start gap-2 text-sm">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-yellow-500" />
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-warning" />
                       <span>{action}</span>
                     </li>
                   ))}
@@ -312,7 +314,7 @@ export function IQHubView() {
                   <ul className="space-y-1">
                     {selectedSession.key_insights.map((insight: string, i: number) => (
                       <li key={i} className="flex items-start gap-2 text-sm">
-                        <Lightbulb className="mt-0.5 h-4 w-4 flex-shrink-0 text-yellow-500" />
+                        <Lightbulb className="mt-0.5 h-4 w-4 flex-shrink-0 text-warning" />
                         <span>{insight}</span>
                       </li>
                     ))}
@@ -326,7 +328,7 @@ export function IQHubView() {
                   <ul className="space-y-1">
                     {selectedSession.action_items.map((action: string, i: number) => (
                       <li key={i} className="flex items-start gap-2 text-sm">
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-500" />
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-success" />
                         <span>{action}</span>
                       </li>
                     ))}

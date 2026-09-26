@@ -14,6 +14,8 @@ Three things, precisely:
 > **IntegrateWise:** the infrastructure platform that connects the ecosystem, preserves context and continuity, and coordinates governed execution through verification and reconciliation.
 >
 > **Spine Fabric:** the living, adaptive data fabric at the base of the stack — the single source of truth for business context and connection state — through which every tool, host, human, and agent connects once and continues forever.
+>
+> **Important:** The "Spine" is a data spine — a data fabric and governance substrate. It is NOT a biological spine, anatomy metaphor, or visual skeleton. When representing Spine in UI, documentation, or diagrams, use data-store imagery (fabric, graph, store, network) — never vertebrae, bones, or skeletal forms.
 
 **Core thesis:** Business Context is the core Spine — the authoritative model of what exists, what happened, and what matters. KPIs are first-class Business Context — the decision layer that turns the model into attention. Signals turn KPI movement into attention; Work turns attention into accountable action; Capabilities make approved action possible; Verification turns action into trusted outcomes; Continuity preserves the story. Account is the commercial/customer anchor — the first core slice. Business data, events, and actions reach Spine through authorized capabilities — not through IW-owned connectors. Discovery is subordinate to Business Context and KPIs: it answers which permitted sources can supply the context this work needs. See Capability-First Connectivity Canon below.
 
@@ -671,7 +673,7 @@ The agent-facing MCP surface is governed by three config layers. **Persist broad
 
 **Hard rules:**
 
-- **One public agent gateway**: `https://mcp.spineworkspace.com/mcp` (`iw-spine`). `mcp.integratewise.ai`, `spine.spineworkspace.com/mcp`, and `integratewise-mcp-bridge.mjs` are legacy/internal — never expose them as agent surfaces. `api.integratewise.ai` is the platform API, not an MCP authority.
+- **One public agent gateway**: `https://mcp.spineworkspace.com/mcp` (`iw-spine`). `mcp.spineworkspace.com`, `spine.spineworkspace.com/mcp`, and `integratewise-mcp-bridge.mjs` are legacy/internal — never expose them as agent surfaces. `api.spineworkspace.com` is the platform API, not an MCP authority.
 - **Two planes stay separate**: OmniRoute is the model gateway (IntelligenceIntent → Model Router → `iw-*` combo → provider/model). Spine MCP is the capability gateway (CapabilityIntent → resolver → tool/provider). Neither absorbs the other; agents never see provider/model topology.
 - **Generated IDE configs are projections, not sources.** `.mcp.json`, `~/.cursor/mcp.json`, `~/.claude.json` etc. are rendered from the registry by **Perplexity Command Center** (local developer control plane). Do not hand-edit them — update `mcp-global.json` / profiles and regenerate. Do not build another IDE-sync framework.
 - **Semantic names only.** Agents and skills reference capabilities (`crm.account.update`, `email.send`), never servers (`hubspot`, `salesforce-mcp`). Capability contracts live in `packages/capability` + `config/capabilities/capability-registry.json`.

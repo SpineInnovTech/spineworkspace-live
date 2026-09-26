@@ -204,7 +204,7 @@ export class AIProvider {
     };
 
     if (this.activeProvider === "openrouter") {
-      headers["HTTP-Referer"] = "https://integratewise.ai";
+      headers["HTTP-Referer"] = "https://spineworkspace.com";
       headers["X-Title"] = "IntegrateWise";
     }
 
@@ -247,7 +247,7 @@ export class AIProvider {
     };
 
     if (this.activeProvider === "openrouter") {
-      headers["HTTP-Referer"] = "https://integratewise.ai";
+      headers["HTTP-Referer"] = "https://spineworkspace.com";
       headers["X-Title"] = "IntegrateWise";
     }
 

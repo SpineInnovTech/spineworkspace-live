@@ -52,11 +52,11 @@ export class GatewayClient {
       process.env.NEXT_PUBLIC_GATEWAY_URL ||
       (typeof window !== "undefined"
         ? window.location.origin.includes("spineworkspace.com")
-          ? "https://gateway.integratewise.ai"
-          : window.location.origin.includes("test.integratewise.ai")
-            ? "https://gateway.test.integratewise.ai"
+          ? "https://gateway.spineworkspace.com"
+          : window.location.origin.includes("test.spineworkspace.com")
+            ? "https://gateway.test.spineworkspace.com"
             : "http://localhost:8786"
-        : "https://gateway.test.integratewise.ai");
+        : "https://gateway.test.spineworkspace.com");
   }
 
   private async request<T>(path: string, options: RequestInit = {}): Promise<T> {

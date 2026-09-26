@@ -34,6 +34,7 @@ import { ProposalApprovalCard } from "@/components/context-actions/proposal-appr
 import { assembleContextActionDecision } from "@/components/context-actions/use-context-actions";
 import { ProjectionTwinPane } from "@/components/projections/projection-twin-pane";
 import { WorkEntityDetail } from "@/components/projections/work-entity-detail";
+import { FounderContextBrief } from "@/components/projections/founder-context-brief";
 import {
   InteractiveCanvasSurface,
   type CanvasNode,
@@ -546,6 +547,20 @@ export function DomainViewShell({
     (runtimeBinding?.viewEntity === view.entity ||
       runtimeBinding?.entityKinds.includes(view.entity));
 
+  // Founder overview and Founder Ops still have no accepted workspace adapter.
+  // Do not relabel arbitrary domain records as a company summary.
+  if (
+    profile.projectionId === "founder" &&
+    (view.id === "company-overview" || view.id === "founder-ops") &&
+    !hasExactDonorBinding
+  ) {
+    return (
+      <HonestState name="Founder overview unavailable">
+        This view needs an authorized company overview contract before it can show Business Context and Work. Choose an available Work view from the navigation.
+      </HonestState>
+    );
+  }
+
   if (!hasExactDonorBinding && view.description === "Not yet accepted") {
     return (
       <HonestState name="Authorized donor adapter unavailable">
@@ -627,6 +642,15 @@ export function DomainViewShell({
     if (mode === "view") {
       return (
         <div className="space-y-4">
+          {profile.projectionId === "founder" && hasExactDonorBinding && (
+            <FounderContextBrief
+              profile={profile}
+              view={view}
+              entities={entities}
+              signals={payload.workbench.signals}
+              context={activeContext}
+            />
+          )}
           <section aria-label={`${view.label} records`} className="space-y-3">
             <ContextActionSlot
               owner={sectionOwner}
@@ -636,7 +660,7 @@ export function DomainViewShell({
             />
             {entities.length === 0 ? (
               <HonestState name="Empty projection">
-                No authorized records were returned for this view.
+                No authorized records were returned for this view. Check another Work view, or ask your workspace administrator whether this source has been connected.
               </HonestState>
             ) : hasExactDonorBinding && runtimeBinding ? (
               <DomainViewAdapter
@@ -844,6 +868,136 @@ export function DomainViewShell({
             ) : (
               emptyBlockData("Twin controls")
             );
+          }
+          case "business-context": {
+            // Derive business context from entities and signals
+            const goalEntities = entities.filter(e => e.entity_type === "goal" || e.entity_type === "objective");
+            const kpiEntities = entities.filter(e => e.entity_type === "kpi" || e.entity_type === "metric");
+            const highSignals = payload.workbench.signals.filter(s => s.severity === "critical" || s.severity === "high");
+            const hasContext = goalEntities.length || kpiEntities.length || highSignals.length;
+            return hasContext ? (
+              <div className="space-y-2">
+                {goalEntities.length > 0 && (
+                  <div>
+                    <span className="text-[10px] uppercase text-muted-foreground">Goals</span>
+                    {goalEntities.slice(0, 3).map((g) => (
+                      <p key={g.id} className="text-xs text-foreground">{g.name}</p>
+                    ))}
+                  </div>
+                )}
+                {kpiEntities.length > 0 && (
+                  <div>
+                    <span className="text-[10px] uppercase text-muted-foreground">KPIs</span>
+                    {kpiEntities.slice(0, 3).map((k) => (
+                      <p key={k.id} className="text-xs text-foreground">{k.name} {String((k.metadata as Record<string, unknown>)?.current_value ?? "")}</p>
+                    ))}
+                  </div>
+                )}
+                {highSignals.length > 0 && (
+                  <div>
+                    <span className="text-[10px] uppercase text-muted-foreground">Attention</span>
+                    {highSignals.slice(0, 3).map((s) => (
+                      <p key={s.id} className="text-xs text-foreground">{s.title}</p>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : emptyBlockData("business context");
+          }
+          case "goal": {
+            const goals = entities.filter(e => e.entity_type === "goal" || e.entity_type === "objective");
+            return goals.length > 0 ? (
+              <ul className="space-y-1">
+                {goals.slice(0, 5).map((g) => (
+                  <li key={g.id} className="text-xs text-foreground">{g.name} {g.status ? `(${g.status})` : ""}</li>
+                ))}
+              </ul>
+            ) : emptyBlockData("goals");
+          }
+          case "kpi": {
+            const kpis = entities.filter(e => e.entity_type === "kpi" || e.entity_type === "metric");
+            return kpis.length > 0 ? (
+              <ul className="space-y-1">
+                {kpis.slice(0, 5).map((k) => (
+                  <li key={k.id} className="flex items-center justify-between text-xs">
+                    <span className="text-foreground">{k.name}</span>
+                    <span className="text-[10px] text-muted-foreground">{String((k.metadata as Record<string, unknown>)?.current_value ?? "—")}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : emptyBlockData("KPIs");
+          }
+          case "work": {
+            const workItems = (payload.workbench.entities["work_item"] ?? entities).filter(e => e.entity_type === "work_item" || e.entity_type === "task");
+            return workItems.length > 0 ? (
+              <ul className="space-y-1">
+                {workItems.slice(0, 5).map((w) => (
+                  <li key={w.id} className="flex items-center justify-between text-xs">
+                    <span className="text-foreground">{w.name}</span>
+                    <span className="text-[10px] uppercase text-muted-foreground">{w.status ?? "active"}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : emptyBlockData("work items");
+          }
+          case "entity": {
+            return entities.length > 0 ? (
+              <ul className="space-y-1">
+                {entities.slice(0, 6).map((entity) => (
+                  <li key={entity.id} className="flex items-center justify-between text-xs">
+                    <span className="text-foreground">{entity.name}</span>
+                    <span className="text-[10px] uppercase text-muted-foreground">{entity.entity_type}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : emptyBlockData("entities");
+          }
+          case "evidence": {
+            const prov = payload.workbench.provenance;
+            // Extract document entities from the projection
+            const docs = entities.filter(e =>
+              e.entity_type === "document" || e.entity_type === "file" ||
+              e.entity_type === "knowledge_article" || e.entity_type === "report"
+            );
+            return (
+              <div className="space-y-3">
+                {prov && (
+                  <div className="space-y-1 text-xs text-muted-foreground">
+                    <p>Spine read: {prov.spine_read_at}</p>
+                    <p>Sources: {prov.source_tenants.join(", ")}</p>
+                    <p>Entities: {Object.values(prov.entity_counts).reduce((a, b) => a + b, 0)}</p>
+                  </div>
+                )}
+                {docs.length > 0 && (
+                  <div className="space-y-2">
+                    <span className="text-[10px] uppercase text-muted-foreground">Documents</span>
+                    {docs.slice(0, 5).map((doc) => (
+                      <div key={doc.id} className="flex items-center gap-2 text-xs p-2 rounded border">
+                        <span className="text-muted-foreground">
+                          {doc.entity_type === "document" ? "📄" : doc.entity_type === "file" ? "📎" : "📊"}
+                        </span>
+                        <span className="text-foreground truncate">{doc.name}</span>
+                        <span className="text-[10px] text-muted-foreground ml-auto">{doc.entity_type}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {!prov && docs.length === 0 && emptyBlockData("evidence")}
+              </div>
+            );
+          }
+          case "action": {
+            const actions = payload.workbench.actions;
+            return actions.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {actions.slice(0, 5).map((a) => (
+                  <span key={a.id} className="rounded-full border px-2 py-0.5 text-[10px] font-medium text-foreground">
+                    {a.label}
+                    {a.requires_approval && <span className="ml-1 text-amber-500">🔒</span>}
+                  </span>
+                ))}
+              </div>
+            ) : emptyBlockData("actions");
           }
           default:
             return null;
@@ -1296,33 +1450,10 @@ export function DomainViewShell({
   return (
     <ProjectionDataProvider payload={payload} projectionId={profile.projectionId}>
       <div className="flex min-h-full">
-        <main className="min-w-0 flex-1 space-y-4 p-6">
+        <div className="min-w-0 flex-1 space-y-4 p-4 sm:p-6 lg:p-8">
           <header className="space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-primary/80">
-                    The Self-Organizing Workspace
-                  </span>
-                  <span className="text-[10px] text-muted-foreground">•</span>
-                  <span className="text-[10px] text-muted-foreground font-mono">
-                    {profile.projectionId
-                      ? `${profile.projectionId}.spineworkspace.com`
-                      : "Adaptive Spine"}
-                  </span>
-                </div>
-                <h1 className="text-2xl font-bold text-foreground">{view.label}</h1>
-              </div>
-              <div className="flex items-center gap-2 rounded-full border border-border/80 bg-muted/40 px-3 py-1 text-[11px] text-muted-foreground shadow-xs">
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="font-medium text-foreground">Adaptive Spine</span>
-                <span className="text-border">|</span>
-                <span>One Auth</span>
-                <span className="text-border">|</span>
-                <span>Capability Fabric</span>
-                <span className="text-border">|</span>
-                <span>Loop Continuity</span>
-              </div>
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">{view.label}</h1>
             </div>
             <p className="text-xs text-muted-foreground max-w-3xl">{view.description}</p>
           </header>
@@ -1395,7 +1526,7 @@ export function DomainViewShell({
           >
             {content}
           </section>
-        </main>
+        </div>
         {twinInvocation && <ProjectionTwinPane invocation={twinInvocation} onClose={closeTwin} />}
         {assignedInvocation && (
           <aside

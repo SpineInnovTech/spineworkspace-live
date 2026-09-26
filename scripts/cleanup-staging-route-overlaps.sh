@@ -13,9 +13,9 @@ echo ""
 
 # List of staging Workers with duplicate access paths
 declare -A STAGING_WORKERS=(
-  ["integratewise-loader-staging"]="loader-staging.integratewise.ai/*"
-  ["integratewise-hooks-staging"]="hooks-staging.integratewise.ai/*"
-  ["integratewise-gateway-staging"]="gateway-staging.integratewise.ai/*"
+  ["integratewise-loader-staging"]="loader-staging.spineworkspace.com/*"
+  ["integratewise-hooks-staging"]="hooks-staging.spineworkspace.com/*"
+  ["integratewise-gateway-staging"]="gateway-staging.spineworkspace.com/*"
 )
 
 echo "📋 Workers to clean up:"
@@ -69,7 +69,7 @@ echo "📊 Verification: Each staging Worker should now have ONLY its custom dom
 echo ""
 
 for worker in "${!STAGING_WORKERS[@]}"; do
-  custom_domain=$(echo "$worker" | sed 's/integratewise-/staging-/' | sed 's/-staging/.integratewise.ai/')
+  custom_domain=$(echo "$worker" | sed 's/integratewise-/staging-/' | sed 's/-staging/.spineworkspace.com/')
   echo "  ✅ $worker → $custom_domain (custom domain only)"
 done
 

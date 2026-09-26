@@ -28,10 +28,10 @@ connector:
 
   vendor:
     name: IntegrateWise
-    website: https://integratewise.ai
-    support_email: support@integratewise.ai
-    logo: https://api.integratewise.ai/logos/integratewise.svg
-    company_logo: https://api.integratewise.ai/company/logo.svg
+    website: https://spineworkspace.com
+    support_email: support@spineworkspace.com
+    logo: https://api.spineworkspace.com/logos/integratewise.svg
+    company_logo: https://api.spineworkspace.com/company/logo.svg
 
   # ─────────────────────────────────────────────────────────────────────────
   # Authentication & Connection
@@ -40,10 +40,10 @@ connector:
   authentication:
     method: oauth2
     flow: authorization_code
-    issuer: https://auth.integratewise.ai
-    authorize_endpoint: https://auth.integratewise.ai/oauth/authorize
-    token_endpoint: https://auth.integratewise.ai/oauth/token
-    revoke_endpoint: https://auth.integratewise.ai/oauth/revoke
+    issuer: https://auth.spineworkspace.com
+    authorize_endpoint: https://auth.spineworkspace.com/oauth/authorize
+    token_endpoint: https://auth.spineworkspace.com/oauth/token
+    revoke_endpoint: https://auth.spineworkspace.com/oauth/revoke
     required_scopes:
       - spine:read
       - memory:read
@@ -57,7 +57,7 @@ connector:
     steps:
       - step: 1
         action: "Click 'Connect IntegrateWise'"
-        result: "Opens auth.integratewise.ai in new window"
+        result: "Opens auth.spineworkspace.com in new window"
 
       - step: 2
         action: "Sign in with your IntegrateWise credentials (Descope)"
@@ -160,8 +160,8 @@ connector:
       platform: chatgpt
       status: ready_for_submission
       type: openai_plugin
-      manifest_url: https://api.integratewise.ai/.well-known/openai-plugin.json
-      logo: https://api.integratewise.ai/logos/integratewise-chatgpt.png
+      manifest_url: https://api.spineworkspace.com/.well-known/openai-plugin.json
+      logo: https://api.spineworkspace.com/logos/integratewise-chatgpt.png
       description: "ChatGPT plugin for IntegrateWise Spine Network"
       capabilities_subset: [spine, memory, twin, actions, connectors]
       authentication: oauth2
@@ -172,8 +172,8 @@ connector:
       platform: anthropic
       status: ready_for_submission
       type: claude_connector
-      manifest_url: https://api.integratewise.ai/.well-known/claude-manifest.json
-      logo: https://api.integratewise.ai/logos/integratewise-claude.png
+      manifest_url: https://api.spineworkspace.com/.well-known/claude-manifest.json
+      logo: https://api.spineworkspace.com/logos/integratewise-claude.png
       description: "Claude connector for IntegrateWise Spine Network"
       capabilities_subset: [spine, memory, twin, actions, connectors]
       authentication: oauth2
@@ -184,8 +184,8 @@ connector:
       platform: notion
       status: ready_for_submission
       type: notion_integration
-      manifest_url: https://api.integratewise.ai/.well-known/notion-manifest.json
-      logo: https://api.integratewise.ai/logos/integratewise-notion.png
+      manifest_url: https://api.spineworkspace.com/.well-known/notion-manifest.json
+      logo: https://api.spineworkspace.com/logos/integratewise-notion.png
       description: "Notion integration for querying IntegrateWise data"
       capabilities_subset: [spine, entity-360, traverse-relationships]
       authentication: oauth2
@@ -196,9 +196,9 @@ connector:
       platform: mcp
       status: ready_for_submission
       type: mcp_server
-      endpoint: https://mcp.integratewise.ai/mcp/v1
-      manifest_url: https://api.integratewise.ai/.well-known/mcp-manifest.json
-      logo: https://api.integratewise.ai/logos/integratewise-mcp.png
+      endpoint: https://mcp.spineworkspace.com/mcp/v1
+      manifest_url: https://api.spineworkspace.com/.well-known/mcp-manifest.json
+      logo: https://api.spineworkspace.com/logos/integratewise-mcp.png
       description: "MCP server for Model Context Protocol compatible tools"
       capabilities_subset: [all]
       authentication: service_token
@@ -211,8 +211,8 @@ connector:
       status: ready_for_submission
       type: npm_package
       repository: https://github.com/integratewise/spine-sdk
-      documentation: https://docs.integratewise.ai/sdk
-      logo: https://api.integratewise.ai/logos/integratewise-sdk.png
+      documentation: https://docs.spineworkspace.com/sdk
+      logo: https://api.spineworkspace.com/logos/integratewise-sdk.png
       description: "Official SDK for Node.js and browser environments"
       capabilities_subset: [all]
       authentication: oauth2, api_key
@@ -225,8 +225,8 @@ connector:
       status: ready_for_submission
       type: pypi_package
       repository: https://github.com/integratewise/spine-python
-      documentation: https://docs.integratewise.ai/python
-      logo: https://api.integratewise.ai/logos/integratewise-sdk.png
+      documentation: https://docs.spineworkspace.com/python
+      logo: https://api.spineworkspace.com/logos/integratewise-sdk.png
       description: "Official SDK for Python"
       capabilities_subset: [all]
       authentication: oauth2, api_key
@@ -258,15 +258,15 @@ connector:
   # ─────────────────────────────────────────────────────────────────────────
 
   endpoints:
-    authentication: https://auth.integratewise.ai
-    api: https://api.integratewise.ai
-    mcp: https://mcp.integratewise.ai
-    spine: https://spine.integratewise.ai
-    marketplace: https://marketplace.integratewise.ai
-    workbench: https://workbench.integratewise.ai
-    documentation: https://docs.integratewise.ai
-    status_page: https://status.integratewise.ai
-    support: https://support.integratewise.ai
+    authentication: https://auth.spineworkspace.com
+    api: https://api.spineworkspace.com
+    mcp: https://mcp.spineworkspace.com
+    spine: https://spine.spineworkspace.com
+    marketplace: https://marketplace.spineworkspace.com
+    workbench: https://workbench.spineworkspace.com
+    documentation: https://docs.spineworkspace.com
+    status_page: https://status.spineworkspace.com
+    support: https://support.spineworkspace.com
 
   # ─────────────────────────────────────────────────────────────────────────
   # Rate Limits & Quotas
@@ -294,14 +294,14 @@ connector:
   # ─────────────────────────────────────────────────────────────────────────
 
   resources:
-    documentation: https://docs.integratewise.ai
-    api_reference: https://docs.integratewise.ai/api
-    quickstart_guide: https://docs.integratewise.ai/quickstart
+    documentation: https://docs.spineworkspace.com
+    api_reference: https://docs.spineworkspace.com/api
+    quickstart_guide: https://docs.spineworkspace.com/quickstart
     examples_repository: https://github.com/integratewise/examples
-    blog: https://blog.integratewise.ai
-    community_forum: https://community.integratewise.ai
-    support_email: support@integratewise.ai
-    status_page: https://status.integratewise.ai
+    blog: https://blog.spineworkspace.com
+    community_forum: https://community.spineworkspace.com
+    support_email: support@spineworkspace.com
+    status_page: https://status.spineworkspace.com
 
   # ─────────────────────────────────────────────────────────────────────────
   # Marketplace Submission Status

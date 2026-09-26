@@ -1,6 +1,6 @@
 {
   "deprecated": true,
-  "description": "IW-Spine-Network MCP — deprecated standalone server definition. Replaced by the canonical remote runtime at services/mcp-connector/server.json, which connects to https://mcp.integratewise.ai via streamable-http with OAuth authentication. All 19 tools (get_active_context, get_my_continuity, ask_twin, assign_twin, prepare_action, approve_action, store_in_spine, etc.) are now served from the remote runtime. This file is kept for reference only and will be removed in a future release.",
+  "description": "IW-Spine-Network MCP — deprecated standalone server definition. Replaced by the canonical remote runtime at services/mcp-connector/server.json, which connects to https://mcp.spineworkspace.com via streamable-http with OAuth authentication. All 19 tools (get_active_context, get_my_continuity, ask_twin, assign_twin, prepare_action, approve_action, store_in_spine, etc.) are now served from the remote runtime. This file is kept for reference only and will be removed in a future release.",
   "name": "integratewise-spine-network",
   "version": "1.0.0",
   "author": "IntegrateWise",
@@ -9,10 +9,10 @@
     "type": "git",
     "url": "https://github.com/integratewise/integratewise-live"
   },
-  "homepage": "https://integratewise.ai/mcp",
-  "documentation": "https://docs.integratewise.ai/mcp",
-  "support": "https://integratewise.ai/support",
-  "termsOfService": "https://integratewise.ai/terms",
+  "homepage": "https://spineworkspace.com/mcp",
+  "documentation": "https://docs.spineworkspace.com/mcp",
+  "support": "https://spineworkspace.com/support",
+  "termsOfService": "https://spineworkspace.com/terms",
   "capabilities": {
     "tools": {
       "listChanged": false
@@ -499,7 +499,7 @@
   ],
   "categories": ["productivity", "developer-tools", "ai", "enterprise"],
   "tags": ["mcp", "spine", "continuity", "governance", "integratewise"],
-  "icon": "https://integratewise.ai/logos/integratewise-icon.svg",
+  "icon": "https://spineworkspace.com/logos/integratewise-icon.svg",
   "screenshots": [],
   "releaseNotes": "Initial release of IW-Spine-Network MCP with 19 governed tools for continuity, context, and action preparation.",
   "countryAvailability": ["US", "CA", "GB", "DE", "FR", "AU", "JP", "SG", "IN", "BR"],
@@ -558,7 +558,7 @@
   },
   "categories": ["productivity", "developer-tools", "ai", "enterprise"],
   "tags": ["mcp", "spine", "continuity", "governance", "integratewise"],
-  "icon": "https://integratewise.ai/logos/integratewise-icon.svg",
+  "icon": "https://spineworkspace.com/logos/integratewise-icon.svg",
   "screenshots": [],
   "releaseNotes": "Initial release of IW-Spine-Network MCP with 19 governed tools for continuity, context, and action preparation.",
   "countryAvailability": ["US", "CA", "GB", "DE", "FR", "AU", "JP", "SG", "IN", "BR"],

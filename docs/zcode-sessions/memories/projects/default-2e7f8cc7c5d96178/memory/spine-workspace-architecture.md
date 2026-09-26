@@ -79,7 +79,7 @@ The custom spans in `iw-agent-runtime` map directly:
 │                    USER VISIBILITY PYRAMID                      │
 ├─────────────────────────────────────────────────────────────┤
 │                                                             │
-│   LEVEL 1: ONE VIEW  ← Public docs (docs.integratewise.ai)  │
+│   LEVEL 1: ONE VIEW  ← Public docs (docs.spineworkspace.com)  │
 │   ┌─────────────────────────────────────────────────────┐   │
 │   │  User Experience + User Workbench                      │   │
 │   │  "Self-Organizing Workspace"                          │   │

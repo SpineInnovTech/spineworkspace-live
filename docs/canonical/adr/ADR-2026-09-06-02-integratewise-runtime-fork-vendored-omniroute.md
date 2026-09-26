@@ -26,13 +26,13 @@ requirement below.
 ## Decision
 
 **IntegrateWise vendors OmniRoute as an owned, extensible AI execution runtime — the IntegrateWise
-Runtime. It provides one curated MCP and A2A surface at `mcp.integratewise.ai`. IntegrateWise
+Runtime. It provides one curated MCP and A2A surface at `mcp.spineworkspace.com`. IntegrateWise
 capabilities — Spine tools, agents, skills, workflows, cognitive-stack adapters and governance
 adapters — run inside that owned runtime. The IntegrateWise Spine remains outside the runtime as
 the canonical, multi-tenant business-context, continuity, policy and durable-governance system.**
 
 ```
-mcp.integratewise.ai
+mcp.spineworkspace.com
         │
         ▼
 IntegrateWise Runtime (owned OmniRoute fork)
@@ -69,7 +69,7 @@ Loss of strict production tenancy is acceptable here; loss of tenant _propagatio
 ### Type 2 — Cloud (production)
 
 ```
-mcp.integratewise.ai  →  Cloudflare Tunnel  →  IntegrateWise Runtime (context: prod)  →  Spine APIs
+mcp.spineworkspace.com  →  Cloudflare Tunnel  →  IntegrateWise Runtime (context: prod)  →  Spine APIs
 ```
 
 Tenant-aware production persistence, secrets management, backups, observability, health checks and
@@ -207,7 +207,7 @@ Not complete when components compile or render. Complete when all pass:
 | Governance          | a write transitions propose → approval → execution → verification                                         |
 | Security            | cross-tenant calls fail; token/scope checks enforced; admin tools externally inaccessible                 |
 | Audit               | every action carries principal, tenant, correlation ID, model/agent/tool trace, input provenance, outcome |
-| Deployment          | `mcp.integratewise.ai` reaches the owned runtime via Cloudflare with health checks and rollback           |
+| Deployment          | `mcp.spineworkspace.com` reaches the owned runtime via Cloudflare with health checks and rollback           |
 | Reliability         | restart/retry preserves durable workflow/action state in the Spine, not local runtime memory              |
 | **Dual posture**    | **Mac local and cloud run the same bundle; profile sync converges; secrets never sync**                   |
 
@@ -216,7 +216,7 @@ Not complete when components compile or render. Complete when all pass:
 - ADR-2026-09-06-01 is **superseded**. Containment was correct while the fork was unfunded; it is
   no longer the target. `iw-mcp` becomes the curated customer catalog _within_ the owned runtime
   rather than a separate gateway.
-- `mcp.integratewise.ai` is repointed **only after** the six primitives exist and the acceptance
+- `mcp.spineworkspace.com` is repointed **only after** the six primitives exist and the acceptance
   table passes. Until then it continues to terminate at the current IW-owned service, and the fork
   is exposed on a non-production domain.
 - Anti-duplication still binds: no second model router, provider registry, generic MCP pool,

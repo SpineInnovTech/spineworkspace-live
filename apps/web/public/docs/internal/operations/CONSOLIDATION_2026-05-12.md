@@ -234,7 +234,7 @@ M  services/spine-v2/src/index.ts
 | 3   | Coda MCP config — verify `coda-mcp` npm package works                                                  | Hermes                    | Already added to config, needs validation |
 | 4   | Deploy updated services (mcp-connector, spine-v2, webhooks)                                            | Needs wrangler auth first | Uncommitted changes                       |
 | 5   | Seed governance policies in production DB                                                              | Needs wrangler auth first | Zero policies configured                  |
-| 6   | Fix `gateway.integratewise.ai` DNS CNAME                                                               | Nirmal / DNS              | Custom domain not resolving               |
+| 6   | Fix `gateway.spineworkspace.com` DNS CNAME                                                               | Nirmal / DNS              | Custom domain not resolving               |
 | 7   | **Add GitHub Copilot provider** — run `hermes auth add copilot` OAuth flow                             | Nirmal                    | OAuth device code needed                  |
 | 8   | **Add OpenCode provider** — signup at opencode.ai, set `OPENCODE_ZEN_API_KEY` or `OPENCODE_GO_API_KEY` | Nirmal                    | Account + API key needed                  |
 

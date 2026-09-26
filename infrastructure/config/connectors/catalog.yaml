@@ -19,11 +19,11 @@ connectors:
     provider: salesforce
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/salesforce.svg
+    logo: https://spineworkspace.com/logos/salesforce.svg
     description: "Access accounts, contacts, opportunities, activities"
-    documentation_url: https://docs.integratewise.ai/connectors/salesforce
-    oauth_callback_url: https://api.integratewise.ai/oauth/callback/salesforce
-    webhook_endpoint: https://api.integratewise.ai/webhooks/salesforce
+    documentation_url: https://docs.spineworkspace.com/connectors/salesforce
+    oauth_callback_url: https://api.spineworkspace.com/oauth/callback/salesforce
+    webhook_endpoint: https://api.spineworkspace.com/webhooks/salesforce
     webhook_secret_ref: SALESFORCE_WEBHOOK_SECRET
     supported_entities:
       - Account
@@ -61,11 +61,11 @@ connectors:
     provider: hubspot
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/hubspot.svg
+    logo: https://spineworkspace.com/logos/hubspot.svg
     description: "Contacts, companies, deals, tickets"
-    documentation_url: https://docs.integratewise.ai/connectors/hubspot
-    oauth_callback_url: https://api.integratewise.ai/oauth/callback/hubspot
-    webhook_endpoint: https://api.integratewise.ai/webhooks/hubspot
+    documentation_url: https://docs.spineworkspace.com/connectors/hubspot
+    oauth_callback_url: https://api.spineworkspace.com/oauth/callback/hubspot
+    webhook_endpoint: https://api.spineworkspace.com/webhooks/hubspot
     webhook_secret_ref: HUBSPOT_WEBHOOK_SECRET
     supported_entities:
       - Contact
@@ -92,7 +92,7 @@ connectors:
     provider: pipedrive
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/pipedrive.svg
+    logo: https://spineworkspace.com/logos/pipedrive.svg
     description: "Deals, contacts, activities"
     supported_entities: [Deal, Person, Organization, Activity, Stage]
     capabilities: [read_entities, write_entities, webhooks]
@@ -104,7 +104,7 @@ connectors:
     provider: zoho
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/zoho-crm.svg
+    logo: https://spineworkspace.com/logos/zoho-crm.svg
     description: "Leads, accounts, deals"
     supported_entities: [Lead, Account, Deal, Contact, Activity]
     capabilities: [read_entities, write_entities]
@@ -120,7 +120,7 @@ connectors:
     provider: zendesk
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/zendesk.svg
+    logo: https://spineworkspace.com/logos/zendesk.svg
     description: "Tickets, users, organizations"
     supported_entities: [Ticket, User, Organization, Group, Status]
     capabilities: [read_entities, write_entities, webhooks]
@@ -132,7 +132,7 @@ connectors:
     provider: intercom
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/intercom.svg
+    logo: https://spineworkspace.com/logos/intercom.svg
     description: "Conversations, contacts, companies"
     supported_entities: [Conversation, Contact, Company, Message]
     capabilities: [read_entities, write_entities, webhooks]
@@ -144,7 +144,7 @@ connectors:
     provider: freshdesk
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/freshdesk.svg
+    logo: https://spineworkspace.com/logos/freshdesk.svg
     description: "Tickets, contacts, companies"
     supported_entities: [Ticket, Contact, Company, Agent]
     capabilities: [read_entities, write_entities]
@@ -160,10 +160,10 @@ connectors:
     provider: slack
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/slack.svg
+    logo: https://spineworkspace.com/logos/slack.svg
     description: "Messages, channels, users"
-    oauth_callback_url: https://api.integratewise.ai/oauth/callback/slack
-    webhook_endpoint: https://api.integratewise.ai/webhooks/slack
+    oauth_callback_url: https://api.spineworkspace.com/oauth/callback/slack
+    webhook_endpoint: https://api.spineworkspace.com/webhooks/slack
     webhook_secret_ref: SLACK_WEBHOOK_SECRET
     supported_entities: [Channel, Message, User, Conversation]
     capabilities: [read_entities, write_messages, webhooks, real_time]
@@ -175,7 +175,7 @@ connectors:
     provider: microsoft
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/ms-teams.svg
+    logo: https://spineworkspace.com/logos/ms-teams.svg
     description: "Teams, channels, messages"
     supported_entities: [Team, Channel, Message, User]
     capabilities: [read_entities, write_messages]
@@ -187,9 +187,9 @@ connectors:
     provider: google
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/gmail.svg
+    logo: https://spineworkspace.com/logos/gmail.svg
     description: "Emails, labels, threads"
-    oauth_callback_url: https://api.integratewise.ai/oauth/callback/gmail
+    oauth_callback_url: https://api.spineworkspace.com/oauth/callback/gmail
     supported_entities: [Message, Thread, Label, Draft]
     capabilities: [read_entities, send_messages, webhooks]
 
@@ -204,7 +204,7 @@ connectors:
     provider: notion
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/notion.svg
+    logo: https://spineworkspace.com/logos/notion.svg
     description: "Databases, pages, blocks"
     supported_entities: [Database, Page, Block, User]
     capabilities: [read_entities, write_entities, webhooks]
@@ -216,7 +216,7 @@ connectors:
     provider: asana
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/asana.svg
+    logo: https://spineworkspace.com/logos/asana.svg
     description: "Projects, tasks, teams"
     supported_entities: [Project, Task, Team, User]
     capabilities: [read_entities, write_entities]
@@ -228,7 +228,7 @@ connectors:
     provider: monday
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/monday.svg
+    logo: https://spineworkspace.com/logos/monday.svg
     description: "Boards, items, updates"
     supported_entities: [Board, Item, Update, User]
     capabilities: [read_entities, write_entities]
@@ -240,7 +240,7 @@ connectors:
     provider: trello
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/trello.svg
+    logo: https://spineworkspace.com/logos/trello.svg
     description: "Boards, lists, cards"
     supported_entities: [Board, List, Card, Member]
     capabilities: [read_entities, write_entities, webhooks]
@@ -256,10 +256,10 @@ connectors:
     provider: github
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/github.svg
+    logo: https://spineworkspace.com/logos/github.svg
     description: "Repositories, issues, pull requests"
-    oauth_callback_url: https://api.integratewise.ai/oauth/callback/github
-    webhook_endpoint: https://api.integratewise.ai/webhooks/github
+    oauth_callback_url: https://api.spineworkspace.com/oauth/callback/github
+    webhook_endpoint: https://api.spineworkspace.com/webhooks/github
     webhook_secret_ref: GITHUB_WEBHOOK_SECRET
     supported_entities: [Repository, Issue, PullRequest, Commit, User]
     capabilities: [read_entities, write_entities, webhooks, real_time]
@@ -271,7 +271,7 @@ connectors:
     provider: gitlab
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/gitlab.svg
+    logo: https://spineworkspace.com/logos/gitlab.svg
     description: "Projects, issues, merge requests"
     supported_entities: [Project, Issue, MergeRequest, User]
     capabilities: [read_entities, write_entities, webhooks]
@@ -283,7 +283,7 @@ connectors:
     provider: bitbucket
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/bitbucket.svg
+    logo: https://spineworkspace.com/logos/bitbucket.svg
     description: "Repositories, pull requests, issues"
     supported_entities: [Repository, PullRequest, Issue, User]
     capabilities: [read_entities, write_entities]
@@ -295,10 +295,10 @@ connectors:
     provider: vercel
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/vercel.svg
+    logo: https://spineworkspace.com/logos/vercel.svg
     description: "Deployments, projects, domains, environment variables"
-    oauth_callback_url: https://api.integratewise.ai/oauth/callback/vercel
-    webhook_endpoint: https://api.integratewise.ai/webhooks/vercel
+    oauth_callback_url: https://api.spineworkspace.com/oauth/callback/vercel
+    webhook_endpoint: https://api.spineworkspace.com/webhooks/vercel
     webhook_secret_ref: VERCEL_WEBHOOK_SECRET
     supported_entities: [Deployment, Project, Domain, EnvVariable, Team]
     capabilities: [read_entities, webhooks]
@@ -327,7 +327,7 @@ connectors:
     provider: openai
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/openai.svg
+    logo: https://spineworkspace.com/logos/openai.svg
     description: "GPT models, embeddings"
     api_key_ref: OPENAI_API_KEY
     supported_entities: [Model, Conversation, Embedding]
@@ -344,7 +344,7 @@ connectors:
     provider: anthropic
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/anthropic.svg
+    logo: https://spineworkspace.com/logos/anthropic.svg
     description: "Claude models, API access"
     api_key_ref: ANTHROPIC_API_KEY
     supported_entities: [Model, Conversation]
@@ -360,7 +360,7 @@ connectors:
     provider: cohere
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/cohere.svg
+    logo: https://spineworkspace.com/logos/cohere.svg
     description: "Language models, embeddings"
     api_key_ref: COHERE_API_KEY
     supported_entities: [Model, Embedding]
@@ -373,7 +373,7 @@ connectors:
     provider: perplexity
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/perplexity.svg
+    logo: https://spineworkspace.com/logos/perplexity.svg
     description: "Research API, real-time search"
     api_key_ref: PERPLEXITY_API_KEY
     supported_entities: [Research, Citation]
@@ -386,7 +386,7 @@ connectors:
     provider: moonshot
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/kimi.svg
+    logo: https://spineworkspace.com/logos/kimi.svg
     description: "Moonshot AI models"
     api_key_ref: KIMI_API_KEY
     supported_entities: [Model, Conversation]
@@ -403,7 +403,7 @@ connectors:
     provider: stripe
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/stripe.svg
+    logo: https://spineworkspace.com/logos/stripe.svg
     description: "Payments, invoices, customers"
     supported_entities: [Customer, Invoice, PaymentIntent, Charge]
     capabilities: [read_entities, write_entities, webhooks]
@@ -415,7 +415,7 @@ connectors:
     provider: intuit
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/quickbooks.svg
+    logo: https://spineworkspace.com/logos/quickbooks.svg
     description: "Invoices, transactions, customers"
     supported_entities: [Invoice, Transaction, Customer, Account]
     capabilities: [read_entities, write_entities]
@@ -427,7 +427,7 @@ connectors:
     provider: xero
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/xero.svg
+    logo: https://spineworkspace.com/logos/xero.svg
     description: "Accounting, invoices, contacts"
     supported_entities: [Invoice, Contact, Account, Transaction]
     capabilities: [read_entities, write_entities]
@@ -443,7 +443,7 @@ connectors:
     provider: google
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/ga.svg
+    logo: https://spineworkspace.com/logos/ga.svg
     description: "Website traffic, events, conversions"
     supported_entities: [Event, PageView, Session, User]
     capabilities: [read_entities, real_time_reporting]
@@ -455,7 +455,7 @@ connectors:
     provider: mixpanel
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/mixpanel.svg
+    logo: https://spineworkspace.com/logos/mixpanel.svg
     description: "User events, funnel analysis"
     supported_entities: [Event, User, Funnel]
     capabilities: [read_entities, write_entities]
@@ -467,7 +467,7 @@ connectors:
     provider: segment
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/segment.svg
+    logo: https://spineworkspace.com/logos/segment.svg
     description: "Customer data, event tracking"
     supported_entities: [User, Event, Trait]
     capabilities: [read_entities, write_entities]
@@ -483,7 +483,7 @@ connectors:
     provider: workday
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/workday.svg
+    logo: https://spineworkspace.com/logos/workday.svg
     description: "Employees, payroll, benefits"
     supported_entities: [Employee, Payroll, Benefit]
     capabilities: [read_entities, write_entities]
@@ -495,7 +495,7 @@ connectors:
     provider: bamboohr
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/bamboohr.svg
+    logo: https://spineworkspace.com/logos/bamboohr.svg
     description: "Employees, time off, performance"
     supported_entities: [Employee, TimeOff, PerformanceReview]
     capabilities: [read_entities, write_entities]
@@ -514,7 +514,7 @@ connectors:
     provider: aws
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/aws.svg
+    logo: https://spineworkspace.com/logos/aws.svg
     description: "EC2, S3, Lambda, databases"
     supported_entities: [Instance, Bucket, Function, Database]
     capabilities: [read_entities, manage_resources]
@@ -526,7 +526,7 @@ connectors:
     provider: microsoft
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/azure.svg
+    logo: https://spineworkspace.com/logos/azure.svg
     description: "VMs, storage, functions"
     supported_entities: [VirtualMachine, StorageAccount, Function]
     capabilities: [read_entities, manage_resources]
@@ -538,7 +538,7 @@ connectors:
     provider: google
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/gcp.svg
+    logo: https://spineworkspace.com/logos/gcp.svg
     description: "Compute, storage, BigQuery"
     supported_entities: [ComputeInstance, Bucket, Dataset]
     capabilities: [read_entities, manage_resources]
@@ -554,7 +554,7 @@ connectors:
     provider: copper
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/copper.svg
+    logo: https://spineworkspace.com/logos/copper.svg
     description: "Contacts, opportunities, tasks"
     supported_entities: [Contact, Opportunity, Task, Company]
     capabilities: [read_entities, write_entities]
@@ -566,7 +566,7 @@ connectors:
     provider: attio
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/attio.svg
+    logo: https://spineworkspace.com/logos/attio.svg
     description: "Contacts, companies, deals, notes"
     supported_entities: [Contact, Company, Deal, Note]
     capabilities: [read_entities, write_entities, webhooks]
@@ -582,7 +582,7 @@ connectors:
     provider: microsoft
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/outlook.svg
+    logo: https://spineworkspace.com/logos/outlook.svg
     description: "Emails, calendar, contacts"
     supported_entities: [Message, Event, Contact, Calendar]
     capabilities: [read_entities, write_entities, webhooks]
@@ -594,7 +594,7 @@ connectors:
     provider: front
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/front.svg
+    logo: https://spineworkspace.com/logos/front.svg
     description: "Shared inboxes, messages, contacts"
     supported_entities: [Message, Contact, Team, Comment]
     capabilities: [read_entities, write_entities, webhooks]
@@ -610,7 +610,7 @@ connectors:
     provider: jira
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/jira.svg
+    logo: https://spineworkspace.com/logos/jira.svg
     description: "Issues, sprints, boards, projects"
     supported_entities: [Issue, Sprint, Board, Project, User]
     capabilities: [read_entities, write_entities, webhooks]
@@ -622,7 +622,7 @@ connectors:
     provider: linear
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/linear.svg
+    logo: https://spineworkspace.com/logos/linear.svg
     description: "Issues, projects, cycles, teams"
     supported_entities: [Issue, Project, Cycle, Team, User]
     capabilities: [read_entities, write_entities, webhooks]
@@ -634,7 +634,7 @@ connectors:
     provider: clickup
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/clickup.svg
+    logo: https://spineworkspace.com/logos/clickup.svg
     description: "Tasks, docs, goals, whiteboards"
     supported_entities: [Task, Space, List, Folder, User]
     capabilities: [read_entities, write_entities, webhooks]
@@ -646,7 +646,7 @@ connectors:
     provider: basecamp
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/basecamp.svg
+    logo: https://spineworkspace.com/logos/basecamp.svg
     description: "Projects, to-dos, messages, schedules"
     supported_entities: [Project, Todo, Message, Schedule]
     capabilities: [read_entities, write_entities]
@@ -662,7 +662,7 @@ connectors:
     provider: mailchimp
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/mailchimp.svg
+    logo: https://spineworkspace.com/logos/mailchimp.svg
     description: "Campaigns, audiences, automations"
     supported_entities: [Campaign, Audience, Automation, Member]
     capabilities: [read_entities, write_entities, webhooks]
@@ -674,7 +674,7 @@ connectors:
     provider: activecampaign
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/activecampaign.svg
+    logo: https://spineworkspace.com/logos/activecampaign.svg
     description: "Contacts, campaigns, automations, deals"
     supported_entities: [Contact, Campaign, Automation, Deal]
     capabilities: [read_entities, write_entities, webhooks]
@@ -686,7 +686,7 @@ connectors:
     provider: marketo
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/marketo.svg
+    logo: https://spineworkspace.com/logos/marketo.svg
     description: "Leads, campaigns, programs"
     supported_entities: [Lead, Campaign, Program, Activity]
     capabilities: [read_entities, write_entities]
@@ -698,7 +698,7 @@ connectors:
     provider: klaviyo
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/klaviyo.svg
+    logo: https://spineworkspace.com/logos/klaviyo.svg
     description: "Profiles, campaigns, flows, metrics"
     supported_entities: [Profile, Campaign, Flow, Metric]
     capabilities: [read_entities, write_entities, webhooks]
@@ -714,7 +714,7 @@ connectors:
     provider: shopify
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/shopify.svg
+    logo: https://spineworkspace.com/logos/shopify.svg
     description: "Products, orders, customers, inventory"
     supported_entities: [Product, Order, Customer, Inventory]
     capabilities: [read_entities, write_entities, webhooks]
@@ -726,7 +726,7 @@ connectors:
     provider: woocommerce
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/woocommerce.svg
+    logo: https://spineworkspace.com/logos/woocommerce.svg
     description: "Products, orders, customers, coupons"
     supported_entities: [Product, Order, Customer, Coupon]
     capabilities: [read_entities, write_entities, webhooks]
@@ -742,7 +742,7 @@ connectors:
     provider: dropbox
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/dropbox.svg
+    logo: https://spineworkspace.com/logos/dropbox.svg
     description: "Files, folders, sharing"
     supported_entities: [File, Folder, Share]
     capabilities: [read_entities, write_entities]
@@ -754,7 +754,7 @@ connectors:
     provider: box
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/box.svg
+    logo: https://spineworkspace.com/logos/box.svg
     description: "Files, folders, collaborations"
     supported_entities: [File, Folder, User, Task]
     capabilities: [read_entities, write_entities, webhooks]
@@ -766,7 +766,7 @@ connectors:
     provider: figma
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/figma.svg
+    logo: https://spineworkspace.com/logos/figma.svg
     description: "Files, comments, components"
     supported_entities: [File, Comment, Component, Team]
     capabilities: [read_entities, webhooks]
@@ -782,7 +782,7 @@ connectors:
     provider: gorgias
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/gorgias.svg
+    logo: https://spineworkspace.com/logos/gorgias.svg
     description: "Tickets, contacts, orders"
     supported_entities: [Ticket, Contact, Order]
     capabilities: [read_entities, write_entities, webhooks]
@@ -798,7 +798,7 @@ connectors:
     provider: greenhouse
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/greenhouse.svg
+    logo: https://spineworkspace.com/logos/greenhouse.svg
     description: "Candidates, jobs, interviews, offers"
     supported_entities: [Candidate, Job, Interview, Offer]
     capabilities: [read_entities, write_entities, webhooks]
@@ -810,7 +810,7 @@ connectors:
     provider: lever
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/lever.svg
+    logo: https://spineworkspace.com/logos/lever.svg
     description: "Candidates, postings, interviews"
     supported_entities: [Candidate, Posting, Interview, Opportunity]
     capabilities: [read_entities, write_entities, webhooks]
@@ -826,7 +826,7 @@ connectors:
     provider: amplitude
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/amplitude.svg
+    logo: https://spineworkspace.com/logos/amplitude.svg
     description: "Events, users, charts, cohorts"
     supported_entities: [Event, User, Chart, Cohort]
     capabilities: [read_entities]
@@ -842,7 +842,7 @@ connectors:
     provider: netsuite
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/netsuite.svg
+    logo: https://spineworkspace.com/logos/netsuite.svg
     description: "Transactions, invoices, customers, items"
     supported_entities: [Transaction, Invoice, Customer, Item]
     capabilities: [read_entities, write_entities]
@@ -854,7 +854,7 @@ connectors:
     provider: chargebee
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/chargebee.svg
+    logo: https://spineworkspace.com/logos/chargebee.svg
     description: "Subscriptions, invoices, customers"
     supported_entities: [Subscription, Invoice, Customer, Plan]
     capabilities: [read_entities, write_entities, webhooks]
@@ -870,7 +870,7 @@ connectors:
     provider: typeform
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/typeform.svg
+    logo: https://spineworkspace.com/logos/typeform.svg
     description: "Forms, responses, themes"
     supported_entities: [Form, Response, Theme]
     capabilities: [read_entities, webhooks]
@@ -882,7 +882,7 @@ connectors:
     provider: webflow
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/webflow.svg
+    logo: https://spineworkspace.com/logos/webflow.svg
     description: "Sites, pages, collections, forms"
     supported_entities: [Site, Page, Collection, Form]
     capabilities: [read_entities, write_entities, webhooks]
@@ -898,7 +898,7 @@ connectors:
     provider: zoom
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/zoom.svg
+    logo: https://spineworkspace.com/logos/zoom.svg
     description: "Meetings, webinars, recordings"
     supported_entities: [Meeting, Webinar, Recording, User]
     capabilities: [read_entities, write_entities, webhooks]
@@ -914,7 +914,7 @@ connectors:
     provider: calendly
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/calendly.svg
+    logo: https://spineworkspace.com/logos/calendly.svg
     description: "Scheduling, events, invitees"
     supported_entities: [Event, Invitee, User]
     capabilities: [read_entities, webhooks]
@@ -926,7 +926,7 @@ connectors:
     provider: airtable
     auth_type: api_key
     status: available
-    logo: https://integratewise.ai/logos/airtable.svg
+    logo: https://spineworkspace.com/logos/airtable.svg
     description: "Bases, tables, records, views"
     supported_entities: [Base, Table, Record, View]
     capabilities: [read_entities, write_entities, webhooks]
@@ -938,7 +938,7 @@ connectors:
     provider: coda
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/coda.svg
+    logo: https://spineworkspace.com/logos/coda.svg
     description: "Docs, tables, packs, automations"
     supported_entities: [Doc, Table, Row, Pack]
     capabilities: [read_entities, write_entities]
@@ -950,7 +950,7 @@ connectors:
     provider: discord
     auth_type: oauth2
     status: available
-    logo: https://integratewise.ai/logos/discord.svg
+    logo: https://spineworkspace.com/logos/discord.svg
     description: "Servers, channels, messages, members"
     supported_entities: [Server, Channel, Message, Member]
     capabilities: [read_entities, write_entities, webhooks]

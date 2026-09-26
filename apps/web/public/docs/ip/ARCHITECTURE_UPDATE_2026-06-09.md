@@ -211,7 +211,7 @@ MEMORY
 
 - Spine (entity resolution, relationships, signals)
 - Pipeline (sole Spine writer)
-- MCP OAuth 2.0 (20 tools, mcp.integratewise.ai)
+- MCP OAuth 2.0 (20 tools, mcp.spineworkspace.com)
 - Governance (proposals, HITL, audit)
 - Act (execution coordination)
 - Memory tables (org, conversational, personal)
@@ -220,16 +220,16 @@ MEMORY
 
 ### 🚧 **In Progress (Designed, Needs Deployment)**
 
-- Twin Runtime (VPS: twin-runtime.operations.integratewise.ai)
+- Twin Runtime (VPS: twin-runtime.operations.spineworkspace.com)
 - Triage Bot (schema complete, needs implementation)
-- Browser Agent (VPS: browser-agent.operations.integratewise.ai)
+- Browser Agent (VPS: browser-agent.operations.spineworkspace.com)
 - Skills (YAML manifests created, needs OWUI loading)
 
 ### 📋 **Planned (Next Phase)**
 
 - Twin Runtime → CF Worker (after VPS validation)
 - CLI interface (iw twin ask "...")
-- Email interface (twin@integratewise.ai)
+- Email interface (twin@spineworkspace.com)
 - Mobile app (iOS + Android)
 - TTL job (conversational memory aging)
 - Publication worker (org memory → OWUI surfaces)
@@ -288,7 +288,7 @@ MEMORY
 ### **Phase 1: Twin Runtime on VPS (Customer Zero)**
 
 **Location:** integratewise-ops/vps-operations-stack/twin-runtime/  
-**URL:** https://twin-runtime.operations.integratewise.ai  
+**URL:** https://twin-runtime.operations.spineworkspace.com  
 **Tenant:** iw-customer-zero
 
 **Steps:**
@@ -319,7 +319,7 @@ MEMORY
 ### **Phase 3: Browser Agent Deployment**
 
 **Location:** integratewise-ops/vps-operations-stack/browser-agent/  
-**URL:** https://browser-agent.operations.integratewise.ai
+**URL:** https://browser-agent.operations.spineworkspace.com
 
 **Steps:**
 
@@ -333,7 +333,7 @@ MEMORY
 ### **Phase 4: Twin Runtime → CF Worker (Production)**
 
 **Location:** services/twin-orchestrator/  
-**URL:** https://twin.dev.integratewise.ai
+**URL:** https://twin.dev.spineworkspace.com
 
 **Steps:**
 

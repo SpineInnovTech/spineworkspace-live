@@ -54,7 +54,7 @@ describe("Normalizer Kernel with Concrete Business Fields", () => {
       subject: "Q1 Contract Renewal Discussion",
       sender_name: "Alice Johnson",
       sender_email: "alice@acme.com",
-      recipient_emails: ["nirmal@integratewise.ai"],
+      recipient_emails: ["nirmal@spineworkspace.com"],
       preview: "Looking forward to expanding our license count next quarter...",
       body: "Hi Nirmal, We would like to add 50 more seats to our subscription.",
       folder: "inbox",
@@ -79,7 +79,7 @@ describe("Normalizer Kernel with Concrete Business Fields", () => {
     expect(result.name).toBe("Q1 Contract Renewal Discussion");
     expect(result.attributes.sender_name).toBe("Alice Johnson");
     expect(result.attributes.sender_email).toBe("alice@acme.com");
-    expect(result.attributes.recipient_emails).toEqual(["nirmal@integratewise.ai"]);
+    expect(result.attributes.recipient_emails).toEqual(["nirmal@spineworkspace.com"]);
     expect(result.attributes.body).toContain("add 50 more seats");
     expect(result.attributes.attachments).toHaveLength(1);
     expect(result.relationships).toContainEqual(

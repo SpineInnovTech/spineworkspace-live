@@ -11,7 +11,7 @@
 **Repo:** `/Users/nirmal/Github/integratewise-lg`
 **Stack:** Next.js 16 + React 19 + Tailwind CSS 4 + Framer Motion 11 + Firebase Hosting
 **Purpose:** Public marketing website for IntegrateWise
-**Live URL:** https://integratewise-4a649.web.app (will be integratewise.ai)
+**Live URL:** https://integratewise-4a649.web.app (will be spineworkspace.com)
 
 ---
 

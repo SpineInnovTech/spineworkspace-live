@@ -99,14 +99,14 @@ new_sqlite_classes = ["SignalStreamDO", "PresenceDO", "RoomDO"]
 
 # No-Hallucination Library base URL for AI grounding (llm.txt, context.json).
 [vars]
-LIBRARY_BASE_URL = "https://integratewise.ai"
+LIBRARY_BASE_URL = "https://spineworkspace.com"
 
 [env.test]
 name = "workflow-test"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.test.vars]
-LIBRARY_BASE_URL = "https://integratewise.ai"
+LIBRARY_BASE_URL = "https://spineworkspace.com"
 
 # [[env.test.secrets_store_secrets]]
 # binding = "FORTRESS_DATABASE_URL"
@@ -181,7 +181,7 @@ name = "workflow-prod"
 account_id = "a1bbbb12a32cdbb68dd170b09fe8b5f3"
 
 [env.prod.vars]
-LIBRARY_BASE_URL = "https://integratewise.ai"
+LIBRARY_BASE_URL = "https://spineworkspace.com"
 
 # [[env.prod.secrets_store_secrets]]
 # binding = "FORTRESS_DATABASE_URL"

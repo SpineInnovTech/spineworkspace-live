@@ -8,33 +8,33 @@ import {
 
 describe("resolveSubdomainFromHost", () => {
   it("resolves a projection subdomain without granting authority", () => {
-    const result = resolveSubdomainFromHost("sales.integratewise.ai");
+    const result = resolveSubdomainFromHost("sales.spineworkspace.com");
     expect(result.kind).toBe("projection");
     expect(result.projectionHint).toBe("sales");
     expect(result.tenantSlugHint).toBeNull();
   });
 
   it("resolves account-success subdomain", () => {
-    const result = resolveSubdomainFromHost("account-success.integratewise.ai");
+    const result = resolveSubdomainFromHost("account-success.spineworkspace.com");
     expect(result.kind).toBe("projection");
     expect(result.projectionHint).toBe("account-success");
   });
 
   it("resolves a tenant-projection host with both hints", () => {
-    const result = resolveSubdomainFromHost("acme--sales.integratewise.ai");
+    const result = resolveSubdomainFromHost("acme--sales.spineworkspace.com");
     expect(result.kind).toBe("tenant-projection");
     expect(result.projectionHint).toBe("sales");
     expect(result.tenantSlugHint).toBe("acme");
   });
 
   it("treats canonical root as non-projection", () => {
-    const result = resolveSubdomainFromHost("integratewise.ai");
+    const result = resolveSubdomainFromHost("spineworkspace.com");
     expect(result.kind).toBe("canonical");
     expect(result.projectionHint).toBeNull();
   });
 
   it("treats reserved labels as canonical", () => {
-    const result = resolveSubdomainFromHost("app.integratewise.ai");
+    const result = resolveSubdomainFromHost("app.spineworkspace.com");
     expect(result.kind).toBe("canonical");
     expect(result.projectionHint).toBeNull();
   });
@@ -58,7 +58,7 @@ describe("resolveSubdomainFromHost", () => {
   });
 
   it("rejects nested subdomains", () => {
-    const result = resolveSubdomainFromHost("sales.acme.integratewise.ai");
+    const result = resolveSubdomainFromHost("sales.acme.spineworkspace.com");
     expect(result.kind).toBe("invalid");
     expect(result.projectionHint).toBeNull();
   });
@@ -72,15 +72,15 @@ describe("resolveSubdomainFromHost", () => {
 
 describe("hasProjectionHint", () => {
   it("returns true for projection hosts", () => {
-    expect(hasProjectionHint(resolveSubdomainFromHost("sales.integratewise.ai"))).toBe(true);
+    expect(hasProjectionHint(resolveSubdomainFromHost("sales.spineworkspace.com"))).toBe(true);
   });
 
   it("returns true for tenant-projection hosts", () => {
-    expect(hasProjectionHint(resolveSubdomainFromHost("acme--sales.integratewise.ai"))).toBe(true);
+    expect(hasProjectionHint(resolveSubdomainFromHost("acme--sales.spineworkspace.com"))).toBe(true);
   });
 
   it("returns false for canonical hosts", () => {
-    expect(hasProjectionHint(resolveSubdomainFromHost("integratewise.ai"))).toBe(false);
+    expect(hasProjectionHint(resolveSubdomainFromHost("spineworkspace.com"))).toBe(false);
   });
 
   it("returns false for preview hosts", () => {

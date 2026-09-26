@@ -226,7 +226,7 @@ describe("server projection route loader", () => {
         "x-forwarded-proto": "https",
         "x-tenant-id": "tenant-attacker",
       }),
-      gatewayOrigin: "https://gateway.integratewise.ai",
+      gatewayOrigin: "https://gateway.spineworkspace.com",
       fetcher: async (input, init) => {
         const url = String(input);
         const headers = new Headers(init?.headers);
@@ -243,8 +243,8 @@ describe("server projection route loader", () => {
       message: "The composed projection does not match the resolved server authority.",
     });
     expect(requests.map((request) => request.url)).toEqual([
-      "https://gateway.integratewise.ai/api/v1/projections/profile?view=tickets",
-      "https://gateway.integratewise.ai/api/v1/projections/compose/support?view=tickets",
+      "https://gateway.spineworkspace.com/api/v1/projections/profile?view=tickets",
+      "https://gateway.spineworkspace.com/api/v1/projections/compose/support?view=tickets",
     ]);
     for (const request of requests) {
       expect(request.headers.get("authorization")).toBe("Bearer session-token");
@@ -264,7 +264,7 @@ describe("server projection route loader", () => {
     const result = await loadProjectionRoute({
       viewPath: "tickets",
       requestHeaders: new Headers({ authorization: "Bearer session-token" }),
-      gatewayOrigin: "https://gateway.integratewise.ai",
+      gatewayOrigin: "https://gateway.spineworkspace.com",
       fetcher: async (input, init) => {
         const url = String(input);
         if (url.includes("/projections/profile")) return Response.json({ profile });
@@ -337,7 +337,7 @@ describe("server projection route loader", () => {
     const result = await loadProjectionRoute({
       viewPath: "deals",
       requestHeaders: new Headers({ authorization: "Bearer session-token" }),
-      gatewayOrigin: "https://gateway.integratewise.ai",
+      gatewayOrigin: "https://gateway.spineworkspace.com",
       fetcher: async () => new Response("not deployed", { status: 404 }),
     });
 

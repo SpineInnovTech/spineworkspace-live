@@ -173,9 +173,25 @@ export function HomeView() {
   const pendingTaskCount = tasks?.filter((t: any) => t.status !== "done").length || 0;
 
   return (
-    <div className="p-6 space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-foreground">HOME</h1>
+    <div className="space-y-6">
+      {/* Hero Header */}
+      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-6">
+        <div className="flex items-center gap-4">
+          <img
+            src="/integratewise-logomark-woven.svg"
+            alt="IntegrateWise"
+            className="w-12 h-12 rounded-xl shadow-lg"
+          />
+          <div>
+            <h1 className="text-2xl font-bold text-foreground">Welcome back</h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              Business Context Spine — {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+            </p>
+          </div>
+        </div>
+        <div className="absolute -right-8 -bottom-8 opacity-10">
+          <img src="/integratewise-logomark-woven.svg" alt="" className="w-32 h-32" />
+        </div>
       </div>
 
       {/* Top Row: Health Score + AI Insights */}

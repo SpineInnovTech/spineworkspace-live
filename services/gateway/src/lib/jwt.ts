@@ -25,6 +25,16 @@ export const PUBLIC_JWK = {
   use: "sig",
 };
 
+// Descope public key for JWT verification (fetched from JWKS endpoint)
+export const DESCOPE_PUBLIC_JWK = {
+  kty: "RSA",
+  n: "0FsSD0yzrKT_GVhkEOPSdDKfkq_liyeHSshpkqPsx3_rzkDiX3CMhxqWdRUJmS8hG4ReipWrBdwSXV4Qdo_XiXwTNRkUcfkB-OGg4x9GbpeolVk3ki_8GnK-ihUxUBS_ajKjCw17szdEecrtBGm76HAEN7RwWi1sa-P2ZPaCzo4URQjosyRMXyD0tEaF8XsOxGHREncbCqliWnI2GQO3b6CVHj0tYyFkLpK1_-uhGLV3doR5ZR3SOLhs5ee651-sCp1JLWuFCKTZseaSBJm9jKdg0f_DhV4g9t5WnWQA7hprEvCmanL9G6YbJ_xGAIIChqsH1hwTUBEQsJJkdQ3DEQ",
+  e: "AQAB",
+  kid: "SK3JXSS8f3cTylSYVlyhYhHAMIHA1",
+  alg: "RS256",
+  use: "sig",
+};
+
 // Base64URL encoding/decoding helper utilities
 function base64UrlEncode(str: string): string {
   return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
@@ -146,8 +156,8 @@ export async function signJWT(
  */
 export async function verifyJWT(
   token: string,
-  expectedIssuer: string = "https://auth.integratewise.ai",
-  expectedAudience: string = "https://mcp.integratewise.ai",
+  expectedIssuer: string = "https://auth.spineworkspace.com",
+  expectedAudience: string = "https://mcp.spineworkspace.com",
   publicJwkOverride?: JsonWebKey
 ): Promise<{ valid: boolean; payload?: JWTPayload; error?: string }> {
   try {
@@ -168,10 +178,12 @@ export async function verifyJWT(
     if (payload.nbf && now < payload.nbf) {
       return { valid: false, error: "Token not active yet" };
     }
-    if (payload.iss && payload.iss !== expectedIssuer && !payload.iss.includes("integratewise")) {
+    // Accept Descope issuer (https://api.descope.com/v1/apps/...) or IntegrateWise issuer
+    if (payload.iss && payload.iss !== expectedIssuer && !payload.iss.includes("integratewise") && !payload.iss.includes("descope")) {
       return { valid: false, error: `Invalid issuer: ${payload.iss}` };
     }
-    if (payload.aud && payload.aud !== expectedAudience && !payload.aud.includes("integratewise")) {
+    // Accept Descope audience or IntegrateWise audience
+    if (payload.aud && payload.aud !== expectedAudience && !payload.aud.includes("integratewise") && !payload.aud.includes("descope")) {
       return { valid: false, error: `Invalid audience: ${payload.aud}` };
     }
 
@@ -196,9 +208,32 @@ export async function verifyJWT(
     }
 
     // RS256 verification
+    // Fetch Descope's public key when issuer is Descope
+    let verificationKey = publicJwkOverride || PUBLIC_JWK;
+    if (payload.iss && payload.iss.includes("descope")) {
+      // Use hardcoded Descope key first (avoids network fetch latency)
+      verificationKey = DESCOPE_PUBLIC_JWK;
+      // Then try to fetch fresh key from JWKS endpoint
+      try {
+        const projectId = payload.iss.split("/apps/")[1]?.split("/")[0];
+        if (projectId) {
+          const jwksUrl = `https://api.descope.com/${projectId}/.well-known/jwks.json`;
+          const jwksResponse = await fetch(jwksUrl);
+          if (jwksResponse.ok) {
+            const jwks = await jwksResponse.json() as { keys: JsonWebKey[] };
+            if (jwks.keys?.length > 0) {
+              verificationKey = jwks.keys[0];
+            }
+          }
+        }
+      } catch {
+        // Keep using hardcoded key
+      }
+    }
+
     const cryptoKey = await crypto.subtle.importKey(
       "jwk",
-      publicJwkOverride || PUBLIC_JWK,
+      verificationKey,
       { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
       false,
       ["verify"]

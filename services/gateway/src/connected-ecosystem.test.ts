@@ -83,7 +83,7 @@ describe("Connected Ecosystem evidence facade", () => {
     });
 
     const response = await routeConnectedEcosystemRequest(
-      new Request("https://app.integratewise.ai/api/v1/workbench/connected-ecosystem"),
+      new Request("https://app.spineworkspace.com/api/v1/workbench/connected-ecosystem"),
       { DB: db as any },
       actor
     );
@@ -151,7 +151,7 @@ describe("Connected Ecosystem evidence facade", () => {
     });
 
     const response = await routeConnectedEcosystemRequest(
-      new Request("https://app.integratewise.ai/api/v1/workbench/connected-ecosystem"),
+      new Request("https://app.spineworkspace.com/api/v1/workbench/connected-ecosystem"),
       { DB: db as any },
       actor
     );
@@ -184,7 +184,7 @@ describe("Connected Ecosystem evidence facade", () => {
     });
 
     const response = await routeConnectedEcosystemRequest(
-      new Request("https://app.integratewise.ai/api/v1/workbench/connected-ecosystem"),
+      new Request("https://app.spineworkspace.com/api/v1/workbench/connected-ecosystem"),
       { DB: db as any },
       actor
     );
@@ -199,14 +199,14 @@ describe("Connected Ecosystem evidence facade", () => {
   it("only accepts the authenticated read route", async () => {
     const db = createDb();
     const post = await routeConnectedEcosystemRequest(
-      new Request("https://app.integratewise.ai/api/v1/workbench/connected-ecosystem", {
+      new Request("https://app.spineworkspace.com/api/v1/workbench/connected-ecosystem", {
         method: "POST",
       }),
       { DB: db as any },
       actor
     );
     const other = await routeConnectedEcosystemRequest(
-      new Request("https://app.integratewise.ai/api/v1/workbench/not-connected-ecosystem"),
+      new Request("https://app.spineworkspace.com/api/v1/workbench/not-connected-ecosystem"),
       { DB: db as any },
       actor
     );

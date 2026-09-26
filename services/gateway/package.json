@@ -17,21 +17,23 @@
   "dependencies": {
     "@descope/node-sdk": "^2.12.1",
     "@integratewise/adk": "workspace:*",
-    "@integratewise/connectors": "workspace:*",
     "@integratewise/connector-contracts": "workspace:*",
     "@integratewise/connector-utils": "workspace:*",
+    "@integratewise/connectors": "workspace:*",
     "@integratewise/context-contracts": "workspace:*",
     "@integratewise/projection-engine": "workspace:*",
-    "@integratewise/workbench-config": "workspace:*",
     "@integratewise/sdk": "workspace:*",
     "@integratewise/types": "workspace:*",
+    "@integratewise/workbench-config": "workspace:*",
     "@neondatabase/serverless": "^0.10.4",
     "hono": "^4.12.4",
     "nanoid": "^5.0.0",
+    "pg": "^8.23.0",
     "zod": "^3.24.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260702.1",
+    "@types/pg": "^8.23.1",
     "typescript": "^5.5.0",
     "vitest": "^2.1.0",
     "wrangler": "4.76.0"

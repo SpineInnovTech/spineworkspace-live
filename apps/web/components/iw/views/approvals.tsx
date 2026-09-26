@@ -32,7 +32,7 @@ export function ApprovalsView() {
             <p className="text-muted-foreground mt-1">Human-in-the-Loop Governance Queue</p>
           </div>
           <Badge variant="outline" className="px-3 py-1 text-sm font-normal">
-            <ShieldAlert className="h-4 w-4 mr-2 text-amber-500" />
+            <ShieldAlert className="h-4 w-4 mr-2 text-warning" />
             4 Actions Pending Review
           </Badge>
         </div>
@@ -118,9 +118,9 @@ function ApprovalCard({
 
   const getBadgeColor = () => {
     switch (severity) {
-      case 'high': return 'border-red-500/50 text-red-600 bg-red-500/10'
-      case 'medium': return 'border-amber-500/50 text-amber-600 bg-amber-500/10'
-      case 'low': return 'border-green-500/50 text-green-600 bg-green-500/10'
+      case 'high': return 'border-danger/50 text-danger bg-danger/10'
+      case 'medium': return 'border-warning/50 text-warning bg-warning/10'
+      case 'low': return 'border-success/50 text-success bg-success/10'
     }
   }
 
@@ -172,11 +172,11 @@ function ApprovalCard({
           </div>
           
           <div className="space-y-2 mt-6">
-            <Button className="w-full justify-start bg-green-600 hover:bg-green-700 text-white border-transparent">
+            <Button className="w-full justify-start bg-success hover:bg-green-700 text-white border-transparent">
               <Check className="h-4 w-4 mr-2" />
               Approve Action
             </Button>
-            <Button variant="outline" className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200">
+            <Button variant="outline" className="w-full justify-start text-danger hover:text-danger hover:bg-red-50 border-red-200">
               <X className="h-4 w-4 mr-2" />
               Reject & Modify
             </Button>

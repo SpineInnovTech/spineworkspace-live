@@ -2,7 +2,7 @@
 
 ## 🚀 Platform URLs
 
-**Production Gateway:** `https://gateway.dev.integratewise.ai`
+**Production Gateway:** `https://gateway.dev.spineworkspace.com`
 
 **Base Path:** `/api/v1`
 
@@ -53,7 +53,7 @@ x-user-role: owner|admin|manager|member|viewer  # optional
 ```bash
 curl -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
      -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
-     "https://gateway.dev.integratewise.ai/api/v1/workspace/projection/SALES"
+     "https://gateway.dev.spineworkspace.com/api/v1/workspace/projection/SALES"
 ```
 
 **Example Response:**
@@ -137,7 +137,7 @@ curl -X POST \
   -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
   -H "Content-Type: application/json" \
   -d '{"provider":"salesforce","flowType":"A"}' \
-  "https://gateway.dev.integratewise.ai/api/v1/workspace/register-connector"
+  "https://gateway.dev.spineworkspace.com/api/v1/workspace/register-connector"
 ```
 
 **Example Response — Catalog:**
@@ -204,7 +204,7 @@ curl -X POST \
 curl -X POST \
   -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
   -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
-  "https://gateway.dev.integratewise.ai/api/v1/integrations/salesforce/authorize"
+  "https://gateway.dev.spineworkspace.com/api/v1/integrations/salesforce/authorize"
 ```
 
 **Example Response:**
@@ -259,7 +259,7 @@ curl -X POST \
   -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
   -H "Content-Type: application/json" \
   -d '{"capability":"salesforce:read-accounts","params":{"limit":10}}' \
-  "https://gateway.dev.integratewise.ai/api/v1/capabilities/resolve"
+  "https://gateway.dev.spineworkspace.com/api/v1/capabilities/resolve"
 ```
 
 **Example Response:**
@@ -547,7 +547,7 @@ X-RateLimit-Reset: 1721580060
 
 ```bash
 curl -X GET \
-  https://gateway.dev.integratewise.ai/api/v1/workspace/projection/SALES \
+  https://gateway.dev.spineworkspace.com/api/v1/workspace/projection/SALES \
   -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
   -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID"
 ```
@@ -556,7 +556,7 @@ curl -X GET \
 
 ```bash
 curl -X POST \
-  https://gateway.dev.integratewise.ai/api/v1/capabilities/resolve \
+  https://gateway.dev.spineworkspace.com/api/v1/capabilities/resolve \
   -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
   -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID" \
   -H "Content-Type: application/json" \
@@ -567,7 +567,7 @@ curl -X POST \
 
 ```bash
 curl -X GET \
-  "https://gateway.dev.integratewise.ai/api/v1/workspace/entities?type=deal&limit=20" \
+  "https://gateway.dev.spineworkspace.com/api/v1/workspace/entities?type=deal&limit=20" \
   -H "Authorization: Bearer $INTEGRATEWISE_API_TOKEN" \
   -H "x-tenant-id: $INTEGRATEWISE_TENANT_ID"
 ```
@@ -658,7 +658,7 @@ npm install @integratewise/sdk
 import { IntegrateWise } from "@integratewise/sdk";
 
 const client = new IntegrateWise({
-  baseUrl: "https://gateway.dev.integratewise.ai",
+  baseUrl: "https://gateway.dev.spineworkspace.com",
   token: process.env.INTEGRATEWISE_API_TOKEN,
   context: {
     identity: {
@@ -710,5 +710,5 @@ const proposal = await client.proposals.create({
 ---
 
 **Platform Status:** ✅ Live & Production Ready  
-**Gateway:** `https://gateway.dev.integratewise.ai`  
+**Gateway:** `https://gateway.dev.spineworkspace.com`  
 **Last Updated:** July 21, 2026
