@@ -24,10 +24,10 @@ import { useId, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
   Activity, BarChart3, Bell, BookOpen, BriefcaseBusiness, Building2,
-  CalendarDays, CheckSquare2, ChevronDown, CreditCard, Database,
+  CalendarDays, CheckSquare2, ChevronDown, CircleDollarSign, CreditCard, Database,
   FileText, GitMerge, Globe, History, Home, Inbox, Key, Layers3,
   ListTodo, Lock, Mail, MessageCircle, Network, NotebookPen, Phone,
-  Radio, Settings, ShieldCheck, Star, Target, UserCog, UserRound,
+  Radio, Rocket, Settings, ShieldCheck, Star, Target, UserCog, UserRound,
   UsersRound, Workflow, Zap, type LucideIcon,
 } from "lucide-react";
 import { useDepartment } from "@/components/providers/department-provider";
@@ -68,11 +68,11 @@ const ADMIN_ITEMS: NavItem[] = [
   { id: "permissions", label: "Permissions", href: "/admin/permissions", icon: ShieldCheck },
   { id: "audit", label: "Audit", href: "/admin/audit", icon: FileText },
   { id: "billing", label: "Billing", href: "/admin/billing", icon: CreditCard },
-  { id: "deployments", label: "Deployments", href: "/admin/deployments", icon: GitMerge },
+  { id: "deployments", label: "Deployments", href: "/admin/deployments", icon: Rocket },
   { id: "api-keys", label: "API Keys", href: "/admin/api-keys", icon: Key },
   { id: "security", label: "Security", href: "/admin/security", icon: Lock },
   { id: "admin", label: "Admin", href: "/admin", icon: Settings },
-  { id: "paywall", label: "Paywall", href: "/admin/paywall", icon: CreditCard },
+  { id: "paywall", label: "Paywall", href: "/admin/paywall", icon: CircleDollarSign },
 ];
 
 /* ─── Destination icons ──────────────────────────────────────────── */
