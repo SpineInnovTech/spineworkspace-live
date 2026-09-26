@@ -205,6 +205,27 @@ const runtimeDomainViewMap: Record<string, Record<string, ComponentType>> = {
   leads: {
     dashboard: load(() => import("./leads/leads-workbench"), "LeadsWorkbench"),
   },
+  support: {
+    dashboard: load(() => import("./support/support-workbench"), "SupportWorkbench"),
+  },
+  content: {
+    dashboard: load(() => import("./content/content-workbench"), "ContentWorkbench"),
+  },
+  humanresources: {
+    dashboard: load(() => import("./humanresources/hr-workbench"), "HRWorkbench"),
+  },
+  legal: {
+    dashboard: load(() => import("./legal/legal-workbench"), "LegalWorkbench"),
+  },
+  ops: {
+    dashboard: load(() => import("./ops/ops-workbench"), "OpsWorkbench"),
+  },
+  founderops: {
+    dashboard: load(() => import("./founderops/founderops-workbench"), "FounderOpsWorkbench"),
+  },
+  "technical-account-success": {
+    dashboard: load(() => import("./technical-account-success/tac-workbench"), "TechnicalAccountWorkbench"),
+  },
 };
 
 /**

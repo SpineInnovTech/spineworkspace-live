@@ -433,6 +433,69 @@ const leadsViews: DomainViewEntry[] = [
   },
 ];
 
+/* ── support ───────────────────────────────────────────────────── */
+const supportViews: DomainViewEntry[] = [
+  {
+    id: "dashboard",
+    label: "Support Workbench",
+    component: load(() => import("./support/support-workbench"), "SupportWorkbench"),
+  },
+];
+
+/* ── content ───────────────────────────────────────────────────── */
+const contentViews: DomainViewEntry[] = [
+  {
+    id: "dashboard",
+    label: "Content Workbench",
+    component: load(() => import("./content/content-workbench"), "ContentWorkbench"),
+  },
+];
+
+/* ── humanresources ────────────────────────────────────────────── */
+const humanresourcesViews: DomainViewEntry[] = [
+  {
+    id: "dashboard",
+    label: "People Workbench",
+    component: load(() => import("./humanresources/hr-workbench"), "HRWorkbench"),
+  },
+];
+
+/* ── legal ─────────────────────────────────────────────────────── */
+const legalViews: DomainViewEntry[] = [
+  {
+    id: "dashboard",
+    label: "Legal Workbench",
+    component: load(() => import("./legal/legal-workbench"), "LegalWorkbench"),
+  },
+];
+
+/* ── ops ───────────────────────────────────────────────────────── */
+const opsViews: DomainViewEntry[] = [
+  {
+    id: "dashboard",
+    label: "Ops Workbench",
+    component: load(() => import("./ops/ops-workbench"), "OpsWorkbench"),
+  },
+];
+
+/* ── founderops ────────────────────────────────────────────────── */
+const founderopsViews: DomainViewEntry[] = [
+  {
+    id: "dashboard",
+    label: "Founder Overview",
+    component: load(() => import("./founderops/founderops-workbench"), "FounderOpsWorkbench"),
+  },
+];
+
+/* ── technical-account-success ─────────────────────────────────── */
+const technicalAccountSuccessViews: DomainViewEntry[] = [
+  {
+    id: "dashboard",
+    label: "Technical Accounts",
+    component: load(() => import("./technical-account-success/tac-workbench"), "TechnicalAccountWorkbench"),
+  },
+];
+
 /* ── marketing ───────────────────────────────────────────────── */
 const marketingViews: DomainViewEntry[] = [
   {
@@ -948,6 +1011,76 @@ export const domainRegistry: Record<string, DomainRegistryEntry> = {
     gradient: "from-[var(--iw-domain-education)] to-[var(--iw-gold-light)]",
     spineProjection: "bizops",
     views: studentTeacherViews,
+  },
+  support: {
+    id: "support",
+    label: "Support",
+    shortLabel: "Support",
+    description: "Ticket queue, breach posture, and account-anchored resolution",
+    accentColor: "var(--iw-forest-mid)",
+    gradient: "from-[var(--iw-forest-mid)] to-[var(--iw-forest-bright)]",
+    spineProjection: "support",
+    views: supportViews,
+  },
+  content: {
+    id: "content",
+    label: "Content",
+    shortLabel: "Content",
+    description: "Asset pipeline from draft to published",
+    accentColor: "var(--iw-gold)",
+    gradient: "from-[var(--iw-gold-light)] to-[var(--iw-gold)]",
+    spineProjection: "content",
+    views: contentViews,
+  },
+  humanresources: {
+    id: "humanresources",
+    label: "People",
+    shortLabel: "People",
+    description: "Headcount posture and the individual record",
+    accentColor: "var(--iw-domain-education)",
+    gradient: "from-[var(--iw-domain-education)] to-[var(--iw-gold-light)]",
+    spineProjection: "humanresources",
+    views: humanresourcesViews,
+  },
+  legal: {
+    id: "legal",
+    label: "Legal",
+    shortLabel: "Legal",
+    description: "Contracts by renewal posture, risk, and review",
+    accentColor: "var(--iw-slate)",
+    gradient: "from-[var(--iw-slate)] to-[var(--iw-gold)]",
+    spineProjection: "legal",
+    views: legalViews,
+  },
+  ops: {
+    id: "ops",
+    label: "Operations",
+    shortLabel: "Ops",
+    description: "Incident command by severity and acknowledgement",
+    accentColor: "var(--iw-forest-mid)",
+    gradient: "from-[var(--iw-forest-mid)] to-[var(--iw-slate)]",
+    spineProjection: "ops",
+    views: opsViews,
+  },
+  founderops: {
+    id: "founderops",
+    label: "Founder overview",
+    shortLabel: "Founder",
+    description: "Priorities, decisions, and next steps",
+    accentColor: "var(--iw-gold)",
+    gradient: "from-[var(--iw-gold)] to-[var(--iw-gold-light)]",
+    spineProjection: "founderops",
+    views: founderopsViews,
+  },
+  "technical-account-success": {
+    id: "technical-account-success",
+    label: "Technical accounts",
+    shortLabel: "Tech Accts",
+    description: "Technical health, risks, and adoption blockers per account",
+    accentColor: "var(--iw-forest-bright)",
+    gradient: "from-[var(--iw-forest-bright)] to-[var(--iw-forest-mid)]",
+    spineProjection: "technical-account-success",
+    views: technicalAccountSuccessViews,
   },
 };
 
