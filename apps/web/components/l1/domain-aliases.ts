@@ -5,17 +5,23 @@
  * in the domain view registry. This avoids creating duplicate domains while
  * allowing the product to use its preferred naming.
  *
- * Decision basis:
+ * Decision basis (updated 2026-09-26 — dedicated subdomain identities):
  * - bizops → businessops: same domain, product name is "Business Operations"
  * - salesops → sales: same domain, product name is "Sales"
  * - product-engineering → productengineering: same domain, product name
- * - support = service: support IS the service domain (tickets, SLA, CSAT)
- * - founderops = bizops: founder views (CEO/COO/CIO) are bizops projections
- * - legal = procurement: legal views are contract-heavy procurement workflows
- * - HR = bizops: people operations compose from business operations
- * - technical-account-success = account-success: sub-domain of CS
- * - content = marketing: content is a marketing sub-domain
- * - ops = it-admin: operational infrastructure is IT admin
+ * - support, content, humanresources, legal, ops, founderops,
+ *   technical-account-success: DEDICATED identities since 2026-09-26. Each
+ *   owns its L1 workbench, registry entry, route-manifest entry, projection
+ *   ID, and subdomain. They compose canonical Spine data through their own
+ *   lenses — no duplicate truth, no shared registry entry. The composed-
+ *   alias readings below are retired; this file is unreferenced doctrine
+ *   (zero importers — live resolution lives in apps/web/lib/domain-aliases.ts
+ *   and apps/web/lib/projection-registry/hosts.ts).
+ *
+ * Retired readings (do not reintroduce without a founder decision):
+ * - support = service / founderops = bizops / legal = procurement /
+ *   HR = bizops / technical-account-success = account-success /
+ *   content = marketing / ops = it-admin
  */
 
 export const DOMAIN_ALIASES: Readonly<Record<string, string>> = {

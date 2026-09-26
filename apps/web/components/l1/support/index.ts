@@ -1,9 +1,7 @@
 /**
- * Support Domain — Status: Planned.
- *
- * See ./PLANNED.md for the stub manifest. No runtime behavior is available;
- * projection routes must not import from this directory until activation
- * criteria are met.
+ * Support Domain — Component Exports
+ * L1 ticket-queue work surface for support.spineworkspace.com.
  */
-export const PLANNED_DOMAIN = "support" as const;
-export const DOMAIN_STATUS = "planned" as const;
+export { SupportWorkbench } from "./support-workbench";
+export { useSupportTickets, flushTicketOutbox, TICKET_STATUS_LABELS, ticketBadgeClass, priorityBadgeClass } from "./support-data";
+export type { SupportTicketRecord, TicketStatus, TicketPriority, TicketNote, UseSupportResult } from "./support-data";

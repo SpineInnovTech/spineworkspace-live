@@ -1,9 +1,7 @@
 /**
- * Operations Domain — Status: Planned.
- *
- * See ./PLANNED.md for the stub manifest. No runtime behavior is available;
- * projection routes must not import from this directory until activation
- * criteria are met.
+ * Operations Domain — Component Exports
+ * L1 incident-command work surface for ops.spineworkspace.com.
  */
-export const PLANNED_DOMAIN = "ops" as const;
-export const DOMAIN_STATUS = "planned" as const;
+export { OpsWorkbench } from "./ops-workbench";
+export { useIncidents, INCIDENT_STATE_LABELS, incidentBadgeClass, severityBadgeClass } from "./ops-data";
+export type { IncidentRecord, IncidentState, Severity, IncidentNote } from "./ops-data";

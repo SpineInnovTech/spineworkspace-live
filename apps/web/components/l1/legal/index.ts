@@ -1,9 +1,7 @@
 /**
- * Legal Domain — Status: Planned.
- *
- * See ./PLANNED.md for the stub manifest. No runtime behavior is available;
- * projection routes must not import from this directory until activation
- * criteria are met.
+ * Legal Domain — Component Exports
+ * L1 contract-pipeline work surface for legal.spineworkspace.com.
  */
-export const PLANNED_DOMAIN = "legal" as const;
-export const DOMAIN_STATUS = "planned" as const;
+export { LegalWorkbench } from "./legal-workbench";
+export { useLegalContracts, CONTRACT_STATUS_LABELS, contractBadgeClass, riskBadgeClass } from "./legal-data";
+export type { LegalContractRecord, ContractStatus, RiskLevel, LegalNote } from "./legal-data";

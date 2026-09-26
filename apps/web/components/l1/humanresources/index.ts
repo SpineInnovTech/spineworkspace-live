@@ -1,9 +1,7 @@
 /**
- * Human Resources Domain — Status: Planned.
- *
- * See ./PLANNED.md for the stub manifest. No runtime behavior is available;
- * projection routes must not import from this directory until activation
- * criteria are met.
+ * Human Resources Domain — Component Exports
+ * L1 people-directory work surface for humanresources.spineworkspace.com.
  */
-export const PLANNED_DOMAIN = "humanresources" as const;
-export const DOMAIN_STATUS = "planned" as const;
+export { HRWorkbench } from "./hr-workbench";
+export { useEmployees, EMPLOYMENT_STATUS_LABELS, employmentBadgeClass, employeeName, employeeInitials } from "./hr-data";
+export type { EmployeeRecord, EmploymentStatus, PeopleNote } from "./hr-data";

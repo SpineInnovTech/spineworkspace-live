@@ -36,6 +36,14 @@ export const DOMAIN_ALIASES: Record<string, string> = {
   salesops: "salesops",
   service: "service",
   "student-teacher": "student-teacher",
+  // Dedicated subdomain identities (each owns its L1 workbench + registry entry)
+  support: "support",
+  content: "content",
+  humanresources: "humanresources",
+  legal: "legal",
+  ops: "ops",
+  founderops: "founderops",
+  "technical-account-success": "technical-account-success",
 };
 
 /**
@@ -65,6 +73,13 @@ export const PUBLIC_DOMAINS: Record<string, string> = {
   procurement: "procurement",
   revops: "revops",
   service: "service",
+  support: "support",
+  content: "content",
+  humanresources: "humanresources",
+  legal: "legal",
+  ops: "ops",
+  founderops: "founderops",
+  "technical-account-success": "technical-account-success",
 };
 
 /**
