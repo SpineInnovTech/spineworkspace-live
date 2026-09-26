@@ -39,7 +39,7 @@ export async function spineEntityGet(
   log: Log
 ): Promise<unknown> {
   if (!env.DB) {
-    throw new Error("D1 Spine cache not available");
+    throw new Error("D1 operational Spine store not available");
   }
 
   // Spine entities are stored in D1; query by tenant + type + id
@@ -89,7 +89,7 @@ export async function spineEntityList(
   log: Log
 ): Promise<unknown> {
   if (!env.DB) {
-    throw new Error("D1 Spine cache not available");
+    throw new Error("D1 operational Spine store not available");
   }
 
   const rows = await d1Select(
@@ -134,7 +134,7 @@ export async function spineEntitySearch(
   log: Log
 ): Promise<unknown> {
   if (!env.DB) {
-    throw new Error("D1 Spine cache not available");
+    throw new Error("D1 operational Spine store not available");
   }
 
   const likePattern = `%${input.q}%`;
@@ -185,7 +185,7 @@ export async function signalList(
   env: Bindings,
   log: Log
 ): Promise<unknown> {
-  // Direct D1 read from spine-cache (ADK: fastest path for reads)
+  // Direct D1 read from the operational Spine store (ADK: fastest path for reads)
   if (env.DB) {
     try {
       let query = "SELECT * FROM signals WHERE tenant_id = ?";
@@ -278,7 +278,7 @@ export async function proposalList(
   env: Bindings,
   log: Log
 ): Promise<unknown> {
-  // Direct D1 read from spine-cache (ADK: fastest path for reads)
+  // Direct D1 read from the operational Spine store (ADK: fastest path for reads)
   if (env.DB) {
     try {
       let query = "SELECT * FROM proposals WHERE tenant_id = ?";

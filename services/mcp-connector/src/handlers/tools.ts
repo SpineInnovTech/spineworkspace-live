@@ -28,7 +28,7 @@ export type Bindings = {
   MCP_IDEMPOTENCY?: KVNamespace;
   MCP_CONNECTOR_API_KEY?: string; // When set, Bearer or X-MCP-Key can be used for /tools and /invoke (no JWT needed)
   TRIAGE_BOT_API_KEY?: string; // Write-protected tools require this key (memory writes, KB writes)
-  DB?: D1Database; // Spine read cache
+  DB?: D1Database; // D1 operational Spine substrate (V0 authority — not a cache)
   KNOWLEDGE?: Fetcher; // Service binding to integratewise-knowledge
   PIPELINE?: Fetcher; // Service binding to integratewise-pipeline
   CONTINUITY?: Fetcher; // Service binding to continuity
