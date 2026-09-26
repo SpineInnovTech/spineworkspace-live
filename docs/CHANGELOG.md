@@ -22,6 +22,40 @@ architecture decisions
 
 ## [Unreleased]
 
+### Added
+
+- **[SPINE-AUTH / SPINE-UI / SPINE-PROJ]** `iw-current` branch landing:
+  36 commits delivering the P0-C entry-to-continuity flow — demo login
+  with triple guard, Descope host authentication, deny-by-default
+  AuthorityResolver, membership auto-provisioning, the entry/onboarding
+  funnel through the workspace shell, canonical domain taxonomy with
+  route-authority corrections, workbench component port, projection
+  canvas/contextual blocks with contract tests, governed states + signals
+  + OODA wiring, Sales Pipeline view on live Spine data, connections
+  token-persistence layer, and the capability Host Capability Contract.
+  The working tip (581 files, +7457/−4871, dominated by `apps/web` and
+  `services/gateway` incl. `spine-postgres.ts` and a Hyperdrive binding)
+  carried a placeholder message ("Commit"); it is reworded here to the
+  conventional commit below, contained to this branch's tip (branch
+  matches only its own `origin/iw-current`; root `main` untouched).
+  - Proof: secret-pattern scan of all 7457 added lines (`*_SECRET`,
+    `*_KEY`, `*_TOKEN`, `_PASSWORD`, `connectionString`, `api_key`) → 3
+    benign assignments (dev-only JWT-signing script read, Hyperdrive
+    binding type + runtime-injected shape), 0 literal secrets;
+    `.env.local` not committed.
+  - Proof: `pnpm run typecheck` — recorded in
+    `docs/evidence/2026-09-26/iw-current-branch-landing.md` (L2 tip
+    commit; result updated there on completion).
+  - Proof: `node scripts/check-commit-proof.mjs HEAD` — clean after
+    reword.
+  - Boundary: no deployment performed; deployment is a separate
+    authorized step. Hyperdrive binding runtime behavior not proven by
+    this change. R2 (documents) and Containers (sandboxes) substrate
+    layers are layer requirements, not Cloudflare-specific products —
+    no R2/Container changes in this branch.
+  - Trace: SPINE-AUTH → SPINE-UI → SPINE-PROJ → SPINE-VERIFY.
+  - Evidence: `docs/evidence/2026-09-26/iw-current-branch-landing.md`.
+
 ### Fixed
 
 - **[SPINE-OPS]** Deploy scripts no longer invoke a nonexistent

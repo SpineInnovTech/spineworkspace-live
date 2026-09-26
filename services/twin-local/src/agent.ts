@@ -64,13 +64,14 @@ export class TwinAgent {
     const systemPrompt = this.buildSystemPrompt();
     const tools = { ...this.config.tools, ...options?.tools };
     const model = provider(route.modelId);
+    const { isStepCount } = await import("ai");
     const result = await generateText({
       model,
       system: systemPrompt,
       prompt,
-      maxTokens: options?.maxTokens || this.config.maxTokens,
+      maxOutputTokens: options?.maxTokens || this.config.maxTokens,
       tools: Object.keys(tools).length > 0 ? tools : undefined,
-      maxSteps: 10,
+      stopWhen: isStepCount(10),
     });
     return {
       text: result.text,
@@ -78,9 +79,9 @@ export class TwinAgent {
       route,
       usage: result.usage
         ? {
-            promptTokens: result.usage.promptTokens,
-            completionTokens: result.usage.completionTokens,
-            totalTokens: result.usage.totalTokens,
+            promptTokens: result.usage.inputTokens ?? 0,
+            completionTokens: result.usage.outputTokens ?? 0,
+            totalTokens: (result.usage.inputTokens ?? 0) + (result.usage.outputTokens ?? 0),
           }
         : undefined,
       toolCalls: result.steps?.flatMap((step: any) =>
@@ -111,7 +112,7 @@ export class TwinAgent {
       model,
       system: this.buildSystemPrompt(),
       prompt,
-      maxTokens: this.config.maxTokens,
+      maxOutputTokens: this.config.maxTokens,
     });
     for await (const chunk of result.textStream) {
       yield chunk;
