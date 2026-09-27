@@ -63,6 +63,9 @@ export interface ContinuityBridgeActor {
   user_id: string;
   roles: string[];
   scope?: string;
+  /** Immutable adapter identity minted into the host's access key and
+   *  forwarded over the trusted gateway channel (G-16). Never request input. */
+  host_adapter?: string;
 }
 
 type ContinuityBridgeEnv = Bindings;
@@ -2405,6 +2408,16 @@ export async function dispatchBridgeTool(
       if (!isKnownAdapter(hostAdaptersConfig, input.adapter_id)) {
         await auditDeny("unknown_adapter");
         throw new Error(`Unknown host adapter: ${input.adapter_id}`);
+      }
+
+      // 2b. G-16: the caller's minted adapter identity — not request input —
+      //     must equal the requested adapter. Hosts minted before the claim
+      //     contract carry no host_adapter and are denied (no fallback).
+      if (actor.host_adapter !== input.adapter_id) {
+        await auditDeny("adapter_identity_mismatch");
+        throw new Error(
+          `Adapter mismatch: this credential is bound to '${actor.host_adapter || "(unbound)"}', not '${input.adapter_id}'`
+        );
       }
 
       // 3. refs ⊆ the named adapter's declared requiredSecretRefs

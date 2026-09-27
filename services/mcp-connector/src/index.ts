@@ -84,11 +84,18 @@ function isAuthorizationServerHost(requestUrl: string, env: Bindings): boolean {
   return requestHost === issuerHost;
 }
 
-function isTrustedGatewayRequest(c: any): boolean {
+async function isTrustedGatewayRequest(c: any): Promise<boolean> {
+  const raw = c.env.GATEWAY_CONNECTOR_AUTH_SECRET as unknown;
+  const secret =
+    typeof raw === "string"
+      ? raw
+      : raw && typeof (raw as { get?: unknown }).get === "function"
+        ? await (raw as { get(): Promise<string> }).get()
+        : "";
   return (
     c.req.header("cf-worker") === "integratewise-gateway" &&
-    Boolean(c.env.GATEWAY_CONNECTOR_AUTH_SECRET) &&
-    c.req.header("x-iw-gateway-auth") === c.env.GATEWAY_CONNECTOR_AUTH_SECRET
+    Boolean(secret) &&
+    c.req.header("x-iw-gateway-auth") === secret
   );
 }
 
@@ -114,7 +121,8 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
     c.req.header("CF-Access-JWT-Assertion") || null,
     c.req.header("x-user-role") || null,
     c.req.header("x-oauth-scope") || null,
-    c.req.header("x-iw-gateway-auth") || null
+    c.req.header("x-iw-gateway-auth") || null,
+    c.req.header("x-host-adapter") || null
   );
 
   return auth
@@ -125,6 +133,7 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
         user_id: auth.user_id,
         roles: auth.roles,
         scope: auth.scope,
+        host_adapter: auth.host_adapter,
       }
     : null;
 }
@@ -499,10 +508,10 @@ app.get("/tools", (c) =>
     410
   )
 );
-app.post("/invoke", (c) => {
+app.post("/invoke", async (c) => {
   // Existing internal normalizers still use this transport while they migrate
   // to the semantic facade. It is unavailable to public callers.
-  if (isTrustedGatewayRequest(c)) return invokeHandler(c);
+  if (await isTrustedGatewayRequest(c)) return invokeHandler(c);
   return c.json(
     {
       error: "deprecated_surface",

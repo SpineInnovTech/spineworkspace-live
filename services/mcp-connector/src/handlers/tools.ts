@@ -1297,8 +1297,9 @@ export async function verifyAuth(
   cfAccessToken?: string | null,
   roleHeader?: string | null,
   scopeHeader?: string | null,
-  internalGatewayAssertion?: string | null
-): Promise<{ tenant_id: string; user_id: string; roles: string[]; scope?: string } | null> {
+  internalGatewayAssertion?: string | null,
+  hostAdapterHeader?: string | null
+): Promise<{ tenant_id: string; user_id: string; roles: string[]; scope?: string; host_adapter?: string } | null> {
   // A public caller can forge a `cf-worker` header. Identity headers become
   // trustworthy only when Gateway includes the private shared assertion.
   // The binding is a Secrets Store object ({get()}), not a raw string.
@@ -1330,6 +1331,9 @@ export async function verifyAuth(
         // upgrading every proxied actor to Admin.
         roles: [forwardedRole || "Admin"],
         scope: forwardedScope || (internalClass ? "internal" : undefined),
+        // Immutable adapter identity minted into the access key, forwarded
+        // only inside the private-assertion channel (G-16).
+        host_adapter: (hostAdapterHeader || "").trim() || undefined,
       };
     }
     log.warn("Authenticated Gateway request missing resolved actor context");
@@ -2993,7 +2997,8 @@ export async function invokeHandler(c: Context) {
     c.req.header("CF-Access-JWT-Assertion") || null,
     c.req.header("x-user-role") || null,
     c.req.header("x-oauth-scope") || null,
-    c.req.header("x-iw-gateway-auth") || null
+    c.req.header("x-iw-gateway-auth") || null,
+    c.req.header("x-host-adapter") || null
   );
 
   if (!auth) {

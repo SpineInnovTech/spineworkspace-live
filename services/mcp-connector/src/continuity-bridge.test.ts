@@ -274,7 +274,13 @@ describe("store_in_spine host-observation branch", () => {
 
 // ── fetch_secret_refs: hardened authority chain ────────────────────────────
 describe("fetch_secret_refs — governed credential fetch", () => {
-  const HOST = { tenant_id: "tenant-123", user_id: "host-key-sub", roles: ["host"] };
+  const HOST = {
+    tenant_id: "tenant-123",
+    user_id: "host-key-sub",
+    roles: ["host"],
+    // G-16: minted into the access key, forwarded over the trusted channel.
+    host_adapter: "devin",
+  };
 
   /** DB mock: records every prepared statement; pkg returns the given row. */
   function dbWith(pkgRow: Record<string, unknown> | null) {
@@ -321,6 +327,28 @@ describe("fetch_secret_refs — governed credential fetch", () => {
         { refs: ["X"], adapter_id: "not-an-adapter", package_id: "pkg-1" },
         { DB: db } as any, HOST, log as any)
     ).rejects.toThrow("Unknown host adapter");
+    expect(auditCalls(calls)).toHaveLength(1);
+  });
+
+  it("denies a host bound to a different adapter (G-16 mismatch)", async () => {
+    const { db, calls } = dbWith(validPkg);
+    await expect(
+      dispatchBridgeTool("fetch_secret_refs",
+        { refs: ["JULES_API_KEY"], adapter_id: "jules", package_id: "pkg-1" },
+        { DB: db } as any,
+        { ...HOST, host_adapter: "devin" }, log as any)
+    ).rejects.toThrow("Adapter mismatch");
+    expect(auditCalls(calls)).toHaveLength(1);
+  });
+
+  it("denies a host with no minted adapter claim (no fallback)", async () => {
+    const { db, calls } = dbWith(validPkg);
+    const { host_adapter: _drop, ...unbound } = HOST;
+    await expect(
+      dispatchBridgeTool("fetch_secret_refs",
+        { refs: ["DESCOPE_HOST_KEY_DEVIN"], adapter_id: "devin", package_id: "pkg-1" },
+        { DB: db } as any, unbound, log as any)
+    ).rejects.toThrow("Adapter mismatch");
     expect(auditCalls(calls)).toHaveLength(1);
   });
 
