@@ -56,6 +56,24 @@ describe("Descope auth adapter", () => {
     expect(principal.tenantId).toBe("tenant-abc");
   });
 
+  it("resolves tenant binding for host access keys without email (canon 26)", () => {
+    // Host access keys exchange to claims carrying `dct`/tenants but no email —
+    // the tenants claim is the trusted membership binding, not the email domain.
+    const principal = mapDescopePrincipal(
+      {
+        userId: "K3JtshKyoK4xLkBggqbwYv2j0clQ",
+        name: "iw-host-devin",
+        roles: ["host"],
+        tenants: [{ id: "iw-customer-zero" }],
+      },
+      { surface: "integratewise-api" }
+    );
+
+    expect(principal.tenantId).toBe("iw-customer-zero");
+    expect(principal.organizationId).toBe("integratewise");
+    expect(principal.roles).toEqual(["host"]);
+  });
+
   it("classifies Customer Zero tenant from email without granting a role", () => {
     // Email domain identifies the tenant; it never grants privileges.
     expect(classifyTenantFromDescope("nirmal@spineworkspace.com")).toEqual({
