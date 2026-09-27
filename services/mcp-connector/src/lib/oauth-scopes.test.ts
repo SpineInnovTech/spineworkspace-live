@@ -47,6 +47,7 @@ const ALL_BRIDGE_TOOLS = [
   "relay_state",
   "handoff_agent",
   "delegate_action",
+  "fetch_secret_refs",
 ];
 
 const PUBLIC_PROFILES = ["chatgpt", "claude", "perplexity"] as const;
@@ -57,7 +58,7 @@ describe("Continuity Bridge distribution profiles", () => {
     expect(PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS.map((tool) => tool.name)).toEqual(
       ALL_BRIDGE_TOOLS.slice(0, 29)
     );
-    expect(INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS).toHaveLength(4);
+    expect(INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS).toHaveLength(5);
   });
 
   it("exposes exactly nine public tools for each marketplace profile", () => {

@@ -40,7 +40,17 @@ binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DescopeprojectId"
 
+# Infisical machine token — backs the internal fetch_secret_refs tool
+# (declared requiredSecretRefs only; values stay inside the host envelope).
+[[secrets_store_secrets]]
+binding = "INFISICAL_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "INFISICAL_TOKEN"
+
 [vars]
+INFISICAL_PROJECT_ID = "dc298d2a-802f-4218-9ba7-b92b9a23968d"
+INFISICAL_ENV = "prod"
+INFISICAL_SECRET_PATH = "/"
 ENVIRONMENT = "development"
 # Cloudflare Access OAuth for MCP
 CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"

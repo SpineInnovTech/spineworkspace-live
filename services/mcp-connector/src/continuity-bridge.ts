@@ -24,6 +24,8 @@ import type {
 import { workbenchSurfaceForEntity } from "@integratewise/types";
 import type { Bindings, Log } from "./handlers/tools";
 import { proposeMemory } from "./handlers/tools";
+import { declaredSecretRefs, resolveSecretRefs } from "./infisical";
+import hostAdaptersConfig from "../../../config/hosts/host-adapters.json";
 import { semanticSearch, signalList } from "./handlers/spine-tools";
 import {
   filterContinuityBridgeToolsByScope,
@@ -1081,6 +1083,26 @@ export const INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
         boundary: { type: "object" },
         projection: { type: "object" },
         delivery: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "fetch_secret_refs",
+    description:
+      "Resolve declared host secret refs (config/hosts/host-adapters.json requiredSecretRefs) into live values from the Infisical vault. Internal/elevated only — values stay inside the host execution envelope and never reach the public tool surface.",
+    properties: {
+      refs: { type: "array", items: { type: "string" }, description: "Secret refs to resolve — each must be declared in a host adapter's requiredSecretRefs" },
+    },
+    required: ["refs"],
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        secrets: { type: "object" },
+        resolved: { type: "array", items: { type: "string" } },
+        missing: { type: "array", items: { type: "string" } },
+        refused: { type: "array", items: { type: "string" } },
       },
       additionalProperties: false,
     },
@@ -2332,6 +2354,20 @@ export async function dispatchBridgeTool(
         env,
         log
       );
+    }
+    case "fetch_secret_refs": {
+      const input = z
+        .object({ refs: z.array(z.string().min(1).max(160)).min(1).max(50) })
+        .strict()
+        .parse(rawArgs);
+      const declared = declaredSecretRefs(hostAdaptersConfig);
+      const refused = input.refs.filter((r) => !declared.has(r));
+      if (refused.length === input.refs.length) {
+        throw new Error(
+          `fetch_secret_refs only resolves refs declared in host-adapters.json requiredSecretRefs — refused: ${refused.join(", ")}`
+        );
+      }
+      return resolveSecretRefs(env, input.refs, declared);
     }
     case "project_context":
       return projectExchange(env, actor, rawArgs, "CONTEXT_SHARE");

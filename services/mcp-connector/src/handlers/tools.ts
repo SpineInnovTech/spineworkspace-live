@@ -50,6 +50,12 @@ export type Bindings = {
   // Descope — authorization authority for outbound connections.
   DESCOPE_PROJECT_ID?: string;
   DESCOPE_MANAGEMENT_KEY?: string | { get(): Promise<string> };
+  // Infisical — vault for declared host secret refs (internal fetch_secret_refs only)
+  INFISICAL_TOKEN?: string | { get(): Promise<string> };
+  INFISICAL_PROJECT_ID?: string;
+  INFISICAL_ENV?: string;
+  INFISICAL_SITE_URL?: string;
+  INFISICAL_SECRET_PATH?: string;
 };
 
 function readBooleanFlag(value: unknown): boolean {
