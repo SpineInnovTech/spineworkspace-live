@@ -5,7 +5,7 @@
       "type": "http",
       "url": "https://mcp.spineworkspace.com/mcp",
       "headers": {
-        "Authorization": "Bearer ${input:mcp_tunnel_token}",
+        "Authorization": "Bearer ${input:descope_host_key_devin}",
         "X-Tenant-ID": "iw-customer-zero",
         "X-Organization-ID": "integratewise"
       }
@@ -94,9 +94,9 @@
   },
   "inputs": [
     {
-      "id": "mcp_tunnel_token",
+      "id": "descope_host_key_devin",
       "type": "promptString",
-      "description": "Spine MCP tunnel token — resolves from Infisical iw-providers (MCP_TUNNEL_TOKEN)",
+      "description": "Devin host identity key — Infisical iw-providers (DESCOPE_HOST_KEY_DEVIN). Descope access key exchanged by the Spine gateway; identifies this Devin installation to IntegrateWise.",
       "password": true
     },
     {

@@ -34,9 +34,15 @@
       "transport": "http",
       "endpoint": "https://mcp.spineworkspace.com/mcp",
       "headers": {
-        "Authorization": "Bearer ${MCP_TUNNEL_TOKEN}",
+        "Authorization": "Bearer ${DESCOPE_HOST_KEY_<HOST>}",
         "X-Tenant-ID": "iw-customer-zero",
         "X-Organization-ID": "integratewise"
+      },
+      "auth": {
+        "scheme": "descope-access-key",
+        "secret_ref_template": "DESCOPE_HOST_KEY_<HOST>",
+        "resolved_by": "host adapter requiredSecretRefs (shell-native, via mcp-env.sh --host) or iw-mcppool broker (X-IW-Host, JIT from Infisical)",
+        "canon": "docs/canonical/26-HOST-IDENTITY-FEDERATION.md + 27-SECRET-REFERENCE-HIERARCHY.md"
       },
       "state": "available",
       "activation": "always",

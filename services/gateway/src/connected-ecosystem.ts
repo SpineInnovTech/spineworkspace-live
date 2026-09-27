@@ -75,6 +75,56 @@ export interface ConnectedEcosystemResponse {
   activeWorkContext: ConnectedEcosystemWorkContext;
   /** Present only when the focused entity is verified in the tenant Spine. */
   verifiedRelationshipSummary?: ConnectedEcosystemRelationshipSummary;
+  /**
+   * Resolved Connected Ecosystem estate (canon 28/29) — providers, external
+   * accounts, auth bindings, and physical routes discovered on real hosts.
+   * Frontend-safe: identities, statuses, evidence counts — never credentials,
+   * secret values, or raw provider tokens.
+   */
+  estate?: ConnectedEcosystemEstate;
+}
+
+export interface ConnectedEcosystemEstate {
+  generatedAt: string;
+  authoritySet: ReadonlyArray<Record<string, unknown>>;
+  principals: readonly string[];
+  bindingsByStatus: Record<string, number>;
+  routesByStatus: Record<string, number>;
+  providers: ReadonlyArray<{
+    id: string;
+    name: string;
+    category?: string;
+    declared: boolean;
+    accounts: ReadonlyArray<{
+      fingerprint: string | null;
+      displayName?: string;
+      accountType?: string;
+      confidence?: number;
+      ecosystemState?: string;
+      routes: ReadonlyArray<{
+        routeId: string;
+        host: string;
+        accessSurface: string;
+        serverId: string;
+        routeStatus: string;
+        classification: string;
+        confidence?: number;
+        authBindingId?: string;
+        evidenceCount: number;
+      }>;
+    }>;
+  }>;
+  bindings: ReadonlyArray<{
+    id: string;
+    provider: string;
+    principalId: string;
+    externalAccountId?: string;
+    authType: string;
+    credentialOwner: string;
+    status: string;
+    hosts: readonly string[];
+    routeCount: number;
+  }>;
 }
 
 const CAPABILITY_EVIDENCE: Record<
@@ -269,6 +319,147 @@ async function readVerifiedRelationshipSummary(
   }
 }
 
+async function readEcosystemEstate(
+  db: D1Database,
+  tenantId: string
+): Promise<ConnectedEcosystemEstate | undefined> {
+  try {
+    // Two live spine_entities shapes: prod (012: source/data) and legacy test
+    // (source_tool/metadata). Try prod first, fall back on column error.
+    const estateQuery = (srcCol: string, dataCol: string) =>
+      db
+        .prepare(
+          `SELECT entity_type, name, source_id, status, ${dataCol} AS payload
+             FROM spine_entities
+            WHERE tenant_id = ? AND ${srcCol} = 'ecosystem-resolver' AND status = 'active'`
+        )
+        .bind(tenantId)
+        .all<{
+          entity_type?: string | null;
+          name?: string | null;
+          source_id?: string | null;
+          status?: string | null;
+          payload?: string | null;
+        }>();
+    let result;
+    try {
+      result = await estateQuery("source", "data");
+    } catch {
+      result = await estateQuery("source_tool", "metadata");
+    }
+    const rows = result.results || [];
+    if (!rows.length) return undefined;
+
+    const meta = (m?: string | null): Record<string, unknown> => {
+      try {
+        return m ? (JSON.parse(m) as Record<string, unknown>) : {};
+      } catch {
+        return {};
+      }
+    };
+
+    const providers = new Map<string, {
+      id: string; name: string; category?: string; declared: boolean;
+      accounts: Map<string, {
+        fingerprint: string | null; displayName?: string; accountType?: string;
+        confidence?: number; ecosystemState?: string;
+        routes: Array<{
+          routeId: string; host: string; accessSurface: string; serverId: string;
+          routeStatus: string; classification: string; confidence?: number;
+          authBindingId?: string; evidenceCount: number;
+        }>;
+      }>;
+    }>();
+    const bindings: ConnectedEcosystemEstate["bindings"][number][] = [];
+    let authoritySet: ReadonlyArray<Record<string, unknown>> = [];
+    let generatedAt = "";
+
+    const accountFor = (pid: string, fp: string | null) => {
+      const p = providers.get(pid)!;
+      const key = fp || "unresolved";
+      let a = p.accounts.get(key);
+      if (!a) { a = { fingerprint: fp, routes: [] }; p.accounts.set(key, a); }
+      return a;
+    };
+
+    // Providers and accounts first so routes can nest into them.
+    for (const row of rows) {
+      const m = meta(row.payload);
+      if (row.entity_type === "ecosystem.tenant") {
+        authoritySet = (m.authority_set as ReadonlyArray<Record<string, unknown>>) || [];
+        generatedAt = String(m.generated_at || "");
+      } else if (row.entity_type === "ecosystem.provider") {
+        const id = String(m.canonical_key || row.source_id || "");
+        providers.set(id, {
+          id, name: row.name || id, category: m.category as string | undefined,
+          declared: Boolean(m.declared), accounts: new Map(),
+        });
+      } else if (row.entity_type === "ecosystem.external_account") {
+        const pid = String(m.provider_id || "");
+        if (!providers.has(pid)) continue;
+        accountFor(pid, String(m.fingerprint || "")).fingerprint &&
+          Object.assign(accountFor(pid, String(m.fingerprint)), {
+            displayName: (m.display_name as string) || row.name || undefined,
+            accountType: m.account_type as string | undefined,
+            confidence: m.resolution_confidence as number | undefined,
+            ecosystemState: m.ecosystem_state as string | undefined,
+          });
+      } else if (row.entity_type === "ecosystem.auth_binding") {
+        bindings.push({
+          id: String(row.source_id || "").replace(/^ab:/, ""),
+          provider: String(m.provider || ""),
+          principalId: String(m.principal_id || ""),
+          externalAccountId: (m.external_account_id as string) || undefined,
+          authType: String(m.auth_type || "unknown"),
+          credentialOwner: String(m.credential_owner || ""),
+          status: String(m.status || "unknown"),
+          hosts: (m.hosts as readonly string[]) || [],
+          routeCount: Number(m.route_count || 0),
+        });
+      }
+    }
+
+    for (const row of rows) {
+      if (row.entity_type !== "ecosystem.connection_route") continue;
+      const m = meta(row.payload);
+      const pid = String(m.provider_id || "");
+      if (!providers.has(pid)) continue;
+      accountFor(pid, (m.external_account_fingerprint as string) || null).routes.push({
+        routeId: String(row.source_id || "").replace(/^route:/, ""),
+        host: String(m.host || ""),
+        accessSurface: String(m.access_surface || ""),
+        serverId: String(m.server_id || ""),
+        routeStatus: String(m.route_status || "observed"),
+        classification: String(m.classification || ""),
+        confidence: m.resolution_confidence as number | undefined,
+        authBindingId: (m.auth_binding_id as string) || undefined,
+        evidenceCount: Array.isArray(m.evidence) ? m.evidence.length : 0,
+      });
+    }
+
+    const routesByStatus: Record<string, number> = {};
+    const bindingsByStatus: Record<string, number> = {};
+    for (const b of bindings) bindingsByStatus[b.status] = (bindingsByStatus[b.status] || 0) + 1;
+    for (const p of providers.values())
+      for (const a of p.accounts.values())
+        for (const r of a.routes) routesByStatus[r.routeStatus] = (routesByStatus[r.routeStatus] || 0) + 1;
+
+    return {
+      generatedAt,
+      authoritySet,
+      principals: [...new Set(bindings.map((b) => b.principalId).filter((x) => x && x !== "usr:unresolved"))],
+      bindingsByStatus,
+      routesByStatus,
+      providers: [...providers.values()]
+        .sort((a, b) => b.accounts.size - a.accounts.size || a.id.localeCompare(b.id))
+        .map((p) => ({ ...p, accounts: [...p.accounts.values()] })),
+      bindings,
+    };
+  } catch {
+    return undefined; // estate is additive — never break the base response
+  }
+}
+
 export async function resolveConnectedEcosystemEvidence(
   env: ConnectedEcosystemEnv,
   actor: ConnectedEcosystemActor
@@ -322,11 +513,10 @@ export async function resolveConnectedEcosystemEvidence(
     ).values(),
   ];
 
-  const verifiedRelationshipSummary = await readVerifiedRelationshipSummary(
-    db,
-    actor.tenantId,
-    activeWorkContext
-  );
+  const [verifiedRelationshipSummary, estate] = await Promise.all([
+    readVerifiedRelationshipSummary(db, actor.tenantId, activeWorkContext),
+    readEcosystemEstate(db, actor.tenantId),
+  ]);
   return {
     version: "connected-ecosystem-evidence.v1",
     generatedAt: new Date().toISOString(),
@@ -339,6 +529,7 @@ export async function resolveConnectedEcosystemEvidence(
     integrations,
     activeWorkContext,
     ...(verifiedRelationshipSummary ? { verifiedRelationshipSummary } : {}),
+    ...(estate ? { estate } : {}),
   };
 }
 

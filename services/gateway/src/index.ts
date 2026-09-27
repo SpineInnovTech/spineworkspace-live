@@ -3354,30 +3354,53 @@ async function resolveDescopePrincipal(
     const { default: createDescopeClient } = await import("@descope/node-sdk");
     const client = createDescopeClient({ projectId, managementKey });
 
-    const result = await client.validateSession(bearerToken);
-    if (!result || !result.token) return null;
+    try {
+      const result = await client.validateSession(bearerToken);
+      if (result && result.token) {
+        const token = result.token;
 
-    const token = result.token;
+        // Descope session JWTs carry `tenants` as an object map:
+        // { "<tenantId>": { roles: [...], permissions: [...] } }. Normalize to
+        // the tenant-id list the mapper contract expects.
+        const rawTenants = (token as unknown as Record<string, unknown>).tenants;
+        const tenants = Array.isArray(rawTenants)
+          ? rawTenants
+          : rawTenants && typeof rawTenants === "object"
+            ? Object.keys(rawTenants)
+            : [];
 
-    // Descope session JWTs carry `tenants` as an object map:
-    // { "<tenantId>": { roles: [...], permissions: [...] } }. Normalize to the
-    // tenant-id list the mapper contract expects.
-    const rawTenants = (token as unknown as Record<string, unknown>).tenants;
-    const tenants = Array.isArray(rawTenants)
-      ? rawTenants
-      : rawTenants && typeof rawTenants === "object"
-        ? Object.keys(rawTenants)
-        : [];
+        const principal: DescopePrincipal = {
+          userId: token.sub || "",
+          email: (token as any).email || "",
+          name: (token as any).name || (token as any).nickname || "",
+          roles: Array.isArray((token as any).roles) ? (token as any).roles : [],
+          tenants,
+        };
+        return mapDescopePrincipal(principal, { surface: "integratewise-web", customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN });
+      }
+    } catch {
+      // Not a user session — fall through to the host access-key path.
+    }
 
-    const principal: DescopePrincipal = {
-      userId: token.sub || "",
-      email: (token as any).email || "",
-      name: (token as any).name || (token as any).nickname || "",
-      roles: Array.isArray((token as any).roles) ? (token as any).roles : [],
-      tenants,
-    };
-
-    return mapDescopePrincipal(principal, { surface: "integratewise-web", customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN });
+    // Host Identity Federation (canon 26): an opaque non-JWT token may be a
+    // Descope access key (iw-host-<host>). Exchange it for a session JWT;
+    // the key id becomes the machine principal, dct carries the tenant, and
+    // the principal is tagged "host" so RBAC grants report-only writes.
+    if (!bearerToken.includes(".")) {
+      // node-sdk returns { jwt, token } — token is the already-decoded claims.
+      const exchanged = await (client as any).exchangeAccessKey?.(bearerToken);
+      const claims = exchanged?.token;
+      if (claims) {
+        const principal: DescopePrincipal = {
+          userId: claims.sub || "",
+          name: claims.name || "host",
+          roles: ["host"],
+          tenants: claims.dct ? [{ id: claims.dct }] : claims.tenants,
+        };
+        return mapDescopePrincipal(principal, { surface: "integratewise-web", customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN });
+      }
+    }
+    return null;
   } catch (err) {
     console.error("[Gateway] Descope session validation failed:", err);
     return null;

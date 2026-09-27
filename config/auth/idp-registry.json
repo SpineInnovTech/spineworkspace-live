@@ -1,0 +1,106 @@
+{
+  "$schema": "Canonical IdP authority registry — config/auth/idp-registry.json",
+  "doctrine": "The Unified Authentication Graph (docs/canonical/29) is IdP-pluggable. A tenant holds an IdentityAuthority SET — Okta for workforce + Auth0 for customers + Entra for a business unit is normal enterprise reality. One authority may be marked primary; the internal contract is provider-neutral. Every declared IdP is ALSO a discovery surface: its app-assignment data yields ApplicationEntitlements (the authorized estate) — a dimension separate from connections and credentials.",
+  "authority_model": {
+    "shape": "Tenant → IdentityAuthority[] — one may carry primary_identity_authority: true",
+    "customer_zero": [{ "idp": "descope", "primary_identity_authority": true }],
+    "enterprise_example": [
+      { "idp": "okta", "primary_identity_authority": true, "scope": "workforce" },
+      { "idp": "auth0", "scope": "customer-identities" },
+      { "idp": "generic-oidc", "scope": "business-unit-federation" }
+    ]
+  },
+  "idps": [
+    {
+      "id": "descope",
+      "name": "Descope",
+      "modes": ["user", "host", "sso-bridge"],
+      "customer_zero_authority": true,
+      "principal_kinds": ["user", "host", "session", "tenant"],
+      "host_auth": "access-key exchange → scoped session (canon 26)",
+      "discovery_surfaces": ["tenant_users", "linked_social_identities"],
+      "notes": "Customer Zero authority. Host keys provisioned: DESCOPE_HOST_KEY_* × 8."
+    },
+    {
+      "id": "okta",
+      "name": "Okta",
+      "modes": ["sso", "federation", "workforce"],
+      "protocols": ["oidc", "saml"],
+      "discovery_surfaces": ["app_assignments", "group_membership", "userinfo"],
+      "probes": {
+        "userinfo": "GET {issuer}/oauth2/v1/userinfo",
+        "app_assignments": "GET {domain}/api/v1/apps?filter=user.id+eq+\"{subject}\"",
+        "user": "GET {domain}/api/v1/users/{subject}"
+      },
+      "notes": "ENTERPRISE KEYSTONE. app_assignments → sso_authorized AuthBindings for every app the user is entitled to — the 100–200-app estate reveals itself at login, connectivity upgrades each to a verified route."
+    },
+    {
+      "id": "auth0",
+      "name": "Auth0",
+      "modes": ["sso", "federation"],
+      "protocols": ["oidc", "saml"],
+      "discovery_surfaces": ["userinfo", "user_identities", "client_grants"],
+      "probes": {
+        "userinfo": "GET {domain}/userinfo",
+        "identities": "GET {domain}/api/v2/users/{subject} (mgmt token)"
+      }
+    },
+    {
+      "id": "clerk",
+      "name": "Clerk",
+      "modes": ["user", "b2b-orgs"],
+      "discovery_surfaces": ["userinfo", "org_memberships", "external_accounts"],
+      "probes": { "user": "GET {domain}/v1/users/{subject} (secret key)" },
+      "notes": "external_accounts surface linked OAuth identities per user."
+    },
+    {
+      "id": "stack-auth",
+      "name": "Stack Auth",
+      "modes": ["user"],
+      "discovery_surfaces": ["userinfo", "connected_accounts"],
+      "probes": { "me": "GET {api}/api/v1/users/me" }
+    },
+    {
+      "id": "neon-auth",
+      "name": "Neon Auth",
+      "modes": ["user"],
+      "discovery_surfaces": ["userinfo"],
+      "notes": "Neon-managed auth (Stack Auth lineage) — declared so Neon-deployed tenants can authenticate natively."
+    },
+    {
+      "id": "generic-oidc",
+      "name": "Generic OIDC SSO",
+      "modes": ["sso", "federation"],
+      "protocols": ["oidc"],
+      "discovery_surfaces": ["userinfo"],
+      "probes": { "userinfo": "GET {issuer}/userinfo" },
+      "notes": "Catch-all for any OIDC-compliant enterprise SSO (Entra ID, Google Workspace, Ping, JumpCloud, OneLogin…)."
+    },
+    {
+      "id": "generic-saml",
+      "name": "Generic SAML SSO",
+      "modes": ["sso"],
+      "protocols": ["saml"],
+      "discovery_surfaces": [],
+      "notes": "SAML assertions carry group/entitlement claims → sso_authorized bindings where app APIs exist."
+    }
+  ],
+  "dimensions": {
+    "note": "ENTITLEMENT / CONNECTION / AUTH / CAPABILITY are separate dimensions, never one status ladder",
+    "ApplicationEntitlement": "principal_id + provider_id + external_account_id? + authority_id → authorized | revoked | unknown",
+    "ConnectionRoute": "host_id + provider_id + external_account_id? → observed | reachable | broken | expired",
+    "AuthBinding": "principal_id + provider_principal_id? + external_account_id? + credential_owner → verified | expired | invalid | unknown — cardinality by CREDENTIAL OWNERSHIP: 5 hosts sharing one vault ref = 1 binding / 5 routes; per-host OAuth = 5 bindings / 5 routes",
+    "Capability": "what a route can actually do"
+  },
+  "ecosystem_states": [
+    "AUTHORIZED_AND_CONNECTED", "AUTHORIZED_NOT_CONNECTED", "CONNECTED_NOT_SSO_LISTED",
+    "AUTHORIZED_CONNECTION_EXPIRED", "AUTHORIZED_ACCOUNT_UNRESOLVED", "CONNECTED_ACCOUNT_VERIFIED"
+  ],
+  "enterprise_sequence": [
+    "user logs in via IdP → UserPrincipal + Tenant resolved",
+    "IdP app-assignment probe → sso_authorized AuthBinding per entitled app",
+    "host-config scans add physical routes to existing bindings",
+    "provider probes upgrade bindings to verified ExternalAccounts",
+    "capability extraction per route → Work can route through any verified path"
+  ]
+}
