@@ -308,6 +308,13 @@ binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DescopeprojectId"
 
+# Private assertion shared with mcp-connector — authenticates the
+# gateway-forwarded actor headers (host tools facade, continuity bridge).
+[[env.test.secrets_store_secrets]]
+binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
+
 # AI binding
 [env.test.ai]
 binding = "AI"

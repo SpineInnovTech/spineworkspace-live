@@ -1301,10 +1301,16 @@ export async function verifyAuth(
 ): Promise<{ tenant_id: string; user_id: string; roles: string[]; scope?: string } | null> {
   // A public caller can forge a `cf-worker` header. Identity headers become
   // trustworthy only when Gateway includes the private shared assertion.
+  // The binding is a Secrets Store object ({get()}), not a raw string.
+  const gwSecretRaw = env.GATEWAY_CONNECTOR_AUTH_SECRET as unknown;
+  const gwSecret =
+    typeof gwSecretRaw === "string"
+      ? gwSecretRaw
+      : gwSecretRaw && typeof (gwSecretRaw as { get?: unknown }).get === "function"
+        ? await (gwSecretRaw as { get(): Promise<string> }).get()
+        : "";
   const trustedGatewayRequest =
-    isServiceBinding &&
-    Boolean(env.GATEWAY_CONNECTOR_AUTH_SECRET) &&
-    internalGatewayAssertion === env.GATEWAY_CONNECTOR_AUTH_SECRET;
+    isServiceBinding && Boolean(gwSecret) && internalGatewayAssertion === gwSecret;
 
   if (trustedGatewayRequest) {
     const tenant_id = (tenantHeader || "").trim();
@@ -1312,6 +1318,10 @@ export async function verifyAuth(
     const forwardedRole = (roleHeader || "").trim();
     const forwardedScope = (scopeHeader || "").trim();
     if (tenant_id && user_id) {
+      // Host/internal actors carry the "internal" scope server-side — it is
+      // the only scope that gates internal tools (fetch_secret_refs) and it
+      // can never arrive from a public OAuth grant.
+      const internalClass = forwardedRole === "host" || forwardedRole === "internal";
       return {
         tenant_id,
         user_id,
@@ -1319,7 +1329,7 @@ export async function verifyAuth(
         // this service binding. Preserve that authority rather than silently
         // upgrading every proxied actor to Admin.
         roles: [forwardedRole || "Admin"],
-        scope: forwardedScope || undefined,
+        scope: forwardedScope || (internalClass ? "internal" : undefined),
       };
     }
     log.warn("Authenticated Gateway request missing resolved actor context");

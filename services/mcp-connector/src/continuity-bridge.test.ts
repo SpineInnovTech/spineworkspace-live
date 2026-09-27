@@ -371,7 +371,8 @@ describe("fetch_secret_refs — governed credential fetch", () => {
         { refs: ["DESCOPE_HOST_KEY_DEVIN"], adapter_id: "devin", package_id: "pkg-x" },
         { DB: db } as any, HOST, log as any)
     ).rejects.toThrow();
-    const detail = String(auditCalls(calls)[0]?.binds?.[3] ?? "");
+    // audit_logs binds: [id, tenant_id, user_id, resource, detail, created_at]
+    const detail = String(auditCalls(calls)[0]?.binds?.[4] ?? "");
     expect(detail).toContain("fetch_secret_refs");
     expect(detail).not.toMatch(/secretValue|st\.|tok_/);
   });

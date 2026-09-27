@@ -2380,11 +2380,13 @@ export async function dispatchBridgeTool(
       const auditDeny = async (reason: string) => {
         if (!env.DB) return;
         try {
+          // audit_logs(id, tenant_id, user_id, action, resource, detail, ip_address, created_at)
           await env.DB.prepare(
-            `INSERT INTO spine_audit_log (id, tenant_id, event_type, actor_id, detail, created_at)
-               VALUES (?, ?, 'secret_ref_denied', ?, ?, ?)`
+            `INSERT INTO audit_logs (id, tenant_id, user_id, action, resource, detail, ip_address, created_at)
+               VALUES (?, ?, ?, 'secret_ref_denied', ?, ?, NULL, ?)`
           ).bind(
             crypto.randomUUID(), actor.tenant_id, actor.user_id,
+            `adapter:${input.adapter_id}`,
             JSON.stringify({ tool: "fetch_secret_refs", reason, adapter_id: input.adapter_id, refs: input.refs, package_id: input.package_id ?? null }),
             new Date().toISOString()
           ).run();
