@@ -21,6 +21,9 @@ export interface VerifiedPrincipal {
   tenantId: string;
   organizationId?: string;
   surface: Surface;
+  /** Immutable adapter identity minted into the access key (customClaims).
+   *  Present only for host-class principals; never request-derived. */
+  hostAdapter?: string;
   isAgent?: boolean;
   agentId?: string;
   delegationRef?: string;
@@ -34,6 +37,8 @@ export interface DescopePrincipal {
   name?: string;
   roles?: string[];
   tenants?: readonly (string | { id?: string })[];
+  /** Access-key custom claim binding the credential to one host adapter. */
+  hostAdapter?: string;
 }
 
 export interface MapDescopePrincipalOptions {
@@ -102,6 +107,7 @@ export function mapDescopePrincipal(
     roles,
     tenantId,
     organizationId,
+    hostAdapter: input.hostAdapter,
     surface: options.surface,
     issuedAt: now,
     expiresAt: now + 86400,

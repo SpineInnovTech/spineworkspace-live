@@ -74,7 +74,8 @@ export async function oauthResourceMiddleware(
     c.req.header("CF-Access-JWT-Assertion") || null,
     c.req.header("x-user-role") || null,
     c.req.header("x-oauth-scope") || null,
-    c.req.header("x-iw-gateway-auth") || null
+    c.req.header("x-iw-gateway-auth") || null,
+    c.req.header("x-host-adapter") || null
   );
 
   if (!auth) {

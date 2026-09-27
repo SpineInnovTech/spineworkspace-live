@@ -2118,6 +2118,9 @@ const handler = {
 
     let user = { id: "", email: "" };
     let profile = { tenant_id: null, org_id: null, team_id: null, role: "member" };
+    // Set inside the Descope branch when a host access key resolves — carries
+    // the minted adapter identity for the trusted forwarding channel.
+    let resolvedHostAdapter: string | undefined;
 
     const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
     const headerTenantId = request.headers.get("x-tenant-id");
@@ -2198,6 +2201,7 @@ const handler = {
           descopePrincipal.tenantId === CUSTOMER_ZERO_TENANT_ID;
         const isHostPrincipal =
           !user.email && descopePrincipal.roles?.includes("host");
+        if (isHostPrincipal) resolvedHostAdapter = descopePrincipal.hostAdapter;
         if (isCzPrincipal) {
           await ensureCustomerZeroMembership(env, user.email, user.id, {
             tenantId: descopePrincipal.tenantId,
@@ -2594,6 +2598,11 @@ const handler = {
       toolHeaders.set("x-tenant-id", tenantId);
       toolHeaders.set("x-user-id", user.id);
       toolHeaders.set("x-user-role", profile?.role || "member");
+      // Immutable adapter identity from the exchanged key claim — the
+      // connector trusts this only inside the private-assertion channel.
+      if (resolvedHostAdapter) {
+        toolHeaders.set("x-host-adapter", resolvedHostAdapter);
+      }
       {
         const gwAuth = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
         if (gwAuth) {
@@ -3469,6 +3478,9 @@ async function resolveDescopePrincipal(
           name: claims.name || "host",
           roles: ["host"],
           tenants: claims.dct ? [{ id: claims.dct }] : claims.tenants,
+          // Minted at key creation (customClaims) — the immutable adapter
+          // identity the credential may act as. Absent claim = no adapter.
+          hostAdapter: claims.host_adapter || undefined,
         };
         return mapDescopePrincipal(principal, { surface: "integratewise-web", customerZeroDomain: env.CUSTOMER_ZERO_DOMAIN });
       }
