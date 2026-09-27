@@ -131,9 +131,40 @@ Do not confuse Intelligence with the Twin. The Twin answers **what should happen
 
 ---
 
-# 9. CONTINUITY BRIDGE / MCP
+# 9. CONTINUITY BRIDGE / MCP / HOST ENVIRONMENTS
 
-MCP is a connectivity and capability mechanism, not the product's intelligence layer. It exposes governed access between the Twin and external capabilities/systems. The Continuity Bridge connects Spine ↔ Twin ↔ Capabilities ↔ External systems; MCP is one mechanism within this broader bridge. Do not create duplicate AI orchestration infrastructure merely to perform model routing, RAG, or inference already owned by Intelligence.
+MCP is a connectivity and capability mechanism, not the product's intelligence layer. The Continuity Bridge connects Spine ↔ Twin ↔ Capabilities ↔ External systems; MCP is one mechanism within this broader bridge. Do not create duplicate AI orchestration infrastructure merely to perform model routing, RAG, or inference already owned by Intelligence.
+
+Host environments are deployment and execution surroundings, not authority.
+
+> **A Host Connected Environment is one individual AI or execution host operating with its complete legitimately discovered estate of agents, tools, MCP servers, plugins, skills, applications, provider connections, and native capabilities. IW Spine MCP and Spine Tools connect into that same environment to provide governed Business Context and continuity, enabling humans and AI agents to share Work and governed memory so business goals move forward.**
+
+```text
+Host = ChatGPT | Claude | Hermes | Devin | Cursor | Windsurf | other approved environments
+Host-connected environment = one host + its legitimately discovered capability estate + SpineWorkspace plugin/workspace surface + IW Spine MCP projection
+Host-connected ecosystem = the agents, tools, MCP servers, plugins, skills, applications, provider connections, and capabilities legitimately exposed to that one host
+```
+
+The host's estate is discovered and used only through its legitimate delegated interfaces. Host-native execution remains native to that host; Spine supplies the governed business context, Work continuity, policy, evidence, and reconciliation contracts around it.
+
+Canonical invariants:
+
+1. Each host is isolated by its own delegation boundary.
+2. No host may read behind another host's private boundary, tokens, prompts, memory, or unexposed connections.
+3. `iw-spine` is the agent-facing MCP surface inside the host; agents reference semantic capabilities, not raw servers.
+4. Capability access is projected from Spine/Capability Fabric into the host as authorized bindings.
+5. Missing capability or missing app resolution is Spine-mediated and authorized — never a direct host-to-host read.
+6. Hosts are adapters over shared Work, policy, context, and evidence contracts; hosts are never canonical truth.
+
+```text
+Current host lacks needed capability/app
+→ Spine identifies the gap
+→ resolve through authorized route (host-controlled, managed provider, or IW-native)
+→ hydrate permitted result/evidence into Spine
+→ resume the same Work
+```
+
+The objective is not cross-host shared state. The objective is many isolated host environments contributing to one governed continuity fabric.
 
 ---
 

@@ -380,6 +380,109 @@ alongside `services/continuity`, or something else. This is an architecture choi
 
 ---
 
+# 2026-09-27 verification addendum — describes commit `4b05d4cb0`
+
+Re-surveyed the estate after the September freeze work. Verified green today:
+`scripts/validate-mcp-registry.mjs` (86 persisted MCP, 88 semantic capabilities, 16
+profiles), `scripts/project-profiles.mjs --check`, and `scripts/customer-zero-gate.sh`
+(170 tests across six suites — proof-harness 54, onboarding guard 28, context actions
+46, action ledger 24, BFF boundary 8, MCP-pool parity 10). The OmniRoute daemon
+profiles (`~/.omniroute/profiles/{customerzero,dev,external}.json`) now carry
+`strategy: capability_tiered`, completing the `config/model-routing.toml`
+(2026-09-19.freeze) projection.
+
+Entries G-11 through G-15 are new findings. Earlier entries were not re-audited.
+
+---
+
+## G-11 · Provider/External-Account resolution lives only on an unmerged branch — **HIGH**
+
+**Code on `main`:** `apps/web/app/api/onboarding/host-discovery/route.ts` emits
+`{provider, account, hosts}` tuples and `scripts/discover-host-estate.mjs` writes
+`config/capabilities/continuity-graph.json` — but nothing on `main` resolves those
+strings into canonical ExternalAccount entities.
+
+**Exists on `feat/one-auth-hosts`** (10 ahead / 101 behind `main`; merge-base
+`67b3fa95f`, 2026-09-20):
+
+- `config/providers/provider-registry.json` — 56 providers with declarative
+  alias→canonical normalization, `fingerprintTemplates`, per-provider
+  `identityProbe` specs, and human-verified `knownAccounts`.
+- `scripts/resolve-external-accounts.mjs` — staged PASS 1–4 resolver (snapshot
+  metadata → host/config evidence → non-destructive provider probes → human review).
+- `config/capabilities/ecosystem-graph.json` — generated resolution output for
+  `iw-customer-zero` (57 providers, 6-key `auth_graph`).
+- `scripts/persist-ecosystem-graph.mjs` + `sql-migrations/d1/019_ecosystem_graph.sql`
+  — persists resolved entities as `spine_entities` + new `spine_entity_links`.
+- Canon 26–29 — Host Identity Federation, Secret Reference Hierarchy,
+  Provider→External-Account Resolution, Unified Authentication Graph.
+- Probe evidence in commit messages: `80baaf65c` (Vercel — five hosts share one
+  `vercel:user:*` account).
+
+**Hazard:** tip commit `3072aae4c` ("First Live Proof: Devin estate → Spine →
+SpineWorkspace → Work → governed execution") is **local-only, not pushed**.
+Safety bundle written: `iw-one-auth-hosts-backup.bundle`.
+
+---
+
+## G-12 · Orphaned 2026-09-26 commit chains — **HIGH** (rescued to branches)
+
+`git fsck --unreachable` (2026-09-27) surfaced three chains with no containing
+branch — remnants of deleted worktrees (`iw-current`, `fix/domain-taxonomy-gaps`,
+`~/Github/worktrees/bindings`). Rescue branches created and bundled
+(`iw-orphan-recovery-2026-09-27.bundle`):
+
+| Rescue branch                            | Tip         | Unique vs `main` | Contents                                                                                                                                            |
+| ---------------------------------------- | ----------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `recovered/workbench-l1-implementations` | `338bbef29` | 2 commits        | Real L1 implementations for the 7 planned subdomain workbenches, plus convergence changes across services — **581 files, +7,457/−4,871**              |
+| `recovered/iw-current-continuity`        | `ff92e1690` | 36 commits       | Descope JWKS verification chain, deny-by-default AuthorityResolver, membership auto-provisioning, projection passthrough fixes, P0-C entry-to-continuity |
+| `recovered/twin-local-sdk7`              | `bb4c64336` | 38 commits       | Same base plus AI SDK v7 typecheck fixes and branch-landing proof files                                                                              |
+
+**Caution:** some orphan commits duplicate main content under different hashes
+(e.g. `46d96a7c4` is the pre-merge twin of merged `4efe9250d` / PR #240; `338bbef29`'s
+diff includes convergence noise beyond the workbench files). Reconcile by diff before
+cherry-picking — do not assume all 36–38 commits are missing work.
+
+---
+
+## G-13 · GitHub Actions fails `startup_failure` on every run — **HIGH**
+
+**Verified 2026-09-27:** `gh run list` shows every recent run — push and
+pull_request, all branches — completing in 0s with `startup_failure`, including
+`devin/storage-substrate` runs today at 05:15 UTC. No job starts; this is
+account/billing-level, not a workflow bug. Consequence: the Customer Zero gate is
+green locally but cannot gate PRs, and everything merged since the failure began is
+CI-unverified.
+
+---
+
+## G-14 · Live data plane gated on pending secret rotation — **HIGH** (carried forward)
+
+Operational blockers carried from the 2026-09-20 session state; not re-verified
+against providers today:
+
+- Neon `neondb_owner` password rotation — blocked on `infisical login` for the
+  write-back path; rotating without writing `DATABASE_URL` drops DB connectivity.
+- Provider keys (OmniRoute, ZAI, Perplexity, SuperhumanDocs) require manual rotation
+  in provider dashboards — no API path.
+- Secret history purge pending a coordinated force-push; pre-rewrite bundle
+  (`/tmp/iw-live-pre-rewrite.bundle`, ~254 MB) retained as rollback — confirm or delete.
+- Netlify: three legacy sites in `Deploy failed`; needs `netlify login`.
+- Perplexity Command Center sync: `auth-check-failed` on the `iw` profile daemon.
+
+---
+
+## G-15 · Seven domain workbenches are stubs on `main` while real implementations sit orphaned — **MEDIUM**
+
+`4efe9250d` (#240) shipped the admin nav with 7 `PLANNED.md` stub projections. Real
+implementations exist on the rescued `338bbef29` (G-12): support ticket queue,
+content asset pipeline, HR people directory, legal contract pipeline, ops incident
+command, founderops decision queue, technical-account-success health — each wired to
+`useSpineEntities` with local-first outbox writes, context publishing, Twin anchors,
+and honest empty states. Landing the rescue branch closes this.
+
+---
+
 ## A note on "memory scope" meaning three different things
 
 Not a gap, but a trap for the next reader. Three unrelated axes share the word _scope_:
