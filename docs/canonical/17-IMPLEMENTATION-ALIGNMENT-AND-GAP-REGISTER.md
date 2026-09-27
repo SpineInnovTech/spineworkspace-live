@@ -472,7 +472,7 @@ against providers today:
 
 ---
 
-## G-15 · Seven domain workbenches are stubs on `main` while real implementations sit orphaned — **MEDIUM**
+## G-15 · Seven domain workbenches are stubs on `main` while real implementations sit orphaned — **MEDIUM** → **CLOSED (no-op)**
 
 `4efe9250d` (#240) shipped the admin nav with 7 `PLANNED.md` stub projections. Real
 implementations exist on the rescued `338bbef29` (G-12): support ticket queue,
@@ -480,6 +480,34 @@ content asset pipeline, HR people directory, legal contract pipeline, ops incide
 command, founderops decision queue, technical-account-success health — each wired to
 `useSpineEntities` with local-first outbox writes, context publishing, Twin anchors,
 and honest empty states. Landing the rescue branch closes this.
+
+**2026-09-27 resolution:** triage showed all seven `apps/web/components/l1/<domain>/`
+trees are already **byte-identical** between `main` and `338bbef29` — the real
+implementations landed on `main` through a parallel merge (the orphan was a
+pre-merge twin). No landing required; closed as no-op.
+
+---
+
+# 2026-09-27 merge-resolution addendum — describes `devin/one-auth-reconcile` + `devin/continuity-reconcile`
+
+- **G-11 → resolved in PR #243** (`devin/one-auth-reconcile`, merge `a3c0eb780`).
+  10 commits landed onto current `main`: provider registry + PASS 1–4 resolver +
+  ecosystem-graph persistence + canon 26–29 + host access-key exchange. 8 conflicts
+  resolved — key decisions: gateway keeps both session-JWT normalization and the
+  opaque host-key exchange; `descope-auth` deny-by-default wins; host-adapters
+  unions `jules` + `requiredSecretRefs`. Typecheck web+gateway clean, 14/14
+  targeted tests pass.
+- **G-12 → resolved in PR #244** (`devin/continuity-reconcile`, merge `e66e171f2`
+  + `5f4d518ec`). `recovered/iw-current-continuity` (36 commits, 624 files)
+  merged — P0-C funnel, JWKS, deny-by-default AuthorityResolver. 6 conflicts,
+  all resolved to `main` (branch pre-dates merged work). `recovered/twin-local-sdk7`
+  residual docs landed; its code (AI SDK v7 migration) was already on `main`.
+- **G-15 → closed no-op** — orphan was a pre-merge twin (see above).
+- **PR #242** (`devin/storage-substrate`) — runtime-certified on `gateway.test`
+  this session: governed outcome → Neon `cz-test` canonical commit + timeline +
+  D1 edge copies + idempotent retry, verified live.
+- **Still open:** G-13 (GH Actions `startup_failure` — environmental/account),
+  G-14 (pending secret rotation — owner action), R9/R12/R19 boundary findings.
 
 ---
 
