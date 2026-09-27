@@ -45,6 +45,26 @@ export function declaredSecretRefs(adaptersJson: { adapters?: { requiredSecretRe
   return refs;
 }
 
+/**
+ * Host-boundary: resolve the adapter declared for a host identity, and the
+ * refs that adapter is allowed to fetch. A caller bound to adapter A may
+ * never resolve adapter B's declared refs.
+ */
+export function adapterSecretRefs(
+  adaptersJson: { adapters?: { id?: string; requiredSecretRefs?: string[] }[] },
+  adapterId: string
+): Set<string> {
+  const adapter = (adaptersJson.adapters ?? []).find((a) => a.id === adapterId);
+  return new Set(adapter?.requiredSecretRefs ?? []);
+}
+
+export function isKnownAdapter(
+  adaptersJson: { adapters?: { id?: string }[] },
+  adapterId: string
+): boolean {
+  return (adaptersJson.adapters ?? []).some((a) => a.id === adapterId);
+}
+
 export async function resolveSecretRefs(
   env: InfisicalEnv,
   refs: string[],

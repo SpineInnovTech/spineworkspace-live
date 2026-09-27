@@ -24,7 +24,7 @@ import type {
 import { workbenchSurfaceForEntity } from "@integratewise/types";
 import type { Bindings, Log } from "./handlers/tools";
 import { proposeMemory } from "./handlers/tools";
-import { declaredSecretRefs, resolveSecretRefs } from "./infisical";
+import { adapterSecretRefs, isKnownAdapter, resolveSecretRefs } from "./infisical";
 import hostAdaptersConfig from "../../../config/hosts/host-adapters.json";
 import { semanticSearch, signalList } from "./handlers/spine-tools";
 import {
@@ -1090,11 +1090,13 @@ export const INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "fetch_secret_refs",
     description:
-      "Resolve declared host secret refs (config/hosts/host-adapters.json requiredSecretRefs) into live values from the Infisical vault. Internal/elevated only — values stay inside the host execution envelope and never reach the public tool surface.",
+      "Resolve declared host secret refs into live values from the Infisical vault. Internal host-identity only: refs must belong to the named adapter's requiredSecretRefs, environment is server-derived, and package_id binds the fetch to a governed execution. Values never reach the public surface.",
     properties: {
-      refs: { type: "array", items: { type: "string" }, description: "Secret refs to resolve — each must be declared in a host adapter's requiredSecretRefs" },
+      refs: { type: "array", items: { type: "string" }, description: "Secret refs — each must be declared in the named adapter's requiredSecretRefs" },
+      adapter_id: { type: "string", description: "The host adapter these refs belong to" },
+      package_id: { type: "string", description: "Governed execution package binding this fetch (purpose binding)" },
     },
-    required: ["refs"],
+    required: ["refs", "adapter_id"],
     annotations: READ_ONLY,
     outputSchema: {
       type: "object",
@@ -2356,18 +2358,82 @@ export async function dispatchBridgeTool(
       );
     }
     case "fetch_secret_refs": {
+      // Authorization chain — "internal" is a routing classification, not
+      // authority. A caller may resolve a ref only if ALL of these hold:
+      //   1. caller is a host-identity actor (role "host") — or an internal
+      //      service context;
+      //   2. the requested adapter_id is a real, registered adapter;
+      //   3. every requested ref ∈ that adapter's declared requiredSecretRefs;
+      //   4. when package_id is supplied, the package exists, belongs to the
+      //      caller's tenant, and targets this host adapter (purpose binding);
+      //   5. environment is server-derived (env.INFISICAL_ENV) — the caller
+      //      cannot select a different vault environment.
       const input = z
-        .object({ refs: z.array(z.string().min(1).max(160)).min(1).max(50) })
+        .object({
+          refs: z.array(z.string().min(1).max(160)).min(1).max(50),
+          adapter_id: z.string().min(1).max(80),
+          package_id: z.string().min(1).max(200).optional(),
+        })
         .strict()
         .parse(rawArgs);
-      const declared = declaredSecretRefs(hostAdaptersConfig);
-      const refused = input.refs.filter((r) => !declared.has(r));
-      if (refused.length === input.refs.length) {
+
+      const auditDeny = async (reason: string) => {
+        if (!env.DB) return;
+        try {
+          await env.DB.prepare(
+            `INSERT INTO spine_audit_log (id, tenant_id, event_type, actor_id, detail, created_at)
+               VALUES (?, ?, 'secret_ref_denied', ?, ?, ?)`
+          ).bind(
+            crypto.randomUUID(), actor.tenant_id, actor.user_id,
+            JSON.stringify({ tool: "fetch_secret_refs", reason, adapter_id: input.adapter_id, refs: input.refs, package_id: input.package_id ?? null }),
+            new Date().toISOString()
+          ).run();
+        } catch { /* audit is best-effort; the denial stands regardless */ }
+      };
+
+      // 1. host or internal identity only
+      const isHost = actor.roles.includes("host");
+      const isInternal = actor.roles.includes("internal") || actor.scope === "internal";
+      if (!isHost && !isInternal) {
+        await auditDeny("caller_not_host_or_internal");
+        throw new Error("fetch_secret_refs requires a host or internal identity");
+      }
+
+      // 2. adapter must exist in the registry
+      if (!isKnownAdapter(hostAdaptersConfig, input.adapter_id)) {
+        await auditDeny("unknown_adapter");
+        throw new Error(`Unknown host adapter: ${input.adapter_id}`);
+      }
+
+      // 3. refs ⊆ the named adapter's declared requiredSecretRefs
+      const allowed = adapterSecretRefs(hostAdaptersConfig, input.adapter_id);
+      const undeclared = input.refs.filter((r) => !allowed.has(r));
+      if (undeclared.length) {
+        await auditDeny("refs_not_declared_for_adapter");
         throw new Error(
-          `fetch_secret_refs only resolves refs declared in host-adapters.json requiredSecretRefs — refused: ${refused.join(", ")}`
+          `Refs not declared by adapter '${input.adapter_id}': ${undeclared.join(", ")}`
         );
       }
-      return resolveSecretRefs(env, input.refs, declared);
+
+      // 4. purpose binding — package must exist for this tenant + target host
+      if (input.package_id) {
+        const pkg = env.DB
+          ? await env.DB.prepare(
+              `SELECT package_id, adapter_target, state FROM handoff_packages
+                 WHERE package_id = ? AND tenant_id = ?`
+            ).bind(input.package_id, actor.tenant_id).first().catch(() => null)
+          : null;
+        const target = String(pkg?.adapter_target ?? "").replace(/^host:/, "");
+        if (!pkg || target !== input.adapter_id) {
+          await auditDeny("package_not_bound_to_adapter");
+          throw new Error(
+            `Package ${input.package_id} is not a governed execution targeting adapter '${input.adapter_id}'`
+          );
+        }
+      }
+
+      // 5. vault environment is server-derived — caller cannot pick prod/test.
+      return resolveSecretRefs(env, input.refs, allowed);
     }
     case "project_context":
       return projectExchange(env, actor, rawArgs, "CONTEXT_SHARE");

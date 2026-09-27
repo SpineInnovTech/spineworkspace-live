@@ -1,13 +1,15 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { declaredSecretRefs, resolveSecretRefs } from "./infisical";
+import { adapterSecretRefs, declaredSecretRefs, isKnownAdapter, resolveSecretRefs } from "./infisical";
 
-const DECLARED = declaredSecretRefs({
+const ADAPTERS = {
   adapters: [
-    { requiredSecretRefs: ["DESCOPE_HOST_KEY_DEVIN"] },
-    { requiredSecretRefs: ["JULES_API_KEY", "SHARED_REF"] },
-    {},
+    { id: "devin", requiredSecretRefs: ["DESCOPE_HOST_KEY_DEVIN"] },
+    { id: "jules", requiredSecretRefs: ["JULES_API_KEY", "SHARED_REF"] },
+    { id: "codex" },
   ],
-});
+};
+
+const DECLARED = declaredSecretRefs(ADAPTERS);
 
 function envWith(tokenValue = "st.test") {
   return {
@@ -20,6 +22,18 @@ function envWith(tokenValue = "st.test") {
 describe("declaredSecretRefs", () => {
   it("unions every adapter's requiredSecretRefs", () => {
     expect([...DECLARED].sort()).toEqual(["DESCOPE_HOST_KEY_DEVIN", "JULES_API_KEY", "SHARED_REF"]);
+  });
+});
+
+describe("adapter scoping", () => {
+  it("adapterSecretRefs returns only the named adapter's declared refs", () => {
+    expect([...adapterSecretRefs(ADAPTERS, "devin")]).toEqual(["DESCOPE_HOST_KEY_DEVIN"]);
+    expect(adapterSecretRefs(ADAPTERS, "devin").has("JULES_API_KEY")).toBe(false);
+    expect(adapterSecretRefs(ADAPTERS, "nonexistent").size).toBe(0);
+  });
+  it("isKnownAdapter gates the registry", () => {
+    expect(isKnownAdapter(ADAPTERS, "jules")).toBe(true);
+    expect(isKnownAdapter(ADAPTERS, "aws")).toBe(false);
   });
 });
 
