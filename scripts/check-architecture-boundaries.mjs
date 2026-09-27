@@ -294,10 +294,17 @@ check("R9", "Public MCP surface is exactly the 19 semantic tools", () => {
     "get_action_plan",
     "approve_action",
     "store_in_spine",
+    // Ratified 2026-09-27 (ADR-2026-09-27-01): five public projection readers —
+    // Work, Evidence, Goals, KPIs, Signals are canon-approved Spine reads.
+    "get_goals",
+    "get_kpis",
+    "get_signals",
+    "get_work",
+    "get_evidence",
   ];
 
-  if (names.length !== 19) {
-    violations.push(`public MCP tool count is ${names.length}, expected exactly 19`);
+  if (names.length !== 24) {
+    violations.push(`public MCP tool count is ${names.length}, expected exactly 24`);
   }
   for (const name of names) {
     if (!expected.includes(name)) violations.push(`unapproved public MCP tool: ${name}`);
