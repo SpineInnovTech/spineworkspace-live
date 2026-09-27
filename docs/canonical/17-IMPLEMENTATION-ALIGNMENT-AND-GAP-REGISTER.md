@@ -540,7 +540,7 @@ Recorded because they need an answer from someone, not a code change from anyone
 
 ---
 
-## G-16 · `fetch_secret_refs` adapter identity is caller-supplied, not claim-bound — **MEDIUM**
+## G-16 · `fetch_secret_refs` adapter identity is caller-supplied, not claim-bound — **CLOSED (PR #247)**
 
 **Current enforcement (live-proven):** caller role + tenant + package target +
 requested adapter + declared ref set + executable package state + server-derived
@@ -563,3 +563,13 @@ validated only against the package and adapter registry.
 **Residual also disclosed:** `fetch_secret_refs` returns raw vault material;
 prefer brokered/short-lived provider credentials when the provider supports
 them.
+
+**Resolution (2026-09-27, PR #247):** `customClaims.host_adapter` is minted into
+the Descope access key; the gateway forwards it as `x-host-adapter` over the
+trusted assertion channel; the connector requires
+`actor.host_adapter === input.adapter_id === package.adapter_target`, fail-closed
+with `adapter_identity_mismatch` audit. Claim-less host credentials are denied —
+no request-input fallback. Live-proven on `mcp-connector-test` (permit, mismatch,
+unbound). The remaining credential improvement is **credential material
+minimization** — prefer scoped, short-lived grants or brokered execution where
+provider capabilities permit — not identity binding.
