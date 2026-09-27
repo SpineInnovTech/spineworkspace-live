@@ -1086,9 +1086,12 @@ app.post("/v1/knowledge/topics", async (c) => {
   const id = generateUUID();
   const now = new Date().toISOString();
   try {
+    // R19: API-initiated org_memory writes are proposals — they land `staging`
+    // and require the governed promotion path (Pipeline review) before they
+    // become published truth.
     await sql`
             INSERT INTO org_memory (id, tenant_id, category, content, topic, confidence, governance_state, metadata, created_at, updated_at)
-            VALUES (${id}, ${tenantId}, 'topic', ${body.name || body.summary || ""}, ${body.name || ""}, 0, 'approved', ${'{"consolidation_type":"topic","source":"knowledge_topics_api"}'}, ${now}, ${now})
+            VALUES (${id}, ${tenantId}, 'topic', ${body.name || body.summary || ""}, ${body.name || ""}, 0, 'staging', ${'{"consolidation_type":"topic","source":"knowledge_topics_api"}'}, ${now}, ${now})
         `;
     return c.json({
       success: true,
@@ -1382,15 +1385,17 @@ Respond with ONLY a JSON object:
     }
 
     // 5. Write consolidated memory to org_memory — the authoritative
-    // organizational-memory plane (ADR-2026-09-16-01). Inputs are approved
-    // triage items, so the consolidation lands governance_state='approved'.
+    // organizational-memory plane (ADR-2026-09-16-01). R19: the consolidation
+    // is a new synthesized record — inputs being approved triage items does
+    // not make the output approved. It lands `staging` and promotes through
+    // the governed Pipeline review lane (memory_promotion_audit).
     const memoryId = crypto.randomUUID();
     const consolidationType = type === "weekly" ? "pattern" : type === "daily" ? "user" : "topic";
 
     try {
       await sql`
         INSERT INTO org_memory (id, tenant_id, topic, category, content, governance_state, confidence, metadata, created_at, updated_at)
-        VALUES (${memoryId}, ${tenantId}, ${category}, ${consolidationType}, ${summary}, 'approved', ${items.length}, ${JSON.stringify(
+        VALUES (${memoryId}, ${tenantId}, ${category}, ${consolidationType}, ${summary}, 'staging', ${items.length}, ${JSON.stringify(
           {
             consolidation_type: consolidationType,
             key_insights: keyInsights,
