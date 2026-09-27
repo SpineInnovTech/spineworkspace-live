@@ -202,3 +202,46 @@ Stage 4: OBSERVE → RECONCILE → UPDATE SPINE
 ```
 
 If these twenty conditions work for IntegrateWise itself, Customer Zero has proven the product architecture.
+
+## 6. Implementation status — First Live Proof (20 September 2026)
+
+The narrowest end-to-end slice of this path has run live on production. Scope:
+one host (Devin), the providers needed to prove the loop, no reconnections, no
+credential migration.
+
+```text
+Devin host key (Infisical) → Descope access-key exchange
+  → session resolves tenant iw-customer-zero (dct claim)
+  → GET /api/v1/workbench/connected-ecosystem → HTTP 200
+  → estate: 57 providers · 391 auth bindings · 2 verified
+    · routes 379 observed / 6 reachable / 25 expired
+  → SpineWorkspace /platform/ecosystem → Estate tab renders the graph
+  → Work work:customer-zero-ecosystem-continuity bound to
+    providers / accounts / routes / bindings (activeWorkContext: active)
+  → governed action: GitHub PR #196 read through Devin's existing
+    credential (state: MERGED) → evidence entity persisted + linked
+```
+
+Persisted plane: production D1 (`integratewise-spine-cache`) —
+`spine_entities` + `spine_entity_links`, source `ecosystem-resolver`
+(~868 graph entities, ~1,398 links). Read path:
+`connected-ecosystem.ts` → Next proxy `app/api/workbench/connected-ecosystem`
+→ `useConnectedEcosystem()` → `l1/bizops/integrations-view.tsx` Estate panel.
+
+DoD evidence held:
+
+- Devin authenticates as a real host principal (access key → session JWT).
+- Existing provider connections discovered (12 MCP + 25 OAuth-store grants).
+- Core accounts identity-resolved (`github:user:174088690`,
+  `vercel:user:nX4T8TJYiQNFMuChxrdXMw9T`, `vercel:team:spine-workspace-2a626284`,
+  `descope:project:P3HJyxnAdfub8F7R5kDaaYWyJWTW`).
+- No provider credential migrated; no new connection created.
+
+Honest gaps remaining against §5:
+
+- Browser sessions still authenticate through the mock auth context; the
+  connected-ecosystem proxy uses a server-side host credential. A real
+  Descope user session in the browser is the next milestone (DoD 1–2).
+- Estate render is verified over HTTP + SSR; visual QA pending.
+- Cross-host Work continuation (DoD 20), IdP entitlement probes, and the
+  other hosts' estates remain out of scope for this proof.

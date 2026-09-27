@@ -103,9 +103,13 @@ function classifyCommand(command) {
 // Never the value: a literal bearer in a host config is itself a finding.
 function authRef(cfg) {
   const h = cfg?.headers?.Authorization || cfg?.http_headers?.Authorization || "";
-  const ph = String(h).match(/\$\{(env|input):([A-Za-z0-9_]+)\}/i);
-  if (ph) return `${ph[1].toLowerCase()}:${ph[2]}`;
+  const ph = String(h).match(/\$\{(?:(env|input):)?([A-Za-z0-9_]+)\}/i);
+  if (ph) return `${(ph[1] || "env").toLowerCase()}:${ph[2]}`;
   if (String(h).trim()) return "literal"; // red flag — literal credential in config
+  // Canon 27 brokered identity: X-IW-Host is a NON-SECRET identity claim —
+  // the broker resolves the credential JIT; the config holds no ref at all.
+  const iw = cfg?.headers?.["X-IW-Host"] || cfg?.http_headers?.["X-IW-Host"] || "";
+  if (String(iw).trim()) return `broker:${String(iw).trim()}`;
   return undefined;
 }
 
@@ -115,7 +119,7 @@ function fromServerMap(obj) {
     if (!cfg || typeof cfg !== "object") continue;
     const endpoint = cfg.url || cfg.serverUrl || cfg.endpoint || "";
     const transport = cfg.type || cfg.transport || (endpoint ? "http" : "stdio");
-    out.push({ name, transport, endpoint, auth_ref: authRef(cfg), ...classifyCommand(cfg.command) });
+    out.push({ name, transport, endpoint, auth_ref: authRef(cfg), account_hints: accountHints(cfg.env), ...classifyCommand(cfg.command) });
   }
   return out;
 }
@@ -131,6 +135,7 @@ function fromOpencode(path) {
       transport: endpoint ? "http" : "stdio",
       endpoint,
       auth_ref: authRef(cfg),
+      account_hints: accountHints(cfg.env),
       ...classifyCommand(cfg.command),
     });
   }
@@ -151,9 +156,10 @@ function fromCodexToml(path) {
     const body = m[2];
     const url = body.match(/url\s*=\s*"([^"]+)"/)?.[1] || "";
     const command = body.match(/command\s*=\s*"([^"]+)"/)?.[1] || "";
-    const auth_ref = (body.match(/http_headers[^[]*"([^"]*\$\{(?:env|input):[A-Za-z0-9_]+\}[^"]*")/i)?.[1] || "")
+    let auth_ref = (body.match(/http_headers[^[]*"([^"]*\$\{(?:env|input):[A-Za-z0-9_]+\}[^"]*")/i)?.[1] || "")
       .match(/\$\{(env|input):([A-Za-z0-9_]+)\}/i);
-    out.push({ name, transport: url ? "http" : "stdio", endpoint: url, auth_ref: auth_ref ? `${auth_ref[1].toLowerCase()}:${auth_ref[2]}` : undefined, ...classifyCommand(command) });
+    const iwHost = body.match(/"X-IW-Host"\s*=\s*"([a-z0-9-]+)"/i)?.[1];
+    out.push({ name, transport: url ? "http" : "stdio", endpoint: url, auth_ref: auth_ref ? `${auth_ref[1].toLowerCase()}:${auth_ref[2]}` : iwHost ? `broker:${iwHost}` : undefined, ...classifyCommand(command) });
   }
   return out;
 }
@@ -202,6 +208,26 @@ const canonicalId = (name) => aliasToId.get(String(name).toLowerCase()) || name;
 // entry (or an extra registry file via IW_HOST_ADAPTERS=<path>), not code.
 
 const ADAPTERS_PATH = join(ROOT, "config/hosts/host-adapters.json");
+const PROVIDER_REGISTRY_PATH = join(ROOT, "config/providers/provider-registry.json");
+
+// Identity-hint env keys — declared in the provider registry, never secret
+// material. Only these keys may surface VALUES into the snapshot, and only
+// when the value is not secret-shaped (no long opaque strings, no ${} refs
+// are stored as the ref name only).
+const HINT_KEYS = new Set(
+  (readJson(PROVIDER_REGISTRY_PATH)?.accountHintEnvKeys || []).map((k) => k.toUpperCase())
+);
+function accountHints(env) {
+  const out = {};
+  for (const [k, v] of Object.entries(env || {})) {
+    if (!HINT_KEYS.has(k.toUpperCase())) continue;
+    const s = String(v ?? "");
+    if (!s || LONG_ALNUM.test(s)) continue; // never emit secret-shaped values
+    const ref = s.match(/^\$\{(env|input):([A-Za-z0-9_]+)\}$/i);
+    out[k] = ref ? `${ref[1].toLowerCase()}:${ref[2]}` : s;
+  }
+  return out;
+}
 
 function resolvePath(p) {
   if (!p) return p;
@@ -217,11 +243,37 @@ const MCP_EXTRACTORS = {
   opencode: (_d, p) => fromOpencode(p).servers,
   codexToml: (_d, p) => fromCodexToml(p),
   zedContextServers: (d) =>
-    Object.keys(d?.context_servers || {}).map((name) => ({
+    Object.entries(d?.context_servers || {}).map(([name, s]) => ({
       name,
-      transport: "stdio",
-      endpoint: "",
+      transport: s?.url ? "http" : "stdio",
+      endpoint: s?.url || "",
+      auth_ref: authRef(s),
+      account_hints: accountHints(s?.env),
     })),
+};
+
+// OAuth-record stores — a host's connected-app credential estate. Names and
+// expiry state only; token values are never read into the snapshot. A record
+// proves a provider OAuth grant exists even when no MCP entry configures it
+// (Devin's real estate ≫ its .mcp.json).
+const OAUTH_EXTRACTORS = {
+  devinOAuthRecords: (dir) => {
+    if (!existsSync(dir)) return [];
+    const out = [];
+    for (const f of readdirSync(dir)) {
+      if (!f.endsWith(".json")) continue;
+      try {
+        const d = readJson(join(dir, f));
+        if (!d?.server_name) continue;
+        out.push({
+          name: String(d.server_name).replace(/^devin\//, ""),
+          record: f.replace(/\.json$/, ""),
+          credential_state: d.expires_at && new Date(d.expires_at).getTime() < Date.now() ? "expired" : d.access_token ? "live" : "no-token",
+        });
+      } catch {}
+    }
+    return out;
+  },
 };
 
 const PLUGIN_EXTRACTORS = {
@@ -292,6 +344,7 @@ for (const a of loadAdapters()) {
     rules_dirs: (a.rules_dirs || []).map(resolvePath),
     context_files: (a.context_files || []).map(resolvePath),
     plugins: (a.plugins || []).map((p) => ({ extractor: p.extractor, path: resolvePath(p.path) })),
+    oauth_store: a.oauth_store ? { extractor: a.oauth_store.extractor, path: resolvePath(a.oauth_store.path) } : undefined,
     agents: (a.agents || []).map(resolvePath),
     commands: (a.commands || []).map(resolvePath),
     chat_stores: (a.chat_stores || []).map((s) => ({ ...s, path: resolvePath(s.path) })),
@@ -327,7 +380,7 @@ const mcpDetail = {};
 const bindingClusters = {};
 
 for (const [host, spec] of Object.entries(ESTATE)) {
-  const estate = { mcp_servers: [], skills: [], plugins: [], context_files: [], rules: [], memory_stores: [], chat_stores: [], workflows: [], agents: [], commands: [], model_providers: [], accounts: [] };
+  const estate = { mcp_servers: [], skills: [], plugins: [], context_files: [], rules: [], memory_stores: [], chat_stores: [], workflows: [], agents: [], commands: [], model_providers: [], accounts: [], oauth_records: [] };
 
   // MCP servers
   const mcpExtract = spec.mcp ? MCP_EXTRACTORS[spec.mcp.extractor] : undefined;
@@ -341,6 +394,11 @@ for (const [host, spec] of Object.entries(ESTATE)) {
         transport: e.transport === "sse" ? "http" : e.transport,
         endpoint: endpointShape(e.endpoint),
         auth_ref: e.auth_ref,
+        account_hints: Object.keys(e.account_hints || {}).length ? e.account_hints : undefined,
+        // canon 27 — secret REFERENCE metadata only; the value never appears.
+        secret_ref: /^env:(.+)/.exec(e.auth_ref || "")?.[1],
+        auth_owner: e.auth_ref ? host : undefined,
+        vault_provider: e.auth_ref?.startsWith("env:") ? "infisical/iw-providers" : undefined,
         command_kind: e.command_kind,
         package: e.package,
         source: tilde(p),
@@ -353,6 +411,13 @@ for (const [host, spec] of Object.entries(ESTATE)) {
       if (entry.endpoint) b.endpoints.add(entry.endpoint);
       if (!registryIds.has(id)) unregistered.add(id);
     }
+  }
+
+  // OAuth-record store — connected-app credentials. Matching a configured
+  // MCP entry annotates that route's credential_state; unmatched records are
+  // their own observed routes (the app grant exists without an MCP entry).
+  if (spec.oauth_store && OAUTH_EXTRACTORS[spec.oauth_store.extractor]) {
+    estate.oauth_records = OAUTH_EXTRACTORS[spec.oauth_store.extractor](spec.oauth_store.path) || [];
   }
 
   // Skills — identity by directory name; same skill in N hosts = one node, N bindings
@@ -491,8 +556,16 @@ const hostSummary = Object.fromEntries(
 // shared trust boundary; "literal" auth_ref is a security finding.
 const gatewayAuth = {};
 for (const [host, e] of Object.entries(hosts)) {
+  const isGatewayHost = (ep) => {
+    try {
+      const h = new URL(ep).hostname;
+      return h === "mcp.spineworkspace.com" || h === "spine.spineworkspace.com";
+    } catch {
+      return false;
+    }
+  };
   const gw = (e.mcp_servers || []).find(
-    (s) => s.id === "iw-spine" || (s.endpoint || "").includes("spineworkspace.com")
+    (s) => s.id === "iw-spine" || isGatewayHost(s.endpoint || "")
   );
   if (!gw) {
     gatewayAuth[host] = { bound: false };
@@ -510,11 +583,67 @@ for (const [host, e] of Object.entries(hosts)) {
   };
 }
 
+// Flat connection records — the P1 resolver's input surface. One row per
+// (host × mcp_server binding). host_accounts carry the discovered login
+// identities per host (provider, account label, kind).
+const connections = [];
+for (const [host, e] of Object.entries(hosts)) {
+  const oauth = e.oauth_records || [];
+  const claimed = new Set();
+  for (const s of e.mcp_servers || []) {
+    // An OAuth record whose server_name matches this entry IS its credential
+    // — annotate the route, don't mint a second one.
+    const rec = oauth.find((r) => !claimed.has(r.record) &&
+      [s.id, s.configured_as].filter(Boolean).map((x) => x.toLowerCase()).includes(r.name.toLowerCase()));
+    if (rec) claimed.add(rec.record);
+    connections.push({
+      host,
+      server_id: s.id,
+      configured_as: s.configured_as,
+      provider_key: bindingOf(s.id),
+      transport: s.transport,
+      endpoint: s.endpoint,
+      access_surface: s.transport === "stdio" ? "stdio" : "mcp-http",
+      auth_ref: s.auth_ref || (rec ? "oauth-record" : undefined),
+      secret_ref: s.secret_ref,
+      auth_owner: s.auth_owner || (rec ? host : undefined),
+      vault_provider: s.vault_provider,
+      credential_state: rec?.credential_state,
+      account_hints: s.account_hints,
+      source: s.source,
+    });
+  }
+  // Unmatched OAuth grants — connected apps with no MCP entry.
+  for (const r of oauth.filter((x) => !claimed.has(x.record))) {
+    connections.push({
+      host,
+      server_id: `oauth:${r.name}`,
+      configured_as: `record:${r.record}`,
+      provider_key: bindingOf(r.name),
+      transport: "oauth",
+      endpoint: "",
+      access_surface: "oauth-record",
+      auth_ref: "oauth-record",
+      auth_owner: host,
+      credential_state: r.credential_state,
+      source: "oauth-store",
+    });
+  }
+}
+const hostAccounts = [];
+for (const [host, e] of Object.entries(hosts)) {
+  for (const a of e.accounts || []) {
+    hostAccounts.push({ host, provider: a.provider, account: a.account, kind: a.kind });
+  }
+}
+
 const snapshot = {
   generated_at: new Date().toISOString(),
   note: "Continuity Resource Graph — docs/canonical/24. Hosts keep their resources; nodes are canonical identities with per-host bindings. Chat/memory stores are indexed by count only; credentials and content never leave the host. Regenerate: node scripts/discover-host-estate.mjs --snapshot",
   hosts: hostSummary,
   nodes: nodeList,
+  connections,
+  host_accounts: hostAccounts,
   mcp_bindings: bindingsOut,
   gateway_auth: gatewayAuth,
   unregistered_mcp_ids: [...unregistered].sort(),
@@ -526,7 +655,10 @@ if (args.includes("--snapshot")) {
 }
 if (args.includes("--reports")) {
   for (const [host, e] of Object.entries(hosts)) {
-    if (!e.mcp_servers?.length && !e.skills?.length) continue;
+    const objectCount = (e.skills?.length || 0) + (e.plugins?.length || 0) + (e.context_files?.length || 0) +
+      (e.workflows?.length || 0) + (e.agents?.length || 0) + (e.memory_stores?.length || 0) +
+      (e.chat_stores?.length || 0) + (e.accounts?.length || 0);
+    if (!e.mcp_servers?.length && !objectCount) continue;
     const payload = {
       host,
       origin: "host_composed",
@@ -540,6 +672,10 @@ if (args.includes("--reports")) {
           id: s.id,
           status: "connected",
           transport: s.transport,
+          // canon 27 — secret references and ownership, never values
+          ...(s.secret_ref ? { secret_ref: s.secret_ref } : {}),
+          ...(s.auth_owner ? { auth_owner: s.auth_owner } : {}),
+          ...(s.vault_provider ? { vault_provider: s.vault_provider } : {}),
           ...(acct && !String(acct.account).startsWith("id:") && !String(acct.account).startsWith("mode:")
             ? { account_label: acct.account }
             : {}),

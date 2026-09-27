@@ -1,0 +1,502 @@
+{
+  "$schema": "https://integratewise.ai/schemas/provider-registry.json",
+  "version": 1,
+  "canon": "docs/canonical/26-HOST-IDENTITY-FEDERATION.md §3 + P1 provider/external-account resolution. Declared, not programmed: adding a provider or alias is data, never code.",
+  "note": "id is the canonical provider key (aligned with mcp-global.json binding_key). aliases normalize any discovered spelling — mcp server ids, endpoint hostnames, config labels — to the canonical provider. accountResolvers name evidence extractors (implemented in scripts/resolve-external-accounts.mjs); fingerprintTemplates produce provider-owned stable account fingerprints. knownAccounts are human-verified seeds (PASS-4 reviewed evidence), never inferred.",
+  "accountHintEnvKeys": [
+    "IW_USER_ID",
+    "IW_TENANT_ID",
+    "IW_ORGANIZATION_ID",
+    "IW_PROFILE",
+    "INTEGRATEWISE_TENANT_ID",
+    "INTEGRATEWISE_ORGANIZATION_ID",
+    "CUS0_TENANT_ID",
+    "CUS0_ORGANIZATION_ID"
+  ],
+  "providers": [
+    {
+      "id": "github",
+      "name": "GitHub",
+      "category": "devtools",
+      "aliases": ["github", "github-mcp", "github.com", "gh", "githubcopilot", "api.githubcopilot.com", "github-api"],
+      "accountResolvers": ["gh-cli-accounts", "env-hint"],
+      "fingerprintTemplates": ["github:user:{login}", "github:org:{org}"],
+      "identityProbe": {
+        "url": "https://api.github.com/user",
+        "orgsUrl": "https://api.github.com/user/orgs",
+        "idField": "id",
+        "accountField": "login",
+        "fingerprint": "github:user:{id}",
+        "accountDisplay": "github:user:{login}",
+        "orgFingerprint": "github:org:{login}",
+        "credentialSources": ["oauth-record", "env-ref"]
+      },
+      "knownAccounts": [
+        { "fingerprint": "github:org:integratewise", "account_type": "org", "display_name": "integratewise", "evidence": "human_verified" }
+      ]
+    },
+    {
+      "id": "google-workspace",
+      "name": "Google Workspace",
+      "category": "productivity",
+      "aliases": ["google", "google-workspace", "google-drive", "gdrive", "google_drive", "drive", "gmail", "google-calendar", "google-chat", "Google Drive", "workspace"],
+      "accountResolvers": ["env-hint", "email-domain"],
+      "fingerprintTemplates": ["google:subject:{sub}", "google:email:{email}"]
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel",
+      "category": "hosting",
+      "aliases": ["vercel", "vercel-mcp"],
+      "accountResolvers": ["env-hint", "secret-ref-correlation"],
+      "fingerprintTemplates": ["vercel:team:{slug}", "vercel:user:{login}"],
+      "identityProbe": {
+        "url": "https://api.vercel.com/v2/user",
+        "orgsUrl": "https://api.vercel.com/v2/teams",
+        "idField": "user.id",
+        "accountField": "user.username",
+        "fingerprint": "vercel:user:{id}",
+        "accountDisplay": "vercel:user:{username}",
+        "orgFingerprint": "vercel:team:{slug}",
+        "orgsField": "teams",
+        "credentialSources": ["oauth-record", "env-ref"]
+      },
+      "knownAccounts": [
+        { "fingerprint": "vercel:team:spine-workspace-2a626284", "account_type": "team", "display_name": "spine-workspace-2a626284", "evidence": "provider_probe 2026-09-20" }
+      ]
+    },
+    {
+      "id": "neon",
+      "name": "Neon",
+      "category": "data",
+      "aliases": ["neon", "mcp-server-neon", "neon.tech"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["neon:org:{org_id}", "neon:project:{project_id}"]
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe",
+      "category": "payments",
+      "aliases": ["stripe", "stripe-mcp"],
+      "accountResolvers": ["secret-ref-correlation"],
+      "fingerprintTemplates": ["stripe:account:{acct_id}"]
+    },
+    {
+      "id": "notion",
+      "name": "Notion",
+      "category": "productivity",
+      "aliases": ["notion", "notion-mcp", "mcp.notion.com"],
+      "accountResolvers": ["oauth-record"],
+      "fingerprintTemplates": ["notion:workspace:{workspace_id}"]
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "category": "data",
+      "aliases": ["supabase", "supabase-mcp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["supabase:org:{org_slug}", "supabase:project:{ref}"]
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "category": "communications",
+      "aliases": ["slack", "slack-mcp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["slack:workspace:{team_id}"]
+    },
+    {
+      "id": "salesforce",
+      "name": "Salesforce",
+      "category": "crm",
+      "aliases": ["salesforce", "sfdc"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["salesforce:org:{organization_id}"]
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "category": "ai",
+      "aliases": ["openai", "openaiDeveloperDocs", "chatgpt", "codex"],
+      "accountResolvers": ["codex-auth-mode"],
+      "fingerprintTemplates": ["openai:account:{subject}"]
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "category": "ai",
+      "aliases": ["anthropic", "claude", "claude-ai"],
+      "accountResolvers": ["claude-user-id"],
+      "fingerprintTemplates": ["anthropic:account:{subject}"]
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "category": "infrastructure",
+      "aliases": ["cloudflare", "cloudflare-api", "cloudflare-agents", "cloudflare-ai-gateway", "cloudflare-audit-logs", "cloudflare-bindings", "cloudflare-browser", "cloudflare-builds", "cloudflare-casb", "cloudflare-containers", "cloudflare-dex", "cloudflare-dns-analytics", "cloudflare-docs", "cloudflare-logpush", "cloudflare-observability", "workers"],
+      "accountResolvers": ["env-hint", "secret-ref-correlation"],
+      "fingerprintTemplates": ["cloudflare:account:{account_id}"]
+    },
+    {
+      "id": "aws-mcp",
+      "name": "AWS",
+      "category": "infrastructure",
+      "aliases": ["aws", "aws-mcp", "awslabs", "amazon"],
+      "accountResolvers": ["aws-profiles"],
+      "fingerprintTemplates": ["aws:account:{account_id}"]
+    },
+    {
+      "id": "apollo",
+      "name": "Apollo",
+      "category": "crm",
+      "aliases": ["apollo", "apollo-io", "mcp.apollo.io"],
+      "accountResolvers": ["oauth-record", "secret-ref-correlation"],
+      "fingerprintTemplates": ["apollo:workspace:{workspace_id}"]
+    },
+    {
+      "id": "hubspot",
+      "name": "HubSpot",
+      "category": "crm",
+      "aliases": ["hubspot", "hubspot-mcp"],
+      "accountResolvers": ["oauth-record"],
+      "fingerprintTemplates": ["hubspot:portal:{portal_id}"]
+    },
+    {
+      "id": "linear",
+      "name": "Linear",
+      "category": "devtools",
+      "aliases": ["linear", "linear-mcp", "mcp.linear.app"],
+      "accountResolvers": ["oauth-record"],
+      "fingerprintTemplates": ["linear:workspace:{workspace_id}"]
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "category": "observability",
+      "aliases": ["sentry", "sentry-mcp"],
+      "accountResolvers": ["oauth-record"],
+      "fingerprintTemplates": ["sentry:org:{org_slug}"]
+    },
+    {
+      "id": "posthog",
+      "name": "PostHog",
+      "category": "analytics",
+      "aliases": ["posthog", "posthog-mcp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["posthog:project:{project_id}"]
+    },
+    {
+      "id": "netlify",
+      "name": "Netlify",
+      "category": "hosting",
+      "aliases": ["netlify", "netlify-mcp"],
+      "accountResolvers": ["oauth-record"],
+      "fingerprintTemplates": ["netlify:team:{team_slug}"]
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "category": "ai-context",
+      "aliases": ["perplexity", "perplexity-ask", "perplexity-mcp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["perplexity:account:{subject}"]
+    },
+    {
+      "id": "zai",
+      "name": "Z.AI",
+      "category": "ai",
+      "aliases": ["zai", "zai-mcp-server", "z.ai", "zread", "web-reader", "web-search-prime"],
+      "accountResolvers": ["secret-ref-correlation"],
+      "fingerprintTemplates": ["zai:account:{subject}"]
+    },
+    {
+      "id": "integratewise",
+      "name": "IntegrateWise (self)",
+      "category": "internal",
+      "aliases": ["integratewise", "iw-spine", "iw-mcp", "iw-mcppool", "iw-mcppool-http", "mcpflare", "hermes", "openapi-integratewise", "integratewise-docs", "spineworkspace", "omniroute"],
+      "accountResolvers": ["env-hint", "tenant-claim"],
+      "fingerprintTemplates": ["integratewise:tenant:{tenant_id}"],
+      "knownAccounts": [
+        { "fingerprint": "integratewise:tenant:iw-customer-zero", "account_type": "tenant", "display_name": "iw-customer-zero", "evidence": "human_verified" }
+      ]
+    },
+    {
+      "id": "devin",
+      "name": "Devin",
+      "category": "ai-host",
+      "aliases": ["devin", "devin-mcp", "mcp.devin.ai"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["devin:org:{org_id}"]
+    },
+    {
+      "id": "attio",
+      "name": "Attio",
+      "category": "crm",
+      "aliases": ["attio", "attio-mcp"],
+      "accountResolvers": ["oauth-record"],
+      "fingerprintTemplates": ["attio:workspace:{workspace_id}"]
+    },
+    {
+      "id": "customer-io",
+      "name": "Customer.io",
+      "category": "messaging",
+      "aliases": ["customer-io", "customerio", "cio"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["customerio:workspace:{workspace_id}"]
+    },
+    {
+      "id": "pipedrive-openapi",
+      "name": "Pipedrive",
+      "category": "crm",
+      "aliases": ["pipedrive", "pipedrive-openapi"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["pipedrive:company:{company_domain}"]
+    },
+    {
+      "id": "mailerlite",
+      "name": "MailerLite",
+      "category": "messaging",
+      "aliases": ["mailerlite", "mailerlite-mcp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["mailerlite:account:{account_id}"]
+    },
+    {
+      "id": "mailchimp-transactional",
+      "name": "Mailchimp Transactional",
+      "category": "messaging",
+      "aliases": ["mailchimp-transactional", "mandrill", "mandrillapp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["mailchimp:account:{account_id}"]
+    },
+    {
+      "id": "razorpay",
+      "name": "Razorpay",
+      "category": "payments",
+      "aliases": ["razorpay", "razorpay-mcp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["razorpay:account:{account_id}"]
+    },
+    {
+      "id": "zoho-books",
+      "name": "Zoho Books",
+      "category": "finance",
+      "aliases": ["zoho-books", "zoho"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["zoho:org:{org_id}"]
+    },
+    {
+      "id": "sanity",
+      "name": "Sanity",
+      "category": "content",
+      "aliases": ["sanity", "sanity-mcp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["sanity:project:{project_id}"]
+    },
+    {
+      "id": "postman",
+      "name": "Postman",
+      "category": "devtools",
+      "aliases": ["postman", "postman-code"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["postman:workspace:{workspace_id}"]
+    },
+    {
+      "id": "clerk",
+      "name": "Clerk",
+      "category": "identity",
+      "aliases": ["clerk", "clerk-mcp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["clerk:instance:{instance_id}"]
+    },
+    {
+      "id": "descope",
+      "name": "Descope",
+      "category": "identity",
+      "aliases": ["descope", "descope-mcp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["descope:project:{project_id}"],
+      "knownAccounts": [
+        { "fingerprint": "descope:project:P3HJyxnAdfub8F7R5kDaaYWyJWTW", "account_type": "project", "display_name": "P3HJyxnAdfub8F7R5kDaaYWyJWTW", "evidence": "human_verified" }
+      ]
+    },
+    {
+      "id": "infisical",
+      "name": "Infisical",
+      "category": "secrets",
+      "aliases": ["infisical", "infisical-mcp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["infisical:project:{project_id}"],
+      "knownAccounts": [
+        { "fingerprint": "infisical:project:6b21acb7-79c9-48bf-82e7-bf1a4dc9c031", "account_type": "project", "display_name": "iw-providers", "evidence": "human_verified" }
+      ]
+    },
+    {
+      "id": "terraform",
+      "name": "Terraform / HCP",
+      "category": "infrastructure",
+      "aliases": ["terraform", "hcp", "hashicorp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["hcp:org:{org_id}"]
+    },
+    {
+      "id": "grafana",
+      "name": "Grafana",
+      "category": "observability",
+      "aliases": ["grafana", "grafana-mcp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["grafana:stack:{stack_slug}"]
+    },
+    {
+      "id": "hugging-face",
+      "name": "Hugging Face",
+      "category": "ai",
+      "aliases": ["hugging-face", "huggingface", "hf"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["hf:user:{login}"]
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "category": "design",
+      "aliases": ["figma", "figma-mcp"],
+      "accountResolvers": ["oauth-record"],
+      "fingerprintTemplates": ["figma:team:{team_id}"]
+    },
+    {
+      "id": "mintlify",
+      "name": "Mintlify",
+      "category": "docs",
+      "aliases": ["mintlify", "mintlify-index"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["mintlify:deployment:{subdomain}"]
+    },
+    {
+      "id": "exa-code",
+      "name": "Exa",
+      "category": "ai-context",
+      "aliases": ["exa", "exa-code", "exa-mcp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["exa:account:{subject}"]
+    },
+    {
+      "id": "firecrawl",
+      "name": "Firecrawl",
+      "category": "ai-context",
+      "aliases": ["firecrawl", "firecrawl-mcp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["firecrawl:account:{account_id}"]
+    },
+    {
+      "id": "brave-search",
+      "name": "Brave Search",
+      "category": "ai-context",
+      "aliases": ["brave-search", "brave"],
+      "accountResolvers": ["secret-ref-correlation"],
+      "fingerprintTemplates": ["brave:account:{subject}"]
+    },
+    {
+      "id": "genspark",
+      "name": "Genspark",
+      "category": "ai",
+      "aliases": ["genspark", "genteam"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": ["genspark:account:{subject}"]
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright",
+      "category": "devtools",
+      "aliases": ["playwright", "playwright-mcp"],
+      "accountResolvers": [],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "filesystem",
+      "name": "Local filesystem",
+      "category": "local",
+      "aliases": ["filesystem", "filesystem-workspace"],
+      "accountResolvers": [],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "memory",
+      "name": "Local memory store",
+      "category": "local",
+      "aliases": ["memory", "supermemory", "memory-store"],
+      "accountResolvers": [],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "local-tooling",
+      "name": "Local tooling",
+      "category": "local",
+      "aliases": ["local-tooling", "local-llama", "cli"],
+      "accountResolvers": [],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "fetch",
+      "name": "Fetch (generic HTTP)",
+      "category": "utility",
+      "aliases": ["fetch", "mcp-fetch"],
+      "accountResolvers": [],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "context7",
+      "name": "Context7",
+      "category": "ai-context",
+      "aliases": ["context7", "upstash"],
+      "accountResolvers": [],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "deepwiki",
+      "name": "DeepWiki",
+      "category": "ai-context",
+      "aliases": ["deepwiki", "devin-docs"],
+      "accountResolvers": [],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "sequential-thinking",
+      "name": "Sequential Thinking",
+      "category": "ai",
+      "aliases": ["sequential-thinking"],
+      "accountResolvers": [],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "time",
+      "name": "Time utility",
+      "category": "utility",
+      "aliases": ["time", "time-mcp"],
+      "accountResolvers": [],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "unreal-engine",
+      "name": "Unreal Engine",
+      "category": "devtools",
+      "aliases": ["unreal-engine", "ue"],
+      "accountResolvers": [],
+      "fingerprintTemplates": []
+    },
+    {
+      "id": "superhuman",
+      "name": "Superhuman",
+      "category": "productivity",
+      "aliases": ["superhuman", "SuperhumanDocs", "coda"],
+      "accountResolvers": ["oauth-record"],
+      "fingerprintTemplates": ["superhuman:workspace:{workspace_id}"]
+    },
+    {
+      "id": "omniroute",
+      "name": "OmniRoute (model fabric)",
+      "category": "internal",
+      "aliases": ["omniroute", "omniroute-mcp"],
+      "accountResolvers": ["env-hint"],
+      "fingerprintTemplates": []
+    }
+  ]
+}

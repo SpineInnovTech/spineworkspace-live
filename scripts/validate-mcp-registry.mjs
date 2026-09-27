@@ -45,7 +45,28 @@ const PLANES = new Set([
 const BINDING_KEY_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 const HOST_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{1,39}$/;
 const SECRET_PATTERN =
-  /(sk-[a-zA-Z0-9_-]{16,}|npg_[A-Za-z0-9]+|napi_[A-Za-z0-9]+|ghp_[A-Za-z0-9]{20,}|xoxb-[A-Za-z0-9-]+|postgresql:\/\/[^/@\s]+:[^@\s]+@|-----BEGIN [A-Z ]*PRIVATE KEY-----)/;
+  /(sk-[a-zA-Z0-9_-]{16,}|npg_[A-Za-z0-9]+|napi_[A-Za-z0-9]+|ghp_[A-Za-z0-9]{20,}|xoxb-[A-Za-z0-9-]+|postgresql:\/\/[^/@\s$]+:[^@\s$]+@|-----BEGIN [A-Z ]*PRIVATE KEY-----|K3J[A-Za-z0-9]{16,})/;
+
+// Canon 27 — tracked config may contain SECRET REFERENCES, never SECRET
+// VALUES. Generic assignment/bearer patterns catch any credential shape; the
+// allowlist accepts every sanctioned reference form and placeholder.
+const SECRET_VALUE_PATTERN =
+  /(Bearer\s+[A-Za-z0-9_\-.]{12,}|(?:api[_-]?key|token|secret|x-api-key|access[_-]?token|client[_-]?secret|private[_-]?key|apikey|password|passwd|credential)s?["']?\s*[:=]\s*["'][A-Za-z0-9_\-\/.+]{12,}["'])/i;
+const REF_ALLOWLIST =
+  /(\$\{|\$\(|env:|input:|secretRef|vault:\/\/|secrets\.|\{\{|\*\*\*|REDACTED|<[a-z_-]+>|your[-_]|example|placeholder|xxx|changeme|dummy|test|TODO|FIXME|\.\.\.)/i;
+
+function secretValueFindings(raw, path) {
+  const findings = [];
+  for (const m of raw.matchAll(new RegExp(SECRET_VALUE_PATTERN, "gi"))) {
+    const hit = m[0];
+    // a match containing a reference form or placeholder is not a value
+    if (REF_ALLOWLIST.test(hit)) continue;
+    // inspect ~60 chars after the match start for ref syntax inside quotes
+    if (REF_ALLOWLIST.test(raw.slice(Math.max(0, m.index - 4), m.index + hit.length + 4))) continue;
+    findings.push(hit.slice(0, 24) + "…");
+  }
+  return findings;
+}
 
 const errors = [];
 const fail = (msg) => errors.push(msg);
@@ -245,16 +266,44 @@ for (const expectedId of acceptanceExpected) {
   }
 }
 
-// ── 8: no literal secrets ────────────────────────────────────────────────────
-for (const p of [
+// ── 8: no literal secrets — canon 27 secret-REFERENCE invariant ──────────────
+// Tracked configuration may carry references (${env:X}, ${input:x}, env:X,
+// ${{ secrets.X }}, vault://, secretRef(...)) but never resolved values.
+// Scope: every tracked config class — registry, profiles, host adapters,
+// generated projections, workflows, wrangler configs, shell launchers,
+// generated snapshots.
+function walkFiles(dir, out = []) {
+  if (!existsSync(dir)) return out;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) walkFiles(p, out);
+    else out.push(p);
+  }
+  return out;
+}
+const secretScanFiles = [
   ".mcp.json",
-  "config/capabilities/mcp-global.json",
-  "config/capabilities/capability-registry.json",
-  ...profileFiles.map((f) => `config/profiles/${f}`),
-]) {
-  const raw = readFileSync(join(root, p), "utf8");
+  ...walkFiles(join(root, "config")).map((p) => p.slice(root.length + 1)),
+  ...walkFiles(join(root, ".github", "workflows")).map((p) => p.slice(root.length + 1)),
+  ...walkFiles(join(root, "scripts"))
+    .map((p) => p.slice(root.length + 1))
+    .filter((p) => /\.(sh|env|plist)$/.test(p)),
+  ...walkFiles(join(root, "services"))
+    .map((p) => p.slice(root.length + 1))
+    .filter((p) => /wrangler\.(toml|json|jsonc)$/.test(p)),
+  ...walkFiles(join(root, "apps"))
+    .map((p) => p.slice(root.length + 1))
+    .filter((p) => /wrangler\.(toml|json|jsonc)$/.test(p)),
+];
+for (const p of new Set(secretScanFiles)) {
+  const fp = join(root, p);
+  if (!existsSync(fp)) continue;
+  const raw = readFileSync(fp, "utf8");
   const m = raw.match(SECRET_PATTERN);
   if (m) fail(`${p}: literal secret-like value detected (${m[0].slice(0, 12)}…)`);
+  for (const f of secretValueFindings(raw, p)) {
+    fail(`${p}: secret VALUE (not reference) detected (${f})`);
+  }
 }
 
 // ── 9: continuity graph integrity (docs/canonical/24) ───────────────────────
