@@ -271,3 +271,108 @@ describe("store_in_spine host-observation branch", () => {
     expect(proposeMemoryMock).not.toHaveBeenCalled();
   });
 });
+
+// ── fetch_secret_refs: hardened authority chain ────────────────────────────
+describe("fetch_secret_refs — governed credential fetch", () => {
+  const HOST = { tenant_id: "tenant-123", user_id: "host-key-sub", roles: ["host"] };
+
+  /** DB mock: records every prepared statement; pkg returns the given row. */
+  function dbWith(pkgRow: Record<string, unknown> | null) {
+    const calls: { sql: string; binds: unknown[] }[] = [];
+    const db = {
+      prepare: vi.fn((sql: string) => ({
+        bind: vi.fn((...binds: unknown[]) => {
+          calls.push({ sql, binds });
+          return {
+            first: vi.fn(async () => pkgRow),
+            all: vi.fn(async () => ({ results: [] })),
+            run: vi.fn(async () => ({})),
+          };
+        }),
+      })),
+    };
+    return { db, calls };
+  }
+  const auditCalls = (calls: { sql: string; binds: unknown[] }[]) =>
+    calls.filter((c) => c.sql.includes("secret_ref_denied"));
+
+  const validPkg = {
+    package_id: "pkg-1",
+    adapter_target: "host:devin",
+    state: "EXECUTING",
+    expires_at: "2099-01-01T00:00:00.000Z",
+  };
+
+  it("denies a non-host actor", async () => {
+    const { db, calls } = dbWith(validPkg);
+    await expect(
+      dispatchBridgeTool("fetch_secret_refs",
+        { refs: ["DESCOPE_HOST_KEY_DEVIN"], adapter_id: "devin", package_id: "pkg-1" },
+        { DB: db } as any,
+        { ...HOST, roles: ["member"] }, log as any)
+    ).rejects.toThrow("host or internal identity");
+    expect(auditCalls(calls)).toHaveLength(1);
+  });
+
+  it("denies an unknown adapter", async () => {
+    const { db, calls } = dbWith(validPkg);
+    await expect(
+      dispatchBridgeTool("fetch_secret_refs",
+        { refs: ["X"], adapter_id: "not-an-adapter", package_id: "pkg-1" },
+        { DB: db } as any, HOST, log as any)
+    ).rejects.toThrow("Unknown host adapter");
+    expect(auditCalls(calls)).toHaveLength(1);
+  });
+
+  it("denies refs not declared by the named adapter (cross-adapter refuse)", async () => {
+    const { db, calls } = dbWith(validPkg);
+    await expect(
+      dispatchBridgeTool("fetch_secret_refs",
+        { refs: ["JULES_API_KEY"], adapter_id: "devin", package_id: "pkg-1" },
+        { DB: db } as any, HOST, log as any)
+    ).rejects.toThrow("not declared by adapter 'devin'");
+    expect(auditCalls(calls)).toHaveLength(1);
+  });
+
+  it("denies when the package is missing or targets a different adapter", async () => {
+    const { db, calls } = dbWith(null);
+    await expect(
+      dispatchBridgeTool("fetch_secret_refs",
+        { refs: ["DESCOPE_HOST_KEY_DEVIN"], adapter_id: "devin", package_id: "pkg-gone" },
+        { DB: db } as any, HOST, log as any)
+    ).rejects.toThrow("not a governed execution");
+    expect(auditCalls(calls)).toHaveLength(1);
+  });
+
+  it("denies a terminal-state package", async () => {
+    const { db, calls } = dbWith({ ...validPkg, state: "COMPLETED" });
+    await expect(
+      dispatchBridgeTool("fetch_secret_refs",
+        { refs: ["DESCOPE_HOST_KEY_DEVIN"], adapter_id: "devin", package_id: "pkg-1" },
+        { DB: db } as any, HOST, log as any)
+    ).rejects.toThrow("non-executable state");
+    expect(auditCalls(calls)).toHaveLength(1);
+  });
+
+  it("denies an expired package", async () => {
+    const { db, calls } = dbWith({ ...validPkg, expires_at: "2020-01-01T00:00:00.000Z" });
+    await expect(
+      dispatchBridgeTool("fetch_secret_refs",
+        { refs: ["DESCOPE_HOST_KEY_DEVIN"], adapter_id: "devin", package_id: "pkg-1" },
+        { DB: db } as any, HOST, log as any)
+    ).rejects.toThrow("expired");
+    expect(auditCalls(calls)).toHaveLength(1);
+  });
+
+  it("audits denials without ever logging secret values", async () => {
+    const { db, calls } = dbWith(null);
+    await expect(
+      dispatchBridgeTool("fetch_secret_refs",
+        { refs: ["DESCOPE_HOST_KEY_DEVIN"], adapter_id: "devin", package_id: "pkg-x" },
+        { DB: db } as any, HOST, log as any)
+    ).rejects.toThrow();
+    const detail = String(auditCalls(calls)[0]?.binds?.[3] ?? "");
+    expect(detail).toContain("fetch_secret_refs");
+    expect(detail).not.toMatch(/secretValue|st\.|tok_/);
+  });
+});

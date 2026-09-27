@@ -1090,13 +1090,13 @@ export const INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
   defineTool({
     name: "fetch_secret_refs",
     description:
-      "Resolve declared host secret refs into live values from the Infisical vault. Internal host-identity only: refs must belong to the named adapter's requiredSecretRefs, environment is server-derived, and package_id binds the fetch to a governed execution. Values never reach the public surface.",
+      "Resolve declared host secret refs into live values from the Infisical vault. Internal host-identity only: refs must belong to the named adapter's requiredSecretRefs, environment is server-derived, and a governed execution package (tenant-matched, adapter-targeted, executable-state, unexpired) is REQUIRED. Values never reach the public surface.",
     properties: {
       refs: { type: "array", items: { type: "string" }, description: "Secret refs — each must be declared in the named adapter's requiredSecretRefs" },
       adapter_id: { type: "string", description: "The host adapter these refs belong to" },
-      package_id: { type: "string", description: "Governed execution package binding this fetch (purpose binding)" },
+      package_id: { type: "string", description: "REQUIRED governed execution package binding this fetch (purpose binding)" },
     },
-    required: ["refs", "adapter_id"],
+    required: ["refs", "adapter_id", "package_id"],
     annotations: READ_ONLY,
     outputSchema: {
       type: "object",
@@ -2372,7 +2372,7 @@ export async function dispatchBridgeTool(
         .object({
           refs: z.array(z.string().min(1).max(160)).min(1).max(50),
           adapter_id: z.string().min(1).max(80),
-          package_id: z.string().min(1).max(200).optional(),
+          package_id: z.string().min(1).max(200),
         })
         .strict()
         .parse(rawArgs);
@@ -2415,21 +2415,30 @@ export async function dispatchBridgeTool(
         );
       }
 
-      // 4. purpose binding — package must exist for this tenant + target host
-      if (input.package_id) {
-        const pkg = env.DB
-          ? await env.DB.prepare(
-              `SELECT package_id, adapter_target, state FROM handoff_packages
-                 WHERE package_id = ? AND tenant_id = ?`
-            ).bind(input.package_id, actor.tenant_id).first().catch(() => null)
-          : null;
-        const target = String(pkg?.adapter_target ?? "").replace(/^host:/, "");
-        if (!pkg || target !== input.adapter_id) {
-          await auditDeny("package_not_bound_to_adapter");
-          throw new Error(
-            `Package ${input.package_id} is not a governed execution targeting adapter '${input.adapter_id}'`
-          );
-        }
+      // 4. purpose binding — the fetch is only legitimate inside a governed,
+      //    tenant-owned, adapter-targeted, executable-state, unexpired package.
+      const EXECUTABLE = new Set(["APPROVED", "EXECUTING", "AWAITING_OUTCOME"]);
+      const pkg = env.DB
+        ? await env.DB.prepare(
+            `SELECT package_id, adapter_target, state, expires_at FROM handoff_packages
+               WHERE package_id = ? AND tenant_id = ?`
+          ).bind(input.package_id, actor.tenant_id).first().catch(() => null)
+        : null;
+      const target = String(pkg?.adapter_target ?? "").replace(/^host:/, "");
+      const expired = pkg?.expires_at ? new Date(String(pkg.expires_at)).getTime() < Date.now() : true;
+      if (!pkg || target !== input.adapter_id) {
+        await auditDeny("package_not_bound_to_adapter");
+        throw new Error(
+          `Package ${input.package_id} is not a governed execution targeting adapter '${input.adapter_id}'`
+        );
+      }
+      if (!EXECUTABLE.has(String(pkg.state))) {
+        await auditDeny("package_not_executable_state");
+        throw new Error(`Package ${input.package_id} is in non-executable state ${pkg.state}`);
+      }
+      if (expired) {
+        await auditDeny("package_expired");
+        throw new Error(`Package ${input.package_id} is expired`);
       }
 
       // 5. vault environment is server-derived — caller cannot pick prod/test.

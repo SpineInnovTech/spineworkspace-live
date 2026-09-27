@@ -537,3 +537,23 @@ Recorded because they need an answer from someone, not a code change from anyone
 | Q-2 | Is MCP Pool in the L1 read path? Requires tracing, not opinion.                                                                                              |
 
 **Closed:** _"Is Coworker an aspect of Twin, or retired?"_ — answered by the Founder Canon. Retired, absorbed into Twin. See `G-03`.
+
+---
+
+## G-16 · `fetch_secret_refs` adapter identity is caller-supplied, not claim-bound — **MEDIUM**
+
+`fetch_secret_refs` (internal, Infisical-backed) hardening on `devin/host-tenant-binding`
+enforces host/internal identity, registered-adapter lookup, declared-refs
+containment, server-derived environment, executable-state + unexpired package
+binding, and denial audit. One residual remains: **`adapter_id` is input, not a
+bound claim** — a host principal could name a different registered adapter.
+
+**Fix:** issue the host adapter identity in the exchanged host principal (e.g.
+`host_adapter` claim at `exchangeAccessKey` mint time, derived from the key's
+`iw-host-<adapter>` name convention or a key→adapter binding record), forward it
+in the connector actor context, and fail closed on `actor.host_adapter !==
+input.adapter_id`. Until then the adapter gate authenticates the request shape,
+not the host's immutable identity.
+
+**Residual also disclosed:** `fetch_secret_refs` returns raw vault material;
+prefer brokered/short-lived provider credentials when the provider supports them.
