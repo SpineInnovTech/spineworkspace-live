@@ -20,9 +20,9 @@ describe("DynamicCatalog", () => {
         },
       }),
     });
-        global.fetch = fetchMock;
+    global.fetch = fetchMock;
 
-        const catalog = new DynamicCatalog({ cacheTTL: 0, cachePath: "/tmp/integratewise-twin-catalog-test.json" });
+    const catalog = new DynamicCatalog({ cacheTTL: 0, cachePath: "/tmp/integratewise-twin-catalog-test.json" });
     const snapshot = await catalog.getCatalog();
 
     expect(snapshot.modelCount).toBe(1);
@@ -47,9 +47,9 @@ describe("DynamicCatalog", () => {
         }],
       }),
     });
-        global.fetch = fetchMock;
+    global.fetch = fetchMock;
 
-        const catalog = new DynamicCatalog({ cacheTTL: 0, cachePath: "/tmp/integratewise-twin-catalog-test-2.json" });
+    const catalog = new DynamicCatalog({ cacheTTL: 0, cachePath: "/tmp/integratewise-twin-catalog-test-2.json" });
     const model = (await catalog.getCatalog()).models.get("gpt-4o-mini");
 
     expect(model?.capabilities.has("tool_calling")).toBe(true);
