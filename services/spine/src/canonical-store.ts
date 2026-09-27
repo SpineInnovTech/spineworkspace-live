@@ -1,11 +1,15 @@
 /**
- * Canonical Spine Entity Store
+ * Canonical Spine Entity Store — EDGE PLANE
  *
  * Cloudflare D1-backed entity store for the 16 root concepts + 7 operational primitives.
  * Implements append-only versioning, typed edges, and entity resolution.
  *
- * This is the single source of truth for all business entities.
- * The pipeline is the sole writer. All other services read.
+ * STORAGE AUTHORITY (ADR-2026-09-15-01): this D1 store is the edge entity
+ * plane of the Business Context Spine — the serving substrate behind
+ * entity-read surfaces. It is NOT the canonical authority on its own:
+ * governed canonical commits land in Neon `spine_entities`/`spine_timeline`
+ * (see services/pipeline canonical-writer); this store holds the
+ * edge-serving copy the runtime reads.
  *
  * Design: hybrid — typed metadata columns + JSON payload for provider-specific attributes.
  */

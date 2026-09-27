@@ -79,6 +79,179 @@ export function createHyperdriveSpineEntityReader(hyperdrive: HyperdriveLike): S
   };
 }
 
+// ─── Canonical entity writer ────────────────────────────────────────────────
+// CANONICAL_SPINE_WRITER: this module implements the governed Neon write
+// contract for the Business Context Spine entity planes (see R13 in
+// scripts/check-architecture-boundaries.mjs — file-level declaration).
+// CANONICAL WRITE: governed mutations of the Business Context Spine entity
+// planes (spine_entities, spine_timeline) land here — Neon via Hyperdrive —
+// never D1-only. D1 carries EDGE_PROJECTION_WRITE serving copies only.
+// The bitemporal contract mirrors services/pipeline canonical-writer.ts:
+// close the current version (valid_until), insert the next version row,
+// append a spine_timeline audit row — inside one transaction.
+
+export interface CanonicalEntityWrite {
+  /** Stable identity across planes (governed entity id, e.g. ent_work_*, ent_ev_*) */
+  canonicalId: string;
+  entityType: string;
+  tenantId: string;
+  name: string | null;
+  status: string;
+  /** Canonical record payload — stored in payload (text) and data (jsonb) */
+  payload: Record<string, unknown>;
+  /** Extracted canonical fields (name/status/domain…) — canonical_fields jsonb */
+  canonicalFields?: Record<string, unknown>;
+  sourceConnector: string | null;
+  sourceRecordId: string | null;
+  evidenceRefs: string[];
+  actor: { type: string; id: string; connector: string | null };
+  correlationId?: string | null;
+}
+
+export interface CanonicalWriteResult {
+  id: string;
+  canonicalId: string;
+  version: number;
+  /** true when an identical current version already existed (idempotent retry) */
+  deduplicated: boolean;
+}
+
+/** Minimal pg executor so the contract is testable without a socket. */
+export type PgExecutor = <T = Record<string, unknown>>(
+  text: string,
+  params?: unknown[]
+) => Promise<{ rows: T[] }>;
+
+export async function writeCanonicalEntity(
+  exec: PgExecutor,
+  write: CanonicalEntityWrite
+): Promise<CanonicalWriteResult> {
+  if (!write.tenantId) throw new Error("canonical_write_tenant_required");
+  const now = Math.floor(Date.now() / 1000);
+  const payloadJson = JSON.stringify(write.payload);
+  const canonicalFieldsJson = JSON.stringify(write.canonicalFields ?? {});
+  const evidenceRefsJson = JSON.stringify(write.evidenceRefs ?? []);
+
+  await exec("BEGIN");
+  try {
+    const existing = await exec<{ id: string; version: number; payload: string | null }>(
+      `SELECT id, version, payload FROM spine_entities
+        WHERE canonical_id = $1 AND tenant_id = $2 AND valid_until IS NULL
+        LIMIT 1`,
+      [write.canonicalId, write.tenantId]
+    );
+
+    const current = existing.rows[0];
+    if (current && current.payload === payloadJson) {
+      await exec("COMMIT");
+      return {
+        id: current.id,
+        canonicalId: write.canonicalId,
+        version: current.version,
+        deduplicated: true,
+      };
+    }
+
+    if (current) {
+      await exec(
+        `UPDATE spine_entities SET valid_until = $1, updated_at = $1 WHERE id = $2`,
+        [now, current.id]
+      );
+    }
+    const version = (current?.version ?? 0) + 1;
+
+    const inserted = await exec<{ id: string }>(
+      `INSERT INTO spine_entities (
+         id, canonical_id, entity_type, tenant_id, version,
+         name, status, schema_version,
+         payload, canonical_fields, data,
+         source_connector, source_record_id, evidence_refs,
+         valid_from, valid_until, created_at, updated_at
+       ) VALUES (
+         uuid_generate_v4(), $1, $2, $3, $4,
+         $5, $6, '6.1',
+         $7, $8::jsonb, $9::jsonb,
+         $10, $11, $12,
+         $13, NULL, $13, $13
+       ) RETURNING id`,
+      [
+        write.canonicalId,
+        write.entityType,
+        write.tenantId,
+        version,
+        write.name,
+        write.status,
+        payloadJson,
+        canonicalFieldsJson,
+        payloadJson,
+        write.sourceConnector,
+        write.sourceRecordId,
+        evidenceRefsJson,
+        now,
+      ]
+    );
+
+    await exec(
+      `INSERT INTO spine_timeline (
+         id, tenant_id, entity_canonical_id, entity_type, entity_version,
+         event_type, operation, actor_type, actor_id, actor_connector,
+         evidence_refs, correlation_id, payload, timestamp
+       ) VALUES (
+         $1, $2, $3, $4, $5,
+         $6, $7, $8, $9, $10,
+         $11, $12, $13, $14
+       )`,
+      [
+        crypto.randomUUID(),
+        write.tenantId,
+        write.canonicalId,
+        write.entityType,
+        version,
+        current ? "updated" : "created",
+        current ? "append" : "insert",
+        write.actor.type,
+        write.actor.id,
+        write.actor.connector,
+        evidenceRefsJson,
+        write.correlationId ?? null,
+        payloadJson,
+        now,
+      ]
+    );
+
+    await exec("COMMIT");
+    return {
+      id: inserted.rows[0]?.id as string,
+      canonicalId: write.canonicalId,
+      version,
+      deduplicated: false,
+    };
+  } catch (err) {
+    await exec("ROLLBACK").catch(() => undefined);
+    throw err;
+  }
+}
+
+/**
+ * Pooled canonical writer bound to the Hyperdrive → Neon connection.
+ * Inject into governed write paths (host execution reconciliation, etc.).
+ * Returns null-unusable-env semantics at call sites: no binding = fail closed.
+ */
+export function createCanonicalSpineWriter(
+  hyperdrive: HyperdriveLike
+): (write: CanonicalEntityWrite) => Promise<CanonicalWriteResult> {
+  return (write) =>
+    withClient(hyperdrive, async (client) =>
+      writeCanonicalEntity(
+        async <T = Record<string, unknown>>(text: string, params?: unknown[]) => {
+          const result = await client.query(text, params as never);
+          return { rows: result.rows as T[] };
+        },
+        write
+      )
+    );
+}
+
 export interface SpinePostgresProbe {
   healthy: boolean;
   latencyMs: number;

@@ -508,6 +508,15 @@ DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 [env.prod.ai]
 binding = "AI"
 
+# ─── Hyperdrive — pooled TCP to the Neon Business Context Spine ───
+# Canonical write/read authority for prod. env.test is intentionally unbound:
+# the test environment must not write the prod canonical pool, and governed
+# reconciliation paths fail closed (canonical_spine_unbound) rather than
+# falling back to D1-only writes.
+[[env.prod.hyperdrive]]
+binding = "HYPERDRIVE"
+id = "61b606441e3946b59c8861154a315573"
+
 # Secrets Store Secrets for prod
 
 
