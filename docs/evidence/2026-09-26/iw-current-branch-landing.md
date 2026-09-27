@@ -61,11 +61,11 @@ agent-facing MCP surface — consistent with the frozen MCP estate rule.
 
 ## Required validation
 
-- Proof: `pnpm run typecheck` — result recorded below when complete.
-- Proof: `node scripts/check-commit-proof.mjs HEAD` — result recorded
-  below.
-- Proof: secret-pattern scan of `git diff c8245083..HEAD` added lines —
-  3 benign assignments (verified above), 0 literal secrets.
+- Proof: `pnpm run typecheck` (full monorepo, 61 tasks) — `@integratewise/twin-local` failed with 7 AI SDK v7 API-drift errors; fixed in `9558c748` (`maxOutputTokens`, `stopWhen: isStepCount(10)`, unused-`@ts-expect-error` removal) and now clean. `@integratewise/spine-schema` fails with 23 errors — all in test files, all pre-existing on `main` (verified: `git diff origin/main..HEAD -- packages/spine-schema` is a type-neutral 1-line email swap), so 0 new errors; disclosed as the honest baseline, not fixed here. Remaining 42 of 45 reachable tasks pass; ~16 packages skipped as dependents of the failing spine-schema.
+- Proof: `pnpm exec vitest run src/catalog.test.ts` (twin-local) — 2/2 pass.
+- Proof: `node scripts/check-commit-proof.mjs HEAD` — clean (2 verification entries) after the sibling fix commit.
+- Proof: `node scripts/check-commit-proof.mjs fa9ac445` — invalid: subject lacks conventional prefix ("Commit"), no Proof entries, missing Boundary — repaired by rewording `fa9ac445` to the conventional commit below (amend + force-with-lease; branch matches only its own `origin/iw-current`; root `main` untouched).
+- Proof: secret-pattern scan of `git diff c8245083..fa9ac445` added lines (7457 insertions) — 3 benign assignments (dev-only JWT-signing script read, Hyperdrive binding type + runtime-injected shape), 0 literal secrets; `.env.local` not committed.
 - Boundary: no deployment performed (Customer Zero / Controlled Beta;
   deployment is a separate authorized step). Root `main` untouched. The
   Hyperdrive binding in `services/gateway/wrangler.toml` references

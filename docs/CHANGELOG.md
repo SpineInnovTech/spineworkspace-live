@@ -43,11 +43,21 @@ architecture decisions
     benign assignments (dev-only JWT-signing script read, Hyperdrive
     binding type + runtime-injected shape), 0 literal secrets;
     `.env.local` not committed.
-  - Proof: `pnpm run typecheck` — recorded in
-    `docs/evidence/2026-09-26/iw-current-branch-landing.md` (L2 tip
-    commit; result updated there on completion).
-  - Proof: `node scripts/check-commit-proof.mjs HEAD` — clean after
-    reword.
+  - Proof: `pnpm run typecheck` (full monorepo, 61 tasks) — twin-local AI
+    SDK v7 API drift (7 errors) fixed in `9558c748` and now clean;
+    spine-schema has 23 errors, all in test files, all pre-existing on
+    `main` (verified: the branch's spine-schema diff is a type-neutral
+    1-line email swap), so 0 new errors — disclosed as the honest
+    baseline, not fixed here. Details in the evidence artifact.
+  - Proof: `pnpm exec vitest run src/catalog.test.ts` (twin-local) —
+    2/2 pass.
+  - Proof: `node scripts/check-commit-proof.mjs HEAD` — clean (2
+    verification entries).
+  - Proof: `node scripts/check-commit-proof.mjs fa9ac445` — invalid
+    ("Commit" placeholder, no Proof, no Boundary); repaired by rewording
+    that commit to the conventional commit below (amend/rebase +
+    force-with-lease; branch matches only its own `origin/iw-current`;
+    root `main` untouched).
   - Boundary: no deployment performed; deployment is a separate
     authorized step. Hyperdrive binding runtime behavior not proven by
     this change. R2 (documents) and Containers (sandboxes) substrate
