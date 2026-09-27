@@ -542,18 +542,24 @@ Recorded because they need an answer from someone, not a code change from anyone
 
 ## G-16 · `fetch_secret_refs` adapter identity is caller-supplied, not claim-bound — **MEDIUM**
 
-`fetch_secret_refs` (internal, Infisical-backed) hardening on `devin/host-tenant-binding`
-enforces host/internal identity, registered-adapter lookup, declared-refs
-containment, server-derived environment, executable-state + unexpired package
-binding, and denial audit. One residual remains: **`adapter_id` is input, not a
-bound claim** — a host principal could name a different registered adapter.
+**Current enforcement (live-proven):** caller role + tenant + package target +
+requested adapter + declared ref set + executable package state + server-derived
+environment.
 
-**Fix:** issue the host adapter identity in the exchanged host principal (e.g.
-`host_adapter` claim at `exchangeAccessKey` mint time, derived from the key's
-`iw-host-<adapter>` name convention or a key→adapter binding record), forward it
-in the connector actor context, and fail closed on `actor.host_adapter !==
-input.adapter_id`. Until then the adapter gate authenticates the request shape,
-not the host's immutable identity.
+**Remaining:** the authenticated host identity is not yet cryptographically
+bound to one adapter identity; `adapter_id` is still caller-supplied and
+validated only against the package and adapter registry.
+
+**Fix:**
+1. Add `host_adapter` to the access-key / exchange claim contract.
+2. Resolve it server-side in gateway principal normalization.
+3. Forward it through the trusted gateway-to-connector assertion/context.
+4. Require `actor.host_adapter === input.adapter_id === package.adapter_target`.
+5. Remove any fallback that permits adapter selection from request input.
+6. Add permit and mismatch-denial tests.
+7. Re-run the deployed proof with a valid host attempting a second registered
+   adapter's reference.
 
 **Residual also disclosed:** `fetch_secret_refs` returns raw vault material;
-prefer brokered/short-lived provider credentials when the provider supports them.
+prefer brokered/short-lived provider credentials when the provider supports
+them.
