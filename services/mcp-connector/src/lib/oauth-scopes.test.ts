@@ -30,21 +30,35 @@ const ALL_BRIDGE_TOOLS = [
   "get_action_plan",
   "approve_action",
   "store_in_spine",
+  // ADR-2026-09-27-01: five public projection readers
+  "get_goals",
+  "get_kpis",
+  "get_signals",
+  "get_work",
+  "get_evidence",
+  // ADR-2026-09-27-02: BC-depth + governed change-analysis reads
+  "get_business_context",
+  "get_context_continuity",
+  "get_entity_detail",
+  "get_change_impact",
+  "get_impact_summary",
+  // Internal/elevated
   "project_context",
   "relay_state",
   "handoff_agent",
   "delegate_action",
+  "fetch_secret_refs",
 ];
 
 const PUBLIC_PROFILES = ["chatgpt", "claude", "perplexity"] as const;
 
 describe("Continuity Bridge distribution profiles", () => {
-  it("publishes exactly the 19 semantic Spine tools", () => {
-    expect(PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS).toHaveLength(19);
+  it("publishes exactly the 29 ratified semantic Spine tools (ADR-2026-09-27-02)", () => {
+    expect(PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS).toHaveLength(29);
     expect(PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS.map((tool) => tool.name)).toEqual(
-      ALL_BRIDGE_TOOLS.slice(0, 19)
+      ALL_BRIDGE_TOOLS.slice(0, 29)
     );
-    expect(INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS).toHaveLength(4);
+    expect(INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS).toHaveLength(5);
   });
 
   it("exposes exactly nine public tools for each marketplace profile", () => {
@@ -60,7 +74,7 @@ describe("Continuity Bridge distribution profiles", () => {
     }
   });
 
-  it("keeps internal profile access to all 23 canonical bridge tools", () => {
+  it("keeps internal profile access to all canonical bridge tools", () => {
     const tools = toolsForDistributionProfile(
       "internal",
       ALL_BRIDGE_TOOLS.map((name) => ({ name }))

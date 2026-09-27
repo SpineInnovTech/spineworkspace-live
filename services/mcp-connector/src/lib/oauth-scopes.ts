@@ -62,6 +62,10 @@ const CONTINUITY_BRIDGE_SCOPE_MAP: Record<string, string[]> = {
   relay_state: ["context:share"],
   handoff_agent: ["context:share"],
   delegate_action: ["continuity:write"],
+  // Internal-only host capability — the "internal" scope is assigned by the
+  // Gateway-forwarded trusted channel for host/internal actors, never by a
+  // public OAuth grant. The dispatch role gate still runs on top.
+  fetch_secret_refs: ["internal"],
 };
 
 const UNSCOPED_BRIDGE_READ_TOOLS = new Set([

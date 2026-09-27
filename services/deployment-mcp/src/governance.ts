@@ -2,15 +2,29 @@
  * Governance pre-check — "No consequential capability invocation may bypass
  * Governance." Deployment is consequential by definition; rollback and any
  * production deployment are approval-class.
+ *
+ * The decision outcome union is owned by the Capability Fabric
+ * (packages/capability) — this seam consumes it and normalizes
+ * non-allowed/non-approval outcomes to blocked (this boundary has no
+ * bounded-delegation machinery).
  */
 
-export type GovernanceOutcome = "allowed" | "approval_required" | "blocked";
+import type { GovernanceDecisionOutcome } from "@integratewise/capability";
 
 export interface GovernanceDecision {
-  outcome: GovernanceOutcome;
+  /** Canonical union member — normalized to allowed/approval_required/blocked at this seam. */
+  outcome: GovernanceDecisionOutcome;
   reason: string;
   approvalToken?: string;
 }
+
+const CANONICAL_OUTCOMES: readonly string[] = [
+  "allowed",
+  "denied",
+  "approval_required",
+  "bounded_delegation",
+  "blocked",
+];
 
 interface EnvLike {
   GOVERN?: Fetcher;
@@ -69,10 +83,15 @@ export async function resolveGovernance(
       approvalToken?: string;
     };
     const outcome = body.outcome;
-    if (outcome !== "allowed" && outcome !== "approval_required" && outcome !== "blocked") {
+    if (!CANONICAL_OUTCOMES.includes(outcome as GovernanceDecisionOutcome)) {
       return { outcome: "blocked", reason: "govern returned unknown outcome" };
     }
-    return { outcome, reason: body.reason ?? "", approvalToken: body.approvalToken };
+    // Capability Fabric owns the full union; this boundary normalizes
+    // denied/bounded_delegation to blocked (fail-closed at the seam).
+    if (outcome === "denied" || outcome === "bounded_delegation") {
+      return { outcome: "blocked", reason: body.reason ?? `govern outcome: ${outcome}` };
+    }
+    return { outcome: outcome as GovernanceDecisionOutcome, reason: body.reason ?? "", approvalToken: body.approvalToken };
   } catch (e: any) {
     return { outcome: "blocked", reason: `govern unreachable: ${String(e?.message ?? e)}` };
   }

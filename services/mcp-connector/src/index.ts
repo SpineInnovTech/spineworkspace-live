@@ -453,6 +453,11 @@ app.get("/health", (c) => {
         "get_signals",
         "get_work",
         "get_evidence",
+        "get_business_context",
+        "get_context_continuity",
+        "get_entity_detail",
+        "get_change_impact",
+        "get_impact_summary",
       ],
     },
   });

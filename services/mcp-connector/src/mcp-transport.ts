@@ -74,10 +74,11 @@ export async function handleMcpRequest(request: Request, server: Server): Promis
     transport.onmessage(body);
   }
 
-  // Poll for response (max 2s)
-  for (let i = 0; i < 200; i++) {
+  // Poll for response — bounded but generous enough for tool dispatch that
+  // performs real egress (vault reads, service calls) on cold starts.
+  for (let i = 0; i < 250; i++) {
     if (responseMsg) break;
-    await new Promise((r) => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 100));
   }
 
   if (!responseMsg) {

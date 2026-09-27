@@ -374,6 +374,15 @@ function limitStream(
   });
 }
 
+/** Secrets Store bindings resolve as {get()} objects, not strings — unwrap. */
+async function resolveSecretString(raw: unknown): Promise<string> {
+  if (typeof raw === "string") return raw;
+  if (raw && typeof (raw as { get?: unknown }).get === "function") {
+    return (raw as { get(): Promise<string> }).get();
+  }
+  return "";
+}
+
 function createForwardRequest(
   url: string,
   request: Request,
@@ -724,7 +733,7 @@ function routeAgentRuntimeRequest(request: Request, env: Env): Promise<Response>
  * gateway must NOT forward client-supplied identity without having verified
  * the JWT (this handler is reached only post-auth).
  */
-function routeContinuityRequest(request: Request, env: Env): Promise<Response> {
+async function routeContinuityRequest(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   let rewrittenPath = url.pathname;
   if (rewrittenPath.startsWith("/api/v1/continuity/")) {
@@ -741,9 +750,12 @@ function routeContinuityRequest(request: Request, env: Env): Promise<Response> {
   // Strip client-forged internal markers, then assert Gateway authority.
   internalHeaders.delete("cf-worker");
   internalHeaders.delete("x-iw-gateway-auth");
-  if (env.GATEWAY_CONNECTOR_AUTH_SECRET) {
-    internalHeaders.set("cf-worker", "integratewise-gateway");
-    internalHeaders.set("x-iw-gateway-auth", env.GATEWAY_CONNECTOR_AUTH_SECRET);
+  {
+    const gwAuth = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
+    if (gwAuth) {
+      internalHeaders.set("cf-worker", "integratewise-gateway");
+      internalHeaders.set("x-iw-gateway-auth", gwAuth);
+    }
   }
   const rewrittenUrl = new URL(request.url);
   rewrittenUrl.pathname = rewrittenPath;
@@ -1005,21 +1017,24 @@ function routeConnectorSyncStatusRequest(
   return fallbackConnectorSyncStatus(env, tenantId, provider);
 }
 
-function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
+async function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
   // Strip any client-supplied internal markers. The connector trusts resolved
   // tenant/user headers only when this private service assertion is present.
   const internalHeaders = new Headers(request.headers);
   internalHeaders.delete("cf-worker");
   internalHeaders.delete("x-iw-gateway-auth");
-  if (env.GATEWAY_CONNECTOR_AUTH_SECRET) {
-    internalHeaders.set("cf-worker", "integratewise-gateway");
-    internalHeaders.set("x-iw-gateway-auth", env.GATEWAY_CONNECTOR_AUTH_SECRET);
+  {
+    const gwAuth = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
+    if (gwAuth) {
+      internalHeaders.set("cf-worker", "integratewise-gateway");
+      internalHeaders.set("x-iw-gateway-auth", gwAuth);
+    }
   }
   request = createForwardRequest(request.url, request, internalHeaders);
 
   const url = new URL(request.url);
   let rewrittenPath = url.pathname;
-  let rewrittenMethod = request.method;
+  const rewrittenMethod = request.method;
   const isContinuityBridge =
     rewrittenPath === "/api/v1/spine-network" ||
     rewrittenPath.startsWith("/api/v1/spine-network/") ||
@@ -2181,16 +2196,21 @@ const handler = {
         const isCzPrincipal =
           isCustomerZeroEmail(user.email, { domain: env.CUSTOMER_ZERO_DOMAIN }) ||
           descopePrincipal.tenantId === CUSTOMER_ZERO_TENANT_ID;
+        const isHostPrincipal =
+          !user.email && descopePrincipal.roles?.includes("host");
         if (isCzPrincipal) {
           await ensureCustomerZeroMembership(env, user.email, user.id, {
             tenantId: descopePrincipal.tenantId,
           });
-          const cz = resolveCustomerZeroProfile(user.email);
+          // Host access keys (no email) are a distinct identity class — they
+          // get CZ tenant membership for scope, but never the human CZ
+          // profile role (a runtime credential must not resolve to admin).
+          const cz = isHostPrincipal ? null : resolveCustomerZeroProfile(user.email);
           profile = {
-            tenant_id: cz.tenant_id as any,
-            org_id: cz.org_id as any,
-            team_id: cz.team_id as any,
-            role: cz.role,
+            tenant_id: CUSTOMER_ZERO_TENANT_ID as any,
+            org_id: "org-iw-customer-zero" as any,
+            team_id: cz?.team_id as any,
+            role: isHostPrincipal ? "host" : cz!.role,
           };
         } else {
           profile = await fetchProfileByEmail(user.email, env);
@@ -2421,9 +2441,12 @@ const handler = {
 
         const internalHeaders = new Headers(enrichedHeaders);
         internalHeaders.set("Content-Type", "application/json");
-        if (env.GATEWAY_CONNECTOR_AUTH_SECRET) {
-          internalHeaders.set("cf-worker", "integratewise-gateway");
-          internalHeaders.set("x-iw-gateway-auth", env.GATEWAY_CONNECTOR_AUTH_SECRET);
+        {
+          const gwAuth = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
+          if (gwAuth) {
+            internalHeaders.set("cf-worker", "integratewise-gateway");
+            internalHeaders.set("x-iw-gateway-auth", gwAuth);
+          }
         }
 
         const rewrittenRequest = new Request(rewrittenUrl.toString(), {
@@ -2467,9 +2490,12 @@ const handler = {
 
         const internalHeaders = new Headers(enrichedHeaders);
         internalHeaders.set("Content-Type", "application/json");
-        if (env.GATEWAY_CONNECTOR_AUTH_SECRET) {
-          internalHeaders.set("cf-worker", "integratewise-gateway");
-          internalHeaders.set("x-iw-gateway-auth", env.GATEWAY_CONNECTOR_AUTH_SECRET);
+        {
+          const gwAuth = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
+          if (gwAuth) {
+            internalHeaders.set("cf-worker", "integratewise-gateway");
+            internalHeaders.set("x-iw-gateway-auth", gwAuth);
+          }
         }
 
         const rewrittenRequest = new Request(rewrittenUrl.toString(), {
@@ -2544,6 +2570,53 @@ const handler = {
     // Host Execution Route (managed connection + authorized host executor +
     // host-supported capability + policy) into a handoff package the host
     // pulls, claims, executes, and reports outcomes against.
+    //
+    // Host tool-call facade: hosts (access-key principals, role "host") call
+    // governed connector tools through this ingress. The enriched request
+    // already carries the resolved host identity; the connector trusts it
+    // only via the private Gateway assertion. Public MCP stays OAuth-only.
+    if (url.pathname === "/api/v1/handoff/tools/call" && request.method === "POST") {
+      const toolBody = (await enrichedRequest.clone().json().catch(() => null)) as
+        | { name?: string; arguments?: Record<string, unknown> }
+        | null;
+      if (!toolBody?.name || typeof toolBody.name !== "string") {
+        return new Response(JSON.stringify({ error: "tools/call requires {name, arguments}" }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      // Forward to the MCP connector's root JSON-RPC endpoint over the
+      // trusted service-binding channel. Headers are rebuilt explicitly —
+      // never inherited from the incoming request stream.
+      const toolHeaders = new Headers();
+      toolHeaders.set("content-type", "application/json");
+      toolHeaders.set("accept", "application/json");
+      toolHeaders.set("x-tenant-id", tenantId);
+      toolHeaders.set("x-user-id", user.id);
+      toolHeaders.set("x-user-role", profile?.role || "member");
+      {
+        const gwAuth = await resolveSecretString(env.GATEWAY_CONNECTOR_AUTH_SECRET);
+        if (gwAuth) {
+          toolHeaders.set("cf-worker", "integratewise-gateway");
+          toolHeaders.set("x-iw-gateway-auth", gwAuth);
+        }
+      }
+      const toolResponse = await env.MCP_CONNECTOR.fetch("https://mcp.internal/", {
+        method: "POST",
+        headers: toolHeaders,
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: `host-tools-${crypto.randomUUID()}`,
+          method: "tools/call",
+          params: { name: toolBody.name, arguments: toolBody.arguments ?? {} },
+        }),
+      } as RequestInit);
+      const corsTool = new Response(toolResponse.body, toolResponse);
+      corsTool.headers.set("Access-Control-Allow-Origin", corsOrigin);
+      corsTool.headers.set("Access-Control-Allow-Credentials", "true");
+      corsTool.headers.set("Vary", "Origin");
+      return corsTool;
+    }
     if (url.pathname.startsWith("/api/v1/handoff")) {
       const hostExecutionResponse = await routeHostExecutionRequest(enrichedRequest, env, {
         tenantId,

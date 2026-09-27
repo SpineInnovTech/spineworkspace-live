@@ -24,6 +24,8 @@ import type {
 import { workbenchSurfaceForEntity } from "@integratewise/types";
 import type { Bindings, Log } from "./handlers/tools";
 import { proposeMemory } from "./handlers/tools";
+import { adapterSecretRefs, isKnownAdapter, resolveSecretRefs } from "./infisical";
+import hostAdaptersConfig from "../../../config/hosts/host-adapters.json";
 import { semanticSearch, signalList } from "./handlers/spine-tools";
 import {
   filterContinuityBridgeToolsByScope,
@@ -492,6 +494,109 @@ export const PUBLIC_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
       type: "object",
       properties: {
         evidence: { type: "array", items: { type: "object" } },
+        count: { type: "integer" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  // ── Business Context depth + change-analysis reads (ADR-2026-09-27-02) ──
+  defineTool({
+    name: "get_business_context",
+    description:
+      "Get the full Business Context bundle — org profile, goals, KPIs, priorities, departments, products, active work, and live signals — in one governed read.",
+    properties: { limit_per_class: { type: "integer", minimum: 1, maximum: 50 } },
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        profile: { type: "object" },
+        goals: { type: "array", items: { type: "object" } },
+        kpis: { type: "array", items: { type: "object" } },
+        priorities: { type: "array", items: { type: "object" } },
+        departments: { type: "array", items: { type: "object" } },
+        products: { type: "array", items: { type: "object" } },
+        active_work: { type: "array", items: { type: "object" } },
+        live_signals: { type: "array", items: { type: "object" } },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_context_continuity",
+    description:
+      "Get context continuity for the actor's work context: the original context snapshot, materialized changes since, and what matters most right now — the baseline → delta → salience triad.",
+    properties: {
+      since: { type: "string", description: "ISO timestamp; changes after this are reported (default: last 24h)" },
+      limit: { type: "integer", minimum: 1, maximum: 50 },
+    },
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        current_context: { type: "object" },
+        original_snapshot: { type: "object" },
+        changes: { type: "array", items: { type: "object" } },
+        matters_most: { type: "array", items: { type: "object" } },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_entity_detail",
+    description:
+      "Get the full attribute/property map for a canonical entity plus its relationship edges and provenance — deeper than get_related.",
+    properties: {
+      entity_id: { type: "string" },
+    },
+    required: ["entity_id"],
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        entity: { type: "object" },
+        links_out: { type: "array", items: { type: "object" } },
+        links_in: { type: "array", items: { type: "object" } },
+        relationships: { type: "array", items: { type: "object" } },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_change_impact",
+    description:
+      "Get the governed impact assessment for a change or entity: the key effect, affected entities/KPIs/work, direction (positive | negative | neutral), magnitude when assessed, and evidence references.",
+    properties: {
+      entity_id: { type: "string", description: "Entity or change id to assess" },
+      change_id: { type: "string" },
+    },
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        subject: { type: "object" },
+        affected_entities: { type: "array", items: { type: "object" } },
+        direction: { type: "string" },
+        magnitude: { type: "string" },
+        assessed: { type: "boolean" },
+        signals: { type: "array", items: { type: "object" } },
+        evidence_refs: { type: "array", items: { type: "string" } },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "get_impact_summary",
+    description:
+      "Get ranked impact analysis across the active window: what changed that actually matters, which direction each change is moving, and severity — ordered by effect on goals, KPIs, and work.",
+    properties: {
+      window_hours: { type: "integer", minimum: 1, maximum: 720 },
+      limit: { type: "integer", minimum: 1, maximum: 50 },
+    },
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        impacts: { type: "array", items: { type: "object" } },
         count: { type: "integer" },
       },
       additionalProperties: false,
@@ -978,6 +1083,28 @@ export const INTERNAL_CONTINUITY_BRIDGE_TOOL_DEFINITIONS: Tool[] = [
         boundary: { type: "object" },
         projection: { type: "object" },
         delivery: { type: "string" },
+      },
+      additionalProperties: false,
+    },
+  }),
+  defineTool({
+    name: "fetch_secret_refs",
+    description:
+      "Resolve declared host secret refs into live values from the Infisical vault. Internal host-identity only: refs must belong to the named adapter's requiredSecretRefs, environment is server-derived, and a governed execution package (tenant-matched, adapter-targeted, executable-state, unexpired) is REQUIRED. Values never reach the public surface.",
+    properties: {
+      refs: { type: "array", items: { type: "string" }, description: "Secret refs — each must be declared in the named adapter's requiredSecretRefs" },
+      adapter_id: { type: "string", description: "The host adapter these refs belong to" },
+      package_id: { type: "string", description: "REQUIRED governed execution package binding this fetch (purpose binding)" },
+    },
+    required: ["refs", "adapter_id", "package_id"],
+    annotations: READ_ONLY,
+    outputSchema: {
+      type: "object",
+      properties: {
+        secrets: { type: "object" },
+        resolved: { type: "array", items: { type: "string" } },
+        missing: { type: "array", items: { type: "string" } },
+        refused: { type: "array", items: { type: "string" } },
       },
       additionalProperties: false,
     },
@@ -1952,6 +2079,172 @@ export async function dispatchBridgeTool(
         return { evidence: [], count: 0, message: "Query failed" };
       }
     }
+    // ── BC depth + change-analysis dispatch (ADR-2026-09-27-02) ──────────
+    case "get_business_context": {
+      const limit = Math.min(Number(rawArgs.limit_per_class) || 10, 50);
+      if (!env.DB) return { profile: {}, goals: [], kpis: [], priorities: [], departments: [], products: [], active_work: [], live_signals: [], message: "Database not available" };
+      const db = env.DB;
+      const fetchType = async (type: string, extraWhere = "", order = "updated_at DESC") => {
+        try {
+          const res = await db.prepare(
+            `SELECT id, name, status, data, updated_at FROM spine_entities WHERE tenant_id = ? AND entity_type = ?${extraWhere} ORDER BY ${order} LIMIT ?`
+          ).bind(actor.tenant_id, type, limit).all();
+          return (res.results || []).map((row: Record<string, unknown>) => ({
+            id: row.id, name: row.name, status: row.status,
+            data: typeof row.data === "string" ? JSON.parse(row.data) : row.data,
+            updated_at: row.updated_at,
+          }));
+        } catch { return []; }
+      };
+      const [profile, goals, kpis, priorities, departments, products, activeWork, liveSignals] = await Promise.all([
+        fetchType("account").then((r) => r[0] ?? {}),
+        fetchType("goal"),
+        fetchType("kpi"),
+        fetchType("priority"),
+        fetchType("department"),
+        fetchType("product"),
+        fetchType("work", " AND status IN ('active','in_progress','blocked','attention_required','open')"),
+        signalList({ tenant_id: actor.tenant_id, status: "all", limit }, env, log).then((r: any) => r.signals ?? []),
+      ]);
+      return { profile, goals, kpis, priorities, departments, products, active_work: activeWork, live_signals: liveSignals };
+    }
+    case "get_context_continuity": {
+      const limit = Math.min(Number(rawArgs.limit) || 20, 50);
+      const since = typeof rawArgs.since === "string" && rawArgs.since
+        ? rawArgs.since
+        : new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+      if (!env.DB) return { current_context: {}, original_snapshot: {}, changes: [], matters_most: [], message: "Database not available" };
+      try {
+        const currentCtx = await env.DB.prepare(
+          "SELECT * FROM active_work_context WHERE tenant_id = ? ORDER BY updated_at DESC LIMIT 1"
+        ).bind(actor.tenant_id).first().catch(() => null);
+        const checkpoint = await env.DB.prepare(
+          "SELECT * FROM continuity_checkpoints WHERE tenant_id = ? ORDER BY checkpoint_at DESC LIMIT 1"
+        ).bind(actor.tenant_id).first().catch(() => null);
+        const changesRes = await env.DB.prepare(
+          "SELECT id, entity_type, name, status, updated_at, created_at FROM spine_entities WHERE tenant_id = ? AND updated_at > ? ORDER BY updated_at DESC LIMIT ?"
+        ).bind(actor.tenant_id, since, limit).all();
+        const mattersRes = await env.DB.prepare(
+          `SELECT id, entity_type, name, status, updated_at FROM spine_entities
+             WHERE tenant_id = ? AND (entity_type = 'signal' OR entity_type = 'goal' OR entity_type = 'kpi'
+               OR (entity_type = 'work' AND status IN ('blocked','attention_required')))
+             ORDER BY updated_at DESC LIMIT ?`
+        ).bind(actor.tenant_id, limit).all();
+        return {
+          current_context: currentCtx ?? {},
+          original_snapshot: checkpoint ?? {},
+          changes: changesRes.results ?? [],
+          matters_most: mattersRes.results ?? [],
+          since,
+        };
+      } catch (err) {
+        log.warn("get_context_continuity failed", { error: String(err) });
+        return { current_context: {}, original_snapshot: {}, changes: [], matters_most: [], message: "Query failed" };
+      }
+    }
+    case "get_entity_detail": {
+      const entityId = String(rawArgs.entity_id ?? "");
+      if (!entityId) return { entity: {}, links_out: [], links_in: [], relationships: [], message: "entity_id required" };
+      if (!env.DB) return { entity: {}, links_out: [], links_in: [], relationships: [], message: "Database not available" };
+      try {
+        const entity = await env.DB.prepare(
+          "SELECT * FROM spine_entities WHERE tenant_id = ? AND id = ?"
+        ).bind(actor.tenant_id, entityId).first();
+        if (!entity) return { entity: {}, links_out: [], links_in: [], relationships: [], message: "Entity not found" };
+        const [linksOut, linksIn, rels] = await Promise.all([
+          env.DB.prepare("SELECT * FROM spine_entity_links WHERE tenant_id = ? AND from_entity_id = ?").bind(actor.tenant_id, entityId).all().catch(() => ({ results: [] })),
+          env.DB.prepare("SELECT * FROM spine_entity_links WHERE tenant_id = ? AND to_entity_id = ?").bind(actor.tenant_id, entityId).all().catch(() => ({ results: [] })),
+          env.DB.prepare("SELECT * FROM entity_relationships WHERE tenant_id = ? AND (from_entity_id = ? OR to_entity_id = ?)").bind(actor.tenant_id, entityId, entityId).all().catch(() => ({ results: [] })),
+        ]);
+        if (entity.data && typeof entity.data === "string") {
+          try { (entity as Record<string, unknown>).data = JSON.parse(entity.data as string); } catch { /* keep raw */ }
+        }
+        return { entity, links_out: linksOut.results ?? [], links_in: linksIn.results ?? [], relationships: rels.results ?? [] };
+      } catch (err) {
+        log.warn("get_entity_detail failed", { error: String(err) });
+        return { entity: {}, links_out: [], links_in: [], relationships: [], message: "Query failed" };
+      }
+    }
+    case "get_change_impact": {
+      const entityId = String(rawArgs.entity_id ?? rawArgs.change_id ?? "");
+      if (!entityId) return { subject: {}, affected_entities: [], direction: "unassessed", magnitude: "unassessed", assessed: false, signals: [], evidence_refs: [], message: "entity_id or change_id required" };
+      if (!env.DB) return { subject: {}, affected_entities: [], direction: "unassessed", magnitude: "unassessed", assessed: false, signals: [], evidence_refs: [], message: "Database not available" };
+      try {
+        const subject = await env.DB.prepare(
+          "SELECT id, entity_type, name, status, data, updated_at FROM spine_entities WHERE tenant_id = ? AND id = ?"
+        ).bind(actor.tenant_id, entityId).first();
+        const affected = await env.DB.prepare(
+          `SELECT DISTINCT e.id, e.entity_type, e.name, e.status, l.relationship_type
+             FROM spine_entity_links l JOIN spine_entities e
+               ON e.id = (CASE WHEN l.from_entity_id = ? THEN l.to_entity_id ELSE l.from_entity_id END)
+             WHERE l.tenant_id = ? AND (l.from_entity_id = ? OR l.to_entity_id = ?)`
+        ).bind(entityId, actor.tenant_id, entityId, entityId).all().catch(() => ({ results: [] }));
+        const signalRows = await env.DB.prepare(
+          "SELECT id, signal_type, payload, created_at FROM signals WHERE tenant_id = ? AND source_entity_id = ? ORDER BY created_at DESC LIMIT 20"
+        ).bind(actor.tenant_id, entityId).all().catch(() => ({ results: [] }));
+        const signals = (signalRows.results ?? []).map((s: Record<string, unknown>) => ({
+          ...s, payload: typeof s.payload === "string" ? JSON.parse(s.payload) : s.payload,
+        }));
+        // Direction is read from the recorded assessment, never invented —
+        // a signal/entity without a recorded direction is unassessed.
+        let direction = "unassessed", magnitude = "unassessed", assessed = false;
+        const candidate = [subject?.data, ...signals.map((s: Record<string, unknown>) => s.payload)]
+          .map((p) => (typeof p === "string" ? JSON.parse(p as string) : p) as Record<string, unknown>)
+          .find((p) => p && typeof p.direction === "string");
+        if (candidate?.direction) {
+          direction = String(candidate.direction);
+          magnitude = typeof candidate.magnitude === "string" ? candidate.magnitude : "unassessed";
+          assessed = true;
+        }
+        return {
+          subject: subject ?? {},
+          affected_entities: affected.results ?? [],
+          direction,
+          magnitude,
+          assessed,
+          signals,
+          evidence_refs: signals.map((s: Record<string, unknown>) => `signal:${s.id}`).slice(0, 10),
+        };
+      } catch (err) {
+        log.warn("get_change_impact failed", { error: String(err) });
+        return { subject: {}, affected_entities: [], direction: "unassessed", magnitude: "unassessed", assessed: false, signals: [], evidence_refs: [], message: "Query failed" };
+      }
+    }
+    case "get_impact_summary": {
+      const windowHours = Math.min(Number(rawArgs.window_hours) || 24, 720);
+      const limit = Math.min(Number(rawArgs.limit) || 20, 50);
+      const since = new Date(Date.now() - windowHours * 3600 * 1000).toISOString();
+      if (!env.DB) return { impacts: [], count: 0, message: "Database not available" };
+      try {
+        const signalsRes = await env.DB.prepare(
+          "SELECT id, signal_type, source_entity_id, payload, created_at FROM signals WHERE tenant_id = ? AND created_at > ? ORDER BY created_at DESC LIMIT ?"
+        ).bind(actor.tenant_id, since, limit).all();
+        const changesRes = await env.DB.prepare(
+          `SELECT id, entity_type, name, status, updated_at FROM spine_entities
+             WHERE tenant_id = ? AND updated_at > ? AND entity_type IN ('kpi','goal','work','signal')
+             ORDER BY updated_at DESC LIMIT ?`
+        ).bind(actor.tenant_id, since, limit).all();
+        const impacts = [
+          ...(signalsRes.results ?? []).map((s: Record<string, unknown>) => {
+            const payload = typeof s.payload === "string" ? JSON.parse(s.payload) : (s.payload ?? {});
+            return {
+              kind: "signal", id: s.id, entity: s.source_entity_id,
+              direction: payload.direction ?? "unassessed",
+              magnitude: payload.magnitude ?? "unassessed",
+              at: s.created_at, detail: payload,
+            };
+          }),
+          ...(changesRes.results ?? []).map((c: Record<string, unknown>) => ({
+            kind: "change", id: c.id, entity_type: c.entity_type, name: c.name,
+            direction: "unassessed", magnitude: "unassessed", at: c.updated_at,
+          })),
+        ].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, limit);
+        return { impacts, count: impacts.length, window_hours: windowHours, since };
+      } catch (err) {
+        log.warn("get_impact_summary failed", { error: String(err) });
+        return { impacts: [], count: 0, message: "Query failed" };
+      }
+    }
     case "store_in_spine": {
       const input = StoreSchema.parse(rawArgs);
 
@@ -2063,6 +2356,95 @@ export async function dispatchBridgeTool(
         env,
         log
       );
+    }
+    case "fetch_secret_refs": {
+      // Authorization chain — "internal" is a routing classification, not
+      // authority. A caller may resolve a ref only if ALL of these hold:
+      //   1. caller is a host-identity actor (role "host") — or an internal
+      //      service context;
+      //   2. the requested adapter_id is a real, registered adapter;
+      //   3. every requested ref ∈ that adapter's declared requiredSecretRefs;
+      //   4. when package_id is supplied, the package exists, belongs to the
+      //      caller's tenant, and targets this host adapter (purpose binding);
+      //   5. environment is server-derived (env.INFISICAL_ENV) — the caller
+      //      cannot select a different vault environment.
+      const input = z
+        .object({
+          refs: z.array(z.string().min(1).max(160)).min(1).max(50),
+          adapter_id: z.string().min(1).max(80),
+          package_id: z.string().min(1).max(200),
+        })
+        .strict()
+        .parse(rawArgs);
+
+      const auditDeny = async (reason: string) => {
+        if (!env.DB) return;
+        try {
+          // audit_logs(id, tenant_id, user_id, action, resource, detail, ip_address, created_at)
+          await env.DB.prepare(
+            `INSERT INTO audit_logs (id, tenant_id, user_id, action, resource, detail, ip_address, created_at)
+               VALUES (?, ?, ?, 'secret_ref_denied', ?, ?, NULL, ?)`
+          ).bind(
+            crypto.randomUUID(), actor.tenant_id, actor.user_id,
+            `adapter:${input.adapter_id}`,
+            JSON.stringify({ tool: "fetch_secret_refs", reason, adapter_id: input.adapter_id, refs: input.refs, package_id: input.package_id ?? null }),
+            new Date().toISOString()
+          ).run();
+        } catch { /* audit is best-effort; the denial stands regardless */ }
+      };
+
+      // 1. host or internal identity only
+      const isHost = actor.roles.includes("host");
+      const isInternal = actor.roles.includes("internal") || actor.scope === "internal";
+      if (!isHost && !isInternal) {
+        await auditDeny("caller_not_host_or_internal");
+        throw new Error("fetch_secret_refs requires a host or internal identity");
+      }
+
+      // 2. adapter must exist in the registry
+      if (!isKnownAdapter(hostAdaptersConfig, input.adapter_id)) {
+        await auditDeny("unknown_adapter");
+        throw new Error(`Unknown host adapter: ${input.adapter_id}`);
+      }
+
+      // 3. refs ⊆ the named adapter's declared requiredSecretRefs
+      const allowed = adapterSecretRefs(hostAdaptersConfig, input.adapter_id);
+      const undeclared = input.refs.filter((r) => !allowed.has(r));
+      if (undeclared.length) {
+        await auditDeny("refs_not_declared_for_adapter");
+        throw new Error(
+          `Refs not declared by adapter '${input.adapter_id}': ${undeclared.join(", ")}`
+        );
+      }
+
+      // 4. purpose binding — the fetch is only legitimate inside a governed,
+      //    tenant-owned, adapter-targeted, executable-state, unexpired package.
+      const EXECUTABLE = new Set(["APPROVED", "EXECUTING", "AWAITING_OUTCOME"]);
+      const pkg = env.DB
+        ? await env.DB.prepare(
+            `SELECT package_id, adapter_target, state, expires_at FROM handoff_packages
+               WHERE package_id = ? AND tenant_id = ?`
+          ).bind(input.package_id, actor.tenant_id).first().catch(() => null)
+        : null;
+      const target = String(pkg?.adapter_target ?? "").replace(/^host:/, "");
+      const expired = pkg?.expires_at ? new Date(String(pkg.expires_at)).getTime() < Date.now() : true;
+      if (!pkg || target !== input.adapter_id) {
+        await auditDeny("package_not_bound_to_adapter");
+        throw new Error(
+          `Package ${input.package_id} is not a governed execution targeting adapter '${input.adapter_id}'`
+        );
+      }
+      if (!EXECUTABLE.has(String(pkg.state))) {
+        await auditDeny("package_not_executable_state");
+        throw new Error(`Package ${input.package_id} is in non-executable state ${pkg.state}`);
+      }
+      if (expired) {
+        await auditDeny("package_expired");
+        throw new Error(`Package ${input.package_id} is expired`);
+      }
+
+      // 5. vault environment is server-derived — caller cannot pick prod/test.
+      return resolveSecretRefs(env, input.refs, allowed);
     }
     case "project_context":
       return projectExchange(env, actor, rawArgs, "CONTEXT_SHARE");

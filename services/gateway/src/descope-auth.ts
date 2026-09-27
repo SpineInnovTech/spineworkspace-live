@@ -66,7 +66,11 @@ export function mapDescopePrincipal(
     organizationId = "integratewise";
     // Do NOT auto-assign owner — only use roles the principal actually carries.
     // If Descope provides no roles, the principal gets no privileges.
-  } else if (domain && input.tenants?.length) {
+  } else if (input.tenants?.length) {
+    // The Descope `tenants` claim is the trusted membership binding — it is
+    // server-issued, not email-derived. This covers host access keys (canon 26:
+    // `dct`/tenants on the exchanged token, no email present) and federated
+    // users alike.
     const matched = input.tenants.find((rawTenant) => {
       if (!rawTenant) return false;
       const tenantIdCandidate = typeof rawTenant === "string" ? rawTenant : rawTenant.id;
@@ -78,6 +82,13 @@ export function mapDescopePrincipal(
         : matched?.id && matched.id.length > 0
           ? matched.id
           : "";
+    if (tenantId === "iw-customer-zero") organizationId = "integratewise";
+    // Host identity class (canon 26): a principal with no email carrying a
+    // tenant binding is a Descope access key — a runtime, not a human.
+    // "host" is an identity class, not a privilege: it is narrower than
+    // member on human surfaces and only gates host-scoped capabilities
+    // (e.g. fetch_secret_refs, whose adapter/package/tenant gates still run).
+    if (!email && tenantId && !roles.length) roles = ["host"];
     // No email-based tenant fabrication. If no trusted tenant binding exists,
     // tenantId stays empty — the AuthorityResolver will deny.
   }

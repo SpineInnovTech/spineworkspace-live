@@ -40,7 +40,17 @@ binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DescopeprojectId"
 
+# Infisical machine token — backs the internal fetch_secret_refs tool
+# (declared requiredSecretRefs only; values stay inside the host envelope).
+[[secrets_store_secrets]]
+binding = "INFISICAL_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "INFISICAL_TOKEN"
+
 [vars]
+INFISICAL_PROJECT_ID = "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031"
+INFISICAL_ENV = "prod"
+INFISICAL_SECRET_PATH = "/"
 ENVIRONMENT = "development"
 # Cloudflare Access OAuth for MCP
 CF_ACCESS_TEAM_DOMAIN = "integratewise.cloudflareaccess.com"
@@ -161,6 +171,19 @@ binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DescopeprojectId"
 
+# Infisical machine token for fetch_secret_refs (internal, adapter-scoped).
+[[env.test.secrets_store_secrets]]
+binding = "INFISICAL_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "INFISICAL_TOKEN"
+
+# Private assertion shared with the Gateway — authenticates forwarded actor
+# headers (x-tenant-id / x-user-id / x-user-role) on the trusted channel.
+[[env.test.secrets_store_secrets]]
+binding = "GATEWAY_CONNECTOR_AUTH_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "GATEWAY_CONNECTOR_AUTH_SECRET"
+
 # [[env.test.secrets_store_secrets]]
 # binding = "FORTRESS_DATABASE_URL"
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
@@ -230,6 +253,9 @@ DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 TENANT_ID = "iw-customer-zero"
 ORG_ID = "integratewise"
 CLIENT_ID = "mcp-connector-test"
+INFISICAL_PROJECT_ID = "6b21acb7-79c9-48bf-82e7-bf1a4dc9c031"
+INFISICAL_ENV = "prod"
+INFISICAL_SECRET_PATH = "/"
 
 [env.prod]
 name = "mcp-connector-prod"
