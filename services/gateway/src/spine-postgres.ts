@@ -244,7 +244,7 @@ export function createCanonicalSpineWriter(
     withClient(hyperdrive, async (client) =>
       writeCanonicalEntity(
         async <T = Record<string, unknown>>(text: string, params?: unknown[]) => {
-          const result = await client.query(text, params as never);
+          const result = await client.query(text, params);
           return { rows: result.rows as T[] };
         },
         write
