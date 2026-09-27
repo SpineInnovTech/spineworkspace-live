@@ -475,6 +475,14 @@ binding = "DB"
 database_name = "integratewise-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
+# ─── Hyperdrive — pooled TCP to the Neon TEST branch ───
+# Config: integratewise-neon-test → cz-test branch of iw-evolutional-memory.
+# Isolated from the prod canonical pool (env.prod binds integratewise-neon)
+# per storage doctrine: test and prod never share canonical pools.
+[[env.test.hyperdrive]]
+binding = "HYPERDRIVE"
+id = "0a275ba61e2647efa1a47fd23dc96a35"
+
 # ═══════════════════════════════════════════════
 # PROD ENVIRONMENT
 # Deploy: wrangler deploy --env=prod
@@ -507,6 +515,14 @@ DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 # AI binding
 [env.prod.ai]
 binding = "AI"
+
+# ─── Hyperdrive — pooled TCP to the Neon Business Context Spine ───
+# Canonical write/read authority for prod (integratewise-neon). env.test binds
+# a separate isolated pool (integratewise-neon-test → cz-test branch) — test
+# and prod never share canonical pools.
+[[env.prod.hyperdrive]]
+binding = "HYPERDRIVE"
+id = "61b606441e3946b59c8861154a315573"
 
 # Secrets Store Secrets for prod
 

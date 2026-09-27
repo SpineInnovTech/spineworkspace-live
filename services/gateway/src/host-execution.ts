@@ -28,6 +28,7 @@ import {
   type ActivatedWorkbenchRuntimeEvidence,
 } from "./workbench-capabilities";
 import { safeParseJson } from "@integratewise/types";
+import { createCanonicalSpineWriter, type HyperdriveLike } from "./spine-postgres";
 
 export interface HostExecutionActor {
   tenantId: string;
@@ -37,6 +38,8 @@ export interface HostExecutionActor {
 
 export interface HostExecutionEnv {
   DB?: D1Database;
+  /** Pooled Neon Business Context Spine — canonical write authority. */
+  HYPERDRIVE?: HyperdriveLike;
 }
 
 type HandoffState =
@@ -482,6 +485,7 @@ async function handleOutcome(
   // the package was bound to. Handoff COMPLETED ≠ work resolved; the finding
   // determines what the Work means next.
   const evidenceEntityId = await reconcileIntoSpine(
+    env,
     db,
     actor.tenantId,
     pkg,
@@ -521,12 +525,17 @@ async function handleOutcome(
  *
  *   outcome → execution_evidence entity → update bound work entity
  *
+ * CANONICAL AUTHORITY: reconciled Work/evidence state is committed to Neon
+ * (Hyperdrive → spine_entities + spine_timeline) FIRST. The D1 rows are
+ * EDGE_PROJECTION_WRITE serving copies — best-effort, never the truth.
+ * If no canonical pool is bound, this fails closed: no D1-only write that
+ * would masquerade as canonical state.
+ *
  * The evidence entity is append-only and keyed deterministically by handoff
- * package, so an idempotent retry cannot duplicate it. The work entity is
- * mutated in place — status, finding, evidence refs, last execution — the
- * projection layer reads the same entity the Workbench renders.
+ * package, so an idempotent retry cannot duplicate it.
  */
 async function reconcileIntoSpine(
+  env: HostExecutionEnv,
   db: D1Database,
   tenantId: string,
   pkg: { package_id: string; adapter_target?: string; payload_json?: string },
@@ -566,56 +575,35 @@ async function reconcileIntoSpine(
       outcome_ref: outcomeRef,
     };
 
-    const exists = await db
-      .prepare("SELECT id FROM spine_entities WHERE id = ?")
-      .bind(evidenceId)
-      .first();
-    if (!exists) {
-      await db
-        .prepare(
-          `INSERT INTO spine_entities
-             (id, tenant_id, entity_type, name, source, source_id, status, data, metadata, created_at, updated_at)
-           VALUES (?, ?, 'execution_evidence', ?, 'execution', ?, ?, ?, '{}', ?, ?)`
-        )
-        .bind(
-          evidenceId,
-          tenantId,
-          recon.evidence_label ||
-            `${payload?.action?.kind || "execution"} via ${host || "host"}`,
-          `evidence:${pkg.package_id}`,
-          evStatus,
-          JSON.stringify(evData),
-          now,
-          now
-        )
-        .run();
-    }
-
-    if (workRef) {
-      const work = await db
-        .prepare(
-          `SELECT id, status, data FROM spine_entities
-            WHERE tenant_id = ? AND entity_type = 'work' AND (id = ? OR source_id = ?)`
-        )
-        .bind(tenantId, workRef, workRef)
-        .first<{ id: string; status?: string; data?: string }>();
-      if (work) {
-        const data = safeParseJson(work.data) as Record<string, unknown>;
-        const refs = new Set<string>([
-          ...((data.evidence_refs as string[]) || []),
-          evidenceId,
-        ]);
-        const nextStatus =
-          recon.work_status ||
-          (status === "success"
-            ? "in_progress"
-            : status === "partial"
-              ? "attention_required"
-              : "blocked");
-        const nextData = {
-          ...data,
-          finding: recon.finding ?? data.finding ?? null,
-          evidence_refs: [...refs],
+    // ── Merge read (edge) ────────────────────────────────────────────────
+    // The merge is computed from the currently served entity state — the same
+    // state the Workbench projection renders. The canonical commit below is
+    // authoritative; this read only shapes the next payload.
+    const work = workRef
+      ? await db
+          .prepare(
+            `SELECT id, status, data FROM spine_entities
+              WHERE tenant_id = ? AND entity_type = 'work' AND (id = ? OR source_id = ?)`
+          )
+          .bind(tenantId, workRef, workRef)
+          .first<{ id: string; status?: string; data?: string }>()
+      : null;
+    const workData = work ? (safeParseJson(work.data) as Record<string, unknown>) : null;
+    const mergedRefs = workData
+      ? [...new Set<string>([...((workData.evidence_refs as string[]) || []), evidenceId])]
+      : [evidenceId];
+    const nextStatus =
+      recon.work_status ||
+      (status === "success"
+        ? "in_progress"
+        : status === "partial"
+          ? "attention_required"
+          : "blocked");
+    const nextData: Record<string, unknown> | null = workData
+      ? {
+          ...workData,
+          finding: recon.finding ?? workData.finding ?? null,
+          evidence_refs: mergedRefs,
           last_execution: {
             handoff_id: pkg.package_id,
             status,
@@ -623,12 +611,114 @@ async function reconcileIntoSpine(
             observed_at: observedAt,
           },
           last_reconciled_at: now,
-        };
+        }
+      : null;
+
+    // ── CANONICAL WRITE — Neon via Hyperdrive is the governed authority ──
+    // Fails closed: without the pooled canonical binding there is no lawful
+    // place for reconciled truth — a D1-only write would masquerade as
+    // canonical state, so nothing is written and the failure is visible.
+    if (!env.HYPERDRIVE) {
+      console.error(
+        JSON.stringify({
+          level: "error",
+          code: "canonical_spine_unbound",
+          tenantId,
+          packageId: pkg.package_id,
+          detail:
+            "HYPERDRIVE binding missing — canonical reconciliation cannot commit to Neon; refusing D1-only write",
+        })
+      );
+      return null;
+    }
+    const writer = createCanonicalSpineWriter(env.HYPERDRIVE);
+    const evName =
+      recon.evidence_label ||
+      `${payload?.action?.kind || "execution"} via ${host || "host"}`;
+    await writer({
+      canonicalId: evidenceId,
+      entityType: "execution_evidence",
+      tenantId,
+      name: evName,
+      status: evStatus,
+      payload: evData,
+      canonicalFields: { name: evName, status: evStatus, host },
+      sourceConnector: "execution",
+      sourceRecordId: `evidence:${pkg.package_id}`,
+      evidenceRefs: [evidenceId],
+      actor: { type: "host_execution", id: pkg.package_id, connector: host },
+      correlationId: outcomeRef,
+    });
+    if (work && nextData) {
+      await writer({
+        canonicalId: work.id,
+        entityType: "work",
+        tenantId,
+        name:
+          (nextData.title as string) || (nextData.name as string) || work.id,
+        status: nextStatus,
+        payload: nextData,
+        canonicalFields: {
+          title: nextData.title ?? null,
+          status: nextStatus,
+          finding: nextData.finding ?? null,
+        },
+        sourceConnector: "execution",
+        sourceRecordId: workRef,
+        evidenceRefs: mergedRefs,
+        actor: { type: "host_execution", id: pkg.package_id, connector: host },
+        correlationId: outcomeRef,
+      });
+    }
+
+    // ── EDGE SERVING COPY — best-effort, non-fatal ───────────────────────
+    // EDGE_PROJECTION_WRITE: D1 spine_entities is the edge read model behind
+    // the projection fallback path, never the canonical truth. Failure here
+    // does not invalidate the canonical commit above.
+    try {
+      const exists = await db
+        .prepare("SELECT id FROM spine_entities WHERE id = ?")
+        .bind(evidenceId)
+        .first();
+      if (!exists) {
         await db
-          .prepare("UPDATE spine_entities SET status = ?, data = ?, updated_at = ? WHERE id = ?")
+          .prepare(
+            `/* EDGE_PROJECTION_WRITE */
+             INSERT INTO spine_entities
+               (id, tenant_id, entity_type, name, source, source_id, status, data, metadata, created_at, updated_at)
+             VALUES (?, ?, 'execution_evidence', ?, 'execution', ?, ?, ?, '{}', ?, ?)`
+          )
+          .bind(
+            evidenceId,
+            tenantId,
+            evName,
+            `evidence:${pkg.package_id}`,
+            evStatus,
+            JSON.stringify(evData),
+            now,
+            now
+          )
+          .run();
+      }
+      if (work && nextData) {
+        await db
+          .prepare(
+            `/* EDGE_PROJECTION_WRITE */
+             UPDATE spine_entities SET status = ?, data = ?, updated_at = ? WHERE id = ?`
+          )
           .bind(nextStatus, JSON.stringify(nextData), now, work.id)
           .run();
       }
+    } catch (edgeErr) {
+      console.warn(
+        JSON.stringify({
+          level: "warn",
+          code: "edge_projection_write_failed",
+          tenantId,
+          packageId: pkg.package_id,
+          error: edgeErr instanceof Error ? edgeErr.message : String(edgeErr),
+        })
+      );
     }
     return evidenceId;
   } catch (err) {

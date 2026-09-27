@@ -1,5 +1,20 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, beforeEach } from "vitest";
 import { routeHostExecutionRequest } from "./host-execution";
+
+// The canonical writer is the governed Neon path — mocked here so tests can
+// assert which records reached canonical commit vs the D1 edge copies.
+const canonicalWrites = vi.hoisted(() => [] as Record<string, unknown>[]);
+vi.mock("./spine-postgres", () => ({
+  createCanonicalSpineWriter: (hyperdrive: unknown) => {
+    if (!hyperdrive) return null;
+    return async (write: Record<string, unknown>) => {
+      canonicalWrites.push(write);
+      return { id: "uuid-mock", canonicalId: write.canonicalId, version: 1, deduplicated: false };
+    };
+  },
+}));
+
+const hyperdrive = { connectionString: "postgres://hyperdrive.local/db" };
 
 const actor = { tenantId: "tenant-cz", userId: "user-founder", role: "owner" };
 
@@ -191,6 +206,10 @@ function prepareRequest(body: unknown): Request {
 }
 
 describe("Host execution route", () => {
+  beforeEach(() => {
+    canonicalWrites.length = 0;
+  });
+
   it("auto-approves read-class capabilities resolved through a single managed host", async () => {
     const db = createDb({ integrations: managedIntegrations, connectedConnectors: connectedPermit });
     const res = await routeHostExecutionRequest(
@@ -369,7 +388,7 @@ describe("Host execution route", () => {
     });
   }
 
-  it("reconciles outcome into execution_evidence + Work entity", async () => {
+  it("reconciles outcome into canonical Spine + edge serving copies", async () => {
     const db = createDb({
       packages: [{ ...executingPackage }],
       entities: [{ ...workEntity }],
@@ -386,7 +405,7 @@ describe("Host execution route", () => {
           work_status: "attention_required",
         },
       }),
-      { DB: db },
+      { DB: db, HYPERDRIVE: hyperdrive },
       actor
     );
     expect(res?.status).toBe(200);
@@ -394,6 +413,20 @@ describe("Host execution route", () => {
     expect(body.package_state).toBe("COMPLETED");
     expect(body.evidence_entity).toMatch(/^ent_ev_/);
 
+    // CANONICAL — both entities committed to the Neon write contract,
+    // tenant-scoped, before any edge copy.
+    const evCanonical = canonicalWrites.find((w) => w.entityType === "execution_evidence");
+    expect(evCanonical).toBeTruthy();
+    expect(evCanonical!.tenantId).toBe("tenant-cz");
+    expect(evCanonical!.canonicalId).toBe(body.evidence_entity);
+    const workCanonical = canonicalWrites.find((w) => w.entityType === "work");
+    expect(workCanonical).toBeTruthy();
+    expect(workCanonical!.canonicalId).toBe("ent_work_cz_production_health");
+    expect(workCanonical!.status).toBe("attention_required");
+    expect((workCanonical!.payload as Record<string, unknown>).finding).toContain("unhealthy");
+
+    // EDGE — D1 spine_entities holds the same serving copies for the
+    // projection fallback path.
     const entities = (db as unknown as { _entities: Row[] })._entities;
     const ev = entities.find((e) => e.entity_type === "execution_evidence");
     expect(ev).toBeTruthy();
@@ -413,6 +446,37 @@ describe("Host execution route", () => {
     expect(workData.last_reconciled_at).toBeTruthy();
   });
 
+  it("fails closed without a canonical binding — no D1-only reconciliation", async () => {
+    const db = createDb({
+      packages: [{ ...executingPackage }],
+      entities: [{ ...workEntity }],
+    });
+    const res = await routeHostExecutionRequest(
+      outcomeRequest({
+        handoff_id: executingPackage.package_id,
+        status: "partial",
+        source: "devin",
+        idempotency_key: "outcome-x0",
+        evidence: [{ kind: "drift.verdict" }],
+        reconciliation: { finding: "unhealthy", work_status: "attention_required" },
+      }),
+      { DB: db }, // no HYPERDRIVE — canonical pool unbound
+      actor
+    );
+    expect(res?.status).toBe(200);
+    const body = (await res!.json()) as { package_state: string; evidence_entity: string | null };
+    // The handoff outcome is recorded but reconciliation visibly failed —
+    // evidence_entity is null, and critically NO spine_entities D1 write
+    // occurred: the edge store must not accumulate canonical-looking state
+    // that Neon never saw.
+    expect(body.evidence_entity).toBeNull();
+    expect(canonicalWrites).toHaveLength(0);
+    const entities = (db as unknown as { _entities: Row[] })._entities;
+    expect(entities.find((e) => e.entity_type === "execution_evidence")).toBeUndefined();
+    const work = entities.find((e) => e.id === "ent_work_cz_production_health");
+    expect(work!.status).toBe("in_progress"); // untouched — no reconcile
+  });
+
   it("a successful execution alone does not resolve the Work", async () => {
     const db = createDb({
       packages: [{ ...executingPackage }],
@@ -427,7 +491,7 @@ describe("Host execution route", () => {
         evidence: [],
         reconciliation: { finding: "Deployment verified healthy" },
       }),
-      { DB: db },
+      { DB: db, HYPERDRIVE: hyperdrive },
       actor
     );
     expect(res?.status).toBe(200);

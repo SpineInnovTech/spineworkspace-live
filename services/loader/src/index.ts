@@ -1054,17 +1054,22 @@ async function processCreamyLayer(
           `${extracted.length} after schema filter for ${connector}`
       );
 
-      // Materialize creamy snapshot to the flat spine_entities table.
-      // This makes `spine.entity.list` (MCP / OpenAI clients) immediately see the data
-      // from real Nango connects, matching the surface used by ChatGPT-style tools/call.
-      // The full pipeline enqueues the same records for 8-stage enrichment + domain partitions.
+      // EDGE_PROJECTION_WRITE: materialize an edge-serving snapshot to the flat
+      // spine_entities table (D1 = operational serving substrate, not canonical
+      // truth). This makes `spine.entity.list` (MCP / OpenAI clients) immediately
+      // see the data from real Nango connects, matching the surface used by
+      // ChatGPT-style tools/call.
+      // The canonical commit for these records travels the governed path:
+      // the full pipeline enqueues the same records for 8-stage enrichment +
+      // domain partitions → Neon spine_entities via canonical-writer.
       if ((env as any).EDGE_DB && extracted.length > 0) {
         const db = (env as any).EDGE_DB as any;
         const stmts = extracted.map((rec: any) => {
           const sid = rec.source_id || rec.id || crypto.randomUUID();
           return db
             .prepare(
-              `INSERT OR REPLACE INTO spine_entities
+              `/* EDGE_PROJECTION_WRITE */
+               INSERT OR REPLACE INTO spine_entities
                (id, tenant_id, entity_type, name, source, source_id, status, data, updated_at)
                VALUES (?, ?, ?, ?, ?, ?, 'active', ?, datetime('now'))`
             )
