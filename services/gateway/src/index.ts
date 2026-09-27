@@ -1019,7 +1019,7 @@ function routeConnectorRequest(request: Request, env: Env): Promise<Response> {
 
   const url = new URL(request.url);
   let rewrittenPath = url.pathname;
-  let rewrittenMethod = request.method;
+  const rewrittenMethod = request.method;
   const isContinuityBridge =
     rewrittenPath === "/api/v1/spine-network" ||
     rewrittenPath.startsWith("/api/v1/spine-network/") ||
@@ -2181,16 +2181,21 @@ const handler = {
         const isCzPrincipal =
           isCustomerZeroEmail(user.email, { domain: env.CUSTOMER_ZERO_DOMAIN }) ||
           descopePrincipal.tenantId === CUSTOMER_ZERO_TENANT_ID;
+        const isHostPrincipal =
+          !user.email && descopePrincipal.roles?.includes("host");
         if (isCzPrincipal) {
           await ensureCustomerZeroMembership(env, user.email, user.id, {
             tenantId: descopePrincipal.tenantId,
           });
-          const cz = resolveCustomerZeroProfile(user.email);
+          // Host access keys (no email) are a distinct identity class — they
+          // get CZ tenant membership for scope, but never the human CZ
+          // profile role (a runtime credential must not resolve to admin).
+          const cz = isHostPrincipal ? null : resolveCustomerZeroProfile(user.email);
           profile = {
-            tenant_id: cz.tenant_id as any,
-            org_id: cz.org_id as any,
-            team_id: cz.team_id as any,
-            role: cz.role,
+            tenant_id: CUSTOMER_ZERO_TENANT_ID as any,
+            org_id: "org-iw-customer-zero" as any,
+            team_id: cz?.team_id as any,
+            role: isHostPrincipal ? "host" : cz!.role,
           };
         } else {
           profile = await fetchProfileByEmail(user.email, env);

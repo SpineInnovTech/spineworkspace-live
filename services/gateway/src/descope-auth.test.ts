@@ -74,6 +74,33 @@ describe("Descope auth adapter", () => {
     expect(principal.roles).toEqual(["host"]);
   });
 
+  it("assigns the 'host' identity class to access-key principals carrying no roles", () => {
+    // Real exchange output has no roles — the identity class must materialize
+    // so host-scoped gates (fetch_secret_refs) can distinguish runtime from
+    // human actors. "host" is narrower than member, not a privilege grant.
+    const principal = mapDescopePrincipal(
+      {
+        userId: "K3JtshKyoK4xLkBggqbwYv2j0clQ",
+        name: "iw-host-devin",
+        tenants: [{ id: "iw-customer-zero" }],
+      },
+      { surface: "integratewise-api" }
+    );
+
+    expect(principal.tenantId).toBe("iw-customer-zero");
+    expect(principal.roles).toEqual(["host"]);
+  });
+
+  it("does not assign 'host' to a human session that simply lacks email", () => {
+    // A principal with email but no roles stays roleless — 'host' only
+    // materializes for the access-key shape (no email + tenant binding).
+    const principal = mapDescopePrincipal(
+      { userId: "u-1", email: "nirmal@spineworkspace.com", tenants: [] },
+      { surface: "integratewise-web" }
+    );
+    expect(principal.roles).toEqual([]);
+  });
+
   it("classifies Customer Zero tenant from email without granting a role", () => {
     // Email domain identifies the tenant; it never grants privileges.
     expect(classifyTenantFromDescope("nirmal@spineworkspace.com")).toEqual({

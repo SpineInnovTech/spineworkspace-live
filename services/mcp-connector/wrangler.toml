@@ -171,6 +171,12 @@ binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DescopeprojectId"
 
+# Infisical machine token for fetch_secret_refs (internal, adapter-scoped).
+[[env.test.secrets_store_secrets]]
+binding = "INFISICAL_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "INFISICAL_TOKEN"
+
 # [[env.test.secrets_store_secrets]]
 # binding = "FORTRESS_DATABASE_URL"
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"

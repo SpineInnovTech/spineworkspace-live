@@ -83,6 +83,12 @@ export function mapDescopePrincipal(
           ? matched.id
           : "";
     if (tenantId === "iw-customer-zero") organizationId = "integratewise";
+    // Host identity class (canon 26): a principal with no email carrying a
+    // tenant binding is a Descope access key — a runtime, not a human.
+    // "host" is an identity class, not a privilege: it is narrower than
+    // member on human surfaces and only gates host-scoped capabilities
+    // (e.g. fetch_secret_refs, whose adapter/package/tenant gates still run).
+    if (!email && tenantId && !roles.length) roles = ["host"];
     // No email-based tenant fabrication. If no trusted tenant binding exists,
     // tenantId stays empty — the AuthorityResolver will deny.
   }
