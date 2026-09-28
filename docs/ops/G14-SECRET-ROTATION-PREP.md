@@ -140,10 +140,23 @@ history harmlessly — only the literal value is burned.
   blobs containing verbatim copies (≥5 sessions).
 - `docs/canonical/17-…md` references the *name* only — no purge needed.
 
-**⚠ Rollback artifact missing:** the register references
-`/tmp/iw-live-pre-rewrite.bundle` (~254 MB) — `/tmp` is volatile and the
-bundle no longer exists. **Precondition: create a fresh full mirror
-clone/bundle to durable storage before any rewrite.**
+**Rollback artifact (created 2026-09-28, verified):**
+
+```text
+path:     ~/Github/.iw-backups/iw-live-pre-g14-20260928.bundle
+size:     246 MB — complete history, 161 refs (all branches + tags)
+sha256:   705ee85552aaf36b8eb50bb83e15884574fcc105fd98e53b925a86e99444954d
+scope:    repo state through main @ 45b629fa2 (pre-#254/#255/#256 merges —
+          a fresh bundle must be re-created immediately before purge)
+verify:   git bundle verify <path>
+restore:  git clone <path> iw-restored && cd iw-restored
+```
+
+The older `/tmp/iw-live-pre-rewrite.bundle` referenced in the gap register
+no longer exists (`/tmp` is volatile) — the bundle above is the current
+durable artifact. Because refs advance, this precondition repeats: **a
+fresh bundle + checksum must be minted at the start of the purge step
+itself**, not relied on from prep time.
 
 **Force-push impact:**
 - Rewrites every SHA from the literal's introduction forward → all open
@@ -164,7 +177,8 @@ before execution — this section changes nothing until then.
 ## 6. Execution order (post-G-13, post-approval)
 
 ```text
-1. Fresh mirror bundle → durable storage (not /tmp)
+1. Fresh mirror bundle → durable storage (precondition artifact at
+   `~/Github/.iw-backups/` — re-mint at purge time, sha256 recorded)
 2. Class B manual rotations (owner dashboards) + Neon write-back
 3. Class A re-mint: devin proof → verify → deactivate → hosts in order
 4. Confirm zero deny spikes on gateway logs post-cutover
