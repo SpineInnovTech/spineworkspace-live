@@ -1,6 +1,9 @@
 # 31 — Renewal-Risk Capability Set
 
-**Status:** Frozen — canonical capability set for the first complete release
+**Status:** Proposed — pending conformance. Flips to Frozen when the
+registry is merged, the validator is green, all enabled candidate routes
+bind to a registered ToolCapability, and one CRM read + one support read
++ `crm.task.create` + `crm.task.read` read-back are proven live.
 **Date:** 28 September 2026
 **Authority:** Implements ADR-2026-09-28-02 (first release vertical) on top of
 `30-SPINE-FABRIC-STATE-MODEL.md`. All ids resolve in

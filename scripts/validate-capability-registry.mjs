@@ -21,6 +21,9 @@
  *   6. Semantic purity: capability ids must not collide with a live integration id.
  *   7. Every capability hinted in mcp-global.json exists in the registry.
  *   8. Acceptance: intent "customer renewal" discovers the expected capability set.
+ *   9. Every enabled connector candidate route resolves to a registered
+ *      ToolCapability in packages/capability/src/catalog.ts matching
+ *      provider + connectionType + operation — defined ≠ bindable.
  *
  * Exit 0 = pass. Exit 1 = violations on stderr.
  */
@@ -46,6 +49,22 @@ const warn = (m) => warns.push(m);
 const reg = read("config/capabilities/capability-registry.json");
 const mcp = read("config/capabilities/mcp-global.json");
 const caps = reg.semantic_capabilities ?? [];
+
+// Registered ToolCapability tuples from the canonical seed catalogue —
+// connector routes must resolve to one of these to be bindable.
+const catalogSrc = readFileSync(
+  join(root, "packages/capability/src/catalog.ts"),
+  "utf8"
+);
+const TOOL_KEYS = new Set();
+for (const block of catalogSrc.split(/\n\s*\{\s*\n/).slice(1)) {
+  const get = (k) => block.match(new RegExp(`${k}:\\s*"([^"]+)"`))?.[1];
+  const provider = get("provider");
+  const connectionType = get("connectionType");
+  const operation = get("operation");
+  if (provider && connectionType && operation)
+    TOOL_KEYS.add(`${provider}|${connectionType}|${operation}`);
+}
 const mcpById = new Map(mcp.servers.map((s) => [s.id, s]));
 const capIds = new Set();
 
@@ -87,7 +106,17 @@ for (const c of caps) {
     if (cand.route_kind === "connector") {
       if (!PROVIDER_KEY.test(cand.provider ?? ""))
         fail(`${where}: invalid connector provider key "${cand.provider}"`);
-      if (!cand.operation) warn(`${where}: connector candidate missing operation`);
+      if (!cand.operation) {
+        warn(`${where}: connector candidate missing operation`);
+      } else if (
+        cand.enabled !== false &&
+        !TOOL_KEYS.has(`${cand.provider}|${cand.connection_type}|${cand.operation}`)
+      ) {
+        fail(
+          `${where}: connector route ${cand.provider}/${cand.connection_type}/${cand.operation} ` +
+            `has no registered ToolCapability in catalog.ts — defined ≠ bindable`
+        );
+      }
     }
   }
 
