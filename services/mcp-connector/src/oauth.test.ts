@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
+import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from "vitest";
 import app from "./index";
 import { signJWT } from "./lib/oauth-jwt";
 
@@ -398,5 +398,183 @@ describe("Public OAuth hardening — registration and machine-grant boundaries",
     expect(res.status).toBe(400);
     const body = (await res.json()) as any;
     expect(body.error).toBe("unauthorized_client");
+  });
+});
+
+// ── Durable consent-chain E2E (2026-09-28) ───────────────────────────────────
+// The public OAuth boundary proved live on test; this suite makes it a
+// repeatable gate: real RSA keypair, mocked Descope JWKS, full
+// consent → code → token → replay coverage.
+
+describe("Consent chain E2E — session-bound authorization", () => {
+  const PID = "P_test_suite";
+  let privateJwk: JsonWebKey;
+  let publicJwk: JsonWebKey;
+
+  const clientRow = {
+    client_id: "test-consent-client",
+    client_secret_hash: "unused",
+    client_name: "Consent E2E Client",
+    redirect_uris: JSON.stringify(["https://client.example.com/callback"]),
+    allowed_scopes: JSON.stringify(["mcp:tools", "mcp:resources"]),
+    tenant_id: "iw-customer-zero",
+    grant_types: JSON.stringify(["authorization_code"]),
+    is_active: 1,
+  };
+
+  const genericDb = {
+    prepare: vi.fn((sql: string) => ({
+      bind: vi.fn((...binds: unknown[]) => ({
+        first: vi.fn(async () =>
+          sql.includes("oauth_clients") && binds[0] === clientRow.client_id ? clientRow : null
+        ),
+        run: vi.fn(async () => ({})),
+      })),
+    })),
+  } as any;
+
+  function e2eEnv(extra: Record<string, unknown> = {}) {
+    return createOAuthEnv({
+      MCP_EXTERNAL_OAUTH_ENABLED: "true",
+      DB: genericDb,
+      DESCOPE_PROJECT_ID: PID,
+      ...extra,
+    });
+  }
+
+  async function makeSessionJwt(claims: Record<string, unknown> = {}) {
+    const { signJWT } = await import("../../gateway/src/lib/jwt");
+    return signJWT(
+      {
+        iss: `https://api.descope.com/v1/apps/${PID}`,
+        aud: [PID],
+        sub: "U_verified_user_1",
+        tenant_id: "",
+        role: "",
+        scope: "",
+        exp: Math.floor(Date.now() / 1000) + 600,
+        dct: "iw-customer-zero",
+        ...claims,
+      },
+      JSON.stringify(privateJwk)
+    );
+  }
+
+  let fetchSpy: ReturnType<typeof vi.spyOn>;
+  beforeAll(async () => {
+    const pair = await crypto.subtle.generateKey(
+      {
+        name: "RSASSA-PKCS1-v1_5",
+        hash: "SHA-256",
+        modulusLength: 2048,
+        publicExponent: new Uint8Array([0x01, 0x00, 0x01]),
+      } as RsaHashedKeyGenParams,
+      true,
+      ["sign", "verify"]
+    );
+    privateJwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
+    publicJwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+    (publicJwk as any).kid = "descope-test-kid";
+    (privateJwk as any).kid = "descope-test-kid";
+    fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(JSON.stringify({ keys: [publicJwk] }), { status: 200 }));
+  });
+  afterAll(() => fetchSpy.mockRestore());
+
+  function confirmForm(extra: string) {
+    return app.request(
+      "https://auth.spineworkspace.com/oauth/authorize/confirm",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body:
+          "client_id=test-consent-client&redirect_uri=https://client.example.com/callback&state=xyz" +
+          extra,
+      },
+      e2eEnv()
+    );
+  }
+
+  it("401 — no session", async () => {
+    expect((await confirmForm("&tenant_id=iw-customer-zero")).status).toBe(401);
+  });
+
+  it("401 — malformed session", async () => {
+    expect((await confirmForm("&session_token=not.a.jwt")).status).toBe(401);
+  });
+
+  it("401 — valid signature but missing tenant claim", async () => {
+    const jwt = await makeSessionJwt({ dct: undefined, tenants: {} });
+    expect((await confirmForm(`&session_token=${jwt}`)).status).toBe(401);
+  });
+
+  it("403 — verified session but tenant mismatch", async () => {
+    const jwt = await makeSessionJwt({ dct: "other-tenant" });
+    expect((await confirmForm(`&session_token=${jwt}`)).status).toBe(403);
+  });
+
+  it("302 + one-shot code → Member token carrying verified identity", async () => {
+    const env = e2eEnv(); // shared — code + exchange must see the same KV
+    const jwt = await makeSessionJwt();
+    const consent = await app.request(
+      "https://auth.spineworkspace.com/oauth/authorize/confirm",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `client_id=test-consent-client&redirect_uri=https://client.example.com/callback&state=xyz&session_token=${jwt}`,
+      },
+      env
+    );
+    expect(consent.status).toBe(302);
+    const location = consent.headers.get("Location") || "";
+    expect(location.startsWith("https://client.example.com/callback?")).toBe(true);
+    const code = new URL(location).searchParams.get("code");
+    expect(code).toBeTruthy();
+
+    const tokenRes = await app.request(
+      "https://auth.spineworkspace.com/oauth/token",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `grant_type=authorization_code&code=${code}&redirect_uri=https://client.example.com/callback`,
+      },
+      env
+    );
+    expect(tokenRes.status).toBe(200);
+    const body = (await tokenRes.json()) as any;
+    const claims = JSON.parse(
+      Buffer.from(body.access_token.split(".")[1], "base64url").toString()
+    );
+    expect(claims.sub).toBe("U_verified_user_1");
+    expect(claims.tenant_id).toBe("iw-customer-zero");
+    expect(claims.role).toBe("Member");
+    expect(claims.scope).not.toContain("continuity:write");
+
+    // replay — the code is consumed
+    const replay = await app.request(
+      "https://auth.spineworkspace.com/oauth/token",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `grant_type=authorization_code&code=${code}&redirect_uri=https://client.example.com/callback`,
+      },
+      env
+    );
+    expect(replay.status).toBe(400);
+  });
+
+  it("redirect_uri outside the client whitelist is refused before consent", async () => {
+    const jwt = await makeSessionJwt();
+    const res = await app.request(
+      "https://auth.spineworkspace.com/oauth/authorize/confirm",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `client_id=test-consent-client&redirect_uri=https://evil.example.com/callback&session_token=${jwt}`,
+      },
+      e2eEnv()
+    );
+    expect(res.status).toBe(400);
   });
 });
