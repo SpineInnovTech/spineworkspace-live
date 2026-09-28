@@ -3,7 +3,12 @@
 import { useState } from "react";
 import { Banner, Button, Panel } from "@integratewise/design-system";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { ACTIVATION_STEPS, DISCOVERED_SOURCES, READINESS_STAGES } from "../lib/fixtures";
+import { ACTIVATION_STEPS } from "../lib/fixtures";
+import {
+  DiscoveredSourceList,
+  ReadinessStageList,
+  useReadiness,
+} from "./readiness-data";
 
 function cx(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
@@ -11,6 +16,7 @@ function cx(...parts: Array<string | false | null | undefined>) {
 
 export function Journey() {
   const [current, setCurrent] = useState(0);
+  const readiness = useReadiness();
   const step = ACTIVATION_STEPS[current];
   const isFirst = current === 0;
   const isLast = current === ACTIVATION_STEPS.length - 1;
@@ -73,7 +79,7 @@ export function Journey() {
           </p>
         </div>
 
-        <StepBody stepId={step.id} />
+        <StepBody stepId={step.id} readiness={readiness} />
 
         <div className="flex items-center justify-between border-t border-border pt-4">
           <Button
@@ -104,7 +110,13 @@ export function Journey() {
   );
 }
 
-function StepBody({ stepId }: { stepId: string }) {
+function StepBody({
+  stepId,
+  readiness,
+}: {
+  stepId: string;
+  readiness: ReturnType<typeof useReadiness>;
+}) {
   switch (stepId) {
     case "welcome":
       return (
@@ -177,54 +189,49 @@ function StepBody({ stepId }: { stepId: string }) {
       return (
         <Panel
           title="Discovered sources"
-          description="Sources detected from your host and workspace."
+          description="Sources reported by your connected hosts and workspace."
         >
-          <ul className="flex flex-col gap-2">
-            {DISCOVERED_SOURCES.map((s) => (
-              <li
-                key={s.id}
-                className="flex items-center justify-between rounded-md border border-border px-3 py-2.5 text-sm"
-              >
-                <div>
-                  <p className="font-medium">{s.name}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {s.kind} · via {s.via}
-                  </p>
-                </div>
-                <span
-                  className={cx(
-                    "rounded-md border px-2 py-0.5 text-xs font-medium",
-                    s.status === "inherited" && "border-primary/40 bg-primary/10 text-primary",
-                    s.status === "available" &&
-                      "border-[color:var(--oa-success)]/40 bg-[color:var(--oa-success)]/10 text-[color:var(--oa-success)]",
-                    s.status === "requires-auth" &&
-                      "border-[color:var(--oa-warning)]/40 bg-[color:var(--oa-warning)]/10 text-[color:var(--oa-warning)]"
-                  )}
-                >
-                  {s.status === "inherited"
-                    ? "Inherited"
-                    : s.status === "available"
-                      ? "Available"
-                      : "Requires auth"}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {readiness.loading ? (
+            <div className="flex flex-col gap-2">
+              {[0, 1].map((i) => (
+                <div key={i} className="h-12 animate-pulse rounded-md bg-muted" />
+              ))}
+            </div>
+          ) : (
+            <DiscoveredSourceList sources={readiness.data.discoveredSources} />
+          )}
         </Panel>
       );
     case "connectors":
       return (
         <Panel title="Connector selection">
-          <Banner variant="info" title="Shared access available">
-            Two connections are inherited from your canonical host. You can add more connectors now
-            or later from the Connector workspace.
-          </Banner>
+          {readiness.data.discoveredSources.some((s) => s.status === "inherited") ? (
+            <Banner variant="info" title="Shared access available">
+              {readiness.data.discoveredSources.filter((s) => s.status === "inherited").length}{" "}
+              connection(s) inherited from your workspace. You can add more connectors now or
+              later from the Connector workspace.
+            </Banner>
+          ) : (
+            <Banner variant="info" title="No inherited connections">
+              No connections have been reported for this workspace yet. You can add connectors
+              from the Connector workspace.
+            </Banner>
+          )}
           <div className="mt-4 flex flex-wrap gap-2">
-            {["Stripe", "OpenAI", "HubSpot", "Salesforce", "Snowflake", "Slack"].map((c) => (
-              <span key={c} className="rounded-md border border-border bg-card px-3 py-1.5 text-sm">
-                {c}
+            {readiness.data.discoveredSources.length > 0 ? (
+              readiness.data.discoveredSources.map((s) => (
+                <span
+                  key={s.id}
+                  className="rounded-md border border-border bg-card px-3 py-1.5 text-sm"
+                >
+                  {s.name}
+                </span>
+              ))
+            ) : (
+              <span className="text-sm text-muted-foreground">
+                Nothing reported — this list fills when hosts and providers connect.
               </span>
-            ))}
+            )}
           </div>
         </Panel>
       );
@@ -232,34 +239,17 @@ function StepBody({ stepId }: { stepId: string }) {
       return (
         <Panel
           title="Readiness checklist"
-          description="Each stage must pass before the workspace is operational."
+          description="Each stage reports persisted evidence before the workspace is operational."
         >
-          <ol className="flex flex-col gap-2">
-            {READINESS_STAGES.map((r) => (
-              <li
-                key={r.id}
-                className="flex items-start gap-3 rounded-md border border-border px-3 py-2.5"
-              >
-                <span
-                  className={cx(
-                    "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold",
-                    r.status === "complete" && "border-primary bg-primary text-primary-foreground",
-                    r.status === "in-progress" &&
-                      "border-[color:var(--oa-info)] text-[color:var(--oa-info)]",
-                    r.status === "blocked" &&
-                      "border-[color:var(--oa-destructive)] text-[color:var(--oa-destructive)]",
-                    r.status === "pending" && "border-border text-muted-foreground"
-                  )}
-                >
-                  {r.status === "complete" ? <Check className="h-3 w-3" aria-hidden /> : r.label[0]}
-                </span>
-                <div>
-                  <p className="text-sm font-medium">{r.label}</p>
-                  <p className="text-xs text-muted-foreground">{r.detail}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          {readiness.loading ? (
+            <div className="flex flex-col gap-2">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="h-14 animate-pulse rounded-md bg-muted" />
+              ))}
+            </div>
+          ) : (
+            <ReadinessStageList stages={readiness.data.stages} />
+          )}
         </Panel>
       );
     case "invite":
