@@ -75,6 +75,26 @@ and verified Work outcomes — alongside installs.
 - External narrative collapses to: One Access into any host → Spine
   becomes live with your Business Context → Human and Twin work on the
   same governed surface → goals move forward with continuity.
+- External wording — the 60-second onboarding narrative, positioning
+  line, audience descriptions and prohibited formulations — is locked
+  in [`../32-SPINEWORKSPACE-NARRATIVE.md`](../32-SPINEWORKSPACE-NARRATIVE.md),
+  which is normative for all surfaces including this vertical.
 - Naming: technical identifiers use `SpineWorkspace`; "IntegrateWise"
   appears only where its legal or legacy identity is required
   (ADR-2026-09-28-01).
+
+## Release claims (vendor-neutral)
+
+Approved wording while adapter fetch-to-ingest certification is in
+flight:
+
+> The connector and normalization contracts are vendor-neutral. Runtime
+> fetch-to-ingest operation is being certified with one CRM adapter and
+> one support adapter before the capability is generalized across the
+> registered catalog.
+
+Once certified for one adapter of each class:
+
+> The first release accepts any authorized CRM-class and support-class
+> source whose adapter emits account-linked records through the governed
+> loader pipeline.
