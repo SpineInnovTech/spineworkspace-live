@@ -44,6 +44,23 @@ Claim contract (G-16 seam): `customClaims.host_adapter` → gateway
 Not Descope-bound (out of scope for re-mint): `jules` (`JULES_API_KEY`),
 `gh-cli` (inherits `gh auth`), `agents-shared`/`workspace` (file-scope).
 
+**Live audit (2026-09-28, `mgmt/accesskey/search` — read-only, non-destructive):**
+
+- `DESCOPE_MANAGEMENT_KEY` scope **proven**: search works, and its tooling
+  identity created 18 of the listed keys → mint scope confirmed historically.
+- **Every active `iw-host-*` key has `customClaims: {}` — none carry
+  `host_adapter`.** The current live credentials cannot satisfy the claim
+  contract above; re-mint is a correctness fix, not just hygiene.
+- Prior proof keys show the mechanism works: `iw-host-devin-g16`,
+  `iw-host-devin-g19-proof`, `iw-host-devin-g19-proof2` all carry
+  `{'host_adapter': 'devin'}` (all inactive).
+- Drift to clean during execution: 15 active keys total vs the canonical 8 —
+  duplicates (`iw-host-devin` ×2, `iw-host-claude-v2` ×2,
+  `consent-proof-temp` ×2), an extra active `iw-host-devin-proof`, and an
+  active Tenant-Admin `Key`/`auth` pair. Older claim schema exists on
+  `iw-host-claude*` (`host_id`/`host_type`/`credential_custody`) — superseded
+  by `host_adapter`; do not reuse that shape.
+
 ### Class B — Known-exposed, rotate first (mixed)
 
 | Secret | Exposure evidence | Rotation path |
