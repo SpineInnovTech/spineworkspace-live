@@ -755,3 +755,15 @@ is correctly denied — each host key must be re-minted with
   Remaining fixture residue in `apps/activation/components/journey.tsx`
   is editable form scaffolding (identity/org-DNA fields), not asserted
   truth.
+- ~~Capability-registry validator schema drift~~ — **closed.**
+  `scripts/validate-capability-registry.mjs` still read the v1 registry
+  shape (`capabilities[]`, `candidates[]`, top-level `risk_class`) while
+  the registry file has carried the v2 shape (`semantic_capabilities[]`,
+  `default_policy`, `candidate_routes`, `discovery_keywords`) since the
+  registry-authority and host-binding PRs — `validate:config` was red on
+  `main`. Validator rewritten to the v2 schema; the "customer renewal"
+  acceptance query passes. Renewal-risk vertical capabilities added per
+  `31-RENEWAL-RISK-CAPABILITY-SET.md`: `support.ticket.read`,
+  `crm.task.create`, `crm.task.read`; `discovery_keywords` filled on
+  `crm.account.read`, `crm.account.update`, `email.thread.read` so the
+  vertical is intent-discoverable end to end.

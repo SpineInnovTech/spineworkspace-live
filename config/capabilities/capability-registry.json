@@ -79,9 +79,9 @@
   },
   "coverage": {
     "persisted_integrations": 86,
-    "semantic_capabilities": 88,
-    "mcp_candidate_routes": 107,
-    "connector_candidate_routes": 9,
+    "semantic_capabilities": 91,
+    "mcp_candidate_routes": 111,
+    "connector_candidate_routes": 16,
     "integrations_without_semantic_mapping": 26,
     "unmapped_integrations": [
       "brave-search",
@@ -714,6 +714,13 @@
           "enabled": true,
           "activation": "instant_when_eligible"
         }
+      ],
+      "discovery_keywords": [
+        "account",
+        "customer",
+        "renewal",
+        "health",
+        "crm"
       ]
     },
     {
@@ -796,6 +803,14 @@
           "enabled": true,
           "activation": "instant_when_eligible"
         }
+      ],
+      "discovery_keywords": [
+        "account",
+        "customer",
+        "renewal",
+        "update",
+        "crm",
+        "write"
       ]
     },
     {
@@ -1664,6 +1679,14 @@
           "enabled": true,
           "activation": "instant_when_eligible"
         }
+      ],
+      "discovery_keywords": [
+        "email",
+        "thread",
+        "conversation",
+        "customer",
+        "renewal",
+        "communication"
       ]
     },
     {
@@ -2980,6 +3003,275 @@
         "renewal",
         "stage",
         "pipeline",
+        "customer"
+      ]
+    },
+    {
+      "id": "support.ticket.read",
+      "domain": "support",
+      "name": "Read support tickets",
+      "description": "Read support tickets, escalations, and case history for a customer account from the bound support system.",
+      "semantic_intent": "read support tickets and case history for a customer account",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "accountId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "connector",
+          "source_kinds": [
+            "managed",
+            "iw-native"
+          ],
+          "provider": "zendesk",
+          "connection_type": "zendesk",
+          "operation": "tickets.search",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "connector",
+          "source_kinds": [
+            "managed",
+            "iw-native"
+          ],
+          "provider": "intercom",
+          "connection_type": "intercom",
+          "operation": "tickets.search",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "connector",
+          "source_kinds": [
+            "managed",
+            "iw-native"
+          ],
+          "provider": "hubspot",
+          "connection_type": "hubspot",
+          "operation": "crm.objects.tickets.search",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "support",
+        "ticket",
+        "case",
+        "escalation",
+        "renewal",
+        "customer"
+      ]
+    },
+    {
+      "id": "crm.task.create",
+      "domain": "crm",
+      "name": "Create CRM follow-up task",
+      "description": "Create a follow-up or renewal task on a customer account in the bound CRM.",
+      "semantic_intent": "create a follow-up task on a customer account",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "accountId",
+          "subject",
+          "dueDate"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "body": {
+            "type": "string"
+          },
+          "assignee": {
+            "type": "string"
+          }
+        }
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "write",
+        "risk_class": "medium",
+        "reversibility": "compensatable",
+        "requires_approval": true
+      },
+      "evidence_requirements": [
+        "governance_decision",
+        "execution_receipt",
+        "observed_effect",
+        "reconciliation_record"
+      ],
+      "policy_refs": [
+        "capability.write.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "attio",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "hubspot",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "connector",
+          "source_kinds": [
+            "managed",
+            "iw-native"
+          ],
+          "provider": "salesforce",
+          "connection_type": "salesforce",
+          "operation": "sobjects.Task.create",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "connector",
+          "source_kinds": [
+            "managed",
+            "iw-native"
+          ],
+          "provider": "hubspot",
+          "connection_type": "hubspot",
+          "operation": "crm.objects.tasks.create",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "task",
+        "follow-up",
+        "followup",
+        "renewal",
+        "customer",
+        "create"
+      ]
+    },
+    {
+      "id": "crm.task.read",
+      "domain": "crm",
+      "name": "Read CRM tasks",
+      "description": "Read tasks and activities on a customer account from the bound CRM — used for execution read-back and reconciliation.",
+      "semantic_intent": "read tasks or activities on a customer account",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "accountId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "taskId": {
+            "type": "string"
+          }
+        }
+      },
+      "schema_source": "config/capabilities/capability-registry.json",
+      "default_policy": {
+        "effect_class": "read",
+        "risk_class": "read",
+        "reversibility": "reversible",
+        "requires_approval": false
+      },
+      "evidence_requirements": [
+        "source_provenance"
+      ],
+      "policy_refs": [
+        "capability.read.default"
+      ],
+      "activation_policy": "instant_when_eligible",
+      "candidate_routes": [
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "attio",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "mcp_pool",
+          "source_kind": "host",
+          "integration_id": "hubspot",
+          "tool_binding": "dynamic_discovery",
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "connector",
+          "source_kinds": [
+            "managed",
+            "iw-native"
+          ],
+          "provider": "salesforce",
+          "connection_type": "salesforce",
+          "operation": "sobjects.Task.get",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "connector",
+          "source_kinds": [
+            "managed",
+            "iw-native"
+          ],
+          "provider": "hubspot",
+          "connection_type": "hubspot",
+          "operation": "crm.objects.tasks.read",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        }
+      ],
+      "discovery_keywords": [
+        "task",
+        "activity",
+        "read-back",
+        "verify",
+        "reconcile",
         "customer"
       ]
     },
