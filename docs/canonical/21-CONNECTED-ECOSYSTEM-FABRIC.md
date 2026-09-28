@@ -181,6 +181,28 @@ explicit-resync`). It is reasoning/search/synthesis capacity only — action
 still goes through the capability path. The two Perplexity integrations must
 not be collapsed.
 
+## Host Connected Environment — canonical onboarding narrative
+
+> **A Host Connected Environment is an individual AI or execution host operating with its complete discovered estate of agents, tools, MCP servers, plugins, skills, applications, provider connections, and native capabilities, with IW Spine MCP and Spine Tools connected into that same environment to provide governed Business Context and continuity—where humans and AI agents share Work and memory, resulting in business goals moving forward.**
+
+Canonical shorthand:
+
+```text
+HOST CONNECTED ENVIRONMENT
+=
+HOST CAPABILITY ESTATE
++
+IW SPINE BUSINESS CONTEXT
++
+CONTINUITY
++
+SHARED HUMAN–AI WORK
+→
+BUSINESS GOALS MOVE FORWARD
+```
+
+This definition is host-local: each host independently discovers and uses its own connected estate. It does not require a host-to-host mesh. The Spine contributes governed Business Context and continuity; the host retains its native reasoning and execution environment.
+
 ## Host-connected bindings
 
 A `HostConnectedBinding` can point to any host-owned capability source — MCP
