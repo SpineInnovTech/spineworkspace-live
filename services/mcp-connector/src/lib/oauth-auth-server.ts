@@ -63,32 +63,26 @@ function resourceForRequest(url: URL, env: OAuthAuthServerEnv): string {
   return `https://${host}`;
 }
 
-function isValidUrl(urlString: string): boolean {
-  try {
-    const url = new URL(urlString);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
 // ── Descope session verification ─────────────────────────────────────────────
 // Consent binds to a VERIFIED authenticated human — never a form field. The
 // session JWT is checked against Descope's project JWKS and the workspace is
 // read from its tenant claims (dct / tenants), not from request input.
 
 const DESCOPE_JWKS_TTL_MS = 60 * 60 * 1000;
-let descopeJwksCache: { keys: Map<string, JsonWebKey>; expiresAt: number } | null = null;
+// Keyed per project — a shared cache across projectIds would let keys fetched
+// for one project poison signature verification for another.
+const descopeJwksCache = new Map<string, { keys: Map<string, JsonWebKey>; expiresAt: number }>();
 
 async function descopeJwks(projectId: string): Promise<Map<string, JsonWebKey>> {
   const now = Date.now();
-  if (descopeJwksCache && descopeJwksCache.expiresAt > now) return descopeJwksCache.keys;
+  const cached = descopeJwksCache.get(projectId);
+  if (cached && cached.expiresAt > now) return cached.keys;
   const res = await fetch(`https://api.descope.com/${projectId}/.well-known/jwks.json`);
   if (!res.ok) throw new Error(`Descope JWKS fetch failed: ${res.status}`);
   const body = (await res.json()) as { keys?: (JsonWebKey & { kid?: string })[] };
   const keys = new Map<string, JsonWebKey>();
   for (const k of body.keys || []) if (k.kid) keys.set(k.kid, k);
-  descopeJwksCache = { keys, expiresAt: now + DESCOPE_JWKS_TTL_MS };
+  descopeJwksCache.set(projectId, { keys, expiresAt: now + DESCOPE_JWKS_TTL_MS });
   return keys;
 }
 
@@ -103,7 +97,7 @@ function b64UrlToBytes(s: string): Uint8Array {
 export async function verifyDescopeSessionToken(
   token: string,
   projectId: string
-): Promise<{ sub: string; tenantId?: string } | null> {
+): Promise<{ sub: string; email?: string; tenantId?: string } | null> {
   try {
     const [h, p, sig] = token.split(".");
     if (!h || !p || !sig) return null;
@@ -112,7 +106,7 @@ export async function verifyDescopeSessionToken(
     };
     const payload = JSON.parse(new TextDecoder().decode(b64UrlToBytes(p))) as {
       iss?: string; aud?: string | string[]; exp?: number; nbf?: number; sub?: string;
-      dct?: string; tenants?: Record<string, unknown>;
+      email?: string; dct?: string; tenants?: Record<string, unknown>;
     };
     if (header.alg !== "RS256" || !header.kid) return null;
     const nowSec = Date.now() / 1000;
@@ -138,7 +132,7 @@ export async function verifyDescopeSessionToken(
     if (!ok) return null;
     const tenantId =
       payload.dct || Object.keys(payload.tenants || {})[0] || undefined;
-    return { sub: payload.sub, tenantId };
+    return { sub: payload.sub, email: payload.email, tenantId };
   } catch {
     return null;
   }
@@ -182,8 +176,10 @@ export function renderAuthorizeConsentHtml(params: {
   scope: string;
   user_email?: string | null;
   tenant_id?: string | null;
+  txn_id?: string | null;
+  consent_nonce?: string | null;
 }) {
-  const { client_id, redirect_uri, state, scope, user_email, tenant_id } = params;
+  const { client_id, scope, user_email, tenant_id, txn_id, consent_nonce } = params;
   const displayTenant = tenant_id || "unresolved";
   const displayUser = user_email || "unknown";
 
@@ -213,20 +209,8 @@ export function renderAuthorizeConsentHtml(params: {
     <h1>Authorize MCP Connection</h1>
     <p>An AI client${client_id ? ` (${client_id})` : ""} is requesting access to your IntegrateWise workspace tools and memory.</p>
     <form method="POST" action="/oauth/authorize/confirm">
-      <input type="hidden" name="client_id" value="${client_id || ""}">
-      <input type="hidden" name="redirect_uri" value="${redirect_uri}">
-      <input type="hidden" name="state" value="${state || ""}">
-      <input type="hidden" name="scope" value="${scope}">
-      <input type="hidden" name="user_email" value="${user_email || ""}">
-      <input type="hidden" name="tenant_id" value="${tenant_id || ""}">
-      <label for="session_token">Session token</label>
-      <input id="session_token" name="session_token" type="password" required
-             placeholder="Paste your signed-in session token"
-             autocomplete="off">
-      <p style="font-size:.78rem;color:#9ca3af;margin-top:6px">
-        Consent binds to your verified session — the workspace shown above is
-        confirmed against your signed-in identity, not the form.
-      </p>
+      <input type="hidden" name="txn" value="${txn_id || ""}">
+      <input type="hidden" name="consent_nonce" value="${consent_nonce || ""}">
       <div class="info">
         <div class="info-row">
           <span class="info-label">User:</span>
@@ -245,32 +229,344 @@ export function renderAuthorizeConsentHtml(params: {
 </html>`;
 }
 
+// ── G-18: browser-bound consent session ──────────────────────────────────────
+// Consent authority comes from a verified Descope session established via OIDC
+// (PKCE + state + nonce), never from form fields. The consent POST carries only
+// an opaque server-minted nonce bound to the transaction record.
+
+const COOKIE_SESSION = "iw_oauth_sess";
+const TXN_TTL_SECONDS = 600; // 10 min — long enough for a human SSO hop
+const SESSION_TTL_SECONDS = 900; // 15 min — only needs to survive consent
+
+function randId(prefix: string): string {
+  return `${prefix}_${crypto.randomUUID().replace(/-/g, "")}`;
+}
+
+function b64urlEncode(bytes: ArrayBuffer | Uint8Array): string {
+  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let s = "";
+  for (const b of arr) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function oauthSecret(env: OAuthAuthServerEnv): Promise<string | null> {
+  const raw = env.OAUTH_HS256_SECRET;
+  const secret = typeof raw === "object" && raw !== null && "get" in raw ? await raw.get() : raw;
+  return typeof secret === "string" && secret.length > 0 ? secret : null;
+}
+
+async function hmacSign(secret: string, data: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data));
+  return b64urlEncode(sig);
+}
+
+async function timingSafeEq(a: string, b: string): Promise<boolean> {
+  if (a.length !== b.length) return false;
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode("eq"), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const [ha, hb] = await Promise.all(
+    [a, b].map(async (v) => b64urlEncode(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(v))))
+  );
+  return ha === hb;
+}
+
+async function sealCookie(env: OAuthAuthServerEnv, value: string): Promise<string | null> {
+  const secret = await oauthSecret(env);
+  if (!secret) return null;
+  return `${value}.${await hmacSign(secret, value)}`;
+}
+
+async function openCookie(env: OAuthAuthServerEnv, signed: string | null): Promise<string | null> {
+  if (!signed) return null;
+  const dot = signed.lastIndexOf(".");
+  if (dot <= 0) return null;
+  const value = signed.slice(0, dot);
+  const sig = signed.slice(dot + 1);
+  const secret = await oauthSecret(env);
+  if (!secret) return null;
+  return (await timingSafeEq(sig, await hmacSign(secret, value))) ? value : null;
+}
+
+function cookieHeader(name: string, value: string, maxAgeSeconds: number, secure: boolean): string {
+  return (
+    `${name}=${value}; Path=/oauth/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}` +
+    (secure ? "; Secure" : "")
+  );
+}
+
+function readCookie(request: Request, name: string): string | null {
+  const raw = request.headers.get("Cookie") || "";
+  for (const part of raw.split(";")) {
+    const eq = part.indexOf("=");
+    if (eq < 0) continue;
+    if (part.slice(0, eq).trim() === name) return part.slice(eq + 1).trim();
+  }
+  return null;
+}
+
+interface OAuthTxn {
+  txn_id: string;
+  client_id: string;
+  redirect_uri: string;
+  scope: string;
+  client_state: string | null;
+  consent_nonce: string;
+  oidc_state?: string;
+  oidc_nonce?: string;
+  pkce_verifier?: string;
+  created_at: number;
+}
+
+interface OAuthBrowserSession {
+  session_id: string;
+  sub: string;
+  email?: string;
+  tenant_id: string;
+  exp: number;
+}
+
+async function txnStore(env: OAuthAuthServerEnv): Promise<{
+  put(txn: OAuthTxn): Promise<void>;
+  get(id: string): Promise<OAuthTxn | null>;
+  del(id: string): Promise<void>;
+} | null> {
+  const store = oauthStore(env);
+  if (!store) return null;
+  return {
+    put: (txn) => store.put(`oauth_txn:${txn.txn_id}`, JSON.stringify(txn), { expirationTtl: TXN_TTL_SECONDS }),
+    get: async (id) => {
+      const raw = await store.get(`oauth_txn:${id}`);
+      if (!raw) return null;
+      try {
+        const txn = JSON.parse(raw) as OAuthTxn;
+        if (Date.now() / 1000 > txn.created_at + TXN_TTL_SECONDS) return null;
+        return txn;
+      } catch { return null; }
+    },
+    del: (id) => store.delete(`oauth_txn:${id}`),
+  };
+}
+
+async function createBrowserSession(env: OAuthAuthServerEnv, s: Omit<OAuthBrowserSession, "session_id">): Promise<string | null> {
+  const store = oauthStore(env);
+  if (!store) return null;
+  const session_id = randId("sess");
+  await store.put(`oauth_sess:${session_id}`, JSON.stringify({ ...s, session_id }), { expirationTtl: SESSION_TTL_SECONDS });
+  return session_id;
+}
+
+async function getBrowserSession(env: OAuthAuthServerEnv, request: Request): Promise<OAuthBrowserSession | null> {
+  const signed = readCookie(request, COOKIE_SESSION);
+  const sessionId = await openCookie(env, signed);
+  if (!sessionId) return null;
+  const store = oauthStore(env);
+  const raw = store ? await store.get(`oauth_sess:${sessionId}`) : null;
+  if (!raw) return null;
+  try {
+    const s = JSON.parse(raw) as OAuthBrowserSession;
+    if (s.exp < Date.now() / 1000) return null;
+    return s;
+  } catch { return null; }
+}
+
+// ── OIDC login handlers ──────────────────────────────────────────────────────
+
+export async function handleOAuthAuthorize(request: Request, env: OAuthAuthServerEnv): Promise<Response> {
+  const url = new URL(request.url);
+  const txns = await txnStore(env);
+  if (!txns) return new Response("OAuth session store unavailable", { status: 500 });
+
+  // Resume path: ?txn=<id> after callback.
+  const txnId = url.searchParams.get("txn");
+  let txn: OAuthTxn | null = null;
+  if (txnId) {
+    txn = await txns.get(txnId);
+    if (!txn) return new Response("Authorization session expired — restart the flow.", { status: 400 });
+  } else {
+    // Fresh authorize request — validate the client early.
+    const client_id = url.searchParams.get("client_id") || "";
+    const redirect_uri = url.searchParams.get("redirect_uri") || "";
+    const scope = url.searchParams.get("scope") || "mcp:tools mcp:resources";
+    if (!env.DB) return new Response("OAuth client registry is unavailable", { status: 503 });
+    const client = await getClient(env.DB, client_id);
+    if (!client) return new Response("Unknown client_id", { status: 400 });
+    if (!isRedirectUriAllowed(client, redirect_uri)) return new Response("redirect_uri is not allowed", { status: 400 });
+    txn = {
+      txn_id: randId("txn"),
+      client_id,
+      redirect_uri,
+      scope: resolveScopes(client, scope),
+      client_state: url.searchParams.get("state"),
+      consent_nonce: randId("cn"),
+      created_at: Math.floor(Date.now() / 1000),
+    };
+    await txns.put(txn);
+  }
+
+  const session = await getBrowserSession(env, request);
+  if (!session) {
+    return Response.redirect(`${issuerForRequest(url, env)}/oauth/login?txn=${txn.txn_id}`, 302);
+  }
+
+  return new Response(
+    renderAuthorizeConsentHtml({
+      client_id: txn.client_id,
+      redirect_uri: txn.redirect_uri,
+      scope: txn.scope,
+      user_email: session.email || session.sub,
+      tenant_id: session.tenant_id,
+      txn_id: txn.txn_id,
+      consent_nonce: txn.consent_nonce,
+    }),
+    { headers: { "Content-Type": "text/html", "Cache-Control": "no-store" } }
+  );
+}
+
+export async function handleOAuthLogin(request: Request, env: OAuthAuthServerEnv): Promise<Response> {
+  const url = new URL(request.url);
+  const txns = await txnStore(env);
+  const txn = txns ? await txns.get(url.searchParams.get("txn") || "") : null;
+  if (!txn || !txns) {
+    return new Response("Authorization session expired — restart the flow.", { status: 400 });
+  }
+  const projectId = env.DESCOPE_PROJECT_ID;
+  if (!projectId) return new Response("Descope not configured", { status: 500 });
+
+  txn.oidc_state = randId("os");
+  txn.oidc_nonce = randId("on");
+  txn.pkce_verifier = b64urlEncode(crypto.getRandomValues(new Uint8Array(32)));
+  await txns.put(txn);
+  await oauthStore(env)!.put(`oauth_oidc:${txn.oidc_state}`, txn.txn_id, { expirationTtl: TXN_TTL_SECONDS });
+
+  const challenge = b64urlEncode(
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txn.pkce_verifier))
+  );
+  const issuer = issuerForRequest(url, env);
+  const authorize = new URL(`https://api.descope.com/oauth2/v1/${projectId}/authorize`);
+  authorize.searchParams.set("client_id", projectId);
+  authorize.searchParams.set("response_type", "code");
+  authorize.searchParams.set("redirect_uri", `${issuer}/oauth/callback`);
+  authorize.searchParams.set("scope", "openid email");
+  authorize.searchParams.set("state", txn.oidc_state);
+  authorize.searchParams.set("nonce", txn.oidc_nonce);
+  authorize.searchParams.set("code_challenge", challenge);
+  authorize.searchParams.set("code_challenge_method", "S256");
+  return Response.redirect(authorize.toString(), 302);
+}
+
+export async function handleOAuthCallback(request: Request, env: OAuthAuthServerEnv): Promise<Response> {
+  const url = new URL(request.url);
+  const secure = url.protocol === "https:";
+  const code = url.searchParams.get("code");
+  const oidcState = url.searchParams.get("state");
+  if (!code || !oidcState) return new Response("Missing code or state", { status: 400 });
+
+  const store = oauthStore(env);
+  const txns = await txnStore(env);
+  if (!store || !txns) return new Response("OAuth session store unavailable", { status: 500 });
+  const txnId = await store.get(`oauth_oidc:${oidcState}`);
+  await store.delete(`oauth_oidc:${oidcState}`); // state is single-use
+  const txn = txnId ? await txns.get(txnId) : null;
+  if (!txn || !txn.pkce_verifier || !txn.oidc_nonce) {
+    return new Response("Authorization session expired — restart the flow.", { status: 400 });
+  }
+
+  const projectId = env.DESCOPE_PROJECT_ID || "";
+  const issuer = issuerForRequest(url, env);
+  const tokenRes = await fetch(`https://api.descope.com/oauth2/v1/${projectId}/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "authorization_code",
+      client_id: projectId,
+      code,
+      redirect_uri: `${issuer}/oauth/callback`,
+      code_verifier: txn.pkce_verifier,
+    }),
+  });
+  if (!tokenRes.ok) return new Response("Identity exchange failed", { status: 401 });
+
+  const tokenBody = (await tokenRes.json()) as { id_token?: string; access_token?: string };
+  const principal = await verifyDescopeSessionToken(tokenBody.id_token || "", projectId)
+    || await verifyDescopeSessionToken(tokenBody.access_token || "", projectId);
+  if (!principal?.tenantId) {
+    return new Response("Could not verify your signed-in workspace.", { status: 401 });
+  }
+  // nonce must round-trip through the id_token
+  const idClaims = JSON.parse(
+    new TextDecoder().decode(b64UrlToBytes((tokenBody.id_token || "..").split(".")[1] || ""))
+  ) as { nonce?: string };
+  if (idClaims.nonce !== txn.oidc_nonce) {
+    return new Response("Session nonce mismatch", { status: 401 });
+  }
+
+  const sessionId = await createBrowserSession(env, {
+    sub: principal.sub,
+    email: principal.email,
+    tenant_id: principal.tenantId,
+    exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
+  });
+  if (!sessionId) return new Response("OAuth session store unavailable", { status: 500 });
+  const sealed = await sealCookie(env, sessionId);
+  if (!sealed) return new Response("OAuth signing secret unavailable", { status: 500 });
+
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: `${issuer}/oauth/authorize?txn=${txn.txn_id}`,
+      "Set-Cookie": cookieHeader(COOKIE_SESSION, sealed, SESSION_TTL_SECONDS, secure),
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+export async function handleOAuthLogout(request: Request, env: OAuthAuthServerEnv): Promise<Response> {
+  const url = new URL(request.url);
+  const secure = url.protocol === "https:";
+  const signed = readCookie(request, COOKIE_SESSION);
+  const sessionId = await openCookie(env, signed);
+  if (sessionId) await oauthStore(env)?.delete(`oauth_sess:${sessionId}`);
+  return new Response("Signed out.", {
+    status: 200,
+    headers: { "Set-Cookie": cookieHeader(COOKIE_SESSION, "cleared", 0, secure) },
+  });
+}
+
 export async function handleAuthorizeConfirm(
   request: Request,
   env: OAuthAuthServerEnv
 ): Promise<Response> {
   const formData = await request.formData();
-  const clientId = formData.get("client_id")?.toString() || "";
-  const redirect_uri = formData.get("redirect_uri")?.toString() || "";
-  const state = formData.get("state")?.toString() || "";
-  const scope = formData.get("scope")?.toString() || "mcp:tools mcp:resources";
 
-  // Validate required fields
-  const violations: string[] = [];
-  if (!clientId || clientId.length === 0) {
-    violations.push("client_id is required");
+  // Consent authority derives from TWO server-side records, never form data:
+  //   1. the transaction record (client_id, redirect_uri, scope, client state —
+  //      bound at /oauth/authorize render time), and
+  //   2. the verified browser session (sub, tenant — established by the OIDC
+  //      callback) OR a bearer Descope session token for non-browser clients.
+  const txnId = formData.get("txn")?.toString() || "";
+  const consentNonce = formData.get("consent_nonce")?.toString() || "";
+  const txns = await txnStore(env);
+  const txn = txns ? await txns.get(txnId) : null;
+  if (!txn) {
+    return new Response("Authorization session expired — restart the flow.", { status: 400 });
   }
-  if (!redirect_uri) {
-    violations.push("redirect_uri is required");
-  } else if (!isValidUrl(redirect_uri)) {
-    violations.push("redirect_uri is not a valid URL");
-  }
-
-  if (violations.length > 0) {
-    return new Response(`Invalid request: ${violations.join("; ")}`, { status: 400 });
+  if (!(await timingSafeEq(txn.consent_nonce, consentNonce))) {
+    return new Response("Invalid consent nonce.", { status: 403 });
   }
 
-  // Verify client exists
+  const clientId = txn.client_id;
+  const redirect_uri = txn.redirect_uri;
+  const state = txn.client_state || "";
+  const scope = txn.scope;
+
   if (!env.DB) {
     return new Response("OAuth client registry is unavailable", { status: 503 });
   }
@@ -280,44 +576,53 @@ export async function handleAuthorizeConfirm(
     return new Response("Unknown OAuth client", { status: 400 });
   }
 
-  // Validate redirect URI against client's whitelist
   if (!isRedirectUriAllowed(client, redirect_uri)) {
     return new Response("Invalid redirect_uri for this client", { status: 400 });
   }
 
-  // When public OAuth is enabled, consent is bound to a VERIFIED authenticated
-  // human: the caller posts its Descope session JWT (session_token field or
-  // Authorization: Bearer). The workspace is read from the session's tenant
-  // claims — never from a request-supplied tenant_id.
   let tenant_id = client.tenant_id;
   let userSub: string | undefined;
   if (publicOAuthEnabled(env)) {
-    const sessionToken =
-      formData.get("session_token")?.toString() ||
-      (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-    const projectId = (env.DESCOPE_PROJECT_ID || "").trim();
-    if (!sessionToken || !projectId) {
-      return new Response(
-        "Public OAuth requires an authenticated session. Sign in and retry the authorization flow.",
-        { status: 401 }
-      );
-    }
-    const principal = await verifyDescopeSessionToken(sessionToken, projectId);
-    if (!principal?.tenantId) {
-      return new Response(
-        "Invalid or expired session — consent requires a signed-in workspace member.",
-        { status: 401 }
-      );
-    }
-    userSub = principal.sub;
-    try {
-      tenant_id = validateUserTenantAccess(client, principal.tenantId);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Tenant validation failed";
-      return new Response(message, { status: 403 });
+    // Primary: verified browser session cookie set by /oauth/callback.
+    // Fallback: Authorization Bearer session token for non-browser consent.
+    const session = await getBrowserSession(env, request);
+    if (session) {
+      userSub = session.sub;
+      try {
+        tenant_id = validateUserTenantAccess(client, session.tenant_id);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Tenant validation failed";
+        return new Response(message, { status: 403 });
+      }
+    } else {
+      const sessionToken = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      const projectId = (env.DESCOPE_PROJECT_ID || "").trim();
+      if (!sessionToken || !projectId) {
+        return new Response(
+          "Public OAuth requires an authenticated session. Sign in and retry the authorization flow.",
+          { status: 401 }
+        );
+      }
+      const principal = await verifyDescopeSessionToken(sessionToken, projectId);
+      if (!principal?.tenantId) {
+        return new Response(
+          "Invalid or expired session — consent requires a signed-in workspace member.",
+          { status: 401 }
+        );
+      }
+      userSub = principal.sub;
+      try {
+        tenant_id = validateUserTenantAccess(client, principal.tenantId);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Tenant validation failed";
+        return new Response(message, { status: 403 });
+      }
     }
   }
 
+  // Everything verified — the transaction is single-use and consumed exactly
+  // once, on the path that mints.
+  await txns!.del(txn.txn_id);
   const resolvedScope = resolveScopes(client, scope);
 
   const code = `code_${crypto.randomUUID().replace(/-/g, "")}`;

@@ -25,8 +25,11 @@ import {
   authorizationServerMetadata,
   protectedResourceMetadata,
   jwksDocument,
-  renderAuthorizeConsentHtml,
   handleAuthorizeConfirm,
+  handleOAuthAuthorize,
+  handleOAuthLogin,
+  handleOAuthCallback,
+  handleOAuthLogout,
   handleTokenExchange,
   type OAuthAuthServerEnv,
 } from "./lib/oauth-auth-server";
@@ -252,26 +255,26 @@ app.get("/oauth/authorize", (c) => {
       403
     );
   }
-  const url = new URL(c.req.url);
-  const redirect_uri = url.searchParams.get("redirect_uri");
-  if (!redirect_uri) {
-    return c.text("Missing redirect_uri parameter", 400);
-  }
+  // G-18: the browser-bound flow — unauthenticated callers are redirected
+  // through Descope OIDC before consent renders; no form carries identity.
+  return handleOAuthAuthorize(c.req.raw, c.env);
+});
 
-  // Extract user identity from headers (passed by Gateway for authenticated requests)
-  const userEmail = c.req.header("x-user-email");
-  const tenantId = c.req.header("x-tenant-id");
+app.get("/oauth/login", (c) => {
+  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  if (!externalOAuthEnabled(c.env)) return c.json({ error: "private_alpha_only" }, 403);
+  return handleOAuthLogin(c.req.raw, c.env);
+});
 
-  return c.html(
-    renderAuthorizeConsentHtml({
-      client_id: url.searchParams.get("client_id"),
-      redirect_uri,
-      state: url.searchParams.get("state"),
-      scope: url.searchParams.get("scope") || "",
-      user_email: userEmail,
-      tenant_id: tenantId,
-    })
-  );
+app.get("/oauth/callback", (c) => {
+  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  if (!externalOAuthEnabled(c.env)) return c.json({ error: "private_alpha_only" }, 403);
+  return handleOAuthCallback(c.req.raw, c.env);
+});
+
+app.get("/oauth/logout", (c) => {
+  if (!isAuthorizationServerHost(c.req.url, c.env)) return c.notFound();
+  return handleOAuthLogout(c.req.raw, c.env);
 });
 
 app.post("/oauth/authorize/confirm", (c) => {
