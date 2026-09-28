@@ -31,40 +31,40 @@ architecture decisions
   funnel through the workspace shell, canonical domain taxonomy with
   route-authority corrections, workbench component port, projection
   canvas/contextual blocks with contract tests, governed states + signals
-  + OODA wiring, Sales Pipeline view on live Spine data, connections
-  token-persistence layer, and the capability Host Capability Contract.
-  The working tip (581 files, +7457/−4871, dominated by `apps/web` and
-  `services/gateway` incl. `spine-postgres.ts` and a Hyperdrive binding)
-  carried a placeholder message ("Commit"); it is reworded here to the
-  conventional commit below, contained to this branch's tip (branch
-  matches only its own `origin/iw-current`; root `main` untouched).
-  - Proof: secret-pattern scan of all 7457 added lines (`*_SECRET`,
+  - OODA wiring, Sales Pipeline view on live Spine data, connections
+    token-persistence layer, and the capability Host Capability Contract.
+    The working tip (581 files, +7457/−4871, dominated by `apps/web` and
+    `services/gateway` incl. `spine-postgres.ts` and a Hyperdrive binding)
+    carried a placeholder message ("Commit"); it is reworded here to the
+    conventional commit below, contained to this branch's tip (branch
+    matches only its own `origin/iw-current`; root `main` untouched).
+  * Proof: secret-pattern scan of all 7457 added lines (`*_SECRET`,
     `*_KEY`, `*_TOKEN`, `_PASSWORD`, `connectionString`, `api_key`) → 3
     benign assignments (dev-only JWT-signing script read, Hyperdrive
     binding type + runtime-injected shape), 0 literal secrets;
     `.env.local` not committed.
-  - Proof: `pnpm run typecheck` (full monorepo, 61 tasks) — twin-local AI
+  * Proof: `pnpm run typecheck` (full monorepo, 61 tasks) — twin-local AI
     SDK v7 API drift (7 errors) fixed in `9558c748` and now clean;
     spine-schema has 23 errors, all in test files, all pre-existing on
     `main` (verified: the branch's spine-schema diff is a type-neutral
     1-line email swap), so 0 new errors — disclosed as the honest
     baseline, not fixed here. Details in the evidence artifact.
-  - Proof: `pnpm exec vitest run src/catalog.test.ts` (twin-local) —
+  * Proof: `pnpm exec vitest run src/catalog.test.ts` (twin-local) —
     2/2 pass.
-  - Proof: `node scripts/check-commit-proof.mjs HEAD` — clean (2
+  * Proof: `node scripts/check-commit-proof.mjs HEAD` — clean (2
     verification entries).
-  - Proof: `node scripts/check-commit-proof.mjs fa9ac445` — invalid
+  * Proof: `node scripts/check-commit-proof.mjs fa9ac445` — invalid
     ("Commit" placeholder, no Proof, no Boundary); repaired by rewording
     that commit to the conventional commit below (amend/rebase +
     force-with-lease; branch matches only its own `origin/iw-current`;
     root `main` untouched).
-  - Boundary: no deployment performed; deployment is a separate
+  * Boundary: no deployment performed; deployment is a separate
     authorized step. Hyperdrive binding runtime behavior not proven by
     this change. R2 (documents) and Containers (sandboxes) substrate
     layers are layer requirements, not Cloudflare-specific products —
     no R2/Container changes in this branch.
-  - Trace: SPINE-AUTH → SPINE-UI → SPINE-PROJ → SPINE-VERIFY.
-  - Evidence: `docs/evidence/2026-09-26/iw-current-branch-landing.md`.
+  * Trace: SPINE-AUTH → SPINE-UI → SPINE-PROJ → SPINE-VERIFY.
+  * Evidence: `docs/evidence/2026-09-26/iw-current-branch-landing.md`.
 
 ### Fixed
 
@@ -641,6 +641,133 @@ architecture decisions
   - Proof: no `.expo` tree under `apps/mobile/` on `main`.
   - Boundary: consolidated record.
   - Evidence: `docs/evidence/2026-09-21/changelog-consolidation-verification.md` (lineage: PR #181).
+
+## [2026-09-28] — Weekly changelog (Sep 21–27)
+
+Weekly rollup of the 27 pull requests merged to `main` between
+2026-09-21 and 2026-09-27, grouped by change type.
+
+### Features
+
+- **SpineWorkspace architecture alignment** — web shell, workspace
+  routing, and onboarding refactored onto workspace runtime projections
+  ([#199](https://github.com/integratewise/integratewise-live/pull/199)).
+- **Canonical workspace routes** — common Workbench pages moved under
+  `/workspace/*` with permanent redirects from the old root paths
+  ([#204](https://github.com/integratewise/integratewise-live/pull/204)).
+- **SpineWorkspace conformance** — canonical onboarding step routes and
+  Work renderers landed in `apps/web`
+  ([#209](https://github.com/integratewise/integratewise-live/pull/209)).
+- **Descope as sole identity authority** — real session exchange,
+  `iw_session` httpOnly cookie, and cookie→bearer seam for all
+  server-side Gateway calls
+  ([#217](https://github.com/integratewise/integratewise-live/pull/217)).
+- **Host-managed adapter** — host-reported connections (Devin first)
+  activate into the Connected Ecosystem, plus the governed host
+  execution route on `handoff/*`
+  ([#220](https://github.com/integratewise/integratewise-live/pull/220)).
+- **Closed-loop reconciliation** — handoff outcomes project
+  `execution_evidence` entities into Spine and update bound Work in
+  place
+  ([#224](https://github.com/integratewise/integratewise-live/pull/224)).
+- **Twin proposal seam** — `POST /api/v1/twin/propose` returns a
+  Spine-derived bounded action that is literally the `handoff/prepare`
+  request body
+  ([#226](https://github.com/integratewise/integratewise-live/pull/226)).
+- **Admin nav + planned domains** — admin navigation completed (6→11
+  items) and 7 planned domain projections stubbed per the three-state
+  file law
+  ([#240](https://github.com/integratewise/integratewise-live/pull/240)).
+- **Canonical Neon write authority** —
+  `writeCanonicalEntity`/`createCanonicalSpineWriter` over Hyperdrive;
+  reconcile commits to Neon first and D1 is demoted to edge-projection
+  copies
+  ([#242](https://github.com/integratewise/integratewise-live/pull/242)).
+- **Provider/account normalization + host identity federation** —
+  56-provider registry, staged external-account resolver, ecosystem
+  graph persistence, and canon 26–29 (G-11)
+  ([#243](https://github.com/integratewise/integratewise-live/pull/243)).
+- **P0-C entry-to-continuity funnel** — recovered `iw-current` chain
+  landed: entry routes, workbench funnel components, Descope JWKS
+  verification, and deny-by-default AuthorityResolver (G-12)
+  ([#244](https://github.com/integratewise/integratewise-live/pull/244)).
+
+### Bug fixes
+
+- **Onboarding completion** — send the tenant slug so the non-skippable
+  Organization step no longer 400s
+  ([#211](https://github.com/integratewise/integratewise-live/pull/211)).
+- **Importer navigation parity** — spreadsheet emitter now generates
+  the canonical `/workspace/*` navigation
+  ([#215](https://github.com/integratewise/integratewise-live/pull/215)).
+- **Projection authority wired** — loopback resolvers and Descope
+  tenant-claim mapping fix `503 PROJECTION_AUTHORITY_UNAVAILABLE` on
+  `/api/v1/projections/*`
+  ([#218](https://github.com/integratewise/integratewise-live/pull/218)).
+- **Runtime safety closure** — reconciliation target identity,
+  verified-outcome semantics, host-scoped claim authorization, and
+  reconcile failure logging (F1/F3/F4/F5)
+  ([#231](https://github.com/integratewise/integratewise-live/pull/231)).
+- **Host tenant binding + governed backfill** — canon-26 tenant
+  resolution for host access keys, governed D1→Neon Work backfill, and
+  R12/R19/R9 boundary closure
+  ([#245](https://github.com/integratewise/integratewise-live/pull/245)).
+- **Host credential adapter binding** — `fetch_secret_refs` now
+  enforces an immutable `host_adapter` claim on host credentials
+  (G-16 closed)
+  ([#247](https://github.com/integratewise/integratewise-live/pull/247)).
+
+### Improvements
+
+- **Accessibility: ConnectorTray** — ARIA labels on icon-only actions,
+  search, and platform filter
+  ([#198](https://github.com/integratewise/integratewise-live/pull/198)).
+- **Accessibility: Notification Center** — ARIA labels on the trigger
+  and mark-all-read buttons
+  ([#208](https://github.com/integratewise/integratewise-live/pull/208)).
+- **Accessibility: design system** — ARIA labels on icon-only buttons
+  in AppShell, UserMenu, AIAssistant, and DemoBanner
+  ([#212](https://github.com/integratewise/integratewise-live/pull/212)).
+- **Accessibility: ThemeSwitcher** — `aria-label`/`aria-pressed`
+  states, decorative images hidden, and visible focus rings
+  ([#241](https://github.com/integratewise/integratewise-live/pull/241)).
+- **Retired duplicate workbench** — `apps/workspace/` removed;
+  `apps/web` is the sole SpineWorkspace frontend
+  ([#229](https://github.com/integratewise/integratewise-live/pull/229)).
+- **Dependency vulnerability pins** — direct pins plus `pnpm.overrides`
+  move fixable findings to patched versions (scheduled audit)
+  ([#237](https://github.com/integratewise/integratewise-live/pull/237)).
+
+### Breaking changes
+
+- **Manual login removed** — browser-authored identity (API token +
+  Tenant-ID login) is gone; Descope `sign-up-or-in` plus `iw_session`
+  is the only auth path
+  ([#217](https://github.com/integratewise/integratewise-live/pull/217)).
+- **Workbench route relocation** — pages moved to `/workspace/*`;
+  permanent redirects cover the old root paths
+  ([#204](https://github.com/integratewise/integratewise-live/pull/204)).
+- **Fail-closed canonical writes** — host reconciliation now returns
+  `canonical_spine_unbound` when Hyperdrive/Neon is unbound instead of
+  silently writing D1-only truth
+  ([#242](https://github.com/integratewise/integratewise-live/pull/242)).
+
+### Documentation
+
+- **Changelog consolidation** — archive changelog PRs consolidated into
+  this file's `[Unreleased]`
+  ([#200](https://github.com/integratewise/integratewise-live/pull/200)),
+  with consolidated evidence claims corrected
+  ([#201](https://github.com/integratewise/integratewise-live/pull/201))
+  and a marketing-typecheck entry added
+  ([#180](https://github.com/integratewise/integratewise-live/pull/180)).
+- **Testing skill** — `.agents/skills/testing-apps-web` documents
+  running `apps/web` locally for E2E verification
+  ([#214](https://github.com/integratewise/integratewise-live/pull/214)).
+
+> A small number of commits also landed directly on `main` outside PRs
+> (canon docs, runtime-convergence follow-ups, UI/sidebar fixes, and a
+> lockfile update).
 
 ## [2026-09-15] — KPI Signal Foundation
 
