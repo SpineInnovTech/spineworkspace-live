@@ -642,14 +642,33 @@ green.
 
 ---
 
-## G-18 · Consent UX is token-paste, not SSO-bound — **OPEN (MEDIUM)**
+## G-18 · Consent UX is token-paste, not SSO-bound — **CLOSED (PR #251)**
 
-The `/oauth/authorize` consent form asks the user to paste a Descope
-session token. Correct boundary, wrong interaction: the browser should
-complete SSO on the auth domain and arrive with a session the connector
-verifies silently. Follow-up frontend/auth-domain work — a real
-login-redirect loop on `auth.spineworkspace.com` that terminates into the
-authorize page, then removes the paste field entirely.
+The token-paste consent is replaced by a browser-bound OIDC flow:
+`/oauth/authorize` creates a server-side transaction (KV, 10-min TTL)
+holding the client_id, whitelist-validated redirect_uri, resolved scopes,
+client state, and an opaque consent nonce; unauthenticated callers are
+routed through `/oauth/login` (PKCE S256 + server nonce/state) → Descope
+OIDC authorize → `/oauth/callback` verifies the code exchange and the
+id_token's signature/issuer/audience/expiry/nonce and establishes a
+first-party session (opaque KV record + HMAC-sealed `HttpOnly; Secure;
+SameSite=Lax; Path=/oauth/` cookie, 15-min TTL). Consent posts only the
+opaque `txn` + `consent_nonce`; subject and tenant derive from the
+verified session record; the transaction is consumed exactly once, on
+the mint path. `/oauth/logout` clears it. Bearer session tokens remain
+for non-browser consent (same verifier, not a form field).
+
+Also fixed: `descopeJwks` cache is now keyed per project — a shared
+cache previously let one project's keys poison another's verification.
+
+Live-verified on `auth.test`: authorize → `/oauth/login?txn=…` →
+`api.descope.com/oauth2/v1/<pid>/authorize` with PKCE params. 27/27 oauth
+tests cover the callback→session→consent→code→replay chain.
+
+**Release note:** Descope's default OIDC app must allow the
+`auth.spineworkspace.com/oauth/callback` (and `auth.test.…`) redirect
+URIs — a console-side config to verify on first real sign-in. Bearer
+consent remains available for non-browser clients.
 
 ---
 
