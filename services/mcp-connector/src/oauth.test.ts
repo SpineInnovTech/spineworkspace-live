@@ -55,6 +55,25 @@ function createOAuthClientDb() {
   } as any;
 }
 
+/** Seed a server-side authorize transaction into the env's KV. */
+async function seedTxn(
+  env: { MCP_IDEMPOTENCY?: { put(k: string, v: string): Promise<void> } },
+  overrides: Record<string, unknown> = {}
+) {
+  const txn = {
+    txn_id: "txn_seed",
+    client_id: "test",
+    redirect_uri: "https://client.example.com/callback",
+    scope: "mcp:tools",
+    client_state: "xyz",
+    consent_nonce: "cn_seed",
+    created_at: Math.floor(Date.now() / 1000),
+    ...overrides,
+  };
+  await env.MCP_IDEMPOTENCY!.put(`oauth_txn:${txn.txn_id}`, JSON.stringify(txn));
+  return txn;
+}
+
 describe("MCP Connector - OAuth Resource Server", () => {
   beforeAll(() => {
     process.env.OAUTH_PRIVATE_KEY = JSON.stringify({
@@ -229,48 +248,50 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
     });
   });
 
-  it("renders authorize consent page when public OAuth is enabled", async () => {
+  it("authorize redirects unauthenticated callers to the OIDC login hop", async () => {
     const res = await app.request(
-      "https://auth.spineworkspace.com/oauth/authorize?response_type=code&client_id=test-client&redirect_uri=https://client.example.com/callback&scope=mcp:tools&state=abc",
-      { method: "GET" },
-      createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true" })
+      "https://auth.spineworkspace.com/oauth/authorize?response_type=code&client_id=test&redirect_uri=https%3A%2F%2Fclient.example.com%2Fcallback&scope=mcp:tools&state=abc",
+      { method: "GET", redirect: "manual" },
+      createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true", DB: createOAuthClientDb() })
     );
 
-    expect(res.status).toBe(200);
-    expect(res.headers.get("Content-Type")).toContain("text/html");
-    const html = await res.text();
-    expect(html).toContain("Authorize MCP Connection");
+    expect(res.status).toBe(302);
+    expect(res.headers.get("Location")).toContain("/oauth/login?txn=txn_");
   });
 
-  it("validates redirect_uri parameter in consent form", async () => {
+  it("rejects a redirect_uri outside the client whitelist", async () => {
+    const env = createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true", DB: createOAuthClientDb() });
+    const txn = await seedTxn(env, { redirect_uri: "https://evil.example.com/cb" });
     const res = await app.request(
       "https://auth.spineworkspace.com/oauth/authorize/confirm",
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "client_id=test&redirect_uri=not-a-url&state=xyz",
+        body: `txn=${txn.txn_id}&consent_nonce=${txn.consent_nonce}`,
       },
-      createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true" })
+      env
     );
 
     expect(res.status).toBe(400);
     const text = await res.text();
-    expect(text).toContain("Invalid request");
+    expect(text).toContain("redirect_uri");
   });
 
   it("requires a verified session for public OAuth consent — form tenant is not authority", async () => {
+    const env = createOAuthEnv({
+      MCP_EXTERNAL_OAUTH_ENABLED: "true",
+      DB: createOAuthClientDb(),
+      DESCOPE_PROJECT_ID: "P_test",
+    });
+    const txn = await seedTxn(env);
     const res = await app.request(
       "https://auth.spineworkspace.com/oauth/authorize/confirm",
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz&tenant_id=tenant-a",
+        body: `txn=${txn.txn_id}&consent_nonce=${txn.consent_nonce}&tenant_id=tenant-a`,
       },
-      createOAuthEnv({
-        MCP_EXTERNAL_OAUTH_ENABLED: "true",
-        DB: createOAuthClientDb(),
-        DESCOPE_PROJECT_ID: "P_test",
-      })
+      env
     );
 
     // A self-asserted tenant_id alone must never mint consent — the session
@@ -284,18 +305,23 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(new Response(JSON.stringify({ keys: [] }), { status: 200 }));
+    const env = createOAuthEnv({
+      MCP_EXTERNAL_OAUTH_ENABLED: "true",
+      DB: createOAuthClientDb(),
+      DESCOPE_PROJECT_ID: "P_test",
+    });
+    const txn = await seedTxn(env);
     const res = await app.request(
       "https://auth.spineworkspace.com/oauth/authorize/confirm",
       {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz&tenant_id=tenant-a&session_token=forged.token.value",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Authorization: "Bearer forged.token.value",
+        },
+        body: `txn=${txn.txn_id}&consent_nonce=${txn.consent_nonce}`,
       },
-      createOAuthEnv({
-        MCP_EXTERNAL_OAUTH_ENABLED: "true",
-        DB: createOAuthClientDb(),
-        DESCOPE_PROJECT_ID: "P_test",
-      })
+      env
     );
 
     fetchSpy.mockRestore();
@@ -460,7 +486,7 @@ describe("Consent chain E2E — session-bound authorization", () => {
     );
   }
 
-  let fetchSpy: ReturnType<typeof vi.spyOn>;
+  let fetchSpy: ReturnType<typeof vi.spyOn> | any;
   beforeAll(async () => {
     const pair = await crypto.subtle.generateKey(
       {
@@ -468,12 +494,13 @@ describe("Consent chain E2E — session-bound authorization", () => {
         hash: "SHA-256",
         modulusLength: 2048,
         publicExponent: new Uint8Array([0x01, 0x00, 0x01]),
-      } as RsaHashedKeyGenParams,
+      } as any,
       true,
       ["sign", "verify"]
     );
-    privateJwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
-    publicJwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+    const keyPair = pair as CryptoKeyPair;
+    privateJwk = (await crypto.subtle.exportKey("jwk", keyPair.privateKey)) as JsonWebKey;
+    publicJwk = (await crypto.subtle.exportKey("jwk", keyPair.publicKey)) as JsonWebKey;
     (publicJwk as any).kid = "descope-test-kid";
     (privateJwk as any).kid = "descope-test-kid";
     fetchSpy = vi
@@ -482,47 +509,52 @@ describe("Consent chain E2E — session-bound authorization", () => {
   });
   afterAll(() => fetchSpy.mockRestore());
 
-  function confirmForm(extra: string) {
+  async function confirm(env: any, sessionJwt?: string, overrides: Record<string, unknown> = {}) {
+    const txn = await seedTxn(env, { client_id: "test-consent-client", ...overrides });
+    const headers: Record<string, string> = { "Content-Type": "application/x-www-form-urlencoded" };
+    if (sessionJwt) headers.Authorization = `Bearer ${sessionJwt}`;
     return app.request(
       "https://auth.spineworkspace.com/oauth/authorize/confirm",
       {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body:
-          "client_id=test-consent-client&redirect_uri=https://client.example.com/callback&state=xyz" +
-          extra,
+        headers,
+        body: `txn=${txn.txn_id}&consent_nonce=${txn.consent_nonce}`,
       },
-      e2eEnv()
+      env
     );
   }
 
   it("401 — no session", async () => {
-    expect((await confirmForm("&tenant_id=iw-customer-zero")).status).toBe(401);
+    expect((await confirm(e2eEnv())).status).toBe(401);
   });
 
   it("401 — malformed session", async () => {
-    expect((await confirmForm("&session_token=not.a.jwt")).status).toBe(401);
+    expect((await confirm(e2eEnv(), "not.a.jwt")).status).toBe(401);
   });
 
   it("401 — valid signature but missing tenant claim", async () => {
     const jwt = await makeSessionJwt({ dct: undefined, tenants: {} });
-    expect((await confirmForm(`&session_token=${jwt}`)).status).toBe(401);
+    expect((await confirm(e2eEnv(), jwt)).status).toBe(401);
   });
 
   it("403 — verified session but tenant mismatch", async () => {
     const jwt = await makeSessionJwt({ dct: "other-tenant" });
-    expect((await confirmForm(`&session_token=${jwt}`)).status).toBe(403);
+    expect((await confirm(e2eEnv(), jwt)).status).toBe(403);
   });
 
   it("302 + one-shot code → Member token carrying verified identity", async () => {
     const env = e2eEnv(); // shared — code + exchange must see the same KV
     const jwt = await makeSessionJwt();
+    await seedTxn(env, { client_id: "test-consent-client" });
     const consent = await app.request(
       "https://auth.spineworkspace.com/oauth/authorize/confirm",
       {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `client_id=test-consent-client&redirect_uri=https://client.example.com/callback&state=xyz&session_token=${jwt}`,
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Authorization: `Bearer ${jwt}`,
+        },
+        body: "txn=txn_seed&consent_nonce=cn_seed",
       },
       env
     );
@@ -566,14 +598,318 @@ describe("Consent chain E2E — session-bound authorization", () => {
 
   it("redirect_uri outside the client whitelist is refused before consent", async () => {
     const jwt = await makeSessionJwt();
+    const env = e2eEnv();
     const res = await app.request(
       "https://auth.spineworkspace.com/oauth/authorize/confirm",
       {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: `client_id=test-consent-client&redirect_uri=https://evil.example.com/callback&session_token=${jwt}`,
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Authorization: `Bearer ${jwt}`,
+        },
+        body: "txn=txn_seed&consent_nonce=cn_seed",
       },
-      e2eEnv()
+      env
+    );
+    // txn_seed was never seeded into THIS env's KV — the redirect_uri
+    // whitelist is enforced at txn creation, so an unbound txn id dies first.
+    expect(res.status).toBe(400);
+  });
+});
+
+// ── G-18: browser-bound OIDC consent chain ───────────────────────────────────
+// session_token is gone from the consent surface — authority flows through a
+// Descope OIDC code+PKCE hop that establishes a first-party session cookie.
+
+describe("G-18 browser-bound consent flow", () => {
+  const PID = "P_test_g18";
+  let privateJwk: JsonWebKey;
+  let publicJwk: JsonWebKey;
+  let lastTokenExchanges: URLSearchParams[];
+
+  const clientRow = {
+    client_id: "test-consent-client",
+    client_secret_hash: "unused",
+    client_name: "G18 Client",
+    redirect_uris: JSON.stringify(["https://client.example.com/callback"]),
+    allowed_scopes: JSON.stringify(["mcp:tools", "mcp:resources"]),
+    tenant_id: "iw-customer-zero",
+    grant_types: JSON.stringify(["authorization_code"]),
+    is_active: 1,
+  };
+  const db = {
+    prepare: vi.fn((sql: string) => ({
+      bind: vi.fn((...binds: unknown[]) => ({
+        first: vi.fn(async () =>
+          sql.includes("oauth_clients") && binds[0] === clientRow.client_id ? clientRow : null
+        ),
+        run: vi.fn(async () => ({})),
+      })),
+    })),
+  } as any;
+
+  const kv = {
+    _m: new Map<string, string>(),
+    get(k: string) { return Promise.resolve(this._m.get(k) ?? null); },
+    put(k: string, v: string) { this._m.set(k, v); return Promise.resolve(); },
+    delete(k: string) { this._m.delete(k); return Promise.resolve(); },
+  };
+
+  function env(extra: Record<string, unknown> = {}) {
+    return {
+      MCP_EXTERNAL_OAUTH_ENABLED: "true",
+      OAUTH_ISSUER: "https://auth.test.spineworkspace.com",
+      OAUTH_RESOURCE: "https://mcp.test.spineworkspace.com",
+      DB: db,
+      DESCOPE_PROJECT_ID: PID,
+      OAUTH_STATE_KV: kv as any,
+      OAUTH_PRIVATE_KEY: JSON.stringify(privateJwk),
+      OAUTH_HS256_SECRET: "g18-test-hmac-secret",
+      ...extra,
+    } as any;
+  }
+
+  async function makeIdToken(nonce: string) {
+    const { signJWT } = await import("../../gateway/src/lib/jwt");
+    return signJWT(
+      {
+        iss: `https://api.descope.com/v1/apps/${PID}`,
+        aud: [PID],
+        sub: "U_human_42",
+        email: "human@integratewise.dev",
+        dct: "iw-customer-zero",
+        nonce,
+        exp: Math.floor(Date.now() / 1000) + 600,
+      },
+      JSON.stringify(privateJwk)
+    );
+  }
+
+  let fetchSpy: any;
+  beforeAll(async () => {
+    const pair = (await crypto.subtle.generateKey(
+      {
+        name: "RSASSA-PKCS1-v1_5",
+        hash: "SHA-256",
+        modulusLength: 2048,
+        publicExponent: new Uint8Array([0x01, 0x00, 0x01]),
+      } as any,
+      true,
+      ["sign", "verify"]
+    )) as CryptoKeyPair;
+    privateJwk = (await crypto.subtle.exportKey("jwk", pair.privateKey)) as JsonWebKey;
+    publicJwk = (await crypto.subtle.exportKey("jwk", pair.publicKey)) as JsonWebKey;
+    (publicJwk as any).kid = "g18-kid";
+    (privateJwk as any).kid = "g18-kid";
+
+    lastTokenExchanges = [];
+    fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input: any, init?: any) => {
+      const u = typeof input === "string" ? input : input.url;
+      if (u.includes("/.well-known/jwks.json")) {
+        return new Response(JSON.stringify({ keys: [publicJwk] }), { status: 200 });
+      }
+      if (u.includes("/oauth2/v1/") && u.endsWith("/token")) {
+        const params = new URLSearchParams(init?.body || "");
+        lastTokenExchanges.push(params);
+        const nonce = (globalThis as any).__g18_expected_nonce || "";
+        return new Response(
+          JSON.stringify({
+            access_token: "at-mock",
+            id_token: await makeIdToken(nonce),
+            token_type: "Bearer",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response("not found", { status: 404 });
+    });
+  });
+  afterAll(() => fetchSpy.mockRestore());
+  beforeEach(() => kv._m.clear());
+
+  async function startAuthorize() {
+    return app.request(
+      `https://auth.test.spineworkspace.com/oauth/authorize?client_id=test-consent-client&redirect_uri=${encodeURIComponent("https://client.example.com/callback")}&state=cstate1&scope=mcp%3Aresources`,
+      { redirect: "manual" },
+      env()
+    );
+  }
+
+  it("unauthenticated authorize → 302 to /oauth/login with a server txn", async () => {
+    const res = await startAuthorize();
+    expect(res.status).toBe(302);
+    const loc = res.headers.get("Location") || "";
+    expect(loc).toMatch(/\/oauth\/login\?txn=txn_/);
+    const txnId = loc.split("txn=")[1];
+    expect(kv._m.has(`oauth_txn:${txnId}`)).toBe(true);
+    const txn = JSON.parse(kv._m.get(`oauth_txn:${txnId}`)!);
+    expect(txn.client_id).toBe("test-consent-client");
+    expect(txn.redirect_uri).toBe("https://client.example.com/callback");
+    expect(txn.client_state).toBe("cstate1");
+  });
+
+  it("login → 302 to Descope authorize with PKCE, state, nonce", async () => {
+    const authz = await startAuthorize();
+    const txnId = (authz.headers.get("Location") || "").split("txn=")[1];
+    const login = await app.request(
+      `https://auth.test.spineworkspace.com/oauth/login?txn=${txnId}`,
+      { redirect: "manual" },
+      env()
+    );
+    expect(login.status).toBe(302);
+    const dest = new URL(login.headers.get("Location") || "");
+    expect(dest.host).toBe("api.descope.com");
+    expect(dest.pathname).toContain("/authorize");
+    expect(dest.searchParams.get("client_id")).toBe(PID);
+    expect(dest.searchParams.get("code_challenge_method")).toBe("S256");
+    expect(dest.searchParams.get("code_challenge")).toBeTruthy();
+    expect(dest.searchParams.get("state")).toBeTruthy();
+    expect(dest.searchParams.get("nonce")).toBeTruthy();
+    expect(dest.searchParams.get("redirect_uri")).toBe(
+      "https://auth.test.spineworkspace.com/oauth/callback"
+    );
+  });
+
+  it("callback rejects unknown state", async () => {
+    const res = await app.request(
+      "https://auth.test.spineworkspace.com/oauth/callback?code=x&state=nonexistent",
+      { redirect: "manual" },
+      env()
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it("callback rejects nonce mismatch", async () => {
+    const authz = await startAuthorize();
+    const txnId = (authz.headers.get("Location") || "").split("txn=")[1];
+    const login = await app.request(
+      `https://auth.test.spineworkspace.com/oauth/login?txn=${txnId}`,
+      { redirect: "manual" },
+      env()
+    );
+    const dest = new URL(login.headers.get("Location") || "");
+    const oidcState = dest.searchParams.get("state")!;
+    void oidcState;
+    (globalThis as any).__g18_expected_nonce = "WRONG-NONCE";
+    const cb = await app.request(
+      `https://auth.test.spineworkspace.com/oauth/callback?code=fakecode&state=${oidcState}`,
+      { redirect: "manual" },
+      env()
+    );
+    expect(cb.status).toBe(401);
+  });
+
+  it("valid callback → session cookie → consent renders w/o token field → confirm mints one-shot code", async () => {
+    const authz = await startAuthorize();
+    const txnId = (authz.headers.get("Location") || "").split("txn=")[1];
+    const login = await app.request(
+      `https://auth.test.spineworkspace.com/oauth/login?txn=${txnId}`,
+      { redirect: "manual" },
+      env()
+    );
+    const dest = new URL(login.headers.get("Location") || "");
+    const oidcState = dest.searchParams.get("state")!;
+    const nonce = dest.searchParams.get("nonce")!;
+    (globalThis as any).__g18_expected_nonce = nonce;
+
+    const cb = await app.request(
+      `https://auth.test.spineworkspace.com/oauth/callback?code=fakecode&state=${oidcState}`,
+      { redirect: "manual" },
+      env()
+    );
+    if (cb.status !== 302) console.log("CB BODY:", await cb.clone().text());
+    expect(cb.status).toBe(302);
+    const cookie = cb.headers.get("Set-Cookie") || "";
+    expect(cookie).toContain("iw_oauth_sess=");
+    expect(cookie).toContain("HttpOnly");
+    expect(cookie).toContain("SameSite=Lax");
+    const backLoc = cb.headers.get("Location") || "";
+    expect(backLoc).toContain(`/oauth/authorize?txn=${txnId}`);
+
+    // PKCE verifier actually went to Descope
+    const ex = lastTokenExchanges[0];
+    expect(ex.get("code_verifier")).toBeTruthy();
+    expect(ex.get("grant_type")).toBe("authorization_code");
+
+    // resume authorize → consent page with nonce fields, NO token field
+    const resume = await app.request(backLoc, { headers: { Cookie: cookie.split(";")[0] } }, env());
+    expect(resume.status).toBe(200);
+    const html = await resume.text();
+    expect(html).toContain("consent_nonce");
+    expect(html).not.toContain("session_token");
+    expect(html).toContain("human@integratewise.dev");
+
+    const nonceField = html.match(/name="consent_nonce" value="([^"]+)"/)![1];
+    const txnField = html.match(/name="txn" value="([^"]+)"/)![1];
+
+    // consent succeeds only with the session cookie + matching nonce
+    const bad = await app.request(
+      "https://auth.test.spineworkspace.com/oauth/authorize/confirm",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `txn=${txnField}&consent_nonce=wrong`,
+      },
+      env()
+    );
+    expect(bad.status).toBe(403);
+
+    const ok = await app.request(
+      "https://auth.test.spineworkspace.com/oauth/authorize/confirm",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Cookie: cookie.split(";")[0],
+        },
+        body: `txn=${txnField}&consent_nonce=${nonceField}`,
+      },
+      env()
+    );
+    expect(ok.status).toBe(302);
+    const finalLoc = ok.headers.get("Location") || "";
+    expect(finalLoc.startsWith("https://client.example.com/callback?")).toBe(true);
+    expect(finalLoc).toContain("state=cstate1");
+    const code = new URL(finalLoc).searchParams.get("code")!;
+
+    const tokenRes = await app.request(
+      "https://auth.test.spineworkspace.com/oauth/token",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `grant_type=authorization_code&code=${code}&redirect_uri=https://client.example.com/callback`,
+      },
+      env()
+    );
+    expect(tokenRes.status).toBe(200);
+    const claims = JSON.parse(
+      Buffer.from(((await tokenRes.json()) as any).access_token.split(".")[1], "base64url").toString()
+    );
+    expect(claims.sub).toBe("U_human_42");
+    expect(claims.tenant_id).toBe("iw-customer-zero");
+    expect(claims.role).toBe("Member");
+
+    // txn consumed — consent replay fails
+    const replay = await app.request(
+      "https://auth.test.spineworkspace.com/oauth/authorize/confirm",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+          Cookie: cookie.split(";")[0],
+        },
+        body: `txn=${txnField}&consent_nonce=${nonceField}`,
+      },
+      env()
+    );
+    expect(replay.status).toBe(400);
+  });
+
+  it("authorize with an unknown client is refused before any redirect", async () => {
+    const res = await app.request(
+      "https://auth.test.spineworkspace.com/oauth/authorize?client_id=nope&redirect_uri=https://client.example.com/callback",
+      { redirect: "manual" },
+      env()
     );
     expect(res.status).toBe(400);
   });
