@@ -113,6 +113,19 @@ describe("createProviderConnector", () => {
   ])("constructs %s from its metadata credential alternate", (provider, metadata) => {
     expect(createProviderConnector(provider, { metadata })).not.toBeNull();
   });
+
+  it.each([
+    ["zendesk", { subdomain: "acme", email: "ops@acme.example" }],
+    ["freshdesk", { domain: "acme.freshdesk.com" }],
+    ["freshworks", { domain: "acme.freshworks.com" }],
+  ])(
+    "constructs %s when the OAuth token satisfies the credential requirement",
+    (provider, metadata) => {
+      expect(
+        createProviderConnector(provider, { accessToken: "oauth-token", metadata })
+      ).not.toBeNull();
+    }
+  );
 });
 
 describe("CRM certification — hubspot fetch → normalized entities", () => {

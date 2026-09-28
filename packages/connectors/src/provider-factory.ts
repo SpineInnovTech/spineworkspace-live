@@ -85,7 +85,14 @@ function credential(b: ProviderBinding, keys: string[]): string | undefined {
 function requireFields(b: ProviderBinding, provider: string, required: string[]): void {
   const missing = required.filter((k) => {
     if (k === "access_token") return !b.accessToken;
-    return !meta(b, [k]) && !(b.accessToken && CREDENTIAL_ALIAS[k]?.some((a) => meta(b, [a])));
+    // Credential-shaped fields are satisfied by metadata credential,
+    // an alias metadata credential, OR the OAuth access token —
+    // matching what the adapters' credential() fallback accepts.
+    const aliases = CREDENTIAL_ALIAS[k];
+    if (aliases) {
+      return !credential(b, [k, ...aliases]);
+    }
+    return !meta(b, [k]);
   });
   if (missing.length > 0) throw new ConnectorBindingError(provider, missing);
 }
