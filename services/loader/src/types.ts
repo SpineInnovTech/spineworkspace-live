@@ -41,6 +41,10 @@ export interface Env {
   EDGE_DB?: D1Database;
   /** Connector binding for provider dispatch */
   CONNECTOR?: Fetcher;
+
+  /** Nango managed-connection credentials (token resolution) */
+  NANGO_SECRET_KEY?: string;
+  NANGO_BASE_URL?: string;
 }
 
 /** @deprecated Use PipelineQueueMessage from @integratewise/types instead */

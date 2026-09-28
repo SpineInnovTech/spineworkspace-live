@@ -112,3 +112,6 @@ export * from "./sync-adapters";
 export * from "./catalog-types";
 export * from "./catalog";
 export * from "./registry";
+
+// Runtime provider instantiation (connection binding → adapter class)
+export * from "./provider-factory";
