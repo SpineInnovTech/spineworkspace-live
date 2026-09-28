@@ -775,3 +775,8 @@ is correctly denied — each host key must be re-minted with
   formatting-sensitive. Hardening: emit a machine-readable catalog
   artifact (e.g. generated `tool-catalog.json`) at build time and have
   the validator consume that instead of parsing TypeScript source.
+- **Fixture-driven role dashboards** — `apps/web/components/workbench/
+  dashboards.tsx` embeds per-role fixture KPI/alert/task constants
+  (Founder, Sales, CS, Marketing, Finance, Operations, Product,
+  Engineering, Admin); mounted inside `HomeIAView`. De-fixture to
+  authorized projections in a dedicated pass.
