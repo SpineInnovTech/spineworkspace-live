@@ -1,0 +1,97 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { bearer } = vi.hoisted(() => ({ bearer: vi.fn() }));
+
+vi.mock("@/lib/session", () => ({ bearerFromRequestHeaders: bearer }));
+vi.mock("@/lib/trace", () => ({ getCorrelationId: () => "corr-test" }));
+
+import { GET } from "./route";
+
+const fetchMock = vi.fn();
+vi.stubGlobal("fetch", fetchMock);
+
+function req(headers: Record<string, string> = {}) {
+  return new Request("https://app.spineworkspace.com/api/activation/readiness", { headers });
+}
+
+function gatewayResponse(path: string): Record<string, unknown> {
+  if (path === "/api/v1/auth/me") return { tenant: { id: "tnt_1", name: "Acme" } };
+  if (path === "/api/v1/workbench/connected-ecosystem") {
+    return {
+      providers: [{ id: "github" }],
+      integrations: [{ provider: "github", health: "connected" }],
+    };
+  }
+  if (path === "/api/v1/integrations/host-estate") {
+    return { hosts: [{ id: "devin", state: "reported" }, { id: "cursor", state: "not_reported" }] };
+  }
+  return { total: 3 };
+}
+
+describe("GET /api/activation/readiness", () => {
+  beforeEach(() => {
+    bearer.mockReset();
+    fetchMock.mockReset();
+  });
+
+  it("requires a session credential", async () => {
+    bearer.mockReturnValue(null);
+    const res = await GET(req() as never);
+    expect(res.status).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("derives stages from persisted evidence", async () => {
+    bearer.mockReturnValue("Bearer tok");
+    fetchMock.mockImplementation(async (url: string) => {
+      const path = new URL(url).pathname;
+      return new Response(JSON.stringify(gatewayResponse(path)), { status: 200 });
+    });
+    const res = await GET(req() as never);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.source).toBe("persisted");
+    const byId = Object.fromEntries(body.stages.map((s: { id: string }) => [s.id, s]));
+    expect(byId.authentication.status).toBe("complete");
+    expect(byId.authentication.detail).toContain("Acme");
+    expect(byId["provider-workspace"].status).toBe("complete");
+    expect(byId["spine-binding"].status).toBe("complete");
+    expect(byId.operational.status).toBe("pending");
+    expect(body.discoveredSources.map((s: { id: string }) => s.id)).toEqual([
+      "src_github",
+      "host_devin",
+    ]);
+  });
+
+  it("reports honest pending when nothing is persisted", async () => {
+    bearer.mockReturnValue("Bearer tok");
+    fetchMock.mockImplementation(async (url: string) => {
+      const path = new URL(url).pathname;
+      if (path === "/api/v1/auth/me") {
+        return new Response(JSON.stringify({ tenant: { id: "tnt_1" } }), { status: 200 });
+      }
+      if (path === "/api/v1/pipeline/entities") {
+        return new Response(JSON.stringify({ total: 0, entities: [] }), { status: 200 });
+      }
+      return new Response(JSON.stringify({}), { status: 200 });
+    });
+    const res = await GET(req() as never);
+    const body = await res.json();
+    const byId = Object.fromEntries(body.stages.map((s: { id: string }) => [s.id, s]));
+    expect(byId.authentication.status).toBe("complete");
+    expect(byId["provider-workspace"].status).toBe("pending");
+    expect(byId["provider-workspace"].detail).toMatch(/not.*reported|nothing persisted/i);
+    expect(byId["initial-sync"].status).toBe("pending");
+    expect(body.discoveredSources).toEqual([]);
+  });
+
+  it("degrades honestly when gateway calls fail", async () => {
+    bearer.mockReturnValue("Bearer tok");
+    fetchMock.mockRejectedValue(new Error("network"));
+    const res = await GET(req() as never);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.source).toBe("unauthenticated");
+    expect(body.stages.every((s: { status: string }) => s.status === "pending")).toBe(true);
+  });
+});

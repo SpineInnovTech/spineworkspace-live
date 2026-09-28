@@ -740,7 +740,18 @@ is correctly denied — each host key must be re-minted with
 - ~~Host estate self-reporting~~ — **closed as G-19** above. Remaining ops
   follow-up: re-mint each `DESCOPE_HOST_KEY_*` with its `host_adapter` claim
   so live hosts can self-report (folds into G-14 rotation).
-- **Fixture-driven product surfaces** — `HomeView` and the activation
-  readiness page still render sample content rather than authorized
-  projections; the accepted Business Context → goal/KPI → attention →
-  Work → evidence hierarchy is wired in shape but not in data.
+- ~~Fixture-driven product surfaces~~ — **closed.** `HomeView`
+  (`apps/web/components/iw/views/home.tsx`) now consumes the authorized
+  Business Context projection (`/api/spine/business-context` → Spine
+  goals/KPIs/signals/work/evidence) and lazy Twin proposals
+  (`/api/twin/propose` → governed `prepare_body` → `/api/handoff/prepare`);
+  absent evidence renders honest empty states, never fabricated content.
+  The activation readiness page (`apps/activation`) reads a new
+  session-scoped `GET /api/activation/readiness` projection that derives
+  each stage from persisted evidence (`/api/v1/auth/me`,
+  connected-ecosystem, G-19 host-estate reports, Spine entity counts)
+  and returns host-reported discovered sources; unauthenticated or
+  unreachable sessions render all-pending "not reported" states.
+  Remaining fixture residue in `apps/activation/components/journey.tsx`
+  is editable form scaffolding (identity/org-DNA fields), not asserted
+  truth.
