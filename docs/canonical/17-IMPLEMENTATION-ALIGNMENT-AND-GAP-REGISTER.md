@@ -670,6 +670,55 @@ tests cover the callback→session→consent→code→replay chain.
 URIs — a console-side config to verify on first real sign-in. Bearer
 consent remains available for non-browser clients.
 
+## G-19 · Host estate self-reporting — **CLOSED**
+
+Host estate is now attributed to the reporting host's verified credential,
+persisted as a receipt, and read by coordinators — never scanned from the
+coordinator's filesystem.
+
+**Contract** (`host-estate-report/1` on `POST /api/v1/integrations/host-report`):
+the `report` envelope carries `schema_version`, `report_id` (idempotency
+anchor, UNIQUE per tenant+host), `host`, `reported_at`, inventory `summary`,
+and `evidence` (payload hash + generator). "Signed" = the reporting Descope
+access key's minted `host_adapter` claim must equal `report.host` — the same
+G-16 binding enforced by `fetch_secret_refs`, now wired into the integration
+route's auth context.
+
+**Enforcement** (live-verified on gateway-test):
+
+- Host-class credential without an envelope → `envelope_required` (no
+  caller-asserted host fallback).
+- `report.host ≠ host_adapter` → 403 `host_identity_mismatch`.
+- Unbound host credential (no minted claim) → 403 `unbound_host_credential`.
+- Stale (>10 min) / future-dated reports → 400 `report_expired` /
+  `report_not_yet_valid` (operator imports relax age to 7d, recorded as
+  `attestation: operator`).
+- Replayed `report_id` → `{duplicate: true}` from the persisted row —
+  projections are never re-run.
+- Malformed schema/id/host/timestamp → 400 with a named reason.
+
+**Persistence:** `host_estate_reports` (d1 migration 020) — one receipt row
+per accepted report with attestation, reporter, summary, and evidence that
+ends carrying the projection outcome counts.
+
+**Read side:** `GET /api/v1/integrations/host-estate` returns persisted truth
+per adapter — `reported` (with attestation/report_id/summary) or
+`not_reported`; the onboarding host-discovery route in `apps/web` now proxies
+it instead of scanning the web server's homedir. `discover-host-estate.mjs
+--submit` posts each host's envelope with its own `descope-accesskey:env:*`
+credential. The conformance repo-source locator no longer defaults to
+`~/Github` — siblings resolve relative to the checkout itself.
+
+**Live proof:** claim-bearing proof key (1h TTL, deactivated after smoke) →
+200 + receipt persisted; replay → duplicate; mismatch/expired/no-envelope →
+named rejections; estate read shows `devin: reported/principal` and 11
+adapters honestly `not_reported`. 19/19 unit+route tests.
+
+**Ops note:** every live `DESCOPE_HOST_KEY_*` predates the claim contract and
+is correctly denied — each host key must be re-minted with
+`customClaims.host_adapter` before its estate can self-report (and before
+`fetch_secret_refs` admits it). Rotation is tracked under G-14.
+
 ---
 
 ## Still open (unchanged)
@@ -688,10 +737,9 @@ consent remains available for non-browser clients.
   releases (`Release Core Workers`), required checks, CI gating.
 - **G-14** — pending secret rotation; now also covers the coordinated
   history-purge decision for the burned `DEFAULT_HS256_KEY` literal.
-- **Host estate self-reporting** — the onboarding host-discovery endpoint
-  reads the web server's own filesystem; real per-host evidence requires
-  hosts to report their legitimately exposed estate (seen → authenticated
-  → authorized → reachable → executable).
+- ~~Host estate self-reporting~~ — **closed as G-19** above. Remaining ops
+  follow-up: re-mint each `DESCOPE_HOST_KEY_*` with its `host_adapter` claim
+  so live hosts can self-report (folds into G-14 rotation).
 - **Fixture-driven product surfaces** — `HomeView` and the activation
   readiness page still render sample content rather than authorized
   projections; the accepted Business Context → goal/KPI → attention →

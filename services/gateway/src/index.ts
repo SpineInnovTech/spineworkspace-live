@@ -2421,6 +2421,7 @@ const handler = {
         tenantId,
         role: profile?.role || "member",
         permissions: [],
+        hostAdapter: resolvedHostAdapter,
       });
       const corsInt = new Response(intResp.body, intResp);
       corsInt.headers.set("Access-Control-Allow-Origin", corsOrigin);
