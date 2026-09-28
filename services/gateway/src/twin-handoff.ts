@@ -265,7 +265,8 @@ export async function handleTwinHandoff(request: Request, env: Env): Promise<Res
       department,
       jti,
     },
-    env.OAUTH_PRIVATE_KEY
+    env.OAUTH_PRIVATE_KEY,
+    env.OAUTH_HS256_SECRET
   );
 
   // ─── Build Twin URL ─────────────────────────────────────────────────────

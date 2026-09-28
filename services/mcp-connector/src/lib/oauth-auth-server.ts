@@ -36,6 +36,7 @@ export type OAuthAuthServerEnv = {
   OAUTH_ISSUER?: string;
   OAUTH_RESOURCE?: string;
   OAUTH_PRIVATE_KEY?: string;
+  OAUTH_HS256_SECRET?: string | { get(): Promise<string> };
   OAUTH_STATE_KV?: OAuthStore;
   MCP_IDEMPOTENCY?: OAuthStore;
   DB?: D1Database;
@@ -335,6 +336,11 @@ export async function handleTokenExchange(
     if (!client || !(await verifyClientSecret(client, clientSecret))) {
       return jsonError(401, "invalid_client", "Client authentication failed");
     }
+    // Dynamically registered clients are user-consent clients only — machine
+    // grants require a server-provisioned confidential client.
+    if (clientId.startsWith("dyn_")) {
+      return jsonError(400, "unauthorized_client", "client_credentials is not available to dynamically registered clients");
+    }
     if (!client.grant_types.includes("client_credentials")) {
       return jsonError(400, "unauthorized_client", "Grant type not allowed for this client");
     }
@@ -374,11 +380,14 @@ export async function handleTokenExchange(
       aud: audience,
       sub: clientId || "mcp-client",
       tenant_id,
-      role: grant_type === "client_credentials" ? "Admin" : "Member",
+      // Machine grants carry member-level authority — never Admin. Admin is a
+      // human identity state and must not be mintable by a service credential.
+      role: "Member",
       scope,
       exp: Math.floor(Date.now() / 1000) + expires_in,
     },
-    env.OAUTH_PRIVATE_KEY
+    env.OAUTH_PRIVATE_KEY,
+    env.OAUTH_HS256_SECRET
   );
 
   // Issue refresh token if D1 is available (for authorization_code and refresh_token grants)

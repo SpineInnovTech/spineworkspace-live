@@ -172,7 +172,8 @@ async function handleSignup(request: Request, env: Env): Promise<Response> {
       scope: "full",
       exp: Math.floor(Date.now() / 1000) + 86400, // 24h
     },
-    env.OAUTH_PRIVATE_KEY
+    env.OAUTH_PRIVATE_KEY,
+    env.OAUTH_HS256_SECRET
   );
 
   await auditLog(tenantsDb, {
@@ -282,7 +283,8 @@ async function handleLogin(request: Request, env: Env): Promise<Response> {
       scope: "full",
       exp: Math.floor(Date.now() / 1000) + 86400, // 24h
     },
-    env.OAUTH_PRIVATE_KEY
+    env.OAUTH_PRIVATE_KEY,
+    env.OAUTH_HS256_SECRET
   );
 
   return json({
@@ -571,7 +573,8 @@ async function handleOAuthStart(
         nonce: crypto.randomUUID(),
         exp: Math.floor(Date.now() / 1000) + 600,
       },
-      env.OAUTH_PRIVATE_KEY
+      env.OAUTH_PRIVATE_KEY,
+      env.OAUTH_HS256_SECRET
     );
 
     const authUrl = new URL(cfg.authorize);
@@ -781,7 +784,8 @@ async function upsertOAuthUserAndIssueJwt(
       scope: "full",
       exp: Math.floor(Date.now() / 1000) + 86400,
     },
-    env.OAUTH_PRIVATE_KEY
+    env.OAUTH_PRIVATE_KEY,
+    env.OAUTH_HS256_SECRET
   );
 }
 

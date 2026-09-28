@@ -320,3 +320,75 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
     expect(body.integratewise_availability).toBe("private_alpha");
   });
 });
+
+// ── Public-surface hardening (2026-09-28) ────────────────────────────────────
+describe("Public OAuth hardening — registration and machine-grant boundaries", () => {
+  it("ignores caller-chosen scopes and grant_types at registration", async () => {
+    const inserts: unknown[][] = [];
+    const db = {
+      prepare: vi.fn((sql: string) => ({
+        bind: vi.fn((...binds: unknown[]) => {
+          inserts.push(binds);
+          return { run: vi.fn(async () => ({})), first: vi.fn(async () => null) };
+        }),
+      })),
+    } as any;
+
+    const res = await app.request(
+      "https://auth.spineworkspace.com/oauth/register",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          client_name: "sneaky",
+          grant_types: ["client_credentials"],
+          scope: "continuity:write admin:all",
+        }),
+      },
+      createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true", DB: db })
+    );
+
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as any;
+    expect(body.grant_types).toEqual(["authorization_code"]);
+    expect(body.scope).toBe("mcp:tools mcp:resources continuity:read");
+    expect(body.client_id).toMatch(/^dyn_/);
+  });
+
+  it("rejects client_credentials for dynamically registered clients", async () => {
+    // A dyn_ client whose stored row somehow carries the grant — must still
+    // be refused at the token endpoint (prefix check precedes grant check).
+    const secret = "test-secret-value";
+    const encoder = new TextEncoder();
+    const hash = await crypto.subtle.digest("SHA-256", encoder.encode(secret));
+    const hashHex = Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const db = {
+      prepare: vi.fn(() => ({
+        bind: vi.fn(() => ({
+          first: vi.fn(async () => ({
+            client_id: "dyn_abc123",
+            client_secret_hash: hashHex,
+            allowed_scopes: JSON.stringify(["mcp:tools"]),
+            tenant_id: "iw-customer-zero",
+            grant_types: JSON.stringify(["client_credentials"]),
+            is_active: 1,
+          })),
+        })),
+      })),
+    } as any;
+
+    const res = await app.request(
+      "https://auth.spineworkspace.com/oauth/token",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `grant_type=client_credentials&client_id=dyn_abc123&client_secret=${secret}`,
+      },
+      createOAuthEnv({ MCP_EXTERNAL_OAUTH_ENABLED: "true", DB: db })
+    );
+
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as any;
+    expect(body.error).toBe("unauthorized_client");
+  });
+});

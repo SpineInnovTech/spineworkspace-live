@@ -1396,7 +1396,8 @@ export async function verifyAuth(
         token,
         env.OAUTH_ISSUER?.trim() || "https://auth.spineworkspace.com",
         env.OAUTH_RESOURCE?.trim() || "https://mcp.spineworkspace.com",
-        verifyKey
+        verifyKey,
+        (env as any).OAUTH_HS256_SECRET
       );
       if (result.valid && result.payload) {
         log.info("IntegrateWise OAuth token verification successful", {

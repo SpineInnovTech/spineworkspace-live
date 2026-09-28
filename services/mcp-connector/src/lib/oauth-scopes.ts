@@ -62,6 +62,11 @@ const CONTINUITY_BRIDGE_SCOPE_MAP: Record<string, string[]> = {
   relay_state: ["context:share"],
   handoff_agent: ["context:share"],
   delegate_action: ["continuity:write"],
+  get_business_context: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_context_continuity: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_entity_detail: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_change_impact: ["continuity:read", "mcp:resources", "tenant:read"],
+  get_impact_summary: ["continuity:read", "mcp:resources", "tenant:read"],
   // Internal-only host capability — the "internal" scope is assigned by the
   // Gateway-forwarded trusted channel for host/internal actors, never by a
   // public OAuth grant. The dispatch role gate still runs on top.
@@ -83,6 +88,11 @@ const UNSCOPED_BRIDGE_READ_TOOLS = new Set([
   "get_prepared_work",
   "get_available_actions",
   "get_action_plan",
+  "get_business_context",
+  "get_context_continuity",
+  "get_entity_detail",
+  "get_change_impact",
+  "get_impact_summary",
 ]);
 
 export type ContinuityBridgeDistributionProfile = "chatgpt" | "claude" | "perplexity" | "internal";

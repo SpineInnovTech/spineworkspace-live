@@ -48,6 +48,21 @@ head_sampling_rate = 0.1
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DescopeprojectId"
+# HMAC key for edge-signed JWTs — env-bound, never a source literal.
+[[env.prod.secrets_store_secrets]]
+binding = "OAUTH_HS256_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OAUTH_HS256_SECRET"
+# HMAC key for edge-signed JWTs — env-bound, never a source literal.
+[[env.test.secrets_store_secrets]]
+binding = "OAUTH_HS256_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OAUTH_HS256_SECRET"
+# HMAC key for edge-signed JWTs — env-bound, never a source literal.
+[[secrets_store_secrets]]
+binding = "OAUTH_HS256_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OAUTH_HS256_SECRET"
 
 # --- OAuth Provider Credentials (required by embedded Tenants service) ---
 
