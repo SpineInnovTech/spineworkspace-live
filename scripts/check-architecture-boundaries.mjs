@@ -26,7 +26,10 @@
  * 17. Hermes orchestration blocks spine.write and http.request nodes
  * 18. No hardcoded tenant identifiers in production source
  * 19. No retired canon terminology in user-facing surfaces
- *     (SpineWorkspace one-word brand; Coworker absorbed into Twin)
+ *     (IntegrateWise-as-brand retired per ADR-2026-09-28-01 —
+ *      canonical identity "SpineWorkspace"; "Spine Workspace" is informal
+ *      prose only and remains a violation in scanned surfaces;
+ *      Coworker absorbed into Twin)
  */
 
 import { readFileSync, readdirSync, statSync } from "fs";
@@ -696,23 +699,70 @@ check("R22", "Provider acknowledgement is not recorded as verified completion", 
 });
 
 // Rule 18: retired canon terminology must not re-enter user-facing surfaces.
-// Founder Canon drift watch: the product brand is "SpineWorkspace" (one word),
-// never "Spine Workspace"; the Coworker concept is retired and absorbed into
-// the Twin. _archive content is historical evidence and is exempt.
+// ADR-2026-09-28-01: "IntegrateWise" as a product/platform brand is retired —
+// the single canonical identity is "SpineWorkspace" (compact). "IntegrateWise"
+// remains valid only in legal/entity contexts ("IntegrateWise LLP") and code
+// identifiers (@integratewise/*, tenant slugs, URLs). The spaced form
+// "Spine Workspace" is informal prose only — still a violation in scanned
+// surfaces. Archive/outbox/extracted content is historical evidence, exempt.
+const INTEGRATEWISE_BRAND_PATTERNS = [
+  /IntegrateWise (?:platform|product|AI|OS|workspace)/i,
+  /IntegrateWise (?:powers|enables|provides|delivers)/i,
+  /IntegrateWise is the (?:infrastructure |integration )?platform/i,
+  /the IntegrateWise platform/i,
+];
 check("R18", "No retired canon terminology in user-facing surfaces", () => {
   const violations = [];
-  // Two-word "Spine Workspace" in public UI + docs copy (excluding archives).
-  for (const dir of ["apps/marketing", "apps/web", "apps/docs"]) {
+  // Baseline: files with pre-existing IntegrateWise-as-brand debt are
+  // recorded so the rule gates NEW prose without requiring a flag-day
+  // rewrite. Removing a file from the baseline means it was remediated.
+  let baseline = new Set();
+  try {
+    baseline = new Set(
+      readFileSync(join(ROOT, "scripts/canon-vocabulary-baseline.txt"), "utf-8")
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean)
+    );
+  } catch {
+    /* no baseline → everything is enforced */
+  }
+  for (const dir of ["apps/marketing", "apps/web", "apps/docs", "apps/activation"]) {
+    scan(join(ROOT, dir), /\.(ts|tsx|mdx|md|json)$/, (file) => {
+      const rel = relative(ROOT, file);
+      if (
+        baseline.has(rel) ||
+        rel.includes("_archive") ||
+        rel.includes("node_modules") ||
+        rel.includes("outbox") ||
+        rel.includes("/archive/") ||
+        rel.includes("extracted_imports")
+      )
+        return;
+      const content = readFileSync(file, "utf-8");
+      content.split("\n").forEach((line) => {
+        for (const pattern of INTEGRATEWISE_BRAND_PATTERNS) {
+          if (!pattern.test(line)) continue;
+          // Legal/entity and meta-canon lines are legitimate.
+          if (/LLP|legacy|legal|superseded|ADR-2026-09-28-01/i.test(line)) return;
+          violations.push(
+            `${rel}: IntegrateWise-as-brand phrasing — canonical identity is SpineWorkspace (ADR-2026-09-28-01)`
+          );
+          return;
+        }
+      });
+    });
+  }
+  // Compact brand form: "Spine Workspace" (spaced) remains forbidden in
+  // user-facing surfaces — informal prose only per ADR-2026-09-28-01.
+  for (const dir of ["apps/marketing", "apps/web", "apps/docs", "apps/activation"]) {
     scan(join(ROOT, dir), /\.(ts|tsx|mdx|md|json)$/, (file) => {
       const rel = relative(ROOT, file);
       if (rel.includes("_archive") || rel.includes("node_modules")) return;
       const content = readFileSync(file, "utf-8");
       content.split("\n").forEach((line) => {
         if (!line.includes("Spine Workspace")) return;
-        // A drift-disclaimer line that NAMES the forbidden form in order to
-        // forbid it ("the two-word form \"Spine Workspace\" is forbidden") is
-        // meta-documentation, not brand misuse. Everything else is a violation.
-        if (/is forbidden|retired terminology|predates the .*canon/i.test(line)) return;
+        if (/is forbidden|informal prose only|retired terminology|predates the .*canon/i.test(line)) return;
         violations.push(`${rel}: uses "Spine Workspace" — brand is SpineWorkspace (one word)`);
       });
     });

@@ -21,7 +21,7 @@ for the integrated model.
 
 | Term                  | Frozen meaning                                                                                                                                       |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Spine Workspace**   | The canonical identity: company-facing brand, product, and platform (`spineworkspace.com`). (ADR-2026-09-28-01)                                        |
+| **SpineWorkspace**   | The canonical identity: company-facing brand, product, and platform (`spineworkspace.com`). Compact form is canonical everywhere; "Spine Workspace" is informal prose only. (ADR-2026-09-28-01) |
 | **IntegrateWise**     | Legacy / legal / historical reference only (IntegrateWise LLP). Not the product or brand; survives in legal documents until entity transition.         |
 | **Spine**             | The governed contextual / business operating layer underneath the workspace.                                                                         |
 | **Spine Fabric**      | The context, truth, relationship, signal, and continuity fabric (see Context, memory and state).                                                       |
@@ -29,7 +29,7 @@ for the integrated model.
 | **Spine Twin**        | The context-aware AI counterpart — see **Twin**.                                                                                                     |
 | **Spine Marketplace** | MCP / plugins / connectors / capabilities distribution surface.                                                                                      |
 | **Spine Runtime**     | Governance, orchestration, execution, observe/reconcile plane.                                                                                       |
-| **Human Workbench**   | Primary user-facing operating surface inside Spine Workspace; role-projected, stable shell, adaptive work.                                           |
+| **Human Workbench**   | Primary user-facing operating surface inside SpineWorkspace; role-projected, stable shell, adaptive work.                                           |
 | **AI Workbench**      | AI-side operating environment hosting Twin and Spine Agents. The label "Twin Workbench" is retired.                                                  |
 | **SharedWorkbench**   | The canonical, versioned projection contract produced only by the Projection Engine; Canvas and other renderers render it, never own it.               |
 | **Platform Console**  | Operator/admin surface for the substrate; not a competing daily work destination.                                                                    |
