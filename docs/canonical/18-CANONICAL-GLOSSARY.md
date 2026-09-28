@@ -17,6 +17,13 @@ canonical document, ADR, gap-register entry and agent response must use these te
 these meanings. See [`01-SPINEWORKSPACE-OPERATING-MODEL.md`](01-SPINEWORKSPACE-OPERATING-MODEL.md)
 for the integrated model.
 
+**Locked definition (ADR-2026-09-28-01):** SpineWorkspace is a human–AI
+work coordination environment centered on Business Context, with Spine
+Fabric providing contextual business memory and operational continuity,
+Spine Workbench providing the human operating surface, Spine Twin
+providing the user's agentic operating surface, and Spine Runtime
+providing governed connectivity, communication, capability and execution.
+
 ## Company, product and surfaces
 
 | Term                  | Frozen meaning                                                                                                                                       |
