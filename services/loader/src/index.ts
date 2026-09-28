@@ -19,7 +19,14 @@ import type { Env as LoaderEnv, TenantSpineConfig } from "./types";
 import type { PipelineQueueMessage } from "@integratewise/types";
 import { getValidAccessToken, TokenExpiredError } from "./lib/token-refresh";
 import { getConnectionToken, verifyNangoWebhook, toNangoIntegrationId } from "./lib/nango";
-import { universalSync, createGitHubConnector, type SyncOptions } from "@integratewise/connectors";
+import {
+  universalSync,
+  createGitHubConnector,
+  createProviderConnector,
+  hasProviderAdapter,
+  ConnectorBindingError,
+  type SyncOptions,
+} from "@integratewise/connectors";
 
 // ───────────────────────────────────────────────────────────────────────
 // Types
@@ -950,6 +957,212 @@ app.post("/internal/background-sync", async (c) => {
   }
 });
 
+/**
+ * POST /api/v1/connector/sync/:provider/:entityType
+ *
+ * On-demand provider sync entry — the surface connector-sync calls for
+ * per-entity fetches. Resolves the tenant connection (token + metadata),
+ * instantiates the registered provider adapter via createProviderConnector,
+ * runs universalSync scoped to the entity type, edge-writes spine_entities,
+ * and returns { synced, entities, next_cursor } so the caller can advance
+ * its checkpoint only after this response.
+ */
+app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
+  const correlationId = c.req.header("x-correlation-id") || crypto.randomUUID();
+  const provider = c.req.param("provider");
+  const entityType = c.req.param("entityType");
+  const tenantId = c.req.header("x-tenant-id");
+
+  if (!tenantId) {
+    return c.json({ error: "x-tenant-id required", correlation_id: correlationId }, 400);
+  }
+
+  try {
+    const body = (await c.req.json().catch(() => ({}))) as {
+      phase?: string;
+      since?: string;
+      cursor?: string;
+      limit?: number;
+    };
+
+    // Resolve connection: token (Nango → legacy) + metadata row.
+    let accessToken: string | null = null;
+    const nangoKey = c.env.NANGO_SECRET_KEY;
+    if (nangoKey) {
+      try {
+        accessToken = await getConnectionToken(
+          { NANGO_SECRET_KEY: nangoKey, NANGO_BASE_URL: c.env.NANGO_BASE_URL },
+          toNangoIntegrationId(provider),
+          tenantId
+        );
+      } catch {
+        /* fall through to legacy */
+      }
+    }
+    if (!accessToken && c.env.EDGE_DB) {
+      try {
+        accessToken = await getValidAccessToken(
+          {
+            EDGE_DB: c.env.EDGE_DB,
+            TOKEN_ENCRYPTION_KEY: c.env.TOKEN_ENCRYPTION_KEY,
+            CONNECTOR_STATUS: c.env.CONNECTOR_STATUS,
+          },
+          tenantId,
+          provider
+        );
+      } catch {
+        /* api_key-style providers carry credentials in metadata */
+      }
+    }
+
+    const metadata = await getConnectionMetadata(c.env, tenantId, provider);
+    let connectorInstance: Record<string, any>;
+    try {
+      connectorInstance = buildConnectorInstance(provider, accessToken, metadata);
+    } catch (err) {
+      const reason =
+        err instanceof ConnectorBindingError ? err.message : `connector init failed: ${err}`;
+      return c.json({ error: reason, correlation_id: correlationId }, 422);
+    }
+
+    const syncResult = await universalSync(provider, connectorInstance, {
+      phase: body.phase === "creamy" ? "creamy" : undefined,
+      entityType,
+      since: body.since,
+      cursor: body.cursor,
+      limit: body.limit,
+    });
+
+    // Canonical ingest — the same pipeline.ingest path creamy/background
+    // syncs use. The caller's checkpoint may only advance on records the
+    // pipeline accepted, so ingest precedes the edge projection write.
+    const mcp = (c.env as { MCP?: Fetcher }).MCP;
+    const accepted: typeof syncResult.entities = [];
+
+    if (syncResult.entities.length > 0) {
+      if (!mcp) {
+        return c.json(
+          { error: "pipeline_ingest_unavailable", correlation_id: correlationId },
+          503
+        );
+      }
+      let ingestFailed = 0;
+      for (const e of syncResult.entities) {
+        const pipelineMsg: PipelineQueueMessage = {
+          message_version: 1,
+          stage: "analyze",
+          source: provider,
+          source_type: "connector_sync",
+          tenant_id: tenantId,
+          payload: {
+            entity_type: e.entity_type,
+            name: e.name,
+            source: e.source,
+            source_id: e.source_id,
+            data: e.data,
+            _entity_type: e.entity_type,
+            _source_id: e.source_id || crypto.randomUUID(),
+            _tenant_id: tenantId,
+          },
+          metadata: {
+            trace_id: `loader-sync-${correlationId}-${crypto.randomUUID()}`,
+            attempt: 0,
+            received_at: new Date().toISOString(),
+            extracted_at: new Date().toISOString(),
+            phase:
+              body.phase === "creamy" || body.phase === "delta" || body.phase === "full"
+                ? body.phase
+                : undefined,
+            synced_at: new Date().toISOString(),
+          },
+        };
+        try {
+          const ingestResp = await mcp.fetch("http://internal/invoke", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              tool: "pipeline.ingest",
+              arguments: {
+                tenant_id: pipelineMsg.tenant_id,
+                source: pipelineMsg.source,
+                source_type: pipelineMsg.source_type,
+                payload: pipelineMsg,
+              },
+            }),
+          });
+          if (ingestResp.ok) {
+            accepted.push(e);
+          } else {
+            ingestFailed++;
+            console.error(
+              `[Loader] pipeline.ingest rejected ${provider}/${e.entity_type}:${e.source_id} — HTTP ${ingestResp.status}`
+            );
+          }
+        } catch (ingestErr) {
+          ingestFailed++;
+          console.error(`[Loader] pipeline.ingest failed for ${provider}:`, ingestErr);
+        }
+      }
+      // Any rejection means the caller must not advance its checkpoint.
+      if (ingestFailed > 0) {
+        return c.json(
+          {
+            error: "pipeline_ingest_partial_failure",
+            synced: accepted.length,
+            rejected: ingestFailed,
+            correlation_id: correlationId,
+          },
+          502
+        );
+      }
+    }
+
+    // Edge projection write — serving substrate downstream of canonical
+    // acceptance, same contract as creamy ingest.
+    const db = c.env.EDGE_DB;
+    if (db && accepted.length > 0) {
+      const stmts = accepted.map((e) => {
+        const sid = e.source_id || crypto.randomUUID();
+        return db
+          .prepare(
+            `/* EDGE_PROJECTION_WRITE */
+             INSERT OR REPLACE INTO spine_entities
+             (id, tenant_id, entity_type, name, source, source_id, status, data, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, 'active', ?, datetime('now'))`
+          )
+          .bind(
+            sid,
+            tenantId,
+            e.entity_type,
+            e.name || e.source_id,
+            e.source || provider,
+            e.source_id,
+            JSON.stringify(e.data || {})
+          );
+      });
+      await db.batch(stmts).catch((err: unknown) => {
+        console.warn(`[Loader] spine_entities write (non-fatal):`, err);
+      });
+    }
+
+    return c.json({
+      synced: accepted.length,
+      entities: accepted,
+      next_cursor: syncResult.next_cursor,
+      correlation_id: correlationId,
+    });
+  } catch (error) {
+    console.error(`[Loader] connector/sync ${provider}/${entityType} failed:`, error);
+    return c.json(
+      {
+        error: error instanceof Error ? error.message : "sync failed",
+        correlation_id: correlationId,
+      },
+      500
+    );
+  }
+});
+
 // ───────────────────────────────────────────────────────────────────────
 // Creamy Layer Processing (Phase 1)
 // ───────────────────────────────────────────────────────────────────────
@@ -1023,8 +1236,22 @@ async function processCreamyLayer(
     }
   }
 
-  // Build connector instance for sync adapter
-  const connectorInstance = buildConnectorInstance(connector, accessToken);
+  // Build connector instance for sync adapter — concrete adapter class for
+  // catalog providers, legacy method surface for github/google-style providers.
+  // ConnectorBindingError fails the job honestly (never a credential-less stub).
+  let connectorInstance: Record<string, any>;
+  try {
+    const metadata = await getConnectionMetadata(env, job.tenantId, connector);
+    connectorInstance = buildConnectorInstance(connector, accessToken, metadata);
+  } catch (err) {
+    const reason =
+      err instanceof ConnectorBindingError ? err.message : `connector init failed: ${err}`;
+    console.error(`[Loader] ${reason}`);
+    job.status = "failed";
+    job.error = reason;
+    await saveJob(env, job);
+    return;
+  }
 
   const syncOpts: SyncOptions = {
     phase: "creamy",
@@ -1241,7 +1468,23 @@ async function processBackgroundSync(
     }
   }
 
-  const connectorInstance = buildConnectorInstance(connector, accessToken);
+  let connectorInstance: Record<string, any>;
+  try {
+    const metadata = await getConnectionMetadata(env, tenantId, connector);
+    connectorInstance = buildConnectorInstance(connector, accessToken, metadata);
+  } catch (err) {
+    const reason =
+      err instanceof ConnectorBindingError ? err.message : `connector init failed: ${err}`;
+    console.error(`[Loader] ${reason}`);
+    await sql`
+      UPDATE sync_jobs
+      SET status = 'failed',
+          completed_at = NOW(),
+          progress = ${JSON.stringify({ phase, percentage: 0, error: reason })}
+      WHERE id = ${jobId}
+    `;
+    return;
+  }
 
   const syncOpts: SyncOptions = {
     phase: phase as "needed" | "delta",
@@ -1447,10 +1690,52 @@ async function handleScheduled(env: LoaderEnv): Promise<void> {
 // ───────────────────────────────────────────────────────────────────────
 
 /**
+ * Resolve provider-specific connection metadata (instance_url, subdomain,
+ * domain, api_key, …) from the tenant's connectors row. Non-fatal — a
+ * missing row yields {} and metadata-required adapters fail closed via
+ * ConnectorBindingError at construction time.
+ */
+async function getConnectionMetadata(
+  env: LoaderEnv,
+  tenantId: string,
+  provider: string
+): Promise<Record<string, unknown>> {
+  const db = env.EDGE_DB;
+  if (!db) return {};
+  try {
+    const row = await db
+      .prepare(
+        `SELECT metadata FROM connectors
+         WHERE tenant_id = ? AND provider = ? AND status = 'connected'
+         LIMIT 1`
+      )
+      .bind(tenantId, provider)
+      .first<{ metadata?: unknown }>();
+    const m = row?.metadata;
+    if (typeof m === "string") return JSON.parse(m);
+    return (m as Record<string, unknown>) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/**
  * Build a connector instance object for the universal sync adapter.
  * Provides authenticated API methods for various providers.
  */
-function buildConnectorInstance(provider: string, accessToken: string | null): Record<string, any> {
+function buildConnectorInstance(
+  provider: string,
+  accessToken: string | null,
+  metadata: Record<string, unknown> = {}
+): Record<string, any> {
+  // Registered catalog adapters: construct the concrete provider class from
+  // the connection binding. Throws ConnectorBindingError on missing material —
+  // callers mark the job failed rather than sync against a credential-less stub.
+  if (hasProviderAdapter(provider)) {
+    const adapter = createProviderConnector(provider, { accessToken, metadata });
+    if (adapter) return adapter as unknown as Record<string, any>;
+  }
+
   const base: Record<string, any> = {
     accessToken,
     config: { accessToken },

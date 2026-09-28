@@ -164,7 +164,7 @@ export interface PipelineQueueMessage {
   /** Source connector provider */
   source: string;
   /** How this record entered the pipeline */
-  source_type: "loader_creamy" | "loader_delta" | "loader_full" | "webhook" | "manual";
+  source_type: "loader_creamy" | "loader_delta" | "loader_full" | "connector_sync" | "webhook" | "manual";
   /** Tenant context */
   tenant_id: string;
   /** The record payload */
