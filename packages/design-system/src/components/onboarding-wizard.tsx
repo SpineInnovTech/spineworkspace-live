@@ -88,22 +88,12 @@ export function OnboardingWizard() {
                   return (
                     <div
                       key={tool.id}
-                      role="button"
-                      tabIndex={0}
-                      aria-pressed={isSelected}
-                      aria-label={`Select ${tool.name}`}
-                      className={`p-4 border-2 rounded-lg transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+                      className={`p-4 border-2 rounded-lg transition-all cursor-pointer ${
                         isSelected
                           ? "border-[#2563EB] bg-blue-50/50"
                           : "border-slate-200 hover:border-slate-300"
                       }`}
                       onClick={() => handleToggle(category as keyof ToolSelection, tool.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          handleToggle(category as keyof ToolSelection, tool.id);
-                        }
-                      }}
                     >
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-2">
@@ -118,7 +108,7 @@ export function OnboardingWizard() {
                             </Badge>
                           </div>
                         </div>
-                        <Checkbox checked={isSelected} tabIndex={-1} aria-hidden="true" />
+                        <Checkbox checked={isSelected} />
                       </div>
                       <p className="text-xs text-slate-600 mb-2">{tool.description}</p>
                       {tool.envKeys.length > 0 && (
