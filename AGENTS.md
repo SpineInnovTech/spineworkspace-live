@@ -7,13 +7,19 @@
 
 ## What this project is
 
-Three things, precisely:
+Canonical identity (ADR-2026-09-28-01): **SpineWorkspace** is the single
+identity — company-facing brand, product, and platform (compact form is
+canonical everywhere; "Spine Workspace" is informal prose only).
+Code identifiers keep `@integratewise/*`, repo/service names, and the
+`integratewise` tenant slug pending mechanical migration. "IntegrateWise"
+survives only as the legal/historical entity reference (IntegrateWise LLP)
+and in code identifiers.
 
-> **SpineWorkspace:** the self-organizing shared workspace where humans and AI work from the same governed business context, each with its own continuity memory.
+> **SpineWorkspace:** the self-organizing shared workspace where humans and AI work from the same governed business context, each with its own continuity memory — the workspace around continuously assembled business context is the product.
 >
-> **IntegrateWise:** the infrastructure platform that connects the ecosystem, preserves context and continuity, and coordinates governed execution through verification and reconciliation.
+> **Spine / Spine Fabric:** the governed contextual operating layer underneath the workspace — the living, adaptive data fabric that is the single source of truth for business context and connection state — through which every tool, host, human, and agent connects once and continues forever.
 >
-> **Spine Fabric:** the living, adaptive data fabric at the base of the stack — the single source of truth for business context and connection state — through which every tool, host, human, and agent connects once and continues forever.
+> **Spine Workbench · Spine Twin · Spine Marketplace · Spine Runtime:** the human work surface; the context-aware AI counterpart; the MCP/plugin/connector capability surface; and the governance-orchestration-execution plane.
 >
 > **Important:** The "Spine" is a data spine — a data fabric and governance substrate. It is NOT a biological spine, anatomy metaphor, or visual skeleton. When representing Spine in UI, documentation, or diagrams, use data-store imagery (fabric, graph, store, network) — never vertebrae, bones, or skeletal forms.
 

@@ -17,16 +17,29 @@ canonical document, ADR, gap-register entry and agent response must use these te
 these meanings. See [`01-SPINEWORKSPACE-OPERATING-MODEL.md`](01-SPINEWORKSPACE-OPERATING-MODEL.md)
 for the integrated model.
 
+**Locked definition (ADR-2026-09-28-01):** SpineWorkspace is a human–AI
+work coordination environment centered on Business Context, with Spine
+Fabric providing contextual business memory and operational continuity,
+Spine Workbench providing the human operating surface, Spine Twin
+providing the user's agentic operating surface, and Spine Runtime
+providing governed connectivity, communication, capability and execution.
+
 ## Company, product and surfaces
 
-| Term                 | Frozen meaning                                                                                                                           |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **IntegrateWise**    | The company and infrastructure platform (`spineworkspace.com`). Not the product.                                                           |
-| **SpineWorkspace**   | The product and shared work environment (`spineworkspace.com`). Not the company.                                                         |
-| **Human Workbench**  | Primary user-facing operating surface inside SpineWorkspace; role-projected, stable shell, adaptive work.                                |
-| **AI Workbench**     | AI-side operating environment hosting Twin and Spine Agents. The label "Twin Workbench" is retired.                                      |
-| **SharedWorkbench**  | The canonical, versioned projection contract produced only by the Projection Engine; Canvas and other renderers render it, never own it. |
-| **Platform Console** | Operator/admin surface for the substrate; not a competing daily work destination.                                                        |
+| Term                  | Frozen meaning                                                                                                                                       |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **SpineWorkspace**   | The canonical identity: company-facing brand, product, and platform (`spineworkspace.com`). Compact form is canonical everywhere; "Spine Workspace" is informal prose only. (ADR-2026-09-28-01) |
+| **IntegrateWise**     | Legacy / legal / historical reference only (IntegrateWise LLP). Not the product or brand; survives in legal documents until entity transition.         |
+| **Spine**             | The governed contextual / business operating layer underneath the workspace.                                                                         |
+| **Spine Fabric**      | The context, truth, relationship, signal, and continuity fabric (see Context, memory and state).                                                       |
+| **Spine Workbench**   | The human work surface — see **Human Workbench**.                                                                                                    |
+| **Spine Twin**        | The context-aware AI counterpart — see **Twin**.                                                                                                     |
+| **Spine Marketplace** | MCP / plugins / connectors / capabilities distribution surface.                                                                                      |
+| **Spine Runtime**     | Governance, orchestration, execution, observe/reconcile plane.                                                                                       |
+| **Human Workbench**   | Primary user-facing operating surface inside SpineWorkspace; role-projected, stable shell, adaptive work.                                           |
+| **AI Workbench**      | AI-side operating environment hosting Twin and Spine Agents. The label "Twin Workbench" is retired.                                                  |
+| **SharedWorkbench**   | The canonical, versioned projection contract produced only by the Projection Engine; Canvas and other renderers render it, never own it.               |
+| **Platform Console**  | Operator/admin surface for the substrate; not a competing daily work destination.                                                                    |
 
 ## Entry, identity and access
 

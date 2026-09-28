@@ -1,6 +1,10 @@
 # ADR-2026-09-04-04 — IntegrateWise and SpineWorkspace separation
 
-**Status:** ACCEPTED — 2026-09-04 (founder decisions, 31 Aug 2026 §0.3/Appendix C; restated)
+**Status:** SUPERSEDED by `ADR-2026-09-28-01` (2026-09-28) — the two-brand
+separation below was collapsed: **Spine Workspace** is now the single
+canonical identity for company, brand, product, and platform;
+"IntegrateWise" survives only as the legal/historical entity reference.
+Preserved here for history.
 
 ## Context
 
