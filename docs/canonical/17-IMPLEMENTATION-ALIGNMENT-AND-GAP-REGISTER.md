@@ -766,4 +766,12 @@ is correctly denied — each host key must be re-minted with
   `31-RENEWAL-RISK-CAPABILITY-SET.md`: `support.ticket.read`,
   `crm.task.create`, `crm.task.read`; `discovery_keywords` filled on
   `crm.account.read`, `crm.account.update`, `email.thread.read` so the
-  vertical is intent-discoverable end to end.
+  vertical is intent-discoverable end to end. All enabled connector
+  routes now resolve to registered ToolCapabilities (`catalog.ts` seed);
+  validator check 9 enforces route→tool conformance.
+- **Validator catalog extraction is source-parsed** — check 9 extracts
+  ToolCapability tuples by splitting `packages/capability/src/catalog.ts`
+  source text. Correct today and closes the conformance gap, but it is
+  formatting-sensitive. Hardening: emit a machine-readable catalog
+  artifact (e.g. generated `tool-catalog.json`) at build time and have
+  the validator consume that instead of parsing TypeScript source.
