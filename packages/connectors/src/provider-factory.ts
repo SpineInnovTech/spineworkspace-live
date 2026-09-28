@@ -90,6 +90,20 @@ function requireFields(b: ProviderBinding, provider: string, required: string[])
   if (missing.length > 0) throw new ConnectorBindingError(provider, missing);
 }
 
+/**
+ * Providers that accept EITHER the OAuth token OR a metadata credential.
+ * Both absent → ConnectorBindingError before any HTTP request is possible.
+ */
+function requireAnyCredential(
+  b: ProviderBinding,
+  provider: string,
+  alternates: string[]
+): void {
+  if (b.accessToken) return;
+  if (alternates.some((k) => meta(b, [k]))) return;
+  throw new ConnectorBindingError(provider, [`access_token OR ${alternates.join(" OR ")}`]);
+}
+
 // Metadata keys that may satisfy a credential-shaped requirement.
 const CREDENTIAL_ALIAS: Record<string, string[]> = {
   api_token: ["api_token", "api_key"],
@@ -112,12 +126,14 @@ const FACTORY: Record<string, Builder> = {
       organizationId: meta(b, ["organization_id", "org_id"]),
     });
   },
-  pipedrive: (b) =>
-    new PipedriveConnector({
+  pipedrive: (b) => {
+    requireAnyCredential(b, "pipedrive", ["api_token"]);
+    return new PipedriveConnector({
       accessToken: b.accessToken ?? undefined,
       apiToken: meta(b, ["api_token"]),
       companyDomain: meta(b, ["company_domain", "domain"]),
-    }),
+    });
+  },
   "zoho-crm": (b) => {
     requireFields(b, "zoho-crm", ["access_token"]);
     return new ZohoCRMConnector({
@@ -125,17 +141,21 @@ const FACTORY: Record<string, Builder> = {
       apiDomain: meta(b, ["api_domain"]),
     });
   },
-  freshsales: (b) =>
-    new FreshsalesConnector({
+  freshsales: (b) => {
+    requireAnyCredential(b, "freshsales", ["api_key"]);
+    return new FreshsalesConnector({
       accessToken: b.accessToken ?? undefined,
       apiKey: meta(b, ["api_key"]),
       domain: meta(b, ["domain"]),
-    }),
-  close: (b) =>
-    new CloseConnector({
+    });
+  },
+  close: (b) => {
+    requireAnyCredential(b, "close", ["api_key"]);
+    return new CloseConnector({
       accessToken: b.accessToken ?? undefined,
       apiKey: meta(b, ["api_key"]),
-    }),
+    });
+  },
 
   // ── Support class ────────────────────────────────────────────────────────
   zendesk: (b) => {

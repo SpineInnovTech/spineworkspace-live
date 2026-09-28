@@ -1033,11 +1033,95 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
       limit: body.limit,
     });
 
-    // Edge projection write (same contract as creamy ingest) — serving
-    // substrate only; canonical commit travels the pipeline path.
+    // Canonical ingest — the same pipeline.ingest path creamy/background
+    // syncs use. The caller's checkpoint may only advance on records the
+    // pipeline accepted, so ingest precedes the edge projection write.
+    const mcp = (c.env as { MCP?: Fetcher }).MCP;
+    const accepted: typeof syncResult.entities = [];
+
+    if (syncResult.entities.length > 0) {
+      if (!mcp) {
+        return c.json(
+          { error: "pipeline_ingest_unavailable", correlation_id: correlationId },
+          503
+        );
+      }
+      let ingestFailed = 0;
+      for (const e of syncResult.entities) {
+        const pipelineMsg: PipelineQueueMessage = {
+          message_version: 1,
+          stage: "analyze",
+          source: provider,
+          source_type: "connector_sync",
+          tenant_id: tenantId,
+          payload: {
+            entity_type: e.entity_type,
+            name: e.name,
+            source: e.source,
+            source_id: e.source_id,
+            data: e.data,
+            _entity_type: e.entity_type,
+            _source_id: e.source_id || crypto.randomUUID(),
+            _tenant_id: tenantId,
+          },
+          metadata: {
+            trace_id: `loader-sync-${correlationId}-${crypto.randomUUID()}`,
+            attempt: 0,
+            received_at: new Date().toISOString(),
+            extracted_at: new Date().toISOString(),
+            phase:
+              body.phase === "creamy" || body.phase === "delta" || body.phase === "full"
+                ? body.phase
+                : undefined,
+            synced_at: new Date().toISOString(),
+          },
+        };
+        try {
+          const ingestResp = await mcp.fetch("http://internal/invoke", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              tool: "pipeline.ingest",
+              arguments: {
+                tenant_id: pipelineMsg.tenant_id,
+                source: pipelineMsg.source,
+                source_type: pipelineMsg.source_type,
+                payload: pipelineMsg,
+              },
+            }),
+          });
+          if (ingestResp.ok) {
+            accepted.push(e);
+          } else {
+            ingestFailed++;
+            console.error(
+              `[Loader] pipeline.ingest rejected ${provider}/${e.entity_type}:${e.source_id} — HTTP ${ingestResp.status}`
+            );
+          }
+        } catch (ingestErr) {
+          ingestFailed++;
+          console.error(`[Loader] pipeline.ingest failed for ${provider}:`, ingestErr);
+        }
+      }
+      // Any rejection means the caller must not advance its checkpoint.
+      if (ingestFailed > 0) {
+        return c.json(
+          {
+            error: "pipeline_ingest_partial_failure",
+            synced: accepted.length,
+            rejected: ingestFailed,
+            correlation_id: correlationId,
+          },
+          502
+        );
+      }
+    }
+
+    // Edge projection write — serving substrate downstream of canonical
+    // acceptance, same contract as creamy ingest.
     const db = c.env.EDGE_DB;
-    if (db && syncResult.entities.length > 0) {
-      const stmts = syncResult.entities.map((e) => {
+    if (db && accepted.length > 0) {
+      const stmts = accepted.map((e) => {
         const sid = e.source_id || crypto.randomUUID();
         return db
           .prepare(
@@ -1062,8 +1146,8 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
     }
 
     return c.json({
-      synced: syncResult.entities.length,
-      entities: syncResult.entities,
+      synced: accepted.length,
+      entities: accepted,
       next_cursor: syncResult.next_cursor,
       correlation_id: correlationId,
     });

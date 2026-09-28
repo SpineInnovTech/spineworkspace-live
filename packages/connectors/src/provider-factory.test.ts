@@ -10,7 +10,10 @@ vi.mock("axios", () => {
   const client = {
     get: vi.fn(),
     post: vi.fn(),
-    interceptors: { response: { use: vi.fn() } },
+    interceptors: {
+      request: { use: vi.fn() },
+      response: { use: vi.fn() },
+    },
   };
   return {
     default: { create: vi.fn(() => client) },
@@ -92,6 +95,23 @@ describe("createProviderConnector", () => {
     expect(() => createProviderConnector("salesforce", { accessToken: "t" })).toThrow(
       ConnectorBindingError
     );
+  });
+
+  it.each(["pipedrive", "freshsales", "close"])(
+    "fails closed for %s with no token and no alternate credential",
+    (provider) => {
+      expect(() => createProviderConnector(provider, { accessToken: null, metadata: {} })).toThrow(
+        ConnectorBindingError
+      );
+    }
+  );
+
+  it.each([
+    ["pipedrive", { api_token: "pd-key" }],
+    ["freshsales", { api_key: "fs-key" }],
+    ["close", { api_key: "cl-key" }],
+  ])("constructs %s from its metadata credential alternate", (provider, metadata) => {
+    expect(createProviderConnector(provider, { metadata })).not.toBeNull();
   });
 });
 
