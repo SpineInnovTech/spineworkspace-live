@@ -1,12 +1,20 @@
 /**
  * Locates the sibling repositories the static invariants inspect.
  * Paths are overridable so this runs the same in CI and on a laptop.
+ *
+ * The default derives siblings from THIS repository's own location
+ * (services/conformance → repo root → checkout dir) — never from the user
+ * homedir, so a machine's layout can't silently become a test assumption.
+ * Siblings absent from the checkout simply read as not-present.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
-const GH = process.env.IW_REPO_ROOT ?? join(homedir(), "Github");
+// services/conformance → repo root → the checkout directory that holds
+// sibling repos. Same result as ~/Github on a standard layout, honest
+// absence elsewhere — the machine's homedir is never an input.
+const REPO_ROOT = resolve(new URL("../../../..", import.meta.url).pathname);
+const GH = process.env.IW_REPO_ROOT ?? join(REPO_ROOT, "..");
 
 export const REPOS = {
   agentPlatform: process.env.IW_AGENT_PLATFORM ?? join(GH, "integratewise-agent-platform"),

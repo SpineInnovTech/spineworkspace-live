@@ -749,3 +749,166 @@ export async function auditLog(
     // non-fatal
   }
 }
+
+// ─── Host estate report envelope ─────────────────────────────────────────────
+//
+// A host's self-reported estate travels as a signed envelope around the
+// projection arrays. "Signed" here means the reporting credential's minted
+// `host_adapter` claim (Descope access key, G-16) — verified upstream by the
+// gateway — must equal `report.host`. The envelope carries provenance and
+// replay/freshness anchors; the gateway persists each accepted report in
+// `host_estate_reports` so coordinators read the reported estate, never a
+// locally-derived scan.
+//
+//   schema_version  — must be "host-estate-report/1"
+//   report_id       — opaque idempotency anchor; UNIQUE per (tenant, host)
+//   host            — the reporting host; host-class principals must equal
+//                     their minted adapter identity
+//   reported_at     — ISO-8601; must be fresh (self-report: within ±10 min
+//                     skew / 10 min age; operator import: not future-dated
+//                     beyond skew, not older than 7 days)
+//   summary         — inventory counts the host asserts (connectors,
+//                     mcp_servers, objects, …) — informational, never trusted
+//   evidence        — provenance: payload hash + generator identity
+
+export const HOST_ESTATE_REPORT_SCHEMA = "host-estate-report/1";
+export const HOST_ESTATE_REPORT_ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9:._/-]{7,127}$/;
+
+/** Freshness bounds by attestation class. */
+export const HOST_ESTATE_FRESHNESS = {
+  /** Self-reporting host credential: the report must be freshly minted. */
+  principal: { maxAgeMs: 10 * 60 * 1000, maxFutureSkewMs: 5 * 60 * 1000 },
+  /** An operator importing a previously captured scan. */
+  operator: { maxAgeMs: 7 * 24 * 60 * 60 * 1000, maxFutureSkewMs: 5 * 60 * 1000 },
+} as const;
+
+export type HostEstateAttestation = "principal" | "operator";
+
+export interface HostEstateReportEnvelope {
+  schema_version?: unknown;
+  report_id?: unknown;
+  host?: unknown;
+  reported_at?: unknown;
+  summary?: unknown;
+  evidence?: unknown;
+}
+
+export type HostEstateReportRejection =
+  | "envelope_required"
+  | "unsupported_schema_version"
+  | "invalid_report_id"
+  | "invalid_host"
+  | "invalid_reported_at"
+  | "report_expired"
+  | "report_not_yet_valid"
+  | "host_identity_mismatch"
+  | "unbound_host_credential"
+  | "credentials_not_accepted"
+  | "invalid_summary"
+  | "invalid_evidence";
+
+export interface ValidatedHostEstateReport {
+  reportId: string;
+  host: string;
+  reportedAt: string;
+  attestation: HostEstateAttestation;
+  summary: Record<string, number>;
+  evidence: { payloadSha256?: string; generator?: string };
+}
+
+export type HostEstateValidation =
+  | { ok: true; report: ValidatedHostEstateReport }
+  | { ok: false; reason: HostEstateReportRejection };
+
+/**
+ * Validate an estate-report envelope against the caller's verified identity.
+ *
+ * `attestation` is decided by the CALLER's class, never the body:
+ *   principal — a host-class actor (minted host_adapter); report.host must
+ *               equal the adapter identity. An unbound host credential cannot
+ *               self-report (no fallback, same rule as fetch_secret_refs).
+ *   operator  — a human principal importing a scan; the host claim is still
+ *               validated and persisted but attestation records that no host
+ *               credential signed it.
+ */
+export function validateHostEstateReport(
+  envelope: HostEstateReportEnvelope | null | undefined,
+  opts: { hostAdapter?: string; isHostActor: boolean; now?: number }
+): HostEstateValidation {
+  if (!envelope || typeof envelope !== "object") {
+    return { ok: false, reason: "envelope_required" };
+  }
+  if (envelope.schema_version !== HOST_ESTATE_REPORT_SCHEMA) {
+    return { ok: false, reason: "unsupported_schema_version" };
+  }
+  const reportId = typeof envelope.report_id === "string" ? envelope.report_id.trim() : "";
+  if (!HOST_ESTATE_REPORT_ID_PATTERN.test(reportId)) {
+    return { ok: false, reason: "invalid_report_id" };
+  }
+  const host = typeof envelope.host === "string" ? envelope.host.trim().toLowerCase() : "";
+  if (!HOST_ID_PATTERN.test(host)) {
+    return { ok: false, reason: "invalid_host" };
+  }
+  const reportedAtMs = typeof envelope.reported_at === "string" ? Date.parse(envelope.reported_at) : NaN;
+  if (!Number.isFinite(reportedAtMs)) {
+    return { ok: false, reason: "invalid_reported_at" };
+  }
+
+  const now = opts.now ?? Date.now();
+  const bounds = opts.isHostActor ? HOST_ESTATE_FRESHNESS.principal : HOST_ESTATE_FRESHNESS.operator;
+  if (reportedAtMs > now + bounds.maxFutureSkewMs) {
+    return { ok: false, reason: "report_not_yet_valid" };
+  }
+  if (now - reportedAtMs > bounds.maxAgeMs) {
+    return { ok: false, reason: "report_expired" };
+  }
+
+  let attestation: HostEstateAttestation = "operator";
+  if (opts.isHostActor) {
+    if (!opts.hostAdapter) {
+      return { ok: false, reason: "unbound_host_credential" };
+    }
+    if (opts.hostAdapter !== host) {
+      return { ok: false, reason: "host_identity_mismatch" };
+    }
+    attestation = "principal";
+  }
+
+  const summary: Record<string, number> = {};
+  if (envelope.summary !== undefined) {
+    if (typeof envelope.summary !== "object" || envelope.summary === null || Array.isArray(envelope.summary)) {
+      return { ok: false, reason: "invalid_summary" };
+    }
+    for (const [k, v] of Object.entries(envelope.summary as Record<string, unknown>)) {
+      if (typeof v === "number" && Number.isFinite(v) && v >= 0) {
+        summary[k.slice(0, 40)] = Math.floor(v);
+      }
+    }
+  }
+
+  const evidence: ValidatedHostEstateReport["evidence"] = {};
+  if (envelope.evidence !== undefined) {
+    if (typeof envelope.evidence !== "object" || envelope.evidence === null || Array.isArray(envelope.evidence)) {
+      return { ok: false, reason: "invalid_evidence" };
+    }
+    const ev = envelope.evidence as Record<string, unknown>;
+    if (typeof ev.payload_sha256 === "string" && /^[a-f0-9]{16,64}$/.test(ev.payload_sha256)) {
+      evidence.payloadSha256 = ev.payload_sha256;
+    }
+    if (typeof ev.generator === "string" && ev.generator.trim()) {
+      evidence.generator = ev.generator.trim().slice(0, 120);
+    }
+  }
+
+  return {
+    ok: true,
+    report: {
+      reportId,
+      host,
+      reportedAt: new Date(reportedAtMs).toISOString(),
+      attestation,
+      summary,
+      evidence,
+    },
+  };
+}

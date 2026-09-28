@@ -1,26 +1,40 @@
 /**
- * Host Discovery API — runs the host estate discovery and returns results.
+ * Host Discovery API — returns the host estate as reported by the hosts
+ * themselves through the governed self-report contract.
  *
- * This endpoint discovers what the user's existing host environments
- * (Devin, Jules, ChatGPT, OpenCode, Claude, Codex, etc.) already have
- * connected — MCP servers, plugins, skills, tools, agents, and external
- * accounts.
+ * This endpoint no longer scans the local filesystem: a host's estate is
+ * authoritative only when that host has published a verified estate report
+ * (POST /api/v1/integrations/host-report with a signed host-estate-report/1
+ * envelope). Adapters that have never reported are returned as
+ * "not_reported" — estate is never synthesized from absence.
  *
- * Discovery reads filesystem configuration only — no credentials, no
- * content, no tokens. Only ids, names, transport shapes, and content
- * hashes are captured.
+ * Auth: the caller's session credential is forwarded as Bearer; tenant
+ * identity is resolved by the Gateway — never supplied by the browser.
  *
- * POST /api/onboarding/host-discovery
+ * GET /api/onboarding/host-discovery
  */
 
-import { NextResponse } from "next/server";
-import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
-import { createHash } from "node:crypto";
-import { homedir } from "node:os";
-import { join, resolve, extname } from "node:path";
-import { parse as parseYaml } from "yaml";
+import { NextRequest, NextResponse } from "next/server";
+import { bearerFromRequestHeaders } from "@/lib/session";
+import { getCorrelationId } from "@/lib/trace";
 
-export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const GATEWAY_URL =
+  process.env.IW_GATEWAY_URL ||
+  process.env.GATEWAY_URL ||
+  process.env.NEXT_PUBLIC_IW_API_URL ||
+  "https://gateway.spineworkspace.com";
+
+interface GatewayHostEntry {
+  id: string;
+  kind: string;
+  state: "reported" | "not_reported";
+  self_reporting?: boolean;
+  attestation?: string;
+  reported_at?: string;
+  summary?: Record<string, number>;
+}
 
 interface DiscoveredHost {
   id: string;
@@ -33,245 +47,77 @@ interface DiscoveredHost {
   externalAccounts: string[];
 }
 
-interface DiscoveredResource {
-  id: string;
-  type: string;
-  name: string;
-  host: string;
-  provider?: string;
-  account?: string;
+function toDiscoveredHost(entry: GatewayHostEntry): DiscoveredHost {
+  const summary = entry.summary || {};
+  const reported = entry.state === "reported";
+  return {
+    id: entry.id,
+    kind: entry.kind || "unknown",
+    // "discovered" = a verified self-report exists on record; "declared" =
+    // the adapter is known to the registry but no estate has been reported.
+    status: reported ? "discovered" : "declared",
+    mcpServers: summary.mcp_servers ?? 0,
+    skills: summary.skills ?? summary.skill ?? 0,
+    plugins: summary.plugins ?? summary.plugin ?? 0,
+    agents: summary.agents ?? summary.agent ?? 0,
+    externalAccounts: [],
+  };
 }
 
-interface DiscoveryResult {
-  hosts: DiscoveredHost[];
-  resources: DiscoveredResource[];
-  externalAccounts: { provider: string; account: string; hosts: string[] }[];
-  observedAt: string;
-}
+export async function GET(request: NextRequest) {
+  const bearer = bearerFromRequestHeaders(request.headers);
+  if (!bearer) {
+    return NextResponse.json({ error: "authentication_required" }, { status: 401 });
+  }
 
-function readJson(path: string): Record<string, unknown> | null {
   try {
-    const content = readFileSync(path, "utf8");
-    const ext = extname(path).toLowerCase();
-    if (ext === ".yaml" || ext === ".yml") {
-      return parseYaml(content);
-    }
-    return JSON.parse(content);
-  } catch {
-    return null;
-  }
-}
-
-function resolvePath(p: string): string {
-  return p.replace(/^~/, homedir()).replace(/\{repo\}/, resolve("../../.."));
-}
-
-function discoverHost(
-  id: string,
-  kind: string,
-  mcpPaths: string[],
-  skillPaths: string[],
-  pluginPaths: string[],
-  agentPaths: string[],
-  accountPaths: string[]
-): DiscoveredHost {
-  let mcpServers = 0;
-  let skills = 0;
-  let plugins = 0;
-  let agents = 0;
-  const externalAccounts: string[] = [];
-
-  for (const p of mcpPaths) {
-    const resolved = resolvePath(p);
-    if (existsSync(resolved)) {
-      const config = readJson(resolved);
-      if (config) {
-        const servers = config.mcpServers || config.servers || {};
-        mcpServers += Object.keys(servers).length;
-      }
-    }
-  }
-
-  for (const p of skillPaths) {
-    const resolved = resolvePath(p);
-    if (existsSync(resolved)) {
-      try {
-        skills += readdirSync(resolved, { withFileTypes: true }).filter(
-          (e) => e.isDirectory() && !e.name.startsWith(".")
-        ).length;
-      } catch {}
-    }
-  }
-
-  for (const p of pluginPaths) {
-    const resolved = typeof p === "string" ? resolvePath(p) : "";
-    if (resolved && existsSync(resolved)) {
-      try {
-        plugins += readdirSync(resolved, { withFileTypes: true }).filter(
-          (e) => e.isFile()
-        ).length;
-      } catch {}
-    }
-  }
-
-  for (const p of agentPaths) {
-    const resolved = resolvePath(p);
-    if (existsSync(resolved)) {
-      try {
-        agents += readdirSync(resolved, { withFileTypes: true }).filter(
-          (e) => e.isFile() && (e.name.endsWith(".md") || e.name.endsWith(".toml"))
-        ).length;
-      } catch {}
-    }
-  }
-
-  // Check for external account configs (gh CLI, etc.)
-  for (const p of accountPaths) {
-    const resolved = resolvePath(p);
-    if (existsSync(resolved)) {
-      const config = readJson(resolved);
-      if (config) {
-        const accounts = Object.keys(config).filter(
-          (k) => typeof config[k] === "object" && config[k] !== null
-        );
-        externalAccounts.push(...accounts);
-      }
-    }
-  }
-
-  const hasAnything = mcpServers > 0 || skills > 0 || plugins > 0 || agents > 0;
-  const status: DiscoveredHost["status"] = hasAnything ? "discovered" : "declared";
-
-  return { id, kind, status, mcpServers, skills, plugins, agents, externalAccounts };
-}
-
-export async function GET() {
-  try {
-    const home = homedir();
-
-    const hosts: DiscoveredHost[] = [
-      discoverHost(
-        "claude-code", "ai-agent",
-        ["~/.claude.json"],
-        ["~/.claude/skills"],
-        ["~/.claude/plugins/installed_plugins.json"],
-        ["~/.claude/agents"],
-        [] // ~/.claude.json is internal config, not an account registry
-      ),
-      discoverHost(
-        "cursor", "ai-agent",
-        ["~/.cursor/mcp.json"],
-        ["~/.cursor/skills"],
-        ["~/.cursor/extensions/extensions.json"],
-        [],
-        []
-      ),
-      discoverHost(
-        "opencode", "ai-agent",
-        ["~/.config/opencode/opencode.json"],
-        ["~/.config/opencode/skills"],
-        [],
-        ["~/.config/opencode/agent"],
-        []
-      ),
-      discoverHost(
-        "codex", "ai-agent",
-        ["~/.codex/config.toml"],
-        [],
-        [],
-        [],
-        ["~/.codex/auth.json"]
-      ),
-      discoverHost(
-        "devin", "ai-agent",
-        [],
-        ["~/.devin/skills"],
-        [],
-        [],
-        []
-      ),
-      discoverHost(
-        "jules", "ai-agent",
-        ["~/.jules/config.json"],
-        ["~/.jules/skills"],
-        [],
-        [],
-        []
-      ),
-      discoverHost(
-        "gh-cli", "cli",
-        [],
-        [],
-        [],
-        [],
-        ["~/.config/gh/hosts.yml"]
-      ),
-    ];
-
-    const resources: DiscoveredResource[] = [];
-    const externalAccountMap = new Map<string, Set<string>>();
-
-    for (const host of hosts) {
-      if (host.mcpServers > 0) {
-        resources.push({
-          id: `${host.id}:mcp`,
-          type: "mcp_server",
-          name: `${host.mcpServers} MCP server${host.mcpServers > 1 ? "s" : ""}`,
-          host: host.id,
-        });
-      }
-      if (host.skills > 0) {
-        resources.push({
-          id: `${host.id}:skills`,
-          type: "skill",
-          name: `${host.skills} skill${host.skills > 1 ? "s" : ""}`,
-          host: host.id,
-        });
-      }
-      if (host.plugins > 0) {
-        resources.push({
-          id: `${host.id}:plugins`,
-          type: "plugin",
-          name: `${host.plugins} plugin${host.plugins > 1 ? "s" : ""}`,
-          host: host.id,
-        });
-      }
-      if (host.agents > 0) {
-        resources.push({
-          id: `${host.id}:agents`,
-          type: "agent",
-          name: `${host.agents} agent${host.agents > 1 ? "s" : ""}`,
-          host: host.id,
-        });
-      }
-      for (const account of host.externalAccounts) {
-        // Group all gh-cli accounts under "github" provider
-        // The gh hosts.yml has keys like "github.com", "github.enterprise.com"
-        // Each key represents a GitHub host, not a separate provider
-        const provider = host.id === "gh-cli" ? "github" : host.id;
-        const key = `${provider}:${account}`;
-        if (!externalAccountMap.has(key)) externalAccountMap.set(key, new Set());
-        externalAccountMap.get(key)!.add(host.id);
-      }
-    }
-
-    const externalAccounts = [...externalAccountMap.entries()].map(([key, hostSet]) => {
-      const [provider, account] = key.split(":");
-      return { provider, account, hosts: [...hostSet] };
+    const response = await fetch(`${GATEWAY_URL}/api/v1/integrations/host-estate`, {
+      method: "GET",
+      headers: {
+        Authorization: bearer,
+        "Content-Type": "application/json",
+        "x-correlation-id": request.headers.get("x-correlation-id") || getCorrelationId(),
+      },
+      cache: "no-store",
     });
+    const data = (await response.json()) as { hosts?: GatewayHostEntry[] };
+    if (!response.ok) {
+      return NextResponse.json(data, { status: response.status });
+    }
 
-    const result: DiscoveryResult = {
+    const hosts = (data.hosts || []).map(toDiscoveredHost);
+    // Only hosts with a verified self-report expose resource rows — the
+    // counts come from the persisted report summary, never inferred.
+    const resources = hosts
+      .filter((h) => h.status === "discovered")
+      .flatMap((h) =>
+        (
+          [
+            ["mcp_server", h.mcpServers],
+            ["skill", h.skills],
+            ["plugin", h.plugins],
+            ["agent", h.agents],
+          ] as const
+        )
+          .filter(([, n]) => n > 0)
+          .map(([type, n]) => ({
+            id: `${h.id}:${type}`,
+            type,
+            name: `${n} ${type.replace("_", " ")}${n > 1 ? "s" : ""}`,
+            host: h.id,
+          }))
+      );
+
+    return NextResponse.json({
       hosts,
       resources,
-      externalAccounts,
+      externalAccounts: [],
       observedAt: new Date().toISOString(),
-    };
-
-    return NextResponse.json(result);
+    });
   } catch (err) {
     return NextResponse.json(
-      { error: "Discovery failed", detail: String(err) },
-      { status: 500 }
+      { error: "host_estate_unavailable", detail: String(err) },
+      { status: 502 }
     );
   }
 }

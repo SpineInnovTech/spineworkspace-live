@@ -12,9 +12,15 @@
  *   --snapshot   writes config/capabilities/continuity-graph.json (committed
  *                evidence: the Continuity Resource Graph — which hosts hold
  *                which resources, deduplicated into canonical nodes)
- *   --reports    prints one host-report payload per host, ready to POST to
- *                POST /api/v1/integrations/host-report (or to feed the MCP
- *                report_connected_connectors tool)
+ *   --reports    prints one signed estate envelope per host (schema
+ *                host-estate-report/1 — report_id, reported_at, summary,
+ *                payload hash), ready to POST to
+ *                POST /api/v1/integrations/host-report
+ *   --submit     posts each envelope directly, authenticating with the host's
+ *                own minted credential — the env var named by the adapter's
+ *                `auth: descope-accesskey:env:<NAME>` declaration
+ *                (e.g. DESCOPE_HOST_KEY_DEVIN). Optional --host <id> filters
+ *                to one adapter. IW_GATEWAY_URL overrides the endpoint.
  *   (default)    human-readable summary only
  *
  * Credentials and content are NEVER read: only ids, names, transport/endpoint
@@ -653,46 +659,107 @@ const args = process.argv.slice(2);
 if (args.includes("--snapshot")) {
   writeFileSync(SNAPSHOT_PATH, JSON.stringify(snapshot, null, 2) + "\n");
 }
-if (args.includes("--reports")) {
+
+// --reports prints one envelope per host; --submit posts each envelope to the
+// gateway with the host's own minted credential (descope-accesskey:env:X in
+// config/hosts/host-adapters.json). report_id is deterministic per estate
+// content — resubmitting an unchanged estate is a server-side duplicate, a
+// changed estate mints a new report row. Credentials are never read into the
+// report; the bearer key IS the signature (gateway binds host_adapter claim).
+const GATEWAY = process.env.IW_GATEWAY_URL || "https://gateway.spineworkspace.com";
+const ADAPTER_LIST = loadAdapters();
+const adapterAuthEnv = (hostId) => {
+  const auth = ADAPTER_LIST.find((a) => a.id === hostId)?.auth || "";
+  return auth.match(/^descope-accesskey:env:([A-Z0-9_]+)/)?.[1] || null;
+};
+
+if (args.includes("--reports") || args.includes("--submit")) {
+  const onlyHost = args.includes("--host") ? args[args.indexOf("--host") + 1] : null;
+  const reportedAt = new Date().toISOString();
   for (const [host, e] of Object.entries(hosts)) {
+    if (onlyHost && host !== onlyHost) continue;
     const objectCount = (e.skills?.length || 0) + (e.plugins?.length || 0) + (e.context_files?.length || 0) +
       (e.workflows?.length || 0) + (e.agents?.length || 0) + (e.memory_stores?.length || 0) +
       (e.chat_stores?.length || 0) + (e.accounts?.length || 0);
     if (!e.mcp_servers?.length && !objectCount) continue;
+    const mcpServers = (e.mcp_servers || [])
+      .filter((s) => s.endpoint?.startsWith("https://"))
+      .map((s) => ({ name: s.id, url: s.endpoint }));
+    const connectors = (e.mcp_servers || []).map((s) => {
+      const acct = (e.accounts || []).find((a) => a.provider === bindingOf(s.id));
+      return {
+        provider: bindingOf(s.id),
+        id: s.id,
+        status: "connected",
+        transport: s.transport,
+        // canon 27 — secret references and ownership, never values
+        ...(s.secret_ref ? { secret_ref: s.secret_ref } : {}),
+        ...(s.auth_owner ? { auth_owner: s.auth_owner } : {}),
+        ...(s.vault_provider ? { vault_provider: s.vault_provider } : {}),
+        ...(acct && !String(acct.account).startsWith("id:") && !String(acct.account).startsWith("mode:")
+          ? { account_label: acct.account }
+          : {}),
+      };
+    });
+    const objects = [
+      ...(e.skills || []).map((s) => ({ object_type: "skill", object_key: `skill:${s}`, name: s })),
+      ...(e.plugins || []).map((p) => ({ object_type: "plugin", object_key: `plugin:${p}`, name: p })),
+      ...(e.context_files || []).map((c) => ({ object_type: "context", object_key: `context:${c.name}`, name: c.name })),
+      ...(e.workflows || []).map((w) => ({ object_type: "workflow", object_key: `workflow:${w}`, name: w })),
+      ...(e.agents || []).map((a) => ({ object_type: "agent", object_key: `agent:${a}`, name: a })),
+      ...(e.memory_stores || []).map((m) => ({ object_type: "memory_store", object_key: `memory_store:${host}:${m.name}`, name: m.name, metadata: { files: m.files } })),
+      ...(e.chat_stores || []).map((c) => ({ object_type: "chat_store", object_key: `chat_store:${host}:${c.name}`, name: c.name, metadata: { files: c.files } })),
+      ...(e.accounts || []).map((a) => ({ object_type: "external_account", object_key: `external_account:${a.provider}:${a.account}`, name: `${a.provider} · ${a.account}`, metadata: { kind: a.kind } })),
+    ];
+    const estateHash = createHash("sha256")
+      .update(JSON.stringify({ connectors, mcp_servers: mcpServers, objects }))
+      .digest("hex")
+      .slice(0, 32);
     const payload = {
-      host,
+      report: {
+        schema_version: "host-estate-report/1",
+        report_id: `hr_${host}_${estateHash.slice(0, 24)}`,
+        host,
+        reported_at: reportedAt,
+        summary: {
+          connectors: connectors.length,
+          mcp_servers: mcpServers.length,
+          objects: objects.length,
+          // Per-type breakdown so consumers can render without re-deriving
+          // from the object list (plural keys match the estate vocabulary).
+          ...objects.reduce((m, o) => {
+            const t = `${o.object_type}s`;
+            m[t] = (m[t] || 0) + 1;
+            return m;
+          }, {}),
+        },
+        evidence: {
+          payload_sha256: estateHash,
+          generator: "scripts/discover-host-estate.mjs",
+        },
+      },
       origin: "host_composed",
-      mcp_servers: (e.mcp_servers || [])
-        .filter((s) => s.endpoint?.startsWith("https://"))
-        .map((s) => ({ name: s.id, url: s.endpoint })),
-      connectors: (e.mcp_servers || []).map((s) => {
-        const acct = (e.accounts || []).find((a) => a.provider === bindingOf(s.id));
-        return {
-          provider: bindingOf(s.id),
-          id: s.id,
-          status: "connected",
-          transport: s.transport,
-          // canon 27 — secret references and ownership, never values
-          ...(s.secret_ref ? { secret_ref: s.secret_ref } : {}),
-          ...(s.auth_owner ? { auth_owner: s.auth_owner } : {}),
-          ...(s.vault_provider ? { vault_provider: s.vault_provider } : {}),
-          ...(acct && !String(acct.account).startsWith("id:") && !String(acct.account).startsWith("mode:")
-            ? { account_label: acct.account }
-            : {}),
-        };
-      }),
-      objects: [
-        ...(e.skills || []).map((s) => ({ object_type: "skill", object_key: `skill:${s}`, name: s })),
-        ...(e.plugins || []).map((p) => ({ object_type: "plugin", object_key: `plugin:${p}`, name: p })),
-        ...(e.context_files || []).map((c) => ({ object_type: "context", object_key: `context:${c.name}`, name: c.name })),
-        ...(e.workflows || []).map((w) => ({ object_type: "workflow", object_key: `workflow:${w}`, name: w })),
-        ...(e.agents || []).map((a) => ({ object_type: "agent", object_key: `agent:${a}`, name: a })),
-        ...(e.memory_stores || []).map((m) => ({ object_type: "memory_store", object_key: `memory_store:${host}:${m.name}`, name: m.name, metadata: { files: m.files } })),
-        ...(e.chat_stores || []).map((c) => ({ object_type: "chat_store", object_key: `chat_store:${host}:${c.name}`, name: c.name, metadata: { files: c.files } })),
-        ...(e.accounts || []).map((a) => ({ object_type: "external_account", object_key: `external_account:${a.provider}:${a.account}`, name: `${a.provider} · ${a.account}`, metadata: { kind: a.kind } })),
-      ],
+      connectors,
+      mcp_servers: mcpServers,
+      objects,
     };
-    console.log(JSON.stringify(payload, null, 2));
+    if (args.includes("--submit")) {
+      const envName = adapterAuthEnv(host);
+      const key = envName ? process.env[envName] : null;
+      if (!key) {
+        console.log(`${host}: skipped (no ${envName || "descope-accesskey env binding"} in env)`);
+        continue;
+      }
+      const res = await fetch(`${GATEWAY}/api/v1/integrations/host-report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify(payload),
+      });
+      const body = await res.json().catch(() => ({}));
+      console.log(`${host}: ${res.status} ${body.duplicate ? "(duplicate)" : ""} report=${payload.report.report_id}${res.ok ? "" : ` ${JSON.stringify(body)}`}`);
+    } else {
+      console.log(JSON.stringify(payload, null, 2));
+    }
   }
 }
 

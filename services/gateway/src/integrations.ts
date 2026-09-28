@@ -23,6 +23,7 @@ import {
   completeManagedConnectionChain,
   containsCredentialShape,
   HOST_CONNECTOR_STATUS,
+  HOST_ESTATE_REPORT_SCHEMA,
   HOST_ID_PATTERN,
   isManagedConnectionRef,
   MANAGED_REF_PATTERN,
@@ -31,8 +32,12 @@ import {
   projectHostObject,
   PROVIDER_KEY_PATTERN,
   safeParseJson,
+  validateHostEstateReport,
+  type HostEstateReportEnvelope,
   type HostReportBody,
+  type ValidatedHostEstateReport,
 } from "@integratewise/types";
+import hostAdaptersConfig from "../../../config/hosts/host-adapters.json";
 
 function hasPermission(userPermissions: string[], required: string): boolean {
   return userPermissions.some((perm) => {
@@ -48,6 +53,10 @@ interface AuthContext {
   tenantId: string;
   role: string;
   permissions: string[];
+  /** Immutable adapter identity minted into a host-class credential's
+   *  Descope access key (customClaims.host_adapter) and resolved by the
+   *  gateway during token exchange — never request input. G-16/G-19. */
+  hostAdapter?: string;
 }
 
 function json(data: any, status = 200): Response {
@@ -119,6 +128,15 @@ export async function routeIntegrationRequest(
       return json({ error: "Forbidden", message: "Missing permission: connector:create" }, 403);
     }
     return handleHostReport(env, auth, request);
+  }
+
+  // Persisted estate view — coordinators/UI read what hosts have reported,
+  // never a locally-derived scan. Unknown adapters stay "not_reported".
+  if (path === "/host-estate" && request.method === "GET") {
+    if (!hasPermission(permissions, "connector:read")) {
+      return json({ error: "Forbidden", message: "Missing permission: connector:read" }, 403);
+    }
+    return handleGetHostEstate(env, auth);
   }
 
   const nangoSecret = await readSecret(env.NANGO_SECRET_KEY);
@@ -270,17 +288,51 @@ export async function handleHostReport(
   const db = env.DB;
   if (!db) return json({ error: "Integration store unavailable" }, 503);
 
-  const body = (await request.json().catch(() => null)) as HostReportBody | null;
-  const host = String(body?.host || "")
-    .trim()
-    .toLowerCase();
-  if (!HOST_ID_PATTERN.test(host)) {
-    return json(
-      { error: "host is required (e.g. chatgpt, claude, perplexity, cursor, devin)" },
-      400
-    );
-  }
+  const body = (await request.json().catch(() => null)) as
+    | (HostReportBody & { report?: HostEstateReportEnvelope })
+    | null;
+
+  // ── Estate envelope verification (G-19) ─────────────────────────────────
+  // A `report` envelope makes the submission a signed self-report: the host
+  // field is bound to the caller's minted host_adapter identity (principal
+  // attestation) or recorded as an operator import. Host-class callers MUST
+  // carry the envelope — an unsigned estate claim from a bound credential is
+  // rejected outright (no fallback to a caller-asserted host).
+  const isHostActor = auth.role === "host" || Boolean(auth.hostAdapter);
+  const hasEnvelope = body?.report !== undefined && body?.report !== null;
+
+  let host: string;
+  let validatedReport: ValidatedHostEstateReport | null = null;
   const origin = body?.origin === "host_delegated" ? "host_delegated" : "host_composed";
+
+  if (isHostActor || hasEnvelope) {
+    const v = validateHostEstateReport(body?.report, {
+      hostAdapter: auth.hostAdapter,
+      isHostActor,
+    });
+    if (!v.ok) {
+      const status =
+        v.reason === "host_identity_mismatch" || v.reason === "unbound_host_credential"
+          ? 403
+          : 400;
+      return json({ error: v.reason }, status);
+    }
+    validatedReport = v.report;
+    host = v.report.host;
+  } else {
+    // Legacy operator path — the host claim stays caller-asserted and no
+    // report record is persisted (the estate is attributed, not self-reported).
+    host = String(body?.host || "")
+      .trim()
+      .toLowerCase();
+    if (!HOST_ID_PATTERN.test(host)) {
+      return json(
+        { error: "host is required (e.g. chatgpt, claude, perplexity, cursor, devin)" },
+        400
+      );
+    }
+  }
+
   const connectors = Array.isArray(body?.connectors) ? body.connectors : [];
   const mcpServers = Array.isArray(body?.mcp_servers) ? body.mcp_servers : [];
   const objects = Array.isArray(body?.objects) ? body.objects : [];
@@ -289,6 +341,43 @@ export async function handleHostReport(
   }
   if (connectors.length > 100 || mcpServers.length > 100 || objects.length > 500) {
     return json({ error: "too many entries (max 100/100/500)" }, 400);
+  }
+
+  // Replay anchor: report_id is UNIQUE per (tenant, host). The claim lands
+  // before any projection write so a retried submission is answered from the
+  // persisted record, never re-projected.
+  if (validatedReport) {
+    await ensureHostEstateReportsTable(db);
+    const claim = await db
+      .prepare(
+        `INSERT INTO host_estate_reports
+           (id, tenant_id, host, report_id, schema_version, reported_at, received_at,
+            attestation, reported_by, summary_json, evidence_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(tenant_id, host, report_id) DO NOTHING`
+      )
+      .bind(
+        crypto.randomUUID(),
+        auth.tenantId,
+        host,
+        validatedReport.reportId,
+        HOST_ESTATE_REPORT_SCHEMA,
+        validatedReport.reportedAt,
+        new Date().toISOString(),
+        validatedReport.attestation,
+        auth.userId,
+        JSON.stringify(validatedReport.summary),
+        JSON.stringify({ ...validatedReport.evidence, stage: "received" })
+      )
+      .run();
+    if (Number((claim as { meta?: { changes?: number } })?.meta?.changes ?? 1) === 0) {
+      return json({
+        success: true,
+        duplicate: true,
+        report_id: validatedReport.reportId,
+        host,
+      });
+    }
   }
 
   const results = [];
@@ -340,15 +429,147 @@ export async function handleHostReport(
     );
   }
 
+  // Fold projection outcomes into the persisted report's evidence — the row
+  // is the coordinator-facing receipt of what this report actually changed.
+  if (validatedReport) {
+    const countBy = (list: { outcome: string }[]) =>
+      list.reduce<Record<string, number>>(
+        (m, r) => ((m[r.outcome] = (m[r.outcome] || 0) + 1), m),
+        {}
+      );
+    await db
+      .prepare(
+        `UPDATE host_estate_reports SET evidence_json = ?
+          WHERE tenant_id = ? AND host = ? AND report_id = ?`
+      )
+      .bind(
+        JSON.stringify({
+          ...validatedReport.evidence,
+          stage: "projected",
+          outcomes: {
+            connectors: countBy(results),
+            mcp_servers: countBy(mcpResults),
+            objects: countBy(objectResults),
+          },
+        }),
+        auth.tenantId,
+        host,
+        validatedReport.reportId
+      )
+      .run();
+  }
+
   await auditLog(db, auth.tenantId, auth.userId, "integration.host_report", `host:${host}`, {
     host,
     origin,
+    ...(validatedReport ? { report_id: validatedReport.reportId, attestation: validatedReport.attestation } : {}),
     providers: results.map((r) => `${r.provider}:${r.outcome}`),
     mcpServers: mcpResults.map((r) => `${r.name}:${r.outcome}`),
     objects: objectResults.map((r) => `${r.object_key}:${r.outcome}`),
   });
 
-  return json({ success: true, results, mcp_servers: mcpResults, objects: objectResults });
+  return json({
+    success: true,
+    ...(validatedReport ? { report_id: validatedReport.reportId } : {}),
+    results,
+    mcp_servers: mcpResults,
+    objects: objectResults,
+  });
+}
+
+async function ensureHostEstateReportsTable(db: D1Database): Promise<void> {
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS host_estate_reports (
+        id             TEXT PRIMARY KEY,
+        tenant_id      TEXT NOT NULL,
+        host           TEXT NOT NULL,
+        report_id      TEXT NOT NULL,
+        schema_version TEXT NOT NULL,
+        reported_at    TEXT NOT NULL,
+        received_at    TEXT NOT NULL,
+        attestation    TEXT NOT NULL,
+        reported_by    TEXT NOT NULL,
+        summary_json   TEXT NOT NULL DEFAULT '{}',
+        evidence_json  TEXT NOT NULL DEFAULT '{}',
+        UNIQUE(tenant_id, host, report_id)
+      )`
+    )
+    .run();
+}
+
+/**
+ * GET /api/v1/integrations/host-estate — persisted estate state per adapter.
+ *
+ * The coordinator reads what hosts have actually reported. Adapters that have
+ * never self-reported are "not_reported" — estate data is never synthesized
+ * from absence. Reported hosts outside the current adapter registry are still
+ * returned (the report is real evidence even if the adapter left the config).
+ */
+async function handleGetHostEstate(env: Env, auth: AuthContext): Promise<Response> {
+  const db = env.DB;
+  if (!db) return json({ error: "Integration store unavailable" }, 503);
+  await ensureHostEstateReportsTable(db);
+
+  const rows = await db
+    .prepare(
+      `SELECT host, report_id, schema_version, reported_at, received_at, attestation, summary_json
+         FROM host_estate_reports
+        WHERE tenant_id = ?
+        ORDER BY received_at DESC`
+    )
+    .bind(auth.tenantId)
+    .all<{
+      host?: string;
+      report_id?: string;
+      schema_version?: string;
+      reported_at?: string;
+      received_at?: string;
+      attestation?: string;
+      summary_json?: string;
+    }>();
+
+  const latestByHost = new Map<string, (typeof rows.results)[number]>();
+  for (const row of rows.results || []) {
+    if (row.host && !latestByHost.has(row.host)) latestByHost.set(row.host, row);
+  }
+
+  const reported = (host: string, kind: string) => {
+    const r = latestByHost.get(host)!;
+    return {
+      id: host,
+      kind,
+      state: "reported" as const,
+      report_id: r.report_id,
+      schema_version: r.schema_version,
+      reported_at: r.reported_at,
+      received_at: r.received_at,
+      attestation: r.attestation,
+      summary: safeParseJson(r.summary_json),
+    };
+  };
+
+  const adapters = (hostAdaptersConfig.adapters || []) as {
+    id: string;
+    kind?: string;
+    auth?: string;
+  }[];
+  const hosts = adapters.map((a) => {
+    if (latestByHost.has(a.id)) return reported(a.id, a.kind || "unknown");
+    return {
+      id: a.id,
+      kind: a.kind || "unknown",
+      state: "not_reported" as const,
+      // Whether this adapter is expected to self-report through a bound
+      // credential (descope-accesskey) or is file-scope evidence only.
+      self_reporting: /^descope-accesskey:/.test(a.auth || ""),
+    };
+  });
+  for (const host of latestByHost.keys()) {
+    if (!adapters.some((a) => a.id === host)) hosts.push(reported(host, "unknown"));
+  }
+
+  return json({ hosts, observed_at: new Date().toISOString() });
 }
 
 // ── Handlers ──
