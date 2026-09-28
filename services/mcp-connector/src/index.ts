@@ -115,6 +115,7 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
       OAUTH_RESOURCE: c.env.OAUTH_RESOURCE,
       OAUTH_PUBLIC_JWK: (c.env as any).OAUTH_PUBLIC_JWK,
       GATEWAY_CONNECTOR_AUTH_SECRET: c.env.GATEWAY_CONNECTOR_AUTH_SECRET,
+      OAUTH_HS256_SECRET: (c.env as any).OAUTH_HS256_SECRET,
     },
     c.req.header("x-tenant-id") || null,
     c.req.header("x-user-id") || null,

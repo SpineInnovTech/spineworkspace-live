@@ -355,8 +355,13 @@ async function handlePending(env: HostExecutionEnv, actor: HostExecutionActor): 
   const db = env.DB;
   if (!db) return json({ error: "host_execution_unavailable" }, 503);
   // A host sees only work designated for its bound adapter — pending is a
-  // claim queue, not a tenant-wide listing. Non-host principals (admins,
-  // dashboards) keep the tenant-wide view for observability.
+  // claim queue, not a tenant-wide listing. Host-class actors without a
+  // minted adapter binding fail closed (no claim surface); human principals
+  // (admins, dashboards) keep the tenant-wide view for observability.
+  const isHostActor = Boolean(actor.hostAdapter) || actor.role === "host";
+  if (isHostActor && !actor.hostAdapter) {
+    return json({ packages: [], detail: "host has no adapter binding" });
+  }
   const boundAdapter = actor.hostAdapter ? `host:${actor.hostAdapter}` : null;
   const { results } = boundAdapter
     ? await db
@@ -483,25 +488,36 @@ async function handleOutcome(
 
   const existing = await db
     .prepare(
-      "SELECT id, status, evidence_json, occurred_at FROM outcome_events WHERE idempotency_key = ?"
+      "SELECT id, package_id, status, evidence_json, occurred_at FROM outcome_events WHERE idempotency_key = ?"
     )
     .bind(idempotencyKey)
-    .first<{ status?: string; evidence_json?: string; occurred_at?: string }>();
+    .first<{ package_id?: string; status?: string; evidence_json?: string; occurred_at?: string }>();
+  if (existing && existing.package_id && existing.package_id !== handoffId) {
+    // Same idempotency key replayed against a different package — a client
+    // retry must never silently graft one request's key onto another job.
+    return json({ error: "idempotency_conflict", detail: "key already used for another package" }, 409);
+  }
   if (existing) {
     // Idempotent replay — but a prior call may have marked the package
     // terminal without landing canonical reconciliation. Re-run it from the
     // stored outcome row; reconcileIntoSpine is deterministic per package,
-    // so a healed retry cannot duplicate evidence.
+    // so a healed retry cannot duplicate evidence. Stored evidence_json may
+    // be a bare array (legacy rows) or {evidence, reconciliation} envelope.
+    const stored = safeParseJson(existing.evidence_json) as
+      | { evidence?: unknown; reconciliation?: unknown }
+      | unknown[];
+    const replayBody = {
+      status: existing.status,
+      evidence: Array.isArray(stored) ? stored : (stored as any)?.evidence,
+      reconciliation: Array.isArray(stored) ? undefined : (stored as any)?.reconciliation,
+    };
     const now2 = new Date().toISOString();
     const retryEvidenceId = await reconcileIntoSpine(
       env,
       db,
       actor.tenantId,
       pkg,
-      {
-        status: existing.status,
-        evidence: safeParseJson(existing.evidence_json) as any,
-      },
+      replayBody,
       existing.status || status,
       existing.occurred_at || now2,
       idempotencyKey,
@@ -530,7 +546,10 @@ async function handleOutcome(
       crypto.randomUUID(),
       handoffId,
       status,
-      JSON.stringify(Array.isArray(body?.evidence) ? body.evidence.slice(0, 50) : []),
+      JSON.stringify({
+        evidence: Array.isArray(body?.evidence) ? body.evidence.slice(0, 50) : [],
+        reconciliation: body?.reconciliation || null,
+      }),
       source,
       idempotencyKey,
       occurredAt || now,

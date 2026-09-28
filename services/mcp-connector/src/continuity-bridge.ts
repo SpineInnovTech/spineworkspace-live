@@ -2118,9 +2118,11 @@ export async function dispatchBridgeTool(
         : new Date(Date.now() - 24 * 3600 * 1000).toISOString();
       if (!env.DB) return { current_context: {}, original_snapshot: {}, changes: [], matters_most: [], message: "Database not available" };
       try {
+        // active_work_context is keyed (tenant_id, user_id) — a human's live
+        // focus is personal plane, never shared across the tenant.
         const currentCtx = await env.DB.prepare(
-          "SELECT * FROM active_work_context WHERE tenant_id = ? ORDER BY updated_at DESC LIMIT 1"
-        ).bind(actor.tenant_id).first().catch(() => null);
+          "SELECT * FROM active_work_context WHERE tenant_id = ? AND user_id = ? ORDER BY updated_at DESC LIMIT 1"
+        ).bind(actor.tenant_id, actor.user_id).first().catch(() => null);
         const checkpoint = await env.DB.prepare(
           "SELECT * FROM continuity_checkpoints WHERE tenant_id = ? ORDER BY checkpoint_at DESC LIMIT 1"
         ).bind(actor.tenant_id).first().catch(() => null);

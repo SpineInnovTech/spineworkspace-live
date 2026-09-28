@@ -308,7 +308,9 @@ async function handleMe(request: Request, env: Env): Promise<Response> {
   const result = await verifyJWT(
     token,
     authIssuer(env),
-    authAudience(env)
+    authAudience(env),
+    undefined,
+    env.OAUTH_HS256_SECRET
   );
 
   if (!result.valid || !result.payload) {
@@ -367,7 +369,9 @@ async function handleUpdate(request: Request, env: Env): Promise<Response> {
   const result = await verifyJWT(
     token,
     authIssuer(env),
-    authAudience(env)
+    authAudience(env),
+    undefined,
+    env.OAUTH_HS256_SECRET
   );
 
   if (!result.valid || !result.payload) {
@@ -608,7 +612,9 @@ async function handleOAuthCallback(
   const sv = await verifyJWT(
     state,
     authIssuer(env),
-    authAudience(env)
+    authAudience(env),
+    undefined,
+    env.OAUTH_HS256_SECRET
   );
   const appRedirect = (sv.valid && (sv.payload as any)?.app_redirect) || DEFAULT_APP_CALLBACK;
   if (!sv.valid || (sv.payload as any)?.provider !== provider) {

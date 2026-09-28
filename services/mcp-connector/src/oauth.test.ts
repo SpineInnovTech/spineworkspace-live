@@ -258,42 +258,50 @@ describe("MCP Connector - Public OAuth Flow (Release Validation)", () => {
     expect(text).toContain("Invalid request");
   });
 
-  it("requires user tenant binding for public OAuth consent", async () => {
+  it("requires a verified session for public OAuth consent — form tenant is not authority", async () => {
     const res = await app.request(
       "https://auth.spineworkspace.com/oauth/authorize/confirm",
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz",
+        body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz&tenant_id=tenant-a",
       },
       createOAuthEnv({
         MCP_EXTERNAL_OAUTH_ENABLED: "true",
         DB: createOAuthClientDb(),
+        DESCOPE_PROJECT_ID: "P_test",
       })
     );
 
-    expect(res.status).toBe(400);
+    // A self-asserted tenant_id alone must never mint consent — the session
+    // boundary fails closed before the client row is even consulted.
+    expect(res.status).toBe(401);
     const text = await res.text();
-    expect(text).toContain("tenant binding");
+    expect(text).toContain("authenticated session");
   });
 
-  it("rejects tenant mismatch between user and client", async () => {
+  it("rejects an unverifiable session token", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(JSON.stringify({ keys: [] }), { status: 200 }));
     const res = await app.request(
       "https://auth.spineworkspace.com/oauth/authorize/confirm",
       {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz&user_email=test@example.com&tenant_id=different-tenant",
+        body: "client_id=test&redirect_uri=https://client.example.com/callback&state=xyz&tenant_id=tenant-a&session_token=forged.token.value",
       },
       createOAuthEnv({
         MCP_EXTERNAL_OAUTH_ENABLED: "true",
         DB: createOAuthClientDb(),
+        DESCOPE_PROJECT_ID: "P_test",
       })
     );
 
-    expect(res.status).toBe(403);
+    fetchSpy.mockRestore();
+    expect(res.status).toBe(401);
     const text = await res.text();
-    expect(text).toContain("not authorized for this client");
+    expect(text).toContain("signed-in workspace member");
   });
 
   it("availability metadata reports 'enabled' when public OAuth is active", async () => {
@@ -326,7 +334,7 @@ describe("Public OAuth hardening — registration and machine-grant boundaries",
   it("ignores caller-chosen scopes and grant_types at registration", async () => {
     const inserts: unknown[][] = [];
     const db = {
-      prepare: vi.fn((sql: string) => ({
+      prepare: vi.fn((_sql: string) => ({
         bind: vi.fn((...binds: unknown[]) => {
           inserts.push(binds);
           return { run: vi.fn(async () => ({})), first: vi.fn(async () => null) };

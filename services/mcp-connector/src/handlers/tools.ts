@@ -1290,6 +1290,7 @@ export async function verifyAuth(
     OAUTH_ISSUER?: string;
     OAUTH_RESOURCE?: string;
     OAUTH_PUBLIC_JWK?: string;
+    OAUTH_HS256_SECRET?: string | { get(): Promise<string> };
     GATEWAY_CONNECTOR_AUTH_SECRET?: string;
   },
   tenantHeader: string | null,
@@ -2992,6 +2993,7 @@ export async function invokeHandler(c: Context) {
       OAUTH_RESOURCE: (env as any).OAUTH_RESOURCE,
       OAUTH_PUBLIC_JWK: (env as any).OAUTH_PUBLIC_JWK,
       GATEWAY_CONNECTOR_AUTH_SECRET: env.GATEWAY_CONNECTOR_AUTH_SECRET,
+      OAUTH_HS256_SECRET: (env as any).OAUTH_HS256_SECRET,
     },
     c.req.header("x-tenant-id") || null,
     c.req.header("x-user-id") || null,

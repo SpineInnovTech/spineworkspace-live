@@ -1408,9 +1408,12 @@ const handler = {
           method: request.method,
           headers: proxyHeaders,
           body: request.body,
+          redirect: "manual",
           ...({ duplex: "half" } as object),
         });
 
+        // manual — the consent 302 must reach the browser verbatim; a follow
+        // would try to retransmit the streamed body and throw.
         return env.MCP_CONNECTOR.fetch(proxyRequest);
       }
 

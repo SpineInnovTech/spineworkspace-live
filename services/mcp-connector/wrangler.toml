@@ -297,6 +297,11 @@ binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "DescopeprojectId"
 
+[[env.prod.secrets_store_secrets]]
+binding = "OAUTH_HS256_SECRET"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OAUTH_HS256_SECRET"
+
 # [[env.prod.secrets_store_secrets]]
 # binding = "FORTRESS_DATABASE_URL"
 # store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
