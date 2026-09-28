@@ -36,6 +36,7 @@ export type OAuthAuthServerEnv = {
   OAUTH_ISSUER?: string;
   OAUTH_RESOURCE?: string;
   OAUTH_PRIVATE_KEY?: string;
+  OAUTH_HS256_SECRET?: string | { get(): Promise<string> };
   OAUTH_STATE_KV?: OAuthStore;
   MCP_IDEMPOTENCY?: OAuthStore;
   DB?: D1Database;
@@ -68,6 +69,78 @@ function isValidUrl(urlString: string): boolean {
     return url.protocol === "http:" || url.protocol === "https:";
   } catch {
     return false;
+  }
+}
+
+// ── Descope session verification ─────────────────────────────────────────────
+// Consent binds to a VERIFIED authenticated human — never a form field. The
+// session JWT is checked against Descope's project JWKS and the workspace is
+// read from its tenant claims (dct / tenants), not from request input.
+
+const DESCOPE_JWKS_TTL_MS = 60 * 60 * 1000;
+let descopeJwksCache: { keys: Map<string, JsonWebKey>; expiresAt: number } | null = null;
+
+async function descopeJwks(projectId: string): Promise<Map<string, JsonWebKey>> {
+  const now = Date.now();
+  if (descopeJwksCache && descopeJwksCache.expiresAt > now) return descopeJwksCache.keys;
+  const res = await fetch(`https://api.descope.com/${projectId}/.well-known/jwks.json`);
+  if (!res.ok) throw new Error(`Descope JWKS fetch failed: ${res.status}`);
+  const body = (await res.json()) as { keys?: (JsonWebKey & { kid?: string })[] };
+  const keys = new Map<string, JsonWebKey>();
+  for (const k of body.keys || []) if (k.kid) keys.set(k.kid, k);
+  descopeJwksCache = { keys, expiresAt: now + DESCOPE_JWKS_TTL_MS };
+  return keys;
+}
+
+function b64UrlToBytes(s: string): Uint8Array {
+  const b64 = s.replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+export async function verifyDescopeSessionToken(
+  token: string,
+  projectId: string
+): Promise<{ sub: string; tenantId?: string } | null> {
+  try {
+    const [h, p, sig] = token.split(".");
+    if (!h || !p || !sig) return null;
+    const header = JSON.parse(new TextDecoder().decode(b64UrlToBytes(h))) as {
+      alg?: string; kid?: string;
+    };
+    const payload = JSON.parse(new TextDecoder().decode(b64UrlToBytes(p))) as {
+      iss?: string; aud?: string | string[]; exp?: number; nbf?: number; sub?: string;
+      dct?: string; tenants?: Record<string, unknown>;
+    };
+    if (header.alg !== "RS256" || !header.kid) return null;
+    const nowSec = Date.now() / 1000;
+    if (!payload.sub || !payload.exp || payload.exp < nowSec) return null;
+    if (payload.nbf && payload.nbf > nowSec) return null;
+    // Issuer is the project-scoped Descope apps issuer (strict suffix match —
+    // substring matching would admit issuers that merely contain the id).
+    const expectedIss = `https://api.descope.com/v1/apps/${projectId}`;
+    if (payload.iss !== expectedIss && payload.iss !== projectId) return null;
+    // Audience, when present, must include this project.
+    const auds = Array.isArray(payload.aud) ? payload.aud : payload.aud ? [payload.aud] : [];
+    if (auds.length > 0 && !auds.includes(projectId)) return null;
+
+    const jwk = (await descopeJwks(projectId)).get(header.kid);
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey(
+      "jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]
+    );
+    const ok = await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5", key, b64UrlToBytes(sig).buffer as ArrayBuffer,
+      new TextEncoder().encode(`${h}.${p}`)
+    );
+    if (!ok) return null;
+    const tenantId =
+      payload.dct || Object.keys(payload.tenants || {})[0] || undefined;
+    return { sub: payload.sub, tenantId };
+  } catch {
+    return null;
   }
 }
 
@@ -146,6 +219,14 @@ export function renderAuthorizeConsentHtml(params: {
       <input type="hidden" name="scope" value="${scope}">
       <input type="hidden" name="user_email" value="${user_email || ""}">
       <input type="hidden" name="tenant_id" value="${tenant_id || ""}">
+      <label for="session_token">Session token</label>
+      <input id="session_token" name="session_token" type="password" required
+             placeholder="Paste your signed-in session token"
+             autocomplete="off">
+      <p style="font-size:.78rem;color:#9ca3af;margin-top:6px">
+        Consent binds to your verified session — the workspace shown above is
+        confirmed against your signed-in identity, not the form.
+      </p>
       <div class="info">
         <div class="info-row">
           <span class="info-label">User:</span>
@@ -173,7 +254,6 @@ export async function handleAuthorizeConfirm(
   const redirect_uri = formData.get("redirect_uri")?.toString() || "";
   const state = formData.get("state")?.toString() || "";
   const scope = formData.get("scope")?.toString() || "mcp:tools mcp:resources";
-  const userTenantId = formData.get("tenant_id")?.toString();
 
   // Validate required fields
   const violations: string[] = [];
@@ -205,20 +285,33 @@ export async function handleAuthorizeConfirm(
     return new Response("Invalid redirect_uri for this client", { status: 400 });
   }
 
-  // When public OAuth is enabled, validate user's tenant membership
+  // When public OAuth is enabled, consent is bound to a VERIFIED authenticated
+  // human: the caller posts its Descope session JWT (session_token field or
+  // Authorization: Bearer). The workspace is read from the session's tenant
+  // claims — never from a request-supplied tenant_id.
   let tenant_id = client.tenant_id;
+  let userSub: string | undefined;
   if (publicOAuthEnabled(env)) {
-    // User must have provided their tenant from authenticated session
-    if (!userTenantId) {
+    const sessionToken =
+      formData.get("session_token")?.toString() ||
+      (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    const projectId = (env.DESCOPE_PROJECT_ID || "").trim();
+    if (!sessionToken || !projectId) {
       return new Response(
-        "Public OAuth requires authenticated user tenant binding. Did you go through /oauth/authorize first?",
-        { status: 400 }
+        "Public OAuth requires an authenticated session. Sign in and retry the authorization flow.",
+        { status: 401 }
       );
     }
-
-    // Validate tenant access using centralized membership logic
+    const principal = await verifyDescopeSessionToken(sessionToken, projectId);
+    if (!principal?.tenantId) {
+      return new Response(
+        "Invalid or expired session — consent requires a signed-in workspace member.",
+        { status: 401 }
+      );
+    }
+    userSub = principal.sub;
     try {
-      tenant_id = validateUserTenantAccess(client, userTenantId);
+      tenant_id = validateUserTenantAccess(client, principal.tenantId);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Tenant validation failed";
       return new Response(message, { status: 403 });
@@ -236,6 +329,7 @@ export async function handleAuthorizeConfirm(
         client_id: clientId,
         tenant_id,
         scope: resolvedScope,
+        user_sub: userSub,
         expires_at: Date.now() + 10 * 60 * 1000,
       }),
       { expirationTtl: 600 }
@@ -270,6 +364,7 @@ export async function handleTokenExchange(
 
   const grant_type = body.grant_type;
   let tenant_id = "";
+  let userSub: string | undefined;
   let scope = "";
   let clientId = body.client_id || "";
 
@@ -319,6 +414,7 @@ export async function handleTokenExchange(
     tenant_id = cached.tenant_id;
     scope = cached.scope;
     clientId = cached.client_id || clientId;
+    userSub = cached.user_sub;
     if (store) await store.delete(`oauth_code:${code}`);
   } else if (grant_type === "client_credentials") {
     // Machine credentials are only valid for an explicitly provisioned
@@ -334,6 +430,11 @@ export async function handleTokenExchange(
     const client = await getClient(env.DB, clientId);
     if (!client || !(await verifyClientSecret(client, clientSecret))) {
       return jsonError(401, "invalid_client", "Client authentication failed");
+    }
+    // Dynamically registered clients are user-consent clients only — machine
+    // grants require a server-provisioned confidential client.
+    if (clientId.startsWith("dyn_")) {
+      return jsonError(400, "unauthorized_client", "client_credentials is not available to dynamically registered clients");
     }
     if (!client.grant_types.includes("client_credentials")) {
       return jsonError(400, "unauthorized_client", "Grant type not allowed for this client");
@@ -372,13 +473,16 @@ export async function handleTokenExchange(
     {
       iss: issuer,
       aud: audience,
-      sub: clientId || "mcp-client",
+      sub: userSub || clientId || "mcp-client",
       tenant_id,
-      role: grant_type === "client_credentials" ? "Admin" : "Member",
+      // Machine grants carry member-level authority — never Admin. Admin is a
+      // human identity state and must not be mintable by a service credential.
+      role: "Member",
       scope,
       exp: Math.floor(Date.now() / 1000) + expires_in,
     },
-    env.OAUTH_PRIVATE_KEY
+    env.OAUTH_PRIVATE_KEY,
+    env.OAUTH_HS256_SECRET
   );
 
   // Issue refresh token if D1 is available (for authorization_code and refresh_token grants)

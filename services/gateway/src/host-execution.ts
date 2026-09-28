@@ -34,6 +34,8 @@ export interface HostExecutionActor {
   tenantId: string;
   userId: string;
   role: string;
+  /** Minted adapter identity for host-class actors (customClaims.host_adapter). */
+  hostAdapter?: string;
 }
 
 export interface HostExecutionEnv {
@@ -352,15 +354,35 @@ async function handlePrepare(
 async function handlePending(env: HostExecutionEnv, actor: HostExecutionActor): Promise<Response> {
   const db = env.DB;
   if (!db) return json({ error: "host_execution_unavailable" }, 503);
-  const { results } = await db
-    .prepare(
-      `SELECT package_id, adapter_target, payload_json, state, created_at, expires_at
-         FROM handoff_packages
-        WHERE tenant_id = ? AND state IN ('APPROVED','EXECUTING','AWAITING_OUTCOME')
-        ORDER BY created_at ASC LIMIT 20`
-    )
-    .bind(actor.tenantId)
-    .all();
+  // A host sees only work designated for its bound adapter — pending is a
+  // claim queue, not a tenant-wide listing. Host-class actors without a
+  // minted adapter binding fail closed (no claim surface); human principals
+  // (admins, dashboards) keep the tenant-wide view for observability.
+  const isHostActor = Boolean(actor.hostAdapter) || actor.role === "host";
+  if (isHostActor && !actor.hostAdapter) {
+    return json({ packages: [], detail: "host has no adapter binding" });
+  }
+  const boundAdapter = actor.hostAdapter ? `host:${actor.hostAdapter}` : null;
+  const { results } = boundAdapter
+    ? await db
+        .prepare(
+          `SELECT package_id, adapter_target, payload_json, state, created_at, expires_at
+             FROM handoff_packages
+            WHERE tenant_id = ? AND state IN ('APPROVED','EXECUTING','AWAITING_OUTCOME')
+              AND adapter_target = ?
+            ORDER BY created_at ASC LIMIT 20`
+        )
+        .bind(actor.tenantId, boundAdapter)
+        .all()
+    : await db
+        .prepare(
+          `SELECT package_id, adapter_target, payload_json, state, created_at, expires_at
+             FROM handoff_packages
+            WHERE tenant_id = ? AND state IN ('APPROVED','EXECUTING','AWAITING_OUTCOME')
+            ORDER BY created_at ASC LIMIT 20`
+        )
+        .bind(actor.tenantId)
+        .all();
   return json({
     packages: (results || []).map((row) => ({
       package_id: row.package_id,
@@ -385,10 +407,12 @@ async function handleClaim(
     .bind(packageId, actor.tenantId)
     .first<{ package_id: string; adapter_target?: string }>();
   if (!owned) return json({ error: "handoff_not_found" }, 404);
-  // F4: verify the claiming actor is the designated host executor
+  // F4: host-class actors may claim only packages designated for their minted
+  // adapter identity; human/operators (owner/admin/member) act in support.
   const expectedHost = String(owned.adapter_target || "").replace(/^host:/, "");
-  const claimingHost = actor.userId.replace(/^host:/, "");
-  if (expectedHost && claimingHost && expectedHost !== claimingHost) {
+  const isHostActor = Boolean(actor.hostAdapter) || actor.role === "host";
+  const claimingHost = actor.hostAdapter || actor.userId.replace(/^host:/, "");
+  if (expectedHost && isHostActor && expectedHost !== claimingHost) {
     return json({
       error: "host_executor_mismatch",
       detail: `Package is assigned to host:${expectedHost} but claimed by host:${claimingHost}.`,
@@ -443,17 +467,68 @@ async function handleOutcome(
   const pkg = await db
     .prepare("SELECT package_id, tenant_id, state, adapter_target, payload_json FROM handoff_packages WHERE package_id = ?")
     .bind(handoffId)
-    .first<{ package_id: string; tenant_id: string; state: string; payload_json?: string }>();
+    .first<{ package_id: string; tenant_id: string; state: string; adapter_target?: string; payload_json?: string }>();
   if (!pkg || pkg.tenant_id !== actor.tenantId) {
     return json({ error: "handoff_not_found" }, 404);
   }
 
+  // The reporting actor must be the designated host executor — a host cannot
+  // write outcomes for work targeted at another adapter. Human/operators may
+  // report on behalf of a host (support/ops reconciliation), so the binding is
+  // enforced only for host-class actors.
+  const expectedReporter = String(pkg.adapter_target || "").replace(/^host:/, "");
+  const isHostActor = Boolean(actor.hostAdapter) || actor.role === "host";
+  const reportingHost = actor.hostAdapter || actor.userId.replace(/^host:/, "");
+  if (expectedReporter && isHostActor && expectedReporter !== reportingHost) {
+    return json({
+      error: "host_executor_mismatch",
+      detail: `Outcome for package targeting host:${expectedReporter} cannot be reported by host:${reportingHost}.`,
+    }, 403);
+  }
+
   const existing = await db
-    .prepare("SELECT id FROM outcome_events WHERE idempotency_key = ?")
+    .prepare(
+      "SELECT id, package_id, status, evidence_json, occurred_at FROM outcome_events WHERE idempotency_key = ?"
+    )
     .bind(idempotencyKey)
-    .first();
+    .first<{ package_id?: string; status?: string; evidence_json?: string; occurred_at?: string }>();
+  if (existing && existing.package_id && existing.package_id !== handoffId) {
+    // Same idempotency key replayed against a different package — a client
+    // retry must never silently graft one request's key onto another job.
+    return json({ error: "idempotency_conflict", detail: "key already used for another package" }, 409);
+  }
   if (existing) {
-    return json({ package_state: pkg.state, duplicate: true });
+    // Idempotent replay — but a prior call may have marked the package
+    // terminal without landing canonical reconciliation. Re-run it from the
+    // stored outcome row; reconcileIntoSpine is deterministic per package,
+    // so a healed retry cannot duplicate evidence. Stored evidence_json may
+    // be a bare array (legacy rows) or {evidence, reconciliation} envelope.
+    const stored = safeParseJson(existing.evidence_json) as
+      | { evidence?: unknown; reconciliation?: unknown }
+      | unknown[];
+    const replayBody = {
+      status: existing.status,
+      evidence: Array.isArray(stored) ? stored : (stored as any)?.evidence,
+      reconciliation: Array.isArray(stored) ? undefined : (stored as any)?.reconciliation,
+    };
+    const now2 = new Date().toISOString();
+    const retryEvidenceId = await reconcileIntoSpine(
+      env,
+      db,
+      actor.tenantId,
+      pkg,
+      replayBody,
+      existing.status || status,
+      existing.occurred_at || now2,
+      idempotencyKey,
+      now2
+    );
+    return json({
+      package_state: pkg.state,
+      duplicate: true,
+      evidence_entity: retryEvidenceId,
+      reconciled: Boolean(retryEvidenceId),
+    });
   }
 
   const target: HandoffState = status === "failure" ? "FAILED" : "COMPLETED";
@@ -471,7 +546,10 @@ async function handleOutcome(
       crypto.randomUUID(),
       handoffId,
       status,
-      JSON.stringify(Array.isArray(body?.evidence) ? body.evidence.slice(0, 50) : []),
+      JSON.stringify({
+        evidence: Array.isArray(body?.evidence) ? body.evidence.slice(0, 50) : [],
+        reconciliation: body?.reconciliation || null,
+      }),
       source,
       idempotencyKey,
       occurredAt || now,
@@ -517,7 +595,14 @@ async function handleOutcome(
     // org_memory columns vary across environments — memory proposal is best-effort
   }
 
-  return json({ package_state: target, evidence_entity: evidenceEntityId });
+  return json({
+    package_state: target,
+    evidence_entity: evidenceEntityId,
+    // Explicit reconciliation signal — a terminal package with reconciled:false
+    // means canonical Work state did not land; retry the same idempotency key
+    // to heal it (the replay path re-runs reconciliation).
+    reconciled: Boolean(evidenceEntityId),
+  });
 }
 
 /**

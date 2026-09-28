@@ -573,3 +573,97 @@ no request-input fallback. Live-proven on `mcp-connector-test` (permit, mismatch
 unbound). The remaining credential improvement is **credential material
 minimization** — prefer scoped, short-lived grants or brokered execution where
 provider capabilities permit — not identity binding.
+
+---
+
+## G-17 · Public authorization surface escalation + contract drift — **CLOSED (PR #250)**
+
+External go-live review of `main@82ab3ed5e` surfaced a publicly exploitable
+authority chain and four adjacent boundary defects on the MCP OAuth surface.
+
+**Findings and resolutions:**
+
+1. **Committed JWT fallback key (critical).** `DEFAULT_HS256_KEY` in
+   `services/gateway/src/lib/jwt.ts` was a literal used for signing and
+   verification whenever `OAUTH_PRIVATE_KEY` was unbound — it was unbound
+   everywhere — so repository readers could mint valid bearer tokens with
+   arbitrary claims. **Fixed:** HS256 is bound to env secret
+   `OAUTH_HS256_SECRET` (Infisical + CF Secrets Store, gateway + connector,
+   all envs); missing secret fails closed; the value was rotated so the
+   committed literal is dead. **Residual:** the literal persists in git
+   history — purge is the coordinated rewrite tracked under G-14.
+
+2. **Self-registered privilege (critical).** `/oauth/register` persisted
+   caller-chosen scopes and `grant_types` under `iw-customer-zero`, and the
+   token endpoint minted `Admin` for `client_credentials`. **Fixed:**
+   registration pins `authorization_code` + a fixed public scope set;
+   `dyn_`-prefixed clients are refused `client_credentials` outright;
+   machine grants mint `Member`, never `Admin`.
+
+3. **Consent was a form field (critical).** `handleAuthorizeConfirm` bound
+   the authorization code to a posted `tenant_id`/`user_email` — no
+   authenticated human anywhere in the flow; the consent page also rendered
+   attacker-supplied `x-tenant-id` headers. **Fixed:** consent requires a
+   Descope session JWT verified against the project JWKS (RS256); the
+   workspace is derived from the session's `dct` claim; `user_sub` is bound
+   into the code and minted as the token subject.
+   **Live-proven on `auth.test`:** form-only consent → 401; garbage token →
+   401; real session → 302 → code → exchange → Member-scoped token for the
+   verified tenant. **Also found live:** the gateway `/oauth/*` proxy threw
+   on the consent 302 (streamed-body retransmission) — `redirect:"manual"`
+   now returns it to the browser verbatim.
+   **Residual:** the consent UX currently takes a pasted session token —
+   wiring the real SSO-bound authorize redirect is the follow-up frontend
+   item (G-18).
+
+4. **Declared ≠ callable (reader drift).** The 24→29 public-surface
+   expansions never updated `CONTINUITY_BRIDGE_SCOPE_MAP` or
+   `UNSCOPED_BRIDGE_READ_TOOLS`, leaving ten readers unreachable under
+   every token shape. **Fixed:** all 29 declared tools are mapped and
+   listable.
+
+5. **Personal-plane leak + handoff gaps.** `get_context_continuity` read
+   `active_work_context` (keyed per user) tenant-wide; `/pending` listed
+   every tenant package to any host; `/outcome` accepted reports from any
+   tenant actor; reconcile failure returned 200 while the idempotency key
+   turned retry into a silent duplicate. **Fixed:** context read scoped to
+   `actor.user_id`; pending is adapter-scoped for host actors and empty for
+   unbound hosts (humans keep the ops view); outcome enforces
+   reporter==designated-host for host actors; duplicate idempotency keys
+   replay reconciliation from the stored row (which now preserves the
+   `reconciliation` block) and return an explicit `reconciled` flag;
+   cross-package key reuse is `409 idempotency_conflict`.
+
+**Evidence:** deployed `gateway-test`/`mcp-connector-test`; forged literal-
+signed token rejected (`invalid_token: Invalid HMAC signature`);
+verified-session consent → code → Member token; register probe pinned;
+15/15 oauth tests incl. new regressions; all architecture-boundary rules
+green.
+
+---
+
+## G-18 · Consent UX is token-paste, not SSO-bound — **OPEN (MEDIUM)**
+
+The `/oauth/authorize` consent form asks the user to paste a Descope
+session token. Correct boundary, wrong interaction: the browser should
+complete SSO on the auth domain and arrive with a session the connector
+verifies silently. Follow-up frontend/auth-domain work — a real
+login-redirect loop on `auth.spineworkspace.com` that terminates into the
+authorize page, then removes the paste field entirely.
+
+---
+
+## Still open (unchanged)
+
+- **G-13** — GH Actions `startup_failure` on every run; account/billing
+  level, not code.
+- **G-14** — pending secret rotation; now also covers the coordinated
+  history-purge decision for the burned `DEFAULT_HS256_KEY` literal.
+- **Host estate self-reporting** — the onboarding host-discovery endpoint
+  reads the web server's own filesystem; real per-host evidence requires
+  hosts to report their legitimately exposed estate (seen → authenticated
+  → authorized → reachable → executable).
+- **Fixture-driven product surfaces** — `HomeView` and the activation
+  readiness page still render sample content rather than authorized
+  projections; the accepted Business Context → goal/KPI → attention →
+  Work → evidence hierarchy is wired in shape but not in data.

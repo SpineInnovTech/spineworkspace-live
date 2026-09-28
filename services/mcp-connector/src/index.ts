@@ -115,6 +115,7 @@ async function authenticateContinuityActor(c: any): Promise<ContinuityBridgeActo
       OAUTH_RESOURCE: c.env.OAUTH_RESOURCE,
       OAUTH_PUBLIC_JWK: (c.env as any).OAUTH_PUBLIC_JWK,
       GATEWAY_CONNECTOR_AUTH_SECRET: c.env.GATEWAY_CONNECTOR_AUTH_SECRET,
+      OAUTH_HS256_SECRET: (c.env as any).OAUTH_HS256_SECRET,
     },
     c.req.header("x-tenant-id") || null,
     c.req.header("x-user-id") || null,
@@ -321,7 +322,12 @@ app.post("/oauth/register", async (c) => {
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     const clientSecretHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 
-    const scopes = body.scope ? body.scope.split(" ") : ["mcp:tools", "mcp:resources"];
+    // Public registration never trusts caller-chosen authority: scopes are a
+    // fixed read set and grant_types are pinned to authorization_code —
+    // client_credentials must be provisioned server-side, never self-registered
+    // under a tenant.
+    const PUBLIC_REGISTER_SCOPES = ["mcp:tools", "mcp:resources", "continuity:read"];
+    const scopes = PUBLIC_REGISTER_SCOPES;
 
     // Store in D1 oauth_clients table (matching existing schema)
     const db = c.env.DB as D1Database;
@@ -337,7 +343,7 @@ app.post("/oauth/register", async (c) => {
         JSON.stringify(body.redirect_uris || []),
         JSON.stringify(scopes),
         "iw-customer-zero",
-        JSON.stringify(body.grant_types || ["authorization_code"])
+        JSON.stringify(["authorization_code"])
       )
       .run();
 
@@ -348,7 +354,7 @@ app.post("/oauth/register", async (c) => {
         client_secret: clientSecret,
         client_name: body.client_name || "dynamic-mcp-client",
         redirect_uris: body.redirect_uris || [],
-        grant_types: body.grant_types || ["authorization_code"],
+        grant_types: ["authorization_code"],
         response_types: body.response_types || ["code"],
         token_endpoint_auth_method: body.token_endpoint_auth_method || "client_secret_post",
         scope: scopes.join(" "),

@@ -177,6 +177,7 @@ export interface Env {
   TASK_MANAGEMENT?: Fetcher;
   VERCEL_MCP?: Fetcher;
   OAUTH_PRIVATE_KEY?: string | { get(): Promise<string> };
+  OAUTH_HS256_SECRET?: string | { get(): Promise<string> };
   /** Optional RS256 verify override (JSON JWK); tests/dev only — prod uses PUBLIC_JWK. */
   OAUTH_PUBLIC_JWK?: string;
   /** Shared with mcp-connector to authenticate Gateway-forwarded identity headers. */
@@ -1407,9 +1408,12 @@ const handler = {
           method: request.method,
           headers: proxyHeaders,
           body: request.body,
+          redirect: "manual",
           ...({ duplex: "half" } as object),
         });
 
+        // manual — the consent 302 must reach the browser verbatim; a follow
+        // would try to retransmit the streamed body and throw.
         return env.MCP_CONNECTOR.fetch(proxyRequest);
       }
 
@@ -1484,7 +1488,8 @@ const handler = {
           token,
           expectedIssuer,
           expectedAudience,
-          oauthVerifyKey(env)
+          oauthVerifyKey(env),
+          env.OAUTH_HS256_SECRET
         );
         if (!result.valid || !result.payload) {
           return new Response(JSON.stringify({ error: "invalid_token", message: result.error }), {
@@ -1977,7 +1982,8 @@ const handler = {
         mcpAuthHeader.slice(7),
         "https://auth.spineworkspace.com",
         "https://app.spineworkspace.com",
-        oauthVerifyKey(env)
+        oauthVerifyKey(env),
+          env.OAUTH_HS256_SECRET
       );
       if (!result.valid || !result.payload?.tenant_id || !result.payload.sub) {
         return new Response(
@@ -2236,7 +2242,8 @@ const handler = {
           bearerToken,
           "https://auth.spineworkspace.com",
           "https://app.spineworkspace.com",
-          oauthVerifyKey(env)
+          oauthVerifyKey(env),
+          env.OAUTH_HS256_SECRET
         );
 
         if (!result.valid || !result.payload) {
@@ -2631,6 +2638,7 @@ const handler = {
         tenantId,
         userId: user.id,
         role: profile?.role || "member",
+        hostAdapter: resolvedHostAdapter,
       });
       if (hostExecutionResponse) {
         const corsHostExecution = new Response(

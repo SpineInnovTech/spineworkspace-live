@@ -66,14 +66,16 @@ function base64UrlToArrayBuffer(base64url: string): ArrayBuffer {
   return buffer;
 }
 
-const DEFAULT_HS256_KEY = "iw-customer-zero-edge-secret-2026-integratewise";
+// HS256 signing/verification keys MUST come from env bindings — a literal in
+// source is a forgeable-signing-material leak (security: removed 2026-09-28).
 
 /**
  * Sign a JWT payload using RS256 with private key, or HS256 with secret key
  */
 export async function signJWT(
   payload: Omit<JWTPayload, "iat">,
-  privateJwkInput?: string | any
+  privateJwkInput?: string | any,
+  hs256SecretInput?: string | any
 ): Promise<string> {
   let privateJwkJson = "";
   if (privateJwkInput) {
@@ -125,7 +127,21 @@ export async function signJWT(
     }
   }
 
-  // HS256 Edge Signing
+  // HS256 edge signing — only against an env-bound secret, never a literal.
+  let hs256Secret = "";
+  if (typeof hs256SecretInput === "string") {
+    hs256Secret = hs256SecretInput;
+  } else if (hs256SecretInput && typeof hs256SecretInput.get === "function") {
+    try {
+      hs256Secret = (await hs256SecretInput.get()) || "";
+    } catch {
+      hs256Secret = "";
+    }
+  }
+  if (!hs256Secret) {
+    throw new Error("JWT signing requires OAUTH_PRIVATE_KEY or OAUTH_HS256_SECRET");
+  }
+
   const header = {
     alg: "HS256",
     typ: "JWT",
@@ -137,7 +153,7 @@ export async function signJWT(
   const signingData = `${headerB64}.${payloadB64}`;
   const dataBytes = new TextEncoder().encode(signingData);
 
-  const keyBytes = new TextEncoder().encode(DEFAULT_HS256_KEY);
+  const keyBytes = new TextEncoder().encode(hs256Secret);
   const cryptoKey = await crypto.subtle.importKey(
     "raw",
     keyBytes,
@@ -158,7 +174,8 @@ export async function verifyJWT(
   token: string,
   expectedIssuer: string = "https://auth.spineworkspace.com",
   expectedAudience: string = "https://mcp.spineworkspace.com",
-  publicJwkOverride?: JsonWebKey
+  publicJwkOverride?: JsonWebKey,
+  hs256SecretInput?: string | { get(): Promise<string> }
 ): Promise<{ valid: boolean; payload?: JWTPayload; error?: string }> {
   try {
     const parts = token.split(".");
@@ -191,7 +208,18 @@ export async function verifyJWT(
     const signatureBytes = base64UrlToArrayBuffer(signatureB64);
 
     if (header.alg === "HS256") {
-      const keyBytes = new TextEncoder().encode(DEFAULT_HS256_KEY);
+      // Verified only against an env-bound secret — never a literal. Missing
+      // secret → reject (the previous committed-fallback path allowed forgery).
+      const hs256Secret =
+        typeof hs256SecretInput === "string"
+          ? hs256SecretInput
+          : hs256SecretInput && typeof hs256SecretInput.get === "function"
+            ? await hs256SecretInput.get().catch(() => "")
+            : "";
+      if (!hs256Secret) {
+        return { valid: false, error: "HS256 verification requires OAUTH_HS256_SECRET" };
+      }
+      const keyBytes = new TextEncoder().encode(hs256Secret);
       const cryptoKey = await crypto.subtle.importKey(
         "raw",
         keyBytes,
