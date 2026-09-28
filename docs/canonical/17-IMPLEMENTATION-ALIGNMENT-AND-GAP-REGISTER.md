@@ -655,8 +655,18 @@ authorize page, then removes the paste field entirely.
 
 ## Still open (unchanged)
 
-- **G-13** — GH Actions `startup_failure` on every run; account/billing
-  level, not code.
+- **G-13** — GH Actions `startup_failure` on every run since ~2026-07-22.
+  **Diagnosed 2026-09-28:** platform-level suspension, not workflow
+  content — a minimal push-triggered workflow on a fresh branch dies
+  identically (0s, `path: "BuildFailed"`), repo Actions config is
+  `enabled:true / allowed_actions:all`, all 38 workflow files parse
+  cleanly, and the `integratewise` org is on the **GitHub Free** plan
+  with a private repo. Probable cause: Actions minutes exhausted,
+  unpaid invoice, or plan downgrade — billing/admin scope required.
+  Owner remediation: Organization → Settings → Billing → check Actions
+  usage/spending limit and invoices; alternatively adopt self-hosted
+  runners (not billed against minutes). Unblocks: workflow-native
+  releases (`Release Core Workers`), required checks, CI gating.
 - **G-14** — pending secret rotation; now also covers the coordinated
   history-purge decision for the burned `DEFAULT_HS256_KEY` literal.
 - **Host estate self-reporting** — the onboarding host-discovery endpoint
