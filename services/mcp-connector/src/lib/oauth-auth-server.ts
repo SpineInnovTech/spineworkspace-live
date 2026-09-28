@@ -111,12 +111,20 @@ export async function verifyDescopeSessionToken(
       alg?: string; kid?: string;
     };
     const payload = JSON.parse(new TextDecoder().decode(b64UrlToBytes(p))) as {
-      iss?: string; exp?: number; sub?: string;
+      iss?: string; aud?: string | string[]; exp?: number; nbf?: number; sub?: string;
       dct?: string; tenants?: Record<string, unknown>;
     };
     if (header.alg !== "RS256" || !header.kid) return null;
-    if (!payload.sub || !payload.exp || payload.exp < Date.now() / 1000) return null;
-    if (!payload.iss || !payload.iss.includes(projectId)) return null;
+    const nowSec = Date.now() / 1000;
+    if (!payload.sub || !payload.exp || payload.exp < nowSec) return null;
+    if (payload.nbf && payload.nbf > nowSec) return null;
+    // Issuer is the project-scoped Descope apps issuer (strict suffix match —
+    // substring matching would admit issuers that merely contain the id).
+    const expectedIss = `https://api.descope.com/v1/apps/${projectId}`;
+    if (payload.iss !== expectedIss && payload.iss !== projectId) return null;
+    // Audience, when present, must include this project.
+    const auds = Array.isArray(payload.aud) ? payload.aud : payload.aud ? [payload.aud] : [];
+    if (auds.length > 0 && !auds.includes(projectId)) return null;
 
     const jwk = (await descopeJwks(projectId)).get(header.kid);
     if (!jwk) return null;
