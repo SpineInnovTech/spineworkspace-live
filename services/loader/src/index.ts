@@ -1155,6 +1155,7 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
       if (materialized) {
         await stampSpineReadAnchors(db, {
           tenantId,
+          workspaceId: tenantId,
           entityTypes: [entityType],
           complete: !syncResult.next_cursor,
           producer: "loader:connector-sync",
@@ -1336,6 +1337,7 @@ async function processCreamyLayer(
           );
           await stampSpineReadAnchors(db, {
             tenantId: job.tenantId,
+            workspaceId: job.tenantId,
             entityTypes,
             complete: !syncResult.next_cursor,
             producer: "loader:creamy",
@@ -1359,6 +1361,7 @@ async function processCreamyLayer(
       if (db) {
         await stampSpineReadAnchors(db, {
           tenantId: job.tenantId,
+          workspaceId: job.tenantId,
           entityTypes,
           complete: !syncResult.next_cursor,
           producer: "loader:creamy",

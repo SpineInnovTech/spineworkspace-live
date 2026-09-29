@@ -234,14 +234,21 @@ function buildApp(_env: Bindings) {
     return c.json({ tools, total: tools.length });
   });
 
+  app.get("/api/v1/capability-registry/semantics", async (c) => {
+    const registry = await capabilityRegistry(c.env);
+    if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
+    const semantics = await registry.listSemantics();
+    return c.json({ semantics, total: semantics.length });
+  });
+
   app.get("/api/v1/capability-registry/routes", async (c) => {
     const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const tenantId = c.req.header("x-tenant-id");
     const workspaceId = c.req.header("x-workspace-id");
-    const capabilityId = c.req.query("capabilityId");
-    if (!tenantId || !workspaceId || !capabilityId) {
-      return c.json({ error: "missing x-tenant-id, x-workspace-id, or capabilityId" }, 400);
+    const capabilityId = c.req.query("capabilityId") || undefined;
+    if (!tenantId || !workspaceId) {
+      return c.json({ error: "missing x-tenant-id or x-workspace-id" }, 400);
     }
     const routes = await registry.listRoutes({ tenantId, workspaceId, capabilityId });
     return c.json({ routes, total: routes.length });

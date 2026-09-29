@@ -227,6 +227,14 @@ interface ConnectionRow {
  * only the binding state, and the connector service keeps the secrets.
  */
 export class D1ConnectionLookup implements ConnectionLookup {
+  /**
+   * Per-instance prefetch cache keyed by tenant|workspace. Lookups are
+   * constructed per request (govern's fabricFor), so this collapses the
+   * per-capability connection queries into one D1 read per request —
+   * D1 queries count toward the Workers subrequest limit.
+   */
+  private readonly scopeCache = new Map<string, Promise<readonly Connection[]>>();
+
   constructor(private readonly db: D1Like) {}
 
   async listConnections(query: {
@@ -235,29 +243,35 @@ export class D1ConnectionLookup implements ConnectionLookup {
     connectionType?: string;
     provider?: string;
   }): Promise<readonly Connection[]> {
-    const filters = ["tenant_id = ?", "workspace_id = ?"];
-    const bindings: unknown[] = [query.tenantId, query.workspaceId];
-    if (query.connectionType) {
-      filters.push("connection_type = ?");
-      bindings.push(query.connectionType);
-    }
-    if (query.provider) {
-      filters.push("provider = ?");
-      bindings.push(query.provider);
-    }
+    const all = await this.prefetchScope(query.tenantId, query.workspaceId);
+    return all.filter(
+      (connection) =>
+        (!query.connectionType || connection.connectionType === query.connectionType) &&
+        (!query.provider || connection.provider === query.provider)
+    );
+  }
 
-    const rows = await this.db
-      .prepare(
-        `SELECT id, tenant_id, workspace_id, connector_id, connection_type, provider,
-                granted_scopes, status, owner_actor_id, last_checked_at
-           FROM tenant_connections
-          WHERE ${filters.join(" AND ")}
-          ORDER BY id`
-      )
-      .bind(...bindings)
-      .all<ConnectionRow>();
-
-    return (rows.results ?? []).map(toConnection);
+  private prefetchScope(
+    tenantId: string,
+    workspaceId: string
+  ): Promise<readonly Connection[]> {
+    const key = `${tenantId} ${workspaceId}`;
+    let cached = this.scopeCache.get(key);
+    if (!cached) {
+      cached = this.db
+        .prepare(
+          `SELECT id, tenant_id, workspace_id, connector_id, connection_type, provider,
+                  granted_scopes, status, owner_actor_id, last_checked_at
+             FROM tenant_connections
+            WHERE tenant_id = ? AND workspace_id = ?
+            ORDER BY id`
+        )
+        .bind(tenantId, workspaceId)
+        .all<ConnectionRow>()
+        .then((rows) => (rows.results ?? []).map(toConnection));
+      this.scopeCache.set(key, cached);
+    }
+    return cached;
   }
 }
 
@@ -342,6 +356,7 @@ export class D1ResolutionBoundaryLookup implements ResolutionBoundaryLookup {
 }
 
 interface SpineReadCacheRow {
+  capability_id: string;
   materialized_at: string;
   complete: number;
 }
@@ -354,6 +369,16 @@ interface SpineReadCacheRow {
  * falls to the terminal rungs honestly.
  */
 export class D1SpineCacheLookup implements SpineCacheLookup {
+  /**
+   * Per-instance prefetch cache keyed by tenant|workspace — one anchor scan
+   * per request instead of one D1 query per capability (D1 reads count toward
+   * the Workers subrequest limit).
+   */
+  private readonly scopeCache = new Map<
+    string,
+    Promise<ReadonlyMap<string, SpineReadCacheRow>>
+  >();
+
   constructor(private readonly db: D1Like) {}
 
   async resolveRead(query: {
@@ -362,14 +387,8 @@ export class D1SpineCacheLookup implements SpineCacheLookup {
     capabilityId: string;
   }): Promise<SpineCacheReadDescriptor | null> {
     try {
-      const row = await this.db
-        .prepare(
-          `SELECT materialized_at, complete
-             FROM spine_read_cache
-            WHERE tenant_id = ? AND workspace_id = ? AND capability_id = ?`
-        )
-        .bind(query.tenantId, query.workspaceId, query.capabilityId)
-        .first<SpineReadCacheRow>();
+      const anchors = await this.prefetchScope(query.tenantId, query.workspaceId);
+      const row = anchors.get(query.capabilityId);
       if (!row?.materialized_at) return null;
       return {
         handlerRef: `spine:cache:${query.capabilityId}`,
@@ -380,6 +399,32 @@ export class D1SpineCacheLookup implements SpineCacheLookup {
     } catch {
       return null;
     }
+  }
+
+  private prefetchScope(
+    tenantId: string,
+    workspaceId: string
+  ): Promise<ReadonlyMap<string, SpineReadCacheRow>> {
+    const key = `${tenantId} ${workspaceId}`;
+    let cached = this.scopeCache.get(key);
+    if (!cached) {
+      cached = this.db
+        .prepare(
+          `SELECT capability_id, materialized_at, complete
+             FROM spine_read_cache
+            WHERE tenant_id = ? AND workspace_id = ?`
+        )
+        .bind(tenantId, workspaceId)
+        .all<SpineReadCacheRow>()
+        .then(
+          (rows) =>
+            new Map(
+              (rows.results ?? []).map((row) => [row.capability_id, row] as const)
+            )
+        );
+      this.scopeCache.set(key, cached);
+    }
+    return cached;
   }
 }
 

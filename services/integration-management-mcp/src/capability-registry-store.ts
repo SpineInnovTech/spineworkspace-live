@@ -100,14 +100,17 @@ export class NeonCapabilityRegistryStore
   }): Promise<readonly ConnectionBinding[]> {
     const rows = query.capabilityId
       ? ((await this.sql`
-          SELECT id, tenant_id, workspace_id, host, provider, transport,
-            authorization_status, granted_scopes, discovered_at, expires_at,
-            capability_version, health, policy_refs
-          FROM spine.connection_binding
-          WHERE tenant_id = ${query.tenantId}
-            AND workspace_id = ${query.workspaceId}
-            AND capability_id = ${query.capabilityId}
-          ORDER BY id
+          SELECT DISTINCT b.id, b.tenant_id, b.workspace_id, b.host, b.provider,
+            b.transport, b.authorization_status, b.granted_scopes, b.discovered_at,
+            b.expires_at, b.capability_version, b.health, b.policy_refs
+          FROM spine.connection_binding b
+          JOIN platform.capability_routes r
+            ON r.connection_binding_id = b.id
+          WHERE b.tenant_id = ${query.tenantId}
+            AND b.workspace_id = ${query.workspaceId}
+            AND r.capability_id = ${query.capabilityId}
+            AND r.enabled = TRUE
+          ORDER BY b.id
         `) as BindingRow[])
       : ((await this.sql`
           SELECT id, tenant_id, workspace_id, host, provider, transport,
@@ -154,22 +157,45 @@ export class NeonCapabilityRegistryStore
     return rows.map(toTool);
   }
 
+  async listSemantics(): Promise<readonly SemanticCapability[]> {
+    const rows = (await this.sql`
+      SELECT id, domain, name, description,
+             input_schema, output_schema, semantic_intent,
+             evidence_requirements, policy_refs
+        FROM platform.semantic_capabilities
+       WHERE status = 'active'
+       ORDER BY id
+    `) as SemanticRow[];
+    return rows.map(toSemantic);
+  }
+
   async listRoutes(query: {
     tenantId: string;
     workspaceId: string;
-    capabilityId: string;
+    capabilityId?: string;
   }): Promise<readonly CapabilityRouteDescriptor[]> {
-    const rows = (await this.sql`
-      SELECT route_id, capability_id, connection_binding_id, tool_or_action_name,
-             transport, risk_class, requires_approval, allowed_roles,
-             allowed_task_types, estimated_cost, latency_class
-        FROM platform.capability_routes
-       WHERE tenant_id = ${query.tenantId}
-         AND workspace_id = ${query.workspaceId}
-         AND capability_id = ${query.capabilityId}
-         AND enabled = TRUE
-       ORDER BY route_id
-    `) as RouteRow[];
+    const rows = query.capabilityId
+      ? ((await this.sql`
+          SELECT route_id, capability_id, connection_binding_id, tool_or_action_name,
+                 transport, risk_class, requires_approval, allowed_roles,
+                 allowed_task_types, estimated_cost, latency_class
+            FROM platform.capability_routes
+           WHERE tenant_id = ${query.tenantId}
+             AND workspace_id = ${query.workspaceId}
+             AND capability_id = ${query.capabilityId}
+             AND enabled = TRUE
+           ORDER BY route_id
+        `) as RouteRow[])
+      : ((await this.sql`
+          SELECT route_id, capability_id, connection_binding_id, tool_or_action_name,
+                 transport, risk_class, requires_approval, allowed_roles,
+                 allowed_task_types, estimated_cost, latency_class
+            FROM platform.capability_routes
+           WHERE tenant_id = ${query.tenantId}
+             AND workspace_id = ${query.workspaceId}
+             AND enabled = TRUE
+           ORDER BY route_id
+        `) as RouteRow[]);
     return rows.map(toRoute);
   }
 

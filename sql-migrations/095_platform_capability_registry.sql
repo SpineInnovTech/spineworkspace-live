@@ -56,12 +56,12 @@ CREATE TABLE IF NOT EXISTS platform.tool_capabilities (
   effect_signature    JSONB NOT NULL,
   scopes              TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
   enabled             BOOLEAN NOT NULL DEFAULT FALSE,
-  route               TEXT CHECK (route IS NULL OR route IN ('connector', 'mcp_pool')),
+  route               TEXT CHECK (route IS NULL OR route IN ('connector', 'mcp_pool', 'spine_plane')),
   transport           TEXT CHECK (
                         transport IS NULL OR transport IN ('mcp', 'host_api', 'native_oauth', 'local', 'a2a')
                       ),
   source_kind         TEXT NOT NULL
-                      CHECK (source_kind IN ('host', 'managed', 'iw-native')),
+                      CHECK (source_kind IN ('host', 'spine-canonical', 'managed', 'iw-native', 'spine-cache')),
   registration_origin TEXT NOT NULL DEFAULT 'canonical_seed'
                       CHECK (registration_origin IN ('canonical_seed', 'discovered', 'manual')),
   review_status       TEXT NOT NULL DEFAULT 'approved'

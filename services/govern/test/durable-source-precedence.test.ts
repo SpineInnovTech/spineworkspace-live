@@ -164,10 +164,8 @@ class RegistryFetcher {
     }
     if (url.pathname.endsWith("/tools")) {
       const cid = url.searchParams.get("capabilityId");
-      const tools =
-        cid === readCapabilityId
-          ? [spineCanonicalReadTool, managedReadTool]
-          : [hostTool, managedTool, nativeTool];
+      const all = [hostTool, managedTool, nativeTool, spineCanonicalReadTool, managedReadTool];
+      const tools = cid ? all.filter((tool) => tool.capabilityId === cid) : all;
       return Response.json({ tools, total: tools.length });
     }
     if (url.pathname.endsWith("/routes")) {
