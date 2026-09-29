@@ -390,6 +390,14 @@ export function HomeIAView() {
   const criticalSignals = signals.filter((s) => s.severity === "critical").length;
   const activeWork = workItems.filter((w) => w.status !== "resolved").length;
 
+  // A failed canonical read must not render as confirmed-empty — outage
+  // and "nothing reported" are different claims.
+  const sectionUnavailable = (
+    <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+      Temporarily unavailable — the canonical read did not complete.
+    </p>
+  );
+
   const renderRoleDashboard = () => {
     // Dispatch on the resolved projection scope, not raw slugs — every
     // alias (ops, eng, growth, finops, success, hr, it, …) lands on its
@@ -467,7 +475,9 @@ export function HomeIAView() {
               ? "Loading Business Context…"
               : liveData.source === "spine"
                 ? `${goals.length} goals · ${criticalSignals} critical signals · ${activeWork} active Work`
-                : "No Business Context reported yet"}
+                : liveData.connected
+                  ? "No Business Context reported yet"
+                  : "Spine read unavailable"}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -497,6 +507,8 @@ export function HomeIAView() {
                   <div key={i} className="h-28 animate-pulse rounded-lg bg-muted" />
                 ))}
               </div>
+            ) : !liveData.connected ? (
+              sectionUnavailable
             ) : goals.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
                 No goals have been reported to the Spine for this workspace.
@@ -555,6 +567,8 @@ export function HomeIAView() {
                   <div key={i} className="h-16 animate-pulse rounded-lg bg-muted" />
                 ))}
               </div>
+            ) : !liveData.connected ? (
+              sectionUnavailable
             ) : signals.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
                 No signals are pending — nothing needs attention.
@@ -602,6 +616,8 @@ export function HomeIAView() {
                   <div key={i} className="h-14 animate-pulse rounded-lg bg-muted" />
                 ))}
               </div>
+            ) : !liveData.connected ? (
+              sectionUnavailable
             ) : workItems.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
                 No active work has been reported.
