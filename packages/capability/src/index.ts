@@ -30,6 +30,7 @@ export * from "./catalog";
 export * from "./fabric";
 export * from "./resolver";
 export * from "./source-providers";
+export * from "./spine-read-anchor";
 export * from "./host-capability-contract";
 
 /**

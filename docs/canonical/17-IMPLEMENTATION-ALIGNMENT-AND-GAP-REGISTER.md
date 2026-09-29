@@ -724,7 +724,7 @@ is correctly denied — each host key must be re-minted with
 
 ---
 
-## G-20 · Host-first capability routing — **PARTIAL (resolver + spine rungs + Workbench/handoff unified in composition; production evidence + anchor producer open)**
+## G-20 · Host-first capability routing — **PARTIAL (resolver + spine rungs + Workbench/handoff unified in composition + cache anchor producer; production evidence open)**
 
 The canonical resolver now carries the full host-first source vocabulary and
 explicit terminal states. Previously `packages/capability` resolved only
@@ -852,11 +852,21 @@ regress-clean on the unified path.
 **Remaining rungs (why PARTIAL):**
 
 1. ~~No live spine lookup implementations~~ — wired in composition on
-   `devin/backend-closure-p0`. Outstanding evidence: govern redeploy from
-   this source, `d1/021` applied to `integratewise-spine-cache`, and an
-   anchor producer (the projection/pipeline plane that stamps
-   `materialized_at`/`complete`) — until a producer exists the cache rung
-   correctly resolves nothing.
+   `devin/backend-closure-p0`. ~~Anchor producer~~ — **implemented:**
+   `stampSpineReadAnchors` (`packages/capability/spine-read-anchor.ts`)
+   is called from both loader edge-projection sites
+   (`loader/src/index.ts` `connector/sync` + `processCreamyLayer`) only
+   after the `spine_entities` batch lands; `complete` requires an
+   exhausted cursor and zero ingest rejections, and is monotonic — a
+   later partial pass refreshes `materialized_at` but cannot revoke a
+   full pass's coverage (projection upserts never delete; revocation
+   flows through connection lifecycle at the boundary). Anchors stamp
+   the tenant-plane scope (`workspace_id: ''`); per-capability coverage
+   is declared in `SPINE_READ_ENTITY_COVERAGE`, conservative by
+   construction (unmapped entity types stamp nothing). Producer/consumer
+   agreement is tested through `D1SpineCacheLookup`. Outstanding
+   evidence: govern + loader redeploy from this source and `d1/021`
+   applied to `integratewise-spine-cache`.
 2. ~~Workbench/handoff parallel fabrics~~ — unified on
    `devin/backend-closure-p0` (see "Workbench/handoff unification" above).
    Outstanding evidence: gateway redeploy from this source plus a live-path

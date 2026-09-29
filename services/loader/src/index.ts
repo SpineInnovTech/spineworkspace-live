@@ -27,6 +27,7 @@ import {
   ConnectorBindingError,
   type SyncOptions,
 } from "@integratewise/connectors";
+import { stampSpineReadAnchors } from "@integratewise/capability";
 
 // ───────────────────────────────────────────────────────────────────────
 // Types
@@ -1118,31 +1119,49 @@ app.post("/api/v1/connector/sync/:provider/:entityType", async (c) => {
     }
 
     // Edge projection write — serving substrate downstream of canonical
-    // acceptance, same contract as creamy ingest.
+    // acceptance, same contract as creamy ingest. The spine_read_cache anchor
+    // only stamps when the projection actually materialized; a failed batch
+    // withholds freshness evidence so cache resolution stays honest.
     const db = c.env.EDGE_DB;
-    if (db && accepted.length > 0) {
-      const stmts = accepted.map((e) => {
-        const sid = e.source_id || crypto.randomUUID();
-        return db
-          .prepare(
-            `/* EDGE_PROJECTION_WRITE */
-             INSERT OR REPLACE INTO spine_entities
-             (id, tenant_id, entity_type, name, source, source_id, status, data, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, 'active', ?, datetime('now'))`
-          )
-          .bind(
-            sid,
-            tenantId,
-            e.entity_type,
-            e.name || e.source_id,
-            e.source || provider,
-            e.source_id,
-            JSON.stringify(e.data || {})
-          );
-      });
-      await db.batch(stmts).catch((err: unknown) => {
-        console.warn(`[Loader] spine_entities write (non-fatal):`, err);
-      });
+    if (db) {
+      let materialized = accepted.length === 0;
+      if (accepted.length > 0) {
+        const stmts = accepted.map((e) => {
+          const sid = e.source_id || crypto.randomUUID();
+          return db
+            .prepare(
+              `/* EDGE_PROJECTION_WRITE */
+               INSERT OR REPLACE INTO spine_entities
+               (id, tenant_id, entity_type, name, source, source_id, status, data, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, 'active', ?, datetime('now'))`
+            )
+            .bind(
+              sid,
+              tenantId,
+              e.entity_type,
+              e.name || e.source_id,
+              e.source || provider,
+              e.source_id,
+              JSON.stringify(e.data || {})
+            );
+        });
+        try {
+          await db.batch(stmts);
+          materialized = true;
+        } catch (err) {
+          console.warn(`[Loader] spine_entities write (non-fatal):`, err);
+        }
+      }
+      if (materialized) {
+        await stampSpineReadAnchors(db, {
+          tenantId,
+          entityTypes: [entityType],
+          complete: !syncResult.next_cursor,
+          producer: "loader:connector-sync",
+        }).catch((err: unknown) => {
+          console.warn(`[Loader] spine_read_cache anchor (non-fatal):`, err);
+        });
+      }
     }
 
     return c.json({
@@ -1315,6 +1334,14 @@ async function processCreamyLayer(
           console.log(
             `[Loader] Wrote ${extracted.length} entities to D1 spine_entities for tenant ${job.tenantId}`
           );
+          await stampSpineReadAnchors(db, {
+            tenantId: job.tenantId,
+            entityTypes,
+            complete: !syncResult.next_cursor,
+            producer: "loader:creamy",
+          }).catch((err: unknown) => {
+            console.warn(`[Loader] spine_read_cache anchor (non-fatal):`, err);
+          });
         } catch (spineErr) {
           console.warn(`[Loader] spine_entities write (non-fatal):`, spineErr);
         }
@@ -1326,6 +1353,19 @@ async function processCreamyLayer(
         `[Loader] No data returned from ${connector} for tenant ${job.tenantId}. ` +
           `This is normal for new or empty accounts.`
       );
+      // A completed pass over an empty surface is still materialized truth —
+      // stamp the anchor so cache resolution can serve "empty, fresh, complete".
+      const db = env.EDGE_DB;
+      if (db) {
+        await stampSpineReadAnchors(db, {
+          tenantId: job.tenantId,
+          entityTypes,
+          complete: !syncResult.next_cursor,
+          producer: "loader:creamy",
+        }).catch((err: unknown) => {
+          console.warn(`[Loader] spine_read_cache anchor (non-fatal):`, err);
+        });
+      }
     }
   } catch (syncErr) {
     // Sync adapter error — log it, don't generate fake records.
