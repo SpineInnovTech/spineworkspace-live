@@ -24,8 +24,10 @@ import {
 // ── Bindings ──
 export interface Bindings {
   ENVIRONMENT?: string;
-  /** Neon canonical control-plane metadata store. Infrastructure secret only. */
-  DATABASE_URL?: string;
+  /** Neon canonical control-plane metadata store. Infrastructure secret only.
+   *  Secrets Store bindings resolve asynchronously — accept either the raw
+   *  string (tests/plain secrets) or the SecretsStoreSecret handle. */
+  DATABASE_URL?: string | { get(): Promise<string> };
 }
 
 // ── Managers ──
@@ -34,9 +36,14 @@ const syncManager = new SyncJobManager(connectorManager);
 const webhookManager = new WebhookManager();
 const schemaManager = new SchemaManager();
 
-function capabilityRegistry(env?: Bindings): NeonCapabilityRegistryStore | null {
+async function capabilityRegistry(
+  env?: Bindings
+): Promise<NeonCapabilityRegistryStore | null> {
   if (!env?.DATABASE_URL) return null;
-  return new NeonCapabilityRegistryStore(neon(env.DATABASE_URL));
+  const url =
+    typeof env.DATABASE_URL === "string" ? env.DATABASE_URL : await env.DATABASE_URL.get();
+  if (!url) return null;
+  return new NeonCapabilityRegistryStore(neon(url));
 }
 
 // ── Tool dispatch ──
@@ -212,7 +219,7 @@ function buildApp(_env: Bindings) {
   // Durable Capability Fabric metadata authority ──────────────────────────
 
   app.get("/api/v1/capability-registry/semantic/:id", async (c) => {
-    const registry = capabilityRegistry(c.env);
+    const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const capability = await registry.getSemantic(c.req.param("id"));
     if (!capability) return c.json({ found: false, capability: null }, 404);
@@ -220,7 +227,7 @@ function buildApp(_env: Bindings) {
   });
 
   app.get("/api/v1/capability-registry/tools", async (c) => {
-    const registry = capabilityRegistry(c.env);
+    const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const capabilityId = c.req.query("capabilityId") || undefined;
     const tools = await registry.listTools(capabilityId);
@@ -228,7 +235,7 @@ function buildApp(_env: Bindings) {
   });
 
   app.get("/api/v1/capability-registry/routes", async (c) => {
-    const registry = capabilityRegistry(c.env);
+    const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const tenantId = c.req.header("x-tenant-id");
     const workspaceId = c.req.header("x-workspace-id");
@@ -241,7 +248,7 @@ function buildApp(_env: Bindings) {
   });
 
   app.post("/api/v1/capability-registry/semantic", async (c) => {
-    const registry = capabilityRegistry(c.env);
+    const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const body = (await c.req.json().catch(() => null)) as {
       capability?: SemanticCapability;
@@ -255,7 +262,7 @@ function buildApp(_env: Bindings) {
   });
 
   app.post("/api/v1/capability-registry/tool", async (c) => {
-    const registry = capabilityRegistry(c.env);
+    const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const body = (await c.req.json().catch(() => null)) as {
       tool?: ToolCapability;
@@ -269,7 +276,7 @@ function buildApp(_env: Bindings) {
   });
 
   app.post("/api/v1/capability-registry/route", async (c) => {
-    const registry = capabilityRegistry(c.env);
+    const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const tenantId = c.req.header("x-tenant-id");
     const workspaceId = c.req.header("x-workspace-id");
@@ -284,7 +291,7 @@ function buildApp(_env: Bindings) {
   });
 
   app.get("/api/v1/capability-registry/bindings", async (c) => {
-    const registry = capabilityRegistry(c.env);
+    const registry = await capabilityRegistry(c.env);
     if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
     const tenantId = c.req.header("x-tenant-id");
     const workspaceId = c.req.header("x-workspace-id");

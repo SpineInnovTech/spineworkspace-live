@@ -47,7 +47,7 @@ head_sampling_rate = 0.1
 [[secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DescopeprojectId"
+secret_name = "DESCOPE_MANAGEMENT_KEY"
 # HMAC key for edge-signed JWTs — env-bound, never a source literal.
 [[env.prod.secrets_store_secrets]]
 binding = "OAUTH_HS256_SECRET"
@@ -324,7 +324,7 @@ DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 [[env.test.secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DescopeprojectId"
+secret_name = "DESCOPE_MANAGEMENT_KEY"
 
 # Private assertion shared with mcp-connector — authenticates the
 # gateway-forwarded actor headers (host tools facade, continuity bridge).
@@ -560,7 +560,7 @@ id = "61b606441e3946b59c8861154a315573"
 [[env.prod.secrets_store_secrets]]
 binding = "DESCOPE_MANAGEMENT_KEY"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-secret_name = "DescopeprojectId"
+secret_name = "DESCOPE_MANAGEMENT_KEY"
 
 # Clerk is the canonical browser identity authority. The Gateway validates its
 # session token and resolves tenant membership before any route is dispatched.

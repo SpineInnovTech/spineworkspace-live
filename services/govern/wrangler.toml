@@ -66,7 +66,7 @@ vars = { ENVIRONMENT = "production", SERVICE_NAME = "govern" }
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "integratewise-spine-prod"
-database_id = "7ed968b2-0383-4262-90dc-525c9ade4936"
+database_id = "08d9f306-0f89-435a-8141-45097e3a0769"
 
 [[env.prod.d1_databases]]
 binding = "CONNECTIONS_DB"
