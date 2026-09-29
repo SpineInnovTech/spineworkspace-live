@@ -24,6 +24,38 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-AUTH / SPINE-CAP / SPINE-ECO]** One Access resolution boundary:
+  the authority grant now optionally carries `oneAccess` — confirmed
+  connections, per-connection connector projections (status, reporting
+  host, scopes, activated capabilityIds, freshness), host-vs-managed
+  capability lanes, spine-native claims, and activation state
+  (`activated_manifest` | `connection_registry` | `unavailable` with
+  manifest version/source/counts). The co-hosted Gateway
+  `AuthorityResolver` populates it from real planes only —
+  `tenant_integrations`, `getActivatedWorkbenchRuntimeEvidence`, and
+  `active_work_context` — and its `executableBindings` now reflect the
+  activated nango-adapter routes instead of a hardcoded empty list;
+  `activeEntityId`/`activeWorkId`/`industryId` resolve live instead of
+  null stubs. The canonical `services/one-access` resolver emits the same
+  facet for the planes it can see (registry-only: `connection_registry`
+  plane, capabilityIds unresolved rather than proven-empty).
+  `parseProjectionAuthorityGrant` accepts `oneAccess` as an optional
+  exactly-validated key — absent still parses (backward compatible),
+  malformed or extra-keyed payloads fail closed.
+  - Proof: `npx vitest run` (services/gateway) — 292/293 pass incl. 8 new
+    oneAccess boundary tests (passthrough, backward compat, 6 malformed
+    rejections); the 1 failure is a pre-existing platform-navigation href
+    assertion, identical on the `7c23154db` baseline.
+  - Proof: `npx tsc --noEmit` clean — services/gateway, services/one-access;
+    `node scripts/check-architecture-boundaries.mjs --strict` — all pass;
+    eslint on touched files shows only the 50 pre-existing
+    `no-explicit-any` errors (identical count on baseline).
+  - Boundary: grant contract only — no consumer reads `oneAccess` yet;
+    the canonical one-access worker remains the packaging TODO (loopback
+    bindings still serve the co-hosted shim); managed-adapter bindings are
+    connectivity evidence, not executable routes (fail-closed by design).
+  - Trace: SPINE-AUTH → SPINE-ECO → SPINE-CAP → SPINE-PROJ.
+
 - **[SPINE-AUTH / SPINE-UI / SPINE-PROJ]** `iw-current` branch landing:
   36 commits delivering the P0-C entry-to-continuity flow — demo login
   with triple guard, Descope host authentication, deny-by-default

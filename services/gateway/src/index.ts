@@ -60,7 +60,10 @@ import { verifyDemoHarnessToken } from "./demo-harness-auth";
 import { mapDescopePrincipal, type DescopePrincipal, type VerifiedPrincipal } from "./descope-auth";
 import { isCustomerZeroEmail, CUSTOMER_ZERO_TENANT_ID } from "@integratewise/types";
 import { descopeCallback, descopeCallbackHealth } from "./descope-callback";
-import { routeWorkbenchCapabilityRequest } from "./workbench-capabilities";
+import {
+  getActivatedWorkbenchRuntimeEvidence,
+  routeWorkbenchCapabilityRequest,
+} from "./workbench-capabilities";
 import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
 import { routeHostExecutionRequest } from "./host-execution";
 import { routeTwinProposalRequest } from "./twin-proposal";
@@ -2888,6 +2891,87 @@ const TRUSTED_AUDIENCES = new Set([
 /** Empty grant — no privileges until real membership is resolved. */
 const DENY_GRANT = null;
 
+/** Connection lifecycle states that count as confirmed evidence. */
+const CONFIRMED_CONNECTION_STATUSES = new Set(["active", "connected"]);
+
+interface TenantConnectionRow {
+  provider_config_key?: string | null;
+  nango_connection_id?: string | null;
+  status?: string | null;
+  metadata?: string | null;
+  updated_at?: string | null;
+}
+
+function connectionMetadata(row: TenantConnectionRow): {
+  host: string | null;
+  scopes: string[];
+  updatedAt: string | null;
+} {
+  let metadata: Record<string, unknown> = {};
+  if (row.metadata) {
+    try {
+      const parsed = JSON.parse(row.metadata);
+      if (parsed && typeof parsed === "object") metadata = parsed;
+    } catch {
+      metadata = {};
+    }
+  }
+  return {
+    host: typeof metadata.host === "string" ? metadata.host : null,
+    scopes: Array.isArray(metadata.scopes)
+      ? metadata.scopes.filter((scope): scope is string => typeof scope === "string")
+      : [],
+    updatedAt:
+      typeof metadata.updated_at === "string" ? metadata.updated_at : row.updated_at || null,
+  };
+}
+
+/**
+ * Load the tenant's connection registry rows. A missing/failed registry read
+ * degrades to an empty list — unconfirmed connections are simply absent from
+ * the boundary, never fabricated.
+ */
+async function loadTenantConnections(
+  db: D1Database,
+  tenantId: string
+): Promise<TenantConnectionRow[]> {
+  try {
+    const result = await db
+      .prepare(
+        `SELECT provider_config_key, nango_connection_id, status, metadata, updated_at
+           FROM tenant_integrations
+          WHERE tenant_id = ?`
+      )
+      .bind(tenantId)
+      .all<TenantConnectionRow>();
+    return (result.results || []).filter(
+      (row) => typeof row.provider_config_key === "string" && row.provider_config_key
+    );
+  } catch {
+    return [];
+  }
+}
+
+async function loadActiveWorkContext(
+  db: D1Database,
+  tenantId: string,
+  principalId: string
+): Promise<{ entityId: string | null; workId: string | null }> {
+  try {
+    const row = await db
+      .prepare(
+        `SELECT entity_id, work_id
+           FROM active_work_context
+          WHERE tenant_id = ? AND user_id = ? AND expires_at > ? LIMIT 1`
+      )
+      .bind(tenantId, principalId, new Date().toISOString())
+      .first<{ entity_id?: string | null; work_id?: string | null }>();
+    return { entityId: row?.entity_id ?? null, workId: row?.work_id ?? null };
+  } catch {
+    return { entityId: null, workId: null };
+  }
+}
+
 /**
  * TODO-ONE-ACCESS: Replace with canonical package export once
  * ../../one-access/src/index is properly packaged.
@@ -2919,9 +3003,11 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
 
       // 1. Check if tenant exists
       const existing = await db
-        .prepare("SELECT tenant_id, domains FROM tenant_spine_config WHERE tenant_id = ?")
+        .prepare(
+          "SELECT tenant_id, domains, industry FROM tenant_spine_config WHERE tenant_id = ?"
+        )
         .bind(tenantId)
-        .first<{ tenant_id: string; domains: string }>();
+        .first<{ tenant_id: string; domains: string; industry?: string | null }>();
 
       // 2. Bootstrap tenant metadata if missing (metadata only, NOT authority)
       if (!existing) {
@@ -2982,6 +3068,46 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
       // 4. Resolve real grants from membership
       const resolvedRole = membership?.role ?? "member";
 
+      // 5. Resolve the connected/capability facet of the boundary from
+      // authoritative planes: the connection registry, the activated runtime
+      // manifest, and the principal's live Work context.
+      const [connections, activeContext, runtimeEvidence] = await Promise.all([
+        loadTenantConnections(db, tenantId),
+        loadActiveWorkContext(db, tenantId, principalId),
+        getActivatedWorkbenchRuntimeEvidence(db, tenantId).catch(() => null),
+      ]);
+
+      const manifest = runtimeEvidence?.manifest ?? null;
+      const activatedBindings = manifest?.bindings ?? [];
+      const capabilityIdsByConfigKey = new Map<string, string[]>();
+      for (const binding of activatedBindings) {
+        const list = capabilityIdsByConfigKey.get(binding.providerConfigKey) ?? [];
+        list.push(binding.capabilityId);
+        capabilityIdsByConfigKey.set(binding.providerConfigKey, list);
+      }
+      const projections = connections.map((row) => {
+        const providerConfigKey = (row.provider_config_key || "").trim().toLowerCase();
+        const metadata = connectionMetadata(row);
+        return {
+          providerConfigKey,
+          connectionReference: row.nango_connection_id || "",
+          status: (row.status || "").trim().toLowerCase(),
+          host: metadata.host,
+          scopes: metadata.scopes,
+          capabilityIds: capabilityIdsByConfigKey.get(providerConfigKey) ?? [],
+          updatedAt: metadata.updatedAt,
+        };
+      });
+      const confirmedConnections = projections.filter((projection) =>
+        CONFIRMED_CONNECTION_STATUSES.has(projection.status)
+      );
+      const hostCapabilities = activatedBindings
+        .filter((binding) => binding.adapter === "managed")
+        .map((binding) => binding.capabilityId);
+      const managedCapabilities = activatedBindings
+        .filter((binding) => binding.adapter === "nango")
+        .map((binding) => binding.capabilityId);
+
       // Role-based department and permission resolution
       const ALL_DEPARTMENTS = [
         "account-success", "sales", "founder", "founderops", "operations",
@@ -2997,16 +3123,20 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
       };
       const roleGrant = roleGrants[resolvedRole] ?? roleGrants.member;
 
+      const effectiveCapabilities = [...roleGrant.departments.map((id) => `${id}.*`), "twin.*"];
+      const industryId =
+        existing?.industry && existing.industry !== "unknown" ? existing.industry : null;
+
       const grant = {
         roleIds: [resolvedRole],
         departmentIds: roleGrant.departments,
-        industryId: null as string | null,
+        industryId,
         policySnapshotId: "membership-v1",
-        activeEntityId: null,
-        activeWorkId: null,
+        activeEntityId: activeContext.entityId,
+        activeWorkId: activeContext.workId,
         permissions: roleGrant.permissions,
         entitlements: roleGrant.departments.flatMap((id) => [`${id}-workbench`, `${id}-governance`]),
-        effectiveCapabilities: [...roleGrant.departments.map((id) => `${id}.*`), "twin.*"],
+        effectiveCapabilities,
         fieldPolicy: {
           allowedFieldIds: roleGrant.departments,
           deniedFieldIds: [],
@@ -3023,7 +3153,24 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
           pendingProposalId: null,
           canApprovePendingProposal: false,
         },
-        executableBindings: [] as string[],
+        // Only nango-adapter bindings are executable routes — managed-adapter
+        // bindings are connectivity evidence and fail closed at execution.
+        executableBindings: managedCapabilities,
+        oneAccess: {
+          confirmedConnections,
+          connectorProjections: projections,
+          hostCapabilities,
+          managedCapabilities,
+          spineCapabilities: effectiveCapabilities,
+          activationState: {
+            resolutionPlane: manifest ? "activated_manifest" : "unavailable",
+            manifestVersion: manifest?.manifestVersion ?? null,
+            source: manifest?.source ?? null,
+            activatedAt: manifest?.activatedAt ?? null,
+            activatedBindingCount: activatedBindings.length,
+            confirmedConnectionCount: confirmedConnections.length,
+          },
+        },
       };
 
       return new Response(JSON.stringify(grant), {

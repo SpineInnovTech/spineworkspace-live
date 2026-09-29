@@ -31,6 +31,67 @@ import {
   type ExplicitViewPolicyReference,
 } from "./projection-view-policy";
 
+/**
+ * One Access resolution boundary — the connected/capability facet of the
+ * resolved trust boundary. Emitted by the authority resolver alongside the
+ * projection claims so a consumer answers the full boundary question
+ * (identity → tenant → workspace → host → connections → capabilities →
+ * activation) from one resolution instead of re-deriving it per surface.
+ *
+ * Every field is derived from authoritative planes only: `tenant_integrations`
+ * for connections, the activated runtime manifest for capability bindings, and
+ * the authority's own spine-native claims. An unavailable plane fails to
+ * honest empties — never to a fabricated route.
+ */
+export interface OneAccessConnectionProjection {
+  providerConfigKey: string;
+  /** Opaque provider-owned connection reference; never a credential. */
+  connectionReference: string;
+  status: string;
+  /** Reporting host that projected the row (e.g. "devin"); null for IW-managed. */
+  host: string | null;
+  /** Provider-granted scope labels recorded on the connection row. */
+  scopes: string[];
+  /** Capability ids this connection activated in the runtime manifest. */
+  capabilityIds: string[];
+  updatedAt: string | null;
+}
+
+export interface OneAccessActivationState {
+  /**
+   * Which plane resolved capability bindings:
+   * - `activated_manifest`    — activation ran against the live runtime manifest
+   * - `connection_registry`   — only the connection registry was visible; no
+   *                           manifest means capabilityIds are unresolved, not
+   *                           proven-empty
+   * - `unavailable`           — the resolution plane failed closed
+   */
+  resolutionPlane: "activated_manifest" | "connection_registry" | "unavailable";
+  manifestVersion: string | null;
+  source: string | null;
+  activatedAt: string | null;
+  activatedBindingCount: number;
+  confirmedConnectionCount: number;
+}
+
+export interface OneAccessBoundary {
+  /** Connections whose status is active/connected — confirmed evidence. */
+  confirmedConnections: OneAccessConnectionProjection[];
+  /**
+   * Per-connection workload projection: which capabilities each connection
+   * activates. Rows exist for every registered connection regardless of status;
+   * `status` carries revocation/degraded truth.
+   */
+  connectorProjections: OneAccessConnectionProjection[];
+  /** Activated capabilities executed through host-reported connections. */
+  hostCapabilities: string[];
+  /** Activated capabilities executed through IW-managed live connections. */
+  managedCapabilities: string[];
+  /** Spine-native claims the boundary itself authorizes (no connection). */
+  spineCapabilities: string[];
+  activationState: OneAccessActivationState;
+}
+
 export interface AuthenticatedProjectionContext {
   tenantId: string;
   workspaceId: string;
@@ -53,6 +114,7 @@ export interface AuthenticatedProjectionContext {
     canApprovePendingProposal: boolean;
   };
   executableBindings: string[];
+  oneAccess?: OneAccessBoundary;
 }
 
 export type ProjectionAuthorityGrant = Omit<
@@ -123,25 +185,134 @@ export async function resolveAuthenticatedProjectionContext(
   return { status: "ok", context: { ...authority, ...identity, hostname } };
 }
 
-export function parseProjectionAuthorityGrant(value: unknown): ProjectionAuthorityGrant | null {
+const GRANT_REQUIRED_KEYS = [
+  "roleIds",
+  "departmentIds",
+  "industryId",
+  "policySnapshotId",
+  "activeEntityId",
+  "activeWorkId",
+  "permissions",
+  "entitlements",
+  "effectiveCapabilities",
+  "fieldPolicy",
+  "contextLimits",
+  "interaction",
+  "executableBindings",
+] as const;
+
+const GRANT_OPTIONAL_KEYS = ["oneAccess"] as const;
+
+const PROJECTION_KEYS = [
+  "providerConfigKey",
+  "connectionReference",
+  "status",
+  "host",
+  "scopes",
+  "capabilityIds",
+  "updatedAt",
+] as const;
+
+const ACTIVATION_STATE_KEYS = [
+  "resolutionPlane",
+  "manifestVersion",
+  "source",
+  "activatedAt",
+  "activatedBindingCount",
+  "confirmedConnectionCount",
+] as const;
+
+const RESOLUTION_PLANES = new Set(["activated_manifest", "connection_registry", "unavailable"]);
+
+function parseConnectionProjection(value: unknown): OneAccessConnectionProjection | null {
+  if (!isExactObject(value, PROJECTION_KEYS)) return null;
+  const candidate = value as Record<string, unknown>;
+  if (
+    typeof candidate.providerConfigKey !== "string" ||
+    !candidate.providerConfigKey ||
+    typeof candidate.connectionReference !== "string" ||
+    typeof candidate.status !== "string" ||
+    !isNullableString(candidate.host) ||
+    !isStringArray(candidate.scopes) ||
+    !isStringArray(candidate.capabilityIds) ||
+    !isNullableString(candidate.updatedAt)
+  )
+    return null;
+  return {
+    providerConfigKey: candidate.providerConfigKey,
+    connectionReference: candidate.connectionReference,
+    status: candidate.status,
+    host: candidate.host,
+    scopes: [...candidate.scopes],
+    capabilityIds: [...candidate.capabilityIds],
+    updatedAt: candidate.updatedAt,
+  };
+}
+
+function parseOneAccessBoundary(value: unknown): OneAccessBoundary | null {
   if (
     !isExactObject(value, [
-      "roleIds",
-      "departmentIds",
-      "industryId",
-      "policySnapshotId",
-      "activeEntityId",
-      "activeWorkId",
-      "permissions",
-      "entitlements",
-      "effectiveCapabilities",
-      "fieldPolicy",
-      "contextLimits",
-      "interaction",
-      "executableBindings",
+      "confirmedConnections",
+      "connectorProjections",
+      "hostCapabilities",
+      "managedCapabilities",
+      "spineCapabilities",
+      "activationState",
     ])
   )
     return null;
+  const candidate = value as Record<string, unknown>;
+  if (
+    !Array.isArray(candidate.confirmedConnections) ||
+    !Array.isArray(candidate.connectorProjections) ||
+    !isStringArray(candidate.hostCapabilities) ||
+    !isStringArray(candidate.managedCapabilities) ||
+    !isStringArray(candidate.spineCapabilities)
+  )
+    return null;
+  const confirmedConnections: OneAccessConnectionProjection[] = [];
+  const connectorProjections: OneAccessConnectionProjection[] = [];
+  for (const row of candidate.confirmedConnections) {
+    const parsed = parseConnectionProjection(row);
+    if (!parsed) return null;
+    confirmedConnections.push(parsed);
+  }
+  for (const row of candidate.connectorProjections) {
+    const parsed = parseConnectionProjection(row);
+    if (!parsed) return null;
+    connectorProjections.push(parsed);
+  }
+  if (!isExactObject(candidate.activationState, ACTIVATION_STATE_KEYS)) return null;
+  const activation = candidate.activationState as Record<string, unknown>;
+  if (
+    typeof activation.resolutionPlane !== "string" ||
+    !RESOLUTION_PLANES.has(activation.resolutionPlane) ||
+    !isNullableString(activation.manifestVersion) ||
+    !isNullableString(activation.source) ||
+    !isNullableString(activation.activatedAt) ||
+    !isNonNegativeInteger(activation.activatedBindingCount) ||
+    !isNonNegativeInteger(activation.confirmedConnectionCount)
+  )
+    return null;
+  return {
+    confirmedConnections,
+    connectorProjections,
+    hostCapabilities: [...(candidate.hostCapabilities as string[])],
+    managedCapabilities: [...(candidate.managedCapabilities as string[])],
+    spineCapabilities: [...(candidate.spineCapabilities as string[])],
+    activationState: {
+      resolutionPlane: activation.resolutionPlane as OneAccessActivationState["resolutionPlane"],
+      manifestVersion: activation.manifestVersion,
+      source: activation.source,
+      activatedAt: activation.activatedAt,
+      activatedBindingCount: activation.activatedBindingCount,
+      confirmedConnectionCount: activation.confirmedConnectionCount,
+    },
+  };
+}
+
+export function parseProjectionAuthorityGrant(value: unknown): ProjectionAuthorityGrant | null {
+  if (!isAllowedObject(value, GRANT_REQUIRED_KEYS, GRANT_OPTIONAL_KEYS)) return null;
 
   const candidate = value as Record<string, unknown>;
   const arrayKeys = [
@@ -202,7 +373,7 @@ export function parseProjectionAuthorityGrant(value: unknown): ProjectionAuthori
   )
     return null;
 
-  return {
+  const grant: ProjectionAuthorityGrant = {
     roleIds: [...(candidate.roleIds as string[])],
     departmentIds: [...(candidate.departmentIds as string[])],
     industryId: candidate.industryId as string | null,
@@ -230,6 +401,14 @@ export function parseProjectionAuthorityGrant(value: unknown): ProjectionAuthori
     },
     executableBindings: [...(candidate.executableBindings as string[])],
   };
+
+  if (candidate.oneAccess !== undefined) {
+    const oneAccess = parseOneAccessBoundary(candidate.oneAccess);
+    if (!oneAccess) return null;
+    grant.oneAccess = oneAccess;
+  }
+
+  return grant;
 }
 
 function isExactObject(value: unknown, keys: readonly string[]): value is Record<string, unknown> {
@@ -239,6 +418,22 @@ function isExactObject(value: unknown, keys: readonly string[]): value is Record
     !Array.isArray(value) &&
     JSON.stringify(Object.keys(value).sort()) === JSON.stringify([...keys].sort())
   );
+}
+
+/** Required keys must all be present; optional keys may be present; nothing else. */
+function isAllowedObject(
+  value: unknown,
+  required: readonly string[],
+  optional: readonly string[]
+): value is Record<string, unknown> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const allowed = new Set([...required, ...optional]);
+  const keys = Object.keys(value);
+  return keys.every((key) => allowed.has(key)) && required.every((key) => key in value);
+}
+
+function isNonNegativeInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
 }
 
 function isStringArray(value: unknown): value is string[] {

@@ -203,6 +203,67 @@ async function loadPrincipal(
   };
 }
 
+interface TenantConnectionRow {
+  provider_config_key?: string | null;
+  nango_connection_id?: string | null;
+  status?: string | null;
+  metadata?: string | null;
+  updated_at?: string | null;
+}
+
+function connectionMetadata(row: TenantConnectionRow): {
+  host: string | null;
+  scopes: string[];
+  updatedAt: string | null;
+} {
+  let metadata: Record<string, unknown> = {};
+  if (row.metadata) {
+    try {
+      const parsed = JSON.parse(row.metadata);
+      if (parsed && typeof parsed === "object") metadata = parsed;
+    } catch {
+      metadata = {};
+    }
+  }
+  return {
+    host: typeof metadata.host === "string" ? metadata.host : null,
+    scopes: Array.isArray(metadata.scopes)
+      ? metadata.scopes.filter((scope): scope is string => typeof scope === "string")
+      : [],
+    updatedAt:
+      typeof metadata.updated_at === "string" ? metadata.updated_at : row.updated_at || null,
+  };
+}
+
+/** Connection lifecycle states that count as confirmed evidence. */
+const CONFIRMED_CONNECTION_STATUSES = new Set(["active", "connected"]);
+
+/**
+ * Load the tenant's connection registry rows. A missing/failed registry read
+ * degrades to an empty list — unconfirmed connections are simply absent from
+ * the boundary, never fabricated.
+ */
+async function loadTenantConnections(
+  db: D1Database,
+  tenantId: string
+): Promise<TenantConnectionRow[]> {
+  try {
+    const result = await db
+      .prepare(
+        `SELECT provider_config_key, nango_connection_id, status, metadata, updated_at
+           FROM tenant_integrations
+          WHERE tenant_id = ?`
+      )
+      .bind(tenantId)
+      .all<TenantConnectionRow>();
+    return (result.results || []).filter(
+      (row) => typeof row.provider_config_key === "string" && row.provider_config_key
+    );
+  } catch {
+    return [];
+  }
+}
+
 async function loadActiveContext(
   db: D1Database,
   identity: ProjectionIdentity
@@ -241,6 +302,27 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
     const entitlements = departmentIds.flatMap((id) => [`${id}-workbench`, `${id}-governance`]);
     const effectiveCapabilities = [...departmentIds.map((id) => `${id}.*`), "twin.*"];
 
+    // One Access boundary facet. This plane sees the connection registry only:
+    // the activated runtime manifest is resolved inside the Gateway, so
+    // capabilityIds/host/managed capability lists are unresolved here — not
+    // proven-empty — and resolutionPlane says so.
+    const connections = await loadTenantConnections(this.env.DB, identity.tenantId);
+    const projections = connections.map((row) => {
+      const metadata = connectionMetadata(row);
+      return {
+        providerConfigKey: (row.provider_config_key || "").trim().toLowerCase(),
+        connectionReference: row.nango_connection_id || "",
+        status: (row.status || "").trim().toLowerCase(),
+        host: metadata.host,
+        scopes: metadata.scopes,
+        capabilityIds: [] as string[],
+        updatedAt: metadata.updatedAt,
+      };
+    });
+    const confirmedConnections = projections.filter((projection) =>
+      CONFIRMED_CONNECTION_STATUSES.has(projection.status)
+    );
+
     return json({
       roleIds: [...claims.roleIds],
       departmentIds,
@@ -262,6 +344,21 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
         canApprovePendingProposal: false,
       },
       executableBindings: [],
+      oneAccess: {
+        confirmedConnections,
+        connectorProjections: projections,
+        hostCapabilities: [],
+        managedCapabilities: [],
+        spineCapabilities: effectiveCapabilities,
+        activationState: {
+          resolutionPlane: "connection_registry",
+          manifestVersion: null,
+          source: null,
+          activatedAt: null,
+          activatedBindingCount: 0,
+          confirmedConnectionCount: confirmedConnections.length,
+        },
+      },
     });
   }
 }

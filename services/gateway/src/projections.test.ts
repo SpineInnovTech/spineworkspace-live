@@ -338,6 +338,88 @@ describe("trusted projection authority boundary", () => {
     expect(parseProjectionAuthorityGrant(authority)).toEqual(authority);
   });
 
+  describe("oneAccess resolution boundary", () => {
+    const projection = {
+      providerConfigKey: "github",
+      connectionReference: "managed:github:integratewise",
+      status: "active",
+      host: "devin",
+      scopes: ["repo:read"],
+      capabilityIds: ["repo.read", "repo.pr.read"],
+      updatedAt: "2026-09-18T00:00:00.000Z",
+    };
+    const oneAccess = {
+      confirmedConnections: [projection],
+      connectorProjections: [projection, { ...projection, providerConfigKey: "jira", status: "revoked", capabilityIds: [] }],
+      hostCapabilities: ["repo.read", "repo.pr.read"],
+      managedCapabilities: ["jira.issue.create"],
+      spineCapabilities: ["sales.*", "twin.*"],
+      activationState: {
+        resolutionPlane: "activated_manifest",
+        manifestVersion: "v-test",
+        source: "bootstrap",
+        activatedAt: "2026-09-18T00:00:00.000Z",
+        activatedBindingCount: 3,
+        confirmedConnectionCount: 1,
+      },
+    };
+
+    it("passes a well-formed oneAccess facet through untouched", () => {
+      const grant = { ...authority, oneAccess };
+      expect(parseProjectionAuthorityGrant(grant)).toEqual(grant);
+    });
+
+    it("parses a grant without oneAccess for backward compatibility", () => {
+      const parsed = parseProjectionAuthorityGrant(authority);
+      expect(parsed).not.toBeNull();
+      expect(parsed?.oneAccess).toBeUndefined();
+    });
+
+    it.each([
+      ["non-object facet", { ...authority, oneAccess: "unavailable" }],
+      ["undefined activation state", { ...authority, oneAccess: { ...oneAccess, activationState: undefined } }],
+      [
+        "extra projection key",
+        {
+          ...authority,
+          oneAccess: {
+            ...oneAccess,
+            connectorProjections: [{ ...projection, credential: "secret" }],
+          },
+        },
+      ],
+      [
+        "unknown resolution plane",
+        {
+          ...authority,
+          oneAccess: {
+            ...oneAccess,
+            activationState: { ...oneAccess.activationState, resolutionPlane: "guessed" },
+          },
+        },
+      ],
+      [
+        "non-integer binding count",
+        {
+          ...authority,
+          oneAccess: {
+            ...oneAccess,
+            activationState: { ...oneAccess.activationState, activatedBindingCount: 1.5 },
+          },
+        },
+      ],
+      [
+        "non-array capability list",
+        {
+          ...authority,
+          oneAccess: { ...oneAccess, hostCapabilities: "repo.read" },
+        },
+      ],
+    ])("rejects %s instead of fabricating the boundary", (_label, candidate) => {
+      expect(parseProjectionAuthorityGrant(candidate)).toBeNull();
+    });
+  });
+
   it.each(["tenantId", "workspaceId", "principalId", "hostname"])(
     "does not let authority override trusted %s",
     async (key) => {
