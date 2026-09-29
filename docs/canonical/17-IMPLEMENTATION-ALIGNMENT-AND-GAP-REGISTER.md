@@ -778,8 +778,9 @@ is correctly denied — each host key must be re-minted with
   formatting-sensitive. Hardening: emit a machine-readable catalog
   artifact (e.g. generated `tool-catalog.json`) at build time and have
   the validator consume that instead of parsing TypeScript source.
-- **Fixture-driven role dashboards** — `apps/web/components/workbench/
-  dashboards.tsx` embeds per-role fixture KPI/alert/task constants
-  (Founder, Sales, CS, Marketing, Finance, Operations, Product,
-  Engineering, Admin); mounted inside `HomeIAView`. De-fixture to
-  authorized projections in a dedicated pass.
+- **~~Fixture-driven role dashboards~~ — CLOSED.** `apps/web/components/
+  workbench/dashboards.tsx` now consumes `/api/spine/business-context`
+  through a shared `useContextDashboard` projection hook; KPI, signal, and
+  work sections render Spine-reported entities with honest empty/loading
+  states when Spine is not reporting. The fabricated "Twin Continuity"
+  badge was replaced by a truthful Spine-connection indicator.
