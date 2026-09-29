@@ -724,6 +724,93 @@ is correctly denied — each host key must be re-minted with
 
 ---
 
+## G-20 · Host-first capability routing — **PARTIAL (resolver closed; two production wiring rungs open)**
+
+The canonical resolver now carries the full host-first source vocabulary and
+explicit terminal states. Previously `packages/capability` resolved only
+`host | managed | iw-native` with no boundary awareness and no named
+terminals; Spine-canonical/cache rungs and the One Access boundary facet were
+absent from the resolution model entirely.
+
+**Contract** (`resolveCapability` in `packages/capability/src/resolver.ts`):
+
+- Sources: `host` → `spine-canonical` → `managed` → `iw-native` →
+  `spine-cache` (precedence order; `SOURCE_PRECEDENCE`).
+- Terminals (no silent fallback): `resolved_host`,
+  `resolved_spine_canonical`, `resolved_managed`, `resolved_cache`,
+  `activation_required` (capability exists, no confirmed route —
+  `no_connection`), `unavailable` (denied / not found / unusable).
+- Spine planes: `SpineCanonicalSourceProvider` + `SpineCacheSourceProvider`
+  bind `sourceKind: "spine-canonical" | "spine-cache"` tools **only** when
+  `riskClass === "read"` — writes structurally cannot resolve through a data
+  plane. Cache answers only while fresh (`maxStalenessMs`, per-call
+  requirement overrides provider policy) and complete (`complete` unless
+  `allowPartial`). New `SpineNativeAuthority` binding kind
+  (`plane: canonical | cache`, `asOf`) carries tenant/workspace/scopes with
+  no credential.
+- One Access boundary (`input.boundary`, mirrors the facet emitted by
+  `services/one-access` and the gateway's activated-manifest plane):
+  projection rows visible for the provider/connection where none is
+  `active`/`connected` veto the route (terminal rows → `unavailable`,
+  unconfirmed rows → `activation_required`); host routes additionally require
+  a confirmed projection row and honor per-row `capabilityIds` when the
+  manifest plane resolved them — a `hostCapabilities` declaration alone is
+  never runtime-access evidence. The boundary vetoes only what it sees; an
+  empty plane does not fabricate absence over lanes it cannot observe.
+- `ResolutionBoundaryLookup` port + `D1ResolutionBoundaryLookup` (reads
+  `tenant_integrations` on the shared edge DB, `connection_registry` plane)
+  wired into govern `/v1/capability/prepare` and `/v1/capabilities`.
+
+**Authority invariant preserved:** resolution still answers WHERE only —
+the envelope carries no plan/decision; host `authorization_denied` remains
+terminal (never falls to managed/native); Govern → Hermes composition
+unchanged. Boundary veto is eligibility, not authorization.
+
+**Evidence table (live resolution paths):**
+
+| Path | Resolver | Class |
+| --- | --- | --- |
+| govern `POST /v1/capability/prepare`, `GET /v1/capabilities` | canonical `resolveCapability` + boundary | canonical |
+| mcp-connector `governance-client` → govern | transport to canonical | canonical facade |
+| hermes `POST /execute` | consumes plan+decision only | canonical |
+| connector `/internal/capability/dispatch` | rehydrates plan-stamped tool id | canonical |
+| twin proposals → `MCP_CONNECTOR /invoke` | via mcp-connector → govern | canonical |
+| gateway `/api/v1/workbench/capabilities/*` | `runtime-wiring` resolver + signed plans + role gate + `action_runs`/`outcome_events` | parallel governed fabric |
+| gateway `/api/v1/handoff/*` | `resolveHostExecutionRoutes` on activated manifest | parallel governed fabric (host lane) |
+| gateway `POST /api/v1/capabilities/resolve` | ADK `createResolver` | **legacy introspection** — marked `resolution_class: "legacy_introspection"`; callers: `apps/web` platform/integratewise clients; retires when canonical surface covers previews; cannot execute, never authorization evidence |
+| gateway `GET /api/v1/capabilities` | IM bindings → ADK static fallback | legacy introspection (list only) |
+| mcp-servers `routeCapability`/`classifyCapability` | name-prefix router to spine/connector/hermes bindings | bypass-class (role-gated; `spine_connector_call` posts a schema the dispatch rejects — dead path) |
+| `packages/api/src/adk-routes.ts` `/resolve` | inline D1 resolver | unmounted (R15 enforced) |
+| twin `capability-registry.ts` | own D1 registry | dormant — zero call sites |
+
+**Tests:** `host-first-routing.test.ts` — 12 cases covering precedence
+(host > canonical > managed > cache), declared-unconfirmed host →
+`activation_required`, revoked projection → `unavailable`, per-row
+capabilityIds gating, expired host authorization terminal, host denial
+fail-closed, cache freshness/completeness gating, missing connection →
+`activation_required`, unknown capability → `unavailable`, and writes
+structurally barred from spine planes. 138/138 package tests, 24/24 govern
+tests; govern test envs repaired for the required `CONNECTIONS_DB` binding.
+
+**Remaining rungs (why PARTIAL):**
+
+1. Production composition binds host/managed/iw-native only.
+   `SpineCanonicalSourceProvider`/`SpineCacheSourceProvider` have no live
+   lookup implementation yet — a canonical-read service surface (spine worker
+   or KV cache binding to govern) is the next wiring step, with its own
+   deployment evidence.
+2. Workbench (`runtime-wiring`) and handoff (`resolveHostExecutionRoutes`)
+   are parallel governed fabrics — governed, plan-stamped, evidenced, but a
+   second resolution implementation. Unifying them under
+   `packages/capability` (or proving contract equivalence) remains open; the
+   One Access boundary's `activated_manifest` capabilityIds only reach their
+   plane today.
+3. mcp-servers `routeCapability` name routing and the ADK introspection
+   route remain — documented above as bypass-class/legacy; neither can
+   execute governed actions.
+
+---
+
 ## Still open (unchanged)
 
 - **G-13** — GH Actions `startup_failure` on every run since ~2026-07-22.

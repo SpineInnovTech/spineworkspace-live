@@ -120,8 +120,22 @@ export type CapabilityRoute = "connector" | "mcp_pool";
  */
 export type CapabilityTransport = "mcp" | "host_api" | "native_oauth" | "local" | "a2a";
 
-/** Resolver custody for a concrete tool capability. */
-export type CapabilitySourceKind = "host" | "managed" | "iw-native";
+/**
+ * Resolver custody for a concrete tool capability.
+ *
+ * Execution lanes: `host`, `managed`, `iw-native` — a provider-side action
+ * runs through one of these after Governance approves it.
+ * Read planes: `spine-canonical`, `spine-cache` — Spine-native reads resolve
+ * against tenant-scoped truth, never a provider credential. A tool carrying a
+ * read-plane kind MUST be `riskClass: "read"`; mutating tools cannot resolve
+ * through a Spine data plane.
+ */
+export type CapabilitySourceKind =
+  | "host"
+  | "spine-canonical"
+  | "managed"
+  | "iw-native"
+  | "spine-cache";
 
 /**
  * Federated (write-blast-radius) risk taxonomy from 09 §4:

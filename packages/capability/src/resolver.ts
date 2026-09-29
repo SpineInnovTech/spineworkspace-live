@@ -1,13 +1,20 @@
 /**
  * Capability Resolver — the architectural entry point for external capability execution.
  *
- * Precedence Law:
- *   Host-controlled > Managed provider > IW-native > Unresolved
+ * Precedence Law (host-first routing):
+ *   Host-controlled > Spine-canonical > Managed provider > IW-native
+ *     > Spine-cache > Unresolved
  *
  * Authorization Law:
  *   If a host capability exists but the actor is unauthorized, the resolution
  *   FAILS with an authorization error. It must NOT silently fall through to a
  *   managed or native provider. Bypassing governance through fallback is forbidden.
+ *
+ * Boundary Law:
+ *   When a One Access boundary facet is supplied, only routes the boundary can
+ *   confirm are eligible: projected-but-unconfirmed, revoked, or degraded
+ *   connection state removes a route from consideration — declaration alone
+ *   never proves runtime access.
  *
  * The caller chooses a semantic intent ("crm.account.update"). The resolver
  * determines how that intent is satisfied. The caller never chooses Pipedream,
@@ -24,9 +31,86 @@ import type {
   ToolCapability,
 } from "./contracts";
 
-export type CapabilitySource = "host" | "managed" | "iw-native";
+export type CapabilitySource =
+  | "host"
+  | "spine-canonical"
+  | "managed"
+  | "iw-native"
+  | "spine-cache";
 
-const SOURCE_PRECEDENCE: readonly CapabilitySource[] = ["host", "managed", "iw-native"] as const;
+const SOURCE_PRECEDENCE: readonly CapabilitySource[] = [
+  "host",
+  "spine-canonical",
+  "managed",
+  "iw-native",
+  "spine-cache",
+] as const;
+
+/**
+ * Explicit terminal states. There is no silent fallback: every resolution ends
+ * in exactly one of these, and the reason field carries the precise cause.
+ */
+export type ResolutionTerminalState =
+  | "resolved_host"
+  | "resolved_spine_canonical"
+  | "resolved_managed"
+  | "resolved_cache"
+  | "activation_required"
+  | "unavailable";
+
+const SOURCE_TERMINAL_STATE: Record<CapabilitySource, ResolutionTerminalState> = {
+  host: "resolved_host",
+  "spine-canonical": "resolved_spine_canonical",
+  managed: "resolved_managed",
+  "iw-native": "resolved_managed",
+  "spine-cache": "resolved_cache",
+};
+
+const FAILURE_TERMINAL_STATE: Record<ResolutionFailureReason, ResolutionTerminalState> = {
+  no_capability_found: "unavailable",
+  no_connection: "activation_required",
+  authorization_denied: "unavailable",
+  connection_unavailable: "unavailable",
+  requirements_not_met: "unavailable",
+};
+
+/**
+ * One Access boundary facet slice the resolver consumes. Mirrors the shape
+ * emitted by the one-access service and the gateway's activated-manifest
+ * plane; adapters translate, this package never imports a service.
+ *
+ * A projection row is CONFIRMED only when its status is `active`/`connected`.
+ * Anything else — pending, degraded, revoked, expired — is connection state
+ * that removes the route from eligibility.
+ */
+export interface ResolutionBoundaryConnection {
+  readonly providerConfigKey: string;
+  readonly connectionReference: string;
+  readonly status: string;
+  readonly host: string | null;
+  readonly scopes: readonly string[];
+  readonly capabilityIds: readonly string[];
+  readonly updatedAt?: string | null;
+}
+
+export interface ResolutionBoundary {
+  readonly confirmedConnections: readonly ResolutionBoundaryConnection[];
+  readonly connectorProjections: readonly ResolutionBoundaryConnection[];
+  readonly hostCapabilities: readonly string[];
+  readonly managedCapabilities: readonly string[];
+  readonly spineCapabilities: readonly string[];
+  readonly activationState?: {
+    readonly resolutionPlane?: "activated_manifest" | "connection_registry" | "unavailable";
+  };
+}
+
+/**
+ * Port a composing service implements to hand the resolver its One Access
+ * facet. The facet is a per-request boundary, never ambient state.
+ */
+export interface ResolutionBoundaryLookup {
+  boundaryFor(query: { tenantId: string; workspaceId?: string }): Promise<ResolutionBoundary>;
+}
 
 export interface ResolveCapabilityInput {
   readonly tenantId: string;
@@ -41,11 +125,16 @@ export interface ResolveCapabilityInput {
     readonly maxRiskClass?: "read" | "low" | "medium" | "high" | "critical";
     readonly maxReversibility?: "reversible" | "compensatable" | "irreversible";
     readonly transport?: CapabilityTransport;
+    /** Freshness budget (ms) applied to spine-cache discoveries. */
+    readonly maxStalenessMs?: number;
   };
+  /** One Access boundary facet. Absent = pre-boundary behavior (unbounded). */
+  readonly boundary?: ResolutionBoundary;
 }
 
 export interface ResolvedCapabilityEnvelope {
   readonly source: CapabilitySource;
+  readonly terminalState: ResolutionTerminalState;
   readonly provider?: string;
   readonly resolved: ResolvedCapability;
   readonly authority: {
@@ -74,6 +163,7 @@ export type ResolutionFailureReason =
 export interface ResolutionFailure {
   readonly resolved: false;
   readonly reason: ResolutionFailureReason;
+  readonly terminalState: ResolutionTerminalState;
   readonly source?: CapabilitySource;
   readonly detail?: string;
 }
@@ -140,6 +230,8 @@ export async function resolveCapability(
 
   let firstAuthorizationFailure: ResolutionFailure | undefined;
   let capabilityFoundInAnySource = false;
+  let boundaryVetoed = false;
+  let revokedProjectionSeen = false;
 
   for (const provider of sorted) {
     const result = await provider.discover(input);
@@ -150,40 +242,48 @@ export async function resolveCapability(
     const filtered = applyRequirements(discoveries, input.requirements);
     if (filtered.length === 0) continue;
 
-    const best = filtered[0];
+    // One Access boundary: projected-but-unconfirmed connection state removes
+    // routes from eligibility. A boundary veto is NOT an authorization denial —
+    // it makes the route unavailable, so lower-precedence lanes still apply.
+    const permitted = input.boundary
+      ? filtered.filter((discovery) => {
+          const veto = boundaryVetoClass(discovery, input.boundary!, input);
+          if (veto === null) return true;
+          boundaryVetoed = true;
+          if (veto === "revoked") revokedProjectionSeen = true;
+          return false;
+        })
+      : filtered;
+    if (permitted.length === 0) continue;
+
+    const best = permitted[0];
     if (
       best.bindingAuthority.tenantId !== input.tenantId ||
       best.bindingAuthority.workspaceId !== input.workspaceId ||
       best.bindingAuthority.id !== best.connectionId
     ) {
-      return {
-        resolved: false,
-        reason: "connection_unavailable",
+      return failure("connection_unavailable", {
         source: provider.source,
         detail: "Resolved binding authority does not match the requested tenant/workspace scope.",
-      };
+      });
     }
 
     const authResult = await options.authorizationChecker.check(input.actor, best, input);
     if (!authResult.authorized) {
       if (provider.source === "host") {
-        return {
-          resolved: false,
-          reason: "authorization_denied",
+        return failure("authorization_denied", {
           source: "host",
           detail:
             authResult.reason ??
             "Actor is not authorized for this host capability. Resolution does not fall through to lower-precedence sources.",
-        };
+        });
       }
 
       if (!firstAuthorizationFailure) {
-        firstAuthorizationFailure = {
-          resolved: false,
-          reason: "authorization_denied",
+        firstAuthorizationFailure = failure("authorization_denied", {
           source: provider.source,
           detail: authResult.reason,
-        };
+        });
       }
       continue;
     }
@@ -193,13 +293,95 @@ export async function resolveCapability(
 
   if (firstAuthorizationFailure) return firstAuthorizationFailure;
 
+  if (revokedProjectionSeen) {
+    // A revoked/expired/unavailable projection is terminal connection state —
+    // not an activation gap. Honest terminal: unavailable.
+    return failure("connection_unavailable", {
+      detail: `Capability "${input.intent.capabilityId}" has only revoked/unavailable projected connections; no permissible route across sources: ${sorted.map((provider) => provider.source).join(", ")}`,
+    });
+  }
+
+  const reason: ResolutionFailureReason =
+    capabilityFoundInAnySource || boundaryVetoed ? "no_connection" : "no_capability_found";
+  return failure(reason, {
+    detail:
+      reason === "no_connection"
+        ? `Capability "${input.intent.capabilityId}" exists but no confirmed connection/route resolved across sources: ${sorted.map((provider) => provider.source).join(", ")}`
+        : `No capability found for intent "${input.intent.capabilityId}" across sources: ${sorted.map((provider) => provider.source).join(", ")}`,
+  });
+}
+
+function failure(
+  reason: ResolutionFailureReason,
+  extra: { source?: CapabilitySource; detail?: string } = {}
+): ResolutionFailure {
   return {
     resolved: false,
-    reason: capabilityFoundInAnySource ? "no_connection" : "no_capability_found",
-    detail: capabilityFoundInAnySource
-      ? `Capability "${input.intent.capabilityId}" exists but no usable connection found across sources: ${sorted.map((provider) => provider.source).join(", ")}`
-      : `No capability found for intent "${input.intent.capabilityId}" across sources: ${sorted.map((provider) => provider.source).join(", ")}`,
+    reason,
+    terminalState: FAILURE_TERMINAL_STATE[reason],
+    source: extra.source,
+    detail: extra.detail,
   };
+}
+
+const CONFIRMED_PROJECTION_STATUSES = new Set(["active", "connected"]);
+/** Terminal lifecycle states — the projection will never become a route. */
+const TERMINAL_PROJECTION_STATUSES = new Set(["revoked", "expired", "unavailable"]);
+
+/**
+ * Boundary veto classification for one discovery.
+ *
+ * - Spine-native reads are tenant truth, not external connections: no veto.
+ * - Rows visible for the provider/connection where none is confirmed → veto.
+ *   Terminal rows (revoked/expired/unavailable) classify "revoked"; anything
+ *   else (pending, degraded, unknown) classifies "unconfirmed".
+ * - Host routes additionally require a confirmed projection row, and when
+ *   covering rows carry per-connection capability projections the resolved
+ *   capability must be among them — a capability listed only in the boundary's
+ *   hostCapabilities declaration is not runtime-access evidence.
+ *
+ * Absent rows are NOT a veto: the boundary vetoes what it can see; it never
+ * fabricates absence over planes it does not own.
+ */
+function boundaryVetoClass(
+  discovery: SourceDiscovery,
+  boundary: ResolutionBoundary,
+  input: ResolveCapabilityInput
+): "unconfirmed" | "revoked" | null {
+  if (discovery.source === "spine-canonical" || discovery.source === "spine-cache") {
+    return null;
+  }
+
+  const providerKey = (discovery.provider ?? "").trim().toLowerCase();
+  const rows = boundary.connectorProjections.filter((row) => {
+    if (providerKey && row.providerConfigKey === providerKey) return true;
+    if (row.connectionReference && row.connectionReference === discovery.connectionId) return true;
+    return Boolean(
+      discovery.connectionRef && row.connectionReference === discovery.connectionRef
+    );
+  });
+
+  const confirmed = rows.filter((row) => CONFIRMED_PROJECTION_STATUSES.has(row.status));
+  if (rows.length > 0 && confirmed.length === 0) {
+    return rows.some((row) => TERMINAL_PROJECTION_STATUSES.has(row.status))
+      ? "revoked"
+      : "unconfirmed";
+  }
+
+  if (discovery.source === "host") {
+    if (boundary.connectorProjections.length > 0 && confirmed.length === 0) {
+      return "unconfirmed";
+    }
+    const covering = confirmed.filter((row) => row.capabilityIds.length > 0);
+    if (
+      covering.length > 0 &&
+      !covering.some((row) => row.capabilityIds.includes(input.intent.capabilityId))
+    ) {
+      return "unconfirmed";
+    }
+  }
+
+  return null;
 }
 
 function applyRequirements(
@@ -219,6 +401,7 @@ function buildEnvelope(
 ): ResolvedCapabilityEnvelope {
   return {
     source: discovery.source,
+    terminalState: SOURCE_TERMINAL_STATE[discovery.source],
     provider: discovery.provider,
     resolved: {
       semanticCapability: discovery.semanticCapability,

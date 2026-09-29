@@ -17,6 +17,7 @@ import type { GovernanceDecision } from "./governance";
 import type { ReconciliationResult } from "./reconciliation";
 import type { Connection, ConnectionStatus } from "./contracts";
 import type { ConnectionLookup } from "./registry";
+import type { ResolutionBoundary, ResolutionBoundaryLookup } from "./resolver";
 import type { ConnectionSourceClassifier } from "./source-providers";
 import type { PolicySource } from "./fabric";
 import type { PolicySnapshot } from "./governance";
@@ -253,6 +254,86 @@ export class D1ConnectionLookup implements ConnectionLookup {
       .all<ConnectionRow>();
 
     return (rows.results ?? []).map(toConnection);
+  }
+}
+
+interface TenantIntegrationRow {
+  provider_config_key: string;
+  nango_connection_id: string | null;
+  status: string;
+  metadata: string | null;
+  updated_at: string | null;
+}
+
+/**
+ * One Access boundary facet backed by the shared connection-registry plane
+ * (`tenant_integrations` on the edge database). Produces the same projection
+ * semantics the one-access service emits: status is normalized evidence,
+ * capabilityIds are unresolved on this plane (the activated runtime manifest
+ * is resolved inside the Gateway, not here), and a failed read degrades to an
+ * honest empty boundary — vetoes are never fabricated.
+ */
+export class D1ResolutionBoundaryLookup implements ResolutionBoundaryLookup {
+  constructor(private readonly db: D1Like) {}
+
+  async boundaryFor(query: { tenantId: string }): Promise<ResolutionBoundary> {
+    let rows: TenantIntegrationRow[];
+    let plane: "connection_registry" | "unavailable" = "connection_registry";
+    try {
+      const result = await this.db
+        .prepare(
+          `SELECT provider_config_key, nango_connection_id, status, metadata, updated_at
+             FROM tenant_integrations
+            WHERE tenant_id = ?`
+        )
+        .bind(query.tenantId)
+        .all<TenantIntegrationRow>();
+      rows = result.results ?? [];
+    } catch {
+      rows = [];
+      plane = "unavailable";
+    }
+
+    const projections = rows.map((row) => {
+      let host: string | null = null;
+      let scopes: string[] = [];
+      let updatedAt: string | null = row.updated_at || null;
+      try {
+        const metadata: unknown = JSON.parse(row.metadata || "{}");
+        if (metadata && typeof metadata === "object") {
+          const m = metadata as Record<string, unknown>;
+          host = typeof m.host === "string" ? m.host : null;
+          scopes = Array.isArray(m.scopes)
+            ? m.scopes.filter((s): s is string => typeof s === "string")
+            : [];
+          updatedAt = typeof m.updated_at === "string" ? m.updated_at : updatedAt;
+        }
+      } catch {
+        // Malformed metadata narrows the row, never widens it.
+      }
+      return {
+        providerConfigKey: (row.provider_config_key || "").trim().toLowerCase(),
+        connectionReference: row.nango_connection_id || "",
+        status: (row.status || "").trim().toLowerCase(),
+        host,
+        scopes,
+        capabilityIds: [] as string[],
+        updatedAt,
+      };
+    });
+
+    const confirmedConnections = projections.filter((projection) =>
+      ["active", "connected"].includes(projection.status)
+    );
+
+    return {
+      confirmedConnections,
+      connectorProjections: projections,
+      hostCapabilities: [],
+      managedCapabilities: [],
+      spineCapabilities: [],
+      activationState: { resolutionPlane: plane },
+    };
   }
 }
 

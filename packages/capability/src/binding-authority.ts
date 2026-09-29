@@ -16,7 +16,8 @@ import type {
  */
 export type ExecutionBindingAuthority =
   | OperationalConnectionAuthority
-  | HostConnectionBindingAuthority;
+  | HostConnectionBindingAuthority
+  | SpineNativeAuthority;
 
 export interface OperationalConnectionAuthority {
   readonly kind: "operational_connection";
@@ -36,6 +37,23 @@ export interface HostConnectionBindingAuthority {
   readonly authorizationStatus: ConnectionBindingAuthorizationStatus;
   readonly health: ConnectionBindingHealth;
   readonly expiresAt?: string;
+}
+
+/**
+ * Spine-native read authority. There is no external connection or credential:
+ * the tenant's own canonical Spine plane (or a materialized cache of it) is
+ * the authority. `plane` keeps the two explicit — canonical is current truth;
+ * cache is a freshness-bounded projection of it.
+ */
+export interface SpineNativeAuthority {
+  readonly kind: "spine_native";
+  readonly id: string;
+  readonly tenantId: string;
+  readonly workspaceId: string;
+  readonly grantedScopes: readonly string[];
+  readonly plane: "canonical" | "cache";
+  /** Materialization timestamp for cache planes; absent for canonical truth. */
+  readonly asOf?: string;
 }
 
 export function bindingAuthorityFromConnection(
@@ -66,6 +84,25 @@ export function bindingAuthorityFromHostBinding(
   });
 }
 
+export function bindingAuthorityFromSpineNative(input: {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly workspaceId: string;
+  readonly grantedScopes: readonly string[];
+  readonly plane: "canonical" | "cache";
+  readonly asOf?: string;
+}): SpineNativeAuthority {
+  return Object.freeze({
+    kind: "spine_native",
+    id: input.id,
+    tenantId: input.tenantId,
+    workspaceId: input.workspaceId,
+    grantedScopes: Object.freeze([...input.grantedScopes]),
+    plane: input.plane,
+    asOf: input.asOf,
+  });
+}
+
 /**
  * Fail-closed usability check. This does not make a governance decision; it
  * only answers whether the already-selected execution binding remains eligible
@@ -75,6 +112,12 @@ export function bindingAuthorityIsUsable(
   authority: ExecutionBindingAuthority,
   now: Date = new Date()
 ): boolean {
+  if (authority.kind === "spine_native") {
+    // Eligibility was proven when the read plane answered; freshness is gated
+    // at the source provider, not here.
+    return true;
+  }
+
   if (authority.kind === "operational_connection") {
     return authority.status === "healthy";
   }
@@ -93,6 +136,10 @@ export function bindingAuthorityFailureCode(
   authority: ExecutionBindingAuthority,
   now: Date = new Date()
 ): string | null {
+  if (authority.kind === "spine_native") {
+    return null;
+  }
+
   if (authority.kind === "operational_connection") {
     return authority.status === "healthy" ? null : `connection_${authority.status}`;
   }

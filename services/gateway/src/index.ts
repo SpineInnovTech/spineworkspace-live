@@ -1857,6 +1857,25 @@ const handler = {
       );
     }
 
+    // LEGACY INTROSPECTION — not a canonical capability path.
+    //
+    // This route calls the ADK tier/connector resolver (@integratewise/adk),
+    // which is a different vocabulary from the canonical Capability Fabric
+    // (packages/capability: semantic intent → authoritative binding →
+    // Governance). It returns a route *descriptor* only: it never executes,
+    // never issues a plan, and its output must never be consumed as
+    // authorization evidence. Governed resolution lives at
+    //   POST {govern}/v1/capability/prepare   (canonical, service-to-service)
+    //   POST /api/v1/workbench/capabilities/resolve + /execute (workbench)
+    //
+    // Live callers (introspection only):
+    //   apps/web/lib/integratewise/client.ts        — capability preview
+    //   apps/web/lib/platform/api/client.ts         — platform explorer
+    //   apps/web/lib/platform/gateway-client.ts     — platform explorer
+    //
+    // Retirement dependency: callers migrate to the canonical resolver surface
+    // (govern /v1/capabilities or a governed public resolve route) once the
+    // workbench manifest lanes fully subsume platform-explorer previews.
     if (url.pathname === "/api/v1/capabilities/resolve" && request.method === "POST") {
       const authHeader = request.headers.get("Authorization");
       const tenantId = getTenantId(request);
@@ -1911,10 +1930,13 @@ const handler = {
             : result.error === "CONNECTOR_SYNCING"
               ? 202
               : 403;
-      return new Response(JSON.stringify(result), {
-        status,
-        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
-      });
+      return new Response(
+        JSON.stringify({ ...result, resolution_class: "legacy_introspection" }),
+        {
+          status,
+          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": corsOrigin },
+        }
+      );
     }
 
     if (

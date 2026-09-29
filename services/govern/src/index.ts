@@ -24,6 +24,7 @@ import {
   D1ConnectionLookup,
   D1IdempotencyStore,
   D1PolicySource,
+  D1ResolutionBoundaryLookup,
   HostCapabilitySourceProvider,
   IWNativeCapabilitySourceProvider,
   ManagedCapabilitySourceProvider,
@@ -294,7 +295,10 @@ app.get("/v1/capabilities", async (c) => {
   const fabric = fabricFor(c.env.DB, c.env.CONNECTIONS_DB, c.env);
   if (!fabric) return c.json({ error: "capability_registry_unavailable" }, 503);
 
-  const surface = await fabric.describeAvailableActions(actor);
+  const boundary = await new D1ResolutionBoundaryLookup(
+    c.env.CONNECTIONS_DB ?? c.env.DB
+  ).boundaryFor({ tenantId: actor.tenantId });
+  const surface = await fabric.describeAvailableActions(actor, { boundary });
   return c.json({ success: true, capabilities: surface });
 });
 
@@ -325,6 +329,11 @@ app.post("/v1/capability/prepare", async (c) => {
   const fabric = fabricFor(c.env.DB, c.env.CONNECTIONS_DB, c.env);
   if (!fabric) return c.json({ error: "capability_registry_unavailable" }, 503);
 
+  // One Access boundary facet: connection/projection state bounds route
+  // eligibility before authority is even evaluated.
+  const boundary = await new D1ResolutionBoundaryLookup(
+    c.env.CONNECTIONS_DB ?? c.env.DB
+  ).boundaryFor({ tenantId: actor.tenantId });
   const prepared = await fabric.prepareAction({
     intent: {
       capabilityId: body.capability_id,
@@ -337,6 +346,7 @@ app.post("/v1/capability/prepare", async (c) => {
     expectedEffects: body.expected_effects as readonly ExpectedEffectDraft[],
     evidenceContext: body.evidence as readonly EvidenceReference[],
     idempotencyKey: body.idempotency_key,
+    boundary,
   });
 
   if (!isHealthy(prepared)) {
@@ -366,7 +376,12 @@ app.post("/v1/capability/prepare", async (c) => {
         binding_kind: binding.kind,
         connection_id: binding.id,
         connection_health:
-          binding.kind === "operational_connection" ? binding.status : binding.health,
+          binding.kind === "spine_native"
+            ? binding.plane
+            : binding.kind === "operational_connection"
+              ? binding.status
+              : binding.health,
+        terminal_state: resolution.terminalState,
         risk_class: resolved.toolCapability.riskClass,
         reversibility: resolved.toolCapability.reversibility,
       },

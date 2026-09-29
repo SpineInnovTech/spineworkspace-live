@@ -1,6 +1,7 @@
 import {
   bindingAuthorityFromConnection,
   bindingAuthorityFromHostBinding,
+  bindingAuthorityFromSpineNative,
 } from "./binding-authority";
 import type {
   ActorContext,
@@ -233,6 +234,180 @@ export class IWNativeCapabilitySourceProvider implements CapabilitySourceProvide
       "native_oauth"
     );
   }
+}
+
+/**
+ * What a Spine-native read plane hands back for one capability: a stable
+ * route reference Governance can stamp, plus the scopes the tenant's plane
+ * grants for this read. There is no connection id — the plane IS the
+ * authority.
+ */
+export interface SpineReadDescriptor {
+  readonly handlerRef: string;
+  readonly grantedScopes: readonly string[];
+}
+
+export interface SpineCanonicalLookup {
+  resolveRead(query: {
+    tenantId: string;
+    workspaceId: string;
+    capabilityId: string;
+    input: Record<string, unknown>;
+  }): MaybePromise<SpineReadDescriptor | null>;
+}
+
+export interface SpineCacheReadDescriptor extends SpineReadDescriptor {
+  /** When the cached read was materialized (ISO-8601). */
+  readonly asOf: string;
+  /** Whether the entry covers the requested scope completely. */
+  readonly complete: boolean;
+}
+
+export interface SpineCacheLookup {
+  resolveRead(query: {
+    tenantId: string;
+    workspaceId: string;
+    capabilityId: string;
+    input: Record<string, unknown>;
+  }): MaybePromise<SpineCacheReadDescriptor | null>;
+}
+
+/** Freshness/completeness gate for cache-plane reads. */
+export interface SpineCachePolicy {
+  /** Maximum age in ms a cache entry may have; stale entries never resolve. */
+  readonly maxStalenessMs: number;
+  /** Partial coverage never satisfies a read unless explicitly allowed. */
+  readonly allowPartial?: boolean;
+}
+
+/**
+ * Spine-canonical read plane. Serves `riskClass: "read"` tools with
+ * `sourceKind: "spine-canonical"` when the tenant's canonical Spine answers —
+ * current truth, second only to a confirmed host-native route.
+ */
+export class SpineCanonicalSourceProvider implements CapabilitySourceProvider {
+  readonly source = "spine-canonical" as const;
+  readonly priority = 2;
+
+  constructor(
+    private readonly metadata: CapabilityMetadataLookup,
+    private readonly reads: SpineCanonicalLookup
+  ) {}
+
+  async discover(input: ResolveCapabilityInput): Promise<SourceDiscoveryResult> {
+    return discoverSpinePlane(
+      this.source,
+      "canonical",
+      this.metadata,
+      input,
+      () => this.reads.resolveRead(spineReadQuery(input))
+    );
+  }
+}
+
+/**
+ * Spine-cache read plane. Last resort before terminal states: a materialized
+ * projection answers only while it is fresh (per call requirement or provider
+ * policy) and covers the requested scope.
+ */
+export class SpineCacheSourceProvider implements CapabilitySourceProvider {
+  readonly source = "spine-cache" as const;
+  readonly priority = 5;
+
+  constructor(
+    private readonly metadata: CapabilityMetadataLookup,
+    private readonly reads: SpineCacheLookup,
+    private readonly policy: SpineCachePolicy
+  ) {}
+
+  async discover(input: ResolveCapabilityInput): Promise<SourceDiscoveryResult> {
+    let materializedAt: string | undefined;
+    return discoverSpinePlane(
+      this.source,
+      "cache",
+      this.metadata,
+      input,
+      async () => {
+        const descriptor = await this.reads.resolveRead(spineReadQuery(input));
+        if (!descriptor) return null;
+
+        const budget = input.requirements?.maxStalenessMs ?? this.policy.maxStalenessMs;
+        const asOfMs = Date.parse(descriptor.asOf);
+        const fresh = Number.isFinite(asOfMs) && Date.now() - asOfMs <= budget;
+        const usable = descriptor.complete || this.policy.allowPartial === true;
+        // Cache exists but policy forbids it — no discovery, no fabrication.
+        if (!fresh || !usable) return null;
+
+        materializedAt = descriptor.asOf;
+        return descriptor;
+      },
+      () => materializedAt
+    );
+  }
+}
+
+function spineReadQuery(input: ResolveCapabilityInput) {
+  return {
+    tenantId: input.tenantId,
+    workspaceId: input.workspaceId,
+    capabilityId: input.intent.capabilityId,
+    input: input.intent.input,
+  };
+}
+
+async function discoverSpinePlane(
+  source: Extract<CapabilitySource, "spine-canonical" | "spine-cache">,
+  plane: "canonical" | "cache",
+  metadata: CapabilityMetadataLookup,
+  input: ResolveCapabilityInput,
+  loadDescriptor: () => MaybePromise<SpineReadDescriptor | null>,
+  asOf?: () => string | undefined
+): Promise<SourceDiscoveryResult> {
+  const [semanticCapability, allTools] = await Promise.all([
+    metadata.getSemantic(input.intent.capabilityId),
+    metadata.listTools(input.intent.capabilityId),
+  ]);
+  if (!semanticCapability) return { discoveries: [], capabilityFound: false };
+
+  if (input.intent.preferredProvider && input.intent.preferredProvider !== "spine") {
+    return { discoveries: [], capabilityFound: true };
+  }
+
+  // Spine planes serve reads only: a mutating tool can never ride a data
+  // plane, so writes structurally fall through to execution lanes.
+  const tools = allTools.filter(
+    (tool) => tool.enabled && tool.riskClass === "read" && tool.sourceKind === source
+  );
+  if (tools.length === 0) return { discoveries: [], capabilityFound: true };
+
+  const descriptor = await loadDescriptor();
+  if (!descriptor) return { discoveries: [], capabilityFound: true };
+
+  const authority = bindingAuthorityFromSpineNative({
+    id: `spine:${plane}:${input.tenantId}:${input.workspaceId}`,
+    tenantId: input.tenantId,
+    workspaceId: input.workspaceId,
+    grantedScopes: descriptor.grantedScopes,
+    plane,
+    asOf: asOf?.(),
+  });
+
+  return {
+    discoveries: stableDiscoveries(
+      tools.map((tool) => ({
+        source,
+        provider: "spine",
+        semanticCapability,
+        toolCapability: tool,
+        connectionId: authority.id,
+        scopes: descriptor.grantedScopes,
+        bindingAuthority: authority,
+        transport: tool.transport ?? "local",
+        handlerRef: descriptor.handlerRef,
+      }))
+    ),
+    capabilityFound: true,
+  };
 }
 
 async function discoverOperationalConnections(

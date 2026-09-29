@@ -29,6 +29,7 @@ import {
   resolveCapability,
   type AuthorizationChecker,
   type CapabilitySourceProvider,
+  type ResolutionBoundary,
   type ResolvedCapabilityEnvelope,
 } from "./resolver";
 import { failed, healthy, structuredError, type RuntimeResult } from "./runtime-result";
@@ -67,6 +68,8 @@ export interface PrepareActionInput {
   readonly evidenceContext?: readonly EvidenceReference[];
   readonly idempotencyKey?: string;
   readonly now?: Date;
+  /** One Access boundary facet; when present it bounds route eligibility. */
+  readonly boundary?: ResolutionBoundary;
 }
 
 /**
@@ -128,6 +131,7 @@ export class CapabilityFabric {
           correlationId: context.correlationId,
           origin: context.origin,
         },
+        boundary: input.boundary,
       }
     );
 
@@ -215,7 +219,7 @@ export class CapabilityFabric {
    */
   async describeAvailableActions(
     actor: ActorContext,
-    options: { capabilityIds?: readonly string[] } = {}
+    options: { capabilityIds?: readonly string[]; boundary?: ResolutionBoundary } = {}
   ): Promise<readonly CapabilitySurfaceItem[]> {
     const policy = await this.policies.snapshotFor(actor.tenantId, actor.workspaceId);
     const wanted = await listSurfaceSemantics(this.registry, options.capabilityIds);
@@ -244,6 +248,7 @@ export class CapabilityFabric {
             correlationId: `surface:${actor.actorId}:${semantic.id}`,
             origin: "workbench",
           },
+          boundary: options.boundary,
         }
       );
 
@@ -264,9 +269,11 @@ export class CapabilityFabric {
       const granted = new Set(binding.grantedScopes);
       const hasScopes = tool.scopes.every((scope) => granted.has(scope));
       const healthyBinding =
-        binding.kind === "operational_connection"
-          ? binding.status === "healthy"
-          : binding.authorizationStatus === "active" && binding.health === "healthy";
+        binding.kind === "spine_native"
+          ? true
+          : binding.kind === "operational_connection"
+            ? binding.status === "healthy"
+            : binding.authorizationStatus === "active" && binding.health === "healthy";
 
       let policyState: CapabilitySurfaceItem["policyState"];
       let reason: string | undefined;
@@ -291,7 +298,11 @@ export class CapabilityFabric {
         providerBacking: resolution.provider,
         connectionId: binding.id,
         connectionHealth:
-          binding.kind === "operational_connection" ? binding.status : binding.health,
+          binding.kind === "spine_native"
+            ? binding.plane
+            : binding.kind === "operational_connection"
+              ? binding.status
+              : binding.health,
         policyState,
         reason,
         riskClass: tool.riskClass,
