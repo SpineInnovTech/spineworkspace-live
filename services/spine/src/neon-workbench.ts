@@ -262,23 +262,51 @@ interface ProjectionScope {
  * read plane resolves grants through platform.tenant_users in Neon —
  * without this bridge a valid new principal resolves to zero grants not
  * because access was denied but because no canonical row exists yet.
- * Identity only: this never assigns roles or domain grants.
+ * The verified One Access role is carried into a canonical org role and
+ * the grant projection recomputed — authority still derives only from
+ * seeded domain grants; an existing member's assignments are never
+ * silently mutated by a JIT touch.
  */
+const JIT_ORG_ROLE: Record<string, string> = {
+  owner: "role-founder",
+  admin: "role-platform-admin",
+};
+const JIT_DEFAULT_ROLE = "role-viewer";
+
 async function ensureCanonicalMembership(
   sql: NeonSql,
   tenantId: string,
   actorId: string,
-  email?: string
+  email?: string,
+  roleHint?: string
 ): Promise<void> {
   // Without an email claim the NOT NULL + UNIQUE(tenant_id,email)
   // constraint can't be satisfied — record nothing rather than
   // fabricate an identity field. Grants then resolve empty (fail closed).
   if (!email) return;
+  const orgRoleId = JIT_ORG_ROLE[(roleHint ?? "").toLowerCase()] ?? JIT_DEFAULT_ROLE;
+  // org_role_id applies on INSERT only — ON CONFLICT updates the identity
+  // link without rewriting a provisioned member's role.
   await sql`
-    INSERT INTO platform.tenant_users (tenant_id, external_user_id, email, lifecycle_state)
-    VALUES (${tenantId}, ${actorId}, ${email}, 'active')
+    INSERT INTO platform.tenant_users (tenant_id, external_user_id, email, org_role_id, lifecycle_state)
+    VALUES (${tenantId}, ${actorId}, ${email}, ${orgRoleId}, 'active')
     ON CONFLICT (tenant_id, email)
     DO UPDATE SET external_user_id = EXCLUDED.external_user_id
+  `;
+  await sql`
+    INSERT INTO platform.user_role_assignments (tenant_id, user_id, org_role_id, is_primary, granted_by)
+    SELECT ${tenantId}, tu.id, ${orgRoleId}, true, 'jit'
+    FROM platform.tenant_users tu
+    WHERE tu.tenant_id = ${tenantId}
+      AND tu.external_user_id = ${actorId}
+    ON CONFLICT (tenant_id, user_id, org_role_id) DO NOTHING
+  `;
+  await sql`
+    SELECT platform.recompute_user_domain_access(
+      ${tenantId},
+      (SELECT id FROM platform.tenant_users
+       WHERE tenant_id = ${tenantId} AND external_user_id = ${actorId})
+    )
   `;
 }
 
@@ -297,6 +325,14 @@ async function resolveProjectionScope(
       SELECT uda.business_domain_id
       FROM platform.user_domain_access uda
       JOIN platform.tenant_users tu ON tu.id = uda.user_id
+      -- recompute_user_domain_access materializes access_level +
+      -- field_restrictions but DROPS the source grant's conditions —
+      -- join back to domain_role_access so a conditional grant can
+      -- never surface here as an unconditional materialized row.
+      JOIN platform.domain_role_access src
+        ON src.org_role_id = uda.source_role_id
+        AND src.business_domain_id = uda.business_domain_id
+        AND src.conditions IS NULL
       WHERE uda.tenant_id = ${tenantId}
         AND tu.external_user_id = ${actorId}
         AND tu.lifecycle_state = 'active'
@@ -576,7 +612,8 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
         sql,
         tenantId,
         actorId,
-        c.req.raw.headers.get("x-user-email") ?? undefined
+        c.req.raw.headers.get("x-user-email") ?? undefined,
+        c.req.raw.headers.get("x-user-role") ?? undefined
       );
       const scope = await resolveProjectionScope(sql, tenantId, actorId);
       const param = resolveDomainParam(c.req.query("domain")?.trim());
@@ -584,38 +621,34 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
         return c.json({ error: "unknown_projection_domain" }, 400);
       }
       const requested = param.kind === "domain" ? param.domain : undefined;
-      if (requested && !scope.unrestricted && !scope.domains.includes(requested)) {
+      // An explicit domain must be inside the granted set — even for
+      // unrestricted actors, whose scope equals all *activated* domains
+      // plus Executive, never arbitrary rows.
+      if (requested && !scope.domains.includes(requested)) {
         return c.json({ error: "projection_not_authorized", domain: requested }, 403);
       }
       const limit = boundedLimit(c.req.query("limit"), 50);
       // Stored domain values can arrive lowercase from producers — compare
-      // canonicalized on both sides.
+      // canonicalized on both sides. The read is always bounded to the
+      // granted set: "unrestricted" means all activated domains, not all
+      // rows in the table.
       const granted = (requested ? [requested] : scope.domains).map((d) => d.toLowerCase());
-      const rows =
-        scope.unrestricted && !requested
-          ? await sql`
-            SELECT kpi_id, metric_name, metric_key, domain, value, normalized_value,
-                   unit, currency, target_value, target_type, previous_value, trend,
-                   direction, status, period, last_calculated_at, freshness_at,
-                   source_system, updated_at
-            FROM spine.kpi_records
-            WHERE tenant_id = ${tenantId}
-              AND status_lifecycle = 'active'
-            ORDER BY updated_at DESC
-            LIMIT ${limit}
-          `
-          : await sql`
-            SELECT kpi_id, metric_name, metric_key, domain, value, normalized_value,
-                   unit, currency, target_value, target_type, previous_value, trend,
-                   direction, status, period, last_calculated_at, freshness_at,
-                   source_system, updated_at
-            FROM spine.kpi_records
-            WHERE tenant_id = ${tenantId}
-              AND status_lifecycle = 'active'
-              AND LOWER(domain) = ANY(${granted})
-            ORDER BY updated_at DESC
-            LIMIT ${limit}
-          `;
+      const rows = await sql`
+        SELECT kpi_id, metric_name, metric_key, domain, value, normalized_value,
+               unit, currency, target_value, target_type, previous_value, trend,
+               direction, status, period, last_calculated_at, freshness_at,
+               source_system, updated_at
+        FROM spine.kpi_records
+        WHERE tenant_id = ${tenantId}
+          AND status_lifecycle = 'active'
+          AND LOWER(domain) = ANY(${granted})
+          -- Per-record governance: only tenant-wide records flow through
+          -- this shared projection until record-level ACL exists.
+          AND COALESCE(visibility_scope, 'tenant') = 'tenant'
+          AND COALESCE(classification, 'internal') IN ('internal', 'public')
+        ORDER BY updated_at DESC
+        LIMIT ${limit}
+      `;
       return c.json({ data: rows, tenant_id: tenantId, count: rows.length });
     } catch (error) {
       const response = serviceError(error);
@@ -642,7 +675,8 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
         sql,
         tenantId,
         actorId,
-        c.req.raw.headers.get("x-user-email") ?? undefined
+        c.req.raw.headers.get("x-user-email") ?? undefined,
+        c.req.raw.headers.get("x-user-role") ?? undefined
       );
       const scope = await resolveProjectionScope(sql, tenantId, actorId);
       const param = resolveDepartmentParam(c.req.query("department")?.trim());
@@ -650,7 +684,7 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
         return c.json({ error: "unknown_projection_department" }, 400);
       }
       const requested = param.kind === "domain" ? param.domain : undefined;
-      if (requested && !scope.unrestricted && !scope.domains.includes(requested)) {
+      if (requested && !scope.domains.includes(requested)) {
         return c.json({ error: "projection_not_authorized", domain: requested }, 403);
       }
       const limit = boundedLimit(c.req.query("limit"), 50);
@@ -662,7 +696,8 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
         ? [...KPI_DOMAIN_DEPARTMENTS[requested]]
         : scope.departments;
       // owner_id may carry the actor's external id or the canonical
-      // tenant_users.id — match both.
+      // tenant_users.id — match both. Owner-scope is its own authority
+      // (your own Work is always visible to you).
       const memberId = scope.memberId ?? actorId;
       const rows = mine
         ? await sql`
@@ -680,22 +715,7 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
                      w.due_at ASC NULLS LAST
             LIMIT ${limit}
           `
-        : scope.unrestricted && !requested
-          ? await sql`
-            SELECT work_id, work_type, title, objective, status, priority, due_at,
-                   owner_id, current_holder, handoff_state, next_action,
-                   verification_state, reconciliation_state, related_entity_ids,
-                   context_contract ->> 'department' AS department, updated_at
-            FROM spine.work_records w
-            WHERE tenant_id = ${tenantId}
-              AND status NOT IN ('completed', 'verified', 'cancelled')
-            ORDER BY CASE priority
-                       WHEN 'urgent' THEN 0 WHEN 'high' THEN 1
-                       WHEN 'medium' THEN 2 ELSE 3 END,
-                     due_at ASC NULLS LAST
-            LIMIT ${limit}
-          `
-          : await sql`
+        : await sql`
             SELECT w.work_id, w.work_type, w.title, w.objective, w.status, w.priority,
                    w.due_at, w.owner_id, w.current_holder, w.handoff_state, w.next_action,
                    w.verification_state, w.reconciliation_state, w.related_entity_ids,
@@ -703,6 +723,12 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
             FROM spine.work_records w
             WHERE w.tenant_id = ${tenantId}
               AND w.status NOT IN ('completed', 'verified', 'cancelled')
+              -- Per-record sensitivity in the context contract must not
+              -- flow into shared projections until record ACL exists.
+              AND (
+                w.context_contract ->> 'sensitivity_level' IS NULL
+                OR w.context_contract ->> 'sensitivity_level' IN ('internal', 'public', 'standard', 'normal')
+              )
               AND (
                 LOWER(w.context_contract ->> 'department') = ANY(${grantedDepartments})
                 OR EXISTS (
@@ -743,7 +769,8 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
         sql,
         tenantId,
         actorId,
-        c.req.raw.headers.get("x-user-email") ?? undefined
+        c.req.raw.headers.get("x-user-email") ?? undefined,
+        c.req.raw.headers.get("x-user-role") ?? undefined
       );
       const scope = await resolveProjectionScope(sql, tenantId, actorId);
       const param = resolveDomainParam(c.req.query("domain")?.trim());
@@ -751,44 +778,32 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
         return c.json({ error: "unknown_projection_domain" }, 400);
       }
       const requested = param.kind === "domain" ? param.domain : undefined;
-      if (requested && !scope.unrestricted && !scope.domains.includes(requested)) {
+      if (requested && !scope.domains.includes(requested)) {
         return c.json({ error: "projection_not_authorized", domain: requested }, 403);
       }
       const limit = boundedLimit(c.req.query("limit"), 50);
       const granted = (requested ? [requested] : scope.domains).map((d) => d.toLowerCase());
-      const rows =
-        scope.unrestricted && !requested
-          ? await sql`
-            SELECT signal_id, signal_type, domain, severity, priority, status,
-                   direction, current_value, baseline_value, delta, delta_percent,
-                   entity_id, entity_type, evidence, recommended_work,
-                   source_kpi_id, resolution, resolved_at, first_seen_at,
-                   last_seen_at, metadata, updated_at
-            FROM spine.signal_records
-            WHERE tenant_id = ${tenantId}
-              AND status IN ('active', 'acknowledged', 'investigating', 'work_created')
-            ORDER BY CASE severity
-                       WHEN 'critical' THEN 0 WHEN 'high' THEN 1
-                       WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,
-                     last_seen_at DESC NULLS LAST
-            LIMIT ${limit}
-          `
-          : await sql`
-            SELECT signal_id, signal_type, domain, severity, priority, status,
-                   direction, current_value, baseline_value, delta, delta_percent,
-                   entity_id, entity_type, evidence, recommended_work,
-                   source_kpi_id, resolution, resolved_at, first_seen_at,
-                   last_seen_at, metadata, updated_at
-            FROM spine.signal_records
-            WHERE tenant_id = ${tenantId}
-              AND status IN ('active', 'acknowledged', 'investigating', 'work_created')
-              AND LOWER(domain) = ANY(${granted})
-            ORDER BY CASE severity
-                       WHEN 'critical' THEN 0 WHEN 'high' THEN 1
-                       WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,
-                     last_seen_at DESC NULLS LAST
-            LIMIT ${limit}
-          `;
+      const rows = await sql`
+        SELECT signal_id, signal_type, domain, severity, priority, status,
+               direction, current_value, baseline_value, delta, delta_percent,
+               entity_id, entity_type, evidence, recommended_work,
+               source_kpi_id, resolution, resolved_at, first_seen_at,
+               last_seen_at, metadata, updated_at
+        FROM spine.signal_records
+        WHERE tenant_id = ${tenantId}
+          -- Operational status AND lifecycle both gate a live projection:
+          -- an archived/deleted record must not resurface as live.
+          AND status IN ('active', 'acknowledged', 'investigating', 'work_created')
+          AND COALESCE(status_lifecycle, 'active') = 'active'
+          AND LOWER(domain) = ANY(${granted})
+          AND COALESCE(visibility_scope, 'tenant') = 'tenant'
+          AND COALESCE(classification, 'internal') IN ('internal', 'public')
+        ORDER BY CASE severity
+                   WHEN 'critical' THEN 0 WHEN 'high' THEN 1
+                   WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,
+                 last_seen_at DESC NULLS LAST
+        LIMIT ${limit}
+      `;
       return c.json({ data: rows, tenant_id: tenantId, count: rows.length });
     } catch (error) {
       const response = serviceError(error);

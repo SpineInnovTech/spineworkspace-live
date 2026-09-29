@@ -68,6 +68,51 @@ architecture decisions
 
 ### Fixed
 
+- **[SPINE-AUTH / SPINE-SEC / SPINE-PROJ / SPINE-UI]** Canonical-read
+  projection authority hardened on the Business Context seam (PR #264).
+  Role *category* no longer implies tenant-wide reads — `unrestricted`
+  requires an unconditional `full_read`/`write` grant on every activated
+  business domain, and the scoped query bounds every read to the granted
+  set (an explicit `?domain=` outside grants is 403 even at full
+  coverage). Grant resolution enforces effective authority: only
+  `full_read`/`write` with empty `field_restrictions` and NULL
+  `conditions` count, and materialized `user_domain_access` rows
+  re-verify their source grant's conditions (`recompute` drops them).
+  `ensureCanonicalMembership` bridges Gateway-verified principals into
+  Neon `platform.tenant_users` carrying the One Access role
+  (owner→role-founder, admin→role-platform-admin, else role-viewer) plus
+  `user_role_assignments` + grant recompute — identity provisioning,
+  never grant fabrication. Gateway delete-then-sets conditional identity
+  headers (`x-user-email`, `x-org-id`, `x-team-id`) so caller-supplied
+  identity claims cannot reach trusted-header consumers. Production
+  Spine worker: `workers_dev = false` (trusted-header routes are only
+  reachable via service bindings) and worker name aligned to
+  `integratewise-spine-prod`; Gateway default-env `SPINE` service binding
+  restored for development. Canonical readers now also enforce
+  `status_lifecycle` on signals, `visibility_scope`/`classification` on
+  KPI/Signal rows, and `context_contract.sensitivity_level` on shared
+  Work reads; `related_entity_ids` is projected through. My Work reads
+  owner-scoped (`mine=true` → `owner_id ∈ {external id, tenant_users.id}`),
+  renders unavailable distinctly from empty, and maps `queue` work types;
+  dashboard dispatch resolves through `projectionScopeForSlug` so all
+  recognized aliases land; Twin conversation state resets on projection
+  switch.
+  - Proof: `npx vitest run src/neon-workbench.test.ts` (services/spine)
+    — 23/23 pass incl. grant-coverage, viewer-partial, conditional-grant
+    SQL filtering, JIT role carry, owner-scope, lowercase domains,
+    `related_entity_ids`, lifecycle/governance predicates.
+  - Proof: `npx tsc --noEmit` clean — services/spine, services/gateway,
+    apps/web; eslint zero new errors on touched files; architecture
+    boundary checks all pass.
+  - Boundary: no deployment performed — `workers_dev = false` and the
+    `integratewise-spine-prod` identity are configuration until deployed
+    and verified against the live worker. Per-record visibility is
+    fail-closed coarse (tenant-wide scope only) until record-level ACL
+    exists. JIT role map covers owner/admin/member; unmapped roles
+    default to role-viewer.
+  - Trace: SPINE-AUTH → SPINE-SEC → SPINE-PROJ → SPINE-UI → SPINE-WORK.
+  - Evidence: PR #264 remediation ledger comment; this changeset.
+
 - **[SPINE-OPS]** Deploy scripts no longer invoke a nonexistent
   `tests/doctrine/` directory — `deploy-rc1.sh` and `pre-deploy-verify.sh`
   failed at step 1 with "No test files found". Remaining paths verified

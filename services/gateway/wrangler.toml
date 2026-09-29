@@ -142,9 +142,12 @@ DESCOPE_PROJECT_ID = "P3HJyxnAdfub8F7R5kDaaYWyJWTW"
 # binding = "KNOWLEDGE"
 # service = "knowledge"
 
-# [[services]]
-# binding = "SPINE"
-# service = "integratewise-spine"
+# Canonical Spine read plane — the Business Context route issues
+# /api/v1/spine/* reads through this binding; without it dev requests
+# reach an undefined fetcher and degrade to 503.
+[[services]]
+binding = "SPINE"
+service = "integratewise-live"
 
 # [[services]]
 # binding = "BFF"

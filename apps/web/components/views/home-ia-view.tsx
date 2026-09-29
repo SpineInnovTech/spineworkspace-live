@@ -260,6 +260,11 @@ export function HomeIAView() {
     setLoading(true);
     setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false });
     setRawContext({ kpis: [], signals: [], work: [], connected: false, domain });
+    // Reset the Twin conversation for the new projection — the greeting
+    // effect refuses to reseed while messages exist, so a stale prior-
+    // department thread (and any in-flight reply) must be dropped here.
+    setMessages([]);
+    setIsProcessing(false);
     if (scope.kind === "unknown") {
       setLoading(false);
       return () => {

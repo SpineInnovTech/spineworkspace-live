@@ -119,9 +119,11 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
               id: w.id,
               kind: /approval|review/.test(wt) || st === "waiting_approval"
                 ? "approval"
-                : wt === "deadline" || /renewal|milestone/.test(wt)
-                  ? "deadline"
-                  : "task",
+                : /queue/.test(wt)
+                  ? "queue"
+                  : wt === "deadline" || /renewal|milestone/.test(wt)
+                    ? "deadline"
+                    : "task",
               title: w.name ?? "Work",
               description: d.objective ?? d.next_action ?? "",
               priority: pr === "urgent" ? "critical" : (["high", "medium", "low"].includes(pr) ? pr : "medium"),
