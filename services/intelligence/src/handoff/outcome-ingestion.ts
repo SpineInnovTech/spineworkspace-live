@@ -12,6 +12,7 @@
 import { z } from "zod";
 import { transitionTo, type ContinuityRunAdvanceContext } from "./state-machine";
 import type { HandoffState } from "@integratewise/types";
+import { verifyOutcome } from "@integratewise/capability";
 
 export const OutcomeEventSchema = z.object({
   handoff_id: z.string().uuid(),
@@ -47,6 +48,7 @@ export interface OutcomeResult {
   body: {
     package_state?: HandoffState;
     memory_proposal_id?: string;
+    verification?: string;
     error?: string;
   };
 }
@@ -77,7 +79,7 @@ export async function ingestOutcome(
 
   // 2. Verify package exists and belongs to tenant
   const pkg = await env.D1.prepare(
-    "SELECT package_id, tenant_id, state, continuity_run_id, run_id FROM handoff_packages WHERE package_id = ?"
+    "SELECT package_id, tenant_id, state, continuity_run_id, run_id, payload_json, created_at FROM handoff_packages WHERE package_id = ?"
   )
     .bind(handoff_id)
     .first<{
@@ -86,6 +88,8 @@ export async function ingestOutcome(
       state: string;
       continuity_run_id?: string;
       run_id?: string;
+      payload_json?: string;
+      created_at?: string;
     }>();
 
   if (!pkg) {
@@ -135,6 +139,37 @@ export async function ingestOutcome(
     )
     .run();
 
+  // 5b. Verify — outcome_event → observe actual state → expected vs actual.
+  // Only a reconciled verdict earns verified_at; unverifiable or contradicted
+  // reports stay unverified. Best-effort: a verifier failure withholds proof,
+  // it never blocks outcome ingestion.
+  let verificationState = "unverifiable";
+  try {
+    const verification = await verifyOutcome(
+      env.D1,
+      tenantId,
+      pkg,
+      { status, evidence },
+      pkg.created_at ?? occurred_at,
+      now
+    );
+    verificationState = verification.state;
+    if (verification.verifiedAt) {
+      await env.D1.prepare("UPDATE outcome_events SET verified_at = ? WHERE id = ?")
+        .bind(verification.verifiedAt, outcomeId)
+        .run();
+    }
+  } catch (err) {
+    console.error(
+      JSON.stringify({
+        event: "outcome_verification_failed",
+        handoff_id,
+        error: String(err),
+        timestamp: now,
+      })
+    );
+  }
+
   // 6. Emit memory promotion event (execution_memory proposal)
   let memoryProposalId: string | undefined;
   if (env.MEMORY_PROMOTE) {
@@ -174,6 +209,7 @@ export async function ingestOutcome(
       source,
       idempotency_key,
       memory_proposal_id: memoryProposalId,
+      verification_state: verificationState,
       timestamp: now,
     })
   );
@@ -183,6 +219,7 @@ export async function ingestOutcome(
     body: {
       package_state: targetState,
       memory_proposal_id: memoryProposalId,
+      verification: verificationState,
     },
   };
 }

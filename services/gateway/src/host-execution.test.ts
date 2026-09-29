@@ -94,6 +94,14 @@ function createDb(options: DbOptions = {}) {
       if (sql.includes("SELECT id FROM spine_entities WHERE id = ?")) {
         return entities.find((e) => e.id === binds[0]) || null;
       }
+      // Verifier read-back: entity-agnostic (source_id = ? OR id = ?)
+      if (sql.includes("FROM spine_entities") && sql.includes("(source_id = ? OR id = ?)")) {
+        return (
+          entities.find(
+            (e) => e.tenant_id === binds[0] && (e.source_id === binds[1] || e.id === binds[2])
+          ) || null
+        );
+      }
       if (sql.includes("FROM spine_entities")) {
         return (
           entities.find(
@@ -166,10 +174,12 @@ function createDb(options: DbOptions = {}) {
     _packages: packages,
     _stateLog: stateLog,
     _entities: entities,
+    _inserted: inserted,
   } as unknown as D1Database & {
     _packages: Row[];
     _stateLog: Row[];
     _entities: Row[];
+    _inserted: { table: string; binds: unknown[] }[];
   };
 }
 
@@ -504,5 +514,98 @@ describe("Host execution route", () => {
     // COMPLETED handoff ≠ resolved Work — it stays in_progress unless the
     // reconciler explicitly reports a resolved finding.
     expect(work!.status).toBe("in_progress");
+  });
+
+  it("verifies a reported outcome against the projected actual state", async () => {
+    const verifiedPackage = {
+      ...executingPackage,
+      package_id: "pkg-verify-1",
+      created_at: "2026-09-29T10:00:00.000Z",
+      payload_json: JSON.stringify({
+        action: { kind: "update", target: "acct-7" },
+        work: { id: "ent_work_cz_production_health" },
+        resolved_routes: [{ capabilityId: "crm.account.update", provider: "salesforce" }],
+      }),
+    };
+    const db = createDb({
+      packages: [{ ...verifiedPackage }],
+      entities: [
+        { ...workEntity },
+        {
+          id: "e-acct7",
+          tenant_id: "tenant-cz",
+          source_id: "acct-7",
+          entity_type: "account",
+          status: "active",
+          data: JSON.stringify({ name: "Acme" }),
+          updated_at: "2026-09-29T10:04:00.000Z", // post-dispatch materialization
+        },
+      ],
+    });
+    const res = await routeHostExecutionRequest(
+      outcomeRequest({
+        handoff_id: "pkg-verify-1",
+        status: "success",
+        source: "devin",
+        idempotency_key: "outcome-v1",
+        evidence: [],
+      }),
+      { DB: db, HYPERDRIVE: hyperdrive },
+      actor
+    );
+    expect(res?.status).toBe(200);
+    const body = (await res!.json()) as {
+      verification?: { state: string };
+      evidence_entity: string;
+    };
+    expect(body.verification?.state).toBe("reconciled");
+
+    // verified_at stamped — the UPDATE ran with a non-null timestamp
+    const verifyUpdate = (db as { _inserted: { table: string; binds: unknown[] }[] })._inserted.find(
+      (i) => i.table.includes("UPDATE outcome_events")
+    );
+    expect(verifyUpdate).toBeTruthy();
+    expect(verifyUpdate!.binds[0]).toBeTruthy();
+
+    // The evidence entity records the verified status, not a bare report
+    const ev = (db as unknown as { _entities: Row[] })._entities.find(
+      (e) => e.entity_type === "execution_evidence"
+    );
+    expect(ev).toBeTruthy();
+    expect(ev!.status).toBe("verified");
+    const evData = JSON.parse(String(ev!.data));
+    expect(evData.verification.state).toBe("reconciled");
+    expect(evData.verification.observation_sources).toContain("provider_read_back");
+  });
+
+  it("an unobservable success report stays unverified", async () => {
+    const db = createDb({
+      packages: [{ ...executingPackage }],
+      entities: [{ ...workEntity }],
+    });
+    const res = await routeHostExecutionRequest(
+      outcomeRequest({
+        handoff_id: executingPackage.package_id,
+        status: "success",
+        source: "devin",
+        idempotency_key: "outcome-unverifiable",
+        evidence: [],
+      }),
+      { DB: db, HYPERDRIVE: hyperdrive },
+      actor
+    );
+    expect(res?.status).toBe(200);
+    const body = (await res!.json()) as { verification?: { state: string } };
+    expect(body.verification?.state).toBe("unverifiable");
+    const verifyUpdate = (db as { _inserted: { table: string; binds: unknown[] }[] })._inserted.find(
+      (i) => i.table.includes("UPDATE outcome_events")
+    );
+    // UPDATE ran (envelope persisted) but verified_at stayed null
+    expect(verifyUpdate).toBeTruthy();
+    expect(verifyUpdate!.binds[0]).toBeNull();
+    const ev = (db as unknown as { _entities: Row[] })._entities.find(
+      (e) => e.entity_type === "execution_evidence"
+    );
+    expect(ev!.status).toBe("host_reported_success");
   });
 });

@@ -875,6 +875,32 @@ regress-clean on the unified path.
 3. mcp-servers `routeCapability` name routing and the ADK introspection
    route remain — documented above as bypass-class/legacy; neither can
    execute governed actions.
+4. ~~Outcome verification gap~~ — **implemented.** The handoff outcome
+   path previously stamped `verified_at` nowhere and trusted the
+   reporter's claim end to end. `verifyOutcome`
+   (`packages/capability/src/outcome-verification.ts`) now runs the
+   governed loop on every outcome: expected effects stamped from the
+   resolved routes' catalog effect signatures (provider-disambiguated,
+   `create` targetIds never asserted) → observed via edge-projection
+   read-back (`provider_read_back` — post-dispatch materialization only)
+   and reporter-structured `observed_effects`/evidence
+   (`provider_response`) → `compareEffects` (the comparison core
+   extracted from `reconcile()` — same canonical law). Verdicts:
+   `reconciled` | `partially_reconciled` | `reconciliation_failed` |
+   `unverifiable` — the last distinguishing "channels observed and
+   contradicted" from "nothing observable". Only `reconciled` stamps
+   `outcome_events.verified_at`. The verdict flows into
+   `reconcileIntoSpine`: evidence entities record `verified` /
+   `contradicted` / `host_reported_success` honestly, and Work status is
+   verification-modulated — contradicted or partially-matched claims
+   land `attention_required` even when the reporter's finding says
+   otherwise. Replay re-verifies (a healed retry can earn `verified_at`
+   once the projection catches up). The intelligence outcome surface
+   (`services/intelligence` `ingestOutcome`) shares the same verifier on
+   the same edge DB. Outstanding: direct provider read-back (the
+   projection channel is sync-lag bound) and `d1/021` + redeploy
+   evidence. The dormant `handoff/outcome.ts` variant still writes
+   `verified_at` on reported success — dead code, flagged for removal.
 
 ---
 

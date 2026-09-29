@@ -70,6 +70,21 @@ export interface ReconcileInput {
   readonly now?: Date;
 }
 
+export interface EffectComparisonInput {
+  readonly expectedEffects: readonly Effect[];
+  readonly observedEffects: readonly ObservedEffect[];
+  readonly providerError?: StructuredError;
+}
+
+/** The comparison core of reconciliation, reusable outside a signed plan. */
+export interface EffectComparison {
+  readonly state: ExecutionLifecycleState;
+  readonly expectedCount: number;
+  readonly matchedCount: number;
+  readonly matches: readonly EffectMatch[];
+  readonly unexpectedEffects: readonly ObservedEffect[];
+}
+
 /**
  * Compare expected effects with observed provider reality.
  *
@@ -78,12 +93,11 @@ export interface ReconcileInput {
  * → `reconciliation_failed`. Never `reconciled` on an empty observation set for
  * a plan that expected effects.
  */
-export function reconcile(input: ReconcileInput): ReconciliationResult {
-  const now = input.now ?? new Date();
+export function compareEffects(input: EffectComparisonInput): EffectComparison {
   const remaining = [...input.observedEffects];
   const matches: EffectMatch[] = [];
 
-  for (const expected of input.plan.expectedEffects) {
+  for (const expected of input.expectedEffects) {
     const index = remaining.findIndex((observed) => effectsCorrespond(expected, observed));
     if (index === -1) {
       matches.push({
@@ -104,7 +118,7 @@ export function reconcile(input: ReconcileInput): ReconciliationResult {
   }
 
   const matchedCount = matches.filter((match) => match.matched).length;
-  const expectedCount = input.plan.expectedEffects.length;
+  const expectedCount = input.expectedEffects.length;
 
   let state: ExecutionLifecycleState;
   if (input.providerError) {
@@ -121,14 +135,35 @@ export function reconcile(input: ReconcileInput): ReconciliationResult {
   }
 
   return Object.freeze({
+    state,
+    expectedCount,
+    matchedCount,
+    matches: Object.freeze(matches),
+    unexpectedEffects: Object.freeze(remaining),
+  });
+}
+
+/**
+ * Reconcile a dispatched execution: `compareEffects` over the signed plan's
+ * expected effects, wrapped in the execution/result envelope.
+ */
+export function reconcile(input: ReconcileInput): ReconciliationResult {
+  const now = input.now ?? new Date();
+  const comparison = compareEffects({
+    expectedEffects: input.plan.expectedEffects,
+    observedEffects: input.observedEffects,
+    providerError: input.providerError,
+  });
+
+  return Object.freeze({
     id: input.reconciliationId ?? `rec_${crypto.randomUUID()}`,
     executionId: input.executionId,
     executionPlanId: input.plan.id,
     tenantId: input.plan.tenantId,
     workspaceId: input.plan.workspaceId,
-    state,
-    matches: Object.freeze(matches),
-    unexpectedEffects: Object.freeze(remaining),
+    state: comparison.state,
+    matches: comparison.matches,
+    unexpectedEffects: comparison.unexpectedEffects,
     reconciledAt: now.toISOString(),
     error: input.providerError,
   });
