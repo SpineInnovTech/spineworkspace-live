@@ -102,10 +102,13 @@ export interface SemanticCapability {
  * Governing execution route for a tool capability. `connector` dispatches
  * through the Connector service (provider credentials live there);
  * `mcp_pool` dispatches through the MCP Pool governed invocation surface.
- * Default is `connector`. The resolved route is stamped into the immutable
- * execution plan, so the approved planHash binds the route choice.
+ * `spine_plane` marks a read served by the tenant's own Spine planes
+ * (canonical or cache) — it is never dispatched through Hermes; the canonical
+ * read surface serves it directly. Default is `connector`. The resolved route
+ * is stamped into the immutable execution plan, so the approved planHash
+ * binds the route choice.
  */
-export type CapabilityRoute = "connector" | "mcp_pool";
+export type CapabilityRoute = "connector" | "mcp_pool" | "spine_plane";
 
 /**
  * Federation transport: HOW a host exposes a capability at discovery/binding

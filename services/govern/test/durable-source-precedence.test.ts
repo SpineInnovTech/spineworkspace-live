@@ -103,6 +103,52 @@ const hostRoute: CapabilityRouteDescriptor = {
   allowedTaskTypes: ["account_update"],
 };
 
+const readCapabilityId = "crm.account.read";
+
+const readSemantic: SemanticCapability = {
+  id: readCapabilityId,
+  domain: "crm",
+  name: "Read account",
+  description: "Read an account",
+  inputSchema: { type: "object" },
+};
+
+const spineCanonicalReadTool: ToolCapability = {
+  id: "spine.crm.account.read@1",
+  capabilityId: readCapabilityId,
+  provider: "spine",
+  version: "1",
+  connectionType: "spine_native",
+  operation: "spine.read.crm.account.read",
+  inputSchema: { type: "object" },
+  riskClass: "read",
+  reversibility: "reversible",
+  effectSignature: { kind: "crm_account", operation: "read", targetType: "account" },
+  scopes: ["spine:read"],
+  enabled: true,
+  sourceKind: "spine-canonical",
+  route: "spine_plane",
+  transport: "local",
+};
+
+const managedReadTool: ToolCapability = {
+  id: "pipedream.salesforce.account.read@1",
+  capabilityId: readCapabilityId,
+  provider: "pipedream",
+  version: "1",
+  connectionType: "pipedream_connect",
+  operation: "salesforce-account-read",
+  inputSchema: { type: "object" },
+  riskClass: "read",
+  reversibility: "reversible",
+  effectSignature: { kind: "crm_account", operation: "read", targetType: "account" },
+  scopes: ["crm:read"],
+  enabled: true,
+  sourceKind: "managed",
+  route: "connector",
+  transport: "host_api",
+};
+
 class RegistryFetcher {
   constructor(private readonly hostAvailable: boolean) {}
 
@@ -113,8 +159,16 @@ class RegistryFetcher {
     if (url.pathname.endsWith(`/semantic/${capabilityId}`)) {
       return Response.json({ found: true, capability: semantic });
     }
+    if (url.pathname.endsWith(`/semantic/${readCapabilityId}`)) {
+      return Response.json({ found: true, capability: readSemantic });
+    }
     if (url.pathname.endsWith("/tools")) {
-      return Response.json({ tools: [hostTool, managedTool, nativeTool], total: 3 });
+      const cid = url.searchParams.get("capabilityId");
+      const tools =
+        cid === readCapabilityId
+          ? [spineCanonicalReadTool, managedReadTool]
+          : [hostTool, managedTool, nativeTool];
+      return Response.json({ tools, total: tools.length });
     }
     if (url.pathname.endsWith("/routes")) {
       return Response.json({
@@ -177,6 +231,8 @@ function seedConnection(db: FakeD1, source: "managed" | "iw-native") {
 async function prepare(options: {
   hostAvailable: boolean;
   connections: Array<"managed" | "iw-native">;
+  capability?: string;
+  permissions?: string;
 }) {
   const db = new FakeD1();
   for (const source of options.connections) seedConnection(db, source);
@@ -194,18 +250,27 @@ async function prepare(options: {
     "/v1/capability/prepare",
     {
       method: "POST",
-      headers: actorHeaders,
+      headers: options.permissions
+        ? { ...actorHeaders, "x-actor-permissions": options.permissions }
+        : actorHeaders,
       body: JSON.stringify({
-        capability_id: capabilityId,
+        capability_id: options.capability ?? capabilityId,
         input: { accountId: "acc_001", status: "active" },
-        expected_effects: [{ targetId: "acc_001", description: "Update account status" }],
+        expected_effects: [{ targetId: "acc_001", description: "Account effect" }],
         evidence: [],
       }),
     },
     env
   );
 
-  return { response, body: (await response.json()) as any };
+  const body = (await response.json()) as {
+    provenance?: {
+      source?: string;
+      tool_capability?: string;
+      connection_id?: string;
+    };
+  };
+  return { response, body };
 }
 
 describe("Governance durable source precedence", () => {
@@ -248,6 +313,22 @@ describe("Governance durable source precedence", () => {
       source: "iw-native",
       tool_capability: nativeTool.id,
       connection_id: "conn_native_001",
+    });
+  });
+
+  it("serves a declared canonical read ahead of a live managed connection", async () => {
+    const { response, body } = await prepare({
+      hostAvailable: false,
+      connections: ["managed"],
+      capability: readCapabilityId,
+      permissions: "capability.execute,spine:read,crm:read",
+    });
+
+    expect(response.status).toBe(201);
+    expect(body.provenance).toMatchObject({
+      source: "spine-canonical",
+      tool_capability: spineCanonicalReadTool.id,
+      connection_id: `spine:canonical:${tenantId}:${workspaceId}`,
     });
   });
 });

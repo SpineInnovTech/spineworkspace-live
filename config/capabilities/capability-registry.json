@@ -689,6 +689,15 @@
       "activation_policy": "instant_when_eligible",
       "candidate_routes": [
         {
+          "route_kind": "spine_canonical",
+          "source_kind": "spine-canonical",
+          "provider": "spine",
+          "connection_type": "spine_native",
+          "operation": "spine.read.crm.account.read",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
+        {
           "route_kind": "mcp_pool",
           "source_kind": "host",
           "integration_id": "attio",
@@ -711,6 +720,15 @@
           "provider": "salesforce",
           "connection_type": "salesforce",
           "operation": "sobjects.Account.get",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "spine_cache",
+          "source_kind": "spine-cache",
+          "provider": "spine",
+          "connection_type": "spine_native",
+          "operation": "spine.cache.crm.account.read",
           "enabled": true,
           "activation": "instant_when_eligible"
         }
@@ -1668,6 +1686,15 @@
       "activation_policy": "instant_when_eligible",
       "candidate_routes": [
         {
+          "route_kind": "spine_canonical",
+          "source_kind": "spine-canonical",
+          "provider": "spine",
+          "connection_type": "spine_native",
+          "operation": "spine.read.email.thread.read",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
+        {
           "route_kind": "connector",
           "source_kinds": [
             "managed",
@@ -1676,6 +1703,15 @@
           "provider": "gmail",
           "connection_type": "google_workspace",
           "operation": "users.threads.get",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "spine_cache",
+          "source_kind": "spine-cache",
+          "provider": "spine",
+          "connection_type": "spine_native",
+          "operation": "spine.cache.email.thread.read",
           "enabled": true,
           "activation": "instant_when_eligible"
         }
@@ -2959,6 +2995,15 @@
       "activation_policy": "instant_when_eligible",
       "candidate_routes": [
         {
+          "route_kind": "spine_canonical",
+          "source_kind": "spine-canonical",
+          "provider": "spine",
+          "connection_type": "spine_native",
+          "operation": "spine.read.crm.opportunity.read",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
+        {
           "route_kind": "mcp_pool",
           "source_kind": "host",
           "integration_id": "attio",
@@ -2993,6 +3038,15 @@
           "provider": "hubspot",
           "connection_type": "hubspot",
           "operation": "crm.objects.deals.search",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "spine_cache",
+          "source_kind": "spine-cache",
+          "provider": "spine",
+          "connection_type": "spine_native",
+          "operation": "spine.cache.crm.opportunity.read",
           "enabled": true,
           "activation": "instant_when_eligible"
         }
@@ -3044,6 +3098,15 @@
       "activation_policy": "instant_when_eligible",
       "candidate_routes": [
         {
+          "route_kind": "spine_canonical",
+          "source_kind": "spine-canonical",
+          "provider": "spine",
+          "connection_type": "spine_native",
+          "operation": "spine.read.support.ticket.read",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
+        {
           "route_kind": "connector",
           "source_kinds": [
             "managed",
@@ -3076,6 +3139,15 @@
           "provider": "hubspot",
           "connection_type": "hubspot",
           "operation": "crm.objects.tickets.search",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "spine_cache",
+          "source_kind": "spine-cache",
+          "provider": "spine",
+          "connection_type": "spine_native",
+          "operation": "spine.cache.support.ticket.read",
           "enabled": true,
           "activation": "instant_when_eligible"
         }
@@ -3194,7 +3266,7 @@
       "id": "crm.task.read",
       "domain": "crm",
       "name": "Read CRM tasks",
-      "description": "Read tasks and activities on a customer account from the bound CRM — used for execution read-back and reconciliation.",
+      "description": "Read tasks and activities on a customer account from the bound CRM \u2014 used for execution read-back and reconciliation.",
       "semantic_intent": "read tasks or activities on a customer account",
       "input_schema": {
         "type": "object",
@@ -3227,6 +3299,15 @@
       ],
       "activation_policy": "instant_when_eligible",
       "candidate_routes": [
+        {
+          "route_kind": "spine_canonical",
+          "source_kind": "spine-canonical",
+          "provider": "spine",
+          "connection_type": "spine_native",
+          "operation": "spine.read.crm.task.read",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
         {
           "route_kind": "mcp_pool",
           "source_kind": "host",
@@ -3262,6 +3343,15 @@
           "provider": "hubspot",
           "connection_type": "hubspot",
           "operation": "crm.objects.tasks.read",
+          "enabled": true,
+          "activation": "instant_when_eligible"
+        },
+        {
+          "route_kind": "spine_cache",
+          "source_kind": "spine-cache",
+          "provider": "spine",
+          "connection_type": "spine_native",
+          "operation": "spine.cache.crm.task.read",
           "enabled": true,
           "activation": "instant_when_eligible"
         }

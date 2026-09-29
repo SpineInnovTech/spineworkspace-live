@@ -18,7 +18,11 @@ import type { ReconciliationResult } from "./reconciliation";
 import type { Connection, ConnectionStatus } from "./contracts";
 import type { ConnectionLookup } from "./registry";
 import type { ResolutionBoundary, ResolutionBoundaryLookup } from "./resolver";
-import type { ConnectionSourceClassifier } from "./source-providers";
+import type {
+  ConnectionSourceClassifier,
+  SpineCacheLookup,
+  SpineCacheReadDescriptor,
+} from "./source-providers";
 import type { PolicySource } from "./fabric";
 import type { PolicySnapshot } from "./governance";
 import { policySnapshot } from "./governance";
@@ -334,6 +338,48 @@ export class D1ResolutionBoundaryLookup implements ResolutionBoundaryLookup {
       spineCapabilities: [],
       activationState: { resolutionPlane: plane },
     };
+  }
+}
+
+interface SpineReadCacheRow {
+  materialized_at: string;
+  complete: number;
+}
+
+/**
+ * Spine-cache read lookup backed by the `spine_read_cache` anchor on the
+ * shared edge database (migration d1/021). The anchor is stamped by whichever
+ * plane materializes the read; this lookup never fabricates freshness — an
+ * absent row (or an absent table, pre-migration) answers null so the resolver
+ * falls to the terminal rungs honestly.
+ */
+export class D1SpineCacheLookup implements SpineCacheLookup {
+  constructor(private readonly db: D1Like) {}
+
+  async resolveRead(query: {
+    tenantId: string;
+    workspaceId: string;
+    capabilityId: string;
+  }): Promise<SpineCacheReadDescriptor | null> {
+    try {
+      const row = await this.db
+        .prepare(
+          `SELECT materialized_at, complete
+             FROM spine_read_cache
+            WHERE tenant_id = ? AND workspace_id = ? AND capability_id = ?`
+        )
+        .bind(query.tenantId, query.workspaceId, query.capabilityId)
+        .first<SpineReadCacheRow>();
+      if (!row?.materialized_at) return null;
+      return {
+        handlerRef: `spine:cache:${query.capabilityId}`,
+        grantedScopes: Object.freeze(["spine:read"]),
+        asOf: row.materialized_at,
+        complete: row.complete === 1,
+      };
+    } catch {
+      return null;
+    }
   }
 }
 

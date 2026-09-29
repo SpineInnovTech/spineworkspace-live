@@ -25,9 +25,13 @@ import {
   D1IdempotencyStore,
   D1PolicySource,
   D1ResolutionBoundaryLookup,
+  D1SpineCacheLookup,
   HostCapabilitySourceProvider,
   IWNativeCapabilitySourceProvider,
   ManagedCapabilitySourceProvider,
+  RegistrySpineCanonicalLookup,
+  SpineCacheSourceProvider,
+  SpineCanonicalSourceProvider,
   createCanonicalRegistry,
   isHealthy,
   issueApprovalToken,
@@ -155,12 +159,33 @@ function fabricFor(db: D1Like, connectionsDb?: D1Like, env?: Env): CapabilityFab
   return new CapabilityFabric(registry, connections, new D1PolicySource(db), {
     providers: [
       new HostCapabilitySourceProvider(registry, hostBindings, hostRoutes),
+      // Canonical reads: the durable registry declares which semantic reads the
+      // tenant's Spine canonical plane serves — no external binding required.
+      new SpineCanonicalSourceProvider(registry, new RegistrySpineCanonicalLookup(registry)),
       new ManagedCapabilitySourceProvider(registry, connections, classifyConnection),
       new IWNativeCapabilitySourceProvider(registry, connections, classifyConnection),
+      // Cache reads: CONNECTIONS_DB is bound to integratewise-spine-cache —
+      // the designated cache plane. The d1/021 anchor stamps freshness;
+      // absent/stale anchors never resolve.
+      new SpineCacheSourceProvider(
+        registry,
+        new D1SpineCacheLookup(connectionsDb ?? db),
+        SPINE_CACHE_POLICY
+      ),
     ],
     authorizationChecker: BINDING_AUTHORIZATION,
   });
 }
+
+/**
+ * Cache-plane freshness contract (d1/021 `spine_read_cache`). A materialized
+ * read may serve resolution only while stamped within this budget and marked
+ * complete; per-call `requirements.maxStalenessMs` can tighten it.
+ */
+const SPINE_CACHE_POLICY = {
+  maxStalenessMs: 15 * 60 * 1000,
+  allowPartial: false,
+} as const;
 
 // ── Schemas ─────────────────────────────────────────────────────────────────
 

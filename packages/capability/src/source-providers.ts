@@ -346,6 +346,37 @@ export class SpineCacheSourceProvider implements CapabilitySourceProvider {
   }
 }
 
+/**
+ * Registry-driven canonical-read lookup: the durable ToolCapability catalog is
+ * the declaration of which semantic reads the tenant's canonical Spine plane
+ * serves. There is no external connection to prove — the tenant's own data
+ * plane is the authority and per-record/domain access is enforced inside the
+ * canonical reader, not at resolution.
+ *
+ * Answers only when an enabled `sourceKind: "spine-canonical"` read tool is
+ * registered for the capability; grants the union of the bound tools' scopes
+ * so BINDING_AUTHORIZATION never narrows a declared canonical read.
+ */
+export class RegistrySpineCanonicalLookup implements SpineCanonicalLookup {
+  constructor(private readonly metadata: CapabilityMetadataLookup) {}
+
+  async resolveRead(query: {
+    tenantId: string;
+    workspaceId: string;
+    capabilityId: string;
+  }): Promise<SpineReadDescriptor | null> {
+    const tools = (await this.metadata.listTools(query.capabilityId)).filter(
+      (tool) =>
+        tool.enabled && tool.riskClass === "read" && tool.sourceKind === "spine-canonical"
+    );
+    if (tools.length === 0) return null;
+    return {
+      handlerRef: `spine:canonical:${query.capabilityId}`,
+      grantedScopes: Object.freeze([...new Set(tools.flatMap((tool) => tool.scopes))]),
+    };
+  }
+}
+
 function spineReadQuery(input: ResolveCapabilityInput) {
   return {
     tenantId: input.tenantId,

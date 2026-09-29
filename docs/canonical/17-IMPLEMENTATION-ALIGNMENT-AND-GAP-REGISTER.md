@@ -724,7 +724,7 @@ is correctly denied — each host key must be re-minted with
 
 ---
 
-## G-20 · Host-first capability routing — **PARTIAL (resolver closed; two production wiring rungs open)**
+## G-20 · Host-first capability routing — **PARTIAL (resolver + spine rungs wired in composition; production evidence + Workbench/handoff unification open)**
 
 The canonical resolver now carries the full host-first source vocabulary and
 explicit terminal states. Previously `packages/capability` resolved only
@@ -760,6 +760,32 @@ absent from the resolution model entirely.
 - `ResolutionBoundaryLookup` port + `D1ResolutionBoundaryLookup` (reads
   `tenant_integrations` on the shared edge DB, `connection_registry` plane)
   wired into govern `/v1/capability/prepare` and `/v1/capabilities`.
+- `CapabilityRoute` carries `spine_plane`: spine-plane reads never dispatch
+  through Hermes — `services/hermes` rejects an approved `spine_plane` plan
+  with `spine_plane_route_not_executable` rather than coercing into a
+  provider adapter.
+
+**Live lookup surface (2026-10 wiring):**
+
+- `RegistrySpineCanonicalLookup` — the durable ToolCapability registry *is*
+  the declaration of which semantic reads the canonical plane serves
+  (enabled `spine-canonical` read tools ⇒ `handlerRef
+  spine:canonical:{capabilityId}`, granted scopes = union of tool scopes; no
+  external binding). `D1SpineCacheLookup` — reads the `spine_read_cache`
+  freshness anchor on `CONNECTIONS_DB` (`integratewise-spine-cache`,
+  migration `d1/021`); the anchor is stamped by the materializing plane —
+  absent row or absent table answers null, never fabricated freshness.
+- Govern `fabricFor` now composes the full rung:
+  `HostCapabilitySourceProvider → SpineCanonicalSourceProvider →
+  ManagedCapabilitySourceProvider → IWNativeCapabilitySourceProvider →
+  SpineCacheSourceProvider` with `SPINE_CACHE_POLICY` (15 min staleness,
+  partial coverage barred; per-call `requirements.maxStalenessMs` tightens).
+- Canonical catalog seeds `spine.*` + `spine.cache.*` read tools for
+  `crm.account.read`, `crm.opportunity.read`, `support.ticket.read`,
+  `crm.task.read`, `email.thread.read`; `capability-registry.json` declares
+  matching `spine_canonical`/`spine_cache` candidate routes;
+  `validate-capability-registry.mjs` enforces declared ⇒ bindable for both
+  kinds.
 
 **Authority invariant preserved:** resolution still answers WHERE only —
 the envelope carries no plan/decision; host `authorization_denied` remains
@@ -789,16 +815,22 @@ unchanged. Boundary veto is eligibility, not authorization.
 capabilityIds gating, expired host authorization terminal, host denial
 fail-closed, cache freshness/completeness gating, missing connection →
 `activation_required`, unknown capability → `unavailable`, and writes
-structurally barred from spine planes. 138/138 package tests, 24/24 govern
-tests; govern test envs repaired for the required `CONNECTIONS_DB` binding.
+structurally barred from spine planes. `spine-plane-lookups.test.ts` — 9
+cases against the live lookups and the real catalog: registry-declared
+canonical resolution with no external binding, cache anchored behind
+canonical and only while fresh+complete, stale anchor →
+`activation_required`, absent table/row → null, tenant isolation on the
+anchor key. Govern `durable-source-precedence` adds a live `fabricFor`
+case: a declared canonical read outranks a healthy managed connection.
 
 **Remaining rungs (why PARTIAL):**
 
-1. Production composition binds host/managed/iw-native only.
-   `SpineCanonicalSourceProvider`/`SpineCacheSourceProvider` have no live
-   lookup implementation yet — a canonical-read service surface (spine worker
-   or KV cache binding to govern) is the next wiring step, with its own
-   deployment evidence.
+1. ~~No live spine lookup implementations~~ — wired in composition on
+   `devin/backend-closure-p0`. Outstanding evidence: govern redeploy from
+   this source, `d1/021` applied to `integratewise-spine-cache`, and an
+   anchor producer (the projection/pipeline plane that stamps
+   `materialized_at`/`complete`) — until a producer exists the cache rung
+   correctly resolves nothing.
 2. Workbench (`runtime-wiring`) and handoff (`resolveHostExecutionRoutes`)
    are parallel governed fabrics — governed, plan-stamped, evidenced, but a
    second resolution implementation. Unifying them under
