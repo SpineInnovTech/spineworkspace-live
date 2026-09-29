@@ -139,8 +139,10 @@ export function AIAssistant({ open, onOpenChange }: AIAssistantProps) {
             {suggestedQuestions.map((question) => (
               <button
                 key={question}
+                type="button"
                 onClick={() => handleSuggestedQuestion(question)}
-                className="text-sm px-4 py-2 rounded-full border border-primary text-primary hover:bg-primary/10 transition-colors"
+                className="text-sm px-4 py-2 rounded-full border border-primary text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
+                aria-label={`Ask suggested question: ${question}`}
               >
                 {question}
               </button>
@@ -156,12 +158,14 @@ export function AIAssistant({ open, onOpenChange }: AIAssistantProps) {
             onKeyDown={(e) => e.key === "Enter" && handleSend()}
             className="bg-muted/50"
             disabled={isLoading}
+            aria-label="Ask me anything about your business"
           />
           <Button
             onClick={handleSend}
             size="icon"
             className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
             disabled={isLoading}
+            aria-label={isLoading ? "Sending message..." : "Send message"}
           >
             {isLoading ? (
               <Loader2 className="h-4 w-4 animate-spin" />

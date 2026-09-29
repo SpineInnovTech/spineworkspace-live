@@ -85,8 +85,9 @@ export function CognitiveTwinChat({ className }: CognitiveTwinChatProps) {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleSend()}
             className="flex-1"
+            aria-label="Ask Cognitive Twin anything"
           />
-          <Button onClick={handleSend} size="icon">
+          <Button onClick={handleSend} size="icon" aria-label="Send message">
             <Send className="h-4 w-4" />
           </Button>
         </div>
