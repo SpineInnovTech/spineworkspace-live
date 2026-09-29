@@ -208,6 +208,7 @@ function normalizeWork(row: Record<string, unknown>) {
       next_action: row.next_action,
       verification_state: row.verification_state,
       reconciliation_state: row.reconciliation_state,
+      related_entity_ids: row.related_entity_ids,
       department: row.department,
     },
     updated_at: row.updated_at,
@@ -232,12 +233,15 @@ export async function GET(request: Request) {
     );
   }
 
+  const mine = new URL(request.url).searchParams.get("mine") === "true";
   const canonicalParams = domain
     ? `?domain=${encodeURIComponent(domain)}&limit=50`
     : "?limit=50";
-  const workParams = domain
-    ? `?department=${encodeURIComponent(domain)}&limit=50`
-    : "?limit=50";
+  const workParams = mine
+    ? "?mine=true&limit=50"
+    : domain
+      ? `?department=${encodeURIComponent(domain)}&limit=50`
+      : "?limit=50";
 
   // Canonical Neon reads (kpi/signal/work) + edge reads (goals/evidence)
   const [kpisResult, signalsResult, workResult, goalsResult, evidenceResult] =

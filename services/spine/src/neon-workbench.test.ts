@@ -337,22 +337,25 @@ function createSql(db: SqliteDb) {
 
 describe("canonical read routes — projection authorization", () => {
   const captured: { query: string; params: unknown[] }[] = [];
-  let roleRows: Record<string, unknown>[] = [];
   let grantRows: Record<string, unknown>[] = [];
+  let memberRows: Record<string, unknown>[] = [];
+  let coverageRows: Record<string, unknown>[] = [];
   let dataRows: Record<string, unknown>[] = [];
 
   const app = new Hono();
   mountNeonWorkbenchRoutes(app);
   const env = { DATABASE_URL: "postgres://u:p@stub.local/db" };
-  const hdrs = (actor = "user-1") => ({
+  const hdrs = (actor = "user-1", email?: string) => ({
     "x-tenant-id": "t1",
     "x-user-id": actor,
+    ...(email ? { "x-user-email": email } : {}),
   });
 
   beforeEach(() => {
     captured.length = 0;
-    roleRows = [];
     grantRows = [];
+    memberRows = [{ id: "tu-1" }];
+    coverageRows = [];
     dataRows = [];
     vi.stubGlobal("fetch", async (_input: unknown, init: RequestInit) => {
       const { query, params } = JSON.parse(String(init.body));
@@ -371,7 +374,9 @@ describe("canonical read routes — projection authorization", () => {
           }),
           { status: 200, headers: { "Content-Type": "application/json" } }
         );
-      if (/JOIN platform\.org_roles/.test(query)) return emit(roleRows);
+      if (/INSERT INTO platform\.tenant_users/.test(query)) return emit([]);
+      if (/SELECT id FROM platform\.tenant_users/.test(query)) return emit(memberRows);
+      if (/tenant_business_domains/.test(query)) return emit(coverageRows);
       if (/user_domain_access|domain_role_access/.test(query)) return emit(grantRows);
       return emit(dataRows);
     });
@@ -397,7 +402,6 @@ describe("canonical read routes — projection authorization", () => {
   });
 
   it("fails closed on unknown projection domains (400)", async () => {
-    roleRows = [{ category: "executive" }];
     const res = await app.request(
       "/api/v1/spine/kpis?domain=bogus-domain",
       { headers: hdrs() },
@@ -408,7 +412,6 @@ describe("canonical read routes — projection authorization", () => {
   });
 
   it("fails closed on unknown department slugs (400)", async () => {
-    roleRows = [{ category: "executive" }];
     const res = await app.request(
       "/api/v1/spine/work?department=not-a-dept",
       { headers: hdrs() },
@@ -419,7 +422,6 @@ describe("canonical read routes — projection authorization", () => {
   });
 
   it("denies domains outside the actor's grants (403)", async () => {
-    roleRows = [{ category: "operational" }];
     grantRows = [{ business_domain_id: "domain-revenue" }];
     const res = await app.request(
       "/api/v1/spine/kpis?domain=Finance",
@@ -431,36 +433,100 @@ describe("canonical read routes — projection authorization", () => {
   });
 
   it("restricts unscoped reads to granted domains for non-executive actors", async () => {
-    roleRows = [{ category: "operational" }];
     grantRows = [{ business_domain_id: "domain-revenue" }];
     const res = await app.request("/api/v1/spine/kpis", { headers: hdrs() }, env);
     expect(res.status).toBe(200);
     const q = lastDataQuery();
-    expect(q.query).toContain("domain = ANY");
+    expect(q.query).toContain("LOWER(domain) = ANY");
     expect(arrayParam(q)).toEqual(
-      expect.arrayContaining(["Sales", "RevOps", "CustomerSuccess", "Marketing"])
+      expect.arrayContaining(["sales", "revops", "customersuccess", "marketing"])
     );
   });
 
-  it("executive-category actors read tenant-wide without a domain filter", async () => {
-    roleRows = [{ category: "executive" }];
+  it("unrestricted reads require unconditional grants on EVERY active domain", async () => {
+    // Coverage = one domain; the actor holds it → tenant-wide.
+    coverageRows = [{ business_domain_id: "domain-revenue" }];
+    grantRows = [{ business_domain_id: "domain-revenue" }];
     const res = await app.request("/api/v1/spine/kpis", { headers: hdrs() }, env);
     expect(res.status).toBe(200);
     expect(lastDataQuery().query).not.toContain("domain = ANY");
   });
 
+  it("partial coverage is never unrestricted (viewer-shaped grants)", async () => {
+    // Tenant activates 2 domains; actor holds only one unconditional grant —
+    // scoped read, not tenant-wide. This is the role-viewer defect class.
+    coverageRows = [
+      { business_domain_id: "domain-revenue" },
+      { business_domain_id: "domain-platform" },
+    ];
+    grantRows = [{ business_domain_id: "domain-platform" }];
+    const res = await app.request("/api/v1/spine/kpis", { headers: hdrs() }, env);
+    expect(res.status).toBe(200);
+    const q = lastDataQuery();
+    expect(q.query).toContain("LOWER(domain) = ANY");
+    expect(arrayParam(q)).toEqual(expect.arrayContaining(["platform", "engineering"]));
+    expect(arrayParam(q)).not.toContain("sales");
+  });
+
+  it("grant resolution only accepts unconditional full_read/write authority", async () => {
+    const res = await app.request("/api/v1/spine/kpis", { headers: hdrs() }, env);
+    expect(res.status).toBe(200);
+    const grantQuery = captured.find((c) =>
+      /user_domain_access|domain_role_access/.test(c.query)
+    );
+    // The SQL itself filters — partial_read and conditional grants never
+    // reach the domain set, so they can never be flattened into full reads.
+    expect(grantQuery?.query).toContain("'full_read', 'write'");
+    expect(grantQuery?.query).toContain("field_restrictions = '[]'::jsonb");
+    expect(grantQuery?.query).toContain("conditions IS NULL");
+  });
+
   it("an actor with no resolvable grants gets an empty scope, not unfiltered data", async () => {
-    roleRows = [];
+    memberRows = [];
     grantRows = [];
     const res = await app.request("/api/v1/spine/kpis", { headers: hdrs() }, env);
     expect(res.status).toBe(200);
     const q = lastDataQuery();
-    expect(q.query).toContain("domain = ANY");
+    expect(q.query).toContain("LOWER(domain) = ANY");
     expect(arrayParam(q)).toEqual([]);
   });
 
+  it("JIT-anchors the verified principal into canonical Neon membership", async () => {
+    const res = await app.request(
+      "/api/v1/spine/kpis",
+      { headers: hdrs("user-new", "new@integratewise.ai") },
+      env
+    );
+    expect(res.status).toBe(200);
+    const insert = captured.find((c) => /INSERT INTO platform\.tenant_users/.test(c.query));
+    expect(insert).toBeDefined();
+    expect(insert?.query).toContain("ON CONFLICT (tenant_id, email)");
+    expect(insert?.params).toEqual(
+      expect.arrayContaining(["t1", "user-new", "new@integratewise.ai"])
+    );
+  });
+
+  it("does not fabricate membership when no verified email claim exists", async () => {
+    const res = await app.request("/api/v1/spine/kpis", { headers: hdrs() }, env);
+    expect(res.status).toBe(200);
+    expect(captured.some((c) => /INSERT INTO platform\.tenant_users/.test(c.query))).toBe(false);
+  });
+
+  it("owner-scopes Work when mine=true (My Work)", async () => {
+    const res = await app.request(
+      "/api/v1/spine/work?mine=true",
+      { headers: hdrs("user-1") },
+      env
+    );
+    expect(res.status).toBe(200);
+    const q = lastDataQuery();
+    expect(q.query).toContain("owner_id IN");
+    expect(q.params).toEqual(expect.arrayContaining(["user-1", "tu-1"]));
+    // Owner scope replaces domain scoping — no department predicate.
+    expect(q.query).not.toContain("context_contract ->> 'department') = ANY");
+  });
+
   it("normalizes KPIDomain values to Work department slugs", async () => {
-    roleRows = [{ category: "operational" }];
     grantRows = [{ business_domain_id: "domain-revenue" }];
     const res = await app.request(
       "/api/v1/spine/work?department=CustomerSuccess",
@@ -477,7 +543,6 @@ describe("canonical read routes — projection authorization", () => {
   });
 
   it("includes signal-linked Work whose context contract lacks a department", async () => {
-    roleRows = [{ category: "operational" }];
     grantRows = [{ business_domain_id: "domain-revenue" }];
     const res = await app.request(
       "/api/v1/spine/work?department=cs",
@@ -490,21 +555,27 @@ describe("canonical read routes — projection authorization", () => {
     expect(q.query).toContain("EXISTS");
   });
 
+  it("projects related_entity_ids through the Work read", async () => {
+    const res = await app.request("/api/v1/spine/work?mine=true", { headers: hdrs() }, env);
+    expect(res.status).toBe(200);
+    expect(lastDataQuery().query).toContain("related_entity_ids");
+  });
+
   it("never selects work_records.source_system (not a canonical column)", async () => {
-    roleRows = [{ category: "executive" }];
+    coverageRows = [{ business_domain_id: "domain-revenue" }];
+    grantRows = [{ business_domain_id: "domain-revenue" }];
     const res = await app.request("/api/v1/spine/work", { headers: hdrs() }, env);
     expect(res.status).toBe(200);
     expect(lastDataQuery().query).not.toMatch(/source_system/);
   });
 
-  it("scopes live signals to the granted domain set", async () => {
-    roleRows = [{ category: "operational" }];
+  it("scopes live signals to the granted domain set, case-insensitive", async () => {
     grantRows = [{ business_domain_id: "domain-finance" }];
     const res = await app.request("/api/v1/spine/signals", { headers: hdrs() }, env);
     expect(res.status).toBe(200);
     const q = lastDataQuery();
-    expect(q.query).toContain("domain = ANY");
-    expect(arrayParam(q)).toEqual(["Finance"]);
+    expect(q.query).toContain("LOWER(domain) = ANY");
+    expect(arrayParam(q)).toEqual(["finance"]);
     expect(q.query).toContain("'active', 'acknowledged', 'investigating', 'work_created'");
   });
 });

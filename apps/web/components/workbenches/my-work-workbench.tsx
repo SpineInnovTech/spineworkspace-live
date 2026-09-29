@@ -70,14 +70,16 @@ const STATUS_META: Record<WorkStatus, { label: string; className: string }> = {
 export function MyWorkWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [filter, setFilter] = useState<"all" | WorkKind>("all");
 
-  // Live Work from the canonical Spine read — null while loading, [] on
-  // failure or an honestly empty projection. Never falls back to fixture.
+  // Live Work from the canonical Spine read — owner-scoped (mine=true).
+  // `unavailable` is distinct from empty: a degraded/failed canonical
+  // read must never render as "no work reported".
   const [liveWork, setLiveWork] = useState<WorkItem[] | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/spine/business-context")
-      .then((r) => r.json())
+    fetch("/api/spine/business-context?mine=true")
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((data: {
         businessContext?: { work?: Array<{ id?: string; name?: string; status?: string; data?: Record<string, unknown> }> };
         degraded?: boolean;
@@ -85,7 +87,13 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
       } | null) => {
         if (cancelled) return;
         const bc = data?.businessContext;
-        if (Array.isArray(bc?.work) && data?.degraded !== true) {
+        if (data?.degraded === true || !data) {
+          // Canonical read plane failed/degraded — unavailable, not empty.
+          setUnavailable(true);
+          setLiveWork([]);
+          return;
+        }
+        if (Array.isArray(bc?.work)) {
           // Canonical work_records rows — mapped through the route's
           // {id, name, status, data} envelope (data carries work_type,
           // priority, due_at, objective, owner_id, …).
@@ -96,6 +104,17 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
             const pr = String(d.priority ?? "medium");
             const dueIso = typeof d.due_at === "string" ? d.due_at : undefined;
             const dueDate = dueIso ? new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(dueIso) ? dueIso : dueIso.replace(" ", "T") + "Z") : null;
+            const related = Array.isArray(d.related_entity_ids)
+              ? d.related_entity_ids
+                  .map((e) =>
+                    typeof e === "string"
+                      ? e
+                      : e && typeof e === "object"
+                        ? String((e as Record<string, unknown>).id ?? "")
+                        : ""
+                  )
+                  .filter(Boolean)
+              : [];
             return {
               id: w.id,
               kind: /approval|review/.test(wt) || st === "waiting_approval"
@@ -116,16 +135,18 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
                 : "—",
               entity: "",
               entityType: wt,
-              linkedEntities: [],
+              linkedEntities: related.map((id) => ({ id, name: id, type: "entity" })),
             } as WorkItem;
           }));
         } else if (!cancelled) {
-          // Degraded read or absent Work — honest empty, not fixtures.
+          // Successful read, no Work rows — honest empty state.
           setLiveWork([]);
         }
       })
       .catch(() => {
-        setLiveWork((prev) => (cancelled ? prev : []));
+        if (cancelled) return;
+        setUnavailable(true);
+        setLiveWork([]);
       });
     return () => { cancelled = true; };
   }, []);
@@ -201,7 +222,11 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
         <div className="space-y-2">
           {filtered.length === 0 && (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              {liveWork === null ? "Loading work…" : "No open work reported."}
+              {liveWork === null
+                ? "Loading work…"
+                : unavailable
+                  ? "Work projection unavailable — the canonical read did not complete."
+                  : "No open work reported."}
             </p>
           )}
           {filtered.map((item) => {
@@ -260,7 +285,7 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
             );
           })}
 
-          {filtered.length === 0 && (
+          {filtered.length === 0 && workItems.length > 0 && (
             <div className="flex flex-col items-center justify-center gap-3 py-16">
               <CheckCircle2 className="h-8 w-8 text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground">No items in this category</p>

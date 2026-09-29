@@ -371,71 +371,52 @@ export function HomeIAView() {
   const activeWork = workItems.filter((w) => w.status !== "resolved").length;
 
   const renderRoleDashboard = () => {
+    // Dispatch on the resolved projection scope, not raw slugs — every
+    // alias (ops, eng, growth, finops, success, hr, it, …) lands on its
+    // canonical domain automatically; unknown slugs fail closed.
     const dashboard = (() => {
-      switch (currentSlug) {
-      case "sales":
-        return <SalesDashboard />;
-      case "cs":
-      case "customer-success":
-      case "account-success":
-        return <CSDashboard />;
-      case "marketing":
-        return <MarketingDashboard />;
-      case "finance":
-        return <FinanceDashboard />;
-      case "operations":
-      case "bizops":
-      case "businessops":
-        return <OperationsDashboard />;
-      case "engineering":
-      case "technology":
-      case "productengineering":
-        return <EngineeringDashboard />;
-      case "product":
-        return <ProductDashboard />;
-      case "admin":
-      case "administration":
-      case "it-admin":
-      case "it":
-      case "platform":
-        return <AdminDashboard />;
-      case "support":
-      case "customer-support":
-      case "revops":
-      case "rev-ops":
-      case "revenue-operations":
-      case "people":
-      case "hr":
-      case "human-resources":
-      case "legal":
-        // Canonical domains without a bespoke dashboard render the shared
-        // Spine-backed shell scoped to their domain — still fail-closed:
-        // the domain filter is enforced server-side.
-        return (
-          <DomainDashboard
-            title={`${department?.name ?? "Domain"} Operations`}
-            subtitle="Domain KPIs, live signals, and priority work."
-            domain={domain!}
-          />
-        );
-      case "founder":
-      case "strategy":
-      case "executive":
-      case "ceo":
-      case "owner":
-      case "home":
-        return <FounderDashboard />;
-      default:
-        // Unknown projection slug — fail closed, never widen to the
-        // tenant-wide executive projection.
-        return (
-          <div className="rounded-lg border border-dashed border-border/60 p-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              This work projection is not available for your access scope.
-            </p>
-          </div>
-        );
+      if (scope.kind === "tenant") return <FounderDashboard />;
+      if (scope.kind === "domain") {
+        switch (scope.domain) {
+        case "Sales":
+          return <SalesDashboard />;
+        case "CustomerSuccess":
+          return <CSDashboard />;
+        case "Marketing":
+          return <MarketingDashboard />;
+        case "Finance":
+          return <FinanceDashboard />;
+        case "Operations":
+          return <OperationsDashboard />;
+        case "Engineering":
+          return <EngineeringDashboard />;
+        case "Product":
+          return <ProductDashboard />;
+        case "Platform":
+          return <AdminDashboard />;
+        default:
+          // Canonical domains without a bespoke dashboard (Support,
+          // RevOps, People, Legal, …) render the shared Spine-backed
+          // shell scoped to their domain — still fail-closed: the
+          // domain filter is enforced server-side.
+          return (
+            <DomainDashboard
+              title={`${department?.name ?? "Domain"} Operations`}
+              subtitle="Domain KPIs, live signals, and priority work."
+              domain={scope.domain}
+            />
+          );
+        }
       }
+      // Unknown projection slug — fail closed, never widen to the
+      // tenant-wide executive projection.
+      return (
+        <div className="rounded-lg border border-dashed border-border/60 p-6 text-center">
+          <p className="text-sm text-muted-foreground">
+            This work projection is not available for your access scope.
+          </p>
+        </div>
+      );
     })();
     return (
       <DashboardSnapshotProvider

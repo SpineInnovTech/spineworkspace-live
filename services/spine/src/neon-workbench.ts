@@ -163,13 +163,17 @@ function database(env: NeonWorkbenchBindings) {
 type NeonSql = ReturnType<typeof database>;
 
 /* ── Projection authorization ───────────────────────────────────
- * Canonical read surfaces enforce Role × Domain grants server-side.
- * The actor (gateway-verified x-user-id) resolves through
- * platform.tenant_users → org_roles → user_domain_access /
+ * Canonical read surfaces enforce effective domain grants server-side.
+ * The actor (gateway-verified x-user-id, JIT-anchored into
+ * platform.tenant_users) resolves through user_domain_access /
  * domain_role_access to the business domains they may read.
- * Executive/platform role categories read tenant-wide; every other
- * actor is confined to granted domains. Unknown or unauthorized
- * projection parameters fail closed — they never widen scope.
+ *
+ * Only unconditional full_read/write grants produce read authority —
+ * a partial_read or conditional grant cannot be faithfully enforced
+ * by these readers, so it excludes the domain rather than widening it.
+ * Tenant-wide (unrestricted) reads require an unconditional grant on
+ * EVERY active business domain — role category is never shorthand for
+ * authority. Unknown or unauthorized parameters fail closed.
  */
 
 /** Canonical KPI/Signal domains — the only valid `domain` values. */
@@ -236,12 +240,46 @@ const DEPARTMENT_SLUG_DOMAIN = new Map<string, KpiDomain>(
 );
 
 interface ProjectionScope {
-  /** executive/platform role categories — tenant-wide read authority */
+  /**
+   * Tenant-wide read authority — TRUE ONLY when the actor holds an
+   * unconditional full_read/write grant on every active business domain
+   * in the tenant. Role *category* alone is never authority: seeded
+   * platform-category roles (e.g. role-viewer) carry only partial_read
+   * grants and must not escape scoping.
+   */
   unrestricted: boolean;
   /** authorized canonical domains (empty = no read authority) */
   domains: KpiDomain[];
   /** authorized Work department slugs, flattened from domains */
   departments: string[];
+  /** canonical tenant_users.id for the actor, when provisioned */
+  memberId?: string;
+}
+
+/**
+ * Anchors the gateway-verified principal in canonical Neon authority.
+ * The Gateway JIT-provisions membership into its D1 plane; the canonical
+ * read plane resolves grants through platform.tenant_users in Neon —
+ * without this bridge a valid new principal resolves to zero grants not
+ * because access was denied but because no canonical row exists yet.
+ * Identity only: this never assigns roles or domain grants.
+ */
+async function ensureCanonicalMembership(
+  sql: NeonSql,
+  tenantId: string,
+  actorId: string,
+  email?: string
+): Promise<void> {
+  // Without an email claim the NOT NULL + UNIQUE(tenant_id,email)
+  // constraint can't be satisfied — record nothing rather than
+  // fabricate an identity field. Grants then resolve empty (fail closed).
+  if (!email) return;
+  await sql`
+    INSERT INTO platform.tenant_users (tenant_id, external_user_id, email, lifecycle_state)
+    VALUES (${tenantId}, ${actorId}, ${email}, 'active')
+    ON CONFLICT (tenant_id, email)
+    DO UPDATE SET external_user_id = EXCLUDED.external_user_id
+  `;
 }
 
 async function resolveProjectionScope(
@@ -249,59 +287,68 @@ async function resolveProjectionScope(
   tenantId: string,
   actorId: string
 ): Promise<ProjectionScope> {
-  const [roleRows, grantRows] = (await Promise.all([
-    sql`
-      SELECT DISTINCT r.category
-      FROM platform.tenant_users tu
-      JOIN platform.org_roles r
-        ON r.id = tu.org_role_id
-        OR r.id IN (
-          SELECT ura.org_role_id
-          FROM platform.user_role_assignments ura
-          WHERE ura.tenant_id = tu.tenant_id
-            AND ura.user_id = tu.id
-            AND ura.revoked_at IS NULL
-        )
-      WHERE tu.tenant_id = ${tenantId}
+  // Effective authority = unconditional grants only. access_level must be
+  // full_read or write, field_restrictions must be empty, and conditions
+  // must be NULL — a partial/conditional grant can not be enforced by
+  // these readers, so its domain is excluded rather than widened.
+  const grantRows = (await sql`
+    SELECT DISTINCT g.business_domain_id
+    FROM (
+      SELECT uda.business_domain_id
+      FROM platform.user_domain_access uda
+      JOIN platform.tenant_users tu ON tu.id = uda.user_id
+      WHERE uda.tenant_id = ${tenantId}
         AND tu.external_user_id = ${actorId}
         AND tu.lifecycle_state = 'active'
-    `,
-    sql`
-      SELECT DISTINCT g.business_domain_id
-      FROM (
-        SELECT uda.business_domain_id
-        FROM platform.user_domain_access uda
-        JOIN platform.tenant_users tu ON tu.id = uda.user_id
-        WHERE uda.tenant_id = ${tenantId}
-          AND tu.external_user_id = ${actorId}
-          AND tu.lifecycle_state = 'active'
-          AND uda.access_level <> 'no_access'
-        UNION
-        SELECT dra.business_domain_id
-        FROM platform.domain_role_access dra
-        JOIN platform.tenant_users tu
-          ON tu.tenant_id = ${tenantId}
-          AND tu.external_user_id = ${actorId}
-          AND tu.lifecycle_state = 'active'
-          AND (
-            tu.org_role_id = dra.org_role_id
-            OR EXISTS (
-              SELECT 1
-              FROM platform.user_role_assignments ura
-              WHERE ura.tenant_id = tu.tenant_id
-                AND ura.user_id = tu.id
-                AND ura.org_role_id = dra.org_role_id
-                AND ura.revoked_at IS NULL
-            )
+        AND uda.access_level IN ('full_read', 'write')
+        AND uda.field_restrictions = '[]'::jsonb
+      UNION
+      SELECT dra.business_domain_id
+      FROM platform.domain_role_access dra
+      JOIN platform.tenant_users tu
+        ON tu.tenant_id = ${tenantId}
+        AND tu.external_user_id = ${actorId}
+        AND tu.lifecycle_state = 'active'
+        AND (
+          tu.org_role_id = dra.org_role_id
+          OR EXISTS (
+            SELECT 1
+            FROM platform.user_role_assignments ura
+            WHERE ura.tenant_id = tu.tenant_id
+              AND ura.user_id = tu.id
+              AND ura.org_role_id = dra.org_role_id
+              AND ura.revoked_at IS NULL
           )
-        WHERE dra.access_level <> 'no_access'
-      ) g
-    `,
-  ])) as [{ category?: string }[], { business_domain_id?: string }[]];
+        )
+      WHERE dra.access_level IN ('full_read', 'write')
+        AND dra.field_restrictions = '[]'::jsonb
+        AND dra.conditions IS NULL
+    ) g
+  `) as { business_domain_id?: string }[];
 
-  const unrestricted = roleRows.some(
-    (r: { category?: string }) => r.category === "executive" || r.category === "platform"
-  );
+  const memberRows = (await sql`
+    SELECT id FROM platform.tenant_users
+    WHERE tenant_id = ${tenantId}
+      AND external_user_id = ${actorId}
+      AND lifecycle_state = 'active'
+    LIMIT 1
+  `) as { id?: string }[];
+
+  // Tenant-wide authority = unconditional grant on EVERY active business
+  // domain the tenant has activated. tenant_business_domains is the
+  // activation ledger; when it is unpopulated the seeded global domain
+  // set is the coverage bar.
+  const activeDomainRows = (await sql`
+    SELECT business_domain_id FROM platform.tenant_business_domains
+    WHERE tenant_id = ${tenantId} AND status = 'active'
+  `) as { business_domain_id?: string }[];
+  const coverage =
+    activeDomainRows.length > 0
+      ? activeDomainRows.map((r) => r.business_domain_id)
+      : Object.keys(BUSINESS_DOMAIN_KPIS);
+  const granted = new Set(grantRows.map((g) => g.business_domain_id));
+  const unrestricted = coverage.every((d) => granted.has(d));
+
   const domainSet = new Set<KpiDomain>();
   for (const g of grantRows) {
     for (const d of BUSINESS_DOMAIN_KPIS[g.business_domain_id ?? ""] ?? []) domainSet.add(d);
@@ -309,7 +356,7 @@ async function resolveProjectionScope(
   if (unrestricted) domainSet.add("Executive");
   const domains = [...domainSet];
   const departments = [...new Set(domains.flatMap((d) => KPI_DOMAIN_DEPARTMENTS[d]))];
-  return { unrestricted, domains, departments };
+  return { unrestricted, domains, departments, memberId: memberRows[0]?.id };
 }
 
 type DomainParam =
@@ -525,6 +572,12 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
       const tenantId = requireTenant(c.req.raw);
       const actorId = requireActor(c.req.raw);
       const sql = database(c.env as NeonWorkbenchBindings);
+      await ensureCanonicalMembership(
+        sql,
+        tenantId,
+        actorId,
+        c.req.raw.headers.get("x-user-email") ?? undefined
+      );
       const scope = await resolveProjectionScope(sql, tenantId, actorId);
       const param = resolveDomainParam(c.req.query("domain")?.trim());
       if (param.kind === "invalid") {
@@ -535,7 +588,9 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
         return c.json({ error: "projection_not_authorized", domain: requested }, 403);
       }
       const limit = boundedLimit(c.req.query("limit"), 50);
-      const granted = requested ? [requested] : scope.domains;
+      // Stored domain values can arrive lowercase from producers — compare
+      // canonicalized on both sides.
+      const granted = (requested ? [requested] : scope.domains).map((d) => d.toLowerCase());
       const rows =
         scope.unrestricted && !requested
           ? await sql`
@@ -557,7 +612,7 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
             FROM spine.kpi_records
             WHERE tenant_id = ${tenantId}
               AND status_lifecycle = 'active'
-              AND domain = ANY(${granted})
+              AND LOWER(domain) = ANY(${granted})
             ORDER BY updated_at DESC
             LIMIT ${limit}
           `;
@@ -583,6 +638,12 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
       const tenantId = requireTenant(c.req.raw);
       const actorId = requireActor(c.req.raw);
       const sql = database(c.env as NeonWorkbenchBindings);
+      await ensureCanonicalMembership(
+        sql,
+        tenantId,
+        actorId,
+        c.req.raw.headers.get("x-user-email") ?? undefined
+      );
       const scope = await resolveProjectionScope(sql, tenantId, actorId);
       const param = resolveDepartmentParam(c.req.query("department")?.trim());
       if (param.kind === "invalid") {
@@ -593,16 +654,37 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
         return c.json({ error: "projection_not_authorized", domain: requested }, 403);
       }
       const limit = boundedLimit(c.req.query("limit"), 50);
-      const grantedDomains = requested ? [requested] : scope.domains;
+      const mine = c.req.query("mine") === "true";
+      const grantedDomains = (requested ? [requested] : scope.domains).map((d) =>
+        d.toLowerCase()
+      );
       const grantedDepartments = requested
         ? [...KPI_DOMAIN_DEPARTMENTS[requested]]
         : scope.departments;
-      const rows =
-        scope.unrestricted && !requested
+      // owner_id may carry the actor's external id or the canonical
+      // tenant_users.id — match both.
+      const memberId = scope.memberId ?? actorId;
+      const rows = mine
+        ? await sql`
+            SELECT w.work_id, w.work_type, w.title, w.objective, w.status, w.priority,
+                   w.due_at, w.owner_id, w.current_holder, w.handoff_state, w.next_action,
+                   w.verification_state, w.reconciliation_state, w.related_entity_ids,
+                   w.context_contract ->> 'department' AS department, w.updated_at
+            FROM spine.work_records w
+            WHERE w.tenant_id = ${tenantId}
+              AND w.status NOT IN ('completed', 'verified', 'cancelled')
+              AND w.owner_id IN (${actorId}, ${memberId})
+            ORDER BY CASE w.priority
+                       WHEN 'urgent' THEN 0 WHEN 'high' THEN 1
+                       WHEN 'medium' THEN 2 ELSE 3 END,
+                     w.due_at ASC NULLS LAST
+            LIMIT ${limit}
+          `
+        : scope.unrestricted && !requested
           ? await sql`
             SELECT work_id, work_type, title, objective, status, priority, due_at,
                    owner_id, current_holder, handoff_state, next_action,
-                   verification_state, reconciliation_state,
+                   verification_state, reconciliation_state, related_entity_ids,
                    context_contract ->> 'department' AS department, updated_at
             FROM spine.work_records w
             WHERE tenant_id = ${tenantId}
@@ -616,7 +698,7 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
           : await sql`
             SELECT w.work_id, w.work_type, w.title, w.objective, w.status, w.priority,
                    w.due_at, w.owner_id, w.current_holder, w.handoff_state, w.next_action,
-                   w.verification_state, w.reconciliation_state,
+                   w.verification_state, w.reconciliation_state, w.related_entity_ids,
                    w.context_contract ->> 'department' AS department, w.updated_at
             FROM spine.work_records w
             WHERE w.tenant_id = ${tenantId}
@@ -629,7 +711,7 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
                   JOIN spine.signal_records s
                     ON s.signal_id = l.signal_id AND s.tenant_id = l.tenant_id
                   WHERE l.work_id = w.work_id
-                    AND s.domain = ANY(${grantedDomains})
+                    AND LOWER(s.domain) = ANY(${grantedDomains})
                 )
               )
             ORDER BY CASE w.priority
@@ -657,6 +739,12 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
       const tenantId = requireTenant(c.req.raw);
       const actorId = requireActor(c.req.raw);
       const sql = database(c.env as NeonWorkbenchBindings);
+      await ensureCanonicalMembership(
+        sql,
+        tenantId,
+        actorId,
+        c.req.raw.headers.get("x-user-email") ?? undefined
+      );
       const scope = await resolveProjectionScope(sql, tenantId, actorId);
       const param = resolveDomainParam(c.req.query("domain")?.trim());
       if (param.kind === "invalid") {
@@ -667,7 +755,7 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
         return c.json({ error: "projection_not_authorized", domain: requested }, 403);
       }
       const limit = boundedLimit(c.req.query("limit"), 50);
-      const granted = requested ? [requested] : scope.domains;
+      const granted = (requested ? [requested] : scope.domains).map((d) => d.toLowerCase());
       const rows =
         scope.unrestricted && !requested
           ? await sql`
@@ -694,7 +782,7 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
             FROM spine.signal_records
             WHERE tenant_id = ${tenantId}
               AND status IN ('active', 'acknowledged', 'investigating', 'work_created')
-              AND domain = ANY(${granted})
+              AND LOWER(domain) = ANY(${granted})
             ORDER BY CASE severity
                        WHEN 'critical' THEN 0 WHEN 'high' THEN 1
                        WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,
