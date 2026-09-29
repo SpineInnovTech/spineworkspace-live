@@ -20,7 +20,7 @@
  * signals, work, or Twin responses.
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Target,
   TrendingUp,
@@ -262,7 +262,11 @@ export function HomeIAView() {
     setRawContext({ kpis: [], signals: [], work: [], connected: false, domain });
     // Reset the Twin conversation for the new projection — the greeting
     // effect refuses to reseed while messages exist, so a stale prior-
-    // department thread (and any in-flight reply) must be dropped here.
+    // department thread must be dropped here. Abort any in-flight Twin
+    // request too: its completion would otherwise append a prior-domain
+    // answer into the freshly seeded thread.
+    twinAbort.current?.abort();
+    twinAbort.current = null;
     setMessages([]);
     setIsProcessing(false);
     if (scope.kind === "unknown") {
@@ -318,6 +322,9 @@ export function HomeIAView() {
   const [messages, setMessages] = useState<
     Array<{ role: "user" | "assistant"; content: string; timestamp: string }>
   >([]);
+  // In-flight /api/twin request — aborted when the projection switches so
+  // a prior-domain reply can never land in the new thread.
+  const twinAbort = useRef<AbortController | null>(null);
 
   // Seed the Twin greeting from the real projection once it resolves.
   useEffect(() => {
@@ -340,13 +347,20 @@ export function HomeIAView() {
     setMessages((prev) => [...prev, { role: "user", content: userMsg, timestamp: "Just now" }]);
     setPromptInput("");
     setIsProcessing(true);
+    const controller = new AbortController();
+    twinAbort.current = controller;
     try {
       const res = await fetch("/api/twin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "ask", prompt: userMsg }),
+        signal: controller.signal,
       });
       const body = (await res.json().catch(() => null)) as { response?: string } | null;
+      // Projection switched mid-flight — the domain effect aborted this
+      // request; discard the reply rather than appending it to the new
+      // domain's thread.
+      if (controller.signal.aborted) return;
       setMessages((prev) => [
         ...prev,
         {
@@ -359,6 +373,7 @@ export function HomeIAView() {
         },
       ]);
     } catch {
+      if (controller.signal.aborted) return;
       setMessages((prev) => [
         ...prev,
         {
@@ -368,7 +383,7 @@ export function HomeIAView() {
         },
       ]);
     } finally {
-      setIsProcessing(false);
+      if (!controller.signal.aborted) setIsProcessing(false);
     }
   };
 
