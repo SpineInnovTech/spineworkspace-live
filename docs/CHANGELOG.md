@@ -24,6 +24,28 @@ architecture decisions
 
 ### Added
 
+- **[SPINE-EXEC / SPINE-VERIFY]** Execution outcomes now land on the
+  shared `outcome_events` substrate for the Workbench capability path:
+  every approved-plan execution records `package_id` = the plan, reported
+  `status` (success|failure), `source = workbench_capability`, an
+  idempotency key scoped to the run, and `evidence_json` carrying the
+  expected effect (capability, provider, config key, method, endpoint,
+  target entity) plus the provider result reference — never the request
+  payload or provider response body. `verified_at` stays NULL: provider
+  acknowledgement is reported status, not verified completion — the same
+  F3 invariant the host-execution reconcile loop holds. One verifier can
+  now cover both execution paths. A dormant `executeApprovedPlan`/
+  `CapabilityExecutionPlan` import was removed.
+  - Proof: `npx vitest run` (services/gateway) — 294/295 pass incl. 2 new
+    tests (success records outcome with expected-effect evidence and NULL
+    verified_at; provider failure records failure outcome with sanitized
+    error class, no provider body). `npx tsc --noEmit` clean.
+  - Boundary: no verifier consumes the rows yet — `verified_at` is never
+    set anywhere in the codebase; the verify leg remains to be built.
+    `outcome_events.package_id` formally references `handoff_packages`
+    (unenforced in SQLite) and now also carries capability plan ids.
+  - Trace: SPINE-EXEC → SPINE-VERIFY → SPINE-WORK.
+
 - **[SPINE-AUTH / SPINE-CAP / SPINE-ECO]** One Access resolution boundary:
   the authority grant now optionally carries `oneAccess` — confirmed
   connections, per-connection connector projections (status, reporting

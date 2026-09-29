@@ -23,7 +23,6 @@ import {
   type RuntimeProviderRegistryEntry,
 } from "./runtime-wiring";
 import { createNangoClient, NangoClient } from "./lib/nango-client";
-import { executeApprovedPlan, type CapabilityExecutionPlan } from "./internal/capability-execution";
 import { z } from "zod";
 
 export interface WorkbenchCapabilityEnv {
@@ -849,6 +848,67 @@ async function completeActionRun(
   }
 }
 
+/**
+ * Record the execution on the shared outcome substrate. Provider
+ * acknowledgement lands as reported status only — `verified_at` stays NULL
+ * until an independent source read-back confirms the expected effect. This is
+ * the same `outcome_events` surface the host-execution reconcile loop uses,
+ * so one verifier can cover both execution paths.
+ *
+ * evidence_json carries only what a verifier needs to re-observe the effect:
+ * the plan identity, expected target, and the provider result reference —
+ * never the request payload or provider response body.
+ */
+async function recordExecutionOutcome(
+  db: D1Database,
+  input: {
+    tenantId: string;
+    planId: string;
+    runId: string;
+    execution: CapabilityPlanExecution;
+    status: "success" | "failure";
+    reference?: Record<string, unknown>;
+    errorClass?: string;
+  }
+): Promise<void> {
+  try {
+    const now = new Date().toISOString();
+    await db
+      .prepare(
+        `INSERT INTO outcome_events
+           (id, package_id, status, evidence_json, source, idempotency_key, occurred_at, received_at, verified_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)`
+      )
+      .bind(
+        `woe_${crypto.randomUUID()}`,
+        input.planId,
+        input.status,
+        JSON.stringify({
+          run_id: input.runId,
+          expected_effect: {
+            capability_id: input.execution.capabilityId,
+            provider: input.execution.provider,
+            provider_config_key: input.execution.providerConfigKey,
+            method: input.execution.request.method,
+            endpoint: input.execution.request.endpoint,
+            entity_type: input.execution.activeContext.entityType,
+            entity_id: input.execution.activeContext.entityId,
+          },
+          result_reference: input.reference || null,
+          error_class: input.errorClass || null,
+        }),
+        "workbench_capability",
+        `capability-execution:${input.runId}`,
+        now,
+        now
+      )
+      .run();
+  } catch {
+    // Outcome recording is best-effort; the proposal/run rows remain the
+    // primary execution ledger.
+  }
+}
+
 function canApprove(role: string): boolean {
   return !["viewer", "read_only", "readonly"].includes(role.trim().toLowerCase());
 }
@@ -1216,6 +1276,14 @@ async function approvePlan(
         throw new Error("Execution state could not be persisted");
       }
       await completeActionRun(env.DB, runId, "success", reference);
+      await recordExecutionOutcome(env.DB, {
+        tenantId: actor.tenantId,
+        planId,
+        runId,
+        execution,
+        status: "success",
+        reference,
+      });
       await appendAudit(env.DB, actor, "workbench_capability.executed", planId, {
         capabilityId: execution.capabilityId,
         provider: execution.provider,
@@ -1228,6 +1296,14 @@ async function approvePlan(
       });
     } catch (error) {
       await completeActionRun(env.DB, runId, "failed", undefined, "Provider execution failed");
+      await recordExecutionOutcome(env.DB, {
+        tenantId: actor.tenantId,
+        planId,
+        runId,
+        execution,
+        status: "failure",
+        errorClass: "provider_execution_failed",
+      });
       await appendAudit(env.DB, actor, "workbench_capability.execution_failed", planId, {
         capabilityId: execution.capabilityId,
         provider: execution.provider,
