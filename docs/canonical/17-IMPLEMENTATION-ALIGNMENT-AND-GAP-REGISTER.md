@@ -778,9 +778,18 @@ is correctly denied — each host key must be re-minted with
   formatting-sensitive. Hardening: emit a machine-readable catalog
   artifact (e.g. generated `tool-catalog.json`) at build time and have
   the validator consume that instead of parsing TypeScript source.
-- **~~Fixture-driven role dashboards~~ — CLOSED.** `apps/web/components/
-  workbench/dashboards.tsx` now consumes `/api/spine/business-context`
-  through a shared `useContextDashboard` projection hook; KPI, signal, and
-  work sections render Spine-reported entities with honest empty/loading
-  states when Spine is not reporting. The fabricated "Twin Continuity"
-  badge was replaced by a truthful Spine-connection indicator.
+- **~~Fixture-driven role dashboards~~ — CLOSED via canonical read
+  plane.** `apps/web/components/workbench/dashboards.tsx` renders the
+  authorized Business Context projection end-to-end: canonical Neon
+  readers (`GET /api/v1/spine/{kpis,signals,work}` → `spine.kpi_records /
+  spine.signal_records / spine.work_records`) → `/api/spine/business-
+  context` (server-side `?domain=` scope; canonical failure → `degraded`
+  honest empty, never a silent wrong-plane substitution) → one shared
+  snapshot (HomeIAView provides its single fetch to the mounted dashboard
+  via `DashboardSnapshotProvider`) → canonical field mapping (KPI
+  `direction` governs health coloring, `previous_value` drives change,
+  absent values are skipped not relabeled; signals filtered to live
+  lifecycle with top-level severity; work ordered by canonical priority
+  with real `due_at`). The fabricated "Twin Continuity" badge became a
+  truthful Spine-connection indicator; the dead "+ New Opportunity" CTA
+  was removed.

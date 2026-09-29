@@ -331,6 +331,150 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
     }
   });
 
+  /**
+   * Canonical KPI records — tenant-wide list for the Business Context
+   * projection. Reads spine.kpi_records (the canonical write plane for
+   * KPICanonicalWriter), optionally scoped to a KPIDomain.
+   */
+  app.get("/api/v1/spine/kpis", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      const limit = boundedLimit(c.req.query("limit"), 50);
+      const domain = c.req.query("domain")?.trim();
+      const rows = domain
+        ? await sql`
+            SELECT kpi_id, metric_name, metric_key, domain, value, normalized_value,
+                   unit, currency, target_value, target_type, previous_value, trend,
+                   direction, status, period, last_calculated_at, freshness_at,
+                   source_system, updated_at
+            FROM spine.kpi_records
+            WHERE tenant_id = ${tenantId}
+              AND status_lifecycle = 'active'
+              AND LOWER(domain) = LOWER(${domain})
+            ORDER BY updated_at DESC
+            LIMIT ${limit}
+          `
+        : await sql`
+            SELECT kpi_id, metric_name, metric_key, domain, value, normalized_value,
+                   unit, currency, target_value, target_type, previous_value, trend,
+                   direction, status, period, last_calculated_at, freshness_at,
+                   source_system, updated_at
+            FROM spine.kpi_records
+            WHERE tenant_id = ${tenantId}
+              AND status_lifecycle = 'active'
+            ORDER BY updated_at DESC
+            LIMIT ${limit}
+          `;
+      return c.json({ data: rows, tenant_id: tenantId, count: rows.length });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status as any);
+    }
+  });
+
+  /**
+   * Canonical Work records — non-terminal Work for the Business Context
+   * projection, ordered by canonical priority then due_at. Optional
+   * department scope resolves through the Work context contract.
+   */
+  app.get("/api/v1/spine/work", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      const limit = boundedLimit(c.req.query("limit"), 50);
+      const department = c.req.query("department")?.trim();
+      const rows = department
+        ? await sql`
+            SELECT work_id, work_type, title, objective, status, priority, due_at,
+                   owner_id, current_holder, handoff_state, next_action,
+                   verification_state, reconciliation_state,
+                   context_contract ->> 'department' AS department,
+                   source_system, updated_at
+            FROM spine.work_records
+            WHERE tenant_id = ${tenantId}
+              AND status NOT IN ('completed', 'verified', 'cancelled')
+              AND LOWER(context_contract ->> 'department') = LOWER(${department})
+            ORDER BY CASE priority
+                       WHEN 'urgent' THEN 0 WHEN 'high' THEN 1
+                       WHEN 'medium' THEN 2 ELSE 3 END,
+                     due_at ASC NULLS LAST
+            LIMIT ${limit}
+          `
+        : await sql`
+            SELECT work_id, work_type, title, objective, status, priority, due_at,
+                   owner_id, current_holder, handoff_state, next_action,
+                   verification_state, reconciliation_state,
+                   context_contract ->> 'department' AS department,
+                   source_system, updated_at
+            FROM spine.work_records
+            WHERE tenant_id = ${tenantId}
+              AND status NOT IN ('completed', 'verified', 'cancelled')
+            ORDER BY CASE priority
+                       WHEN 'urgent' THEN 0 WHEN 'high' THEN 1
+                       WHEN 'medium' THEN 2 ELSE 3 END,
+                     due_at ASC NULLS LAST
+            LIMIT ${limit}
+          `;
+      return c.json({ data: rows, tenant_id: tenantId, count: rows.length });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status as any);
+    }
+  });
+
+  /**
+   * Canonical Signal records — live-lifecycle Signals for the Business
+   * Context projection (active / acknowledged / investigating /
+   * work_created; resolved and dismissed are terminal and excluded).
+   * Top-level severity is canonical — never buried in payload. Optional
+   * domain scope matches signal_records.domain.
+   */
+  app.get("/api/v1/spine/signals", async (c) => {
+    try {
+      const tenantId = requireTenant(c.req.raw);
+      const sql = database(c.env as NeonWorkbenchBindings);
+      const limit = boundedLimit(c.req.query("limit"), 50);
+      const domain = c.req.query("domain")?.trim();
+      const rows = domain
+        ? await sql`
+            SELECT signal_id, signal_type, domain, severity, priority, status,
+                   direction, current_value, baseline_value, delta, delta_percent,
+                   entity_id, entity_type, evidence, recommended_work,
+                   source_kpi_id, resolution, resolved_at, first_seen_at,
+                   last_seen_at, metadata, updated_at
+            FROM spine.signal_records
+            WHERE tenant_id = ${tenantId}
+              AND status IN ('active', 'acknowledged', 'investigating', 'work_created')
+              AND LOWER(domain) = LOWER(${domain})
+            ORDER BY CASE severity
+                       WHEN 'critical' THEN 0 WHEN 'high' THEN 1
+                       WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,
+                     last_seen_at DESC NULLS LAST
+            LIMIT ${limit}
+          `
+        : await sql`
+            SELECT signal_id, signal_type, domain, severity, priority, status,
+                   direction, current_value, baseline_value, delta, delta_percent,
+                   entity_id, entity_type, evidence, recommended_work,
+                   source_kpi_id, resolution, resolved_at, first_seen_at,
+                   last_seen_at, metadata, updated_at
+            FROM spine.signal_records
+            WHERE tenant_id = ${tenantId}
+              AND status IN ('active', 'acknowledged', 'investigating', 'work_created')
+            ORDER BY CASE severity
+                       WHEN 'critical' THEN 0 WHEN 'high' THEN 1
+                       WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,
+                     last_seen_at DESC NULLS LAST
+            LIMIT ${limit}
+          `;
+      return c.json({ data: rows, tenant_id: tenantId, count: rows.length });
+    } catch (error) {
+      const response = serviceError(error);
+      return c.json(response.body, response.status as any);
+    }
+  });
+
   /** Operational Views (projected typed fields for emails, chats, deals, invoices, meetings, accounts, tasks) */
   app.get("/api/v1/spine/operational/:view", async (c) => {
     try {

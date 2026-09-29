@@ -168,7 +168,7 @@ const STATUS_META: Record<WorkStatus, { label: string; className: string }> = {
   waiting: { label: "Waiting", className: "bg-amber-500/15 text-amber-400" },
 };
 
-export function MyWorkWorkbench({ destination }: { destination: ProjectionDestination }) {
+export function MyWorkWorkbench({ destination: _destination }: { destination: ProjectionDestination }) {
   const [filter, setFilter] = useState<"all" | WorkKind>("all");
 
   // Live Work from Spine Tools
@@ -178,11 +178,45 @@ export function MyWorkWorkbench({ destination }: { destination: ProjectionDestin
     let cancelled = false;
     fetch("/api/spine/business-context")
       .then((r) => r.json())
-      .then((data: any) => {
+      .then((data: {
+        businessContext?: { work?: Array<{ id?: string; name?: string; status?: string; data?: Record<string, unknown> }> };
+        source?: string;
+      } | null) => {
         if (cancelled) return;
-        const bc = data.businessContext;
-        if (bc?.work?.length && data.source === "spine") {
-          setLiveWork(bc.work);
+        const bc = data?.businessContext;
+        if (bc?.work?.length && data?.source === "spine") {
+          // Canonical work_records rows — mapped through the route's
+          // {id, name, status, data} envelope (data carries work_type,
+          // priority, due_at, objective, owner_id, …).
+          setLiveWork(bc.work.map((w: { id?: string; name?: string; status?: string; data?: Record<string, unknown> }) => {
+            const d = w.data ?? {};
+            const wt = String(d.work_type ?? "");
+            const st = String(d.status ?? w.status ?? "");
+            const pr = String(d.priority ?? "medium");
+            const dueIso = typeof d.due_at === "string" ? d.due_at : undefined;
+            const dueDate = dueIso ? new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(dueIso) ? dueIso : dueIso.replace(" ", "T") + "Z") : null;
+            return {
+              id: w.id,
+              kind: /approval|review/.test(wt) || st === "waiting_approval"
+                ? "approval"
+                : wt === "deadline" || /renewal|milestone/.test(wt)
+                  ? "deadline"
+                  : "task",
+              title: w.name ?? "Work",
+              description: d.objective ?? d.next_action ?? "",
+              priority: pr === "urgent" ? "critical" : (["high", "medium", "low"].includes(pr) ? pr : "medium"),
+              status: st === "in_progress" ? "in_progress"
+                : st === "blocked" ? "blocked"
+                : st.startsWith("waiting") ? "waiting"
+                : "todo",
+              due: dueDate && !Number.isNaN(dueDate.getTime())
+                ? dueDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+                : "—",
+              entity: "",
+              entityType: wt,
+              linkedEntities: [],
+            } as WorkItem;
+          }));
         }
       })
       .catch(() => {});

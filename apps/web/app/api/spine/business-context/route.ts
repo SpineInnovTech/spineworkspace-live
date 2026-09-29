@@ -1,18 +1,27 @@
 /**
- * Business Context API — GET /api/spine/business-context
+ * Business Context API — GET /api/spine/business-context?domain=<KPIDomain>
  *
- * Returns the Business Context projection for the authenticated user's
- * workspace. Calls the gateway's Spine Tools (get_goals, get_kpis,
- * get_signals, get_work) and assembles the canonical hierarchy:
+ * Returns the authorized Business Context projection for the
+ * authenticated user's workspace.
  *
- *   WHAT MATTERS → Goals/Objectives/Priorities
- *   WHY IT MATTERS → KPIs/Targets/Impact
- *   CURRENT STATE → Canonical business state
- *   ATTENTION → Signals/Risks/Deviations
- *   WORK → Active work items
+ * Read planes (canonical authority order):
+ *   - KPIs / Signals / Work  → canonical Neon tables via the Spine service
+ *     (`/api/v1/spine/kpis|signals|work` — spine.kpi_records,
+ *     spine.signal_records, spine.work_records). This is the plane the
+ *     canonical writers (KPICanonicalWriter / WorkCanonicalWriter /
+ *     signal chain) persist to. Rows are normalized into the
+ *     {id, name, status, data, updated_at} envelope with canonical fields
+ *     preserved inside `data` (direction, unit, severity, priority,
+ *     due_at, department, …).
+ *   - Goals / Evidence       → D1 edge entity store via Spine Tools
+ *     (get_goals / get_evidence) — that is their authoritative plane.
  *
- * When the gateway is not available (preview/dev mode), returns honest
- * empty state — never fabricated data.
+ * Optional `domain` scopes KPI and Signal reads server-side (canonical
+ * domain column) and Work reads through context_contract.department.
+ *
+ * If a canonical read fails, the response carries `degraded: true` and
+ * the affected array stays empty — the wrong read plane is never
+ * silently substituted. Absent data renders honest empty states.
  */
 
 import { NextResponse } from "next/server";
@@ -51,24 +60,163 @@ async function callSpineTool(
   }
 }
 
+interface CanonicalReadResult {
+  rows: Record<string, unknown>[];
+  ok: boolean;
+}
+
+/** Canonical Neon read through the gateway → spine service boundary. */
+async function callSpineRead(
+  path: string,
+  sessionToken?: string
+): Promise<CanonicalReadResult> {
+  const origin = gatewayOrigin();
+  try {
+    const res = await fetch(`${origin}${path}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        ...(sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {}),
+      },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return { rows: [], ok: false };
+    const body = (await res.json()) as { data?: unknown };
+    return { rows: Array.isArray(body.data) ? (body.data as Record<string, unknown>[]) : [], ok: true };
+  } catch {
+    return { rows: [], ok: false };
+  }
+}
+
+/* ── Canonical row → envelope normalization ───────────────────────── */
+
+function str(v: unknown): string | undefined {
+  if (typeof v === "string" && v) return v;
+  if (typeof v === "number" && Number.isFinite(v)) return String(v);
+  return undefined;
+}
+
+function normalizeKpi(row: Record<string, unknown>) {
+  return {
+    id: str(row.kpi_id) ?? str(row.id),
+    name: str(row.metric_name) ?? str(row.metric_key) ?? "KPI",
+    status: str(row.status),
+    data: {
+      metric_key: row.metric_key,
+      domain: row.domain,
+      value: row.value,
+      current_value: row.value, // legacy consumer alias
+      normalized_value: row.normalized_value,
+      unit: row.unit,
+      currency: row.currency,
+      target: row.target_value, // legacy consumer alias
+      target_value: row.target_value,
+      target_type: row.target_type,
+      previous_value: row.previous_value,
+      trend: row.trend,
+      direction: row.direction, // higher_is_better | lower_is_better | target_range
+      status: row.status, // on_track | at_risk | breached | achieved | unknown
+      period: row.period,
+      last_calculated_at: row.last_calculated_at,
+      freshness_at: row.freshness_at,
+      source_system: row.source_system,
+    },
+    updated_at: row.updated_at,
+  };
+}
+
+function humanize(key: string): string {
+  return key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function normalizeSignal(row: Record<string, unknown>) {
+  const meta = (row.metadata ?? {}) as Record<string, unknown>;
+  const signalType = str(row.signal_type) ?? "signal";
+  const delta = str(row.delta_percent);
+  return {
+    id: str(row.signal_id) ?? str(row.id),
+    name: str(meta.title) ?? humanize(signalType),
+    status: str(row.status), // active | acknowledged | investigating | work_created
+    data: {
+      signal_type: signalType,
+      severity: row.severity, // critical | high | medium | low | info (canonical, top-level)
+      priority: row.priority,
+      domain: row.domain,
+      direction: row.direction,
+      current_value: row.current_value,
+      baseline_value: row.baseline_value,
+      delta: row.delta,
+      delta_percent: row.delta_percent,
+      description:
+        str(meta.explanation) ??
+        str(meta.summary) ??
+        (delta ? `${humanize(signalType)} — moved ${delta}% from baseline` : humanize(signalType)),
+      entity_id: row.entity_id,
+      entity_type: row.entity_type,
+      evidence: row.evidence,
+      recommended_work: row.recommended_work,
+      source_kpi_id: row.source_kpi_id,
+      resolution: row.resolution,
+      resolved_at: row.resolved_at,
+      first_seen_at: row.first_seen_at,
+      last_seen_at: row.last_seen_at,
+    },
+    updated_at: row.last_seen_at ?? row.updated_at,
+  };
+}
+
+function normalizeWork(row: Record<string, unknown>) {
+  return {
+    id: str(row.work_id) ?? str(row.id),
+    name: str(row.title) ?? "Work",
+    status: str(row.status), // draft|ready|in_progress|waiting_approval|waiting_input|blocked
+    data: {
+      work_type: row.work_type,
+      objective: row.objective,
+      status: row.status,
+      priority: row.priority, // urgent | high | medium | low
+      due_at: row.due_at,
+      due_date: row.due_at, // legacy consumer alias
+      owner_id: row.owner_id,
+      owner: row.owner_id, // legacy consumer alias
+      description: row.objective, // legacy consumer alias
+      current_holder: row.current_holder,
+      handoff_state: row.handoff_state,
+      next_action: row.next_action,
+      verification_state: row.verification_state,
+      reconciliation_state: row.reconciliation_state,
+      department: row.department,
+      source_system: row.source_system,
+    },
+    updated_at: row.updated_at,
+  };
+}
+
 export async function GET(request: Request) {
   const cookieHeader = request.headers.get("cookie") ?? "";
   const sessionToken =
     cookieHeader.match(/iw_session=([^;]+)/)?.[1] ??
     cookieHeader.match(/DS=([^;]+)/)?.[1] ??
     undefined;
+  const domain = new URL(request.url).searchParams.get("domain")?.trim() || undefined;
 
-  // Call all 5 Business Context Spine Tools in parallel
-  const [goalsResult, kpisResult, signalsResult, workResult, evidenceResult] =
+  const canonicalParams = domain
+    ? `?domain=${encodeURIComponent(domain)}&limit=50`
+    : "?limit=50";
+  const workParams = domain
+    ? `?department=${encodeURIComponent(domain)}&limit=50`
+    : "?limit=50";
+
+  // Canonical Neon reads (kpi/signal/work) + edge reads (goals/evidence)
+  const [kpisResult, signalsResult, workResult, goalsResult, evidenceResult] =
     await Promise.all([
+      callSpineRead(`/api/v1/spine/kpis${canonicalParams}`, sessionToken),
+      callSpineRead(`/api/v1/spine/signals${canonicalParams}`, sessionToken),
+      callSpineRead(`/api/v1/spine/work${workParams}`, sessionToken),
       callSpineTool("get_goals", { limit: 10 }, sessionToken),
-      callSpineTool("get_kpis", { limit: 10 }, sessionToken),
-      callSpineTool("get_signals", { status: "all", limit: 10 }, sessionToken),
-      callSpineTool("get_work", { status: "active", limit: 10 }, sessionToken),
       callSpineTool("get_evidence", { limit: 5 }, sessionToken),
     ]);
 
-  // Extract data from tool results (MCP response format)
   const extractItems = (result: unknown, key: string): unknown[] => {
     if (!result || typeof result !== "object") return [];
     const r = result as Record<string, unknown>;
@@ -80,26 +228,26 @@ export async function GET(request: Request) {
           const parsed = JSON.parse((block as { text: string }).text);
           if (Array.isArray(parsed[key])) return parsed[key];
           if (Array.isArray(parsed.items)) return parsed.items;
-        } catch {}
+        } catch {
+          // malformed tool payload — skip block
+        }
       }
     }
     return [];
   };
 
   const goals = extractItems(goalsResult, "goals");
-  const kpis = extractItems(kpisResult, "kpis");
-  const signals = extractItems(signalsResult, "signals");
-  const work = extractItems(workResult, "work");
   const evidence = extractItems(evidenceResult, "evidence");
 
+  const kpis = kpisResult.rows.map(normalizeKpi);
+  const signals = signalsResult.rows.map(normalizeSignal);
+  const work = workResult.rows.map(normalizeWork);
+  const degraded = !kpisResult.ok || !signalsResult.ok || !workResult.ok;
+
+  const total = goals.length + kpis.length + signals.length + work.length + evidence.length;
+
   return NextResponse.json({
-    businessContext: {
-      goals,
-      kpis,
-      signals,
-      work,
-      evidence,
-    },
+    businessContext: { goals, kpis, signals, work, evidence },
     counts: {
       goals: goals.length,
       kpis: kpis.length,
@@ -107,10 +255,20 @@ export async function GET(request: Request) {
       work: work.length,
       evidence: evidence.length,
     },
-    source: goals.length > 0 ? "spine" : "empty",
-    note:
-      goals.length > 0
-        ? "Live data from Spine"
-        : "Gateway not available or no data — showing honest empty state",
+    source: total > 0 ? "spine" : "empty",
+    degraded,
+    domain: domain ?? null,
+    read_planes: {
+      kpis: "canonical",
+      signals: "canonical",
+      work: "canonical",
+      goals: "edge",
+      evidence: "edge",
+    },
+    note: degraded
+      ? "Canonical read plane unavailable — honest empty state, no fallback substitution"
+      : total > 0
+        ? "Live data from canonical Spine"
+        : "No Business Context reported — honest empty state",
   });
 }

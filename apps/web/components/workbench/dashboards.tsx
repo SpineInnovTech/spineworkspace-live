@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 interface KpiMetric {
+  id: string;
   label: string;
   value: string;
   target?: string;
@@ -37,31 +38,102 @@ interface PriorityTask {
   assignedTo?: string;
 }
 
-interface SpineEntity {
-  id: string;
+interface SpineItem {
+  id?: string;
   name?: string;
   status?: string;
   data?: Record<string, unknown>;
   updated_at?: string;
 }
 
-interface SpineSignal {
-  id: string;
-  signal_type?: string;
-  payload?: Record<string, unknown>;
-  created_at?: string;
+export interface BusinessContextSnapshot {
+  kpis: SpineItem[];
+  signals: SpineItem[];
+  work: SpineItem[];
+  /** canonical read plane answered; false = degraded (never substituted) */
+  connected: boolean;
+  loading: boolean;
 }
 
-function relativeTime(iso?: string): string {
-  if (!iso) return "";
-  const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return "";
-  const mins = Math.max(0, Math.floor((Date.now() - then) / 60000));
+/**
+ * Shared snapshot context. HomeIAView already fetches the Business Context
+ * projection for its overview sections — it provides the same response here
+ * so the mounted role dashboard reuses one fetch instead of issuing a
+ * second request (and a second set of upstream reads).
+ */
+const DashboardSnapshotContext = createContext<BusinessContextSnapshot | null>(null);
+
+export function DashboardSnapshotProvider({
+  value,
+  children,
+}: {
+  value: BusinessContextSnapshot;
+  children: React.ReactNode;
+}) {
+  return (
+    <DashboardSnapshotContext.Provider value={value}>
+      {children}
+    </DashboardSnapshotContext.Provider>
+  );
+}
+
+/**
+ * Sidebar slug → canonical KPIDomain. Founder/executive renders the
+ * tenant-wide executive view (no domain filter); every other role is
+ * scoped server-side to its canonical domain.
+ */
+const SLUG_DOMAIN: Record<string, string> = {
+  sales: "Sales",
+  cs: "CustomerSuccess",
+  "customer-success": "CustomerSuccess",
+  "account-success": "CustomerSuccess",
+  marketing: "Marketing",
+  finance: "Finance",
+  operations: "Operations",
+  bizops: "Operations",
+  businessops: "Operations",
+  engineering: "Engineering",
+  technology: "Engineering",
+  productengineering: "Engineering",
+  product: "Product",
+  admin: "Platform",
+  administration: "Platform",
+  "it-admin": "Platform",
+};
+
+export function domainForSlug(slug: string): string | undefined {
+  return SLUG_DOMAIN[slug];
+}
+
+/* ── Canonical field mapping ──────────────────────────────────────── */
+
+function toDate(v: unknown): Date | null {
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v;
+  if (typeof v === "string" && v) {
+    // Normalize timestamp strings lacking a zone designator to UTC —
+    // Postgres/D1 serializations like "2026-09-29 12:00:00" would
+    // otherwise parse in the browser's local zone.
+    const iso = /[zZ]|[+-]\d{2}:?\d{2}$/.test(v) ? v : v.replace(" ", "T") + "Z";
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+  return null;
+}
+
+function relativeTime(v: unknown): string {
+  const d = toDate(v);
+  if (!d) return "";
+  const mins = Math.max(0, Math.floor((Date.now() - d.getTime()) / 60000));
   if (mins < 1) return "just now";
   if (mins < 60) return `${mins}m ago`;
   const hours = Math.floor(mins / 60);
   if (hours < 24) return `${hours}h ago`;
   return `${Math.floor(hours / 24)}d ago`;
+}
+
+function shortDate(v: unknown): string {
+  const d = toDate(v);
+  return d ? d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
 }
 
 function str(v: unknown): string | undefined {
@@ -70,117 +142,170 @@ function str(v: unknown): string | undefined {
   return undefined;
 }
 
-function mapKpi(e: SpineEntity): KpiMetric {
+function num(v: unknown): number | undefined {
+  if (typeof v === "number" && Number.isFinite(v)) return v;
+  const n = Number(str(v));
+  return Number.isFinite(n) ? n : undefined;
+}
+
+function formatValue(value: number, unit?: string, currency?: string): string {
+  const formatted = Math.abs(value) >= 1000
+    ? value.toLocaleString("en-US", { maximumFractionDigits: 1 })
+    : Number.isInteger(value)
+      ? String(value)
+      : value.toFixed(1);
+  if (currency === "USD" || unit === "USD") return `$${formatted}`;
+  if (unit === "%") return `${formatted}%`;
+  if (unit && ["days", "score", "count"].includes(unit)) return unit === "count" ? formatted : `${formatted} ${unit}`;
+  return unit ? `${formatted}${unit}` : formatted;
+}
+
+function mapKpi(e: SpineItem): KpiMetric | null {
   const d = e.data ?? {};
-  const rawTrend = str(d.trend)?.toLowerCase();
+  const value = num(d.value) ?? num(d.current_value);
+  // Never substitute lifecycle status for a measurement — a KPI without
+  // a canonical value is skipped, not mislabeled.
+  if (value === undefined) return null;
+  const unit = str(d.unit);
+  const currency = str(d.currency);
+  const target = num(d.target_value) ?? num(d.target);
+  const previous = num(d.previous_value);
+  const delta = previous !== undefined ? value - previous : undefined;
+
+  const rawTrend = (str(d.trend) ?? "").toLowerCase();
   const trend: KpiMetric["trend"] =
-    rawTrend === "up" || rawTrend === "down" ? rawTrend : "neutral";
+    rawTrend === "up" || rawTrend === "improving"
+      ? "up"
+      : rawTrend === "down" || rawTrend === "degrading"
+        ? "down"
+        : "neutral";
+
+  // Canonical direction governs coloring: for lower_is_better metrics an
+  // "up" movement is adverse, not favorable. Canonical status wins when
+  // the evaluator has already judged the measurement.
+  const status = (str(d.status) ?? "").toLowerCase();
   const isPositive =
-    typeof d.positive === "boolean"
-      ? d.positive
-      : trend !== "down";
+    status === "on_track" || status === "achieved"
+      ? true
+      : status === "at_risk" || status === "breached"
+        ? false
+        : trend === "neutral"
+          ? true
+          : (trend === "up") !== (str(d.direction) === "lower_is_better");
+
   return {
-    label: str(d.name) ?? e.name ?? str(d.kpi) ?? "KPI",
-    value:
-      str(d.value) ??
-      str(d.current_value) ??
-      str(d.latest_value) ??
-      (e.status ? e.status.replace(/_/g, " ") : "—"),
-    target: str(d.target),
-    change: str(d.change) ?? str(d.delta) ?? "",
+    id: e.id ?? str(d.metric_key) ?? `${str(d.domain)}:${e.name}`,
+    label: e.name ?? "KPI",
+    value: formatValue(value, unit, currency),
+    target: target !== undefined ? formatValue(target, unit, currency) : undefined,
+    change:
+      delta !== undefined
+        ? `${delta > 0 ? "+" : ""}${unit === "%" ? delta.toFixed(1) + "pt" : delta.toLocaleString("en-US", { maximumFractionDigits: 1 })}`
+        : "",
     trend,
     isPositive,
   };
 }
 
-function mapSignal(s: SpineSignal): AlertSignal {
-  const p = s.payload ?? {};
-  const rawSev = (str(p.severity) ?? str(p.priority) ?? "info").toLowerCase();
+function mapSignal(s: SpineItem): AlertSignal {
+  const d = s.data ?? {};
+  const rawSev = (str(d.severity) ?? str(d.priority) ?? "info").toLowerCase();
   return {
-    id: s.id,
-    title: str(p.title) ?? str(p.name) ?? s.signal_type ?? "Signal",
-    description:
-      str(p.description) ?? str(p.summary) ?? s.signal_type?.replace(/_/g, " ") ?? "",
-    severity: rawSev === "urgent" || rawSev === "critical" || rawSev === "high"
-      ? "urgent"
-      : rawSev === "warning" || rawSev === "medium"
-        ? "warning"
-        : "info",
-    time: relativeTime(s.created_at),
+    id: s.id ?? "",
+    title: s.name ?? "Signal",
+    description: str(d.description) ?? "",
+    severity:
+      rawSev === "critical" || rawSev === "urgent" || rawSev === "high"
+        ? "urgent"
+        : rawSev === "medium" || rawSev === "warning"
+          ? "warning"
+          : "info",
+    time: relativeTime(s.updated_at ?? d.last_seen_at),
   };
 }
 
-function mapTask(e: SpineEntity): PriorityTask {
+function mapTask(e: SpineItem): PriorityTask {
   const d = e.data ?? {};
   const rawStatus = (str(d.status) ?? e.status ?? "pending").toLowerCase();
   return {
-    id: e.id,
-    title: str(d.title) ?? e.name ?? "Work item",
-    dueDate:
-      str(d.due_date) ?? str(d.dueDate) ?? str(d.deadline) ?? relativeTime(e.updated_at),
+    id: e.id ?? "",
+    title: e.name ?? str(d.objective) ?? "Work item",
+    // Canonical due_at — absent stays absent; no synthesized deadline.
+    dueDate: shortDate(d.due_at ?? d.due_date ?? d.deadline) || relativeTime(e.updated_at),
     status:
-      rawStatus === "in_progress" || rawStatus === "active" || rawStatus === "open"
+      rawStatus === "in_progress" || rawStatus === "active"
         ? "in_progress"
-        : rawStatus === "review" || rawStatus === "attention_required" || rawStatus === "blocked"
+        : rawStatus === "waiting_approval" ||
+            rawStatus === "waiting_input" ||
+            rawStatus === "blocked"
           ? "review"
-          : "pending",
-    assignedTo: str(d.assignee) ?? str(d.owner),
+          : "pending", // draft | ready
+    assignedTo: str(d.owner_id),
   };
 }
 
-/**
- * Authorized projection source for all role dashboards.
- * Reads /api/spine/business-context — never fabricates. When Spine is not
- * reporting, sections render honest empty states.
- */
-function useContextDashboard() {
-  const [state, setState] = useState<{
-    kpis: KpiMetric[];
-    alerts: AlertSignal[];
-    tasks: PriorityTask[];
-    connected: boolean;
-    loading: boolean;
-  }>({ kpis: [], alerts: [], tasks: [], connected: false, loading: true });
+function useContextDashboard(domain?: string): {
+  kpis: KpiMetric[];
+  alerts: AlertSignal[];
+  tasks: PriorityTask[];
+  connected: boolean;
+  loading: boolean;
+} {
+  const snapshot = useContext(DashboardSnapshotContext);
+  const [own, setOwn] = useState<BusinessContextSnapshot>({
+    kpis: [],
+    signals: [],
+    work: [],
+    connected: false,
+    loading: true,
+  });
 
   useEffect(() => {
+    if (snapshot) return; // parent-provided snapshot — no second fetch
     let cancelled = false;
-    fetch("/api/spine/business-context", { cache: "no-store" })
+    const qs = domain ? `?domain=${encodeURIComponent(domain)}` : "";
+    fetch(`/api/spine/business-context${qs}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
+        if (cancelled) return;
         const body = json as {
           businessContext?: {
-            kpis?: SpineEntity[];
-            signals?: SpineSignal[];
-            work?: SpineEntity[];
+            kpis?: SpineItem[];
+            signals?: SpineItem[];
+            work?: SpineItem[];
           };
           source?: string;
+          degraded?: boolean;
         } | null;
-        if (cancelled) return;
         const bc = body?.businessContext ?? {};
-        const kpis = Array.isArray(bc.kpis) ? bc.kpis : [];
-        const signals = Array.isArray(bc.signals) ? bc.signals : [];
-        const work = Array.isArray(bc.work) ? bc.work : [];
-        setState({
-          kpis: kpis.map(mapKpi),
-          alerts: signals.map(mapSignal),
-          tasks: work.map(mapTask),
-          connected:
-            kpis.length + signals.length + work.length > 0 ||
-            body?.source === "spine",
+        setOwn({
+          kpis: Array.isArray(bc.kpis) ? bc.kpis : [],
+          signals: Array.isArray(bc.signals) ? bc.signals : [],
+          work: Array.isArray(bc.work) ? bc.work : [],
+          connected: !body?.degraded && (body?.source === "spine" || body?.degraded === false),
           loading: false,
         });
       })
       .catch(() => {
         if (!cancelled)
-          setState({ kpis: [], alerts: [], tasks: [], connected: false, loading: false });
+          setOwn({ kpis: [], signals: [], work: [], connected: false, loading: false });
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [domain, snapshot]);
 
-  return state;
+  const src = snapshot ?? own;
+  return {
+    kpis: src.kpis.map(mapKpi).filter((k): k is KpiMetric => k !== null),
+    alerts: src.signals.map(mapSignal),
+    tasks: src.work.map(mapTask),
+    connected: src.connected,
+    loading: src.loading,
+  };
 }
+
+/* ── Sections ─────────────────────────────────────────────────────── */
 
 function MetricCard({ metric }: { metric: KpiMetric }) {
   return (
@@ -225,7 +350,7 @@ function AlertsSection({ alerts, loading }: { alerts: AlertSignal[]; loading: bo
       <CardContent className="space-y-2.5">
         {alerts.length === 0 ? (
           <p className="text-xs text-muted-foreground py-4 text-center">
-            {loading ? "Loading signals…" : "No signals reported."}
+            {loading ? "Loading signals…" : "No live signals reported."}
           </p>
         ) : (
           alerts.map((alert) => (
@@ -252,7 +377,9 @@ function AlertsSection({ alerts, loading }: { alerts: AlertSignal[]; loading: bo
                   </p>
                 )}
               </div>
-              <span className="text-[10px] text-muted-foreground flex-shrink-0">{alert.time}</span>
+              {alert.time && (
+                <span className="text-[10px] text-muted-foreground flex-shrink-0">{alert.time}</span>
+              )}
             </div>
           ))
         )}
@@ -268,17 +395,17 @@ function TasksSection({ tasks, loading }: { tasks: PriorityTask[]; loading: bool
         <div className="flex items-center justify-between">
           <CardTitle className="text-sm font-semibold flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-primary" />
-            Priority Operational Tasks
+            Priority Work Queue
           </CardTitle>
           <Badge variant="outline" className="text-[11px]">
-            {tasks.length} Queued
+            {tasks.length} Open
           </Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-2.5">
         {tasks.length === 0 ? (
           <p className="text-xs text-muted-foreground py-4 text-center">
-            {loading ? "Loading work…" : "No active work reported."}
+            {loading ? "Loading work…" : "No open work reported."}
           </p>
         ) : (
           tasks.map((task) => (
@@ -309,8 +436,16 @@ function TasksSection({ tasks, loading }: { tasks: PriorityTask[]; loading: bool
   );
 }
 
-function DashboardShell({ title, subtitle }: { title: string; subtitle: string }) {
-  const { kpis, alerts, tasks, connected, loading } = useContextDashboard();
+function DashboardShell({
+  title,
+  subtitle,
+  domain,
+}: {
+  title: string;
+  subtitle: string;
+  domain?: string;
+}) {
+  const { kpis, alerts, tasks, connected, loading } = useContextDashboard(domain);
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between border-b pb-4">
@@ -329,13 +464,15 @@ function DashboardShell({ title, subtitle }: { title: string; subtitle: string }
       ) : kpis.length === 0 ? (
         <Card className="p-6 border-dashed">
           <p className="text-sm text-muted-foreground text-center">
-            No KPIs reported yet — they appear here when Spine reports them.
+            {domain
+              ? `No ${domain} KPIs reported yet — they appear here when Spine reports them.`
+              : "No KPIs reported yet — they appear here when Spine reports them."}
           </p>
         </Card>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           {kpis.map((kpi) => (
-            <MetricCard key={kpi.label} metric={kpi} />
+            <MetricCard key={kpi.id} metric={kpi} />
           ))}
         </div>
       )}
@@ -348,7 +485,7 @@ function DashboardShell({ title, subtitle }: { title: string; subtitle: string }
   );
 }
 
-// 1. Founder Dashboard (Strategic Command Center)
+// 1. Founder Dashboard (Strategic Command Center) — tenant-wide executive view
 export function FounderDashboard() {
   return (
     <DashboardShell
@@ -364,6 +501,7 @@ export function SalesDashboard() {
     <DashboardShell
       title="Sales Pipeline Command"
       subtitle="Active revenue pipeline, deal velocity, and quota pacing."
+      domain="Sales"
     />
   );
 }
@@ -374,6 +512,7 @@ export function CSDashboard() {
     <DashboardShell
       title="Customer Success & Retention Hub"
       subtitle="Portfolio health scores, renewal pipeline, and customer sentiment signals."
+      domain="CustomerSuccess"
     />
   );
 }
@@ -384,6 +523,7 @@ export function MarketingDashboard() {
     <DashboardShell
       title="Marketing & Demand Generation"
       subtitle="Acquisition pipeline, CAC efficiency, content reach, and brand health."
+      domain="Marketing"
     />
   );
 }
@@ -394,6 +534,7 @@ export function FinanceDashboard() {
     <DashboardShell
       title="Financial Operations & Cash Flow"
       subtitle="Runway monitoring, billing operations, collections, and margin analysis."
+      domain="Finance"
     />
   );
 }
@@ -404,6 +545,7 @@ export function OperationsDashboard() {
     <DashboardShell
       title="Business Operations Hub"
       subtitle="Cross-functional process velocity, throughput bottlenecks, and automation."
+      domain="Operations"
     />
   );
 }
@@ -414,6 +556,7 @@ export function ProductDashboard() {
     <DashboardShell
       title="Product Strategy & Engagement"
       subtitle="Feature telemetry, cohort retention, product roadmap, and customer feedback."
+      domain="Product"
     />
   );
 }
@@ -424,6 +567,7 @@ export function EngineeringDashboard() {
     <DashboardShell
       title="Engineering Health & Delivery"
       subtitle="DORA metrics, system reliability, CI/CD pipeline, and technical debt index."
+      domain="Engineering"
     />
   );
 }
@@ -434,6 +578,7 @@ export function AdminDashboard() {
     <DashboardShell
       title="Platform Administration & Governance"
       subtitle="Tenant provisioning, connected integrations, governance controls, and audit logs."
+      domain="Platform"
     />
   );
 }

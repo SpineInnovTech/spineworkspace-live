@@ -13,7 +13,8 @@
  * Twin is contextual — appears where needed in Work, not as a separate area.
  *
  * Data: the authorized Business Context projection
- * (/api/spine/business-context → get_goals/get_kpis/get_signals/get_work)
+ * (/api/spine/business-context → canonical Neon kpi/signal/work readers
+ * + edge goals/evidence)
  * and the real Twin ask seam (/api/twin). When nothing has been reported
  * the view renders honest empty states — it never fabricates goals,
  * signals, work, or Twin responses.
@@ -35,6 +36,8 @@ import {
 import { cn } from "@/lib/utils";
 import { useDepartment } from "@/components/providers/department-provider";
 import {
+  DashboardSnapshotProvider,
+  domainForSlug,
   FounderDashboard,
   SalesDashboard,
   CSDashboard,
@@ -94,7 +97,8 @@ function num(v: unknown): string | undefined {
 
 function fmtSince(iso?: string): string {
   if (!iso) return "";
-  const d = new Date(iso);
+  const normalized = /[zZ]|[+-]\d{2}:?\d{2}$/.test(iso) ? iso : iso.replace(" ", "T") + "Z";
+  const d = new Date(normalized);
   if (Number.isNaN(d.getTime())) return "";
   const mins = Math.floor((Date.now() - d.getTime()) / 60000);
   if (mins < 60) return `${Math.max(mins, 1)} min ago`;
@@ -102,6 +106,21 @@ function fmtSince(iso?: string): string {
   if (hours < 24) return `${hours} hours ago`;
   if (hours < 48) return "Yesterday";
   return `${Math.floor(hours / 24)} days ago`;
+}
+
+function fmtDue(iso?: string): string {
+  if (!iso) return "—";
+  const normalized = /[zZ]|[+-]\d{2}:?\d{2}$/.test(iso) ? iso : iso.replace(" ", "T") + "Z";
+  const d = new Date(normalized);
+  if (Number.isNaN(d.getTime())) return "—";
+  const now = Date.now();
+  const diffDays = Math.round((d.getTime() - now) / 86400000);
+  if (diffDays < -1) return `${Math.abs(diffDays)} days overdue`;
+  if (diffDays === -1) return "Yesterday";
+  if (diffDays === 0) return "Today";
+  if (diffDays === 1) return "Tomorrow";
+  if (diffDays < 14) return `In ${diffDays} days`;
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 function mapGoal(item: SpineItem): Goal {
@@ -121,33 +140,42 @@ function mapGoal(item: SpineItem): Goal {
 
 function mapSignal(item: SpineItem): Signal {
   const d = item.data ?? {};
+  // Canonical signal_records: severity is top-level (critical/high/…),
+  // entity binding is entity_type + entity_id, timestamps are last_seen_at.
   const sev = (str(d.severity) ?? str(d.priority) ?? "").toLowerCase();
+  const entity =
+    str(d.entity_type) && str(d.entity_id)
+      ? `${str(d.entity_type)} ${str(d.entity_id)}`
+      : str(d.entity) ?? str(d.entity_name) ?? str(d.account) ?? "—";
   return {
     id: item.id,
     severity: sev === "critical" || sev === "high" ? "critical" : sev === "info" || sev === "low" ? "info" : "warning",
     title: str(item.name) ?? "Signal",
     description: str(d.description) ?? str(d.summary) ?? str(d.finding) ?? "",
-    linkedEntity: str(d.entity) ?? str(d.entity_name) ?? str(d.account) ?? "—",
-    since: fmtSince(item.updated_at) || "recently",
+    linkedEntity: entity,
+    since: fmtSince(str(d.last_seen_at) ?? item.updated_at) || "recently",
   };
 }
 
 function mapWork(item: SpineItem): WorkItem {
   const d = item.data ?? {};
+  // Canonical work_records: status in draft|ready|in_progress|waiting_*|
+  // blocked (+terminal excluded upstream), due_at is the canonical deadline.
   const st = (str(d.status) ?? item.status ?? "").toLowerCase();
+  const dueIso = str(d.due_at) ?? str(d.due_date) ?? str(d.dueDate);
   return {
     id: item.id,
     title: str(item.name) ?? "Work",
     status: /blocked|failed/.test(st)
       ? "blocked"
-      : /review|attention|approval/.test(st)
+      : /review|attention|approval|waiting/.test(st)
         ? "attention_required"
-        : /done|closed|resolved|complete/.test(st)
+        : /done|closed|resolved|complete|verified|cancelled/.test(st)
           ? "resolved"
           : "in_progress",
-    entity: str(d.entity) ?? str(d.account) ?? str(d.entity_name) ?? "—",
-    due: fmtSince(str(d.due_date) ?? str(d.dueDate)) || (str(d.due) ?? "—"),
-    hasProposal: Boolean(d.proposed_action) || Boolean(d.has_proposal),
+    entity: str(d.entity_id) ?? str(d.entity) ?? str(d.account) ?? str(d.entity_name) ?? "—",
+    due: dueIso ? fmtDue(dueIso) : str(d.due) ?? "—",
+    hasProposal: Boolean(d.next_action) || Boolean(d.proposed_action) || Boolean(d.has_proposal),
   };
 }
 
@@ -206,11 +234,27 @@ export function HomeIAView() {
     source: "spine" | "empty";
   }>({ goals: [], signals: [], work: [], source: "empty" });
 
+  // Raw canonical/edge rows retained for the mounted role dashboard — one
+  // fetch serves both the home overview and the dashboard projection.
+  const [rawContext, setRawContext] = useState<{
+    kpis: SpineItem[];
+    signals: SpineItem[];
+    work: SpineItem[];
+    connected: boolean;
+  }>({ kpis: [], signals: [], work: [], connected: false });
+
+  const domain = domainForSlug(currentSlug);
+
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/spine/business-context")
+    const qs = domain ? `?domain=${encodeURIComponent(domain)}` : "";
+    fetch(`/api/spine/business-context${qs}`)
       .then((r) => r.json())
-      .then((data: { businessContext?: Record<string, SpineItem[]>; source?: string } | null) => {
+      .then((data: {
+        businessContext?: Record<string, SpineItem[]>;
+        source?: string;
+        degraded?: boolean;
+      } | null) => {
         if (cancelled) return;
         const bc = data?.businessContext;
         setLiveData({
@@ -219,13 +263,19 @@ export function HomeIAView() {
           work: Array.isArray(bc?.work) ? bc.work.map(mapWork) : [],
           source: data?.source === "spine" ? "spine" : "empty",
         });
+        setRawContext({
+          kpis: Array.isArray(bc?.kpis) ? bc.kpis : [],
+          signals: Array.isArray(bc?.signals) ? bc.signals : [],
+          work: Array.isArray(bc?.work) ? bc.work : [],
+          connected: !data?.degraded,
+        });
       })
       .catch(() => {})
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => { cancelled = true; };
-  }, []);
+  }, [domain]);
 
   const goals = liveData.goals;
   const signals = liveData.signals;
@@ -294,7 +344,8 @@ export function HomeIAView() {
   const activeWork = workItems.filter((w) => w.status !== "resolved").length;
 
   const renderRoleDashboard = () => {
-    switch (currentSlug) {
+    const dashboard = (() => {
+      switch (currentSlug) {
       case "sales":
         return <SalesDashboard />;
       case "cs":
@@ -319,12 +370,26 @@ export function HomeIAView() {
       case "administration":
       case "it-admin":
         return <AdminDashboard />;
-      case "founder":
-      case "strategy":
-      case "executive":
-      default:
-        return <FounderDashboard />;
-    }
+        case "founder":
+        case "strategy":
+        case "executive":
+        default:
+          return <FounderDashboard />;
+      }
+    })();
+    return (
+      <DashboardSnapshotProvider
+        value={{
+          kpis: rawContext.kpis,
+          signals: rawContext.signals,
+          work: rawContext.work,
+          connected: rawContext.connected,
+          loading,
+        }}
+      >
+        {dashboard}
+      </DashboardSnapshotProvider>
+    );
   };
 
   return (
