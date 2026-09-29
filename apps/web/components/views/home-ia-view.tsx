@@ -37,7 +37,8 @@ import { cn } from "@/lib/utils";
 import { useDepartment } from "@/components/providers/department-provider";
 import {
   DashboardSnapshotProvider,
-  domainForSlug,
+  projectionScopeForSlug,
+  DomainDashboard,
   FounderDashboard,
   SalesDashboard,
   CSDashboard,
@@ -232,7 +233,9 @@ export function HomeIAView() {
     signals: Signal[];
     work: WorkItem[];
     source: "spine" | "empty";
-  }>({ goals: [], signals: [], work: [], source: "empty" });
+    /** canonical read plane health — drives the connection indicator */
+    connected: boolean;
+  }>({ goals: [], signals: [], work: [], source: "empty", connected: false });
 
   // Raw canonical/edge rows retained for the mounted role dashboard — one
   // fetch serves both the home overview and the dashboard projection.
@@ -241,15 +244,31 @@ export function HomeIAView() {
     signals: SpineItem[];
     work: SpineItem[];
     connected: boolean;
+    domain?: string;
   }>({ kpis: [], signals: [], work: [], connected: false });
 
-  const domain = domainForSlug(currentSlug);
+  // Projection scope resolves server-side vocabulary only; an
+  // unrecognized slug fails closed rather than widening to the
+  // tenant-wide executive projection.
+  const scope = projectionScopeForSlug(currentSlug);
+  const domain = scope.kind === "domain" ? scope.domain : undefined;
 
   useEffect(() => {
     let cancelled = false;
+    // Clear prior-domain state before the new fetch — the old
+    // projection must not linger while the next one loads.
+    setLoading(true);
+    setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false });
+    setRawContext({ kpis: [], signals: [], work: [], connected: false, domain });
+    if (scope.kind === "unknown") {
+      setLoading(false);
+      return () => {
+        cancelled = true;
+      };
+    }
     const qs = domain ? `?domain=${encodeURIComponent(domain)}` : "";
     fetch(`/api/spine/business-context${qs}`)
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : null))
       .then((data: {
         businessContext?: Record<string, SpineItem[]>;
         source?: string;
@@ -262,20 +281,28 @@ export function HomeIAView() {
           signals: Array.isArray(bc?.signals) ? bc.signals.map(mapSignal) : [],
           work: Array.isArray(bc?.work) ? bc.work.map(mapWork) : [],
           source: data?.source === "spine" ? "spine" : "empty",
+          connected: data?.degraded === false,
         });
         setRawContext({
           kpis: Array.isArray(bc?.kpis) ? bc.kpis : [],
           signals: Array.isArray(bc?.signals) ? bc.signals : [],
           work: Array.isArray(bc?.work) ? bc.work : [],
-          connected: !data?.degraded,
+          connected: data?.degraded === false,
+          domain,
         });
       })
-      .catch(() => {})
+      .catch(() => {
+        // A failed canonical fetch clears state — never leave the prior
+        // domain's records rendered under a new projection.
+        if (cancelled) return;
+        setLiveData({ goals: [], signals: [], work: [], source: "empty", connected: false });
+        setRawContext({ kpis: [], signals: [], work: [], connected: false, domain });
+      })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => { cancelled = true; };
-  }, [domain]);
+  }, [domain, scope.kind]);
 
   const goals = liveData.goals;
   const signals = liveData.signals;
@@ -369,12 +396,45 @@ export function HomeIAView() {
       case "admin":
       case "administration":
       case "it-admin":
+      case "it":
+      case "platform":
         return <AdminDashboard />;
-        case "founder":
-        case "strategy":
-        case "executive":
-        default:
-          return <FounderDashboard />;
+      case "support":
+      case "customer-support":
+      case "revops":
+      case "rev-ops":
+      case "revenue-operations":
+      case "people":
+      case "hr":
+      case "human-resources":
+      case "legal":
+        // Canonical domains without a bespoke dashboard render the shared
+        // Spine-backed shell scoped to their domain — still fail-closed:
+        // the domain filter is enforced server-side.
+        return (
+          <DomainDashboard
+            title={`${department?.name ?? "Domain"} Operations`}
+            subtitle="Domain KPIs, live signals, and priority work."
+            domain={domain!}
+          />
+        );
+      case "founder":
+      case "strategy":
+      case "executive":
+      case "ceo":
+      case "owner":
+      case "home":
+        return <FounderDashboard />;
+      default:
+        // Unknown projection slug — fail closed, never widen to the
+        // tenant-wide executive projection.
+        return (
+          <div className="rounded-lg border border-dashed border-border/60 p-6 text-center">
+            <p className="text-sm text-muted-foreground">
+              This work projection is not available for your access scope.
+            </p>
+          </div>
+        );
       }
     })();
     return (
@@ -385,6 +445,7 @@ export function HomeIAView() {
           work: rawContext.work,
           connected: rawContext.connected,
           loading,
+          domain,
         }}
       >
         {dashboard}
@@ -413,10 +474,10 @@ export function HomeIAView() {
             <span
               className={cn(
                 "h-2 w-2 rounded-full",
-                liveData.source === "spine" ? "bg-emerald-500 animate-pulse" : "bg-muted-foreground"
+                liveData.connected ? "bg-emerald-500 animate-pulse" : "bg-muted-foreground"
               )}
             />
-            {liveData.source === "spine" ? "Spine connected" : "Nothing reported"}
+            {liveData.connected ? "Spine connected" : "Spine unavailable"}
           </span>
         </div>
       </header>

@@ -40,7 +40,10 @@ database_name = "integratewise-spine-test"
 database_id = "a57dcbee-1fe6-4e10-bad7-f2a1283ca2a1"
 
 [env.prod]
-name = "integratewise-live-prod"
+# Gateway's prod SPINE service binding targets `integratewise-spine-prod`
+# (services/gateway/wrangler.toml [[env.prod.services]]). The worker name
+# and the binding must stay identical or prod reads route nowhere.
+name = "integratewise-spine-prod"
 vars = { ENVIRONMENT = "production" }
 
 [[env.prod.d1_databases]]

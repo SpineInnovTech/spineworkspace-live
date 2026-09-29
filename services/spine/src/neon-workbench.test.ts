@@ -7,18 +7,34 @@
  * Run:
  *   NODE_OPTIONS=--experimental-sqlite npx vitest run src/neon-workbench.test.ts
  */
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { Hono } from "hono";
+import { mountNeonWorkbenchRoutes } from "./neon-workbench";
 
-let DatabaseSync: any = null;
+interface SqliteDb {
+  exec(sql: string): void;
+  prepare(sql: string): {
+    all(...params: unknown[]): unknown[];
+    get(...params: unknown[]): unknown;
+    run(...params: unknown[]): unknown;
+  };
+}
+type SqliteDbCtor = new (path: string) => SqliteDb;
+let DatabaseSync: SqliteDbCtor | null = null;
 try {
-  DatabaseSync = (process as any).getBuiltinModule?.("node:sqlite")?.DatabaseSync ?? null;
+  DatabaseSync =
+    (
+      process as unknown as {
+        getBuiltinModule?: (m: string) => { DatabaseSync?: SqliteDbCtor };
+      }
+    ).getBuiltinModule?.("node:sqlite")?.DatabaseSync ?? null;
 } catch {
   DatabaseSync = null;
 }
 const maybeDescribe = DatabaseSync ? describe : describe.skip;
 
 function setupDb() {
-  const db = new DatabaseSync(":memory:");
+  const db = new DatabaseSync!(":memory:");
   db.exec(`
     ATTACH DATABASE ':memory:' AS product;
     ATTACH DATABASE ':memory:' AS spine;
@@ -258,9 +274,11 @@ maybeDescribe("spine discovery — real SQL integration", () => {
     expect(documentsRows.length).toBeGreaterThanOrEqual(1);
     expect(memoriesRows.length).toBeGreaterThanOrEqual(1);
 
-    const installed = installationsRows.filter((row: any) => row.state && row.state !== "pending");
+    const installed = installationsRows.filter(
+      (row: Record<string, unknown>) => row.state && row.state !== "pending"
+    );
     const connected = installationsRows.filter(
-      (row: any) => row.state === "connected" || row.state === "active"
+      (row: Record<string, unknown>) => row.state === "connected" || row.state === "active"
     ).length;
     expect(installed.length).toBeGreaterThanOrEqual(1);
     expect(connected).toBeGreaterThanOrEqual(1);
@@ -287,10 +305,10 @@ maybeDescribe("spine discovery — real SQL integration", () => {
   });
 });
 
-function createSql(db: InstanceType<typeof DatabaseSync>) {
-  return (strings: TemplateStringsArray, ...values: any[]) => {
+function createSql(db: SqliteDb) {
+  return (strings: TemplateStringsArray, ...values: unknown[]) => {
     let sqlText = strings[0];
-    const params: any[] = [];
+    const params: unknown[] = [];
     for (let i = 0; i < values.length; i++) {
       sqlText += "?" + strings[i + 1];
       params.push(values[i]);
@@ -299,13 +317,194 @@ function createSql(db: InstanceType<typeof DatabaseSync>) {
     return {
       get all() {
         const stmt = db.prepare(sqlText);
-        const rows = stmt.all(...params) as any[];
+        const rows = stmt.all(...params) as Record<string, unknown>[];
         return { results: rows, success: true, meta: {} };
       },
       get first() {
         const stmt = db.prepare(sqlText);
-        return (stmt.get(...params) as any) ?? null;
+        return (stmt.get(...params) as Record<string, unknown> | undefined) ?? null;
       },
     };
   };
 }
+
+/* ── Canonical read route authorization ─────────────────────────
+ * Route-level tests for the KPI/Signal/Work canonical readers. The
+ * @neondatabase/serverless HTTP driver is stubbed at fetch: every
+ * issued query text + params are captured, and canned platform.*
+ * role/grant rows drive the authorization outcome.
+ */
+
+describe("canonical read routes — projection authorization", () => {
+  const captured: { query: string; params: unknown[] }[] = [];
+  let roleRows: Record<string, unknown>[] = [];
+  let grantRows: Record<string, unknown>[] = [];
+  let dataRows: Record<string, unknown>[] = [];
+
+  const app = new Hono();
+  mountNeonWorkbenchRoutes(app);
+  const env = { DATABASE_URL: "postgres://u:p@stub.local/db" };
+  const hdrs = (actor = "user-1") => ({
+    "x-tenant-id": "t1",
+    "x-user-id": actor,
+  });
+
+  beforeEach(() => {
+    captured.length = 0;
+    roleRows = [];
+    grantRows = [];
+    dataRows = [];
+    vi.stubGlobal("fetch", async (_input: unknown, init: RequestInit) => {
+      const { query, params } = JSON.parse(String(init.body));
+      captured.push({ query, params });
+      // The @neondatabase/serverless HTTP driver expects Postgres-style
+      // results: fields[] describing columns + rows as positional arrays.
+      const emit = (rows: Record<string, unknown>[]) =>
+        new Response(
+          JSON.stringify({
+            command: "SELECT",
+            rowCount: rows.length,
+            fields: rows.length
+              ? Object.keys(rows[0]).map((name) => ({ name, dataTypeID: 25 }))
+              : [],
+            rows: rows.map((r) => Object.values(r)),
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      if (/JOIN platform\.org_roles/.test(query)) return emit(roleRows);
+      if (/user_domain_access|domain_role_access/.test(query)) return emit(grantRows);
+      return emit(dataRows);
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const lastDataQuery = () => captured[captured.length - 1];
+
+  /** The driver serializes JS arrays as Postgres array literals. */
+  const arrayParam = (q: { params: unknown[] }): string[] => {
+    const p = q.params.find((v) => typeof v === "string" && /^\{/.test(v as string));
+    return p ? JSON.parse((p as string).replace("{", "[").replace("}", "]")) : [];
+  };
+
+  it("rejects requests without an actor identity (401)", async () => {
+    const res = await app.request(
+      "/api/v1/spine/kpis",
+      { headers: { "x-tenant-id": "t1" } },
+      env
+    );
+    expect(res.status).toBe(401);
+    expect(((await res.json()) as { error?: string }).error).toBe("actor_required");
+  });
+
+  it("fails closed on unknown projection domains (400)", async () => {
+    roleRows = [{ category: "executive" }];
+    const res = await app.request(
+      "/api/v1/spine/kpis?domain=bogus-domain",
+      { headers: hdrs() },
+      env
+    );
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { error?: string }).error).toBe("unknown_projection_domain");
+  });
+
+  it("fails closed on unknown department slugs (400)", async () => {
+    roleRows = [{ category: "executive" }];
+    const res = await app.request(
+      "/api/v1/spine/work?department=not-a-dept",
+      { headers: hdrs() },
+      env
+    );
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { error?: string }).error).toBe("unknown_projection_department");
+  });
+
+  it("denies domains outside the actor's grants (403)", async () => {
+    roleRows = [{ category: "operational" }];
+    grantRows = [{ business_domain_id: "domain-revenue" }];
+    const res = await app.request(
+      "/api/v1/spine/kpis?domain=Finance",
+      { headers: hdrs() },
+      env
+    );
+    expect(res.status).toBe(403);
+    expect(((await res.json()) as { error?: string }).error).toBe("projection_not_authorized");
+  });
+
+  it("restricts unscoped reads to granted domains for non-executive actors", async () => {
+    roleRows = [{ category: "operational" }];
+    grantRows = [{ business_domain_id: "domain-revenue" }];
+    const res = await app.request("/api/v1/spine/kpis", { headers: hdrs() }, env);
+    expect(res.status).toBe(200);
+    const q = lastDataQuery();
+    expect(q.query).toContain("domain = ANY");
+    expect(arrayParam(q)).toEqual(
+      expect.arrayContaining(["Sales", "RevOps", "CustomerSuccess", "Marketing"])
+    );
+  });
+
+  it("executive-category actors read tenant-wide without a domain filter", async () => {
+    roleRows = [{ category: "executive" }];
+    const res = await app.request("/api/v1/spine/kpis", { headers: hdrs() }, env);
+    expect(res.status).toBe(200);
+    expect(lastDataQuery().query).not.toContain("domain = ANY");
+  });
+
+  it("an actor with no resolvable grants gets an empty scope, not unfiltered data", async () => {
+    roleRows = [];
+    grantRows = [];
+    const res = await app.request("/api/v1/spine/kpis", { headers: hdrs() }, env);
+    expect(res.status).toBe(200);
+    const q = lastDataQuery();
+    expect(q.query).toContain("domain = ANY");
+    expect(arrayParam(q)).toEqual([]);
+  });
+
+  it("normalizes KPIDomain values to Work department slugs", async () => {
+    roleRows = [{ category: "operational" }];
+    grantRows = [{ business_domain_id: "domain-revenue" }];
+    const res = await app.request(
+      "/api/v1/spine/work?department=CustomerSuccess",
+      { headers: hdrs() },
+      env
+    );
+    expect(res.status).toBe(200);
+    const q = lastDataQuery();
+    expect(q.query).toContain("context_contract ->> 'department'");
+    const deptParams = q.params
+      .filter((v) => typeof v === "string" && /^\{/.test(v as string))
+      .map((v) => JSON.parse((v as string).replace("{", "[").replace("}", "]")) as string[]);
+    expect(deptParams.some((arr) => arr.includes("cs"))).toBe(true);
+  });
+
+  it("includes signal-linked Work whose context contract lacks a department", async () => {
+    roleRows = [{ category: "operational" }];
+    grantRows = [{ business_domain_id: "domain-revenue" }];
+    const res = await app.request(
+      "/api/v1/spine/work?department=cs",
+      { headers: hdrs() },
+      env
+    );
+    expect(res.status).toBe(200);
+    const q = lastDataQuery();
+    expect(q.query).toContain("kpi_signal_links");
+    expect(q.query).toContain("EXISTS");
+  });
+
+  it("never selects work_records.source_system (not a canonical column)", async () => {
+    roleRows = [{ category: "executive" }];
+    const res = await app.request("/api/v1/spine/work", { headers: hdrs() }, env);
+    expect(res.status).toBe(200);
+    expect(lastDataQuery().query).not.toMatch(/source_system/);
+  });
+
+  it("scopes live signals to the granted domain set", async () => {
+    roleRows = [{ category: "operational" }];
+    grantRows = [{ business_domain_id: "domain-finance" }];
+    const res = await app.request("/api/v1/spine/signals", { headers: hdrs() }, env);
+    expect(res.status).toBe(200);
+    const q = lastDataQuery();
+    expect(q.query).toContain("domain = ANY");
+    expect(arrayParam(q)).toEqual(["Finance"]);
+    expect(q.query).toContain("'active', 'acknowledged', 'investigating', 'work_created'");
+  });
+});

@@ -5,6 +5,7 @@
 
 import { neon } from "@neondatabase/serverless";
 import type { Hono } from "hono";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { z } from "zod";
 
 export interface NeonWorkbenchBindings {
@@ -122,7 +123,10 @@ function boundedLimit(value: string | undefined, fallback = 25): number {
   return Number.isFinite(parsed) ? Math.max(1, Math.min(parsed, 100)) : fallback;
 }
 
-function serviceError(error: unknown): { status: number; body: Record<string, string> } {
+function serviceError(error: unknown): {
+  status: ContentfulStatusCode;
+  body: Record<string, string>;
+} {
   if (error instanceof Error && error.message === "spine_database_unavailable") {
     return { status: 503, body: { error: "spine_database_unavailable" } };
   }
@@ -156,6 +160,184 @@ function database(env: NeonWorkbenchBindings) {
   return neon(env.DATABASE_URL);
 }
 
+type NeonSql = ReturnType<typeof database>;
+
+/* ── Projection authorization ───────────────────────────────────
+ * Canonical read surfaces enforce Role × Domain grants server-side.
+ * The actor (gateway-verified x-user-id) resolves through
+ * platform.tenant_users → org_roles → user_domain_access /
+ * domain_role_access to the business domains they may read.
+ * Executive/platform role categories read tenant-wide; every other
+ * actor is confined to granted domains. Unknown or unauthorized
+ * projection parameters fail closed — they never widen scope.
+ */
+
+/** Canonical KPI/Signal domains — the only valid `domain` values. */
+const KPI_DOMAINS = [
+  "Executive",
+  "Sales",
+  "RevOps",
+  "CustomerSuccess",
+  "Support",
+  "Marketing",
+  "Finance",
+  "Operations",
+  "Product",
+  "Engineering",
+  "People",
+  "Legal",
+  "Platform",
+] as const;
+type KpiDomain = (typeof KPI_DOMAINS)[number];
+
+/**
+ * platform.business_domains id → canonical KPIDomains a grant on that
+ * business domain authorizes read access to. Mirrors the seeded
+ * domain→app-category mapping (sql-migrations/083): Support sits under
+ * Operations, Marketing/CS under Revenue, Engineering under Platform.
+ */
+const BUSINESS_DOMAIN_KPIS: Record<string, readonly KpiDomain[]> = {
+  "domain-revenue": ["Sales", "RevOps", "CustomerSuccess", "Marketing"],
+  "domain-operations": ["Operations", "Support"],
+  "domain-finance": ["Finance"],
+  "domain-legal": ["Legal"],
+  "domain-people": ["People"],
+  "domain-product": ["Product"],
+  "domain-communications": [],
+  "domain-knowledge": [],
+  "domain-platform": ["Platform", "Engineering"],
+};
+
+/**
+ * Canonical domain → context_contract.department slug candidates on Work
+ * records. Work producers write free-form department slugs ("cs"), while
+ * KPI/Signal carry canonical domains ("CustomerSuccess") — this map is
+ * the single normalization point between the two vocabularies.
+ */
+const KPI_DOMAIN_DEPARTMENTS: Record<KpiDomain, readonly string[]> = {
+  Executive: ["executive", "founder", "strategy"],
+  Sales: ["sales"],
+  RevOps: ["revops", "rev-ops", "revenue-operations"],
+  CustomerSuccess: ["cs", "customer-success", "customersuccess", "account-success"],
+  Support: ["support", "customer-support"],
+  Marketing: ["marketing", "growth"],
+  Finance: ["finance", "finops"],
+  Operations: ["operations", "ops", "bizops", "businessops"],
+  Product: ["product"],
+  Engineering: ["engineering", "eng", "technology", "productengineering"],
+  People: ["people", "hr", "human-resources"],
+  Legal: ["legal"],
+  Platform: ["platform", "admin", "administration", "it-admin", "it"],
+};
+
+/** department slug → owning canonical domain (reverse index). */
+const DEPARTMENT_SLUG_DOMAIN = new Map<string, KpiDomain>(
+  KPI_DOMAINS.flatMap((d) => KPI_DOMAIN_DEPARTMENTS[d].map((s) => [s, d] as const))
+);
+
+interface ProjectionScope {
+  /** executive/platform role categories — tenant-wide read authority */
+  unrestricted: boolean;
+  /** authorized canonical domains (empty = no read authority) */
+  domains: KpiDomain[];
+  /** authorized Work department slugs, flattened from domains */
+  departments: string[];
+}
+
+async function resolveProjectionScope(
+  sql: NeonSql,
+  tenantId: string,
+  actorId: string
+): Promise<ProjectionScope> {
+  const [roleRows, grantRows] = (await Promise.all([
+    sql`
+      SELECT DISTINCT r.category
+      FROM platform.tenant_users tu
+      JOIN platform.org_roles r
+        ON r.id = tu.org_role_id
+        OR r.id IN (
+          SELECT ura.org_role_id
+          FROM platform.user_role_assignments ura
+          WHERE ura.tenant_id = tu.tenant_id
+            AND ura.user_id = tu.id
+            AND ura.revoked_at IS NULL
+        )
+      WHERE tu.tenant_id = ${tenantId}
+        AND tu.external_user_id = ${actorId}
+        AND tu.lifecycle_state = 'active'
+    `,
+    sql`
+      SELECT DISTINCT g.business_domain_id
+      FROM (
+        SELECT uda.business_domain_id
+        FROM platform.user_domain_access uda
+        JOIN platform.tenant_users tu ON tu.id = uda.user_id
+        WHERE uda.tenant_id = ${tenantId}
+          AND tu.external_user_id = ${actorId}
+          AND tu.lifecycle_state = 'active'
+          AND uda.access_level <> 'no_access'
+        UNION
+        SELECT dra.business_domain_id
+        FROM platform.domain_role_access dra
+        JOIN platform.tenant_users tu
+          ON tu.tenant_id = ${tenantId}
+          AND tu.external_user_id = ${actorId}
+          AND tu.lifecycle_state = 'active'
+          AND (
+            tu.org_role_id = dra.org_role_id
+            OR EXISTS (
+              SELECT 1
+              FROM platform.user_role_assignments ura
+              WHERE ura.tenant_id = tu.tenant_id
+                AND ura.user_id = tu.id
+                AND ura.org_role_id = dra.org_role_id
+                AND ura.revoked_at IS NULL
+            )
+          )
+        WHERE dra.access_level <> 'no_access'
+      ) g
+    `,
+  ])) as [{ category?: string }[], { business_domain_id?: string }[]];
+
+  const unrestricted = roleRows.some(
+    (r: { category?: string }) => r.category === "executive" || r.category === "platform"
+  );
+  const domainSet = new Set<KpiDomain>();
+  for (const g of grantRows) {
+    for (const d of BUSINESS_DOMAIN_KPIS[g.business_domain_id ?? ""] ?? []) domainSet.add(d);
+  }
+  if (unrestricted) domainSet.add("Executive");
+  const domains = [...domainSet];
+  const departments = [...new Set(domains.flatMap((d) => KPI_DOMAIN_DEPARTMENTS[d]))];
+  return { unrestricted, domains, departments };
+}
+
+type DomainParam =
+  | { kind: "none" }
+  | { kind: "domain"; domain: KpiDomain }
+  | { kind: "invalid" };
+
+/** Canonicalizes a `domain` filter; unknown values fail closed. */
+function resolveDomainParam(raw: string | undefined): DomainParam {
+  if (!raw) return { kind: "none" };
+  const match = KPI_DOMAINS.find((d) => d.toLowerCase() === raw.toLowerCase());
+  return match ? { kind: "domain", domain: match } : { kind: "invalid" };
+}
+
+/**
+ * Canonicalizes a `department` filter. Accepts a canonical domain name
+ * ("CustomerSuccess") or a department slug ("cs") and resolves to the
+ * owning domain — the slug vocabulary is never matched raw against
+ * Work rows when it maps to a canonical domain.
+ */
+function resolveDepartmentParam(raw: string | undefined): DomainParam {
+  if (!raw) return { kind: "none" };
+  const asDomain = KPI_DOMAINS.find((d) => d.toLowerCase() === raw.toLowerCase());
+  if (asDomain) return { kind: "domain", domain: asDomain };
+  const viaSlug = DEPARTMENT_SLUG_DOMAIN.get(raw.toLowerCase());
+  return viaSlug ? { kind: "domain", domain: viaSlug } : { kind: "invalid" };
+}
+
 function activityResponse(row: Record<string, unknown>) {
   return {
     id: row.id,
@@ -181,7 +363,7 @@ function normalizeWorkspaceEnvironment(value: unknown): DiscoveryWorkspace["envi
 }
 
 /** Mounts canonical Neon Workbench routes inside the Spine worker. */
-export function mountNeonWorkbenchRoutes(app: Hono<any>) {
+export function mountNeonWorkbenchRoutes(app: Hono) {
   app.get("/api/v1/spine/workbench", async (c) => {
     try {
       const tenantId = requireTenant(c.req.raw);
@@ -230,7 +412,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -254,7 +436,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: rows.map(activityResponse) });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -274,7 +456,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: activityResponse(activity) }, 201);
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -305,7 +487,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: activityResponse(activity) });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -327,23 +509,36 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: rows });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
   /**
-   * Canonical KPI records — tenant-wide list for the Business Context
-   * projection. Reads spine.kpi_records (the canonical write plane for
-   * KPICanonicalWriter), optionally scoped to a KPIDomain.
+   * Canonical KPI records — authorized projection for the Business
+   * Context surface. Reads spine.kpi_records (the canonical write plane
+   * for KPICanonicalWriter). `domain` must be a canonical KPIDomain —
+   * unknown values fail closed (400), unauthorized values deny (403),
+   * and absent scope filters to the actor's granted domains.
    */
   app.get("/api/v1/spine/kpis", async (c) => {
     try {
       const tenantId = requireTenant(c.req.raw);
+      const actorId = requireActor(c.req.raw);
       const sql = database(c.env as NeonWorkbenchBindings);
+      const scope = await resolveProjectionScope(sql, tenantId, actorId);
+      const param = resolveDomainParam(c.req.query("domain")?.trim());
+      if (param.kind === "invalid") {
+        return c.json({ error: "unknown_projection_domain" }, 400);
+      }
+      const requested = param.kind === "domain" ? param.domain : undefined;
+      if (requested && !scope.unrestricted && !scope.domains.includes(requested)) {
+        return c.json({ error: "projection_not_authorized", domain: requested }, 403);
+      }
       const limit = boundedLimit(c.req.query("limit"), 50);
-      const domain = c.req.query("domain")?.trim();
-      const rows = domain
-        ? await sql`
+      const granted = requested ? [requested] : scope.domains;
+      const rows =
+        scope.unrestricted && !requested
+          ? await sql`
             SELECT kpi_id, metric_name, metric_key, domain, value, normalized_value,
                    unit, currency, target_value, target_type, previous_value, trend,
                    direction, status, period, last_calculated_at, freshness_at,
@@ -351,11 +546,10 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
             FROM spine.kpi_records
             WHERE tenant_id = ${tenantId}
               AND status_lifecycle = 'active'
-              AND LOWER(domain) = LOWER(${domain})
             ORDER BY updated_at DESC
             LIMIT ${limit}
           `
-        : await sql`
+          : await sql`
             SELECT kpi_id, metric_name, metric_key, domain, value, normalized_value,
                    unit, currency, target_value, target_type, previous_value, trend,
                    direction, status, period, last_calculated_at, freshness_at,
@@ -363,63 +557,91 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
             FROM spine.kpi_records
             WHERE tenant_id = ${tenantId}
               AND status_lifecycle = 'active'
+              AND domain = ANY(${granted})
             ORDER BY updated_at DESC
             LIMIT ${limit}
           `;
       return c.json({ data: rows, tenant_id: tenantId, count: rows.length });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
   /**
    * Canonical Work records — non-terminal Work for the Business Context
-   * projection, ordered by canonical priority then due_at. Optional
-   * department scope resolves through the Work context contract.
+   * projection, ordered by canonical priority then due_at. `department`
+   * accepts a canonical domain or a known department slug and resolves
+   * to the owning domain; unknown values fail closed (400). Scoped reads
+   * match context_contract.department slugs OR Work linked through the
+   * canonical KPI→Signal→Work chain to an authorized-domain Signal —
+   * signal-generated Work is not lost when its context contract lacks a
+   * department.
    */
   app.get("/api/v1/spine/work", async (c) => {
     try {
       const tenantId = requireTenant(c.req.raw);
+      const actorId = requireActor(c.req.raw);
       const sql = database(c.env as NeonWorkbenchBindings);
+      const scope = await resolveProjectionScope(sql, tenantId, actorId);
+      const param = resolveDepartmentParam(c.req.query("department")?.trim());
+      if (param.kind === "invalid") {
+        return c.json({ error: "unknown_projection_department" }, 400);
+      }
+      const requested = param.kind === "domain" ? param.domain : undefined;
+      if (requested && !scope.unrestricted && !scope.domains.includes(requested)) {
+        return c.json({ error: "projection_not_authorized", domain: requested }, 403);
+      }
       const limit = boundedLimit(c.req.query("limit"), 50);
-      const department = c.req.query("department")?.trim();
-      const rows = department
-        ? await sql`
+      const grantedDomains = requested ? [requested] : scope.domains;
+      const grantedDepartments = requested
+        ? [...KPI_DOMAIN_DEPARTMENTS[requested]]
+        : scope.departments;
+      const rows =
+        scope.unrestricted && !requested
+          ? await sql`
             SELECT work_id, work_type, title, objective, status, priority, due_at,
                    owner_id, current_holder, handoff_state, next_action,
                    verification_state, reconciliation_state,
-                   context_contract ->> 'department' AS department,
-                   source_system, updated_at
-            FROM spine.work_records
+                   context_contract ->> 'department' AS department, updated_at
+            FROM spine.work_records w
             WHERE tenant_id = ${tenantId}
               AND status NOT IN ('completed', 'verified', 'cancelled')
-              AND LOWER(context_contract ->> 'department') = LOWER(${department})
             ORDER BY CASE priority
                        WHEN 'urgent' THEN 0 WHEN 'high' THEN 1
                        WHEN 'medium' THEN 2 ELSE 3 END,
                      due_at ASC NULLS LAST
             LIMIT ${limit}
           `
-        : await sql`
-            SELECT work_id, work_type, title, objective, status, priority, due_at,
-                   owner_id, current_holder, handoff_state, next_action,
-                   verification_state, reconciliation_state,
-                   context_contract ->> 'department' AS department,
-                   source_system, updated_at
-            FROM spine.work_records
-            WHERE tenant_id = ${tenantId}
-              AND status NOT IN ('completed', 'verified', 'cancelled')
-            ORDER BY CASE priority
+          : await sql`
+            SELECT w.work_id, w.work_type, w.title, w.objective, w.status, w.priority,
+                   w.due_at, w.owner_id, w.current_holder, w.handoff_state, w.next_action,
+                   w.verification_state, w.reconciliation_state,
+                   w.context_contract ->> 'department' AS department, w.updated_at
+            FROM spine.work_records w
+            WHERE w.tenant_id = ${tenantId}
+              AND w.status NOT IN ('completed', 'verified', 'cancelled')
+              AND (
+                LOWER(w.context_contract ->> 'department') = ANY(${grantedDepartments})
+                OR EXISTS (
+                  SELECT 1
+                  FROM spine.kpi_signal_links l
+                  JOIN spine.signal_records s
+                    ON s.signal_id = l.signal_id AND s.tenant_id = l.tenant_id
+                  WHERE l.work_id = w.work_id
+                    AND s.domain = ANY(${grantedDomains})
+                )
+              )
+            ORDER BY CASE w.priority
                        WHEN 'urgent' THEN 0 WHEN 'high' THEN 1
                        WHEN 'medium' THEN 2 ELSE 3 END,
-                     due_at ASC NULLS LAST
+                     w.due_at ASC NULLS LAST
             LIMIT ${limit}
           `;
       return c.json({ data: rows, tenant_id: tenantId, count: rows.length });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -433,11 +655,22 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
   app.get("/api/v1/spine/signals", async (c) => {
     try {
       const tenantId = requireTenant(c.req.raw);
+      const actorId = requireActor(c.req.raw);
       const sql = database(c.env as NeonWorkbenchBindings);
+      const scope = await resolveProjectionScope(sql, tenantId, actorId);
+      const param = resolveDomainParam(c.req.query("domain")?.trim());
+      if (param.kind === "invalid") {
+        return c.json({ error: "unknown_projection_domain" }, 400);
+      }
+      const requested = param.kind === "domain" ? param.domain : undefined;
+      if (requested && !scope.unrestricted && !scope.domains.includes(requested)) {
+        return c.json({ error: "projection_not_authorized", domain: requested }, 403);
+      }
       const limit = boundedLimit(c.req.query("limit"), 50);
-      const domain = c.req.query("domain")?.trim();
-      const rows = domain
-        ? await sql`
+      const granted = requested ? [requested] : scope.domains;
+      const rows =
+        scope.unrestricted && !requested
+          ? await sql`
             SELECT signal_id, signal_type, domain, severity, priority, status,
                    direction, current_value, baseline_value, delta, delta_percent,
                    entity_id, entity_type, evidence, recommended_work,
@@ -446,14 +679,13 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
             FROM spine.signal_records
             WHERE tenant_id = ${tenantId}
               AND status IN ('active', 'acknowledged', 'investigating', 'work_created')
-              AND LOWER(domain) = LOWER(${domain})
             ORDER BY CASE severity
                        WHEN 'critical' THEN 0 WHEN 'high' THEN 1
                        WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,
                      last_seen_at DESC NULLS LAST
             LIMIT ${limit}
           `
-        : await sql`
+          : await sql`
             SELECT signal_id, signal_type, domain, severity, priority, status,
                    direction, current_value, baseline_value, delta, delta_percent,
                    entity_id, entity_type, evidence, recommended_work,
@@ -462,6 +694,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
             FROM spine.signal_records
             WHERE tenant_id = ${tenantId}
               AND status IN ('active', 'acknowledged', 'investigating', 'work_created')
+              AND domain = ANY(${granted})
             ORDER BY CASE severity
                        WHEN 'critical' THEN 0 WHEN 'high' THEN 1
                        WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,
@@ -471,7 +704,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: rows, tenant_id: tenantId, count: rows.length });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -483,7 +716,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       const limit = boundedLimit(c.req.query("limit"), 50);
       const view = c.req.param("view").toLowerCase();
 
-      let rows: any[] = [];
+      let rows: Record<string, unknown>[] = [];
       switch (view) {
         case "emails":
           rows = await sql`
@@ -565,7 +798,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: rows, view, tenant_id: tenantId, count: rows.length });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -593,7 +826,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: rows[0], tenant_id: tenantId });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -647,7 +880,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
         LIMIT 50
       `;
 
-      const signals = signalRows.map((s: any) => {
+      const signals = signalRows.map((s: Record<string, unknown>) => {
         const meta = (s.metadata ?? {}) as Record<string, unknown>;
         return {
           signal_id: s.signal_id,
@@ -699,7 +932,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -749,7 +982,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
         LIMIT ${limit}
       `;
 
-      const signals = signalRows.map((s: any) => {
+      const signals = signalRows.map((s: Record<string, unknown>) => {
         const meta = (s.metadata ?? {}) as Record<string, unknown>;
         return {
           signal_id: s.signal_id,
@@ -795,7 +1028,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ signals });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -812,7 +1045,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: rows });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -829,7 +1062,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json({ data: rows });
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 
@@ -969,7 +1202,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
         },
         capabilities: [],
         approvals: {
-          pending: Number((pendingApprovals[0] as any)?.count || 0),
+          pending: Number((pendingApprovals[0] as { count?: string | number })?.count || 0),
           urgent: 0,
         },
         continuity: {
@@ -1003,7 +1236,7 @@ export function mountNeonWorkbenchRoutes(app: Hono<any>) {
       return c.json(body);
     } catch (error) {
       const response = serviceError(error);
-      return c.json(response.body, response.status as any);
+      return c.json(response.body, response.status);
     }
   });
 }

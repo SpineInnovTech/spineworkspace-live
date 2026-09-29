@@ -63,6 +63,8 @@ async function callSpineTool(
 interface CanonicalReadResult {
   rows: Record<string, unknown>[];
   ok: boolean;
+  /** spine response status when non-ok — 400 unknown domain, 403 unauthorized */
+  status?: number;
 }
 
 /** Canonical Neon read through the gateway → spine service boundary. */
@@ -80,13 +82,34 @@ async function callSpineRead(
       },
       signal: AbortSignal.timeout(5000),
     });
-    if (!res.ok) return { rows: [], ok: false };
+    if (!res.ok) return { rows: [], ok: false, status: res.status };
     const body = (await res.json()) as { data?: unknown };
     return { rows: Array.isArray(body.data) ? (body.data as Record<string, unknown>[]) : [], ok: true };
   } catch {
     return { rows: [], ok: false };
   }
 }
+
+/**
+ * Canonical KPI domains — the only valid `domain` projection values.
+ * Unknown slugs fail closed here AND server-side in the Spine route, so
+ * an unrecognized projection can never widen to the tenant-wide view.
+ */
+const CANONICAL_DOMAINS: Record<string, string> = {
+  executive: "Executive",
+  sales: "Sales",
+  revops: "RevOps",
+  customersuccess: "CustomerSuccess",
+  support: "Support",
+  marketing: "Marketing",
+  finance: "Finance",
+  operations: "Operations",
+  product: "Product",
+  engineering: "Engineering",
+  people: "People",
+  legal: "Legal",
+  platform: "Platform",
+};
 
 /* ── Canonical row → envelope normalization ───────────────────────── */
 
@@ -186,7 +209,6 @@ function normalizeWork(row: Record<string, unknown>) {
       verification_state: row.verification_state,
       reconciliation_state: row.reconciliation_state,
       department: row.department,
-      source_system: row.source_system,
     },
     updated_at: row.updated_at,
   };
@@ -198,7 +220,17 @@ export async function GET(request: Request) {
     cookieHeader.match(/iw_session=([^;]+)/)?.[1] ??
     cookieHeader.match(/DS=([^;]+)/)?.[1] ??
     undefined;
-  const domain = new URL(request.url).searchParams.get("domain")?.trim() || undefined;
+  const rawDomain = new URL(request.url).searchParams.get("domain")?.trim() || undefined;
+  // Unknown projection domains fail closed — they never widen to the
+  // tenant-wide projection. Canonical domains are normalized to their
+  // exact casing for the Spine read.
+  const domain = rawDomain ? CANONICAL_DOMAINS[rawDomain.toLowerCase()] : undefined;
+  if (rawDomain && !domain) {
+    return NextResponse.json(
+      { error: "unknown_projection_domain", domain: rawDomain },
+      { status: 400 }
+    );
+  }
 
   const canonicalParams = domain
     ? `?domain=${encodeURIComponent(domain)}&limit=50`
@@ -216,6 +248,14 @@ export async function GET(request: Request) {
       callSpineTool("get_goals", { limit: 10 }, sessionToken),
       callSpineTool("get_evidence", { limit: 5 }, sessionToken),
     ]);
+
+  // Authorization denials propagate — a scoped read that spine rejected
+  // must never silently degrade into an unscoped or empty-but-green render.
+  for (const r of [kpisResult, signalsResult, workResult]) {
+    if (r.status === 401 || r.status === 403) {
+      return NextResponse.json({ error: "projection_not_authorized" }, { status: r.status });
+    }
+  }
 
   const extractItems = (result: unknown, key: string): unknown[] => {
     if (!result || typeof result !== "object") return [];

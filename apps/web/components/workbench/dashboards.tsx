@@ -53,6 +53,13 @@ export interface BusinessContextSnapshot {
   /** canonical read plane answered; false = degraded (never substituted) */
   connected: boolean;
   loading: boolean;
+  /**
+   * Canonical domain this snapshot was fetched for (undefined = the
+   * tenant-wide executive projection). A snapshot only satisfies a
+   * dashboard requesting the same domain — mismatches refetch so a
+   * projection switch never renders the prior domain's records.
+   */
+  domain?: string;
 }
 
 /**
@@ -87,22 +94,64 @@ const SLUG_DOMAIN: Record<string, string> = {
   cs: "CustomerSuccess",
   "customer-success": "CustomerSuccess",
   "account-success": "CustomerSuccess",
+  success: "CustomerSuccess",
+  support: "Support",
+  "customer-support": "Support",
+  revops: "RevOps",
+  "rev-ops": "RevOps",
+  "revenue-operations": "RevOps",
   marketing: "Marketing",
+  growth: "Marketing",
   finance: "Finance",
+  finops: "Finance",
   operations: "Operations",
+  ops: "Operations",
   bizops: "Operations",
   businessops: "Operations",
   engineering: "Engineering",
   technology: "Engineering",
   productengineering: "Engineering",
+  eng: "Engineering",
   product: "Product",
+  people: "People",
+  hr: "People",
+  "human-resources": "People",
+  legal: "Legal",
   admin: "Platform",
   administration: "Platform",
   "it-admin": "Platform",
+  it: "Platform",
+  platform: "Platform",
 };
 
 export function domainForSlug(slug: string): string | undefined {
   return SLUG_DOMAIN[slug];
+}
+
+/**
+ * Slugs that legitimately render the tenant-wide executive projection.
+ * Everything else must resolve to a canonical domain — an unrecognized
+ * projection slug fails closed (renders nothing) instead of widening to
+ * the founder view.
+ */
+const TENANT_WIDE_SLUGS = new Set([
+  "founder",
+  "executive",
+  "strategy",
+  "ceo",
+  "owner",
+  "home",
+]);
+
+export type ProjectionScope =
+  | { kind: "tenant" }
+  | { kind: "domain"; domain: string }
+  | { kind: "unknown" };
+
+export function projectionScopeForSlug(slug: string): ProjectionScope {
+  if (TENANT_WIDE_SLUGS.has(slug)) return { kind: "tenant" };
+  const domain = domainForSlug(slug);
+  return domain ? { kind: "domain", domain } : { kind: "unknown" };
 }
 
 /* ── Canonical field mapping ──────────────────────────────────────── */
@@ -172,26 +221,38 @@ function mapKpi(e: SpineItem): KpiMetric | null {
   const previous = num(d.previous_value);
   const delta = previous !== undefined ? value - previous : undefined;
 
+  // Canonical trend vocabularies stay distinct: `up`/`down`/`flat` are
+  // movement directions; `improving`/`degrading` are semantic health
+  // judgements from the evaluator, not directions. For semantic trends
+  // the arrow derives from the actual previous-value delta (a churn KPI
+  // can be "improving" while moving down).
   const rawTrend = (str(d.trend) ?? "").toLowerCase();
+  const semanticHealth =
+    rawTrend === "improving" ? true : rawTrend === "degrading" ? false : undefined;
   const trend: KpiMetric["trend"] =
-    rawTrend === "up" || rawTrend === "improving"
-      ? "up"
-      : rawTrend === "down" || rawTrend === "degrading"
-        ? "down"
+    rawTrend === "up" || rawTrend === "down"
+      ? (rawTrend as "up" | "down")
+      : delta !== undefined && delta !== 0
+        ? delta > 0
+          ? "up"
+          : "down"
         : "neutral";
 
   // Canonical direction governs coloring: for lower_is_better metrics an
   // "up" movement is adverse, not favorable. Canonical status wins when
-  // the evaluator has already judged the measurement.
+  // the evaluator has already judged the measurement; semantic trend is
+  // the next authority; movement+direction is the fallback.
   const status = (str(d.status) ?? "").toLowerCase();
   const isPositive =
     status === "on_track" || status === "achieved"
       ? true
       : status === "at_risk" || status === "breached"
         ? false
-        : trend === "neutral"
-          ? true
-          : (trend === "up") !== (str(d.direction) === "lower_is_better");
+        : semanticHealth !== undefined
+          ? semanticHealth
+          : trend === "neutral"
+            ? true
+            : (trend === "up") !== (str(d.direction) === "lower_is_better");
 
   return {
     id: e.id ?? str(d.metric_key) ?? `${str(d.domain)}:${e.name}`,
@@ -244,6 +305,14 @@ function mapTask(e: SpineItem): PriorityTask {
   };
 }
 
+const EMPTY_SNAPSHOT: BusinessContextSnapshot = {
+  kpis: [],
+  signals: [],
+  work: [],
+  connected: false,
+  loading: true,
+};
+
 function useContextDashboard(domain?: string): {
   kpis: KpiMetric[];
   alerts: AlertSignal[];
@@ -252,17 +321,17 @@ function useContextDashboard(domain?: string): {
   loading: boolean;
 } {
   const snapshot = useContext(DashboardSnapshotContext);
-  const [own, setOwn] = useState<BusinessContextSnapshot>({
-    kpis: [],
-    signals: [],
-    work: [],
-    connected: false,
-    loading: true,
-  });
+  // A provider snapshot only satisfies this dashboard when it was fetched
+  // for the same domain — a mismatched snapshot is stale prior-domain data.
+  const matching = snapshot && snapshot.domain === domain ? snapshot : null;
+  const [own, setOwn] = useState<BusinessContextSnapshot>({ ...EMPTY_SNAPSHOT, domain });
 
   useEffect(() => {
-    if (snapshot) return; // parent-provided snapshot — no second fetch
+    if (matching) return; // parent-provided snapshot — no second fetch
     let cancelled = false;
+    // Clear immediately on domain change so prior-domain records are
+    // never rendered while the new projection loads.
+    setOwn({ ...EMPTY_SNAPSHOT, domain });
     const qs = domain ? `?domain=${encodeURIComponent(domain)}` : "";
     fetch(`/api/spine/business-context${qs}`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -282,20 +351,23 @@ function useContextDashboard(domain?: string): {
           kpis: Array.isArray(bc.kpis) ? bc.kpis : [],
           signals: Array.isArray(bc.signals) ? bc.signals : [],
           work: Array.isArray(bc.work) ? bc.work : [],
-          connected: !body?.degraded && (body?.source === "spine" || body?.degraded === false),
+          // Connected reflects canonical-read health only — edge rows
+          // never turn a degraded canonical read into a green state.
+          connected: body?.degraded === false,
           loading: false,
+          domain,
         });
       })
       .catch(() => {
         if (!cancelled)
-          setOwn({ kpis: [], signals: [], work: [], connected: false, loading: false });
+          setOwn({ ...EMPTY_SNAPSHOT, loading: false, connected: false, domain });
       });
     return () => {
       cancelled = true;
     };
-  }, [domain, snapshot]);
+  }, [domain, matching]);
 
-  const src = snapshot ?? own;
+  const src = matching ?? (own.domain === domain ? own : EMPTY_SNAPSHOT);
   return {
     kpis: src.kpis.map(mapKpi).filter((k): k is KpiMetric => k !== null),
     alerts: src.signals.map(mapSignal),
@@ -455,7 +527,7 @@ function DashboardShell({
         </div>
         <Badge variant="outline" className="text-xs gap-1.5 py-1">
           <Database className="w-3.5 h-3.5 text-primary" />
-          {loading ? "Spine: checking…" : connected ? "Spine: connected" : "Spine: not reporting"}
+          {loading ? "Spine: checking…" : connected ? "Spine: connected" : "Spine: unavailable"}
         </Badge>
       </div>
 
@@ -483,6 +555,19 @@ function DashboardShell({
       </div>
     </div>
   );
+}
+
+/** Shared Spine-backed shell for canonical domains without a bespoke dashboard. */
+export function DomainDashboard({
+  title,
+  subtitle,
+  domain,
+}: {
+  title: string;
+  subtitle: string;
+  domain: string;
+}) {
+  return <DashboardShell title={title} subtitle={subtitle} domain={domain} />;
 }
 
 // 1. Founder Dashboard (Strategic Command Center) — tenant-wide executive view
