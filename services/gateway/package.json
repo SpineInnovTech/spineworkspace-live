@@ -17,6 +17,7 @@
   "dependencies": {
     "@descope/node-sdk": "^2.12.1",
     "@integratewise/adk": "workspace:*",
+    "@integratewise/capability": "workspace:*",
     "@integratewise/connector-contracts": "workspace:*",
     "@integratewise/connector-utils": "workspace:*",
     "@integratewise/connectors": "workspace:*",

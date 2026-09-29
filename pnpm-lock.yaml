@@ -2522,6 +2522,9 @@ importers:
       '@integratewise/adk':
         specifier: workspace:*
         version: link:../../packages/adk
+      '@integratewise/capability':
+        specifier: workspace:*
+        version: link:../../packages/capability
       '@integratewise/connector-contracts':
         specifier: workspace:*
         version: link:../../packages/connector-contracts

@@ -25,8 +25,13 @@
 
 import {
   getActivatedWorkbenchRuntimeEvidence,
+  workbenchCapabilitySurface,
   type ActivatedWorkbenchRuntimeEvidence,
 } from "./workbench-capabilities";
+import {
+  isReadCapabilityId,
+  resolveGatewayCapability,
+} from "./canonical-resolution";
 import { safeParseJson } from "@integratewise/types";
 import { createCanonicalSpineWriter, type HyperdriveLike } from "./spine-postgres";
 
@@ -74,7 +79,7 @@ function json(data: unknown, status = 200): Response {
 }
 
 function isReadClass(capabilityId: string): boolean {
-  return READ_CAPABILITY.test(capabilityId);
+  return READ_CAPABILITY.test(capabilityId) || isReadCapabilityId(capabilityId);
 }
 
 interface ResolvedHostRoute {
@@ -87,29 +92,66 @@ interface ResolvedHostRoute {
 }
 
 /**
- * Resolve each requested capability to an activated managed route and the
- * host executor recorded in the reporting row's metadata. Fails closed:
- * absent route, non-managed adapter, missing host identity, or disagreement
- * between routes about which host executes all reject the package.
+ * Resolve each requested capability through the ONE canonical capability
+ * fabric (packages/capability), then pin the host executor recorded in the
+ * reporting row's metadata. The activated manifest is evidence input to the
+ * boundary, not a resolver. Fails closed: unresolved capability, non-host
+ * resolution source, missing host identity, or disagreement between routes
+ * about which host executes all reject the package.
  */
 async function resolveHostExecutionRoutes(
   runtime: ActivatedWorkbenchRuntimeEvidence,
   db: D1Database,
-  tenantId: string,
+  actor: HostExecutionActor,
   capabilityIds: string[]
 ): Promise<{ routes: ResolvedHostRoute[]; host: string } | { error: string; detail: string }> {
   const routes: ResolvedHostRoute[] = [];
   const hosts = new Set<string>();
+  const surface = await workbenchCapabilitySurface(db, actor.tenantId);
 
   for (const capabilityId of capabilityIds) {
-    const route = runtime.manifest.bindings.find((b) => b.capabilityId === capabilityId);
-    if (!route) {
-      return { error: "capability_not_activated", detail: capabilityId };
+    const resolution = await resolveGatewayCapability({
+      db,
+      actor: {
+        actorId: actor.userId,
+        tenantId: actor.tenantId,
+        roles: [actor.role],
+      },
+      capabilityId,
+      surface,
+      manifestBindings: runtime.manifest.bindings.map((b) => ({
+        providerConfigKey: b.providerConfigKey,
+        capabilityId: b.capabilityId,
+        adapter: b.adapter,
+      })),
+    });
+    if (!resolution.resolved) {
+      return {
+        error:
+          resolution.terminalState === "activation_required"
+            ? "capability_not_activated"
+            : "capability_unavailable",
+        detail:
+          resolution.detail ||
+          `${capabilityId} does not resolve an executable route (${resolution.reason}).`,
+      };
     }
-    if (route.adapter !== "managed") {
+    if (resolution.terminalState !== "resolved_host") {
       return {
         error: "capability_not_host_executable",
-        detail: `${capabilityId} resolves to a ${route.adapter} route, not a host-managed connection.`,
+        detail: `${capabilityId} resolves via ${resolution.source} (${resolution.terminalState}), not a host-managed connection.`,
+      };
+    }
+    // The host binding's connection id is the managed: ref reported by the
+    // host plane — `managed:<provider_config_key>:<instance>`.
+    const connectionRef = resolution.resolved.connectionId;
+    const providerConfigKey = connectionRef.startsWith("managed:")
+      ? connectionRef.split(":")[1] || ""
+      : "";
+    if (!providerConfigKey) {
+      return {
+        error: "host_executor_unknown",
+        detail: `Host binding ${connectionRef} is not a managed connection reference.`,
       };
     }
     const row = await db
@@ -117,21 +159,21 @@ async function resolveHostExecutionRoutes(
         `SELECT metadata FROM tenant_integrations
           WHERE tenant_id = ? AND provider_config_key = ?`
       )
-      .bind(tenantId, route.providerConfigKey)
+      .bind(actor.tenantId, providerConfigKey)
       .first<{ metadata?: string | null }>();
     const host = String(safeParseJson(row?.metadata).host || "").trim() || null;
     if (!host) {
       return {
         error: "host_executor_unknown",
-        detail: `No host executor recorded for ${route.provider}.`,
+        detail: `No host executor recorded for ${resolution.provider || providerConfigKey}.`,
       };
     }
     hosts.add(host);
     routes.push({
       capabilityId,
-      provider: route.provider,
-      adapter: route.adapter,
-      providerConfigKey: route.providerConfigKey,
+      provider: resolution.provider || providerConfigKey,
+      adapter: "managed",
+      providerConfigKey,
       host,
     });
   }
@@ -225,7 +267,7 @@ async function handlePrepare(
   }
 
   const runtime = await getActivatedWorkbenchRuntimeEvidence(db, actor.tenantId);
-  const resolved = await resolveHostExecutionRoutes(runtime, db, actor.tenantId, capabilities);
+  const resolved = await resolveHostExecutionRoutes(runtime, db, actor, capabilities);
   if ("error" in resolved) {
     return json({ error: resolved.error, detail: resolved.detail }, 409);
   }

@@ -246,7 +246,10 @@ describe("Host execution route", () => {
     expect(body.approval_mode).toBe("requires_approval");
   });
 
-  it("rejects capabilities with no activated route", async () => {
+  it("rejects capabilities outside the deployed surface", async () => {
+    // "repo.delete" is not a deployed capability at all — the canonical fabric
+    // answers unavailable, distinctly from deployed-but-unconnected
+    // (activation_required → capability_not_activated).
     const db = createDb({ integrations: managedIntegrations, connectedConnectors: connectedPermit });
     const res = await routeHostExecutionRequest(
       prepareRequest({
@@ -257,7 +260,7 @@ describe("Host execution route", () => {
       actor
     );
     expect(res?.status).toBe(409);
-    expect(((await res!.json()) as { error: string }).error).toBe("capability_not_activated");
+    expect(((await res!.json()) as { error: string }).error).toBe("capability_unavailable");
   });
 
   it("rejects when no host executor is recorded on the managed row", async () => {

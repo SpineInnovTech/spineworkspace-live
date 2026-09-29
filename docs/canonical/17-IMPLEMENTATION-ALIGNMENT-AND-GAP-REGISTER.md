@@ -724,7 +724,7 @@ is correctly denied — each host key must be re-minted with
 
 ---
 
-## G-20 · Host-first capability routing — **PARTIAL (resolver + spine rungs wired in composition; production evidence + Workbench/handoff unification open)**
+## G-20 · Host-first capability routing — **PARTIAL (resolver + spine rungs + Workbench/handoff unified in composition; production evidence + anchor producer open)**
 
 The canonical resolver now carries the full host-first source vocabulary and
 explicit terminal states. Previously `packages/capability` resolved only
@@ -787,6 +787,25 @@ absent from the resolution model entirely.
   `validate-capability-registry.mjs` enforces declared ⇒ bindable for both
   kinds.
 
+**Workbench/handoff unification (2026-10 wiring):** `services/gateway/src/
+canonical-resolution.ts` is the gateway-side composition of the SAME
+`resolveCapability` resolver — synthesized `CapabilityMetadataLookup`
+(deployment surface = tenant-restricted compiled wiring, never the activated
+manifest), `tenant_integrations`-projected `Connection`/`ConnectionBinding`/
+`CapabilityRouteDescriptor` lookups (raw provider refs as connection ids so
+the boundary's `connectionReference` projections match; `managed:` refs as
+host bindings emitted with honest status so revoked/expired rows classify
+terminal `unavailable` instead of disappearing), and the activated-manifest
+boundary overlay (`capabilityIds` per provider key, lane lists — the same
+math the One Access facet in `index.ts` now shares via
+`gatewayResolutionBoundary`). Consumers: workbench `resolve/invoke/approve`
+(canonical gate + resolved-source `resolved_managed` required + plane
+agreement check `resolved.connectionId === route.connectionId`), handoff
+`resolveHostExecutionRoutes` (requires `resolved_host` + single host), twin
+`/api/v1/twin/propose`. The manifest keeps its real role — deployment
+pinning, version binding into signed plans, executor targeting — and no
+longer answers WHERE a capability can run.
+
 **Authority invariant preserved:** resolution still answers WHERE only —
 the envelope carries no plan/decision; host `authorization_denied` remains
 terminal (never falls to managed/native); Govern → Hermes composition
@@ -801,8 +820,9 @@ unchanged. Boundary veto is eligibility, not authorization.
 | hermes `POST /execute` | consumes plan+decision only | canonical |
 | connector `/internal/capability/dispatch` | rehydrates plan-stamped tool id | canonical |
 | twin proposals → `MCP_CONNECTOR /invoke` | via mcp-connector → govern | canonical |
-| gateway `/api/v1/workbench/capabilities/*` | `runtime-wiring` resolver + signed plans + role gate + `action_runs`/`outcome_events` | parallel governed fabric |
-| gateway `/api/v1/handoff/*` | `resolveHostExecutionRoutes` on activated manifest | parallel governed fabric (host lane) |
+| twin `/api/v1/twin/propose` | canonical `resolveCapability` via `resolveGatewayCapability` (manifest = boundary evidence) | canonical |
+| gateway `/api/v1/workbench/capabilities/*` | canonical `resolveCapability` + activated-manifest route pin + signed plans + role gate + `action_runs`/`outcome_events` | canonical |
+| gateway `/api/v1/handoff/*` | canonical `resolveCapability` (host lane) via `resolveGatewayCapability` | canonical |
 | gateway `POST /api/v1/capabilities/resolve` | ADK `createResolver` | **legacy introspection** — marked `resolution_class: "legacy_introspection"`; callers: `apps/web` platform/integratewise clients; retires when canonical surface covers previews; cannot execute, never authorization evidence |
 | gateway `GET /api/v1/capabilities` | IM bindings → ADK static fallback | legacy introspection (list only) |
 | mcp-servers `routeCapability`/`classifyCapability` | name-prefix router to spine/connector/hermes bindings | bypass-class (role-gated; `spine_connector_call` posts a schema the dispatch rejects — dead path) |
@@ -822,6 +842,12 @@ canonical and only while fresh+complete, stale anchor →
 `activation_required`, absent table/row → null, tenant isolation on the
 anchor key. Govern `durable-source-precedence` adds a live `fabricFor`
 case: a declared canonical read outranks a healthy managed connection.
+Gateway `canonical-resolution.test.ts` — 9 cases on the unified seam:
+managed/host lane resolution through the real composition, aliased provider
+keys (`google-mail` → `gmail`), revoked → `unavailable`, pending →
+`activation_required`, undeployed → `unavailable`, manifest capabilityIds
+gating host lanes, boundary overlay shape. Workbench/handoff/twin suites
+regress-clean on the unified path.
 
 **Remaining rungs (why PARTIAL):**
 
@@ -831,12 +857,11 @@ case: a declared canonical read outranks a healthy managed connection.
    anchor producer (the projection/pipeline plane that stamps
    `materialized_at`/`complete`) — until a producer exists the cache rung
    correctly resolves nothing.
-2. Workbench (`runtime-wiring`) and handoff (`resolveHostExecutionRoutes`)
-   are parallel governed fabrics — governed, plan-stamped, evidenced, but a
-   second resolution implementation. Unifying them under
-   `packages/capability` (or proving contract equivalence) remains open; the
-   One Access boundary's `activated_manifest` capabilityIds only reach their
-   plane today.
+2. ~~Workbench/handoff parallel fabrics~~ — unified on
+   `devin/backend-closure-p0` (see "Workbench/handoff unification" above).
+   Outstanding evidence: gateway redeploy from this source plus a live-path
+   walk (resolve → invoke → approve → handoff prepare) showing canonical
+   stamps in provenance.
 3. mcp-servers `routeCapability` name routing and the ADK introspection
    route remain — documented above as bypass-class/legacy; neither can
    execute governed actions.

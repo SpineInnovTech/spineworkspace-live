@@ -15,7 +15,9 @@
 
 import {
   getActivatedWorkbenchRuntimeEvidence,
+  workbenchCapabilitySurface,
 } from "./workbench-capabilities";
+import { resolveGatewayCapability } from "./canonical-resolution";
 import { safeParseJson } from "@integratewise/types";
 
 export interface TwinProposalActor {
@@ -113,15 +115,40 @@ export async function handleTwinPropose(
   }
 
   // Bind the proposal to reality: every requested capability must resolve
-  // to an activated managed route, and execution must be read-class for
-  // auto-approval — otherwise the proposal is flagged for human approval.
+  // through the ONE canonical capability fabric, and execution must be
+  // read-class for auto-approval — otherwise the proposal is flagged for
+  // human approval. The activated manifest is boundary evidence, not the
+  // resolver.
   const runtime = await getActivatedWorkbenchRuntimeEvidence(db, actor.tenantId);
+  const surface = await workbenchCapabilitySurface(db, actor.tenantId);
   const resolvedRoutes: { capabilityId: string; provider: string; adapter: string }[] = [];
   const unavailable: string[] = [];
   for (const capabilityId of action.capabilities) {
-    const route = runtime.manifest.bindings.find((b) => b.capabilityId === capabilityId);
-    if (route) resolvedRoutes.push({ capabilityId, provider: route.provider, adapter: route.adapter });
-    else unavailable.push(capabilityId);
+    const resolution = await resolveGatewayCapability({
+      db,
+      actor: {
+        actorId: actor.userId,
+        actorType: "twin",
+        tenantId: actor.tenantId,
+        roles: [actor.role],
+      },
+      capabilityId,
+      surface,
+      manifestBindings: runtime.manifest.bindings.map((b) => ({
+        providerConfigKey: b.providerConfigKey,
+        capabilityId: b.capabilityId,
+        adapter: b.adapter,
+      })),
+    });
+    if (resolution.resolved) {
+      resolvedRoutes.push({
+        capabilityId,
+        provider: resolution.provider || "",
+        adapter: resolution.terminalState === "resolved_host" ? "managed" : resolution.source,
+      });
+    } else {
+      unavailable.push(capabilityId);
+    }
   }
 
   const autoApprovable =

@@ -65,6 +65,7 @@ import {
   routeWorkbenchCapabilityRequest,
 } from "./workbench-capabilities";
 import { routeConnectedEcosystemRequest } from "./connected-ecosystem";
+import { gatewayResolutionBoundary } from "./canonical-resolution";
 import { routeHostExecutionRequest } from "./host-execution";
 import { routeTwinProposalRequest } from "./twin-proposal";
 import {
@@ -2913,39 +2914,12 @@ const TRUSTED_AUDIENCES = new Set([
 /** Empty grant — no privileges until real membership is resolved. */
 const DENY_GRANT = null;
 
-/** Connection lifecycle states that count as confirmed evidence. */
-const CONFIRMED_CONNECTION_STATUSES = new Set(["active", "connected"]);
-
 interface TenantConnectionRow {
   provider_config_key?: string | null;
   nango_connection_id?: string | null;
   status?: string | null;
   metadata?: string | null;
   updated_at?: string | null;
-}
-
-function connectionMetadata(row: TenantConnectionRow): {
-  host: string | null;
-  scopes: string[];
-  updatedAt: string | null;
-} {
-  let metadata: Record<string, unknown> = {};
-  if (row.metadata) {
-    try {
-      const parsed = JSON.parse(row.metadata);
-      if (parsed && typeof parsed === "object") metadata = parsed;
-    } catch {
-      metadata = {};
-    }
-  }
-  return {
-    host: typeof metadata.host === "string" ? metadata.host : null,
-    scopes: Array.isArray(metadata.scopes)
-      ? metadata.scopes.filter((scope): scope is string => typeof scope === "string")
-      : [],
-    updatedAt:
-      typeof metadata.updated_at === "string" ? metadata.updated_at : row.updated_at || null,
-  };
 }
 
 /**
@@ -3101,34 +3075,21 @@ export class AuthorityResolver extends WorkerEntrypoint<Env> {
 
       const manifest = runtimeEvidence?.manifest ?? null;
       const activatedBindings = manifest?.bindings ?? [];
-      const capabilityIdsByConfigKey = new Map<string, string[]>();
-      for (const binding of activatedBindings) {
-        const list = capabilityIdsByConfigKey.get(binding.providerConfigKey) ?? [];
-        list.push(binding.capabilityId);
-        capabilityIdsByConfigKey.set(binding.providerConfigKey, list);
-      }
-      const projections = connections.map((row) => {
-        const providerConfigKey = (row.provider_config_key || "").trim().toLowerCase();
-        const metadata = connectionMetadata(row);
-        return {
-          providerConfigKey,
-          connectionReference: row.nango_connection_id || "",
-          status: (row.status || "").trim().toLowerCase(),
-          host: metadata.host,
-          scopes: metadata.scopes,
-          capabilityIds: capabilityIdsByConfigKey.get(providerConfigKey) ?? [],
-          updatedAt: metadata.updatedAt,
-        };
+      // Shared boundary projection — identical semantics to the canonical
+      // resolution boundary (canonical-resolution.ts). One math, two consumers:
+      // the One Access facet and the governed capability fabric.
+      const boundary = gatewayResolutionBoundary({
+        rows: connections,
+        manifestBindings: activatedBindings.map((binding) => ({
+          providerConfigKey: binding.providerConfigKey,
+          capabilityId: binding.capabilityId,
+          adapter: binding.adapter,
+        })),
       });
-      const confirmedConnections = projections.filter((projection) =>
-        CONFIRMED_CONNECTION_STATUSES.has(projection.status)
-      );
-      const hostCapabilities = activatedBindings
-        .filter((binding) => binding.adapter === "managed")
-        .map((binding) => binding.capabilityId);
-      const managedCapabilities = activatedBindings
-        .filter((binding) => binding.adapter === "nango")
-        .map((binding) => binding.capabilityId);
+      const projections = boundary.connectorProjections;
+      const confirmedConnections = boundary.confirmedConnections;
+      const hostCapabilities = boundary.hostCapabilities;
+      const managedCapabilities = boundary.managedCapabilities;
 
       // Role-based department and permission resolution
       const ALL_DEPARTMENTS = [
