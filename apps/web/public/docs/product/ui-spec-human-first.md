@@ -2071,7 +2071,7 @@ module.exports = {
 
 > **End of Document**
 >
-> This specification revises the IntegrateWise Product UI to reflect a **human-first, not AI-first** philosophy.
+> This specification revises the SpineWorkspace product UI to reflect a **human-first, not AI-first** philosophy.
 >
 > **Key Changes Summary:**
 >

@@ -1,6 +1,6 @@
 # 08 — Connector Framework
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 929
 > **Lines:** 69 | **Chars:** 2,572

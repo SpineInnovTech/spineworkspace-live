@@ -18,7 +18,7 @@ export default async function AuthErrorPage({
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
               <Layers className="h-6 w-6 text-primary-foreground" />
             </div>
-            <span className="text-xl font-bold">IntegrateWise OS</span>
+            <span className="text-xl font-bold">SpineWorkspace</span>
           </div>
           <Card className="border-border/50 shadow-lg">
             <CardHeader className="text-center">

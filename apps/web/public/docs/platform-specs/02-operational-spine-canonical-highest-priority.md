@@ -1,6 +1,6 @@
 # 02 — Operational Spine ⭐ (canonical, highest priority)
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 599
 > **Lines:** 116 | **Chars:** 5,866

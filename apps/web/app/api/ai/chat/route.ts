@@ -28,7 +28,7 @@ export async function POST(request: Request) {
 
     // Build context string
     const contextString = `
-You are an AI assistant for IntegrateWise OS, a business command center.
+You are an AI assistant for SpineWorkspace, a business command center.
 
 Current Business Metrics:
 ${metrics.map((m) => `- ${m.metric_name}: ${m.metric_value} (${m.change_direction} ${m.change_percentage}%)`).join("\n")}

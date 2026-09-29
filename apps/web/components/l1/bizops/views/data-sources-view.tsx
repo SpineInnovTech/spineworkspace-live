@@ -127,7 +127,7 @@ export function DataSourcesView() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Data Sources</h1>
-          <p className="text-muted-foreground">Connect and sync external data into IntegrateWise OS</p>
+          <p className="text-muted-foreground">Connect and sync external data into SpineWorkspace</p>
         </div>
         <Button variant="outline">
           <Settings className="h-4 w-4 mr-2" />

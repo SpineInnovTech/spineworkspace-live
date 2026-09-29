@@ -129,7 +129,7 @@ export function DataSourcesView() {
         <div>
           <h1 className="text-2xl font-bold text-foreground">Data Sources</h1>
           <p className="text-muted-foreground">
-            Connect and sync external data into IntegrateWise OS
+            Connect and sync external data into SpineWorkspace
           </p>
         </div>
         <Button variant="outline">

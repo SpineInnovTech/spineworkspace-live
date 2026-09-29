@@ -34,7 +34,7 @@ export function ArchitectureView() {
     <div className="space-y-8 max-w-7xl mx-auto">
       {/* Header */}
       <div className="text-center space-y-2">
-        <h1 className="text-3xl font-bold">IntegrateWise OS Architecture</h1>
+        <h1 className="text-3xl font-bold">SpineWorkspace Architecture</h1>
         <p className="text-muted-foreground">
           Comprehensive system overview showing all layers, APIs, and data flows
         </p>

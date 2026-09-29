@@ -4,7 +4,7 @@
 >
 > This document predates the 2026-08-31 canon and still uses retired terminology. Known drift: **Twin Workbench** → **AI Workbench** (ADR-2026-08-31-01); **Twin Memory** / **Twin AI Memory** → **AI Continuity Memory** (ADR-2026-08-31-02); the two-word form "Spine Workspace" is forbidden. Content left unedited as lineage.
 > Reference document provided by founder (2026-08-24). Master conceptual model for
-> SpineWorkspace and the underlying IntegrateWise platform.
+> SpineWorkspace and the underlying SpineWorkspace platform.
 > Canonical MDX: [`CANONICAL_ONTOLOGY.mdx`](CANONICAL_ONTOLOGY.mdx)
 
 The organizing center is **Business Context**.

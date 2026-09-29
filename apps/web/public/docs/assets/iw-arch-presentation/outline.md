@@ -6,7 +6,7 @@
 
 ## Page 1 [cover]
 
-- **Title**: IntegrateWise Platform Architecture Suite
+- **Title**: SpineWorkspace platform Architecture Suite
 - **Content**: v1.0 Architecture Freeze | 35 Documents | 00–34 Complete
 
 ## Page 2 [table_of_contents]

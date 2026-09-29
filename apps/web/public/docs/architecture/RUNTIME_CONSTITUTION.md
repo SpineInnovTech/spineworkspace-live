@@ -2,7 +2,7 @@
 
 Status: CANONICAL
 Scope: Cloudflare runtime substrate, service primitives, communication hierarchy, and decommissioned infrastructure.
-Canonical Owner: IntegrateWise Platform
+Canonical Owner: SpineWorkspace platform
 Last Verified: 2026-07-20
 
 ---

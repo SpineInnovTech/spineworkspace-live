@@ -1,6 +1,6 @@
 # 03 — Workspace Runtime
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 715
 > **Lines:** 38 | **Chars:** 1,792

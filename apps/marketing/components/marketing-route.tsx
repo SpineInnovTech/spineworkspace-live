@@ -340,7 +340,7 @@ const routes: Record<
     eyebrow: "Trust center",
     title: "Evidence for every layer.",
     description:
-      "Explore the controls, practices, and operating commitments behind the IntegrateWise platform.",
+      "Explore the controls, practices, and operating commitments behind the SpineWorkspace platform.",
     points: ["Governance by design", "Auditable actions", "Provider-linked evidence"],
     cta: "Request trust access",
   },

@@ -1,4 +1,4 @@
-# IntegrateWise Platform API — Full Reference
+# SpineWorkspace platform API — Full Reference
 
 ## 🚀 Platform URLs
 

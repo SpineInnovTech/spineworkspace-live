@@ -1,6 +1,6 @@
 # 04 — Projection Engine
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 753
 > **Lines:** 27 | **Chars:** 1,147

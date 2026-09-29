@@ -74,7 +74,7 @@ It is NOT a platform, NOT an OS, NOT a tool.
 - "We are a platform"
 - "We are an AI tool"
 - "Cognitive OS"
-- "IntegrateWise OS"
+- "SpineWorkspace"
 - "We replace Gainsight"
 - "We are like Salesforce but with AI"
 

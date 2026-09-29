@@ -1,4 +1,4 @@
-# IntegrateWise Product Architecture Document
+# SpineWorkspace product Architecture Document
 
 > **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
 >
@@ -742,4 +742,4 @@ L0.5's escalation bypass path (where `TenantBrainDO` can mint an `escalation-byp
 
 **Next Review:** Upon completion of Approval Center UI and Handoff Layer implementation.
 
-_This document is the canonical source of truth for IntegrateWise product architecture as of June 2026. All engineering, design, and go-to-market decisions must align with this specification._
+_This document is the canonical source of truth for SpineWorkspace product architecture as of June 2026. All engineering, design, and go-to-market decisions must align with this specification._

@@ -143,7 +143,7 @@ chmod +x setup-platform-domain.sh
 ### Cloudflare Access Configuration
 
 ```yaml
-Application Name: IntegrateWise Platform (Internal Ops)
+Application Name: SpineWorkspace platform (Internal Ops)
 Subdomain: platform
 Domain: spineworkspace.com
 Session Duration: 24 hours

@@ -1,6 +1,6 @@
 # 24 — Integration Manager
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** third_region
 > **Original line:** 3139
 > **Lines:** 40 | **Chars:** 1,862

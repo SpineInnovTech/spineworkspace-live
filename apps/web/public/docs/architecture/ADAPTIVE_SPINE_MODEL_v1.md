@@ -2,7 +2,7 @@
 
 **Status:** FROZEN — 2026-07-17
 **Model version:** `spine-model/1.3.1`
-**Scope:** the canonical operational database of the IntegrateWise platform (Phase 6).
+**Scope:** the canonical operational database of the SpineWorkspace platform (Phase 6).
 
 This document freezes the Adaptive Spine's entity model, relationships, identity
 scheme, lifecycle, versioning, timeline, provenance, and projection metadata.

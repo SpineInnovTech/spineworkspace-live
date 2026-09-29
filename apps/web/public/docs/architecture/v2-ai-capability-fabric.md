@@ -1,4 +1,4 @@
-# IntegrateWise AI Capability Fabric
+# SpineWorkspace Capability Fabric
 
 **Status:** FROZEN — Final Platform Boundary  
 **Domain:** AI substrate, provider independence, model routing, capability contracts  
@@ -466,7 +466,7 @@ Deployment configuration selects infrastructure. Application architecture does n
                          Platform SDK / API
                                 │
 ┌───────────────────────────────▼──────────────────────────────────┐
-│                     INTEGRATEWISE PLATFORM                       │
+│                     SPINEWORKSPACE PLATFORM                      │
 │                                                                  │
 │  01 IDENTITY       02 TENANCY        03 CONFIGURATION            │
 │  04 SPINE          05 MEMORY         06 CONTINUITY               │

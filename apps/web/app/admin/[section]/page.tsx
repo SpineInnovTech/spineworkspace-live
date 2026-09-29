@@ -76,7 +76,7 @@ const ADMIN_CONFIGS: Record<string, AdminModuleConfig> = {
       },
       {
         id: "org-3",
-        title: "IntegrateWise AI Public Surface",
+        title: "SpineWorkspace Public Surface",
         description: "Corporate brand, trust center, and developer docs on spineworkspace.com.",
         status: "active",
         meta: "Vercel / Cloudflare Edge",

@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * IntegrateWise Platform Hooks
+ * SpineWorkspace platform Hooks
  *
- * SWR-backed React hooks for the IntegrateWise platform API.
+ * SWR-backed React hooks for the SpineWorkspace platform API.
  * All mutations revalidate the connector list so UI stays in sync.
  *
  * Source repo: github.com/nirmalprice-netizen/integratewise-live
@@ -35,7 +35,7 @@ function useClient(): IntegrateWisePlatformClient {
 // ── useConnectors ─────────────────────────────────────────────────────────────
 
 /**
- * Fetches the live list of connectors from the IntegrateWise platform.
+ * Fetches the live list of connectors from the SpineWorkspace platform.
  * Falls back gracefully when the gateway is unreachable (preview / dev mode).
  */
 export function usePlatformConnectors() {

@@ -27,7 +27,7 @@ export default function DocsPage() {
       description: "System design and core concepts",
       links: [
         { label: "Overview", href: "/docs/architecture" },
-        { label: "IntegrateWise OS", href: "/docs/architecture/os" },
+        { label: "SpineWorkspace", href: "/docs/architecture/os" },
         { label: "IntegrateWise Hub", href: "/docs/architecture/hub" },
         { label: "Data Flow", href: "/docs/architecture/data-flow" },
       ],

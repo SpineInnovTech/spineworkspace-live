@@ -19,7 +19,7 @@ the canon, not here.
 
 ## How to Use This Document
 
-This specification is the single source of truth for IntegrateWise product behavior, platform architecture, runtime boundaries, state ownership, and canonical contracts.
+This specification is the single source of truth for SpineWorkspace product behavior, platform architecture, runtime boundaries, state ownership, and canonical contracts.
 
 It is divided into two parts:
 

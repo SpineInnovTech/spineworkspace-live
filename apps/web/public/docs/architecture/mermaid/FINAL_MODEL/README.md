@@ -68,7 +68,7 @@ mermaid/FINAL_MODEL/
 ├── 09_EXECUTION.md              # Level 9: Capabilities + Execution
 ├── 10_SOURCE_SYSTEMS.md         # Level 10: External systems
 ├── 11_RECONCILIATION.md         # Level 11: State synchronization
-├── 12_PLATFORM_SUBSTRATE.md     # Level 12: IntegrateWise platform
+├── 12_PLATFORM_SUBSTRATE.md     # Level 12: SpineWorkspace platform
 ├── 13_OPERATING_LOOP.md         # The complete end-to-end loop
 ├── 14_THREE_WORLDS_VISUAL.md    # Visual distinction of worlds
 └── 15_COST_OF_WORK.md           # Economic model
@@ -266,7 +266,7 @@ CONTINUITY / MEMORY
 ### Doctrine 7: Platform as Enabling Substrate
 
 > **The platform enables the product**, but is conceptually separate.
-> IntegrateWise provides the infrastructure; SpineWorkspace provides the experience.
+> SpineWorkspace provides the infrastructure; SpineWorkspace provides the experience.
 
 ### Doctrine 8: Cost of Work as Economic Unit
 
@@ -307,7 +307,7 @@ WORK
 
 ### For IntegrateWise (Company):
 
-> **IntegrateWise provides the identity, connectivity, AI, execution, communication, governance and infrastructure substrate required to run operational work at the cost of each unit of work.**
+> **SpineWorkspace provides the identity, connectivity, AI, execution, communication, governance and infrastructure substrate required to run operational work at the cost of each unit of work.**
 
 ### For SpineWorkspace (Product):
 

@@ -2,7 +2,7 @@
 
 Status: DRAFT
 Scope: Operational rhythm for IntegrateWise running IntegrateWise — not UI screens, but what happens, when, with which entities, Twin behavior, capabilities, governance, and memory promotion.
-Canonical Owner: IntegrateWise Platform
+Canonical Owner: SpineWorkspace platform
 Last Verified: 2026-07-20
 
 ---

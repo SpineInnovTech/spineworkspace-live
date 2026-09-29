@@ -1,4 +1,4 @@
-# Cursor Models Configuration (for IntegrateWise workspace)
+# Cursor Models Configuration (for SpineWorkspace)
 
 > Last updated: 2026-06-20
 > Purpose: Recommended model choices inside the Cursor IDE when working on this repo.
@@ -79,7 +79,7 @@ In the chat input bar you can click the model name at any time to override for t
 
 ## Default Models + API Keys (Project Runtime)
 
-These are **for the IntegrateWise product** (Twin, intelligence, etc.). Separate from Cursor IDE keys.
+These are **for the SpineWorkspace product** (Twin, intelligence, etc.). Separate from Cursor IDE keys.
 
 ### Default Models (as of now)
 

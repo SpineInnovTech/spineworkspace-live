@@ -97,7 +97,7 @@ If it works for us, it works for the customer.
 
 By running our ops through the same system, we enforce the architecture's boundary in practice:
 
-- IntegrateWise provides the playbook (intelligence)
+- SpineWorkspace provides the playbook (intelligence)
 - Hermes/Claw executes in native tools (execution)
 - MCP closes the loop (bridge)
 

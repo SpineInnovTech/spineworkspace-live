@@ -1,4 +1,4 @@
-# IntegrateWise Platform Architecture
+# SpineWorkspace platform Architecture
 
 ## Executive Summary
 
@@ -15,7 +15,7 @@ This keeps user-facing workflows independent of infrastructure vendors, AI vendo
 ```mermaid
 flowchart TB
   Product["Product Plane\nLanding · Auth · Onboarding · Workbench · Governance · Twin"]
-  Platform["IntegrateWise Platform\n15 stable capability domains"]
+  Platform["SpineWorkspace platform\n15 stable capability domains"]
   Providers["Provider Plane\nAuth · DB · Cache · Queue · Storage · Vector · AI · MCP · OAuth · Billing · Analytics"]
   Product -->|"Platform SDK / API"| Platform
   Platform -->|"Provider contracts"| Providers

@@ -681,7 +681,7 @@ export default function PlatformDynamicPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[10px] font-bold uppercase tracking-widest text-primary/80">
-              IntegrateWise Platform Foundation
+              SpineWorkspace platform Foundation
             </span>
             <span className="text-[10px] text-muted-foreground">•</span>
             <span className="text-[10px] text-muted-foreground font-mono">{config.category}</span>

@@ -2,7 +2,7 @@
 
 Status: CANONICAL
 Scope: Exact view-level operational wiring — departments, roles, views, connectors, KPIs, Twin OODA, Twin KPIs, capabilities.
-Canonical Owner: IntegrateWise Platform
+Canonical Owner: SpineWorkspace platform
 Last Verified: 2026-07-20
 
 ---

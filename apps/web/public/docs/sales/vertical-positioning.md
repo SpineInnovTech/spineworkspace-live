@@ -16,7 +16,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - Miss churn signals because risk data lives in the wrong system
 - Loses context when an account transfers to another CSM
 
-### What IntegrateWise delivers
+### What SpineWorkspace delivers
 
 - One account view with relationship history, commitments, health signals, and next actions
 - Meeting brief prepared before the user opens it
@@ -49,7 +49,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - Multiple reps drafting similar outreach with no shared memory
 - Forecast adjustments made without the operational evidence
 
-### What IntegrateWise delivers
+### What SpineWorkspace delivers
 
 - One pipeline view that respects revenue stageswhile keeping operational truth
 - Signal when a deal goes silent or budget language shifts
@@ -82,7 +82,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - Duplicate records and schema drift across systems
 - Every “simple” integration becomes a project
 
-### What IntegrateWise delivers
+### What SpineWorkspace delivers
 
 - Unified, governed truth across connected tools
 - Entity360 that normalizes field meaningwithout changing source ownership
@@ -115,7 +115,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - Compliance and governance bolted on after the fact
 - Observability split across infrastructure and business outcomes
 
-### What IntegrateWise delivers
+### What SpineWorkspace delivers
 
 - Connector path: connect once, hydrate forever
 - Capability Contract layer keeps business logic out of infrastructure code
@@ -148,7 +148,7 @@ Use it when the buyer is a department lead, not a generic platform buyer.
 - AI experiments that delivered demos, not operational results
 - Institutional knowledge that leaves with the people
 
-### What IntegrateWise delivers
+### What SpineWorkspace delivers
 
 - One surface for customers, revenue, product, finance, hiring, and commitments
 - Signal on what changed before it becomes a crisis

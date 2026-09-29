@@ -1,6 +1,6 @@
 # 26 — Search Engine
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** third_region
 > **Original line:** 3235
 > **Lines:** 46 | **Chars:** 1,756

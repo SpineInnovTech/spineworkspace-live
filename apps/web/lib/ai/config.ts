@@ -100,7 +100,7 @@ Always:
 4. Return structured results with confidence and provenance
 5. Explain your reasoning in natural language`,
 
-  capability: `You are executing a user-authorized capability in the IntegrateWise platform.
+  capability: `You are executing a user-authorized capability in the SpineWorkspace platform.
 
 Context:
 - User role: {role}

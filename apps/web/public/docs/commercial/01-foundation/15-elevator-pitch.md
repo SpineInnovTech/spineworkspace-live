@@ -8,7 +8,7 @@ Last verified: 2026-07-21
 
 ## Purpose
 
-The pitch at every length — 10 seconds to 2 minutes — for every audience, memorizable and consistent. Everyone at IntegrateWise delivers these verbatim-or-better.
+The pitch at every length — 10 seconds to 2 minutes — for every audience, memorizable and consistent. Everyone at SpineWorkspace delivers these verbatim-or-better.
 
 **Target audience:** Everyone who ever answers "so what does IntegrateWise do?"
 

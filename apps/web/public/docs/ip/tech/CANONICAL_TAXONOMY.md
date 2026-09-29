@@ -62,7 +62,7 @@ S4 Library          Owner: IntegrateWise
 ```
 
 > The product surface table (L1–L4) = S1–S4. All surfaces read from Spine Cache.
-> Open WebUI powers the Twin. IntegrateWise powers the intelligence.
+> Open WebUI powers the Twin. SpineWorkspace powers the intelligence.
 > See: `docs/tech/LAYER_OWNERSHIP_AND_TWIN_RUNTIME.md` for full ownership doctrine.
 
 ---

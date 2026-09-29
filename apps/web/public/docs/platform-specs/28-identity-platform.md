@@ -1,6 +1,6 @@
 # 28 — Identity Platform
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** third_region
 > **Original line:** 3330
 > **Lines:** 47 | **Chars:** 2,558

@@ -1,4 +1,4 @@
-# IntegrateWise Product & Messaging Kit
+# SpineWorkspace product & Messaging Kit
 
 **Your work, ready for you. The hard lifting, handled. You stay in control.**
 
