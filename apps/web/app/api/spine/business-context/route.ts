@@ -111,6 +111,46 @@ const CANONICAL_DOMAINS: Record<string, string> = {
   platform: "Platform",
 };
 
+/**
+ * Canonical domain → lowercase vocabulary markers edge records may carry
+ * (data.domain / data.department / data.business_domain). Mirrors the
+ * spine-side domain↔department normalization — kept local because edge
+ * records are free-form JSONB with no canonical FK.
+ */
+const EDGE_DOMAIN_MARKERS: Record<string, string[]> = {
+  Executive: ["executive", "founder", "strategy"],
+  Sales: ["sales"],
+  RevOps: ["revops", "rev-ops", "revenue-operations"],
+  CustomerSuccess: ["cs", "customer-success", "customersuccess", "account-success", "success"],
+  Support: ["support", "customer-support"],
+  Marketing: ["marketing", "growth"],
+  Finance: ["finance", "finops"],
+  Operations: ["operations", "ops", "bizops", "businessops"],
+  Product: ["product"],
+  Engineering: ["engineering", "eng", "technology", "productengineering"],
+  People: ["people", "hr", "human-resources"],
+  Legal: ["legal"],
+  Platform: ["platform", "admin", "administration", "it", "it-admin"],
+};
+
+/**
+ * Edge goal/evidence rows are tenant-scoped only — the tools have no
+ * domain parameter. For a scoped projection, keep only rows whose data
+ * carries a domain marker matching the requested canonical domain; a
+ * row that cannot be proven in-domain is dropped rather than leaked
+ * into the scoped projection (fail closed).
+ */
+function edgeRowInDomain(row: unknown, markers: Set<string>): boolean {
+  if (!row || typeof row !== "object") return false;
+  const data = (row as Record<string, unknown>).data;
+  const bag = (data && typeof data === "object" ? data : row) as Record<string, unknown>;
+  for (const key of ["domain", "department", "business_domain", "function", "team"]) {
+    const v = bag[key];
+    if (typeof v === "string" && markers.has(v.toLowerCase())) return true;
+  }
+  return false;
+}
+
 /* ── Canonical row → envelope normalization ───────────────────────── */
 
 function str(v: unknown): string | undefined {
@@ -140,6 +180,9 @@ function normalizeKpi(row: Record<string, unknown>) {
       direction: row.direction, // higher_is_better | lower_is_better | target_range
       status: row.status, // on_track | at_risk | breached | achieved | unknown
       period: row.period,
+      entity_type: row.entity_type,
+      entity_id: row.entity_id,
+      dimension_set: row.dimension_set,
       last_calculated_at: row.last_calculated_at,
       freshness_at: row.freshness_at,
       source_system: row.source_system,
@@ -173,7 +216,9 @@ function normalizeSignal(row: Record<string, unknown>) {
       description:
         str(meta.explanation) ??
         str(meta.summary) ??
+        str((row.impact as Record<string, unknown> | undefined)?.summary) ??
         (delta ? `${humanize(signalType)} — moved ${delta}% from baseline` : humanize(signalType)),
+      impact: row.impact,
       entity_id: row.entity_id,
       entity_type: row.entity_type,
       evidence: row.evidence,
@@ -249,8 +294,10 @@ export async function GET(request: Request) {
       callSpineRead(`/api/v1/spine/kpis${canonicalParams}`, sessionToken),
       callSpineRead(`/api/v1/spine/signals${canonicalParams}`, sessionToken),
       callSpineRead(`/api/v1/spine/work${workParams}`, sessionToken),
-      callSpineTool("get_goals", { limit: 10 }, sessionToken),
-      callSpineTool("get_evidence", { limit: 5 }, sessionToken),
+      // My Work is a personal surface — org-level edge feeds are not
+      // fetched at all (they cannot be owner-scoped server-side).
+      mine ? Promise.resolve(null) : callSpineTool("get_goals", { limit: 10 }, sessionToken),
+      mine ? Promise.resolve(null) : callSpineTool("get_evidence", { limit: 5 }, sessionToken),
     ]);
 
   // Authorization denials propagate — a scoped read that spine rejected
@@ -280,8 +327,18 @@ export async function GET(request: Request) {
     return [];
   };
 
-  const goals = extractItems(goalsResult, "goals");
-  const evidence = extractItems(evidenceResult, "evidence");
+  const rawGoals = extractItems(goalsResult, "goals");
+  const rawEvidence = extractItems(evidenceResult, "evidence");
+  // Edge rows carry no reliable domain FK — scoped projections keep only
+  // provably in-domain rows; `mine` is a personal surface and omits
+  // org-level goal/evidence feeds entirely.
+  const markers = domain ? new Set(EDGE_DOMAIN_MARKERS[domain] ?? []) : null;
+  const goals = mine ? [] : markers ? rawGoals.filter((g) => edgeRowInDomain(g, markers)) : rawGoals;
+  const evidence = mine
+    ? []
+    : markers
+      ? rawEvidence.filter((e) => edgeRowInDomain(e, markers))
+      : rawEvidence;
 
   const kpis = kpisResult.rows.map(normalizeKpi);
   const signals = signalsResult.rows.map(normalizeSignal);

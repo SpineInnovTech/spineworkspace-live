@@ -222,15 +222,19 @@ export function MyWorkWorkbench({ destination: _destination }: { destination: Pr
 
         {/* Work items list */}
         <div className="space-y-2">
-          {filtered.length === 0 && (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              {liveWork === null
-                ? "Loading work…"
-                : unavailable
-                  ? "Work projection unavailable — the canonical read did not complete."
-                  : "No open work reported."}
-            </p>
-          )}
+          {/* Global state keys off the complete queue: loading, unavailable,
+              or a genuinely empty queue. A filter miss on a non-empty queue
+              falls through to the category-specific message below. */}
+          {(liveWork === null || unavailable || workItems.length === 0) &&
+            filtered.length === 0 && (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                {liveWork === null
+                  ? "Loading work…"
+                  : unavailable
+                    ? "Work projection unavailable — the canonical read did not complete."
+                    : "No open work reported."}
+              </p>
+            )}
           {filtered.map((item) => {
             const kindMeta = KIND_META[item.kind];
             const KindIcon = kindMeta.icon;

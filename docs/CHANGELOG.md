@@ -97,10 +97,26 @@ architecture decisions
   dashboard dispatch resolves through `projectionScopeForSlug` so all
   recognized aliases land; Twin conversation state resets on projection
   switch.
+  Second pass on the same seam (post-review `@ 28eb8128c`): JIT
+  provisioning is now change-gated — `INSERT … RETURNING` emits a row only
+  on actual membership insert/identity rebind, so role assignment +
+  `recompute_user_domain_access` (DELETE+INSERT under unique constraint)
+  fire once per change, never per-request or per-parallel-read. Members
+  with zero *accepted* grants (JIT fallback `role-viewer` is partial_read
+  everywhere) now get an explicit `403 no_read_authority` instead of a
+  silent empty projection — least-privilege scope preserved and honestly
+  represented; `mine=true` Work stays owner-scoped (owner authority is
+  its own). Scoped projections post-filter edge goals/evidence by domain
+  vocabulary markers and drop rows that cannot be proven in-domain;
+  `mine` requests skip the tenant-wide edge calls entirely. Signal
+  `impact` and KPI `entity_type`/`entity_id`/`dimension_set` are now
+  selected and normalized through the Business Context envelope. My Work
+  separates a filter-miss on a non-empty queue ("No items in this
+  category") from a genuinely empty queue ("No open work reported").
   - Proof: `npx vitest run src/neon-workbench.test.ts` (services/spine)
-    — 23/23 pass incl. grant-coverage, viewer-partial, conditional-grant
-    SQL filtering, JIT role carry, owner-scope, lowercase domains,
-    `related_entity_ids`, lifecycle/governance predicates.
+    — 27/27 pass incl. serialized-JIT (no recompute on unchanged member),
+    viewer-deny 403, mine-without-grants, `impact`/entity-binding
+    projection assertions.
   - Proof: `npx tsc --noEmit` clean — services/spine, services/gateway,
     apps/web; eslint zero new errors on touched files; architecture
     boundary checks all pass.

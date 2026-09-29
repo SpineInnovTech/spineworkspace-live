@@ -341,6 +341,10 @@ describe("canonical read routes — projection authorization", () => {
   let memberRows: Record<string, unknown>[] = [];
   let coverageRows: Record<string, unknown>[] = [];
   let dataRows: Record<string, unknown>[] = [];
+  // Rows RETURNING'd by the JIT tenant_users upsert — non-empty simulates
+  // a newly provisioned/identity-rebound member (assignment + recompute
+  // fire), empty simulates an unchanged existing member (no recompute).
+  let jitProvisioned: boolean = false;
 
   const app = new Hono();
   mountNeonWorkbenchRoutes(app);
@@ -358,6 +362,7 @@ describe("canonical read routes — projection authorization", () => {
     memberRows = [{ id: "tu-1" }];
     coverageRows = [];
     dataRows = [];
+    jitProvisioned = false;
     vi.stubGlobal("fetch", async (_input: unknown, init: RequestInit) => {
       const { query, params } = JSON.parse(String(init.body));
       captured.push({ query, params });
@@ -382,7 +387,11 @@ describe("canonical read routes — projection authorization", () => {
       // Match the actual call — the grants query's comment names the
       // function too, so a bare substring match would swallow it.
       if (/SELECT platform\.recompute_user_domain_access/.test(query)) return emit([]);
-      if (/INSERT INTO platform\.tenant_users/.test(query)) return emit([]);
+      if (/INSERT INTO platform\.tenant_users/.test(query))
+        // RETURNING emits a row only when the upsert actually changed
+        // membership — echo the submitted org_role_id (params[3]) so the
+        // handler proceeds to assignment + recompute.
+        return emit(jitProvisioned ? [{ id: "tu-new", org_role_id: params[3] }] : []);
       if (/SELECT id FROM platform\.tenant_users/.test(query)) return emit(memberRows);
       if (/tenant_business_domains/.test(query)) return emit(coverageRows);
       if (/user_domain_access|domain_role_access/.test(query)) return emit(grantRows);
@@ -497,6 +506,7 @@ describe("canonical read routes — projection authorization", () => {
   });
 
   it("grant resolution only accepts unconditional full_read/write authority", async () => {
+    grantRows = [{ business_domain_id: "domain-revenue" }];
     const res = await app.request("/api/v1/spine/kpis", { headers: hdrs() }, env);
     expect(res.status).toBe(200);
     const grantQuery = captured.find((c) =>
@@ -513,17 +523,20 @@ describe("canonical read routes — projection authorization", () => {
     expect(grantQuery?.query).toContain("uda.source_role_id");
   });
 
-  it("an actor with no resolvable grants gets an empty scope, not unfiltered data", async () => {
+  it("an actor with no resolvable grants is denied, not given a silent empty read", async () => {
     memberRows = [];
     grantRows = [];
     const res = await app.request("/api/v1/spine/kpis", { headers: hdrs() }, env);
-    expect(res.status).toBe(200);
-    const q = lastDataQuery();
-    expect(q.query).toContain("LOWER(domain) = ANY");
-    expect(arrayParam(q)).toEqual([]);
+    // Zero accepted grants = explicit authorization state, not an empty
+    // dataset — the route denies rather than returning a misleading 200.
+    expect(res.status).toBe(403);
+    expect(((await res.json()) as { error?: string }).error).toBe("no_read_authority");
+    expect(lastDataQuery()?.query ?? "").not.toContain("FROM spine.kpi_records");
   });
 
   it("JIT-anchors the verified principal and carries the One Access role", async () => {
+    jitProvisioned = true;
+    grantRows = [{ business_domain_id: "domain-revenue" }];
     const res = await app.request(
       "/api/v1/spine/kpis",
       { headers: hdrs("user-new", "new@integratewise.ai", "admin") },
@@ -536,7 +549,8 @@ describe("canonical read routes — projection authorization", () => {
     expect(insert?.params).toEqual(
       expect.arrayContaining(["t1", "user-new", "new@integratewise.ai", "role-platform-admin"])
     );
-    // Role assignment + grant recompute complete the authority bridge.
+    // Role assignment + grant recompute complete the authority bridge —
+    // gated on RETURNING, so they fire only on real provisioning change.
     const assign = captured.find((c) =>
       /INSERT INTO platform\.user_role_assignments/.test(c.query)
     );
@@ -546,18 +560,58 @@ describe("canonical read routes — projection authorization", () => {
     ).toBe(true);
   });
 
-  it("JIT defaults unmapped roles to role-viewer (never widens)", async () => {
+  it("JIT provisioning serializes — unchanged members never recompute", async () => {
+    // jitProvisioned=false: the upsert RETURNING emits nothing (conflict
+    // noop), so the three parallel canonical reads each skip assignment +
+    // recompute — DELETE+INSERT under unique constraint cannot race.
+    grantRows = [{ business_domain_id: "domain-revenue" }];
+    const res = await app.request(
+      "/api/v1/spine/kpis",
+      { headers: hdrs("user-1", "member@integratewise.ai", "member") },
+      env
+    );
+    expect(res.status).toBe(200);
+    expect(captured.some((c) => /INSERT INTO platform\.tenant_users/.test(c.query))).toBe(true);
+    expect(captured.some((c) => /INSERT INTO platform\.user_role_assignments/.test(c.query))).toBe(
+      false
+    );
+    expect(
+      captured.some((c) => /SELECT platform\.recompute_user_domain_access/.test(c.query))
+    ).toBe(false);
+  });
+
+  it("JIT defaults unmapped roles to role-viewer — viewer grants are partial, so reads deny", async () => {
+    jitProvisioned = true;
     const res = await app.request(
       "/api/v1/spine/kpis",
       { headers: hdrs("user-new", "new@integratewise.ai", "member") },
       env
     );
-    expect(res.status).toBe(200);
+    // role-viewer is partial_read everywhere — excluded by the strict
+    // grant filter → zero accepted domains → explicit denial, never a
+    // silent empty projection and never a widened one.
+    expect(res.status).toBe(403);
+    expect(((await res.json()) as { error?: string }).error).toBe("no_read_authority");
     const insert = captured.find((c) => /INSERT INTO platform\.tenant_users/.test(c.query));
     expect(insert?.params).toContain("role-viewer");
   });
 
+  it("mine=true keeps owner authority even with zero domain grants", async () => {
+    memberRows = [];
+    grantRows = [];
+    const res = await app.request(
+      "/api/v1/spine/work?mine=true",
+      { headers: hdrs("user-1") },
+      env
+    );
+    expect(res.status).toBe(200);
+    const q = lastDataQuery();
+    expect(q.query).toContain("owner_id IN");
+    expect(q.params).toEqual(expect.arrayContaining(["user-1"]));
+  });
+
   it("does not fabricate membership when no verified email claim exists", async () => {
+    grantRows = [{ business_domain_id: "domain-revenue" }];
     const res = await app.request("/api/v1/spine/kpis", { headers: hdrs() }, env);
     expect(res.status).toBe(200);
     expect(captured.some((c) => /INSERT INTO platform\.tenant_users/.test(c.query))).toBe(false);
@@ -631,6 +685,23 @@ describe("canonical read routes — projection authorization", () => {
     // Operational status AND lifecycle both gate the projection —
     // archived/deleted records with a live status must not resurface.
     expect(q.query).toContain("status_lifecycle");
+  });
+
+  it("projects KPI entity bindings (entity_type, entity_id, dimension_set)", async () => {
+    grantRows = [{ business_domain_id: "domain-finance" }];
+    const res = await app.request("/api/v1/spine/kpis", { headers: hdrs() }, env);
+    expect(res.status).toBe(200);
+    const q = lastDataQuery();
+    expect(q.query).toContain("entity_type");
+    expect(q.query).toContain("entity_id");
+    expect(q.query).toContain("dimension_set");
+  });
+
+  it("projects canonical Signal impact", async () => {
+    grantRows = [{ business_domain_id: "domain-finance" }];
+    const res = await app.request("/api/v1/spine/signals", { headers: hdrs() }, env);
+    expect(res.status).toBe(200);
+    expect(lastDataQuery().query).toContain("impact");
   });
 
   it("enforces per-record governance predicates on shared projections", async () => {

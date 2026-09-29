@@ -285,28 +285,30 @@ async function ensureCanonicalMembership(
   // fabricate an identity field. Grants then resolve empty (fail closed).
   if (!email) return;
   const orgRoleId = JIT_ORG_ROLE[(roleHint ?? "").toLowerCase()] ?? JIT_DEFAULT_ROLE;
-  // org_role_id applies on INSERT only — ON CONFLICT updates the identity
-  // link without rewriting a provisioned member's role.
-  await sql`
+  // Provision only on real change — RETURNING emits a row solely when a
+  // new member was inserted (xmax = 0) or the identity link actually
+  // changed. The three parallel canonical reads therefore serialize:
+  // exactly one concurrent caller provisions, the others conflict-noop.
+  // Recompute (DELETE+INSERT under unique constraint) runs only on
+  // change, never per-request.
+  const provisioned = (await sql`
     INSERT INTO platform.tenant_users (tenant_id, external_user_id, email, org_role_id, lifecycle_state)
     VALUES (${tenantId}, ${actorId}, ${email}, ${orgRoleId}, 'active')
     ON CONFLICT (tenant_id, email)
     DO UPDATE SET external_user_id = EXCLUDED.external_user_id
-  `;
+    WHERE platform.tenant_users.external_user_id IS DISTINCT FROM EXCLUDED.external_user_id
+    RETURNING id, org_role_id
+  `) as { id?: string; org_role_id?: string | null }[];
+  const member = provisioned[0];
+  if (!member?.id) return; // already provisioned — nothing to do
+  const effectiveRole = member.org_role_id ?? orgRoleId;
   await sql`
     INSERT INTO platform.user_role_assignments (tenant_id, user_id, org_role_id, is_primary, granted_by)
-    SELECT ${tenantId}, tu.id, ${orgRoleId}, true, 'jit'
-    FROM platform.tenant_users tu
-    WHERE tu.tenant_id = ${tenantId}
-      AND tu.external_user_id = ${actorId}
+    SELECT ${tenantId}, ${member.id}::uuid, ${effectiveRole}, true, 'jit'
     ON CONFLICT (tenant_id, user_id, org_role_id) DO NOTHING
   `;
   await sql`
-    SELECT platform.recompute_user_domain_access(
-      ${tenantId},
-      (SELECT id FROM platform.tenant_users
-       WHERE tenant_id = ${tenantId} AND external_user_id = ${actorId})
-    )
+    SELECT platform.recompute_user_domain_access(${tenantId}, ${member.id}::uuid)
   `;
 }
 
@@ -627,6 +629,14 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
       if (requested && !scope.domains.includes(requested)) {
         return c.json({ error: "projection_not_authorized", domain: requested }, 403);
       }
+      // Zero accepted grants is an explicit authorization state, not an
+      // empty dataset — deny rather than return a misleading empty 200.
+      // JIT least-privilege maps new members to role-viewer (partial_read),
+      // so an ordinary member lands here until governance assigns an
+      // accepted grant.
+      if (scope.domains.length === 0) {
+        return c.json({ error: "no_read_authority" }, 403);
+      }
       const limit = boundedLimit(c.req.query("limit"), 50);
       // Stored domain values can arrive lowercase from producers — compare
       // canonicalized on both sides. The read is always bounded to the
@@ -636,8 +646,8 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
       const rows = await sql`
         SELECT kpi_id, metric_name, metric_key, domain, value, normalized_value,
                unit, currency, target_value, target_type, previous_value, trend,
-               direction, status, period, last_calculated_at, freshness_at,
-               source_system, updated_at
+               direction, status, period, entity_type, entity_id, dimension_set,
+               last_calculated_at, freshness_at, source_system, updated_at
         FROM spine.kpi_records
         WHERE tenant_id = ${tenantId}
           AND status_lifecycle = 'active'
@@ -687,8 +697,13 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
       if (requested && !scope.domains.includes(requested)) {
         return c.json({ error: "projection_not_authorized", domain: requested }, 403);
       }
-      const limit = boundedLimit(c.req.query("limit"), 50);
       const mine = c.req.query("mine") === "true";
+      // Domain-scoped Work requires at least one accepted grant; mine=true
+      // is exempt — owner-scope is its own authority.
+      if (!mine && scope.domains.length === 0) {
+        return c.json({ error: "no_read_authority" }, 403);
+      }
+      const limit = boundedLimit(c.req.query("limit"), 50);
       const grantedDomains = (requested ? [requested] : scope.domains).map((d) =>
         d.toLowerCase()
       );
@@ -781,12 +796,15 @@ export function mountNeonWorkbenchRoutes(app: Hono) {
       if (requested && !scope.domains.includes(requested)) {
         return c.json({ error: "projection_not_authorized", domain: requested }, 403);
       }
+      if (scope.domains.length === 0) {
+        return c.json({ error: "no_read_authority" }, 403);
+      }
       const limit = boundedLimit(c.req.query("limit"), 50);
       const granted = (requested ? [requested] : scope.domains).map((d) => d.toLowerCase());
       const rows = await sql`
         SELECT signal_id, signal_type, domain, severity, priority, status,
                direction, current_value, baseline_value, delta, delta_percent,
-               entity_id, entity_type, evidence, recommended_work,
+               entity_id, entity_type, impact, evidence, recommended_work,
                source_kpi_id, resolution, resolved_at, first_seen_at,
                last_seen_at, metadata, updated_at
         FROM spine.signal_records
