@@ -864,9 +864,38 @@ regress-clean on the unified path.
    the tenant-plane scope (`workspace_id: ''`); per-capability coverage
    is declared in `SPINE_READ_ENTITY_COVERAGE`, conservative by
    construction (unmapped entity types stamp nothing). Producer/consumer
-   agreement is tested through `D1SpineCacheLookup`. Outstanding
-   evidence: govern + loader redeploy from this source and `d1/021`
-   applied to `integratewise-spine-cache`.
+   agreement is tested through `D1SpineCacheLookup`. `d1/021` applied to
+   `integratewise-spine-cache`; govern redeployed (see production evidence
+   below). Loader workspace-scoped stamping is committed on this branch —
+   deploy pending `wrangler login` (OAuth refresh exhausted).
+
+   **Production evidence (2026-09-29, `devin/backend-closure-p0`
+   `4b4670a9e`):** durable Neon registry seeded from the verified Devin
+   host-connected estate (`tenant_connections`: github/vercel/neon/
+   descope/devin — `host_composed`, healthy, active) — 13 semantics,
+   8 host tools, 10 spine canonical/cache read tools, 8 routes,
+   5 `spine.connection_binding` rows, all `iw-customer-zero`/`iw-customer-zero`
+   scoped via the registry API + idempotent SQL upsert for bindings (no API
+   exists for `connection_binding`). Live results: `GET /v1/capabilities` →
+   13 capabilities, host plane via `cnb_cz_devin_*` (reads `available`,
+   `action.execute`/`db.branch.manage`/`identity.user.manage` →
+   `approval_required`), spine reads via `spine:canonical` plane;
+   `POST /v1/capability/prepare` → `repo.read` resolves
+   `resolved_host` (`tool:host:devin:github:repo.read`, `cnb_cz_devin_github`,
+   `mcp_pool`, decision `allowed`/`read_only_capability`) and
+   `crm.account.read`/`support.ticket.read` resolve
+   `resolved_spine_canonical` (`spine_plane`). Freshness gate verified
+   fail-closed: canonical tool disabled + stale `spine_read_cache` anchor
+   (past 15-min policy) → `no_connection` rather than `resolved_cache`.
+   Subrequest-limit defect found+fixed en route: per-capability fan-out to
+   the registry service binding exceeded Workers' 50-subrequest cap —
+   request-scoped prefetch in the registry client + D1 lookups collapsed it
+   to ~5 upstream calls. Schema drift fixed in `095`: `route` CHECK gained
+   `spine_plane`, `source_kind` CHECK gained `spine-canonical`/`spine-cache`.
+   **Still open:** `resolved_cache` live path — needs a fresh anchor from a
+   real materialization pass; no CRM/support/email provider is connected for
+   CZ today, so cache correctly reports unavailable (activation gap, honest).
+   Loader deploy pending Cloudflare re-auth.
 2. ~~Workbench/handoff parallel fabrics~~ — unified on
    `devin/backend-closure-p0` (see "Workbench/handoff unification" above).
    Outstanding evidence: gateway redeploy from this source plus a live-path
