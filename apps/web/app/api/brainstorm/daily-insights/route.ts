@@ -63,7 +63,7 @@ export async function POST(request: Request) {
     const { text: summary } = await generateText({
       model: "openai/gpt-4o-mini",
       prompt: `
-Generate a daily business intelligence summary for IntegrateWise OS based on today's data:
+Generate a daily business intelligence summary for SpineWorkspace based on today's data:
 
 Brainstorming Sessions Today: ${sessionsCount}
 ${sessions?.map((s) => `- ${s.title}: ${s.key_insights?.join(", ")}`).join("\n")}

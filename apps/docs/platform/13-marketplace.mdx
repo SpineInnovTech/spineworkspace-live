@@ -1,6 +1,6 @@
 # 13 — Marketplace
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 1157
 > **Lines:** 40 | **Chars:** 1,905

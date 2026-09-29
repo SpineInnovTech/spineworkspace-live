@@ -1,6 +1,6 @@
 # 21 — Business Ontology ⭐ (foundational; the largest remaining gap)
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** third_region
 > **Original line:** 2899
 > **Lines:** 112 | **Chars:** 5,417

@@ -290,7 +290,7 @@ flowchart TB
     end
 
     subgraph PLATFORM2["Platform Enables All"]
-        PF2[IntegrateWise Platform Substrate]
+        PF2[SpineWorkspace platform Substrate]
     end
 
     PF2 -.-> ORG_GOAL

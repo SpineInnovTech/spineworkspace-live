@@ -296,7 +296,7 @@ Memory is therefore not merely imported data. It is validated, contextualized an
 
 ## 14. Platform substrate
 
-IntegrateWise provides the substrate required to run each unit of operational work, including:
+SpineWorkspace provides the substrate required to run each unit of operational work, including:
 
 - identity and tenant boundary;
 - connected-system authority and discovery;
@@ -312,7 +312,7 @@ IntegrateWise provides the substrate required to run each unit of operational wo
 
 The commercial/product model can therefore be expressed as:
 
-> **IntegrateWise provides the infrastructure substrate; SpineWorkspace provides the business work environment.**
+> **SpineWorkspace provides the infrastructure substrate; SpineWorkspace provides the business work environment.**
 
 ## 15. Canonical terminology
 

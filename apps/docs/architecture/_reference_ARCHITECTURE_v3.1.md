@@ -56,7 +56,7 @@ The following labels are used in diagrams and matrices:
 ### Non-negotiable laws, in one page
 
 1. **Company/Product Law.** **IntegrateWise is the company. SpineWorkspace is the product.**
-   IntegrateWise provides the platform substrate; SpineWorkspace is what the customer uses to
+   SpineWorkspace provides the platform substrate; SpineWorkspace is what the customer uses to
    coordinate human–AI work.
 2. **Organization-to-Work Law.** The organization defines goals, objectives, needs and
    standards. Those objectives cascade into domain- and role-aligned work without creating
@@ -127,7 +127,7 @@ flowchart TD
   Reconcile --> Spine
   Spine --> Proj
   Spine -. "never direct" .-> Twin
-  Platform["IntegrateWise Platform<br/>Identity · Connectivity · AI · Execution · Communication · Governance · Infrastructure · Metering"] -. "substrate / control" .-> Conn
+  Platform["SpineWorkspace platform<br/>Identity · Connectivity · AI · Execution · Communication · Governance · Infrastructure · Metering"] -. "substrate / control" .-> Conn
   Platform -.-> Gov
   Platform -.-> Exec
 ```
@@ -270,7 +270,7 @@ communications while remaining one continuity thread.
 ### 1.4 The architectural bet
 
 The response is not to replace the systems where business work already happens, nor to attach a
-separate assistant to every silo. IntegrateWise provides the substrate that connects those
+separate assistant to every silo. SpineWorkspace provides the substrate that connects those
 systems into Spine Fabric. SpineWorkspace then projects the relevant organizational context into
 the human Workbench and a bounded AI sandbox so humans and AI can operate on the same work without
 sharing the same authority.
@@ -608,7 +608,7 @@ experience, contextual truth, adaptive intelligence, governed execution and plat
 │ Capability Fabric · Governance · Execution Fabric · Hermes       │
 │ governed effects only                                            │
 ├──────────────────────────────────────────────────────────────────┤
-│ INTEGRATEWISE PLATFORM SUBSTRATE                                  │
+│ SPINEWORKSPACE PLATFORM SUBSTRATE                                 │
 │ Identity · Connectivity · Communication · Infrastructure        │
 │ tenancy · security · observability · metering                     │
 └──────────────────────────────────────────────────────────────────┘
@@ -631,7 +631,7 @@ authority.
 
 The **Execution plane** is the only path to external effects, and it is governed.
 
-The **IntegrateWise platform substrate** supplies the cross-cutting infrastructure needed by all
+The **SpineWorkspace platform substrate** supplies the cross-cutting infrastructure needed by all
 of the above. It is not itself a customer Workbench.
 
 ## 7. The runtime sequence
@@ -2137,7 +2137,7 @@ Spec](../specifications/surfaces/MARKETPLACE_CHANNELS_AND_DATA_FLOW_SPEC.md).
 
 ### 16.7 Product and platform ownership
 
-| SpineWorkspace owns                                                                                                                     | IntegrateWise Platform owns                                                                                                                                                                |
+| SpineWorkspace owns                                                                                                                     | SpineWorkspace platform owns                                                                                                                                                                |
 | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Workbench rendering, canvas composition, interaction state, contextual Twin UI, approval UI, onboarding and administration presentation | Identity resolution, tenant authority, connector catalog and credentials, canonical truth, projections, capability resolution, governance, execution, reconciliation, audit, semantic APIs |
 
@@ -2184,7 +2184,7 @@ internal MCP Pool.
 
 ### 16.8 The unit of operational work
 
-IntegrateWise provides the substrate required to run operational work. The economic model can
+SpineWorkspace provides the substrate required to run operational work. The economic model can
 therefore be measured around **units of operational work**, rather than only seats, tokens or
 connector count.
 
@@ -2203,7 +2203,7 @@ architecture should be capable of attributing cost across:
 
 The strategic principle is:
 
-> **IntegrateWise provides the identity, connectivity, AI, execution, communication, governance
+> **SpineWorkspace provides the identity, connectivity, AI, execution, communication, governance
 > and infrastructure substrate required to run work; SpineWorkspace coordinates the work itself.**
 
 This does not imply that every internal infrastructure operation is separately billable. It means

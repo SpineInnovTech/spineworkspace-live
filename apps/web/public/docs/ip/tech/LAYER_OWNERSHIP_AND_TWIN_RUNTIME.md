@@ -11,7 +11,7 @@
 
 ```
 Open WebUI powers the Twin.
-IntegrateWise powers the intelligence.
+SpineWorkspace powers the intelligence.
 ```
 
 Open WebUI is not a feature source. It is a **runtime**.
@@ -298,5 +298,5 @@ That's where the moat lives.
 
 ---
 
-_Open WebUI powers the Twin. IntegrateWise powers the intelligence._
+_Open WebUI powers the Twin. SpineWorkspace powers the intelligence._
 _The chat is not the product. The continuity is._

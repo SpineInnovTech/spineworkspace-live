@@ -1,6 +1,6 @@
 # @integratewise/web — Primary Workbench Product App
 
-The primary Next.js 16 application for the IntegrateWise platform. This is the role-specific Workbench that every user lands in after onboarding — a unified, governed surface composed dynamically from the Projection Engine based on the authenticated user's role and connected systems.
+The primary Next.js 16 application for the SpineWorkspace platform. This is the role-specific Workbench that every user lands in after onboarding — a unified, governed surface composed dynamically from the Projection Engine based on the authenticated user's role and connected systems.
 
 ---
 

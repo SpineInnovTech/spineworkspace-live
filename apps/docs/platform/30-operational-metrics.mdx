@@ -1,6 +1,6 @@
 # 30 — Operational Metrics
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** third_region
 > **Original line:** 3421
 > **Lines:** 39 | **Chars:** 1,970

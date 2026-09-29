@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Platform Client
+ * SpineWorkspace platform Client
  *
  * Typed client for the IntegrateWise Gateway at gateway.spineworkspace.com
  * This routes through the local /api/platform proxy which injects auth headers.

@@ -16,9 +16,9 @@ Owner: Founder
 
 IntegrateWise is building a new category of enterprise software designed for organisations that struggle with disconnected tools, fragmented knowledge, scattered workflows, and AI systems that lack operational context.
 
-At its core, IntegrateWise brings together work, knowledge, context, intelligence, and governed action into one unified environment. Instead of forcing teams to operate across dozens of disconnected applications, documents, dashboards, chats, spreadsheets, and repositories, IntegrateWise provides a single workspace where people can work with a complete business context while AI supports decisions responsibly.
+At its core, IntegrateWise brings together work, knowledge, context, intelligence, and governed action into one unified environment. Instead of forcing teams to operate across dozens of disconnected applications, documents, dashboards, chats, spreadsheets, and repositories, SpineWorkspace provides a single workspace where people can work with a complete business context while AI supports decisions responsibly.
 
-The foundation of this system is the Adaptive Spine — the structured and governed intelligence layer that serves as the system’s single source of truth. The Spine connects business entities, relationships, operational signals, and evidence across tools, departments, and workflows. On top of that foundation, IntegrateWise enables AI to reason in context, generate grounded recommendations, surface high-signal insights, and propose actions that remain subject to human approval and policy control.
+The foundation of this system is the Adaptive Spine — the structured and governed intelligence layer that serves as the system’s single source of truth. The Spine connects business entities, relationships, operational signals, and evidence across tools, departments, and workflows. On top of that foundation, SpineWorkspace enables AI to reason in context, generate grounded recommendations, surface high-signal insights, and propose actions that remain subject to human approval and policy control.
 
 The company is built on a simple but important principle:
 

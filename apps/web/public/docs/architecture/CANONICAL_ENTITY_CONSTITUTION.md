@@ -2,7 +2,7 @@
 
 Status: CANONICAL
 Scope: Stable entity shapes, relationships, state machines, and field contracts for the Adaptive Spine.
-Canonical Owner: IntegrateWise Platform
+Canonical Owner: SpineWorkspace platform
 Last Verified: 2026-07-20
 
 ---

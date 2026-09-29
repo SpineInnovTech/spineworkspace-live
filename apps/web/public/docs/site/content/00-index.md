@@ -16,7 +16,7 @@ Not for end-user marketing.
 
 ## Canonical source of truth
 
-The source of truth for IntegrateWise product and platform behavior is:
+The source of truth for SpineWorkspace product and platform behavior is:
 
 - `docs/spec/INTEGRATEWISE_CANONICAL_SPEC_v1.0.md`
 - `docs/architecture/PRODUCT_ARCHITECTURE.md`

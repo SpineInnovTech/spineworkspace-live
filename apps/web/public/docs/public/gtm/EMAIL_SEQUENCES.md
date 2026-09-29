@@ -295,7 +295,7 @@ Your access is coming soon. We'll reach out personally to set up your workspace.
 
 Hi [First Name],
 
-Your IntegrateWise workspace is ready. Here's how to get started:
+Your SpineWorkspace is ready. Here's how to get started:
 
 1. **Book your setup call** — 30 minutes, we'll connect your tools together: [Calendar link]
 2. **What to have ready** — login credentials for 2-3 tools you want to connect (we'll walk you through it)

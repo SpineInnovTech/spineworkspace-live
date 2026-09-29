@@ -2131,7 +2131,7 @@ When a new tool is connected, the OODA cycle runs in fast-forward:
 
 > _"The Ecosystem is not a feature. It is the architecture of scale. When one enterprise learns, all enterprises can benefit — without sharing a single byte of proprietary data."_
 
-The Ecosystem is the outermost layer — the **layer zero** — that enables the IntegrateWise platform to learn across tenants, share knowledge safely, and distribute intelligence. It is the foundation of Collective Intelligence (CI): what the network learns, each individual learns; what each individual learns, the network learns.
+The Ecosystem is the outermost layer — the **layer zero** — that enables the SpineWorkspace platform to learn across tenants, share knowledge safely, and distribute intelligence. It is the foundation of Collective Intelligence (CI): what the network learns, each individual learns; what each individual learns, the network learns.
 
 ### 9.1 Connection Hub (Every Action Triggers a Learning Signal)
 
@@ -3732,7 +3732,7 @@ Break this invariant and you break the architecture.
 | **Integration Manager** | _Removed in v1.0.1._ The adapter pattern now lives inside `act` and `connector` services. Not a separate service.                                                             |
 | **KSP**                 | Knowledge Sharing Protocol — the anonymized, cross-tenant mechanism for sharing capability patterns without exposing tenant data.                                             |
 | **Lens**                | One of the 8 projection categories (Accounts, Contacts, Deals, Tasks, Tickets, Content, Knowledge, Events) that the Workbench surfaces to users.                              |
-| **MCP**                 | Model Context Protocol — the standard by which AI assistants connect to the IntegrateWise platform (inbound) and by which the platform connects to provider tools (outbound). |
+| **MCP**                 | Model Context Protocol — the standard by which AI assistants connect to the SpineWorkspace platform (inbound) and by which the platform connects to provider tools (outbound). |
 | **Memory**              | Compounding context scoped to Personal, Work, Organization, or AI tiers. Decays without reinforcement.                                                                        |
 | **Memory Triage**       | The confidence-scoring and routing logic that promotes, stages, or discards memories based on the 0.70/0.85 thresholds.                                                       |
 | **Moat**                | The competitive advantage derived from continuity — the compounding context that makes switching to another platform costly because the context would be lost.                |

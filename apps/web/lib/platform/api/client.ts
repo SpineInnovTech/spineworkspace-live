@@ -1,5 +1,5 @@
 /**
- * IntegrateWise Platform API Client
+ * SpineWorkspace platform API Client
  * Single entry point for all platform API calls
  * Gateway: https://gateway.spineworkspace.com/api/v1
  */

@@ -1,6 +1,6 @@
 # 12 — Entity Framework
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 1121
 > **Lines:** 36 | **Chars:** 1,364

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The IntegrateWise platform operates as a continuous **OODA loop** (Observe, Orient, Decide, Act) that enables human-centered AI collaboration. This is not a new layer, but the operational rhythm that runs through all six platform layers.
+the SpineWorkspace platform operates as a continuous **OODA loop** (Observe, Orient, Decide, Act) that enables human-centered AI collaboration. This is not a new layer, but the operational rhythm that runs through all six platform layers.
 
 **Core Principle:** Agents handle uncertainty. Pipelines handle certainty.
 

@@ -1,6 +1,6 @@
 # 06 — Twin Runtime
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 835
 > **Lines:** 58 | **Chars:** 2,236

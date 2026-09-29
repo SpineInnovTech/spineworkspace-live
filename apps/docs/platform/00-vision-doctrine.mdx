@@ -1,6 +1,6 @@
 # 00 — Vision & Doctrine
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 510
 > **Lines:** 25 | **Chars:** 1,688

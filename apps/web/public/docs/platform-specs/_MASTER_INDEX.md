@@ -1,4 +1,4 @@
-# IntegrateWise Platform Specification Suite — Master Index
+# SpineWorkspace platform Specification Suite — Master Index
 
 > **Generated:** Automated extraction from consolidated specification
 > **Source:** Pasted text (5).txt + Pasted markdown.md + Pasted text (2).txt + Pasted text (3).txt

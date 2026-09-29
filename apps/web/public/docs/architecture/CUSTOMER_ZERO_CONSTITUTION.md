@@ -2,7 +2,7 @@
 
 Status: DRAFT
 Scope: How IntegrateWise runs IntegrateWise itself — departments, roles, objectives, workflows, Twin playbooks, KPIs, approvals, execution.
-Canonical Owner: IntegrateWise Platform
+Canonical Owner: SpineWorkspace platform
 Last Verified: 2026-07-20
 
 ---

@@ -1885,7 +1885,7 @@ Ingress is the **front door** of the platform. It covers every way a user or sys
 │                                                                             │
 │  ┌─────────────────────────────────────────────────────────────────────┐    │
 │  │  Message (optional)                                                  │    │
-│  │  [Join our IntegrateWise workspace to access unified tools...]      │    │
+│  │  [Join our SpineWorkspace to access unified tools...]      │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │                                                                             │
 │  [☑] Send welcome email with getting started guide                          │

@@ -24,7 +24,7 @@ Use older L1/L2 / workspace / knowledge-UI language in this file through that bo
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│                              IntegrateWise Platform                               │
+│                              SpineWorkspace platform                               │
 │                                                                                   │
 │  ┌──────────┐     ┌──────────────┐     ┌────────────────┐    ┌──────────┐    ┌───┐│
 │  │  SPINE   │────▶│  ENTITY 360  │────▶│ MorningContext │───▶│   TWIN   │────▶│GOV││

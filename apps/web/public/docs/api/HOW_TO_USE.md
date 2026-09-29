@@ -1,4 +1,4 @@
-# How to Build on IntegrateWise Platform
+# How to Build on SpineWorkspace platform
 
 Guide for external frontend apps consuming the platform.
 

@@ -8,7 +8,7 @@ This doc is for sales conversations only. Do not use competitor names in adverti
 
 ## Continuity vs. Point Solutions
 
-| Dimension   | What they sell                         | What IntegrateWise delivers                          |
+| Dimension   | What they sell                         | What SpineWorkspace delivers                          |
 | ----------- | -------------------------------------- | ---------------------------------------------------- |
 | Timeframe   | Today’s workflow                       | Today’s workflow plus tomorrow’s memory              |
 | Memory      | Last session, within one tool          | Governed memory across tools, users, and AI sessions |

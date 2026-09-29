@@ -1,6 +1,6 @@
 # 32 — Plugin Runtime
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** third_region
 > **Original line:** 3496
 > **Lines:** 51 | **Chars:** 2,105

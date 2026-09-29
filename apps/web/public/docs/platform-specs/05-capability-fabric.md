@@ -1,6 +1,6 @@
 # 05 — Capability Fabric
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 780
 > **Lines:** 55 | **Chars:** 2,275

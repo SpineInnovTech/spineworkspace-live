@@ -1,6 +1,6 @@
 {
   "projection_name": "projection-executive",
-  "description": "Cross-domain strategic executive view for IntegrateWise platform leadership. Provides a unified real-time picture of organizational health, strategic objectives, team/project status, key decisions, risks, and outcomes. This projection enables the Executive team to see what is happening across the entire platform without needing to query individual domains. It assembles Spine entities (organizations, teams, objectives, outcomes, projects, decisions) and Dynamic Memory (health, risk, forecast, signals, knowledge) into a single coherent view at query time. Targeted at C-suite, VPs, and Directors who need strategic situational awareness, not operational drill-down.",
+  "description": "Cross-domain strategic executive view for SpineWorkspace platform leadership. Provides a unified real-time picture of organizational health, strategic objectives, team/project status, key decisions, risks, and outcomes. This projection enables the Executive team to see what is happening across the entire platform without needing to query individual domains. It assembles Spine entities (organizations, teams, objectives, outcomes, projects, decisions) and Dynamic Memory (health, risk, forecast, signals, knowledge) into a single coherent view at query time. Targeted at C-suite, VPs, and Directors who need strategic situational awareness, not operational drill-down.",
   "target_team": "Executive",
   "target_roles": ["executive", "ceo", "coo", "cto", "cfo", "vp", "director", "admin"],
   "spine_entities": [

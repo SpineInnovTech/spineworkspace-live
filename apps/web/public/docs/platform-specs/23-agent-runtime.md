@@ -1,6 +1,6 @@
 # 23 — Agent Runtime
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** third_region
 > **Original line:** 3085
 > **Lines:** 54 | **Chars:** 3,220

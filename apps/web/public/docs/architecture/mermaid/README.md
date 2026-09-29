@@ -2,7 +2,7 @@
 
 > **Purpose:** Complete top-to-bottom visual documentation of the SpineWorkspace architecture
 > **Status:** FINAL FRAMEWORK DELIVERED
-> **Owner:** IntegrateWise Platform
+> **Owner:** SpineWorkspace platform
 > **Last Updated:** July 2026
 
 ---

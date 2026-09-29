@@ -1,6 +1,6 @@
 # Distribution and access doctrine: IW-Continuity-Bridge
 
-IW-Continuity-Bridge is the access and distribution layer for continuity capabilities. It is **not** the IntegrateWise product and it is not a second generic assistant. It gives approved entry points a semantic, policy-bound way to use the platform.
+IW-Continuity-Bridge is the access and distribution layer for continuity capabilities. It is **not** the SpineWorkspace product and it is not a second generic assistant. It gives approved entry points a semantic, policy-bound way to use the platform.
 
 ## What the Bridge exposes
 

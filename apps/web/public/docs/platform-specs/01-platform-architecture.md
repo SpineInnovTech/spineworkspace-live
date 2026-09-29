@@ -1,6 +1,6 @@
 # 01 — Platform Architecture
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 535
 > **Lines:** 64 | **Chars:** 2,852

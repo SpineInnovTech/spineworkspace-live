@@ -2,7 +2,7 @@
 
 Status: CANONICAL
 Scope: Projection engine behavior, composition, layout, caching, refresh, and fallback rules.
-Canonical Owner: IntegrateWise Platform
+Canonical Owner: SpineWorkspace platform
 Last Verified: 2026-07-20
 
 ---

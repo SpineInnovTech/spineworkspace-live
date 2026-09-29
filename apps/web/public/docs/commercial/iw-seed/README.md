@@ -1,4 +1,4 @@
-# IW Seed Pack — Commercial OS → IntegrateWise Product
+# IW Seed Pack — Commercial OS → SpineWorkspace product
 
 Status: READY · blocked only by MCP-pool routes (see Connectivity Report)
 Created: 2026-07-21

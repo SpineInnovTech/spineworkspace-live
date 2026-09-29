@@ -1,6 +1,6 @@
 # 14 — Security Architecture
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 1197
 > **Lines:** 32 | **Chars:** 1,434

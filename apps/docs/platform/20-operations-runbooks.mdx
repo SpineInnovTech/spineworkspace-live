@@ -1,6 +1,6 @@
 # 20 — Operations Runbooks
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 1342
 > **Lines:** 107 | **Chars:** 6,165

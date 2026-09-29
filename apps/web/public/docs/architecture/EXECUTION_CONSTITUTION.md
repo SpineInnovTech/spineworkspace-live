@@ -2,7 +2,7 @@
 
 Status: CANONICAL
 Scope: Execution lifecycle, plan compilation, adapter dispatch, rollback, side effects, and sync.
-Canonical Owner: IntegrateWise Platform
+Canonical Owner: SpineWorkspace platform
 Last Verified: 2026-07-20
 
 ---

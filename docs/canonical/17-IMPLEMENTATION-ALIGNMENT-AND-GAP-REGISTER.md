@@ -507,7 +507,10 @@ pre-merge twin). No landing required; closed as no-op.
   this session: governed outcome → Neon `cz-test` canonical commit + timeline +
   D1 edge copies + idempotent retry, verified live.
 - **Still open:** G-13 (GH Actions `startup_failure` — environmental/account),
-  G-14 (pending secret rotation — owner action), R9/R12/R19 boundary findings.
+  G-14 (pending secret rotation — owner action). The R9/R12/R19 boundary
+  findings are resolved — `check-architecture-boundaries` is all-green on
+  `main` (R9 public MCP surface ratified via ADR-2026-09-27-01, R12/R19
+  governed-writer confinement enforced).
 
 ---
 

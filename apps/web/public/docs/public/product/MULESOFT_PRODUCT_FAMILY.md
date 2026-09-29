@@ -1,4 +1,4 @@
-# IntegrateWise Product Family
+# SpineWorkspace product Family
 
 > **SUPERSEDED (2026-08-31) — lineage only.** Authority lives in the Founder Canon: [`docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md`](../../../../../../docs/canonical/00-SPINEWORKSPACE-INTEGRATEWISE-CANON.md).
 >
@@ -31,7 +31,7 @@ The platform has 12 department domains built in (Sales, Marketing, Finance, RevO
 ## Product Family Map
 
 ```
-IntegrateWise Platform
+SpineWorkspace platform
 │
 ├── PRODUCTIZED (marketed, priced, sold)
 │   ├── Account Success (Universal)

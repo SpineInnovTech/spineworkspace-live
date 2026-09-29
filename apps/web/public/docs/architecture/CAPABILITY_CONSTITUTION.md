@@ -2,7 +2,7 @@
 
 Status: CANONICAL
 Scope: Canonical capability contracts, adapter resolution, execution behavior, and fallback policy.
-Canonical Owner: IntegrateWise Platform
+Canonical Owner: SpineWorkspace platform
 Last Verified: 2026-07-20
 
 ---

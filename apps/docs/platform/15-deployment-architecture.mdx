@@ -1,6 +1,6 @@
 # 15 — Deployment Architecture
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 1229
 > **Lines:** 43 | **Chars:** 1,172

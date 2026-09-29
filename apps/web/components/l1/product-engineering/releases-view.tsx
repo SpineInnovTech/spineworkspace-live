@@ -101,7 +101,7 @@ const CHANGELOG: ChangelogEntry[] = [
       {
         title: "Product Terminology",
         type: "changed",
-        items: ['Replaced all "IntegrateWise OS" references with "Knowledge Workspace"'],
+        items: ['Replaced all "SpineWorkspace" references with "Knowledge Workspace"'],
       },
     ],
   },

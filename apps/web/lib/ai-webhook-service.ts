@@ -196,7 +196,7 @@ export function formatSlackMessage(payload: WebhookPayload): object {
         : []),
       {
         type: "context",
-        elements: [{ type: "mrkdwn", text: `Sent at ${timestamp} | IntegrateWise OS` }],
+        elements: [{ type: "mrkdwn", text: `Sent at ${timestamp} | SpineWorkspace` }],
       },
     ],
   };
@@ -237,7 +237,7 @@ export function formatDiscordMessage(payload: WebhookPayload): object {
             ? [{ name: "🚨 Alerts", value: insights.alerts.join("\n"), inline: false }]
             : []),
         ],
-        footer: { text: `IntegrateWise OS | ${timestamp}` },
+        footer: { text: `SpineWorkspace | ${timestamp}` },
         timestamp: new Date().toISOString(),
       },
     ],

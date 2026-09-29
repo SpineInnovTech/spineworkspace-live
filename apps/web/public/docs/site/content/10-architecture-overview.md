@@ -1,6 +1,6 @@
 # Architecture Overview
 
-This page gives developers and partners a compact but practical view of IntegrateWise platform architecture. It is not a marketing summary. It is oriented around integration points, ownership boundaries, runtime behavior, and operational expectations.
+This page gives developers and partners a compact but practical view of SpineWorkspace platform architecture. It is not a marketing summary. It is oriented around integration points, ownership boundaries, runtime behavior, and operational expectations.
 
 For the complete canonical platform specification, see:
 

@@ -1,6 +1,6 @@
 # 19 — API Contracts
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** first_pass
 > **Original line:** 1325
 > **Lines:** 17 | **Chars:** 734

@@ -107,7 +107,7 @@ And the cycle continues...
 
 ## THE SEVEN LAYERS
 
-IntegrateWise provides seven distinct layers, each with its own purpose, each surfacing into its own interface.
+SpineWorkspace provides seven distinct layers, each with its own purpose, each surfacing into its own interface.
 
 **Layer 1: User's Workbench** — The operational surface where the user works on normalized data from all connected tools. The user sees normalized data from all connected tools in one view, modifies records, reviews and manages the day-to-day operational workload.
 

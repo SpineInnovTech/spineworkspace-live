@@ -3800,7 +3800,7 @@ Found 1 matches
 <type>file</type>
 <content>
 1: -- ============================================================================
-2: -- IntegrateWise OS - Supabase Schema
+2: -- SpineWorkspace - Supabase Schema
 3: -- ============================================================================
 4: -- This migration creates all tables organized by architectural layer:
 5: --   P0: Governance Plane (cross-cutting)

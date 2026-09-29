@@ -216,7 +216,7 @@ Ops Ecosystem (integratewise-ops → IW OS)
 ```
 
 **Everything not running inside IntegrateWise runs in the Ops Ecosystem.**  
-**IntegrateWise provides the intelligence. The Ops Ecosystem provides the ground.**
+**SpineWorkspace provides the intelligence. The Ops Ecosystem provides the ground.**
 
 ---
 

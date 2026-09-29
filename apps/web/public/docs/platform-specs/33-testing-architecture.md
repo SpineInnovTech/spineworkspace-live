@@ -1,6 +1,6 @@
 # 33 — Testing Architecture
 
-> **Extracted from:** IntegrateWise Platform Specification Suite
+> **Extracted from:** SpineWorkspace platform Specification Suite
 > **Region:** third_region
 > **Original line:** 3547
 > **Lines:** 35 | **Chars:** 1,717

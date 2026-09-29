@@ -2,7 +2,7 @@
 
 Status: CANONICAL
 Scope: Two-gate governance model, approval tokens, risk scoring, audit, and compliance rules.
-Canonical Owner: IntegrateWise Platform
+Canonical Owner: SpineWorkspace platform
 Last Verified: 2026-07-20
 
 ---

@@ -124,7 +124,7 @@ The handoff is the **intelligent routing output** — the ordered, prioritized, 
 ┌─────────────────────────────────────────────────────────────┐
 │                    HANDOFF BOUNDARY                          │
 │                                                              │
-│   INTEGRATEWISE PROVIDES:          OPERATOR EXECUTES:        │
+│   SpineWorkspace PROVIDES:          OPERATOR EXECUTES:        │
 │                                                              │
 │   ✓ What to do                    ✓ In which tool            │
 │   ✓ In what order                 ✓ With what judgment       │
@@ -272,7 +272,7 @@ I execute. The loop closes. Memory compounds. This is IntegrateWise."
 │  ┌────────────────────────────────────────────────────┐  │
 │  │              HANDOFF BOUNDARY                      │  │
 │  │                                                    │  │
-│  │   IntegrateWise provides: the playbook             │  │
+│  │   SpineWorkspace provides: the playbook             │  │
 │  │   Operator executes: in native tools               │  │
 │  │                                                    │  │
 │  └────────────────────────────────────────────────────┘  │

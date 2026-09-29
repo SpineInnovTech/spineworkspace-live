@@ -1051,4 +1051,4 @@ The Audit Logs are the legal record of everything that happened.**
 
 **END OF DOCUMENT**
 
-_IntegrateWise AI Workbench Specification v1.0.0. Human-first. AI-managed. Separated. Organized._
+_SpineWorkspace AI Workbench Specification v1.0.0. Human-first. AI-managed. Separated. Organized._
