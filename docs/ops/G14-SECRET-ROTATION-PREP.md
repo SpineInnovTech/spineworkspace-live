@@ -135,6 +135,14 @@ mint(access key, customClaims.host_adapter=<id>)
 Rollback path per key: reactivate the deactivated old key (Descope
 access-key activate) — no consumer change needed until deletion.
 
+Drift-set rule (locked): **never bulk-delete the 15 active keys.** Each
+non-canonical key (duplicates, `*-proof*`, `consent-proof-temp`,
+Tenant-Admin `Key`/`auth`, old `host_id`/`host_type` claim shape) is first
+classified against an observed consumer; deactivated only after its
+consumer is cut over or confirmed dead; deleted only after the ≥7-day
+deactivation window. A deactivated-but-observed key is evidence, not
+clutter — it names a consumer we missed.
+
 ## 4. Manual vs automatable
 
 | Automatable now | Requires human/provider dashboard |
