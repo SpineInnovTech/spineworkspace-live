@@ -942,6 +942,68 @@ regress-clean on the unified path.
    intact); anchor-scoping fix live. Remaining evidence: pipedrive/gmail
    reconnect → unauthorized→bound transition proof; `resolved_cache` still
    needs a fresh materialization anchor (requires a connected source).
+
+   **Epoch 2 — Devin org-native plane authenticated + enumerated live
+   (2026-09-30):** `DEVIN_SERVICE_USER_KEY` + `X-Org-Id` (both vaulted;
+   org `ea954b43…`) authorize `GET /v3/organizations/*` reads that a PAT
+   cannot reach (PAT is MCP-edge only). Org estate: 6 enabled automations
+   (Weekly Changelog, Dependency Vulnerability Scanner, Code Pattern
+   Enforcer, Weekly Status Digest, Cloudflare Security Audit, Changelog
+   maintenance), 104 sessions, 16 knowledge notes, GitHub integration
+   installed, MCP catalog 185 entries with exactly 1 org-installed
+   (`cloudflare-ai-gateway`, oauth). `devin` mcp_server asset →
+   `authenticated`; primitive surfaces carry real instance counts; the six
+   automation instances are first-class assets (`automation:auto-*`,
+   orgScope). New binding `cnb_cz_devin_mcp_devin`. Total: **103 assets,
+   applied live** via `POST /api/v1/capability-registry/host-inventory`
+   (chunked ≤40/request — single-invocation subrequest cap found+fixed).
+   Org install path is classified not mass-applied: 26 `native_preferred`
+   (session-connected ∧ catalog URL ∧ mostly vaulted creds), 8
+   `duplicate_optional`, 4 `unsupported` (no catalog URL). Blocked on
+   `org.mcp_servers.manage` (and `org.membership.view`) grants on the
+   service user — admin action, not code.
+
+   **Projection law restored + bridge made real (2026-09-30):**
+   `sync-mcp-global.py` `write_host_projections` was pattern-blind —
+   bridge hosts received the full 85-server shared dump with resolved
+   secrets; `spine-guard` caught it (77 new violations vs the
+   `9a2201a` baseline) and blocked the vault commit. Fixed at the
+   generator, not the law: `bridge` → declared bridge entry only,
+   `complement` → shared minus native capped at `max_direct`, `direct` →
+   full set; drifted live host configs (cursor/kiro/devin/kirocrew/
+   opencode 56–85 direct servers incl. literal secrets) rewritten to
+   bridge/complement shape; `hosts.json` bridge name corrected
+   (`integratewise` → `iw-mcppool-http`). Guard: 8/8 hosts pass clean.
+   Commit `38efea2` (vault).
+
+   **Canonical upstream deployed inside spineworkspace.com (2026-09-30,
+   `5168a55a3`):** `spine-mcp-gateway-prod` (`apps/mcp-servers`) deployed —
+   `mcp-gateway.spineworkspace.com` custom domain + workers.dev. Fixed
+   binding targets (`integratewise-hermes`, `integratewise-intelligence` —
+   the `-prod` names never existed), added prod bindings that have real
+   upstreams (KNOWLEDGE, CONTINUITY, SIGNALS, WORKFLOW); TWIN +
+   AGENT_REGISTRY intentionally unbound (no prod deployments — tools report
+   unavailable honestly). `TENANT_OVERRIDES` maps the Descope inbound-app
+   M2M `sub` → `iw-customer-zero`.
+
+   **Bridge auth + pool upstream (2026-09-30, pool `807a7c7`):** the
+   working machine credential is the Descope **inbound-app**
+   `client_credentials` grant (`DESCOPE_INBOUND_APP_CLIENT_ID`/`SECRET`,
+   vaulted) → JWT verified by the gateway via Descope JWKS —
+   `DESCOPE_HOST_KEY_*` values are NOT valid Descope access keys
+   (`E062801`) and remain bridge-side identity claims only. Pool
+   `upstreamToken()`: passthrough > JWT-shaped host key > M2M mint
+   (cached to exp−60s) > `IW_MCP_TOKEN` fallback; `IW_MCP_URL` repointed
+   `mcp.integratewise.ai` → `mcp-gateway.spineworkspace.com`. Live chain
+   proven end-to-end under launchd supervision
+   (`com.integratewise.iw-mcppool`, RunAtLoad+KeepAlive, creds resolved
+   from keychain→Infisical at start — `bin/iw-mcppool-wrap.sh`):
+   `X-IW-Host: devin` → `iw-mcppool-http` 127.0.0.1:3456/mcp → M2M JWT →
+   `mcp-gateway.spineworkspace.com/api/*` → tenant-resolved dispatch →
+   real answers (spine entity list, kb list; continuity 500/signals 404
+   are downstream-worker gaps, not bridge failures). Gateway also serves
+   a native MCP surface at `/mcp` — 47 tools, the canonical remote IW
+   capability plane (manifest entry `iw-mcp-gateway`).
 2. ~~Workbench/handoff parallel fabrics~~ — unified on
    `devin/backend-closure-p0` (see "Workbench/handoff unification" above).
    Outstanding evidence: gateway redeploy from this source plus a live-path
