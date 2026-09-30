@@ -114,20 +114,21 @@ vars = { ENVIRONMENT = "production" }
 
 [[env.prod.services]]
 binding = "PROVIDER_MANAGEMENT"
-service = "spineworkspace-provider-management-mcp"
+service = "integratewise-provider-management-mcp"
 
-[[env.prod.services]]
-binding = "TASK_MANAGEMENT"
-service = "spineworkspace-task-management"
+# [[env.prod.services]] — no prod task-management worker exists (only -test);
+# live integratewise-mcp-pool-prod runs with zero bindings.
+# binding = "TASK_MANAGEMENT"
+# service = "integratewise-task-management"
 
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT"
-service = "spineworkspace-integration-management-mcp-prod"
+service = "spineworkspace-integration-management-mcp"
 
 [[env.prod.services]]
 binding = "SPINE"
 # Prod binds the isolated prod spine worker (distinct from -test).
-service = "spineworkspace-spine-prod"
+service = "spineworkspace-spine"
 
 # Continuity Bridge — canonical 20-tool surface (memory.*, session.*, TOOL group).
 # Locked by decision D-2026-06-06-008. Required in prod or the three CONTINUITY

@@ -338,7 +338,7 @@ namespace = "spineworkspace-intelligence"
 # ═══════════════════════════════════════════════
 
 [env.prod]
-name = "intelligence-prod"
+name = "spineworkspace-intelligence"
 route = { pattern = "intelligence.spineworkspace.com", custom_domain = true }
 
 # [[env.prod.secrets_store_secrets]]
@@ -399,25 +399,23 @@ binding = "AI"
 # binding = "VECTOR_INDEX"
 # index_name = "intelligence-embeddings"
 
-[[env.prod.queues.consumers]]
-queue = "intelligence-events"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[env.prod.queues.consumers]]
+# queue = "intelligence-events"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
-[[env.prod.queues.consumers]]
-queue = "intelligence-act"
-max_batch_size = 10
-max_batch_timeout = 30
-
-[[env.prod.queues.consumers]]
-queue = "ops-dlq"
-max_batch_size = 10
-max_batch_timeout = 30
-
-[[env.prod.queues.consumers]]
-queue = "signals"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[env.prod.queues.consumers]]
+# queue = "intelligence-act"
+# max_batch_size = 10
+# max_batch_timeout = 30
+# [[env.prod.queues.consumers]]
+# queue = "ops-dlq"
+# max_batch_size = 10
+# max_batch_timeout = 30
+# [[env.prod.queues.consumers]]
+# queue = "signals"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
 [[env.prod.queues.producers]]
 queue = "pipeline-process"
@@ -450,13 +448,18 @@ bindings = [
   { name = "HANDOFF_TIMEOUT", class_name = "HandoffTimeoutDO" }
 ]
 
+# Free-plan DOs require new_sqlite_classes; migrations are not env-inherited.
+[[env.prod.migrations]]
+tag = "v1-handoff-timeout-do-sqlite"
+new_sqlite_classes = ["HandoffTimeoutDO"]
+
 [[env.prod.services]]
 binding = "CONNECTOR"
-service = "spineworkspace-connector"
+service = "connector-prod"
 
 [[env.prod.services]]
 binding = "WORKFLOW"
-service = "spineworkspace-workflow"
+service = "workflow-prod"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
@@ -464,13 +467,13 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "spineworkspace-pipeline"
+service = "pipeline-prod"
 
 [[env.prod.d1_databases]]
 binding = "D1"
 database_name = "spineworkspace-spine-cache"
 database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
-[[env.prod.ai_search_namespaces]]
-binding = "AI_SEARCH"
-namespace = "spineworkspace-intelligence"
+# [[env.prod.ai_search_namespaces]] — live intelligence-prod carries none; skip.
+# binding = "AI_SEARCH"
+# namespace = "spineworkspace-intelligence"

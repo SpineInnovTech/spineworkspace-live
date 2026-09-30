@@ -215,6 +215,21 @@ bindings = [
   { name = "ROOM", class_name = "RoomDO" }
 ]
 
+# Free-plan DOs require new_sqlite_classes; migrations are not env-inherited.
+[[env.prod.migrations]]
+tag = "v1-do-sqlite"
+new_sqlite_classes = ["HITLGate","SignalStreamDO","PresenceDO","RoomDO"]
+
+[[env.prod.secrets_store_secrets]]
+binding = "SUPABASE_SERVICE_ROLE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+
+[[env.prod.secrets_store_secrets]]
+binding = "SUPABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_URL"
+
 [[env.prod.kv_namespaces]]
 binding = "CONNECTION_META"
 id = "39608aa63c5340bf953575dec34416ed"
@@ -225,7 +240,7 @@ id = "8f61d841d2574061ac1d547187d72a58"
 
 [[env.prod.services]]
 binding = "SPINE"
-service = "spineworkspace-pipeline"
+service = "pipeline-prod"
 
 [[env.prod.services]]
 binding = "CONNECTOR"
@@ -233,11 +248,11 @@ service = "spineworkspace-connector"
 
 [[env.prod.services]]
 binding = "CONNECTOR_SYNC"
-service = "spineworkspace-connector-sync"
+service = "integratewise-connector-sync"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
-service = "knowledge-prod"
+service = "spineworkspace-knowledge"
 
 [[env.prod.services]]
 binding = "THINK"

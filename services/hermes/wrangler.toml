@@ -182,20 +182,20 @@ service = "spineworkspace-govern"
 
 [[env.prod.services]]
 binding = "CONNECTOR"
-service = "spineworkspace-connector"
+service = "connector-prod"
 
 # MCP_POOL (prod): governed outward MCP capability surface.
 [[env.prod.services]]
 binding = "MCP_POOL"
-service = "spineworkspace-mcp-pool-prod"
+service = "integratewise-mcp-pool-prod"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "spineworkspace-pipeline"
+service = "pipeline-prod"
 
 [[env.prod.services]]
 binding = "SPINE"
-service = "spineworkspace-pipeline"
+service = "spineworkspace-spine"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
@@ -203,11 +203,11 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
-service = "spineworkspace-continuity"
+service = "integratewise-continuity"
 
 [[env.prod.services]]
 binding = "WORKFLOW"
-service = "spineworkspace-workflow"
+service = "workflow-prod"
 
 [[env.prod.kv_namespaces]]
 binding = "EXECUTION_META"
@@ -218,11 +218,11 @@ binding = "RATE_LIMIT"
 id = "9bfae778e4784880b1a3fdf33dbb2dfd"
 
 [[env.prod.queues.producers]]
-queue = "execution-outcomes"
+queue = "execution-outcomes-prod"
 binding = "OUTCOMES_QUEUE"
 
 [[env.prod.queues.consumers]]
-queue = "execution-outcomes"
+queue = "execution-outcomes-prod"
 
 [dev]
 inspector_port = 9273

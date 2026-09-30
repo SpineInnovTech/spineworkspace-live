@@ -301,6 +301,10 @@ secret_name = "DescopeprojectId"
 binding = "OAUTH_HS256_SECRET"
 store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
 secret_name = "OAUTH_HS256_SECRET"
+[[env.prod.secrets_store_secrets]]
+binding = "INFISICAL_TOKEN"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "INFISICAL_TOKEN"
 
 # [[env.prod.secrets_store_secrets]]
 # binding = "FORTRESS_DATABASE_URL"
@@ -344,7 +348,7 @@ service = "spineworkspace-continuity"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "spineworkspace-pipeline"
+service = "pipeline-prod"
 
 # NOTE: services/govern/wrangler.toml has no [env.prod] section yet, so there is
 # no isolated `govern-prod` Worker to bind here. Provision it (with its own D1,
@@ -358,7 +362,7 @@ service = "spineworkspace-intelligence"
 
 [[env.prod.services]]
 binding = "AGENT_RUNTIME"
-service = "spineworkspace-agent-runtime"
+service = "iw-agent-runtime"
 
 [env.prod.vars]
 ENVIRONMENT = "prod"

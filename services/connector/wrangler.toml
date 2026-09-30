@@ -138,7 +138,7 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 
 [[r2_buckets]]
 binding = "FILES"
-bucket_name = "spineworkspace-files-prod"
+bucket_name = "integratewise-files-prod"
 
 # Optional MCP auth: wrangler secret put MCP_CONNECTOR_API_KEY
 # MCP_CONNECTOR_API_KEY = Bearer/X-MCP-Key for /tools and /invoke.
@@ -283,25 +283,53 @@ binding = "PIPELINE_QUEUE"
 queue = "knowledge-ingest"
 binding = "KNOWLEDGE_QUEUE"
 
-[[env.prod.r2_buckets]]
-binding = "FILES"
-bucket_name = "spineworkspace-files-prod"
+# [[env.prod.r2_buckets]] — R2 not enabled on this account (10042); FILES
+# degrades gracefully. Live connector-prod still lists a stale R2 binding.
+# binding = "FILES"
+# bucket_name = "integratewise-files-prod"
 
-# [[env.prod.services]]
-# binding = "MCP"
-# service = "spineworkspace-mcp-connector"
+[[env.prod.secrets_store_secrets]]
+binding = "DATABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "DATABASE_URL"
+[[env.prod.secrets_store_secrets]]
+binding = "NANGO_SECRET_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "NANGO_SECRET_KEY"
+[[env.prod.secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
+[[env.prod.secrets_store_secrets]]
+binding = "SUPABASE_SERVICE_ROLE_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_SERVICE_ROLE_KEY"
+[[env.prod.secrets_store_secrets]]
+binding = "SUPABASE_URL"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "SUPABASE_URL"
+[[env.prod.secrets_store_secrets]]
+binding = "TOKEN_ENCRYPTION_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "TOKEN_ENCRYPTION_KEY"
 
-# [[env.prod.services]]
-# binding = "KNOWLEDGE"
-# service = "knowledge-prod"
-
-# [[env.prod.services]]
-# binding = "CONNECTOR_SYNC"
-# service = "connector-sync-prod"
-
+[[env.prod.services]]
+binding = "LOADER"
+service = "spineworkspace-loader"
+[[env.prod.services]]
+binding = "MCP"
+service = "mcp-connector-prod"
+[[env.prod.services]]
+binding = "STORE"
+service = "integratewise-store"
 [[env.prod.services]]
 binding = "INTEGRATION_MANAGEMENT"
 service = "spineworkspace-integration-management-mcp"
+
+# [[env.prod.services]] — connector-sync commented until it migrates
+# binding = "CONNECTOR_SYNC"
+# service = "integratewise-connector-sync"
+
 
 # [[env.prod.secrets_store_secrets]]
 # binding = "NANGO_SECRET_KEY"

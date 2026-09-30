@@ -18,12 +18,32 @@ head_sampling_rate = 1
 # 5 cron triggers total, so test/dev deployments must not register one.
 [env.production]
 name = "spineworkspace-signals"
+
+[env.production.vars]
+ENVIRONMENT = "production"
+
+[[env.production.d1_databases]]
+binding = "SIGNALS_DB"
+database_name = "integratewise-signals"
+database_id = "0baf7d1a-545e-4ce0-9f93-79aaf7889623"
+
+[[env.production.queues.producers]]
+queue = "integratewise-signals"
+binding = "SIGNAL_QUEUE"
+
+# [[env.production.queues.consumers]] — dual-consumption avoided; consumer
+# restores at cutover. dead_letter_queue = "integratewise-signals-dlq"
+
+[[env.production.services]]
+binding = "PIPELINE"
+service = "pipeline-prod"
 routes = [
   { pattern = "signals.spineworkspace.com/*", zone_name = "spineworkspace.com" }
 ]
 
-[env.production.triggers]
-crons = ["*/15 * * * *"]
+# [env.production.triggers] — legacy integratewise-signals owns the schedule
+# (account at 5-cron cap); restore at cutover.
+# crons = ["*/15 * * * *"]
 
 # ─── TEST — Customer Zero account-loop certification ───
 # Consumes pipeline-test's SIGNAL_QUEUE (queue "signals-test") for

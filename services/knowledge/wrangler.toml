@@ -172,15 +172,15 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 binding = "STATE"
 id = "d546c00b8ee84d0497e4a4b3ac661db8"
 
-[[env.prod.queues.consumers]]
-queue = "knowledge-ingest"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[env.prod.queues.consumers]] — restore at cutover; legacy still consumes.
+# queue = "knowledge-ingest"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
-[[env.prod.queues.consumers]]
-queue = "memory-consolidation-tasks"
-max_batch_size = 5
-max_batch_timeout = 60
+# [[env.prod.queues.consumers]]
+# queue = "memory-consolidation-tasks"
+# max_batch_size = 5
+# max_batch_timeout = 60
 
 [[env.prod.queues.producers]]
 queue = "memory-consolidation-tasks"
@@ -190,11 +190,11 @@ binding = "TASKS_QUEUE"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "spineworkspace-pipeline"
+service = "integratewise-pipeline"
 
 [[env.prod.services]]
 binding = "THINK"
-service = "spineworkspace-intelligence"
+service = "integratewise-intelligence"
 
 [[env.prod.services]]
 binding = "IQ_HUB"
@@ -205,21 +205,21 @@ binding = "AI"
 
 [[env.prod.vectorize]]
 binding = "VECTORIZE_INDEX"
-index_name = "spineworkspace-knowledge"
+index_name = "integratewise-knowledge"
 
 [[env.prod.vectorize]]
 binding = "AI_SEARCH"
-index_name = "spineworkspace-knowledge"
+index_name = "integratewise-knowledge"
 
 [env.prod.durable_objects]
 bindings = [
   { name = "CONSOLIDATOR", class_name = "MemoryConsolidator" }
 ]
 
-# [[env.prod.secrets_store_secrets]]
-# binding = "OPENROUTER_API_KEY"
-# store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
-# secret_name = "OPENROUTER_API_KEY"
+[[env.prod.secrets_store_secrets]]
+binding = "OPENROUTER_API_KEY"
+store_id = "1fd83fc5881e4cd296ae3c2fbe80693c"
+secret_name = "OPENROUTER_API_KEY"
 
 [dev]
 inspector_port = 9249

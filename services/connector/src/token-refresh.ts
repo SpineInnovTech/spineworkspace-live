@@ -39,9 +39,18 @@ export interface ConnectorTokenRow {
 export interface TokenRefreshEnv {
   /** D1 connectors token store (spineworkspace-spine-cache) — DECISION 22, no Supabase. */
   EDGE_DB: D1Database;
-  TOKEN_ENCRYPTION_KEY?: string;
+  /** String worker-secret or Secrets Store binding — both resolve to the key. */
+  TOKEN_ENCRYPTION_KEY?: string | { get(): Promise<string> };
   /** KV namespace for caching decrypted tokens (uses CONNECTOR_STATUS binding) */
   CONNECTOR_STATUS?: KVNamespace;
+}
+
+async function resolveSecretString(raw: unknown): Promise<string> {
+  if (typeof raw === "string") return raw;
+  if (raw && typeof (raw as { get?: unknown }).get === "function") {
+    return (raw as { get(): Promise<string> }).get();
+  }
+  return "";
 }
 
 export class TokenExpiredError extends Error {
@@ -228,7 +237,7 @@ export async function getValidAccessToken(
           })()
         : (row.metadata ?? {}),
   } as ConnectorTokenRow;
-  const encKey = env.TOKEN_ENCRYPTION_KEY;
+  const encKey = await resolveSecretString(env.TOKEN_ENCRYPTION_KEY);
 
   // 2. Check if token is still valid
   if (connector.expires_at) {

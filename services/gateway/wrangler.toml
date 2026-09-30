@@ -611,15 +611,15 @@ service = "pipeline-prod"
 
 [[env.prod.services]]
 binding = "INTELLIGENCE"
-service = "intelligence-prod"
+service = "spineworkspace-intelligence"
 
 [[env.prod.services]]
 binding = "CONNECTOR"
-service = "connector-prod"
+service = "spineworkspace-connector"
 
 [[env.prod.services]]
 binding = "MCP_CONNECTOR"
-service = "mcp-connector-prod"
+service = "spineworkspace-mcp-connector"
 
 [[env.prod.services]]
 binding = "CONNECTOR_SYNC"
@@ -627,7 +627,7 @@ service = "integratewise-connector-sync"
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
-service = "knowledge-prod"
+service = "spineworkspace-knowledge"
 
 [[env.prod.services]]
 binding = "SPINE"
@@ -635,7 +635,7 @@ service = "spineworkspace-spine"
 
 [[env.prod.services]]
 binding = "BFF"
-service = "workflow-prod"
+service = "spineworkspace-workflow"
 
 [[env.prod.services]]
 binding = "AGENT_RUNTIME"
@@ -664,7 +664,7 @@ service = "integratewise-tenants"
 
 [[env.prod.services]]
 binding = "HERMES"
-service = "integratewise-hermes"
+service = "spineworkspace-hermes"
 
 # [[env.prod.services]] — AGENT_REGISTRY unbound: spineworkspace-agent-registry-prod not deployed (only -test deployed)
 # binding = "AGENT_REGISTRY"
@@ -672,7 +672,7 @@ service = "integratewise-hermes"
 
 [[env.prod.services]]
 binding = "CONTINUITY"
-service = "integratewise-continuity"
+service = "spineworkspace-continuity"
 
 [[env.prod.services]]
 binding = "LOADER"
@@ -684,7 +684,7 @@ service = "integratewise-store"
 
 [[env.prod.services]]
 binding = "SIGNALS"
-service = "integratewise-signals"
+service = "spineworkspace-signals"
 
 [[env.prod.services]]
 binding = "TELEMETRY"
@@ -719,7 +719,7 @@ service = "integratewise-provider-management-mcp"
 
 [[env.prod.services]]
 binding = "MCP_POOL"
-service = "integratewise-mcp-pool-prod"
+service = "spineworkspace-mcp-pool"
 
 # One Access — trusted claims producers for the projection boundary.
 # Entrypoint self-bindings require a workers/services write the deploy token

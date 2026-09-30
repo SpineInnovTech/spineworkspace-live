@@ -28,7 +28,7 @@ service = "spineworkspace-knowledge"
 
 [[services]]
 binding = "PIPELINE"
-service = "spineworkspace-pipeline"
+service = "pipeline-prod"
 
 [[d1_databases]]
 binding = "DB"
@@ -89,12 +89,15 @@ max_batch_timeout = 30
 [env.prod]
 name = "spineworkspace-continuity"
 
-[env.prod.triggers]
-crons = [
-  "0 7 * * *",
-  "0 0 * * *",
-  "0 */6 * * *"
-]
+# Cron + consumer stay on legacy integratewise-continuity during the
+# migration window: account is at the 5-cron cap and two consumers on
+# continuity-triage would split deliveries. Restore at cutover.
+# [env.prod.triggers]
+# crons = [
+#   "0 7 * * *",
+#   "0 0 * * *",
+#   "0 */6 * * *"
+# ]
 
 [[env.prod.services]]
 binding = "KNOWLEDGE"
@@ -102,7 +105,7 @@ service = "knowledge-prod"
 
 [[env.prod.services]]
 binding = "PIPELINE"
-service = "spineworkspace-pipeline"
+service = "pipeline-prod"
 
 [[env.prod.d1_databases]]
 binding = "DB"
@@ -115,10 +118,10 @@ database_id = "ed1f534a-df1e-4783-8a74-8d6d70d067ff"
 binding = "TASKS_QUEUE"
 queue = "continuity-triage"
 
-[[env.prod.queues.consumers]]
-queue = "continuity-triage"
-max_batch_size = 10
-max_batch_timeout = 30
+# [[env.prod.queues.consumers]] — see above; consumer restores at cutover.
+# queue = "continuity-triage"
+# max_batch_size = 10
+# max_batch_timeout = 30
 
 
 [dev]
