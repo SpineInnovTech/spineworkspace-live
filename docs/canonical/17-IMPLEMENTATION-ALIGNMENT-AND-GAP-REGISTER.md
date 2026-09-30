@@ -930,6 +930,18 @@ regress-clean on the unified path.
    live: `GET /v1/capabilities` → full surface intact; `prepare repo.read` →
    `resolved_host` unchanged. Seed artifact:
    `scripts/inventory-devin-host-estate.mjs` (+ `scripts/sql/cz_host_estate_*`).
+
+   **Deployed + endpoint-verified (2026-09-30):** `integratewise-integration-
+   management-mcp-prod` `3a3597a1` — `GET host-inventory` returns the 97-asset
+   estate scoped to tenant/workspace; `POST` round-trips idempotently (201 +
+   filtered list). Store/endpoint tests cover upsert idempotency, scope
+   filtering, kind validation, and auth rejection (14 tests). Epoch-1 probe
+   corrections recorded in-generator: `devin` MCP = `unauthorized` (org
+   primitives need DEVIN_API_KEY — not in vault), `omniroute` = `degraded`
+   (API surface 404s). Loader `*/5` cron survived deploy (prior schedule
+   intact); anchor-scoping fix live. Remaining evidence: pipedrive/gmail
+   reconnect → unauthorized→bound transition proof; `resolved_cache` still
+   needs a fresh materialization anchor (requires a connected source).
 2. ~~Workbench/handoff parallel fabrics~~ — unified on
    `devin/backend-closure-p0` (see "Workbench/handoff unification" above).
    Outstanding evidence: gateway redeploy from this source plus a live-path
