@@ -1,0 +1,217 @@
+#!/usr/bin/env node
+/**
+ * Lightweight local gateway mock for Cloud Agent development.
+ * Mirrors projection profile/compose routes used by apps/web without wrangler.
+ */
+import { createServer } from "node:http";
+
+const PORT = Number(process.env.IW_MOCK_GATEWAY_PORT ?? 8786);
+const HOST = process.env.IW_MOCK_GATEWAY_HOST ?? "127.0.0.1";
+
+const VIEW_PROFILES = {
+  tickets: {
+    projectionId: "support",
+    department: "support",
+    domain: "SERVICE",
+    view: {
+      id: "tickets",
+      label: "Tickets",
+      path: "tickets",
+      kind: "table",
+      entity: "ticket",
+      description: "Support tickets",
+    },
+  },
+  dashboard: {
+    projectionId: "sales",
+    department: "sales",
+    domain: "REVENUE",
+    view: {
+      id: "dashboard",
+      label: "Dashboard",
+      path: "dashboard",
+      kind: "dashboard",
+      entity: "deal",
+      description: "Sales dashboard",
+    },
+  },
+};
+
+function corsHeaders() {
+  return {
+    "access-control-allow-origin": "*",
+    "access-control-allow-methods": "GET,POST,PUT,OPTIONS",
+    "access-control-allow-headers": "authorization,content-type,x-correlation-id",
+  };
+}
+
+function json(res, status, body) {
+  const payload = JSON.stringify(body);
+  res.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": Buffer.byteLength(payload),
+    ...corsHeaders(),
+  });
+  res.end(payload);
+}
+
+function profileForView(viewPath) {
+  const entry = VIEW_PROFILES[viewPath] ?? VIEW_PROFILES.tickets;
+  const stamp = new Date().toISOString();
+  return {
+    status: "configured",
+    projectionId: entry.projectionId,
+    dimensions: {
+      tenantId: "tenant-demo",
+      workspaceId: "workspace-tenant-demo",
+      principalId: "principal-demo",
+      hostname: "localhost",
+      roleIds: ["support-agent"],
+      departmentIds: [entry.department],
+      industryId: "saas",
+      activeEntityId: null,
+      activeWorkId: null,
+      policySnapshotId: "policy-demo",
+    },
+    navigation: {
+      common: [],
+      work: [entry.view],
+      ecosystem: [],
+      platform: [],
+    },
+    selectedView: entry.view,
+    fieldVisibility: [],
+    contextLimits: {
+      maxEntities: 10,
+      maxRelationships: 10,
+      relationshipDepth: 1,
+      maxFields: 20,
+      maxContextBytes: 131072,
+    },
+    capabilities: [],
+    skills: [],
+    agents: [],
+    workflows: [],
+    pipelines: [],
+    interactionPolicy: {
+      placement: "contextual",
+      globalSticky: false,
+      twinState: "silent",
+      controls: [{ id: "ask-twin", label: "Ask your Twin", visible: true, enabled: true }],
+    },
+    _mock: { composedAt: stamp, department: entry.department, domain: entry.domain },
+  };
+}
+
+function composePayload(profile) {
+  const stamp = new Date().toISOString();
+  const provenance = {
+    spine_read_at: stamp,
+    knowledge_read_at: stamp,
+    signals_read_at: stamp,
+    composed_at: stamp,
+    projection_version: "1",
+    source_tenants: [profile.dimensions.tenantId],
+    entity_counts: {},
+    signal_counts: {},
+    knowledge_topics: 0,
+    compose_duration_ms: 1,
+    cache_hits: [],
+    cache_misses: [],
+  };
+  const knowledge = {
+    topic_summaries: [],
+    learnings: [],
+    recent_conversations: [],
+    embeddings_available: false,
+  };
+  return {
+    workbench: {
+      workspace_id: profile.dimensions.workspaceId,
+      tenant_id: profile.dimensions.tenantId,
+      projection_id: profile.projectionId,
+      department: profile._mock.department,
+      domain: profile._mock.domain,
+      profile,
+      entities: {},
+      relationships: [],
+      timeline: [],
+      memory: [],
+      knowledge,
+      signals: [],
+      capabilities: [],
+      governance: [],
+      actions: [],
+      twinContext: {
+        department: profile._mock.department,
+        domain: profile._mock.domain,
+        entities: [],
+        relationships: [],
+        signals: [],
+        memory: [],
+        knowledge,
+        recent_proposals: [],
+        active_capabilities: [],
+        governance_summary: [],
+      },
+      readiness: {
+        department: profile._mock.department,
+        overall_score: 0,
+        overall_state: "off",
+        buckets: [],
+        calculated_at: stamp,
+      },
+      provenance,
+      composed_at: stamp,
+      composed_by: "mock-gateway",
+      projection_version: "1",
+    },
+    metadata: provenance,
+  };
+}
+
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
+
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, corsHeaders());
+    res.end();
+    return;
+  }
+
+  if (url.pathname === "/health") {
+    json(res, 200, { ok: true, service: "mock-gateway", port: PORT });
+    return;
+  }
+
+  if (url.pathname === "/api/v1/projections/profile" && req.method === "GET") {
+    const view = url.searchParams.get("view") ?? "tickets";
+    json(res, 200, { profile: profileForView(view) });
+    return;
+  }
+
+  const composeMatch = url.pathname.match(/^\/api\/v1\/projections\/compose\/([^/]+)$/);
+  if (composeMatch && req.method === "GET") {
+    const view = url.searchParams.get("view") ?? "tickets";
+    const profile = profileForView(view);
+    profile.projectionId = decodeURIComponent(composeMatch[1]);
+    json(res, 200, composePayload(profile));
+    return;
+  }
+
+  if (url.pathname === "/api/v1/tenants" && req.method === "POST") {
+    json(res, 201, { id: "tenant-demo", slug: "tenant-demo", status: "active" });
+    return;
+  }
+
+  if (url.pathname.startsWith("/api/v1/tenants/") && req.method === "PUT") {
+    json(res, 200, { ok: true });
+    return;
+  }
+
+  json(res, 404, { error: "not_found", path: url.pathname });
+});
+
+server.listen(PORT, HOST, () => {
+  console.log(`mock gateway listening on http://${HOST}:${PORT}`);
+});
