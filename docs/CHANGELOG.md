@@ -31,7 +31,10 @@ architecture decisions
   - Proof: `environment-build-logs` for `bld-20260930-45efd7d6` — SSL failure on
     node clone after successful Docker build
   - Proof: Dockerfile adds `ca-certificates` to apt install line
-  - Boundary: promotable system build pending after merge to `main`
+  - Proof: system build `bld-20260930-12533342` SUCCEEDED; fresh-agent verify of
+    `bld-20260930-fdda7321` — node git, install outputs, mock gateway health pass
+  - Boundary: user Save required to activate build for new agents; optional repo
+    URL update to `SpineInnovLabs/spineworkspace-live`
 
 ### Added
 
