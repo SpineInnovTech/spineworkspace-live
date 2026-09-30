@@ -1144,3 +1144,40 @@ regress-clean on the unified path.
   pending a real founder grant (the 200-with-data path remains proven at
   worker level). Vercel preview for `apps/web` is blocked by Hobby-plan
   private-org policy (independent of this change).
+
+---
+
+## G-21 · Repository namespace cutover — integratewise-live → spineworkspace-live — **OPEN (partial)**
+
+2026-09-30 namespace cutover executed alongside tranche-2 worker migration:
+
+**Done**
+- GitHub repo renamed `integratewise/integratewise-live` → `integratewise/spineworkspace-live`
+  (repo ID `R_kgDORO2IOQ` unchanged; GitHub redirect active as fallback)
+- Local checkout `/Users/nirmal/Github/integratewise-live` → `spineworkspace-live`;
+  `origin` repointed; both worktrees repaired (`pr264-deploy` @ `7c23154db`,
+  `integratewise-live.worktrees/pasted-text-processing`)
+- Machine-level consumers repointed: `~/.mcp.json` + `~/.config/devin/mcp_config.json`
+  bridge paths; `dev-spine-vault/spine-desk/config/mcp-global.json` +
+  `user-profile.json` workspace paths
+- Repo `.mcp.json` uses `${workspaceFolder}` — unaffected
+- GitHub Actions workflows contain no hardcoded repo URLs — unaffected
+- GitHub App installations + webhooks keyed by repo ID — unaffected
+
+**Not moved (Phase-2 resource scope, not repo scope)**
+- `infra/aws/terraform`: `backend.tf` state key + `var.project_name` feed live
+  AWS resource names + Secrets Manager ARN patterns — rename = resource drift
+- Vercel: 7 projects (`marketing`, `platform`, `integratewise-live`,
+  `integratewise-live-platform`, `spineworkspace`, `integratewise-live-desktop`,
+  `integratewise-ecosystem`) still show `integratewise/integratewise-live` —
+  link survives via repo ID + GitHub App rename event; explicit PATCH denied
+  by token scope (`forbidden`); needs owner-scope repoint
+- Devin project/repo registration — account-side, cannot change from repo
+- `integratewise` GitHub org — separate identity-plane migration (final target
+  `spineworkspace/spineworkspace-live`)
+
+**Deferred with tranche-2 worker migration:** queue consumers + crons stay on
+legacy workers until explicit cutover; `/api/v1/hermes/*` prefix rewrite absent
+in gateway (pre-existing); `mcp.spineworkspace.com` well-known intercepted by
+account Access edge (`integratewise.cloudflareaccess.com` — unrenamable team
+domain); DO state fresh on new workers (namespaced, cannot share).
