@@ -61,7 +61,7 @@ const discovered = { lifecycleState: "discovered", authorizationState: "unknown"
 
 const MCP_SERVERS = [
   // probed live this epoch
-  ["devin", "devin", ["session.manage", "automation.manage", "schedule.manage", "playbook.manage", "knowledge.manage", "review.manage", "oncall.read", "codescan.manage", "billing.read", "mcp.install.manage", "repo.docs.ask"], listed(15)],
+  ["devin", "devin", ["session.manage", "automation.manage", "schedule.manage", "playbook.manage", "knowledge.manage", "review.manage", "oncall.read", "codescan.manage", "billing.read", "mcp.install.manage", "repo.docs.ask"], { lifecycleState: "attached", authorizationState: "unauthorized", healthState: "healthy", evidence: { listed: true, probe: "devin_automation_manage", probeResult: "auth_required", note: "org primitives need DEVIN_API_KEY; ask_wiki_question works unauthenticated" } }],
   ["github", "github", ["repo.read", "repo.write", "issue.manage", "pull_request.manage", "actions.inspect", "code.search"], { lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { listed: true, probe: "get_me", probeResult: "ok", principal: "NirmalPrinceJ" } }],
   ["customer-io", "customer-io", ["messaging.campaign.manage", "messaging.audience.manage", "customer.profile.read", "messaging.broadcast.manage"], { lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { listed: true, toolsCount: 8, probe: "cio_auth_status", probeResult: "verified", account: "233350" } }],
   ["mailerlite", "mailerlite", ["marketing.campaign.manage", "marketing.subscriber.manage", "marketing.automation.manage", "marketing.group.manage"], { lifecycleState: "attached", authorizationState: "authenticated", healthState: "healthy", evidence: { listed: true, probe: "get_auth_status", probeResult: "authenticated" } }],
@@ -87,7 +87,7 @@ const MCP_SERVERS = [
   ["genspark", "genspark", ["agent.task.execute"], discovered],
   ["infisical", "infisical", ["secrets.read", "secrets.manage"], discovered],
   ["hermes", "integratewise", ["execution.run", "workflow.execute"], discovered],
-  ["omniroute", "integratewise", ["model.route", "model.infer"], discovered],
+  ["omniroute", "integratewise", ["model.route", "model.infer"], { lifecycleState: "attached", authorizationState: "unknown", healthState: "degraded", evidence: { listed: true, probe: "omniroute_get_health", probeResult: "api_404_routes", note: "server up; /v1/api/* endpoints 404 — API surface version mismatch" } }],
   ["iw-mcppool", "integratewise", ["connector.route", "capability.execute", "tool.invoke"], discovered],
   ["iw-mcppool-http", "integratewise", ["connector.route", "capability.execute", "tool.invoke"], discovered],
   ["integratewise", "integratewise", ["spine.work.read", "spine.work.manage"], unreachable("list_tools failed")],
@@ -153,7 +153,7 @@ const AGENTS = [
 }));
 
 const HOST_SURFACES = [
-  { assetId: "model:omniroute", assetKind: "model", provider: "integratewise", transport: "local", capabilityClasses: ["model.infer", "model.route"], ...listed(undefined, { surface: "omniroute dv/* iw-*" }) },
+  { assetId: "model:omniroute", assetKind: "model", provider: "integratewise", transport: "local", capabilityClasses: ["model.infer", "model.route"], lifecycleState: "attached", authorizationState: "unknown", healthState: "degraded", evidence: { listed: true, surface: "omniroute dv/* iw-*", probe: "omniroute_get_health", probeResult: "api_404_routes" } },
   { assetId: "model:devin-embedded", assetKind: "model", provider: "devin", transport: "local", capabilityClasses: ["model.infer"], ...listed(undefined, { surface: "host runtime model" }) },
   { assetId: "skills:repo", assetKind: "skill", provider: "devin", transport: "local", capabilityClasses: ["skill.invoke"], ...listed(undefined, { surface: ".agents/skills, .devin/skills" }) },
   { assetId: "skills:global", assetKind: "skill", provider: "devin", transport: "local", capabilityClasses: ["skill.invoke"], ...listed(undefined, { surface: "~/.claude, ~/.cursor, ~/.agents skills" }) },
