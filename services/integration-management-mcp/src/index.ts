@@ -19,6 +19,7 @@ import { SchemaManager } from "./schema-manager";
 import {
   NeonCapabilityRegistryStore,
   type CapabilityToolRegistration,
+  type HostEnvironmentAsset,
 } from "./capability-registry-store";
 
 // ── Bindings ──
@@ -310,6 +311,52 @@ function buildApp(_env: Bindings) {
     return c.json({ bindings, total: bindings.length });
   });
 
+  // Host Connected Environment inventory — the versioned discovery record of
+  // every asset a host exposes (MCP servers, agents, models, skills,
+  // workflows, automations, schedules, tasks, plugins, native tools, connected
+  // apps, runtimes, memory, resources). Capability-class granularity only —
+  // tool schemas and credentials never land here. Route eligibility is a
+  // separate binding; presence in inventory grants nothing.
+
+  app.post("/api/v1/capability-registry/host-inventory", async (c) => {
+    const registry = await capabilityRegistry(c.env);
+    if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
+    const tenantId = c.req.header("x-tenant-id");
+    const workspaceId = c.req.header("x-workspace-id");
+    const body = (await c.req.json().catch(() => null)) as {
+      asset?: HostEnvironmentAsset;
+      assets?: HostEnvironmentAsset[];
+    } | null;
+    if (!tenantId || !workspaceId) {
+      return c.json({ error: "missing x-tenant-id or x-workspace-id" }, 400);
+    }
+    const assets = body?.assets ?? (body?.asset ? [body.asset] : []);
+    if (assets.length === 0 || !assets.every(isHostEnvironmentAsset)) {
+      return c.json({ error: "invalid_host_environment_asset" }, 400);
+    }
+    for (const asset of assets) {
+      await registry.upsertHostAsset(asset, tenantId, workspaceId);
+    }
+    return c.json({ persisted: true, count: assets.length }, 201);
+  });
+
+  app.get("/api/v1/capability-registry/host-inventory", async (c) => {
+    const registry = await capabilityRegistry(c.env);
+    if (!registry) return c.json({ error: "capability_registry_unavailable" }, 503);
+    const tenantId = c.req.header("x-tenant-id");
+    const workspaceId = c.req.header("x-workspace-id");
+    if (!tenantId || !workspaceId) {
+      return c.json({ error: "missing x-tenant-id or x-workspace-id" }, 400);
+    }
+    const assets = await registry.listHostAssets({
+      tenantId,
+      workspaceId,
+      host: c.req.query("host") || undefined,
+      assetKind: c.req.query("assetKind") || undefined,
+    });
+    return c.json({ assets, total: assets.length });
+  });
+
   // Legacy Cascade Discovery compatibility ────────────────────────────────
   // Process-local records are explicitly non-authoritative. Callers that
   // want runtime resolution must normalize/register through the durable registry
@@ -417,6 +464,30 @@ function isCapabilityRoute(value: unknown): value is CapabilityRouteDescriptor {
   if (!value || typeof value !== "object") return false;
   const v = value as Record<string, unknown>;
   return typeof v.routeId === "string" && typeof v.capabilityId === "string";
+}
+
+const HOST_ASSET_KINDS = new Set([
+  "agent", "model", "skill", "workflow", "automation", "schedule", "task",
+  "mcp_server", "plugin", "native_tool", "connected_app", "runtime",
+  "sandbox", "browser", "memory", "resource",
+]);
+const HOST_LIFECYCLE = new Set(["discovered", "attached", "retired"]);
+const HOST_AUTH = new Set(["unknown", "authenticated", "unauthorized", "expired", "revoked"]);
+const HOST_HEALTH = new Set(["unknown", "healthy", "degraded", "unavailable"]);
+
+function isHostEnvironmentAsset(value: unknown): value is HostEnvironmentAsset {
+  if (!value || typeof value !== "object") return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.id === "string" &&
+    typeof v.host === "string" &&
+    typeof v.assetId === "string" &&
+    HOST_ASSET_KINDS.has(v.assetKind as string) &&
+    HOST_LIFECYCLE.has(v.lifecycleState as string) &&
+    HOST_AUTH.has(v.authorizationState as string) &&
+    HOST_HEALTH.has(v.healthState as string) &&
+    Array.isArray(v.capabilityClasses)
+  );
 }
 
 export default {

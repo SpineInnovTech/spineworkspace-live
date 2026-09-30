@@ -896,6 +896,40 @@ regress-clean on the unified path.
    real materialization pass; no CRM/support/email provider is connected for
    CZ today, so cache correctly reports unavailable (activation gap, honest).
    Loader deploy pending Cloudflare re-auth.
+
+   **Host Connected Estate — full-estate model (2026-09-30):** the earlier
+   five-binding seed was corrected — `tenant_connections` rows cover only the
+   host-composed provider plane, not the host's complete connected
+   environment. The canonical model: `HostConnectedEnvironment` = every asset
+   the host exposes (MCP servers, agents, models, skills, workflows,
+   automations, schedules, tasks, plugins, native tools, connected apps,
+   runtimes, memory, resources) at **capability-class** granularity — Spine
+   records the envelope, never per-tool schemas or credentials. Discovery
+   records that an asset *exists*; a `spine.connection_binding` separately
+   establishes reachable + authorized + healthy + eligible.
+
+   New schema `096` adds `platform.host_environment_inventory`
+   (asset-kind/lifecycle/authorization/health as separate axes, evidence
+   JSONB, `inventory_epoch` versioning) and `connection_binding.asset_ref`
+   linking eligibility bindings to their inventory asset. Registry API gained
+   `POST/GET /api/v1/capability-registry/host-inventory`.
+
+   **Customer Zero inventory (epoch 1, host `devin`):** 97 assets — 65 MCP
+   servers, 13 agents, 2 models, 3 skill families, 14 host-native surfaces
+   (automations, schedules, sessions, playbooks, knowledge, oncall, reviews,
+   code scans, billing, MCP installs, integrations, VM sandbox, browser).
+   Probe-derived states honored: `github`/`customer-io`/`mailerlite` =
+   `authenticated` (live auth probes passed) → bound as
+   `cnb_cz_devin_mcp_{github,customerio,mailerlite}`; `pipedrive-openapi` =
+   `attached`/`unauthorized` (live 401) → recorded, **not bound** — its
+   `crm.*` envelope is an activation gap, not a route; `gmail`/
+   `google-calendar` = `attached`/`degraded` (enumeration OK, calls fail);
+   `perplexity`/`integratewise`/`iw-spine` = `unavailable`. `repo.read` and
+   `repo.pr.read` now carry two host routes (native `host_api` binding +
+   `mcp` binding) — the canonical multi-route-per-capability shape. Re-verified
+   live: `GET /v1/capabilities` → full surface intact; `prepare repo.read` →
+   `resolved_host` unchanged. Seed artifact:
+   `scripts/inventory-devin-host-estate.mjs` (+ `scripts/sql/cz_host_estate_*`).
 2. ~~Workbench/handoff parallel fabrics~~ — unified on
    `devin/backend-closure-p0` (see "Workbench/handoff unification" above).
    Outstanding evidence: gateway redeploy from this source plus a live-path

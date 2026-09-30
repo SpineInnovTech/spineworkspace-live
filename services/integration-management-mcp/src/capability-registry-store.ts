@@ -21,6 +21,30 @@ export interface CapabilityToolRegistration {
   reviewStatus: "pending" | "approved" | "rejected";
 }
 
+/** Host Connected Environment inventory record — discovery plane.
+ *  Records that a host asset exists and the capability envelope it advertises
+ *  (capability classes, not tool schemas). Eligibility for governed routes is
+ *  established separately by spine.connection_binding. */
+export interface HostEnvironmentAsset {
+  readonly id: string;
+  readonly host: string;
+  readonly assetKind:
+    | "agent" | "model" | "skill" | "workflow" | "automation" | "schedule"
+    | "task" | "mcp_server" | "plugin" | "native_tool" | "connected_app"
+    | "runtime" | "sandbox" | "browser" | "memory" | "resource";
+  readonly assetId: string;
+  readonly provider?: string;
+  readonly transport?: "mcp" | "host_api" | "native_oauth" | "local" | "a2a";
+  readonly capabilityClasses: readonly string[];
+  readonly lifecycleState: "discovered" | "attached" | "retired";
+  readonly authorizationState:
+    | "unknown" | "authenticated" | "unauthorized" | "expired" | "revoked";
+  readonly healthState: "unknown" | "healthy" | "degraded" | "unavailable";
+  readonly observedAt?: string;
+  readonly inventoryEpoch?: number;
+  readonly evidence?: Record<string, unknown>;
+}
+
 interface SemanticRow extends Record<string, unknown> {
   id: string;
   domain: string;
@@ -80,6 +104,24 @@ interface BindingRow extends Record<string, unknown> {
   capability_version: string;
   health: ConnectionBinding["health"];
   policy_refs: unknown;
+}
+
+interface HostAssetRow extends Record<string, unknown> {
+  id: string;
+  tenant_id: string;
+  workspace_id: string;
+  host: string;
+  asset_kind: HostEnvironmentAsset["assetKind"];
+  asset_id: string;
+  provider: string | null;
+  transport: HostEnvironmentAsset["transport"] | null;
+  capability_classes: unknown;
+  lifecycle_state: HostEnvironmentAsset["lifecycleState"];
+  authorization_state: HostEnvironmentAsset["authorizationState"];
+  health_state: HostEnvironmentAsset["healthState"];
+  observed_at: string;
+  inventory_epoch: number;
+  evidence: unknown;
 }
 
 /**
@@ -318,6 +360,65 @@ export class NeonCapabilityRegistryStore
         updated_at = now()
     `;
   }
+
+  // ── Host Connected Environment inventory (discovery plane) ──────────────
+
+  async upsertHostAsset(
+    asset: HostEnvironmentAsset,
+    tenantId: string,
+    workspaceId: string
+  ): Promise<void> {
+    await this.sql`
+      INSERT INTO platform.host_environment_inventory (
+        id, tenant_id, workspace_id, host, asset_kind, asset_id,
+        provider, transport, capability_classes,
+        lifecycle_state, authorization_state, health_state,
+        observed_at, inventory_epoch, evidence, created_at, updated_at
+      ) VALUES (
+        ${asset.id}, ${tenantId}, ${workspaceId}, ${asset.host},
+        ${asset.assetKind}, ${asset.assetId},
+        ${asset.provider ?? null}, ${asset.transport ?? null},
+        ${[...asset.capabilityClasses]},
+        ${asset.lifecycleState}, ${asset.authorizationState}, ${asset.healthState},
+        COALESCE(${asset.observedAt ?? null}::timestamptz, now()),
+        ${asset.inventoryEpoch ?? 1},
+        ${JSON.stringify(asset.evidence ?? {})}::jsonb, now(), now()
+      )
+      ON CONFLICT (tenant_id, workspace_id, host, asset_kind, asset_id)
+      DO UPDATE SET
+        provider = EXCLUDED.provider,
+        transport = EXCLUDED.transport,
+        capability_classes = EXCLUDED.capability_classes,
+        lifecycle_state = EXCLUDED.lifecycle_state,
+        authorization_state = EXCLUDED.authorization_state,
+        health_state = EXCLUDED.health_state,
+        observed_at = EXCLUDED.observed_at,
+        inventory_epoch = EXCLUDED.inventory_epoch,
+        evidence = EXCLUDED.evidence,
+        updated_at = now()
+    `;
+  }
+
+  async listHostAssets(query: {
+    tenantId: string;
+    workspaceId: string;
+    host?: string;
+    assetKind?: string;
+  }): Promise<readonly HostEnvironmentAsset[]> {
+    const rows = (await this.sql`
+      SELECT id, tenant_id, workspace_id, host, asset_kind, asset_id,
+             provider, transport, capability_classes,
+             lifecycle_state, authorization_state, health_state,
+             observed_at, inventory_epoch, evidence
+        FROM platform.host_environment_inventory
+       WHERE tenant_id = ${query.tenantId}
+         AND workspace_id = ${query.workspaceId}
+         AND (${query.host ?? null}::text IS NULL OR host = ${query.host ?? null})
+         AND (${query.assetKind ?? null}::text IS NULL OR asset_kind = ${query.assetKind ?? null})
+       ORDER BY asset_kind, asset_id
+    `) as HostAssetRow[];
+    return rows.map(toHostAsset);
+  }
 }
 
 function toSemantic(row: SemanticRow): SemanticCapability {
@@ -412,6 +513,24 @@ function asStringArray(value: unknown): string[] {
     }
   }
   return [];
+}
+
+function toHostAsset(row: HostAssetRow): HostEnvironmentAsset {
+  return Object.freeze({
+    id: row.id,
+    host: row.host,
+    assetKind: row.asset_kind,
+    assetId: row.asset_id,
+    provider: row.provider ?? undefined,
+    transport: row.transport ?? undefined,
+    capabilityClasses: Object.freeze(asStringArray(row.capability_classes)),
+    lifecycleState: row.lifecycle_state,
+    authorizationState: row.authorization_state,
+    healthState: row.health_state,
+    observedAt: row.observed_at,
+    inventoryEpoch: row.inventory_epoch,
+    evidence: asObject(row.evidence),
+  });
 }
 
 function toBinding(row: BindingRow): ConnectionBinding {
