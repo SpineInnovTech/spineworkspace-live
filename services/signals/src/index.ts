@@ -841,6 +841,37 @@ router.post("/signals", async (request, env) => {
   }
 });
 
+// GET /signals/list — List signals with filters
+// (registered before /signals/:id so "list" isn't captured as an id)
+router.get("/signals/list", async (request, env) => {
+  try {
+    const url = new URL(request.url);
+    const tenantId = url.searchParams.get("tenant_id");
+    const signalType = url.searchParams.get("signal_type");
+    const limit = parseInt(url.searchParams.get("limit") || "100");
+    const offset = parseInt(url.searchParams.get("offset") || "0");
+
+    if (!tenantId) {
+      return new Response("tenant_id required", { status: 400 });
+    }
+
+    const store = new SignalStore(env.SIGNALS_DB);
+    const signals = await store.list({
+      tenantId,
+      signalType,
+      limit,
+      offset,
+    });
+
+    return new Response(JSON.stringify(signals), {
+      headers: { "Content-Type": "application/json" },
+    });
+  } catch (err) {
+    console.error("[signals] List error:", err);
+    return new Response("Failed to list signals", { status: 500 });
+  }
+});
+
 // GET /signals/:id — Get signal by ID
 router.get("/signals/:id", async (request, env) => {
   try {
@@ -926,36 +957,6 @@ router.get("/signals/replay/:id", async (request, env) => {
   } catch (err) {
     console.error("[signals] Get replay error:", err);
     return new Response("Failed to get replay status", { status: 500 });
-  }
-});
-
-// GET /signals/list — List signals with filters
-router.get("/signals/list", async (request, env) => {
-  try {
-    const url = new URL(request.url);
-    const tenantId = url.searchParams.get("tenant_id");
-    const signalType = url.searchParams.get("signal_type");
-    const limit = parseInt(url.searchParams.get("limit") || "100");
-    const offset = parseInt(url.searchParams.get("offset") || "0");
-
-    if (!tenantId) {
-      return new Response("tenant_id required", { status: 400 });
-    }
-
-    const store = new SignalStore(env.SIGNALS_DB);
-    const signals = await store.list({
-      tenantId,
-      signalType,
-      limit,
-      offset,
-    });
-
-    return new Response(JSON.stringify(signals), {
-      headers: { "Content-Type": "application/json" },
-    });
-  } catch (err) {
-    console.error("[signals] List error:", err);
-    return new Response("Failed to list signals", { status: 500 });
   }
 });
 

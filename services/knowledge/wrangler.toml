@@ -49,10 +49,8 @@ max_batch_timeout = 60
 queue = "memory-consolidation-tasks"
 binding = "TASKS_QUEUE"
 
-# R2 for file storage
-[[r2_buckets]]
-binding = "FILES"
-bucket_name = "integratewise-files-prod"
+# R2 not enabled on this account (error 10136); FILES unbound — code never
+# references env.FILES. Restore when R2 is activated.
 
 # KV for consolidator state
 [[kv_namespaces]]
@@ -188,9 +186,7 @@ max_batch_timeout = 60
 queue = "memory-consolidation-tasks"
 binding = "TASKS_QUEUE"
 
-[[env.prod.r2_buckets]]
-binding = "FILES"
-bucket_name = "integratewise-files-prod"
+# env.prod FILES removed — R2 not enabled on this account (10136).
 
 [[env.prod.services]]
 binding = "PIPELINE"

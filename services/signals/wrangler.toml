@@ -62,7 +62,7 @@ service = "pipeline-test"
 [[d1_databases]]
 binding = "SIGNALS_DB"
 database_name = "integratewise-signals"
-database_id = "signal-db-prod"
+database_id = "0baf7d1a-545e-4ce0-9f93-79aaf7889623"
 
 [[queues.producers]]
 queue = "integratewise-signals"
@@ -75,6 +75,6 @@ max_batch_timeout = 30
 max_retries = 3
 dead_letter_queue = "integratewise-signals-dlq"
 
-[[analytics_engine_datasets]]
-binding = "SIGNALS_ANALYTICS"
+# SIGNALS_ANALYTICS unbound — Analytics Engine not enabled on this account;
+# binding is optional in code (writeDataPoint?.).
 
