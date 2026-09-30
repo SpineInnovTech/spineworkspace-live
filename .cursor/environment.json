@@ -1,0 +1,20 @@
+{
+  "name": "SpineWorkspace Development",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "user": "node",
+  "install": "bash .cursor/cloud-agent-install.sh",
+  "start": "bash .cursor/cloud-agent-start.sh",
+  "terminals": [
+    {
+      "name": "web",
+      "command": "bash .cursor/cloud-agent-web-dev.sh"
+    }
+  ],
+  "ports": [
+    { "name": "web", "port": 3000 },
+    { "name": "gateway", "port": 8786 }
+  ]
+}

@@ -769,6 +769,22 @@ Controlled Beta**.
 
 ---
 
+## Cursor Cloud Agent environment
+
+Repo-managed Cloud Agent setup lives in `.cursor/environment.json`:
+
+| Phase | Command | Purpose |
+| --- | --- | --- |
+| install | `bash .cursor/cloud-agent-install.sh` | `pnpm install --frozen-lockfile` + build contracts/projection-engine/design-system/workbench-config |
+| start | `bash .cursor/cloud-agent-start.sh` | Mock gateway on `:8786` for projection routes |
+| terminals | `bash .cursor/cloud-agent-web-dev.sh` | Next.js dev server on `:3000` with gateway env vars |
+
+`/workspace` and `/workspace/work/*` require a valid `iw_onboarding` cookie. Mint one via `POST /api/onboarding/state` (see `.agents/skills/testing-apps-web/SKILL.md`). Work routes need `IW_GATEWAY_URL` / `NEXT_PUBLIC_IW_API_URL` pointing at the mock gateway — the web terminal script sets these automatically.
+
+Representative hello-world: mint cookie → open `/workspace/work/tickets` → Tickets projection loads via mock gateway (empty/degraded data is expected without real Spine services).
+
+---
+
 ## Key files to read first
 
 1. `packages/spine-schema/src/spine-database-schema.ts` — The real schema

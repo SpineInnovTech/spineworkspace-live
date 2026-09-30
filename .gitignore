@@ -34,7 +34,6 @@ next-env.d.ts
 # IDE
 .vscode/
 .idea/
-.cursor/
 
 # OS
 .DS_Store
@@ -80,8 +79,16 @@ scripts/neon-schema-export.sql
 .reference/
 docs/archive/
 
-# Cursor MCP config
+# Cursor local IDE config (not committed)
 .cursor/mcp.json
+.cursor/*
+!.cursor/environment.json
+!.cursor/Dockerfile
+!.cursor/cloud-agent-install.sh
+!.cursor/cloud-agent-start.sh
+!.cursor/cloud-agent-web-dev.sh
+!.cursor/mock-gateway.mjs
+!.cursor/MCP_TROUBLESHOOTING.md
 
 # direnv
 .direnv/
@@ -92,7 +99,6 @@ docs/archive/
 .v2c/
 .video_agent/
 .claude/
-.cursor/
 .kimi/
 .kiro/
 .opencode/
