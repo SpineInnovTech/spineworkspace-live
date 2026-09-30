@@ -1,0 +1,279 @@
+{
+  "snapshot_at": "2026-09-30T11:43:05Z",
+  "workers": {
+    "integratewise-admin-staging": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-admin-test": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-agent-registry-test": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 1,
+      "errors_30d": 0
+    },
+    "integratewise-billing-staging": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-connector-sync-test": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-integration-management-mcp": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": true,
+      "compat": "2026-06-09",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-integration-management-mcp-test": {
+      "bindings": [
+        {
+          "name": "DATABASE_URL",
+          "type": "secret_text"
+        },
+        {
+          "name": "ENVIRONMENT",
+          "text": "test",
+          "type": "plain_text"
+        },
+        {
+          "name": "SERVICE_SECRET",
+          "type": "secret_text"
+        }
+      ],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2026-04-01",
+      "requests_30d": 22,
+      "errors_30d": 0
+    },
+    "integratewise-l2": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": true,
+      "compat": "2024-12-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-live": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": true,
+      "compat": "2026-06-09",
+      "requests_30d": 1,
+      "errors_30d": 0
+    },
+    "integratewise-live-staging": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": true,
+      "compat": "2026-06-09",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-live-test": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": true,
+      "compat": "2026-06-09",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-loader-staging": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 1,
+      "errors_30d": 0
+    },
+    "integratewise-loader-test": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-marketplace-installation": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": true,
+      "compat": "2026-06-09",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-marketplace-installation-test": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": true,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-mcp-connector": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": true,
+      "compat": "2026-06-09",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-mcp-pool": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": true,
+      "compat": "2026-06-09",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-mcp-pool-test": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-pipeline": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": true,
+      "compat": "2026-06-09",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-provider-management-mcp-test": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-schema-ai-test": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-store-staging": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-store-test": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-task-management-test": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-telemetry-test": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-tenants-staging": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-tenants-test": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": false,
+      "compat": "2024-04-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "integratewise-workflow": {
+      "bindings": [
+        {
+          "name": "ACT_URL",
+          "text": "https://act.integratewise.ai",
+          "type": "plain_text"
+        },
+        {
+          "class_name": "ApprovalWorkflow",
+          "name": "APPROVAL_WORKFLOW",
+          "type": "workflow",
+          "workflow_name": "approval-workflow"
+        },
+        {
+          "database_id": "08d9f306-0f89-435a-8141-45097e3a0769",
+          "id": "08d9f306-0f89-435a-8141-45097e3a0769",
+          "name": "DB",
+          "type": "d1"
+        },
+        {
+          "name": "ENVIRONMENT",
+          "text": "production",
+          "type": "plain_text"
+        },
+        {
+          "name": "GOVERN_URL",
+          "text": "https://govern.integratewise.ai",
+          "type": "plain_text"
+        }
+      ],
+      "crons": [],
+      "workers_dev": true,
+      "compat": "2024-12-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    },
+    "l2-prod": {
+      "bindings": [],
+      "crons": [],
+      "workers_dev": true,
+      "compat": "2024-12-01",
+      "requests_30d": 0,
+      "errors_30d": 0
+    }
+  }
+}
