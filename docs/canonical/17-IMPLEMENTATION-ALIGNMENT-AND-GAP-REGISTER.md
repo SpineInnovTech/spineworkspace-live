@@ -1120,3 +1120,27 @@ regress-clean on the unified path.
   reconciled Spine worker name (`integratewise-spine-prod`, matching the
   Gateway `SPINE` binding) to actually deploy — register closure is held
   until fresh review passes and deployment is verified.
+
+  **Public-path proof (2026-09-30, reviewed SHA `7c23154db` frozen):**
+  `integratewise-spine-prod` serving version `03fcd4f4` is the reviewed
+  build (uploaded `e99290d0` from worktree pinned at
+  `7c23154dbb40cada215e9cf5d982c1327fa215f2`; same code + `DATABASE_URL`
+  secret-plane). Deployed bundle verified to contain the canonical
+  routes + `resolveProjectionScope`/`ensureCanonicalMembership`/
+  `kpi_records`/`work_records`/`signal_records` markers. Worker-level
+  read-path was proven 2026-09-29 via `wrangler dev --remote` (live Work
+  records, honest-empty KPI/Signal, viewer 403, bad-domain 400, mine=200,
+  JIT rows persisted). Public-path through `gateway.spineworkspace.com`
+  (env.prod deployed onto script `gateway` — previously the live worker
+  carried NO service bindings; `/api/v1/spine/*` returned 502/503):
+  unauth → 401 Missing JWT; authed ungranted principal (M2M + JIT member)
+  → 403 `no_read_authority` on kpis/signals/work; `?domain=bogus` → 400
+  `unknown_projection_domain`; forged `x-user-email`/`x-user-id`/`x-org-id`
+  headers do NOT elevate (403 stands — gateway strips caller identity);
+  cross-tenant `x-tenant-id` → 403 `Tenant mismatch`; `work?mine=true` →
+  200 owner-scope (empty — JIT'd viewer owns no Work). Open: no prod
+  principal currently carries domain `full_read` coverage — only JIT'd
+  viewer members exist — so a public-path 200 on domain-scoped reads is
+  pending a real founder grant (the 200-with-data path remains proven at
+  worker level). Vercel preview for `apps/web` is blocked by Hobby-plan
+  private-org policy (independent of this change).
